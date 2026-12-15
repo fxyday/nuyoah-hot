@@ -5181,6 +5181,22 @@
           .then(function (r) {
             pcBackendOnline = r.ok;
             updateCrossSyncBadge();
+            if (pcBackendOnline) {
+              // Immediately ask PC backend to pull any new mobile cloud reviews from GitHub!
+              fetch(getLocalApiBase() + '/api/accounts/' + (dramaSelectedAccountId || 1) + '/reviews/pull-cloud', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}'
+              })
+                .then(function (pr) { return pr.ok ? pr.json() : null; })
+                .then(function (pres) {
+                  if (pres && pres.changed) {
+                    showToast('☁️ 已自动拉取手机端最新审片记录！');
+                    fetchDramaDashboard(false, true);
+                  }
+                })
+                .catch(function () {});
+            }
           })
           .catch(function () {
             pcBackendOnline = false;

@@ -615,7 +615,7 @@
       background: #ffffff;
       border-top: 1px solid #e5e7eb;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding-bottom: env(safe-area-inset-bottom);
     }
 
@@ -656,6 +656,76 @@
     }
     .toast.show { opacity: 1; }
     .hidden { display: none !important; }
+
+    /* ===== Kuaishou Short Drama Tab Styles ===== */
+    .drama-hero {
+      background: linear-gradient(135deg, #111827 0%, #1e293b 65%, #312e81 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+    }
+    .drama-hero-title { font-size: 14px; font-weight: 800; margin-bottom: 5px; color: #fde68a; }
+    .drama-hero-text { font-size: 12.5px; line-height: 1.55; color: #e2e8f0; }
+    .drama-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .drama-kpi {
+      background: #ffffff;
+      border: 1px solid #eef0f5;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .drama-kpi-lbl { font-size: 11px; color: #6b7280; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .drama-kpi-val { font-size: 22px; font-weight: 800; color: #111827; margin: 4px 0 3px; font-variant-numeric: tabular-nums; }
+    .drama-kpi-sub { font-size: 11px; color: #6b7280; line-height: 1.35; }
+    .d-badge {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; white-space: nowrap;
+    }
+    .d-badge-green { background: #ecfdf5; color: #059669; }
+    .d-badge-red { background: #fef2f2; color: #dc2626; }
+    .d-badge-amber { background: #fffbeb; color: #b45309; }
+    .d-badge-blue { background: #eff6ff; color: #1d4ed8; }
+    .d-badge-gray { background: #f1f5f9; color: #475569; }
+    .d-svg-wrap { width: 100%; overflow-x: auto; }
+    .d-svg-wrap svg { width: 100%; height: auto; display: block; }
+    .d-meter {
+      background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+    }
+    .d-meter-bar { height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+    .d-meter-fill { height: 100%; border-radius: 99px; }
+    .d-rec {
+      border-left: 3.5px solid #e63b2e; background: #fff8f6; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; font-size: 12px;
+    }
+    .d-rec.p1 { border-left-color: #2563eb; background: #f5f9ff; }
+    .d-item-card {
+      background: #ffffff; border: 1px solid #eef0f5; border-radius: 14px;
+      padding: 13px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .d-slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .d-slot {
+      border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px; background: #f8fafc; text-align: center;
+    }
+    .d-slot.mand { border-color: #fed7aa; background: #fffaf5; }
+    .d-slot.occ { border-color: #86efac; background: #f0fdf4; }
+    .d-mini-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .d-mini-table th, .d-mini-table td {
+      padding: 8px 6px; border-bottom: 1px solid #eef0f5; text-align: left; vertical-align: top;
+    }
+    .d-mini-table th { color: #6b7280; font-size: 11px; background: #f8fafc; white-space: nowrap; }
+    .d-link { color: #2563eb; font-weight: 700; text-decoration: none; }
+    .d-link:hover { text-decoration: underline; }
+    .d-mount-pill {
+      display: inline-block; background: #fff1eb; border: 1px solid #fdba74; color: #c2410c;
+      font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 8px; margin-top: 4px;
+    }
   </style>
 </head>
 <body>
@@ -909,6 +979,192 @@
         </div>
       </div>
     </div>
+
+    <!-- ==================== TAB 4: KUAISHOU SHORT DRAMA OPS ==================== -->
+    <div id="tabDrama" class="hidden">
+      <div id="dramaSyncBar" class="sync-bar">
+        <span id="dramaSyncTxt">正在同步快手短剧查阅数据...</span>
+        <span id="dramaSyncTime">--</span>
+      </div>
+
+      <div class="eyebrow">KUAISHOU SHORT DRAMA OPS</div>
+      <h1 class="page-title">快手短剧查阅与破万控制台</h1>
+      <div class="page-sub">每次查阅自动前置复盘历史播放量与自学习优化结论 · 追踪每日发布状态、挂载一致性与流量防打断</div>
+
+      <!-- Account Selector & Direct Jump Card -->
+      <div class="card">
+        <div class="card-head" style="margin-bottom:8px;">
+          <span class="card-title">当前快手账号</span>
+          <span id="dramaAccPromoBadge"></span>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <select id="dramaAccSelect" class="select"></select>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <a id="dramaAccProfileLink" href="#" target="_blank" rel="noopener" class="btn btn-primary">↗ 直达我的快手账号主页</a>
+          <a id="dramaLocalStudioLink" href="http://localhost:3789" target="_blank" rel="noopener" class="btn btn-navy">🖥️ 打开本地剪辑/同步后台</a>
+        </div>
+      </div>
+
+      <!-- Sub-view Pills -->
+      <div id="dramaSubPills" class="pill-grid" style="margin-bottom:12px;">
+        <button type="button" class="pill active-dark" data-dsub="overview">📊 前置复盘总览</button>
+        <button type="button" class="pill" data-dsub="tasks">📋 每日发布台</button>
+        <button type="button" class="pill" data-dsub="learning">🧠 自学习破万</button>
+        <button type="button" class="pill" data-dsub="radar">🔥 爆款与可推广库</button>
+        <button type="button" class="pill" data-dsub="velocity">⏱️ 排期与流速监控</button>
+      </div>
+
+      <!-- Sub 1: Overview & Pre-review -->
+      <div id="dramaSubOverview">
+        <div class="drama-hero">
+          <div class="drama-hero-title">📌 本次查阅前置复盘 · 纯自然流诊断与最新学习结论</div>
+          <div id="dramaHeroSummary" class="drama-hero-text">加载中...</div>
+        </div>
+
+        <div class="drama-kpi-grid">
+          <div class="drama-kpi">
+            <div class="drama-kpi-lbl"><span>纯自然流最高</span><span class="d-badge d-badge-red">破万目标</span></div>
+            <div class="drama-kpi-val" id="dKpiMax">-</div>
+            <div class="drama-kpi-sub" id="dKpiGap">-</div>
+          </div>
+          <div class="drama-kpi">
+            <div class="drama-kpi-lbl"><span>近5条自然流均播</span><span class="d-badge d-badge-blue" id="dKpiPaidTag">剥离投流</span></div>
+            <div class="drama-kpi-val" id="dKpiAvg">-</div>
+            <div class="drama-kpi-sub" id="dKpiInteract">-</div>
+          </div>
+          <div class="drama-kpi">
+            <div class="drama-kpi-lbl"><span>流量防打断状态</span><span id="dKpiGateBadge" class="d-badge d-badge-green">-</span></div>
+            <div class="drama-kpi-val" id="dKpiVph" style="font-size:17px;">-</div>
+            <div class="drama-kpi-sub" id="dKpiGateReason">-</div>
+          </div>
+          <div class="drama-kpi">
+            <div class="drama-kpi-lbl"><span>今日/累计发布</span><span id="dKpiFans" class="d-badge d-badge-gray">-</span></div>
+            <div class="drama-kpi-val" id="dKpiTaskTotal">-</div>
+            <div class="drama-kpi-sub" id="dKpiTaskBreak">-</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">📈 纯自然流历史播放量走势（红虚线 = 10,000 破万线）</span>
+            <span class="card-hint">已剥离 9 月底投流作品</span>
+          </div>
+          <div id="dramaTrendSvg" class="d-svg-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">🔎 历史作品播放量明细（每次查阅先复盘）</span>
+            <span id="dramaHistoryCount" class="card-hint">0 条</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="d-mini-table">
+              <thead>
+                <tr><th>发布时间</th><th>剧名 / 题材</th><th>播放量</th><th>互动 / 完播</th><th>状态</th></tr>
+              </thead>
+              <tbody id="dramaHistoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub 2: Daily Publish Ledger -->
+      <div id="dramaSubTasks" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">📋 每日发布明细总表</span>
+            <span id="dramaTasksCountHint" class="card-hint">0 条任务</span>
+          </div>
+          <div class="card-hint" style="margin-bottom:8px;">含作品名称、发布账号（点击直达快手主页）、具体作品链接、计划/实际时间、发布状态及挂载短剧一致性核验</div>
+          <div id="dramaTasksList"></div>
+        </div>
+      </div>
+
+      <!-- Sub 3: Self-Learning Breakthrough -->
+      <div id="dramaSubLearning" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">🎯 破 10,000+ 自然流四大卡点实时进度</span>
+            <span class="card-hint">随每次新作品同步动态迭代</span>
+          </div>
+          <div id="dramaBottlenecksWrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">🏆 自学习题材胜率权重（主推 vs 避坑）</span>
+          </div>
+          <div id="dramaGenresWrap"></div>
+          <div id="dramaKeywordsWrap" style="margin-top:10px;font-size:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">🕒 纯自然流各时段均播表现（红=必发 · 绿=自学习3档）</span>
+          </div>
+          <div id="dramaHoursSvg" class="d-svg-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">💡 系统自动生成的下一条破万指令</span>
+          </div>
+          <div id="dramaRecsWrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">📚 持续学习迭代日志</span>
+          </div>
+          <div id="dramaLearnLogWrap"></div>
+        </div>
+      </div>
+
+      <!-- Sub 4: Viral Radar & Promo Catalog -->
+      <div id="dramaSubRadar" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">🔥 每日爆款短剧候选池（近1~3天 &amp; 点赞≥1000）</span>
+            <span id="dramaRadarCount" class="card-hint">0 条</span>
+          </div>
+          <div id="dramaRadarList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">✅ 可推广短剧有效库（保证可挂载「添加通栏→短剧推广」）</span>
+            <span id="dramaCatalogCount" class="card-hint">0 部</span>
+          </div>
+          <div id="dramaCatalogList"></div>
+        </div>
+      </div>
+
+      <!-- Sub 5: Schedule Slots & Velocity Guard -->
+      <div id="dramaSubVelocity" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">📅 今日黄金排期槽位（间隔 &gt; 2 小时 · 11:00 / 22:30 必发）</span>
+          </div>
+          <div id="dramaSlotsWrap" class="d-slot-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">⚡ 上一条作品实时流速监控（红线暂停 · 绿线平稳放行）</span>
+          </div>
+          <div id="dramaVelocitySvg" class="d-svg-wrap"></div>
+          <div style="overflow-x:auto;margin-top:10px;">
+            <table class="d-mini-table">
+              <thead>
+                <tr><th>采样时间</th><th>作品</th><th>播放</th><th>流速(/时)</th><th>判定</th></tr>
+              </thead>
+              <tbody id="dramaVelTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Tri-Mode Magic Brush & Smart Stroke Watermark Eraser Modal -->
@@ -944,7 +1200,7 @@
     </div>
   </div>
 
-  <!-- Bottom 3-Tab Navigation -->
+  <!-- Bottom 4-Tab Navigation -->
   <div class="bottom-nav">
     <button type="button" class="nav-btn active" data-tab="articles">
       <span class="nav-icon">📝</span>
@@ -957,6 +1213,10 @@
     <button type="button" class="nav-btn" data-tab="video">
       <span class="nav-icon">🎬</span>
       <span>视频去重</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="drama">
+      <span class="nav-icon">🎭</span>
+      <span>短剧查阅</span>
     </button>
   </div>
 
@@ -2531,16 +2791,22 @@
       }
 
       /* ========== Navigation ========== */
+      var activeMainTab = 'articles';
       function switchTab(tab) {
+        activeMainTab = tab;
         $('tabArticles').classList.toggle('hidden', tab !== 'articles');
         $('tabImages').classList.toggle('hidden', tab !== 'images');
         $('tabVideo').classList.toggle('hidden', tab !== 'video');
+        if ($('tabDrama')) $('tabDrama').classList.toggle('hidden', tab !== 'drama');
         var btns = document.querySelectorAll('.nav-btn');
         for (var i = 0; i < btns.length; i++) {
           btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tab);
         }
         if (tab === 'images' && studioItems.length === 0 && articles.length > 0) {
           loadArticleIntoImageStudio(articles[0].id, false);
+        }
+        if (tab === 'drama' && !dramaDataLoaded) {
+          fetchDramaDashboard(false);
         }
         window.scrollTo(0, 0);
       }
@@ -2793,7 +3059,14 @@
         renderArticles();
       };
 
-      $('refreshCloudBtn').onclick = function () { fetchArticles(true); };
+      $('refreshCloudBtn').onclick = function () {
+        if (activeMainTab === 'drama') {
+          fetchDramaDashboard(true);
+        } else {
+          fetchArticles(true);
+          fetchDramaDashboard(false);
+        }
+      };
 
       $('copySendToAiBtn').onclick = function () {
         var raw = $('linkInput').value.trim();
@@ -3743,10 +4016,488 @@
         };
       };
 
+      /* ========== Tab 4: Kuaishou Short Drama Ops Dashboard ========== */
+      var DRAMA_CACHE_KEY = 'ks_drama_dashboard_cache_v1';
+      var dramaData = null;
+      var dramaDataLoaded = false;
+      var dramaSelectedAccountId = null;
+      var dramaActiveSub = 'overview';
+
+      function dFmtNum(n) {
+        var v = Number(n || 0);
+        return isNaN(v) ? '0' : v.toLocaleString('zh-CN');
+      }
+
+      function dFmtDur(sec) {
+        var s = Number(sec || 0);
+        if (!s) return '-';
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+      }
+
+      function dSwitchSub(sub) {
+        dramaActiveSub = sub;
+        var map = {
+          overview: 'dramaSubOverview',
+          tasks: 'dramaSubTasks',
+          learning: 'dramaSubLearning',
+          radar: 'dramaSubRadar',
+          velocity: 'dramaSubVelocity'
+        };
+        for (var k in map) {
+          if (Object.prototype.hasOwnProperty.call(map, k) && $(map[k])) {
+            $(map[k]).classList.toggle('hidden', k !== sub);
+          }
+        }
+        var pills = document.querySelectorAll('#dramaSubPills .pill');
+        for (var i = 0; i < pills.length; i++) {
+          pills[i].classList.toggle('active-dark', pills[i].getAttribute('data-dsub') === sub);
+        }
+      }
+
+      var dramaSubBtns = document.querySelectorAll('#dramaSubPills .pill');
+      for (var ds = 0; ds < dramaSubBtns.length; ds++) {
+        (function (btn) {
+          btn.onclick = function () { dSwitchSub(btn.getAttribute('data-dsub')); };
+        })(dramaSubBtns[ds]);
+      }
+
+      if ($('dramaAccSelect')) {
+        $('dramaAccSelect').onchange = function () {
+          dramaSelectedAccountId = Number($('dramaAccSelect').value);
+          renderDramaDashboard();
+        };
+      }
+
+      function renderSvgTrendChart(containerId, series) {
+        var el = $(containerId);
+        if (!el) return;
+        if (!series || !series.length) {
+          el.innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">暂无自然流播放数据</div>';
+          return;
+        }
+        var W = 580, H = 200, padL = 44, padR = 16, padT = 22, padB = 34;
+        var maxV = 10500;
+        for (var i = 0; i < series.length; i++) {
+          if (series[i].views > maxV) maxV = series[i].views * 1.1;
+        }
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+        function xAt(idx) {
+          return series.length === 1 ? padL + plotW / 2 : padL + (idx / (series.length - 1)) * plotW;
+        }
+        function yAt(v) {
+          return padT + plotH - (Math.max(0, v) / maxV) * plotH;
+        }
+        var pts = [];
+        for (var j = 0; j < series.length; j++) {
+          pts.push(xAt(j).toFixed(1) + ',' + yAt(series[j].views).toFixed(1));
+        }
+        var y10k = yAt(10000).toFixed(1);
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
+        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#e5e7eb" stroke-width="1"/>';
+        svg += '<line x1="' + padL + '" y1="' + y10k + '" x2="' + (W - padR) + '" y2="' + y10k + '" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,4"/>';
+        svg += '<text x="' + (W - padR - 2) + '" y="' + (Number(y10k) - 4) + '" text-anchor="end" fill="#dc2626" font-size="10" font-weight="700">10,000 破万线</text>';
+        svg += '<text x="' + (padL - 5) + '" y="' + (Number(y10k) + 3) + '" text-anchor="end" fill="#dc2626" font-size="9">1万</text>';
+        svg += '<text x="' + (padL - 5) + '" y="' + (padT + plotH) + '" text-anchor="end" fill="#9ca3af" font-size="9">0</text>';
+        svg += '<polyline fill="none" stroke="#e63b2e" stroke-width="2.5" points="' + pts.join(' ') + '"/>';
+        for (var k = 0; k < series.length; k++) {
+          var cx = xAt(k).toFixed(1);
+          var cy = yAt(series[k].views).toFixed(1);
+          var col = series[k].is_duplicate ? '#94a3b8' : (series[k].views >= 10000 ? '#059669' : '#e63b2e');
+          svg += '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="' + col + '" stroke="#fff" stroke-width="1.5"><title>' + escapeHtml(series[k].drama_name + ' (' + series[k].date + '): ' + series[k].views + '播放') + '</title></circle>';
+          if (series[k].views >= 1500 || k === series.length - 1) {
+            svg += '<text x="' + cx + '" y="' + (Number(cy) - 7) + '" text-anchor="middle" fill="#111827" font-size="9.5" font-weight="700">' + dFmtNum(series[k].views) + '</text>';
+          }
+          if (k === 0 || k === series.length - 1 || k % Math.max(1, Math.ceil(series.length / 5)) === 0) {
+            svg += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" fill="#6b7280" font-size="9">' + escapeHtml(String(series[k].date || '').slice(0, 5)) + '</text>';
+          }
+        }
+        svg += '</svg>';
+        el.innerHTML = svg;
+      }
+
+      function renderSvgBarChart(containerId, items, opts) {
+        var el = $(containerId);
+        if (!el) return;
+        if (!items || !items.length) {
+          el.innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">暂无数据</div>';
+          return;
+        }
+        var W = 580, H = 185, padL = 44, padR = 14, padT = 22, padB = 34;
+        var maxV = (opts && opts.minMax) || 600;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].value > maxV) maxV = items[i].value * 1.15;
+        }
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+        var step = plotW / items.length;
+        var barW = Math.min(30, Math.max(10, step * 0.58));
+        function yAt(v) { return padT + plotH - (Math.max(0, v) / maxV) * plotH; }
+
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
+        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#e5e7eb" stroke-width="1"/>';
+        if (opts && opts.warnLine) {
+          var yW = yAt(opts.warnLine).toFixed(1);
+          svg += '<line x1="' + padL + '" y1="' + yW + '" x2="' + (W - padR) + '" y2="' + yW + '" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,3"/>';
+          svg += '<text x="' + (W - padR) + '" y="' + (Number(yW) - 3) + '" text-anchor="end" fill="#dc2626" font-size="9.5" font-weight="700">' + escapeHtml(opts.warnLabel || '') + '</text>';
+        }
+        if (opts && opts.okLine) {
+          var yO = yAt(opts.okLine).toFixed(1);
+          svg += '<line x1="' + padL + '" y1="' + yO + '" x2="' + (W - padR) + '" y2="' + yO + '" stroke="#059669" stroke-width="1.2" stroke-dasharray="4,3"/>';
+          svg += '<text x="' + (W - padR) + '" y="' + (Number(yO) - 3) + '" text-anchor="end" fill="#059669" font-size="9.5" font-weight="700">' + escapeHtml(opts.okLabel || '') + '</text>';
+        }
+        for (var k = 0; k < items.length; k++) {
+          var x = padL + k * step + (step - barW) / 2;
+          var y = yAt(items[k].value);
+          var bh = Math.max(2, padT + plotH - y);
+          svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="' + (items[k].color || '#2563eb') + '"><title>' + escapeHtml(items[k].label + ': ' + items[k].value) + '</title></rect>';
+          if (items[k].topTag) {
+            svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle" fill="' + (items[k].color || '#111827') + '" font-size="9" font-weight="700">' + escapeHtml(items[k].topTag) + '</text>';
+          }
+          svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#6b7280" font-size="9">' + escapeHtml(items[k].shortLabel || items[k].label) + '</text>';
+        }
+        svg += '</svg>';
+        el.innerHTML = svg;
+      }
+
+      function dStatusBadge(status) {
+        var map = {
+          SCHEDULED: ['d-badge-blue', '⏳ 已排期'],
+          PAUSED_VELOCITY: ['d-badge-amber', '🟠 爬坡避让暂停'],
+          READY_TO_PUBLISH: ['d-badge-red', '🚀 就绪待发'],
+          PUBLISHED: ['d-badge-green', '✅ 发布成功'],
+          FAILED: ['d-badge-red', '❌ 发布失败'],
+          CANCELLED: ['d-badge-gray', '已取消']
+        };
+        var item = map[status] || ['d-badge-gray', status || '-'];
+        return '<span class="d-badge ' + item[0] + '">' + item[1] + '</span>';
+      }
+
+      function renderDramaDashboard() {
+        if (!dramaData || !dramaData.accounts || !dramaData.accounts.length) {
+          if ($('dramaHeroSummary')) $('dramaHeroSummary').textContent = '暂无短剧同步数据，请在电脑本地后台点击「同步到头条网站」推送最新数据。';
+          return;
+        }
+        var accSel = $('dramaAccSelect');
+        if (!dramaSelectedAccountId) dramaSelectedAccountId = dramaData.defaultAccountId || dramaData.accounts[0].account.id;
+        var bundle = dramaData.accounts[0];
+        var optHtml = '';
+        for (var i = 0; i < dramaData.accounts.length; i++) {
+          var a = dramaData.accounts[i].account;
+          if (a.id === dramaSelectedAccountId) bundle = dramaData.accounts[i];
+          optHtml += '<option value="' + a.id + '"' + (a.id === dramaSelectedAccountId ? ' selected' : '') + '>' + escapeHtml(a.nickname) + '（' + dFmtNum(a.followers) + '粉 · ' + (a.can_promote_drama ? '已可挂推广' : '未满千粉起号') + '）</option>';
+        }
+        accSel.innerHTML = optHtml;
+
+        var acc = bundle.account;
+        var st = bundle.organicStats;
+        var gate = bundle.trafficGate;
+
+        $('dramaAccPromoBadge').innerHTML = acc.can_promote_drama
+          ? '<span class="d-badge d-badge-green">已开通短剧推广</span>'
+          : '<span class="d-badge d-badge-amber">未满1000粉 · 冲粉期</span>';
+
+        var pLink = $('dramaAccProfileLink');
+        if (acc.profile_url) {
+          pLink.href = acc.profile_url;
+          pLink.classList.remove('hidden');
+        } else {
+          pLink.classList.add('hidden');
+        }
+        if ($('dramaLocalStudioLink') && dramaData.localStudioUrl) {
+          $('dramaLocalStudioLink').href = dramaData.localStudioUrl;
+        }
+
+        $('dramaHeroSummary').textContent = bundle.summaryText || '';
+        $('dKpiMax').textContent = dFmtNum(st.organicMaxViews);
+        $('dKpiGap').textContent = st.gapTo10k > 0 ? ('距破万差 ' + dFmtNum(st.gapTo10k) + '（已破万 ' + st.over10kCount + ' 条）') : ('🎉 已破万 ' + st.over10kCount + ' 条！');
+        $('dKpiAvg').textContent = dFmtNum(st.recent5AvgViews);
+        $('dKpiPaidTag').textContent = '已剥离' + st.paidExcludedCount + '条投流';
+        $('dKpiInteract').textContent = '点赞率 ' + st.currentLikeRate + '% · 均评 ' + st.currentAvgComments + ' · 标题分 ' + st.currentTitleScore;
+
+        $('dKpiGateBadge').textContent = gate.statusLabel;
+        $('dKpiGateBadge').className = 'd-badge ' + (gate.allow ? 'd-badge-green' : 'd-badge-amber');
+        $('dKpiVph').textContent = dFmtNum(gate.latestVelocityVph || 0) + ' 播放/时';
+        $('dKpiGateReason').textContent = gate.reason;
+
+        var tasks = bundle.tasks || [];
+        var pubCnt = 0, pausedCnt = 0, readyCnt = 0;
+        for (var ti = 0; ti < tasks.length; ti++) {
+          if (tasks[ti].status === 'PUBLISHED') pubCnt++;
+          if (tasks[ti].status === 'PAUSED_VELOCITY') pausedCnt++;
+          if (tasks[ti].status === 'READY_TO_PUBLISH') readyCnt++;
+        }
+        $('dKpiFans').textContent = dFmtNum(acc.followers) + ' 粉';
+        $('dKpiTaskTotal').textContent = tasks.length + ' 条排期';
+        $('dKpiTaskBreak').textContent = '成功 ' + pubCnt + ' · 就绪 ' + readyCnt + ' · 避让暂停 ' + pausedCnt;
+
+        // Trend SVG
+        renderSvgTrendChart('dramaTrendSvg', bundle.viewsTrendSeries || []);
+
+        // History Works Table
+        var allHist = (bundle.recentOrganicWorks || []).concat(bundle.paidWorks || []);
+        $('dramaHistoryCount').textContent = allHist.length + ' 条';
+        var hRows = '';
+        for (var hi = 0; hi < allHist.length; hi++) {
+          var w = allHist[hi];
+          var tag = w.is_paid_promo
+            ? '<span class="d-badge d-badge-gray">投流</span>'
+            : (w.is_duplicate_flagged ? '<span class="d-badge d-badge-red">查重</span>' : '<span class="d-badge d-badge-green">自然流</span>');
+          var deltaTxt = w.last_views_delta > 0 ? (' <span style="color:#059669;font-weight:700;">+' + dFmtNum(w.last_views_delta) + '</span>') : '';
+          var linkHtml = w.work_url ? (' <a class="d-link" href="' + escapeHtml(w.work_url) + '" target="_blank">↗</a>') : '';
+          hRows += '<tr>'
+            + '<td style="white-space:nowrap;">' + escapeHtml(String(w.publish_time || '').slice(5, 16)) + '</td>'
+            + '<td><b>' + escapeHtml(w.drama_name || w.title) + '</b>' + linkHtml + '<div class="card-hint">' + escapeHtml(w.genre || '') + ' · ' + dFmtDur(w.duration_sec) + '</div></td>'
+            + '<td><b>' + dFmtNum(w.views) + '</b>' + deltaTxt + '</td>'
+            + '<td>' + dFmtNum(w.likes) + '赞/' + dFmtNum(w.comments) + '评<div class="card-hint">' + (w.completion_rate_pct != null ? ('完播' + w.completion_rate_pct + '%') : '-') + '</div></td>'
+            + '<td>' + tag + '</td>'
+            + '</tr>';
+        }
+        $('dramaHistoryTableBody').innerHTML = hRows;
+
+        // Daily Publish Tasks Cards
+        $('dramaTasksCountHint').textContent = tasks.length + ' 条任务';
+        if (!tasks.length) {
+          $('dramaTasksList').innerHTML = '<div class="card-hint" style="padding:18px 0;text-align:center;">暂无排期发布记录。在电脑本地后台完成选剧去重排期后，点击「同步到头条网站」即可在这里随时查阅每条发布明细。</div>';
+        } else {
+          var tHtml = '';
+          for (var tk = 0; tk < tasks.length; tk++) {
+            var t = tasks[tk];
+            var cBadge = t.consistency_status === 'PASSED'
+              ? '<span class="d-badge d-badge-green">✅ 三重一致通过</span>'
+              : (t.consistency_status === 'FAILED' ? '<span class="d-badge d-badge-red">❌ 一致性拦截</span>' : '<span class="d-badge d-badge-amber">⏳ 待校验</span>');
+            tHtml += '<div class="d-item-card">'
+              + '<div class="card-head" style="margin-bottom:6px;">'
+              + '<span style="font-weight:800;font-size:14px;">#' + t.id + ' 《' + escapeHtml(t.drama_name) + '》</span>'
+              + dStatusBadge(t.status)
+              + '</div>'
+              + '<div style="font-size:12.5px;color:#374151;margin-bottom:6px;">' + escapeHtml(t.work_title) + '</div>'
+              + '<div class="d-mount-pill">挂载通栏剧名：《' + escapeHtml(t.promo_drama_name) + '》</div> ' + cBadge
+              + '<div class="card-hint" style="margin-top:7px;">'
+              + '账号：<a class="d-link" href="' + escapeHtml(t.account_profile_url || '#') + '" target="_blank">' + escapeHtml(t.account_nickname) + ' ↗</a>'
+              + ' ｜ 计划：<b>' + escapeHtml(t.scheduled_time) + '</b>'
+              + (t.actual_publish_time ? (' ｜ 实际：<b>' + escapeHtml(t.actual_publish_time) + '</b>') : '')
+              + '</div>'
+              + (t.pause_reason ? ('<div style="font-size:11.5px;color:#b45309;margin-top:4px;">⏸️ 避让原因：' + escapeHtml(t.pause_reason) + '</div>') : '')
+              + (t.failure_reason ? ('<div style="font-size:11.5px;color:#dc2626;margin-top:4px;">❌ 失败原因：' + escapeHtml(t.failure_reason) + '</div>') : '')
+              + '<div class="btn-row" style="margin-top:8px;">'
+              + '<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t.work_title) + '">📋 复制标题</button>'
+              + (t.pinned_comment ? ('<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t.pinned_comment) + '">💬 复制置顶评论</button>') : '')
+              + (t.published_work_url ? ('<a class="btn btn-soft" href="' + escapeHtml(t.published_work_url) + '" target="_blank">↗ 直达发布作品</a>') : '')
+              + '</div></div>';
+          }
+          $('dramaTasksList').innerHTML = tHtml;
+          var copyBtns = $('dramaTasksList').querySelectorAll('.drama-copy-btn');
+          for (var cb = 0; cb < copyBtns.length; cb++) {
+            (function (b) {
+              b.onclick = function () { copyText(b.getAttribute('data-copy'), '已复制文案'); };
+            })(copyBtns[cb]);
+          }
+        }
+
+        // Learning: Bottlenecks
+        var bWrap = '';
+        var bObj = bundle.bottleneckScores || {};
+        for (var bk in bObj) {
+          if (!Object.prototype.hasOwnProperty.call(bObj, bk)) continue;
+          var bm = bObj[bk];
+          var fillCol = bm.status === 'critical' ? '#dc2626' : (bm.status === 'warning' ? '#d97706' : '#059669');
+          bWrap += '<div class="d-meter">'
+            + '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;"><span>' + escapeHtml(bm.name) + '</span><span style="color:' + fillCol + ';">' + bm.progressPct + '%</span></div>'
+            + '<div class="card-hint">当前：<b>' + escapeHtml(bm.current) + '</b></div>'
+            + '<div class="d-meter-bar"><div class="d-meter-fill" style="width:' + bm.progressPct + '%;background:' + fillCol + ';"></div></div>'
+            + '<div class="card-hint">破万达标线：' + escapeHtml(bm.target) + '</div>'
+            + '</div>';
+        }
+        $('dramaBottlenecksWrap').innerHTML = bWrap;
+
+        // Learning: Genres
+        var gHtml = '';
+        var gList = bundle.genreWeights || [];
+        for (var gi = 0; gi < gList.length; gi++) {
+          var g = gList[gi];
+          var gCol = g.tier === 'CORE_WINNING' ? '#e63b2e' : (g.tier === 'AVOID_BLACKLIST' ? '#94a3b8' : '#2563eb');
+          var gBdg = g.tier === 'CORE_WINNING' ? 'd-badge-red' : (g.tier === 'AVOID_BLACKLIST' ? 'd-badge-gray' : 'd-badge-blue');
+          gHtml += '<div style="margin-bottom:8px;">'
+            + '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span><b>' + escapeHtml(g.genre) + '</b> <span class="d-badge ' + gBdg + '">' + escapeHtml(g.tierLabel) + '</span></span><span>均播 ' + dFmtNum(g.avgViews) + ' · <b>' + g.score + '分</b></span></div>'
+            + '<div class="d-meter-bar" style="margin:0;"><div class="d-meter-fill" style="width:' + g.score + '%;background:' + gCol + ';"></div></div>'
+            + '</div>';
+        }
+        $('dramaGenresWrap').innerHTML = gHtml;
+        $('dramaKeywordsWrap').innerHTML = '<b>自动锁定搜剧词：</b>' + (bundle.recommendedKeywords || []).map(function (k) {
+          return '<span class="d-badge d-badge-red" style="margin:2px;">' + escapeHtml(k) + '</span>';
+        }).join('') + '<div style="margin-top:5px;"><b>拉黑避坑题材：</b>' + ((bundle.blacklistedGenres || []).length ? bundle.blacklistedGenres.map(function (k) {
+          return '<span class="d-badge d-badge-gray" style="margin:2px;">✕ ' + escapeHtml(k) + '</span>';
+        }).join('') : '无') + '</div>';
+
+        // Learning: Hours SVG
+        var hrs = (bundle.hourWeights || []).slice().sort(function (x, y) { return x.hour - y.hour; });
+        var mandHrs = (acc.mandatory_slots || ['11:00', '22:30']).map(function (s) { return Number(String(s).split(':')[0]); });
+        var extHr = Number(String(bundle.recommendedExtraSlot || '19:00').split(':')[0]);
+        var hrItems = [];
+        for (var hi2 = 0; hi2 < hrs.length; hi2++) {
+          var isMand = mandHrs.indexOf(hrs[hi2].hour) !== -1;
+          var isExt = hrs[hi2].hour === extHr;
+          hrItems.push({
+            label: hrs[hi2].label,
+            shortLabel: hrs[hi2].hour + '点',
+            value: hrs[hi2].avgViews,
+            color: isMand ? '#e63b2e' : (isExt ? '#059669' : '#64748b'),
+            topTag: isMand ? '必发' : (isExt ? '3档' : '')
+          });
+        }
+        renderSvgBarChart('dramaHoursSvg', hrItems, { minMax: 1000 });
+
+        // Learning: Recommendations & Log
+        var recHtml = '';
+        var recs = bundle.actionRecommendations || [];
+        for (var ri = 0; ri < recs.length; ri++) {
+          var r = recs[ri];
+          recHtml += '<div class="d-rec ' + (r.priority === 'P1' ? 'p1' : '') + '">'
+            + '<div style="font-weight:800;margin-bottom:3px;"><span class="d-badge ' + (r.priority === 'P0' ? 'd-badge-red' : 'd-badge-blue') + '">' + escapeHtml(r.priority) + '</span> ' + escapeHtml(r.title) + '</div>'
+            + '<div style="color:#4b5563;">' + escapeHtml(r.detail) + '</div></div>';
+        }
+        $('dramaRecsWrap').innerHTML = recHtml;
+
+        var lhHtml = '';
+        var lh = bundle.learningHistory || [];
+        for (var li = 0; li < lh.length; li++) {
+          lhHtml += '<div style="padding:8px 0;border-bottom:1px solid #eef0f5;font-size:12px;">'
+            + '<div style="display:flex;justify-content:space-between;"><b>' + escapeHtml(lh[li].created_at) + '</b><span class="d-badge d-badge-blue">' + escapeHtml(lh[li].trigger_source) + '</span></div>'
+            + '<div class="card-hint" style="margin-top:3px;">' + escapeHtml(lh[li].summary_text) + '</div></div>';
+        }
+        $('dramaLearnLogWrap').innerHTML = lhHtml || '<div class="card-hint">暂无迭代日志</div>';
+
+        // Radar & Catalog
+        var rads = bundle.radarCandidates || [];
+        $('dramaRadarCount').textContent = rads.length + ' 条';
+        if (!rads.length) {
+          $('dramaRadarList').innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">暂无爆款候选，请在电脑后台点击「真实浏览器搜快手爆款」并同步上线</div>';
+        } else {
+          var radHtml = '';
+          for (var rdi = 0; rdi < rads.length; rdi++) {
+            var c = rads[rdi];
+            radHtml += '<div class="d-item-card">'
+              + '<div class="card-head" style="margin-bottom:4px;"><b>《' + escapeHtml(c.extracted_drama_name || '未识别') + '》</b>'
+              + (c.promo_verified ? '<span class="d-badge d-badge-green">✅ 可推广有效</span>' : '<span class="d-badge d-badge-red">❌ 未核验可推广</span>') + '</div>'
+              + '<div class="card-hint">' + escapeHtml(c.raw_title) + (c.source_url ? (' <a class="d-link" href="' + escapeHtml(c.source_url) + '" target="_blank">↗ 原视频</a>') : '') + '</div>'
+              + '<div style="margin-top:6px;font-size:12px;">'
+              + '<span class="d-badge d-badge-blue">' + escapeHtml(c.genre) + '</span> '
+              + '<b>' + dFmtNum(c.likes) + ' 赞</b> · ' + c.age_days + '天前 · 匹配分 <b>' + c.match_score + '</b>'
+              + (c.duplicate_warning ? ' <span class="d-badge d-badge-red">⚠️ 防重预警</span>' : '')
+              + '</div></div>';
+          }
+          $('dramaRadarList').innerHTML = radHtml;
+        }
+
+        var cats = dramaData.promoCatalog || [];
+        $('dramaCatalogCount').textContent = cats.length + ' 部';
+        if (!cats.length) {
+          $('dramaCatalogList').innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">尚未录入可推广有效剧目。请在本地后台录入手机端「添加通栏→短剧推广」确认可挂的剧名。</div>';
+        } else {
+          var catHtml = '';
+          for (var ci = 0; ci < cats.length; ci++) {
+            var item = cats[ci];
+            catHtml += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eef0f5;font-size:12.5px;">'
+              + '<div><b>《' + escapeHtml(item.drama_name) + '》</b> <span class="d-badge d-badge-blue">' + escapeHtml(item.genre) + '</span><div class="card-hint">' + escapeHtml(item.platform_channel) + '</div></div>'
+              + '<span class="d-badge ' + (item.status === 'active' ? 'd-badge-green' : 'd-badge-red') + '">' + (item.status === 'active' ? '在架可挂' : item.status) + '</span>'
+              + '</div>';
+          }
+          $('dramaCatalogList').innerHTML = catHtml;
+        }
+
+        // Slots & Velocity
+        var slots = bundle.todaySlots || [];
+        var slHtml = '';
+        for (var si = 0; si < slots.length; si++) {
+          var sl = slots[si];
+          slHtml += '<div class="d-slot ' + (sl.mandatory ? 'mand' : '') + ' ' + (sl.occupied ? 'occ' : '') + '">'
+            + '<div style="font-size:11px;font-weight:700;color:' + (sl.mandatory ? '#c2410c' : '#1d4ed8') + ';">' + escapeHtml(sl.mandatory ? '必发档' : '自学习3档') + '</div>'
+            + '<div style="font-size:17px;font-weight:800;margin:4px 0;">' + escapeHtml(String(sl.time || '').slice(11, 16)) + '</div>'
+            + '<div class="card-hint">' + (sl.occupied ? ('已占：' + escapeHtml(sl.occupiedBy.drama_name)) : '空闲 · ≥2h') + '</div>'
+            + '</div>';
+        }
+        $('dramaSlotsWrap').innerHTML = slHtml;
+
+        var snaps = (bundle.velocitySnapshots || []).slice(-14);
+        var vItems = [];
+        for (var vi = 0; vi < snaps.length; vi++) {
+          vItems.push({
+            label: snaps[vi].recorded_at,
+            shortLabel: String(snaps[vi].recorded_at || '').slice(11, 16),
+            value: Number(snaps[vi].views_per_hour || 0),
+            color: snaps[vi].status_decision === 'SURGING_PAUSE' ? '#f59e0b' : '#2563eb'
+          });
+        }
+        renderSvgBarChart('dramaVelocitySvg', vItems, {
+          minMax: 600,
+          warnLine: gate.pauseThresholdVph || 500,
+          warnLabel: '暂停线 ' + (gate.pauseThresholdVph || 500) + '/时',
+          okLine: gate.resumeThresholdVph || 300,
+          okLabel: '平稳线 ' + (gate.resumeThresholdVph || 300) + '/时'
+        });
+
+        var vRows = '';
+        for (var vr = snaps.length - 1; vr >= 0; vr--) {
+          var sn = snaps[vr];
+          vRows += '<tr>'
+            + '<td style="white-space:nowrap;">' + escapeHtml(String(sn.recorded_at || '').slice(5, 16)) + '</td>'
+            + '<td>' + escapeHtml(sn.work_title || '') + '</td>'
+            + '<td><b>' + dFmtNum(sn.views) + '</b></td>'
+            + '<td><b>' + dFmtNum(sn.views_per_hour) + '</b></td>'
+            + '<td>' + (sn.status_decision === 'SURGING_PAUSE' ? '<span class="d-badge d-badge-amber">避让暂停</span>' : '<span class="d-badge d-badge-green">平稳放行</span>') + '</td>'
+            + '</tr>';
+        }
+        $('dramaVelTableBody').innerHTML = vRows;
+      }
+
+      function fetchDramaDashboard(isManual) {
+        var syncBar = $('dramaSyncBar');
+        if ($('dramaSyncTxt')) $('dramaSyncTxt').textContent = '正在同步最新短剧数据...';
+        fetch('./kuaishou-drama.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          })
+          .then(function (obj) {
+            dramaData = obj;
+            dramaDataLoaded = true;
+            try { localStorage.setItem(DRAMA_CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
+            if (syncBar) syncBar.classList.remove('offline');
+            if ($('dramaSyncTxt')) $('dramaSyncTxt').textContent = '✓ 短剧查阅台已同步（含历史播放量前置复盘与自学习模型）';
+            if ($('dramaSyncTime')) $('dramaSyncTime').textContent = obj.updatedAt || '--';
+            renderDramaDashboard();
+            if (isManual) showToast('已刷新最新快手短剧复盘与发布数据');
+          })
+          .catch(function () {
+            try {
+              var cached = localStorage.getItem(DRAMA_CACHE_KEY);
+              if (cached) {
+                dramaData = JSON.parse(cached);
+                dramaDataLoaded = true;
+                renderDramaDashboard();
+              }
+            } catch (e) {}
+            if (syncBar) syncBar.classList.add('offline');
+            if ($('dramaSyncTxt')) $('dramaSyncTxt').textContent = '当前展示本地缓存短剧数据（联网后自动刷新）';
+            if (isManual) showToast('网络同步失败，已展示缓存数据');
+          });
+      }
+
       loadCache();
       populateArticleSelect();
       renderArticles();
       fetchArticles(false);
+      fetchDramaDashboard(false);
+
+      // Support ?tab=drama or #drama direct jump
+      try {
+        if (location.search.indexOf('tab=drama') !== -1 || location.hash === '#drama') {
+          switchTab('drama');
+        }
+      } catch (e) {}
     })();
   </script>
 </body>

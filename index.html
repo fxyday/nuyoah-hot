@@ -5212,7 +5212,7 @@
         return decodeURIComponent(escape(atob(b64)));
       }
 
-      function pushReviewsToGitHubCloud(requestAutoPublish, onDone) {
+      function pushReviewsToGitHubCloud(requestAutoPublish, onDone, extraCmd) {
         var tok = getSavedGhToken();
         if (!tok) {
           if (onDone) onDone(false, '未配置 GitHub 云同步 Token');
@@ -5252,10 +5252,15 @@
             var bodyObj = {
               updatedAt: new Date().toISOString(),
               requestAutoPublish: Boolean(requestAutoPublish),
+              requestRefreshRadar: Boolean(extraCmd && extraCmd.requestRefreshRadar),
+              refreshRequestedAt: (extraCmd && extraCmd.refreshRequestedAt) ? extraCmd.refreshRequestedAt : '',
+              refreshAccountId: (extraCmd && extraCmd.refreshAccountId) ? Number(extraCmd.refreshAccountId) : 1,
               reviews: merged
             };
             var putPayload = {
-              message: 'chore(mobile-review): sync drama review decisions from mobile',
+              message: (extraCmd && extraCmd.requestRefreshRadar)
+                ? 'chore(mobile-cmd): request remote viral drama refresh from mobile'
+                : 'chore(mobile-review): sync drama review decisions from mobile',
               content: utf8ToBase64(JSON.stringify(bodyObj, null, 2)),
               branch: 'main'
             };
@@ -5268,7 +5273,7 @@
           })
           .then(function (putRes) {
             if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
-            if (onDone) onDone(true, '☁️ 已实时同步至云端！电脑端 1 分钟内自动同步审片状态');
+            if (onDone) onDone(true, '☁️ 已实时同步至云端！电脑端 30 秒内自动响应');
           })
           .catch(function (err) {
             if (onDone) onDone(false, '云端同步失败（请检查 Token 是否有 lllfxy/toutiao-hot 仓库 Contents 读写权限）：' + (err && err.message ? err.message : ''));
@@ -5682,11 +5687,45 @@
         box.classList.remove('hidden');
       }
 
+      var remoteRefreshPollTimer = null;
+
+      function pollCloudDramaUntilUpdated(prevUpdatedAt, attemptsLeft) {
+        if (remoteRefreshPollTimer) clearTimeout(remoteRefreshPollTimer);
+        if (attemptsLeft <= 0) {
+          showDramaStatusBox('dramaLiveActionStatus', 'ℹ️ 云端拉片指令已下发，若家里电脑刚完成扫描请稍后下拉刷新页面即可看到最新待审视频。');
+          return;
+        }
+        remoteRefreshPollTimer = setTimeout(function () {
+          var rawUrl = 'https://raw.githubusercontent.com/lllfxy/toutiao-hot/main/kuaishou-drama.json?t=' + Date.now();
+          fetch(rawUrl, { cache: 'no-store' })
+            .catch(function () { return fetch('./kuaishou-drama.json?t=' + Date.now(), { cache: 'no-store' }); })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (obj) {
+              if (obj && obj.updatedAt && obj.updatedAt !== prevUpdatedAt) {
+                dramaData = obj;
+                dramaDataLoaded = true;
+                try { localStorage.setItem(DRAMA_CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
+                if ($('dramaSyncTime')) $('dramaSyncTime').textContent = obj.updatedAt;
+                renderDramaDashboard();
+                showDramaStatusBox('dramaLiveActionStatus', '✅ 手机外网远程更新完成！家里电脑已静默扫完最新爆款并回传（更新时间：' + obj.updatedAt + '），请直接审片！');
+                showToast('✅ 新一批待审视频已自动更新到手机！');
+              } else {
+                showDramaStatusBox('dramaLiveActionStatus', '⏳ 家里电脑正在后台静默搜片并更新网站中，页面自动监测刷新（剩余监测 ' + (attemptsLeft - 1) + ' 次）...');
+                pollCloudDramaUntilUpdated(prevUpdatedAt, attemptsLeft - 1);
+              }
+            })
+            .catch(function () {
+              pollCloudDramaUntilUpdated(prevUpdatedAt, attemptsLeft - 1);
+            });
+        }, 15000);
+      }
+
       function triggerSmartAccountRefresh() {
         var btn = $('btnDramaSmartUpdate');
         var accId = dramaSelectedAccountId || 1;
+        var prevUpdatedAt = (dramaData && dramaData.updatedAt) ? dramaData.updatedAt : '';
         if (btn) { btn.disabled = true; btn.textContent = '静默更新中...'; }
-        showDramaStatusBox('dramaLiveActionStatus', '⏳ 正在后台静默检测快手账号最新播放量 + 筛选今日千赞爆款并同步网站（不弹窗）...');
+        showDramaStatusBox('dramaLiveActionStatus', '⏳ 正在检测通道并触发后台静默搜新片（不弹窗）...');
         fetch(getLocalApiBase() + '/api/accounts/' + accId + '/refresh-all', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -5701,7 +5740,24 @@
             fetchDramaDashboard(false, true);
           })
           .catch(function () {
-            showDramaStatusBox('dramaLiveActionStatus', 'ℹ️ 未连接到本机电脑后台（如在手机外网访问），已直接从云端刷新最新同步数据');
+            if (getSavedGhToken()) {
+              showDramaStatusBox('dramaLiveActionStatus', '☁️ 手机外网模式：正在通过云端向家里电脑下发「立即查账号+搜新片」指令...');
+              pushReviewsToGitHubCloud(false, function (ok, msg) {
+                if (ok) {
+                  showDramaStatusBox('dramaLiveActionStatus', '☁️ 远程指令已发出！家里电脑 30 秒内自动静默搜快手新片并回传（约 1~2 分钟自动刷新到当前页面，不用手动刷新）...');
+                  showToast('☁️ 已通知电脑搜新片，自动等待回传中...');
+                  pollCloudDramaUntilUpdated(prevUpdatedAt, 12);
+                } else {
+                  showDramaStatusBox('dramaLiveActionStatus', '⚠️ ' + msg);
+                }
+              }, {
+                requestRefreshRadar: true,
+                refreshRequestedAt: new Date().toISOString(),
+                refreshAccountId: accId
+              });
+              return;
+            }
+            showDramaStatusBox('dramaLiveActionStatus', '⚠️ 未连本机且未配置云同步 Token，请先在下方「☁️ 手机↔电脑同步设置」粘贴一次 Token 即可外网远程一键拉新片！');
             fetchDramaDashboard(true);
           })
           .finally(function () {

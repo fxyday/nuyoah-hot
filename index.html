@@ -5051,11 +5051,11 @@
             : (t2.consistency_status === 'FAILED' ? '<span class="d-badge d-badge-red">❌ 一致性拦截</span>' : '<span class="d-badge d-badge-amber">⏳ 待校验</span>');
           tHtml += '<div class="d-item-card">'
             + '<div class="card-head" style="margin-bottom:6px;">'
-            + '<span style="font-weight:800;font-size:14px;">#' + t2.id + ' 《' + escapeHtml(t2.drama_name) + '》</span>'
+            + '<span style="font-weight:800;font-size:14px;">#' + t2.id + ' ' + escapeHtml(t2.drama_name) + '</span>'
             + dStatusBadge(t2.status)
             + '</div>'
             + '<div style="font-size:12.5px;color:#374151;margin-bottom:6px;">' + escapeHtml(t2.work_title) + '</div>'
-            + '<div class="d-mount-pill">挂载通栏剧名：《' + escapeHtml(t2.promo_drama_name) + '》</div> ' + cBadge
+            + '<div class="d-mount-pill">挂载通栏剧名：' + escapeHtml(t2.promo_drama_name) + '</div> ' + cBadge
             + '<div class="card-hint" style="margin-top:7px;">'
             + '账号：<a class="d-link" href="' + escapeHtml(t2.account_profile_url || '#') + '" target="_blank">' + escapeHtml(t2.account_nickname) + ' ↗</a>'
             + ' ｜ 计划：<b>' + escapeHtml(t2.scheduled_time) + '</b>'
@@ -5135,7 +5135,7 @@
         for (var ci = 0; ci < filtered.length; ci++) {
           var item = filtered[ci];
           catHtml += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eef0f5;font-size:12.5px;">'
-            + '<div><b>《' + escapeHtml(item.drama_name) + '》</b> <span class="d-badge d-badge-blue">' + escapeHtml(item.genre) + '</span><div class="card-hint">' + escapeHtml(item.platform_channel) + '</div></div>'
+            + '<div><b>' + escapeHtml(item.drama_name) + '</b> <span class="d-badge d-badge-blue">' + escapeHtml(item.genre) + '</span><div class="card-hint">' + escapeHtml(item.platform_channel) + '</div></div>'
             + '<span class="d-badge ' + (item.status === 'active' ? 'd-badge-green' : 'd-badge-red') + '">' + (item.status === 'active' ? '在架可挂' : item.status) + '</span>'
             + '</div>';
         }
@@ -5420,7 +5420,7 @@
 
           html += '<div class="d-item-card">'
             + '<div class="card-head" style="margin-bottom:5px;">'
-            + '<span style="font-weight:800;font-size:13.5px;">' + (dispName ? ('《' + escapeHtml(dispName) + '》') : ('同行：' + escapeHtml(item.source_author || '快手短剧'))) + '</span>'
+            + '<span style="font-weight:800;font-size:13.5px;">' + (dispName ? ('' + escapeHtml(dispName) + '') : ('同行：' + escapeHtml(item.source_author || '快手短剧'))) + '</span>'
             + stBadge
             + '</div>'
             + '<div style="font-size:12px;margin-bottom:5px;">'
@@ -5525,7 +5525,7 @@
           var c = lastRadarCache[i];
           var rev = dramaReviewMap[c.source_photo_id] || {};
           if (rev.decision === 'approved') {
-            approved.push((approved.length + 1) + '. 剧名：《' + (rev.dramaName || '待补充剧名') + '》 | 点赞：' + c.likes + ' | 原视频链接：' + c.source_url);
+            approved.push((approved.length + 1) + '. 剧名：' + (rev.dramaName || '待补充剧名') + ' | 点赞：' + c.likes + ' | 原视频链接：' + c.source_url);
           }
         }
         if (!approved.length) {

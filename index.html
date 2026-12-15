@@ -1345,7 +1345,10 @@
         <div class="card">
           <div class="card-head">
             <span class="card-title">📈 纯自然流历史播放量面积走势（虚线 = 10,000 破万线）</span>
-            <span class="card-hint">已剥离 9 月底投流作品</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="card-hint">已剥离投流</span>
+              <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaTrendSvg" data-open="收起 ▴" data-close="展开走势 ▾">收起 ▴</button>
+            </div>
           </div>
           <div id="dramaTrendSvg" class="d-svg-wrap"></div>
         </div>
@@ -1353,13 +1356,18 @@
         <div class="card">
           <div class="card-head">
             <span class="card-title">🧭 实时流速避让仪表盘 &amp; 今日排期节点</span>
-            <span class="card-hint">流速超暂停线自动延后</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="card-hint">超暂停线自动延后</span>
+              <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaGaugeFoldBody" data-open="收起 ▴" data-close="展开仪表 ▾">收起 ▴</button>
+            </div>
           </div>
-          <div id="dramaSpeedGaugeSvg" class="d-svg-wrap" style="max-width:340px;margin:0 auto 10px;"></div>
-          <div id="dramaOverviewSlotsWrap" class="d-timeline"></div>
+          <div id="dramaGaugeFoldBody">
+            <div id="dramaSpeedGaugeSvg" class="d-svg-wrap" style="max-width:340px;margin:0 auto 10px;"></div>
+            <div id="dramaOverviewSlotsWrap" class="d-timeline"></div>
+          </div>
         </div>
 
-        <!-- Daily Screened Viral Video Audit Box (Direct Links + Approve/Reject + Collapsible + Filterable) -->
+        <!-- Daily Screened Viral Video Audit Box (Direct Links + Approve/Reject + Collapsible + Filterable + Cross-Device Sync) -->
         <div class="card">
           <div class="card-head">
             <span class="card-title">🔥 今日筛选待审爆款视频（点链接审片 · 决定是否发布）</span>
@@ -1369,6 +1377,37 @@
             </div>
           </div>
           <div id="dramaOverviewRadarBody">
+            <!-- Real-time Cross-Device Sync Status Strip & Collapsible Drawer -->
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 10px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);margin-bottom:8px;">
+              <span id="dramaCrossSyncBadge" style="font-size:11.5px;font-weight:700;color:var(--dm-deep);">⏳ 正在检测手机↔电脑同步通道...</span>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <button id="btnToggleCloudSyncDrawer" type="button" class="d-collapse-btn">☁️ 手机↔电脑同步 ▾</button>
+              </div>
+            </div>
+            <div id="dramaCloudSyncDrawer" class="hidden" style="padding:10px 12px;border-radius:10px;background:#fafbfc;border:1px dashed var(--dm-border-s);margin-bottom:10px;font-size:12px;line-height:1.55;">
+              <div style="font-weight:800;color:var(--dm-deep);margin-bottom:4px;">📱 解决手机审片与电脑不同步的 3 种方式（你之前手机通过的记录已完整保留）：</div>
+              <div style="margin-bottom:6px;">
+                <b>方式 1（同 Wi-Fi 免配置 · 最简单）：</b>手机连和电脑同一个 Wi-Fi，点开
+                <a id="dramaLanDirectLink" href="http://10.10.1.6:3789/toutiao/?tab=drama" target="_blank" class="d-link">http://10.10.1.6:3789/toutiao/?tab=drama ↗</a>
+                （每次点「通过」秒级直写电脑后台并推送网站）。
+              </div>
+              <div style="margin-bottom:6px;">
+                <b>方式 2（手机 4G/外网直连云同步）：</b>粘贴一次你的 GitHub 仓库写入 Token（仅保存在当前设备浏览器，绝不上传代码），即可在手机外网随时点通过、电脑 1 分钟内自动同步：
+                <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                  <input id="dramaGhTokenInput" type="password" class="d-review-input" placeholder="粘贴 GitHub Token (ghp_... / github_pat_...)" />
+                  <button id="btnSaveGhTokenAndSync" type="button" class="btn btn-primary" style="padding:6px 10px;font-size:12px;">💾 保存并立即同步到云端</button>
+                  <button id="btnClearGhToken" type="button" class="btn btn-soft" style="padding:6px 9px;font-size:12px;">清除</button>
+                </div>
+              </div>
+              <div>
+                <b>方式 3（免 Token 一键搬运手机已审记录）：</b>
+                <div class="btn-row" style="margin-top:4px;">
+                  <button id="btnExportSyncCode" type="button" class="btn btn-soft" style="padding:6px 10px;font-size:12px;">📤 复制本机已审同步码</button>
+                  <button id="btnImportSyncCode" type="button" class="btn btn-navy" style="padding:6px 10px;font-size:12px;">📥 粘贴导入手机已审记录</button>
+                </div>
+              </div>
+            </div>
+
             <div class="d-filter-row">
               <input id="dOvRadSearch" type="text" class="input" placeholder="🔍 搜作者 / 剧名 / 标题..." />
               <select id="dOvRadAudit" class="select">
@@ -1381,6 +1420,11 @@
                 <option value="0">点赞：全部(≥1000)</option>
                 <option value="1500">点赞 ≥ 1,500</option>
                 <option value="2000">点赞 ≥ 2,000</option>
+              </select>
+              <select id="dOvRadLimit" class="select">
+                <option value="3">先看前 3 条</option>
+                <option value="6">显示前 6 条</option>
+                <option value="999">显示全部</option>
               </select>
             </div>
             <div id="dramaOverviewRadarList"></div>
@@ -1428,10 +1472,26 @@
         <div class="card">
           <div class="card-head">
             <span class="card-title">📋 每日发布明细总表</span>
-            <span id="dramaTasksCountHint" class="card-hint">0 条任务</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span id="dramaTasksCountHint" class="card-hint">0 条任务</span>
+              <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaTasksFoldBody" data-open="收起 ▴" data-close="展开明细 ▾">收起 ▴</button>
+            </div>
           </div>
           <div class="card-hint" style="margin-bottom:8px;">含作品名称、发布账号（点击直达快手主页）、具体作品链接、计划/实际时间、发布状态及通栏变现任务挂载一致性核验</div>
-          <div id="dramaTasksList"></div>
+          <div id="dramaTasksFoldBody">
+            <div class="d-filter-row">
+              <input id="dTasksSearch" type="text" class="input" placeholder="🔍 搜剧名 / 标题..." />
+              <select id="dTasksStatus" class="select">
+                <option value="ALL">状态：全部</option>
+                <option value="SCHEDULED">⏳ 已排期等待</option>
+                <option value="PAUSED_VELOCITY">🟠 避让暂停</option>
+                <option value="READY_TO_PUBLISH">🚀 就绪待发</option>
+                <option value="PUBLISHED">✅ 已发布</option>
+                <option value="FAILED">❌ 失败/取消</option>
+              </select>
+            </div>
+            <div id="dramaTasksList"></div>
+          </div>
         </div>
       </div>
 
@@ -1440,7 +1500,10 @@
         <div class="card">
           <div class="card-head">
             <span class="card-title">🎯 破 10,000+ 自然流四大卡点几何环形仪</span>
-            <span class="card-hint">随每次新作品同步动态迭代</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="card-hint">动态迭代</span>
+              <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaBottlenecksWrap" data-open="收起 ▴" data-close="展开卡点 ▾">收起 ▴</button>
+            </div>
           </div>
           <div id="dramaBottlenecksWrap" class="d-ring-grid"></div>
         </div>
@@ -1448,14 +1511,18 @@
         <div class="card">
           <div class="card-head">
             <span class="card-title">🏆 自学习题材胜率权重（主推 vs 避坑）</span>
+            <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaGenresFoldBody" data-open="收起 ▴" data-close="展开权重 ▾">收起 ▴</button>
           </div>
-          <div id="dramaGenresWrap"></div>
-          <div id="dramaKeywordsWrap" style="margin-top:10px;font-size:12px;"></div>
+          <div id="dramaGenresFoldBody">
+            <div id="dramaGenresWrap"></div>
+            <div id="dramaKeywordsWrap" style="margin-top:10px;font-size:12px;"></div>
+          </div>
         </div>
 
         <div class="card">
           <div class="card-head">
             <span class="card-title">🕒 纯自然流各时段均播表现（深色=必发 · 绿=自学习3档）</span>
+            <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaHoursSvg" data-open="收起 ▴" data-close="展开时段 ▾">收起 ▴</button>
           </div>
           <div id="dramaHoursSvg" class="d-svg-wrap"></div>
         </div>
@@ -1463,6 +1530,14 @@
         <div class="card">
           <div class="card-head">
             <span class="card-title">💡 系统自动生成的下一条破万指令</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <select id="dRecPriority" class="select" style="width:auto;padding:4px 8px;font-size:11.5px;">
+                <option value="ALL">全部指令</option>
+                <option value="P0">仅 P0 必改</option>
+                <option value="P1">仅 P1 优化</option>
+              </select>
+              <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaRecsWrap" data-open="收起 ▴" data-close="展开指令 ▾">收起 ▴</button>
+            </div>
           </div>
           <div id="dramaRecsWrap"></div>
         </div>
@@ -1470,8 +1545,25 @@
         <div class="card">
           <div class="card-head">
             <span class="card-title">📚 持续学习迭代日志</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span id="dramaLearnLogCount" class="card-hint">0 条</span>
+              <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaLearnLogFoldBody" data-open="收起日志 ▴" data-close="展开日志 ▾">展开日志 ▾</button>
+            </div>
           </div>
-          <div id="dramaLearnLogWrap"></div>
+          <div id="dramaLearnLogPreview" class="card-hint" style="margin-bottom:6px;">默认折叠收起，点击右侧「展开日志」或下拉筛选查看</div>
+          <div id="dramaLearnLogFoldBody" class="hidden">
+            <div class="d-filter-row">
+              <select id="dLearnSource" class="select">
+                <option value="ALL">触发来源：全部</option>
+              </select>
+              <select id="dLearnLimit" class="select">
+                <option value="3">仅看最新 3 条</option>
+                <option value="10">最新 10 条</option>
+                <option value="999">显示全部</option>
+              </select>
+            </div>
+            <div id="dramaLearnLogWrap"></div>
+          </div>
         </div>
       </div>
 
@@ -1485,7 +1577,7 @@
               <button id="btnToggleRadarList" type="button" class="d-collapse-btn">收起 ▴</button>
             </div>
           </div>
-          <div class="card-hint" style="margin-bottom:8px;">点「↗ 打开原视频审片」核对左下角「观看全集」跳转剧名，填好精确剧名并点「✅ 审核通过可发」即可</div>
+          <div class="card-hint" style="margin-bottom:8px;">点「↗ 打开原视频审片」核对左下角「观看全集」跳转剧名，填好精确剧名并点「✅ 通过可发」即可</div>
           <div id="dramaRadarFoldBody">
             <div class="d-filter-row">
               <input id="dRadSearch" type="text" class="input" placeholder="🔍 搜作者 / 剧名..." />
@@ -1500,6 +1592,11 @@
                 <option value="1500">点赞 ≥ 1,500</option>
                 <option value="2000">点赞 ≥ 2,000</option>
               </select>
+              <select id="dRadLimit" class="select">
+                <option value="5">显示前 5 条</option>
+                <option value="10">显示前 10 条</option>
+                <option value="999">显示全部</option>
+              </select>
             </div>
             <div id="dramaRadarList"></div>
             <div class="btn-row" style="margin-top:8px;">
@@ -1513,9 +1610,21 @@
         <div class="card">
           <div class="card-head">
             <span class="card-title">✅ 可推广短剧有效库（保证可挂载「关联短剧变现任务」）</span>
-            <span id="dramaCatalogCount" class="card-hint">0 部</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span id="dramaCatalogCount" class="card-hint">0 部</span>
+              <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaCatalogFoldBody" data-open="收起 ▴" data-close="展开有效库 ▾">展开有效库 ▾</button>
+            </div>
           </div>
-          <div id="dramaCatalogList"></div>
+          <div id="dramaCatalogFoldBody" class="hidden">
+            <div class="d-filter-row">
+              <select id="dCatStatus" class="select">
+                <option value="ALL">状态：全部</option>
+                <option value="active">在架可挂</option>
+                <option value="expired">已下架</option>
+              </select>
+            </div>
+            <div id="dramaCatalogList"></div>
+          </div>
         </div>
       </div>
 
@@ -1531,15 +1640,25 @@
         <div class="card">
           <div class="card-head">
             <span class="card-title">⚡ 上一条作品实时流速监控（虚线暂停 · 平稳放行）</span>
+            <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaVelTableFold" data-open="收起明细 ▴" data-close="展开采样表 ▾">展开采样表 ▾</button>
           </div>
           <div id="dramaVelocitySvg" class="d-svg-wrap"></div>
-          <div style="overflow-x:auto;margin-top:10px;">
-            <table class="d-mini-table">
-              <thead>
-                <tr><th>采样时间</th><th>作品</th><th>播放</th><th>流速(/时)</th><th>判定</th></tr>
-              </thead>
-              <tbody id="dramaVelTableBody"></tbody>
-            </table>
+          <div id="dramaVelTableFold" class="hidden" style="margin-top:10px;">
+            <div class="d-filter-row">
+              <select id="dVelDecision" class="select">
+                <option value="ALL">判定：全部</option>
+                <option value="SURGING_PAUSE">避让暂停</option>
+                <option value="CALM_ALLOW">平稳放行</option>
+              </select>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="d-mini-table">
+                <thead>
+                  <tr><th>采样时间</th><th>作品</th><th>播放</th><th>流速(/时)</th><th>判定</th></tr>
+                </thead>
+                <tbody id="dramaVelTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -4748,45 +4867,9 @@
         renderDramaHistoryTable(allHist);
         renderDramaRadarBoxes(bundle.radarCandidates || []);
 
-        // Daily Publish Tasks Cards
-        $('dramaTasksCountHint').textContent = tasks.length + ' 条任务';
-        if (!tasks.length) {
-          $('dramaTasksList').innerHTML = '<div class="card-hint" style="padding:18px 0;text-align:center;">暂无排期发布记录。在电脑本地后台完成选剧去重排期后，点击「同步到头条网站」即可在这里随时查阅每条发布明细。</div>';
-        } else {
-          var tHtml = '';
-          for (var tk = 0; tk < tasks.length; tk++) {
-            var t = tasks[tk];
-            var cBadge = t.consistency_status === 'PASSED'
-              ? '<span class="d-badge d-badge-green">✅ 三重一致通过</span>'
-              : (t.consistency_status === 'FAILED' ? '<span class="d-badge d-badge-red">❌ 一致性拦截</span>' : '<span class="d-badge d-badge-amber">⏳ 待校验</span>');
-            tHtml += '<div class="d-item-card">'
-              + '<div class="card-head" style="margin-bottom:6px;">'
-              + '<span style="font-weight:800;font-size:14px;">#' + t.id + ' 《' + escapeHtml(t.drama_name) + '》</span>'
-              + dStatusBadge(t.status)
-              + '</div>'
-              + '<div style="font-size:12.5px;color:#374151;margin-bottom:6px;">' + escapeHtml(t.work_title) + '</div>'
-              + '<div class="d-mount-pill">挂载通栏剧名：《' + escapeHtml(t.promo_drama_name) + '》</div> ' + cBadge
-              + '<div class="card-hint" style="margin-top:7px;">'
-              + '账号：<a class="d-link" href="' + escapeHtml(t.account_profile_url || '#') + '" target="_blank">' + escapeHtml(t.account_nickname) + ' ↗</a>'
-              + ' ｜ 计划：<b>' + escapeHtml(t.scheduled_time) + '</b>'
-              + (t.actual_publish_time ? (' ｜ 实际：<b>' + escapeHtml(t.actual_publish_time) + '</b>') : '')
-              + '</div>'
-              + (t.pause_reason ? ('<div style="font-size:11.5px;color:#b45309;margin-top:4px;">⏸️ 避让原因：' + escapeHtml(t.pause_reason) + '</div>') : '')
-              + (t.failure_reason ? ('<div style="font-size:11.5px;color:#dc2626;margin-top:4px;">❌ 失败原因：' + escapeHtml(t.failure_reason) + '</div>') : '')
-              + '<div class="btn-row" style="margin-top:8px;">'
-              + '<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t.work_title) + '">📋 复制标题</button>'
-              + (t.pinned_comment ? ('<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t.pinned_comment) + '">💬 复制置顶评论</button>') : '')
-              + (t.published_work_url ? ('<a class="btn btn-soft" href="' + escapeHtml(t.published_work_url) + '" target="_blank">↗ 直达发布作品</a>') : '')
-              + '</div></div>';
-          }
-          $('dramaTasksList').innerHTML = tHtml;
-          var copyBtns = $('dramaTasksList').querySelectorAll('.drama-copy-btn');
-          for (var cb = 0; cb < copyBtns.length; cb++) {
-            (function (b) {
-              b.onclick = function () { copyText(b.getAttribute('data-copy'), '已复制文案'); };
-            })(copyBtns[cb]);
-          }
-        }
+        // Daily Publish Tasks Cards (filterable by status & search)
+        lastTasksCache = tasks;
+        renderDramaTasksList();
 
         // Learning: Geometric Radial Donut Rings for the 4 Bottlenecks
         var bWrap = '';
@@ -4849,42 +4932,36 @@
         }
         renderSvgBarChart('dramaHoursSvg', hrItems, { minMax: 1000 });
 
-        // Learning: Recommendations & Log
-        var recHtml = '';
-        var recs = bundle.actionRecommendations || [];
-        for (var ri = 0; ri < recs.length; ri++) {
-          var r = recs[ri];
-          recHtml += '<div class="d-rec ' + (r.priority === 'P1' ? 'p1' : '') + '">'
-            + '<div style="font-weight:800;margin-bottom:3px;"><span class="d-badge ' + (r.priority === 'P0' ? 'd-badge-red' : 'd-badge-blue') + '">' + escapeHtml(r.priority) + '</span> ' + escapeHtml(r.title) + '</div>'
-            + '<div style="color:#4b5563;">' + escapeHtml(r.detail) + '</div></div>';
-        }
-        $('dramaRecsWrap').innerHTML = recHtml;
+        // Learning: Recommendations & Learning Iteration Log (filterable + default collapsed)
+        lastRecsCache = bundle.actionRecommendations || [];
+        renderDramaRecsList();
 
-        var lhHtml = '';
-        var lh = bundle.learningHistory || [];
-        for (var li = 0; li < lh.length; li++) {
-          lhHtml += '<div style="padding:8px 0;border-bottom:1px solid #eef0f5;font-size:12px;">'
-            + '<div style="display:flex;justify-content:space-between;"><b>' + escapeHtml(lh[li].created_at) + '</b><span class="d-badge d-badge-blue">' + escapeHtml(lh[li].trigger_source) + '</span></div>'
-            + '<div class="card-hint" style="margin-top:3px;">' + escapeHtml(lh[li].summary_text) + '</div></div>';
-        }
-        $('dramaLearnLogWrap').innerHTML = lhHtml || '<div class="card-hint">暂无迭代日志</div>';
-
-        // Radar already rendered via renderDramaRadarBoxes() above; now render Promo Catalog
-
-        var cats = dramaData.promoCatalog || [];
-        $('dramaCatalogCount').textContent = cats.length + ' 部';
-        if (!cats.length) {
-          $('dramaCatalogList').innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">尚未录入可推广有效剧目。请在本地后台录入手机端「添加通栏→短剧推广」确认可挂的剧名。</div>';
-        } else {
-          var catHtml = '';
-          for (var ci = 0; ci < cats.length; ci++) {
-            var item = cats[ci];
-            catHtml += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eef0f5;font-size:12.5px;">'
-              + '<div><b>《' + escapeHtml(item.drama_name) + '》</b> <span class="d-badge d-badge-blue">' + escapeHtml(item.genre) + '</span><div class="card-hint">' + escapeHtml(item.platform_channel) + '</div></div>'
-              + '<span class="d-badge ' + (item.status === 'active' ? 'd-badge-green' : 'd-badge-red') + '">' + (item.status === 'active' ? '在架可挂' : item.status) + '</span>'
-              + '</div>';
+        lastLearnLogsCache = bundle.learningHistory || [];
+        var srcSel = $('dLearnSource');
+        if (srcSel) {
+          var prevSrc = srcSel.value || 'ALL';
+          var seenSrc = {};
+          var sOpts = '<option value="ALL">触发来源：全部 (' + lastLearnLogsCache.length + ')</option>';
+          for (var ls = 0; ls < lastLearnLogsCache.length; ls++) {
+            var snm = lastLearnLogsCache[ls].trigger_source || '';
+            if (snm && !seenSrc[snm]) {
+              seenSrc[snm] = true;
+              sOpts += '<option value="' + escapeHtml(snm) + '"' + (prevSrc === snm ? ' selected' : '') + '>' + escapeHtml(snm) + '</option>';
+            }
           }
-          $('dramaCatalogList').innerHTML = catHtml;
+          srcSel.innerHTML = sOpts;
+        }
+        renderDramaLearnLogs();
+
+        // Radar already rendered via renderDramaRadarBoxes() above; now render Promo Catalog (filterable)
+        lastCatalogCache = dramaData.promoCatalog || [];
+        renderDramaCatalogList();
+
+        // Update LAN Direct Link in sync drawer
+        if ($('dramaLanDirectLink') && dramaData.lanStudioUrl) {
+          var lanUrl = dramaData.lanStudioUrl + '/toutiao/?tab=drama';
+          $('dramaLanDirectLink').href = lanUrl;
+          $('dramaLanDirectLink').textContent = lanUrl + ' ↗';
         }
 
         // Slots & Velocity (sync to both Overview & Velocity sub-views!)
@@ -4919,21 +4996,12 @@
           okLabel: '平稳线 ' + (gate.resumeThresholdVph || 300) + '/时'
         });
 
-        var vRows = '';
-        for (var vr = snaps.length - 1; vr >= 0; vr--) {
-          var sn = snaps[vr];
-          vRows += '<tr>'
-            + '<td style="white-space:nowrap;">' + escapeHtml(String(sn.recorded_at || '').slice(5, 16)) + '</td>'
-            + '<td>' + escapeHtml(sn.work_title || '') + '</td>'
-            + '<td><b>' + dFmtNum(sn.views) + '</b></td>'
-            + '<td><b>' + dFmtNum(sn.views_per_hour) + '</b></td>'
-            + '<td>' + (sn.status_decision === 'SURGING_PAUSE' ? '<span class="d-badge d-badge-amber">避让暂停</span>' : '<span class="d-badge d-badge-green">平稳放行</span>') + '</td>'
-            + '</tr>';
-        }
-        $('dramaVelTableBody').innerHTML = vRows;
+        lastVelSnapsCache = snaps;
+        renderDramaVelTable();
       }
 
       var DRAMA_REVIEW_KEY = 'ks_drama_review_decisions_v1';
+      var DRAMA_GH_TOKEN_KEY = 'ks_drama_gh_token_v1';
       var dramaReviewMap = {};
       try {
         var rawRev = localStorage.getItem(DRAMA_REVIEW_KEY);
@@ -4944,6 +5012,294 @@
       var dramaTabRadarOpen = true;
       var lastHistCache = [];
       var lastRadarCache = [];
+      var lastTasksCache = [];
+      var lastRecsCache = [];
+      var lastLearnLogsCache = [];
+      var lastCatalogCache = [];
+      var lastVelSnapsCache = [];
+      var pcBackendOnline = false;
+
+      function getSavedGhToken() {
+        try { return (localStorage.getItem(DRAMA_GH_TOKEN_KEY) || '').trim(); } catch (e) { return ''; }
+      }
+
+      function renderDramaTasksList() {
+        var list = lastTasksCache || [];
+        var kw = ($('dTasksSearch') ? $('dTasksSearch').value.trim().toLowerCase() : '');
+        var fSt = ($('dTasksStatus') ? $('dTasksStatus').value : 'ALL');
+        var filtered = [];
+        for (var i = 0; i < list.length; i++) {
+          var t = list[i];
+          if (fSt !== 'ALL') {
+            if (fSt === 'FAILED' && t.status !== 'FAILED' && t.status !== 'CANCELLED') continue;
+            if (fSt !== 'FAILED' && t.status !== fSt) continue;
+          }
+          if (kw) {
+            var hay = ((t.drama_name || '') + ' ' + (t.work_title || '') + ' ' + (t.promo_drama_name || '')).toLowerCase();
+            if (hay.indexOf(kw) === -1) continue;
+          }
+          filtered.push(t);
+        }
+        if ($('dramaTasksCountHint')) $('dramaTasksCountHint').textContent = filtered.length + ' / ' + list.length + ' 条任务';
+        if (!$('dramaTasksList')) return;
+        if (!filtered.length) {
+          $('dramaTasksList').innerHTML = '<div class="card-hint" style="padding:18px 0;text-align:center;">暂无匹配的排期发布记录。在审片池填好剧名点通过后，点「🚀 更新审片」即可自动入队静默发布。</div>';
+          return;
+        }
+        var tHtml = '';
+        for (var tk = 0; tk < filtered.length; tk++) {
+          var t2 = filtered[tk];
+          var cBadge = t2.consistency_status === 'PASSED'
+            ? '<span class="d-badge d-badge-green">✅ 三重一致通过</span>'
+            : (t2.consistency_status === 'FAILED' ? '<span class="d-badge d-badge-red">❌ 一致性拦截</span>' : '<span class="d-badge d-badge-amber">⏳ 待校验</span>');
+          tHtml += '<div class="d-item-card">'
+            + '<div class="card-head" style="margin-bottom:6px;">'
+            + '<span style="font-weight:800;font-size:14px;">#' + t2.id + ' 《' + escapeHtml(t2.drama_name) + '》</span>'
+            + dStatusBadge(t2.status)
+            + '</div>'
+            + '<div style="font-size:12.5px;color:#374151;margin-bottom:6px;">' + escapeHtml(t2.work_title) + '</div>'
+            + '<div class="d-mount-pill">挂载通栏剧名：《' + escapeHtml(t2.promo_drama_name) + '》</div> ' + cBadge
+            + '<div class="card-hint" style="margin-top:7px;">'
+            + '账号：<a class="d-link" href="' + escapeHtml(t2.account_profile_url || '#') + '" target="_blank">' + escapeHtml(t2.account_nickname) + ' ↗</a>'
+            + ' ｜ 计划：<b>' + escapeHtml(t2.scheduled_time) + '</b>'
+            + (t2.actual_publish_time ? (' ｜ 实际：<b>' + escapeHtml(t2.actual_publish_time) + '</b>') : '')
+            + '</div>'
+            + (t2.pause_reason ? ('<div style="font-size:11.5px;color:#b45309;margin-top:4px;">⏸️ 避让原因：' + escapeHtml(t2.pause_reason) + '</div>') : '')
+            + (t2.failure_reason ? ('<div style="font-size:11.5px;color:#dc2626;margin-top:4px;">❌ 失败原因：' + escapeHtml(t2.failure_reason) + '</div>') : '')
+            + '<div class="btn-row" style="margin-top:8px;">'
+            + '<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.work_title) + '">📋 复制标题</button>'
+            + (t2.pinned_comment ? ('<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.pinned_comment) + '">💬 复制置顶评论</button>') : '')
+            + (t2.published_work_url ? ('<a class="btn btn-soft" href="' + escapeHtml(t2.published_work_url) + '" target="_blank">↗ 直达发布作品</a>') : '')
+            + '</div></div>';
+        }
+        $('dramaTasksList').innerHTML = tHtml;
+        var copyBtns = $('dramaTasksList').querySelectorAll('.drama-copy-btn');
+        for (var cb = 0; cb < copyBtns.length; cb++) {
+          (function (b) {
+            b.onclick = function () { copyText(b.getAttribute('data-copy'), '已复制文案'); };
+          })(copyBtns[cb]);
+        }
+      }
+
+      function renderDramaRecsList() {
+        var recs = lastRecsCache || [];
+        var fPri = ($('dRecPriority') ? $('dRecPriority').value : 'ALL');
+        var recHtml = '';
+        for (var ri = 0; ri < recs.length; ri++) {
+          var r = recs[ri];
+          if (fPri !== 'ALL' && r.priority !== fPri) continue;
+          recHtml += '<div class="d-rec ' + (r.priority === 'P1' ? 'p1' : '') + '">'
+            + '<div style="font-weight:800;margin-bottom:3px;"><span class="d-badge ' + (r.priority === 'P0' ? 'd-badge-red' : 'd-badge-blue') + '">' + escapeHtml(r.priority) + '</span> ' + escapeHtml(r.title) + '</div>'
+            + '<div style="color:#4b5563;">' + escapeHtml(r.detail) + '</div></div>';
+        }
+        if ($('dramaRecsWrap')) $('dramaRecsWrap').innerHTML = recHtml || '<div class="card-hint">无匹配指令</div>';
+      }
+
+      function renderDramaLearnLogs() {
+        var lh = lastLearnLogsCache || [];
+        var fSrc = ($('dLearnSource') ? $('dLearnSource').value : 'ALL');
+        var limit = Number($('dLearnLimit') ? $('dLearnLimit').value : 3);
+        var filtered = [];
+        for (var i = 0; i < lh.length; i++) {
+          if (fSrc !== 'ALL' && lh[i].trigger_source !== fSrc) continue;
+          filtered.push(lh[i]);
+        }
+        if ($('dramaLearnLogCount')) $('dramaLearnLogCount').textContent = filtered.length + ' / ' + lh.length + ' 条';
+        if ($('dramaLearnLogPreview')) {
+          $('dramaLearnLogPreview').textContent = lh.length
+            ? ('最新：' + lh[0].created_at + ' [' + lh[0].trigger_source + '] ' + String(lh[0].summary_text || '').slice(0, 62) + '...')
+            : '暂无迭代日志';
+        }
+        var shown = filtered.slice(0, limit);
+        var lhHtml = '';
+        for (var li = 0; li < shown.length; li++) {
+          lhHtml += '<div style="padding:8px 0;border-bottom:1px solid #eef0f5;font-size:12px;">'
+            + '<div style="display:flex;justify-content:space-between;"><b>' + escapeHtml(shown[li].created_at) + '</b><span class="d-badge d-badge-blue">' + escapeHtml(shown[li].trigger_source) + '</span></div>'
+            + '<div class="card-hint" style="margin-top:3px;">' + escapeHtml(shown[li].summary_text) + '</div></div>';
+        }
+        if ($('dramaLearnLogWrap')) $('dramaLearnLogWrap').innerHTML = lhHtml || '<div class="card-hint">暂无匹配迭代日志</div>';
+      }
+
+      function renderDramaCatalogList() {
+        var cats = lastCatalogCache || [];
+        var fSt = ($('dCatStatus') ? $('dCatStatus').value : 'ALL');
+        var filtered = [];
+        for (var i = 0; i < cats.length; i++) {
+          if (fSt !== 'ALL' && cats[i].status !== fSt) continue;
+          filtered.push(cats[i]);
+        }
+        if ($('dramaCatalogCount')) $('dramaCatalogCount').textContent = filtered.length + ' 部';
+        if (!$('dramaCatalogList')) return;
+        if (!filtered.length) {
+          $('dramaCatalogList').innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">暂无匹配的可推广有效剧目。</div>';
+          return;
+        }
+        var catHtml = '';
+        for (var ci = 0; ci < filtered.length; ci++) {
+          var item = filtered[ci];
+          catHtml += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eef0f5;font-size:12.5px;">'
+            + '<div><b>《' + escapeHtml(item.drama_name) + '》</b> <span class="d-badge d-badge-blue">' + escapeHtml(item.genre) + '</span><div class="card-hint">' + escapeHtml(item.platform_channel) + '</div></div>'
+            + '<span class="d-badge ' + (item.status === 'active' ? 'd-badge-green' : 'd-badge-red') + '">' + (item.status === 'active' ? '在架可挂' : item.status) + '</span>'
+            + '</div>';
+        }
+        $('dramaCatalogList').innerHTML = catHtml;
+      }
+
+      function renderDramaVelTable() {
+        var snaps = lastVelSnapsCache || [];
+        var fDec = ($('dVelDecision') ? $('dVelDecision').value : 'ALL');
+        var vRows = '';
+        for (var vr = snaps.length - 1; vr >= 0; vr--) {
+          var sn = snaps[vr];
+          if (fDec !== 'ALL' && sn.status_decision !== fDec) continue;
+          vRows += '<tr>'
+            + '<td style="white-space:nowrap;">' + escapeHtml(String(sn.recorded_at || '').slice(5, 16)) + '</td>'
+            + '<td>' + escapeHtml(sn.work_title || '') + '</td>'
+            + '<td><b>' + dFmtNum(sn.views) + '</b></td>'
+            + '<td><b>' + dFmtNum(sn.views_per_hour) + '</b></td>'
+            + '<td>' + (sn.status_decision === 'SURGING_PAUSE' ? '<span class="d-badge d-badge-amber">避让暂停</span>' : '<span class="d-badge d-badge-green">平稳放行</span>') + '</td>'
+            + '</tr>';
+        }
+        if ($('dramaVelTableBody')) $('dramaVelTableBody').innerHTML = vRows || '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:12px;">无匹配采样记录</td></tr>';
+      }
+
+      function updateCrossSyncBadge() {
+        var el = $('dramaCrossSyncBadge');
+        if (!el) return;
+        var hasGh = Boolean(getSavedGhToken());
+        if (pcBackendOnline) {
+          el.textContent = '🟢 已实时联通电脑后台（审片自动双向同步电脑+网站）';
+          el.style.color = 'var(--dm-ok)';
+        } else if (hasGh) {
+          el.textContent = '☁️ 手机云同步已开启（4G/外网审片自动写回仓库，电脑1分钟内同步）';
+          el.style.color = 'var(--dm-deep)';
+        } else {
+          el.textContent = '🟡 当前仅本机浏览器暂存（点右侧「手机↔电脑同步」即可跨端同步）';
+          el.style.color = '#9a6b3e';
+        }
+      }
+
+      function probePcBackendConnection() {
+        fetch(getLocalApiBase() + '/api/accounts', { cache: 'no-store' })
+          .then(function (r) {
+            pcBackendOnline = r.ok;
+            updateCrossSyncBadge();
+          })
+          .catch(function () {
+            pcBackendOnline = false;
+            updateCrossSyncBadge();
+          });
+      }
+
+      function utf8ToBase64(str) {
+        return btoa(unescape(encodeURIComponent(str)));
+      }
+
+      function base64ToUtf8(b64) {
+        return decodeURIComponent(escape(atob(b64)));
+      }
+
+      function pushReviewsToGitHubCloud(requestAutoPublish, onDone) {
+        var tok = getSavedGhToken();
+        if (!tok) {
+          if (onDone) onDone(false, '未配置 GitHub 云同步 Token');
+          return;
+        }
+        var apiUrl = 'https://api.github.com/repos/lllfxy/toutiao-hot/contents/drama-reviews.json';
+        var headers = {
+          'Authorization': 'Bearer ' + tok,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+        fetch(apiUrl + '?t=' + Date.now(), { headers: headers, cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : {}; })
+          .then(function (meta) {
+            var existingReviews = {};
+            if (meta && meta.content) {
+              try {
+                var parsed = JSON.parse(base64ToUtf8(String(meta.content).replace(/\s+/g, '')));
+                if (parsed && parsed.reviews) existingReviews = parsed.reviews;
+              } catch (e) {}
+            }
+            var merged = {};
+            for (var k in existingReviews) {
+              if (Object.prototype.hasOwnProperty.call(existingReviews, k)) merged[k] = existingReviews[k];
+            }
+            for (var k2 in dramaReviewMap) {
+              if (Object.prototype.hasOwnProperty.call(dramaReviewMap, k2) && dramaReviewMap[k2] && dramaReviewMap[k2].decision) {
+                merged[k2] = {
+                  decision: dramaReviewMap[k2].decision,
+                  dramaName: dramaReviewMap[k2].dramaName || '',
+                  genre: dramaReviewMap[k2].genre || '年代农村亲情',
+                  updatedAt: dramaReviewMap[k2].updatedAt || new Date().toISOString(),
+                  source: 'mobile_cloud'
+                };
+              }
+            }
+            var bodyObj = {
+              updatedAt: new Date().toISOString(),
+              requestAutoPublish: Boolean(requestAutoPublish),
+              reviews: merged
+            };
+            var putPayload = {
+              message: 'chore(mobile-review): sync drama review decisions from mobile',
+              content: utf8ToBase64(JSON.stringify(bodyObj, null, 2)),
+              branch: 'main'
+            };
+            if (meta && meta.sha) putPayload.sha = meta.sha;
+            return fetch(apiUrl, {
+              method: 'PUT',
+              headers: headers,
+              body: JSON.stringify(putPayload)
+            });
+          })
+          .then(function (putRes) {
+            if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+            if (onDone) onDone(true, '☁️ 已实时同步至云端！电脑端 1 分钟内自动同步审片状态');
+          })
+          .catch(function (err) {
+            if (onDone) onDone(false, '云端同步失败（请检查 Token 是否有 lllfxy/toutiao-hot 仓库 Contents 读写权限）：' + (err && err.message ? err.message : ''));
+          });
+      }
+
+      function buildAllReviewPayloadArray() {
+        var arr = [];
+        for (var k in dramaReviewMap) {
+          if (!Object.prototype.hasOwnProperty.call(dramaReviewMap, k)) continue;
+          var rev = dramaReviewMap[k];
+          if (rev && rev.decision) {
+            arr.push({
+              photoId: k,
+              decision: rev.decision,
+              dramaName: rev.dramaName || '',
+              genre: rev.genre || '年代农村亲情'
+            });
+          }
+        }
+        return arr;
+      }
+
+      function instantSyncReviewDecision(singleReview) {
+        var accId = dramaSelectedAccountId || 1;
+        if (pcBackendOnline) {
+          fetch(getLocalApiBase() + '/api/accounts/' + accId + '/reviews/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reviews: [singleReview], pushWeb: true })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              if (res && res.ok) showToast('✅ 已同步至电脑后台并自动更新线上网站！');
+            })
+            .catch(function () {});
+        } else if (getSavedGhToken()) {
+          pushReviewsToGitHubCloud(false, function (ok, msg) {
+            showToast(ok ? '☁️ 已同步至云端，电脑端刷新即可看到！' : msg);
+          });
+        } else {
+          showToast('⚠️ 已暂存在本机；点上方「☁️ 手机↔电脑同步」即可传给电脑！');
+        }
+      }
 
       function saveDramaReviews() {
         try { localStorage.setItem(DRAMA_REVIEW_KEY, JSON.stringify(dramaReviewMap)); } catch (e) {}
@@ -5004,10 +5360,11 @@
         if ($('dramaHistoryTableBody')) $('dramaHistoryTableBody').innerHTML = hRows;
       }
 
-      function buildRadarAuditCards(rads, searchId, auditId, likesId, listElId, countElId) {
+      function buildRadarAuditCards(rads, searchId, auditId, likesId, limitId, listElId, countElId) {
         var kw = ($(searchId) ? $(searchId).value.trim().toLowerCase() : '');
         var fAudit = ($(auditId) ? $(auditId).value : 'ALL');
         var minL = Number($(likesId) ? $(likesId).value : 0);
+        var maxShow = Number($(limitId) ? $(limitId).value : 999);
 
         var filtered = [];
         for (var i = 0; i < rads.length; i++) {
@@ -5031,8 +5388,9 @@
           return;
         }
 
+        var showLen = Math.min(filtered.length, maxShow);
         var html = '';
-        for (var j = 0; j < filtered.length; j++) {
+        for (var j = 0; j < showLen; j++) {
           var item = filtered[j].c;
           var rev2 = filtered[j].rev;
           var st = filtered[j].auditSt;
@@ -5113,9 +5471,9 @@
                 if (inp) inp.focus();
                 return;
               }
-              dramaReviewMap[p] = { decision: 'approved', dramaName: nm, genre: gn, updatedAt: new Date().toLocaleString('zh-CN') };
+              dramaReviewMap[p] = { decision: 'approved', dramaName: nm, genre: gn, updatedAt: new Date().toISOString() };
               saveDramaReviews();
-              showToast('已通过《' + nm + '》！点下方「🚀 更新审片」即可检测账号并静默择优发布');
+              instantSyncReviewDecision({ photoId: p, decision: 'approved', dramaName: nm, genre: gn });
               renderDramaRadarBoxes(lastRadarCache);
             };
           })(appBtns[a]);
@@ -5127,8 +5485,9 @@
               var p = b.getAttribute('data-pid');
               if (!dramaReviewMap[p]) dramaReviewMap[p] = {};
               dramaReviewMap[p].decision = 'rejected';
+              dramaReviewMap[p].updatedAt = new Date().toISOString();
               saveDramaReviews();
-              showToast('已标记淘汰该视频');
+              instantSyncReviewDecision({ photoId: p, decision: 'rejected', dramaName: dramaReviewMap[p].dramaName || '', genre: dramaReviewMap[p].genre || '' });
               renderDramaRadarBoxes(lastRadarCache);
             };
           })(rejBtns[rj]);
@@ -5138,8 +5497,8 @@
       function renderDramaRadarBoxes(rads) {
         if (rads) lastRadarCache = rads;
         var list = lastRadarCache || [];
-        buildRadarAuditCards(list, 'dOvRadSearch', 'dOvRadAudit', 'dOvRadLikes', 'dramaOverviewRadarList', 'dramaOverviewRadarCount');
-        buildRadarAuditCards(list, 'dRadSearch', 'dRadAudit', 'dRadLikes', 'dramaRadarList', 'dramaRadarCount');
+        buildRadarAuditCards(list, 'dOvRadSearch', 'dOvRadAudit', 'dOvRadLikes', 'dOvRadLimit', 'dramaOverviewRadarList', 'dramaOverviewRadarCount');
+        buildRadarAuditCards(list, 'dRadSearch', 'dRadAudit', 'dRadLikes', 'dRadLimit', 'dramaRadarList', 'dramaRadarCount');
       }
 
       function copyApprovedListToAi() {
@@ -5185,14 +5544,119 @@
       if ($('dOvRadSearch')) $('dOvRadSearch').oninput = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dOvRadAudit')) $('dOvRadAudit').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dOvRadLikes')) $('dOvRadLikes').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
+      if ($('dOvRadLimit')) $('dOvRadLimit').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dRadSearch')) $('dRadSearch').oninput = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dRadAudit')) $('dRadAudit').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dRadLikes')) $('dRadLikes').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
+      if ($('dRadLimit')) $('dRadLimit').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
+      if ($('dTasksSearch')) $('dTasksSearch').oninput = function () { renderDramaTasksList(); };
+      if ($('dTasksStatus')) $('dTasksStatus').onchange = function () { renderDramaTasksList(); };
+      if ($('dRecPriority')) $('dRecPriority').onchange = function () { renderDramaRecsList(); };
+      if ($('dLearnSource')) $('dLearnSource').onchange = function () { renderDramaLearnLogs(); };
+      if ($('dLearnLimit')) $('dLearnLimit').onchange = function () { renderDramaLearnLogs(); };
+      if ($('dCatStatus')) $('dCatStatus').onchange = function () { renderDramaCatalogList(); };
+      if ($('dVelDecision')) $('dVelDecision').onchange = function () { renderDramaVelTable(); };
       if ($('btnCopyApprovedDramas')) $('btnCopyApprovedDramas').onclick = copyApprovedListToAi;
       if ($('btnCopyApprovedDramas2')) $('btnCopyApprovedDramas2').onclick = copyApprovedListToAi;
 
+      // Bind generic fold buttons across all Drama cards
+      var dFoldBtns = document.querySelectorAll('.d-fold-btn');
+      for (var df = 0; df < dFoldBtns.length; df++) {
+        (function (btn) {
+          btn.onclick = function () {
+            var targetId = btn.getAttribute('data-dfold');
+            var target = $(targetId);
+            if (!target) return;
+            var isHidden = target.classList.contains('hidden');
+            target.classList.toggle('hidden', !isHidden);
+            btn.textContent = isHidden ? (btn.getAttribute('data-open') || '收起 ▴') : (btn.getAttribute('data-close') || '展开 ▾');
+          };
+        })(dFoldBtns[df]);
+      }
+
+      // Bind Cross-Device Sync Drawer & Actions
+      if ($('dramaGhTokenInput') && getSavedGhToken()) {
+        $('dramaGhTokenInput').value = getSavedGhToken();
+      }
+      if ($('btnToggleCloudSyncDrawer')) {
+        $('btnToggleCloudSyncDrawer').onclick = function () {
+          var dr = $('dramaCloudSyncDrawer');
+          if (!dr) return;
+          var willOpen = dr.classList.contains('hidden');
+          dr.classList.toggle('hidden', !willOpen);
+          $('btnToggleCloudSyncDrawer').textContent = willOpen ? '收起同步设置 ▴' : '☁️ 手机↔电脑同步 ▾';
+        };
+      }
+      if ($('btnSaveGhTokenAndSync')) {
+        $('btnSaveGhTokenAndSync').onclick = function () {
+          var v = $('dramaGhTokenInput') ? $('dramaGhTokenInput').value.trim() : '';
+          if (!v) { showToast('请先粘贴 GitHub Token'); return; }
+          try { localStorage.setItem(DRAMA_GH_TOKEN_KEY, v); } catch (e) {}
+          updateCrossSyncBadge();
+          showToast('正在将本机全部已审记录推送到云端...');
+          pushReviewsToGitHubCloud(false, function (ok, msg) {
+            showToast(msg);
+          });
+        };
+      }
+      if ($('btnClearGhToken')) {
+        $('btnClearGhToken').onclick = function () {
+          try { localStorage.removeItem(DRAMA_GH_TOKEN_KEY); } catch (e) {}
+          if ($('dramaGhTokenInput')) $('dramaGhTokenInput').value = '';
+          updateCrossSyncBadge();
+          showToast('已清除本机云同步 Token');
+        };
+      }
+      if ($('btnExportSyncCode')) {
+        $('btnExportSyncCode').onclick = function () {
+          var arr = buildAllReviewPayloadArray();
+          if (!arr.length) { showToast('当前本机暂无已审核记录可导出'); return; }
+          var code = 'KSREV1:' + utf8ToBase64(JSON.stringify(arr));
+          copyText(code, '已复制 ' + arr.length + ' 条手机审片同步码！在电脑网页点「📥 粘贴导入」即可立刻同步');
+        };
+      }
+      if ($('btnImportSyncCode')) {
+        $('btnImportSyncCode').onclick = function () {
+          var raw = prompt('请粘贴手机端复制的审片同步码（以 KSREV1: 开头）：', '');
+          if (!raw || !raw.trim()) return;
+          var s = raw.trim();
+          if (s.indexOf('KSREV1:') === 0) s = s.slice(7);
+          try {
+            var arr = JSON.parse(base64ToUtf8(s));
+            if (!Array.isArray(arr) || !arr.length) throw new Error('格式为空');
+            for (var i = 0; i < arr.length; i++) {
+              var it = arr[i];
+              if (it.photoId && it.decision) {
+                dramaReviewMap[it.photoId] = {
+                  decision: it.decision,
+                  dramaName: it.dramaName || '',
+                  genre: it.genre || '年代农村亲情',
+                  updatedAt: new Date().toISOString()
+                };
+              }
+            }
+            saveDramaReviews();
+            renderDramaRadarBoxes(lastRadarCache);
+            if (pcBackendOnline) {
+              fetch(getLocalApiBase() + '/api/accounts/' + (dramaSelectedAccountId || 1) + '/reviews/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reviews: arr, pushWeb: true })
+              }).then(function () {
+                showToast('✅ 已导入 ' + arr.length + ' 条手机审片并自动写入电脑后台+推送网站！');
+                fetchDramaDashboard(false, true);
+              });
+            } else {
+              showToast('已导入 ' + arr.length + ' 条审片记录到当前页面！');
+            }
+          } catch (e) {
+            showToast('同步码格式有误，请确认完整复制了 KSREV1:... 整段文字');
+          }
+        };
+      }
+
       function getLocalApiBase() {
-        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || String(location.port) === '3789') {
           return location.origin;
         }
         return (dramaData && dramaData.localStudioUrl) ? dramaData.localStudioUrl : 'http://127.0.0.1:3789';
@@ -5270,7 +5734,18 @@
             fetchDramaDashboard(false, true);
           })
           .catch(function () {
-            var fbMsg = 'ℹ️ 当前设备未直连电脑后台 (127.0.0.1:3789)，已为你自动复制审核通过的短剧名称与链接，直接粘贴发给 AI 或回电脑点此按钮即可静默发布！';
+            if (getSavedGhToken()) {
+              showDramaStatusBox('dramaReviewPublishResult', '☁️ 未直连本机，正在通过云端通道提交审片并通知电脑自动静默择优发布...');
+              showDramaStatusBox('dramaReviewPublishResult2', '☁️ 未直连本机，正在通过云端通道提交审片并通知电脑自动静默择优发布...');
+              pushReviewsToGitHubCloud(true, function (ok, msg) {
+                var out = ok ? '☁️ 已提交到云端仓库！电脑后台 1 分钟内会自动拉取你的审片结果并静默择优发布（无需开网页）。' : msg;
+                showDramaStatusBox('dramaReviewPublishResult', out);
+                showDramaStatusBox('dramaReviewPublishResult2', out);
+                showToast(ok ? '已通过云端通道通知电脑自动静默发布！' : msg);
+              });
+              return;
+            }
+            var fbMsg = '⚠️ 当前手机外网未直连电脑且未配置云同步，审片暂存在手机本机。请点上方「☁️ 手机↔电脑同步」（连同 Wi-Fi 打开局域网地址 / 或复制同步码到电脑导入），即可立刻同步到电脑！';
             showDramaStatusBox('dramaReviewPublishResult', fbMsg);
             showDramaStatusBox('dramaReviewPublishResult2', fbMsg);
             copyApprovedListToAi();
@@ -5305,7 +5780,30 @@
             if (syncBar) syncBar.classList.remove('offline');
             if ($('dramaSyncTxt')) $('dramaSyncTxt').textContent = '✓ 短剧查阅台已同步（含历史播放量前置复盘与自学习模型）';
             if ($('dramaSyncTime')) $('dramaSyncTime').textContent = obj.updatedAt || '--';
-            renderDramaDashboard();
+            probePcBackendConnection();
+            // Also fetch shared drama-reviews.json to merge cloud-synced reviews across Phone & PC!
+            var revUrl = preferLocal ? (getLocalApiBase() + '/toutiao/drama-reviews.json?t=' + Date.now()) : ('./drama-reviews.json?t=' + Date.now());
+            fetch(revUrl, { cache: 'no-store' })
+              .then(function (rr) { return rr.ok ? rr.json() : null; })
+              .then(function (revObj) {
+                if (revObj && revObj.reviews) {
+                  var changed = false;
+                  for (var rk in revObj.reviews) {
+                    if (!Object.prototype.hasOwnProperty.call(revObj.reviews, rk)) continue;
+                    var remoteItem = revObj.reviews[rk];
+                    var localItem = dramaReviewMap[rk];
+                    if (remoteItem && remoteItem.decision && (!localItem || !localItem.decision || (remoteItem.updatedAt && (!localItem.updatedAt || remoteItem.updatedAt > localItem.updatedAt)))) {
+                      dramaReviewMap[rk] = remoteItem;
+                      changed = true;
+                    }
+                  }
+                  if (changed) saveDramaReviews();
+                }
+                renderDramaDashboard();
+              })
+              .catch(function () {
+                renderDramaDashboard();
+              });
             if (isManual) showToast('已刷新最新快手短剧复盘与发布数据');
           })
           .catch(function () {

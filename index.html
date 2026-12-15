@@ -1287,9 +1287,11 @@
           <select id="dramaAccSelect" class="select"></select>
         </div>
         <div class="btn-row" style="margin-top:0;">
-          <a id="dramaAccProfileLink" href="#" target="_blank" rel="noopener" class="btn btn-primary">↗ 直达我的快手账号主页</a>
-          <a id="dramaLocalStudioLink" href="http://localhost:3789" target="_blank" rel="noopener" class="btn btn-navy">🖥️ 打开本地剪辑/电脑发布台</a>
+          <a id="dramaAccProfileLink" href="#" target="_blank" rel="noopener" class="btn btn-primary">↗ 直达快手主页</a>
+          <button id="btnDramaSmartUpdate" type="button" class="btn btn-navy">🔄 一键更新(查账号+拉新片)</button>
+          <a id="dramaLocalStudioLink" href="http://localhost:3789" target="_blank" rel="noopener" class="btn btn-soft" style="padding:10px 11px;">🖥️ 剪辑台</a>
         </div>
+        <div id="dramaLiveActionStatus" class="card-hint hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);font-weight:700;"></div>
       </div>
 
       <!-- PC Auto-Publish Spec Strip -->
@@ -1383,8 +1385,10 @@
             </div>
             <div id="dramaOverviewRadarList"></div>
             <div class="btn-row" style="margin-top:8px;">
-              <button id="btnCopyApprovedDramas" type="button" class="btn btn-primary">📋 一键复制【审核通过】的视频链接与剧名发给 AI 剪辑发布</button>
+              <button id="btnSubmitReviewsAndPublish" type="button" class="btn btn-primary">🚀 更新审片 · 看账号择优静默发布</button>
+              <button id="btnCopyApprovedDramas" type="button" class="btn btn-navy">📋 复制已通过剧单</button>
             </div>
+            <div id="dramaReviewPublishResult" class="card-hint hidden" style="margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.5;"></div>
           </div>
         </div>
 
@@ -1499,8 +1503,10 @@
             </div>
             <div id="dramaRadarList"></div>
             <div class="btn-row" style="margin-top:8px;">
-              <button id="btnCopyApprovedDramas2" type="button" class="btn btn-primary">📋 一键复制【审核通过】的视频链接与剧名发给 AI</button>
+              <button id="btnSubmitReviewsAndPublish2" type="button" class="btn btn-primary">🚀 更新审片 · 看账号择优静默发布</button>
+              <button id="btnCopyApprovedDramas2" type="button" class="btn btn-navy">📋 复制已通过剧单</button>
             </div>
+            <div id="dramaReviewPublishResult2" class="card-hint hidden" style="margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.5;"></div>
           </div>
         </div>
 
@@ -5007,7 +5013,7 @@
         for (var i = 0; i < rads.length; i++) {
           var c = rads[i];
           var rev = dramaReviewMap[c.source_photo_id] || {};
-          var auditSt = rev.decision || (c.promo_verified ? 'approved' : 'pending');
+          var auditSt = rev.decision || (c.status === 'approved' || c.status === 'scheduled' || c.promo_verified ? 'approved' : (c.status === 'rejected' ? 'rejected' : 'pending'));
           if (fAudit !== 'ALL' && auditSt !== fAudit) continue;
           if (Number(c.likes || 0) < minL) continue;
           if (kw) {
@@ -5050,8 +5056,15 @@
             + (item.source_url ? ('<button type="button" class="btn btn-soft d-rad-copy-url" data-url="' + escapeHtml(item.source_url) + '">📋 复制视频链接</button>') : '')
             + '</div>'
             + '<div class="d-review-bar">'
-            + '<input type="text" class="d-review-input d-rad-name-inp" data-pid="' + escapeHtml(pid) + '" value="' + escapeHtml(dispName) + '" placeholder="填左下角「观看全集」精确短剧名..." />'
-            + '<button type="button" class="btn btn-soft d-rad-approve" data-pid="' + escapeHtml(pid) + '" style="background:var(--dm-ok-soft);color:var(--dm-ok);">✅ 可发布</button>'
+            + '<div style="width:100%;font-size:11px;font-weight:700;color:var(--dm-deep);">挂载短剧名称（填入精确剧名，后台自动按此挂通栏并填个人观点）：</div>'
+            + '<input type="text" class="d-review-input d-rad-name-inp" data-pid="' + escapeHtml(pid) + '" value="' + escapeHtml(dispName) + '" placeholder="输入对应短剧名称（与通栏短剧变现任务一致）..." />'
+            + '<select class="d-review-input d-rad-genre-sel" data-pid="' + escapeHtml(pid) + '" style="flex:0 0 auto;min-width:118px;">'
+            + '<option value="年代农村亲情"' + ((rev2.genre || item.genre) === '年代农村亲情' ? ' selected' : '') + '>年代农村亲情</option>'
+            + '<option value="婆媳家庭矛盾"' + ((rev2.genre || item.genre) === '婆媳家庭矛盾' ? ' selected' : '') + '>婆媳家庭矛盾</option>'
+            + '<option value="现实家庭伦理"' + ((rev2.genre || item.genre) === '现实家庭伦理' ? ' selected' : '') + '>现实家庭伦理</option>'
+            + '<option value="现实底层逆袭"' + ((rev2.genre || item.genre) === '现实底层逆袭' ? ' selected' : '') + '>现实底层逆袭</option>'
+            + '</select>'
+            + '<button type="button" class="btn btn-soft d-rad-approve" data-pid="' + escapeHtml(pid) + '" style="background:var(--dm-ok-soft);color:var(--dm-ok);">✅ 通过可发</button>'
             + '<button type="button" class="btn btn-soft d-rad-reject" data-pid="' + escapeHtml(pid) + '">❌ 淘汰</button>'
             + '</div>'
             + '</div>';
@@ -5067,7 +5080,7 @@
         var nameInps = el.querySelectorAll('.d-rad-name-inp');
         for (var n = 0; n < nameInps.length; n++) {
           (function (inp) {
-            inp.onchange = function () {
+            inp.oninput = function () {
               var p = inp.getAttribute('data-pid');
               if (!dramaReviewMap[p]) dramaReviewMap[p] = {};
               dramaReviewMap[p].dramaName = inp.value.trim();
@@ -5075,16 +5088,34 @@
             };
           })(nameInps[n]);
         }
+        var genreSels = el.querySelectorAll('.d-rad-genre-sel');
+        for (var gs = 0; gs < genreSels.length; gs++) {
+          (function (sel) {
+            sel.onchange = function () {
+              var p = sel.getAttribute('data-pid');
+              if (!dramaReviewMap[p]) dramaReviewMap[p] = {};
+              dramaReviewMap[p].genre = sel.value;
+              saveDramaReviews();
+            };
+          })(genreSels[gs]);
+        }
         var appBtns = el.querySelectorAll('.d-rad-approve');
         for (var a = 0; a < appBtns.length; a++) {
           (function (b) {
             b.onclick = function () {
               var p = b.getAttribute('data-pid');
               var inp = el.querySelector('.d-rad-name-inp[data-pid="' + p + '"]');
+              var gsel = el.querySelector('.d-rad-genre-sel[data-pid="' + p + '"]');
               var nm = inp ? inp.value.trim() : '';
-              dramaReviewMap[p] = { decision: 'approved', dramaName: nm, updatedAt: new Date().toLocaleString('zh-CN') };
+              var gn = gsel ? gsel.value : '年代农村亲情';
+              if (!nm) {
+                showToast('请先在左侧短剧名称框输入精确短剧名，再点通过！');
+                if (inp) inp.focus();
+                return;
+              }
+              dramaReviewMap[p] = { decision: 'approved', dramaName: nm, genre: gn, updatedAt: new Date().toLocaleString('zh-CN') };
               saveDramaReviews();
-              showToast(nm ? ('已标记《' + nm + '》审核通过可发布！') : '已标记为【可发布】（建议顺手填上精确剧名）');
+              showToast('已通过《' + nm + '》！点下方「🚀 更新审片」即可检测账号并静默择优发布');
               renderDramaRadarBoxes(lastRadarCache);
             };
           })(appBtns[a]);
@@ -5160,10 +5191,109 @@
       if ($('btnCopyApprovedDramas')) $('btnCopyApprovedDramas').onclick = copyApprovedListToAi;
       if ($('btnCopyApprovedDramas2')) $('btnCopyApprovedDramas2').onclick = copyApprovedListToAi;
 
-      function fetchDramaDashboard(isManual) {
+      function getLocalApiBase() {
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+          return location.origin;
+        }
+        return (dramaData && dramaData.localStudioUrl) ? dramaData.localStudioUrl : 'http://127.0.0.1:3789';
+      }
+
+      function showDramaStatusBox(elId, msg) {
+        var box = $(elId);
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      function triggerSmartAccountRefresh() {
+        var btn = $('btnDramaSmartUpdate');
+        var accId = dramaSelectedAccountId || 1;
+        if (btn) { btn.disabled = true; btn.textContent = '静默更新中...'; }
+        showDramaStatusBox('dramaLiveActionStatus', '⏳ 正在后台静默检测快手账号最新播放量 + 筛选今日千赞爆款并同步网站（不弹窗）...');
+        fetch(getLocalApiBase() + '/api/accounts/' + accId + '/refresh-all', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pushWeb: true })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error((res && res.error) || '更新失败');
+            var matched = (res.radarRes && res.radarRes.matchedCount) || 0;
+            showDramaStatusBox('dramaLiveActionStatus', '✅ 更新完成！' + (res.learningSummary || '') + ' ｜ 今日筛出待审 ' + matched + ' 条，已自动推送网站！');
+            showToast('后台静默更新完成，正在刷新页面数据');
+            fetchDramaDashboard(false, true);
+          })
+          .catch(function () {
+            showDramaStatusBox('dramaLiveActionStatus', 'ℹ️ 未连接到本机电脑后台（如在手机外网访问），已直接从云端刷新最新同步数据');
+            fetchDramaDashboard(true);
+          })
+          .finally(function () {
+            if (btn) { btn.disabled = false; btn.textContent = '🔄 一键更新(查账号+拉新片)'; }
+          });
+      }
+
+      function submitReviewsAndAutoPublish() {
+        var accId = dramaSelectedAccountId || 1;
+        var payloadReviews = [];
+        for (var i = 0; i < lastRadarCache.length; i++) {
+          var c = lastRadarCache[i];
+          var pid = c.source_photo_id || String(c.id);
+          var rev = dramaReviewMap[pid];
+          if (rev && rev.decision) {
+            payloadReviews.push({
+              photoId: pid,
+              decision: rev.decision,
+              dramaName: rev.dramaName || '',
+              genre: rev.genre || c.genre || '年代农村亲情'
+            });
+          }
+        }
+        var b1 = $('btnSubmitReviewsAndPublish');
+        var b2 = $('btnSubmitReviewsAndPublish2');
+        if (b1) { b1.disabled = true; b1.textContent = '⏳ 正在查账号并静默择优发布...'; }
+        if (b2) { b2.disabled = true; b2.textContent = '⏳ 正在查账号并静默择优发布...'; }
+        showDramaStatusBox('dramaReviewPublishResult', '⏳ 正在同步你输入的短剧名称 → 静默检测快手账号最新状态 → 挑选最适合你账号的短剧并后台无弹窗挂载发布...');
+        showDramaStatusBox('dramaReviewPublishResult2', '⏳ 正在同步你输入的短剧名称 → 静默检测快手账号最新状态 → 挑选最适合你账号的短剧并后台无弹窗挂载发布...');
+
+        fetch(getLocalApiBase() + '/api/accounts/' + accId + '/reviews/sync-and-publish', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reviews: payloadReviews, autoPublishBest: true, pushWeb: true })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error((res && res.error) || '提交失败');
+            var summary = '✅ ' + (res.selectionSummary || '已完成账号检测与择优处理并同步更新网站！');
+            showDramaStatusBox('dramaReviewPublishResult', summary);
+            showDramaStatusBox('dramaReviewPublishResult2', summary);
+            showToast('审核结果已同步后台并完成自动择优处理！');
+            fetchDramaDashboard(false, true);
+          })
+          .catch(function () {
+            var fbMsg = 'ℹ️ 当前设备未直连电脑后台 (127.0.0.1:3789)，已为你自动复制审核通过的短剧名称与链接，直接粘贴发给 AI 或回电脑点此按钮即可静默发布！';
+            showDramaStatusBox('dramaReviewPublishResult', fbMsg);
+            showDramaStatusBox('dramaReviewPublishResult2', fbMsg);
+            copyApprovedListToAi();
+          })
+          .finally(function () {
+            if (b1) { b1.disabled = false; b1.textContent = '🚀 更新审片 · 看账号择优静默发布'; }
+            if (b2) { b2.disabled = false; b2.textContent = '🚀 更新审片 · 看账号择优静默发布'; }
+          });
+      }
+
+      if ($('btnDramaSmartUpdate')) $('btnDramaSmartUpdate').onclick = triggerSmartAccountRefresh;
+      if ($('btnSubmitReviewsAndPublish')) $('btnSubmitReviewsAndPublish').onclick = submitReviewsAndAutoPublish;
+      if ($('btnSubmitReviewsAndPublish2')) $('btnSubmitReviewsAndPublish2').onclick = submitReviewsAndAutoPublish;
+
+      function fetchDramaDashboard(isManual, preferLocal) {
         var syncBar = $('dramaSyncBar');
         if ($('dramaSyncTxt')) $('dramaSyncTxt').textContent = '正在同步最新短剧数据...';
-        fetch('./kuaishou-drama.json?t=' + Date.now(), { cache: 'no-store' })
+        var primaryUrl = preferLocal ? (getLocalApiBase() + '/toutiao/kuaishou-drama.json?t=' + Date.now()) : ('./kuaishou-drama.json?t=' + Date.now());
+        fetch(primaryUrl, { cache: 'no-store' })
+          .catch(function () {
+            if (preferLocal) return fetch('./kuaishou-drama.json?t=' + Date.now(), { cache: 'no-store' });
+            throw new Error('fetch failed');
+          })
           .then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.json();

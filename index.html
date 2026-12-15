@@ -942,6 +942,59 @@
       display: inline-block; background: var(--dm-soft); border: 1px solid var(--dm-border-s); color: var(--dm-deep);
       font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; margin-top: 4px;
     }
+    .d-filter-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .d-filter-row .input, .d-filter-row .select {
+      padding: 7px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--dm-border-s, #d1d5db);
+    }
+    .d-collapse-btn {
+      border: 1px solid var(--dm-border-s, #d1d5db);
+      background: var(--dm-soft, #f8fafc);
+      color: var(--dm-deep, #374151);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .d-review-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--dm-border);
+    }
+    .d-review-input {
+      flex: 1;
+      min-width: 150px;
+      padding: 6px 9px;
+      font-size: 12px;
+      border: 1px solid var(--dm-border-s);
+      border-radius: 7px;
+      background: #FFFFFF;
+      color: #232A32;
+      font-family: inherit;
+    }
+    .art-filter-bar {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 520px) {
+      .d-filter-row, .art-filter-bar { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -987,16 +1040,19 @@
         </div>
       </div>
 
-      <!-- 7-Day Filter & Search Card -->
+      <!-- 7-Day Filter & Search Card (Compact Dropdown + Collapsible Pills) -->
       <div class="card">
         <div class="card-head">
           <span class="card-title">② 近 7 天生成记录筛选</span>
-          <span class="card-hint">超 7 天自动清理 · 点击新闻跳新页面</span>
+          <button id="toggleArtPillsBtn" type="button" class="d-collapse-btn">展开分类标签 ▾</button>
         </div>
-        <div class="field" style="margin-bottom:9px;">
-          <input id="artSearchInput" type="text" class="input" placeholder="🔍 搜索近 7 天新闻标题或关键词（如：孙颖莎 / 华人厨师 / 詹姆斯 / 湖人）..." />
+        <div class="art-filter-bar">
+          <input id="artSearchInput" type="text" class="input" placeholder="🔍 搜标题/省份关键词（如：湖北 / 暴雪 / 广东）..." />
+          <select id="artCatSelect" class="select">
+            <option value="ALL">全部分类</option>
+          </select>
         </div>
-        <div id="artCatPills" class="pill-grid"></div>
+        <div id="artCatPills" class="pill-grid hidden" style="margin-top:6px;"></div>
       </div>
 
       <!-- Compact Clickable News List -->
@@ -1301,12 +1357,58 @@
           <div id="dramaOverviewSlotsWrap" class="d-timeline"></div>
         </div>
 
+        <!-- Daily Screened Viral Video Audit Box (Direct Links + Approve/Reject + Collapsible + Filterable) -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">🔥 今日筛选待审爆款视频（点链接审片 · 决定是否发布）</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span id="dramaOverviewRadarCount" class="card-hint">0 条</span>
+              <button id="btnToggleOverviewRadar" type="button" class="d-collapse-btn">收起 ▴</button>
+            </div>
+          </div>
+          <div id="dramaOverviewRadarBody">
+            <div class="d-filter-row">
+              <input id="dOvRadSearch" type="text" class="input" placeholder="🔍 搜作者 / 剧名 / 标题..." />
+              <select id="dOvRadAudit" class="select">
+                <option value="ALL">审核状态：全部</option>
+                <option value="pending">⏳ 待审核</option>
+                <option value="approved">✅ 已通过可发布</option>
+                <option value="rejected">❌ 已淘汰</option>
+              </select>
+              <select id="dOvRadLikes" class="select">
+                <option value="0">点赞：全部(≥1000)</option>
+                <option value="1500">点赞 ≥ 1,500</option>
+                <option value="2000">点赞 ≥ 2,000</option>
+              </select>
+            </div>
+            <div id="dramaOverviewRadarList"></div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button id="btnCopyApprovedDramas" type="button" class="btn btn-primary">📋 一键复制【审核通过】的视频链接与剧名发给 AI 剪辑发布</button>
+            </div>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-head">
             <span class="card-title">🔎 历史作品播放量明细（每次查阅先复盘）</span>
-            <span id="dramaHistoryCount" class="card-hint">0 条</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span id="dramaHistoryCount" class="card-hint">0 条</span>
+              <button id="btnToggleDramaHistory" type="button" class="d-collapse-btn">展开全部 ▾</button>
+            </div>
           </div>
-          <div style="overflow-x:auto;">
+          <div class="d-filter-row">
+            <input id="dHistSearch" type="text" class="input" placeholder="🔍 搜历史剧名 / 标题..." />
+            <select id="dHistType" class="select">
+              <option value="ALL">流量类型：全部</option>
+              <option value="organic">仅纯自然流</option>
+              <option value="high">播放 ≥ 1,000</option>
+              <option value="paid">仅投流样本</option>
+            </select>
+            <select id="dHistGenre" class="select">
+              <option value="ALL">题材：全部</option>
+            </select>
+          </div>
+          <div id="dramaHistoryFoldWrap" style="overflow-x:auto;">
             <table class="d-mini-table">
               <thead>
                 <tr><th>发布时间</th><th>剧名 / 题材</th><th>播放量</th><th>互动 / 完播</th><th>状态</th></tr>
@@ -1373,11 +1475,33 @@
       <div id="dramaSubRadar" class="hidden">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">🔥 今日筛选爆款候选（含 #快来看短剧 · 近1~3天 · 点赞≥1000）</span>
-            <span id="dramaRadarCount" class="card-hint">0 条</span>
+            <span class="card-title">🔥 今日筛选爆款审片池（含 #快来看短剧 · 近1~3天 · 点赞≥1000）</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span id="dramaRadarCount" class="card-hint">0 条</span>
+              <button id="btnToggleRadarList" type="button" class="d-collapse-btn">收起 ▴</button>
+            </div>
           </div>
-          <div class="card-hint" style="margin-bottom:8px;">点击「↗ 打开原视频」核对左下角「观看全集」跳转剧名后，在电脑工作台一键确认入库并触发 PC 端「通栏服务→关联短剧变现任务」挂载</div>
-          <div id="dramaRadarList"></div>
+          <div class="card-hint" style="margin-bottom:8px;">点「↗ 打开原视频审片」核对左下角「观看全集」跳转剧名，填好精确剧名并点「✅ 审核通过可发」即可</div>
+          <div id="dramaRadarFoldBody">
+            <div class="d-filter-row">
+              <input id="dRadSearch" type="text" class="input" placeholder="🔍 搜作者 / 剧名..." />
+              <select id="dRadAudit" class="select">
+                <option value="ALL">审核状态：全部</option>
+                <option value="pending">⏳ 待审核</option>
+                <option value="approved">✅ 已通过可发布</option>
+                <option value="rejected">❌ 已淘汰</option>
+              </select>
+              <select id="dRadLikes" class="select">
+                <option value="0">点赞：全部(≥1000)</option>
+                <option value="1500">点赞 ≥ 1,500</option>
+                <option value="2000">点赞 ≥ 2,000</option>
+              </select>
+            </div>
+            <div id="dramaRadarList"></div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button id="btnCopyApprovedDramas2" type="button" class="btn btn-primary">📋 一键复制【审核通过】的视频链接与剧名发给 AI</button>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -3165,10 +3289,25 @@
         return out;
       }
 
+      var artPillsExpanded = false;
+      if ($('toggleArtPillsBtn')) {
+        $('toggleArtPillsBtn').onclick = function () {
+          artPillsExpanded = !artPillsExpanded;
+          if ($('artCatPills')) $('artCatPills').classList.toggle('hidden', !artPillsExpanded);
+          $('toggleArtPillsBtn').textContent = artPillsExpanded ? '收起分类标签 ▴' : '展开分类标签 ▾';
+        };
+      }
+      if ($('artCatSelect')) {
+        $('artCatSelect').onchange = function () {
+          activeCategoryFilter = $('artCatSelect').value || 'ALL';
+          renderCategoryPills();
+          renderArticles();
+        };
+      }
+
       function renderCategoryPills() {
         var wrap = $('artCatPills');
-        if (!wrap) return;
-        wrap.innerHTML = '';
+        var sel = $('artCatSelect');
         var counts = {};
         var cats = [];
         for (var i = 0; i < articles.length; i++) {
@@ -3176,6 +3315,20 @@
           if (!counts[c]) { counts[c] = 0; cats.push(c); }
           counts[c]++;
         }
+
+        if (sel) {
+          var optHtml = '<option value="ALL"' + (activeCategoryFilter === 'ALL' ? ' selected' : '') + '>全部分类 (' + articles.length + ')</option>';
+          for (var s = 0; s < cats.length; s++) {
+            optHtml += '<option value="' + escapeHtml(cats[s]) + '"' + (activeCategoryFilter === cats[s] ? ' selected' : '') + '>' + escapeHtml(cats[s]) + ' (' + counts[cats[s]] + ')</option>';
+          }
+          sel.innerHTML = optHtml;
+        }
+        if ($('toggleArtPillsBtn')) {
+          $('toggleArtPillsBtn').textContent = artPillsExpanded ? ('收起分类标签 (' + cats.length + ') ▴') : ('展开分类标签 (' + cats.length + ') ▾');
+        }
+
+        if (!wrap) return;
+        wrap.innerHTML = '';
 
         function makePill(label, val) {
           var b = document.createElement('button');
@@ -4570,26 +4723,24 @@
         renderSvgTrendChart('dramaTrendSvg', bundle.viewsTrendSeries || []);
         renderSvgSpeedGauge('dramaSpeedGaugeSvg', gate);
 
-        // History Works Table
+        // Bind Filter & Collapse State for History & Daily Viral Audit
         var allHist = (bundle.recentOrganicWorks || []).concat(bundle.paidWorks || []);
-        $('dramaHistoryCount').textContent = allHist.length + ' 条';
-        var hRows = '';
-        for (var hi = 0; hi < allHist.length; hi++) {
-          var w = allHist[hi];
-          var tag = w.is_paid_promo
-            ? '<span class="d-badge d-badge-gray">投流</span>'
-            : (w.is_duplicate_flagged ? '<span class="d-badge d-badge-red">查重</span>' : '<span class="d-badge d-badge-green">自然流</span>');
-          var deltaTxt = w.last_views_delta > 0 ? (' <span style="color:#059669;font-weight:700;">+' + dFmtNum(w.last_views_delta) + '</span>') : '';
-          var linkHtml = w.work_url ? (' <a class="d-link" href="' + escapeHtml(w.work_url) + '" target="_blank">↗</a>') : '';
-          hRows += '<tr>'
-            + '<td style="white-space:nowrap;">' + escapeHtml(String(w.publish_time || '').slice(5, 16)) + '</td>'
-            + '<td><b>' + escapeHtml(w.drama_name || w.title) + '</b>' + linkHtml + '<div class="card-hint">' + escapeHtml(w.genre || '') + ' · ' + dFmtDur(w.duration_sec) + '</div></td>'
-            + '<td><b>' + dFmtNum(w.views) + '</b>' + deltaTxt + '</td>'
-            + '<td>' + dFmtNum(w.likes) + '赞/' + dFmtNum(w.comments) + '评<div class="card-hint">' + (w.completion_rate_pct != null ? ('完播' + w.completion_rate_pct + '%') : '-') + '</div></td>'
-            + '<td>' + tag + '</td>'
-            + '</tr>';
+        var histGenreSel = $('dHistGenre');
+        if (histGenreSel) {
+          var prevHG = histGenreSel.value || 'ALL';
+          var seenG = {};
+          var gOpts = '<option value="ALL">题材：全部</option>';
+          for (var hg = 0; hg < allHist.length; hg++) {
+            var gn = allHist[hg].genre || '未分类';
+            if (!seenG[gn]) {
+              seenG[gn] = true;
+              gOpts += '<option value="' + escapeHtml(gn) + '"' + (prevHG === gn ? ' selected' : '') + '>' + escapeHtml(gn) + '</option>';
+            }
+          }
+          histGenreSel.innerHTML = gOpts;
         }
-        $('dramaHistoryTableBody').innerHTML = hRows;
+        renderDramaHistoryTable(allHist);
+        renderDramaRadarBoxes(bundle.radarCandidates || []);
 
         // Daily Publish Tasks Cards
         $('dramaTasksCountHint').textContent = tasks.length + ' 条任务';
@@ -4712,27 +4863,7 @@
         }
         $('dramaLearnLogWrap').innerHTML = lhHtml || '<div class="card-hint">暂无迭代日志</div>';
 
-        // Radar & Catalog
-        var rads = bundle.radarCandidates || [];
-        $('dramaRadarCount').textContent = rads.length + ' 条';
-        if (!rads.length) {
-          $('dramaRadarList').innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">暂无爆款候选，请在电脑后台点击「真实浏览器搜快手爆款」并同步上线</div>';
-        } else {
-          var radHtml = '';
-          for (var rdi = 0; rdi < rads.length; rdi++) {
-            var c = rads[rdi];
-            radHtml += '<div class="d-item-card">'
-              + '<div class="card-head" style="margin-bottom:4px;"><b>《' + escapeHtml(c.extracted_drama_name || '未识别') + '》</b>'
-              + (c.promo_verified ? '<span class="d-badge d-badge-green">✅ 可推广有效</span>' : '<span class="d-badge d-badge-red">❌ 未核验可推广</span>') + '</div>'
-              + '<div class="card-hint">' + escapeHtml(c.raw_title) + (c.source_url ? (' <a class="d-link" href="' + escapeHtml(c.source_url) + '" target="_blank">↗ 原视频</a>') : '') + '</div>'
-              + '<div style="margin-top:6px;font-size:12px;">'
-              + '<span class="d-badge d-badge-blue">' + escapeHtml(c.genre) + '</span> '
-              + '<b>' + dFmtNum(c.likes) + ' 赞</b> · ' + c.age_days + '天前 · 匹配分 <b>' + c.match_score + '</b>'
-              + (c.duplicate_warning ? ' <span class="d-badge d-badge-red">⚠️ 防重预警</span>' : '')
-              + '</div></div>';
-          }
-          $('dramaRadarList').innerHTML = radHtml;
-        }
+        // Radar already rendered via renderDramaRadarBoxes() above; now render Promo Catalog
 
         var cats = dramaData.promoCatalog || [];
         $('dramaCatalogCount').textContent = cats.length + ' 部';
@@ -4795,6 +4926,239 @@
         }
         $('dramaVelTableBody').innerHTML = vRows;
       }
+
+      var DRAMA_REVIEW_KEY = 'ks_drama_review_decisions_v1';
+      var dramaReviewMap = {};
+      try {
+        var rawRev = localStorage.getItem(DRAMA_REVIEW_KEY);
+        if (rawRev) dramaReviewMap = JSON.parse(rawRev) || {};
+      } catch (e) {}
+      var dramaHistoryExpanded = false;
+      var dramaOvRadarOpen = true;
+      var dramaTabRadarOpen = true;
+      var lastHistCache = [];
+      var lastRadarCache = [];
+
+      function saveDramaReviews() {
+        try { localStorage.setItem(DRAMA_REVIEW_KEY, JSON.stringify(dramaReviewMap)); } catch (e) {}
+      }
+
+      function renderDramaHistoryTable(allHist) {
+        if (allHist) lastHistCache = allHist;
+        var list = lastHistCache || [];
+        var kw = ($('dHistSearch') ? $('dHistSearch').value.trim().toLowerCase() : '');
+        var fType = ($('dHistType') ? $('dHistType').value : 'ALL');
+        var fGenre = ($('dHistGenre') ? $('dHistGenre').value : 'ALL');
+
+        var filtered = [];
+        for (var i = 0; i < list.length; i++) {
+          var w = list[i];
+          if (fType === 'organic' && w.is_paid_promo) continue;
+          if (fType === 'paid' && !w.is_paid_promo) continue;
+          if (fType === 'high' && Number(w.views || 0) < 1000) continue;
+          if (fGenre !== 'ALL' && (w.genre || '未分类') !== fGenre) continue;
+          if (kw) {
+            var hay = ((w.drama_name || '') + ' ' + (w.title || '') + ' ' + (w.genre || '') + ' ' + (w.notes || '')).toLowerCase();
+            if (hay.indexOf(kw) === -1) continue;
+          }
+          filtered.push(w);
+        }
+
+        var showLimit = dramaHistoryExpanded ? filtered.length : Math.min(4, filtered.length);
+        if ($('dramaHistoryCount')) {
+          $('dramaHistoryCount').textContent = filtered.length === list.length
+            ? ('共 ' + list.length + ' 条' + (!dramaHistoryExpanded && filtered.length > 4 ? '（已折叠显示前4条）' : ''))
+            : ('筛选 ' + filtered.length + ' / ' + list.length + ' 条');
+        }
+        if ($('btnToggleDramaHistory')) {
+          $('btnToggleDramaHistory').textContent = dramaHistoryExpanded
+            ? '收起明细 ▴'
+            : ('展开全部 (' + filtered.length + ') ▾');
+        }
+
+        var hRows = '';
+        for (var hi = 0; hi < showLimit; hi++) {
+          var w2 = filtered[hi];
+          var tag = w2.is_paid_promo
+            ? '<span class="d-badge d-badge-gray">投流</span>'
+            : (w2.is_duplicate_flagged ? '<span class="d-badge d-badge-red">查重</span>' : '<span class="d-badge d-badge-green">自然流</span>');
+          var deltaTxt = w2.last_views_delta > 0 ? (' <span style="color:#5C8372;font-weight:700;">+' + dFmtNum(w2.last_views_delta) + '</span>') : '';
+          var linkHtml = w2.work_url ? (' <a class="d-link" href="' + escapeHtml(w2.work_url) + '" target="_blank">↗</a>') : '';
+          hRows += '<tr>'
+            + '<td style="white-space:nowrap;">' + escapeHtml(String(w2.publish_time || '').slice(5, 16)) + '</td>'
+            + '<td><b>' + escapeHtml(w2.drama_name || w2.title) + '</b>' + linkHtml + '<div class="card-hint">' + escapeHtml(w2.genre || '') + ' · ' + dFmtDur(w2.duration_sec) + '</div></td>'
+            + '<td><b>' + dFmtNum(w2.views) + '</b>' + deltaTxt + '</td>'
+            + '<td>' + dFmtNum(w2.likes) + '赞/' + dFmtNum(w2.comments) + '评<div class="card-hint">' + (w2.completion_rate_pct != null ? ('完播' + w2.completion_rate_pct + '%') : '-') + '</div></td>'
+            + '<td>' + tag + '</td>'
+            + '</tr>';
+        }
+        if (!filtered.length) {
+          hRows = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:14px;">无匹配历史作品，请切换筛选条件</td></tr>';
+        }
+        if ($('dramaHistoryTableBody')) $('dramaHistoryTableBody').innerHTML = hRows;
+      }
+
+      function buildRadarAuditCards(rads, searchId, auditId, likesId, listElId, countElId) {
+        var kw = ($(searchId) ? $(searchId).value.trim().toLowerCase() : '');
+        var fAudit = ($(auditId) ? $(auditId).value : 'ALL');
+        var minL = Number($(likesId) ? $(likesId).value : 0);
+
+        var filtered = [];
+        for (var i = 0; i < rads.length; i++) {
+          var c = rads[i];
+          var rev = dramaReviewMap[c.source_photo_id] || {};
+          var auditSt = rev.decision || (c.promo_verified ? 'approved' : 'pending');
+          if (fAudit !== 'ALL' && auditSt !== fAudit) continue;
+          if (Number(c.likes || 0) < minL) continue;
+          if (kw) {
+            var hay = ((c.source_author || '') + ' ' + (rev.dramaName || c.extracted_drama_name || '') + ' ' + (c.raw_title || '')).toLowerCase();
+            if (hay.indexOf(kw) === -1) continue;
+          }
+          filtered.push({ c: c, rev: rev, auditSt: auditSt });
+        }
+
+        if ($(countElId)) $(countElId).textContent = filtered.length + ' / ' + rads.length + ' 条';
+        var el = $(listElId);
+        if (!el) return;
+        if (!filtered.length) {
+          el.innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">暂无符合筛选条件的爆款视频</div>';
+          return;
+        }
+
+        var html = '';
+        for (var j = 0; j < filtered.length; j++) {
+          var item = filtered[j].c;
+          var rev2 = filtered[j].rev;
+          var st = filtered[j].auditSt;
+          var pid = item.source_photo_id || String(item.id);
+          var dispName = rev2.dramaName || (String(item.extracted_drama_name || '').indexOf('待手机核对剧名') === -1 ? item.extracted_drama_name : '');
+          var stBadge = st === 'approved'
+            ? '<span class="d-badge d-badge-green">✅ 审核通过可发布</span>'
+            : (st === 'rejected' ? '<span class="d-badge d-badge-gray">❌ 已淘汰</span>' : '<span class="d-badge d-badge-amber">⏳ 待你审片</span>');
+
+          html += '<div class="d-item-card">'
+            + '<div class="card-head" style="margin-bottom:5px;">'
+            + '<span style="font-weight:800;font-size:13.5px;">' + (dispName ? ('《' + escapeHtml(dispName) + '》') : ('同行：' + escapeHtml(item.source_author || '快手短剧'))) + '</span>'
+            + stBadge
+            + '</div>'
+            + '<div style="font-size:12px;margin-bottom:5px;">'
+            + '<b>' + dFmtNum(item.likes) + ' 赞</b> · 发布于 <b>' + escapeHtml(String(item.published_at || '').slice(5, 16)) + '</b>（' + item.age_days + '天前） · 作者：' + escapeHtml(item.source_author || '-')
+            + '</div>'
+            + '<div class="card-hint" style="margin-bottom:6px;">' + escapeHtml(item.raw_title || '') + '</div>'
+            + '<div class="btn-row" style="margin-top:0;margin-bottom:6px;">'
+            + (item.source_url ? ('<a class="btn btn-primary" style="padding:7px 11px;font-size:12px;" href="' + escapeHtml(item.source_url) + '" target="_blank" rel="noopener">↗ 打开快手原视频审片</a>') : '')
+            + (item.source_url ? ('<button type="button" class="btn btn-soft d-rad-copy-url" data-url="' + escapeHtml(item.source_url) + '">📋 复制视频链接</button>') : '')
+            + '</div>'
+            + '<div class="d-review-bar">'
+            + '<input type="text" class="d-review-input d-rad-name-inp" data-pid="' + escapeHtml(pid) + '" value="' + escapeHtml(dispName) + '" placeholder="填左下角「观看全集」精确短剧名..." />'
+            + '<button type="button" class="btn btn-soft d-rad-approve" data-pid="' + escapeHtml(pid) + '" style="background:var(--dm-ok-soft);color:var(--dm-ok);">✅ 可发布</button>'
+            + '<button type="button" class="btn btn-soft d-rad-reject" data-pid="' + escapeHtml(pid) + '">❌ 淘汰</button>'
+            + '</div>'
+            + '</div>';
+        }
+        el.innerHTML = html;
+
+        var urlBtns = el.querySelectorAll('.d-rad-copy-url');
+        for (var u = 0; u < urlBtns.length; u++) {
+          (function (b) {
+            b.onclick = function () { copyText(b.getAttribute('data-url'), '已复制快手原视频链接'); };
+          })(urlBtns[u]);
+        }
+        var nameInps = el.querySelectorAll('.d-rad-name-inp');
+        for (var n = 0; n < nameInps.length; n++) {
+          (function (inp) {
+            inp.onchange = function () {
+              var p = inp.getAttribute('data-pid');
+              if (!dramaReviewMap[p]) dramaReviewMap[p] = {};
+              dramaReviewMap[p].dramaName = inp.value.trim();
+              saveDramaReviews();
+            };
+          })(nameInps[n]);
+        }
+        var appBtns = el.querySelectorAll('.d-rad-approve');
+        for (var a = 0; a < appBtns.length; a++) {
+          (function (b) {
+            b.onclick = function () {
+              var p = b.getAttribute('data-pid');
+              var inp = el.querySelector('.d-rad-name-inp[data-pid="' + p + '"]');
+              var nm = inp ? inp.value.trim() : '';
+              dramaReviewMap[p] = { decision: 'approved', dramaName: nm, updatedAt: new Date().toLocaleString('zh-CN') };
+              saveDramaReviews();
+              showToast(nm ? ('已标记《' + nm + '》审核通过可发布！') : '已标记为【可发布】（建议顺手填上精确剧名）');
+              renderDramaRadarBoxes(lastRadarCache);
+            };
+          })(appBtns[a]);
+        }
+        var rejBtns = el.querySelectorAll('.d-rad-reject');
+        for (var rj = 0; rj < rejBtns.length; rj++) {
+          (function (b) {
+            b.onclick = function () {
+              var p = b.getAttribute('data-pid');
+              if (!dramaReviewMap[p]) dramaReviewMap[p] = {};
+              dramaReviewMap[p].decision = 'rejected';
+              saveDramaReviews();
+              showToast('已标记淘汰该视频');
+              renderDramaRadarBoxes(lastRadarCache);
+            };
+          })(rejBtns[rj]);
+        }
+      }
+
+      function renderDramaRadarBoxes(rads) {
+        if (rads) lastRadarCache = rads;
+        var list = lastRadarCache || [];
+        buildRadarAuditCards(list, 'dOvRadSearch', 'dOvRadAudit', 'dOvRadLikes', 'dramaOverviewRadarList', 'dramaOverviewRadarCount');
+        buildRadarAuditCards(list, 'dRadSearch', 'dRadAudit', 'dRadLikes', 'dramaRadarList', 'dramaRadarCount');
+      }
+
+      function copyApprovedListToAi() {
+        var approved = [];
+        for (var i = 0; i < lastRadarCache.length; i++) {
+          var c = lastRadarCache[i];
+          var rev = dramaReviewMap[c.source_photo_id] || {};
+          if (rev.decision === 'approved') {
+            approved.push((approved.length + 1) + '. 剧名：《' + (rev.dramaName || '待补充剧名') + '》 | 点赞：' + c.likes + ' | 原视频链接：' + c.source_url);
+          }
+        }
+        if (!approved.length) {
+          showToast('请先在上方点击至少 1 条视频的「✅ 可发布」');
+          return;
+        }
+        var msg = '以下是我审核通过、左下角有「观看全集」且可以发布的今日爆款短剧，请帮我录入可推广库、剪辑去重并按 PC 通栏「关联短剧变现任务」排期发布：\n' + approved.join('\n');
+        copyText(msg, '已复制 ' + approved.length + ' 条审核通过剧单！直接粘贴发给 AI 即可');
+      }
+
+      if ($('btnToggleDramaHistory')) {
+        $('btnToggleDramaHistory').onclick = function () {
+          dramaHistoryExpanded = !dramaHistoryExpanded;
+          renderDramaHistoryTable(lastHistCache);
+        };
+      }
+      if ($('btnToggleOverviewRadar')) {
+        $('btnToggleOverviewRadar').onclick = function () {
+          dramaOvRadarOpen = !dramaOvRadarOpen;
+          if ($('dramaOverviewRadarBody')) $('dramaOverviewRadarBody').classList.toggle('hidden', !dramaOvRadarOpen);
+          $('btnToggleOverviewRadar').textContent = dramaOvRadarOpen ? '收起 ▴' : '展开审片 ▾';
+        };
+      }
+      if ($('btnToggleRadarList')) {
+        $('btnToggleRadarList').onclick = function () {
+          dramaTabRadarOpen = !dramaTabRadarOpen;
+          if ($('dramaRadarFoldBody')) $('dramaRadarFoldBody').classList.toggle('hidden', !dramaTabRadarOpen);
+          $('btnToggleRadarList').textContent = dramaTabRadarOpen ? '收起 ▴' : '展开审片 ▾';
+        };
+      }
+      if ($('dHistSearch')) $('dHistSearch').oninput = function () { renderDramaHistoryTable(lastHistCache); };
+      if ($('dHistType')) $('dHistType').onchange = function () { renderDramaHistoryTable(lastHistCache); };
+      if ($('dHistGenre')) $('dHistGenre').onchange = function () { renderDramaHistoryTable(lastHistCache); };
+      if ($('dOvRadSearch')) $('dOvRadSearch').oninput = function () { renderDramaRadarBoxes(lastRadarCache); };
+      if ($('dOvRadAudit')) $('dOvRadAudit').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
+      if ($('dOvRadLikes')) $('dOvRadLikes').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
+      if ($('dRadSearch')) $('dRadSearch').oninput = function () { renderDramaRadarBoxes(lastRadarCache); };
+      if ($('dRadAudit')) $('dRadAudit').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
+      if ($('dRadLikes')) $('dRadLikes').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
+      if ($('btnCopyApprovedDramas')) $('btnCopyApprovedDramas').onclick = copyApprovedListToAi;
+      if ($('btnCopyApprovedDramas2')) $('btnCopyApprovedDramas2').onclick = copyApprovedListToAi;
 
       function fetchDramaDashboard(isManual) {
         var syncBar = $('dramaSyncBar');

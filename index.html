@@ -657,17 +657,204 @@
     .toast.show { opacity: 1; }
     .hidden { display: none !important; }
 
-    /* ===== Kuaishou Short Drama Tab Styles ===== */
-    .drama-hero {
-      background: linear-gradient(135deg, #111827 0%, #1e293b 65%, #312e81 100%);
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 15px 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+    /* ===== Kuaishou Short Drama Tab: Pure-White · Low-Saturation · Regular Geometric ===== */
+    body.drama-pure-white {
+      background-color: #FFFFFF !important;
+      background-image: radial-gradient(var(--dm-border, #E4EAF0) 1px, transparent 1px) !important;
+      background-size: 22px 22px !important;
     }
-    .drama-hero-title { font-size: 14px; font-weight: 800; margin-bottom: 5px; color: #fde68a; }
-    .drama-hero-text { font-size: 12.5px; line-height: 1.55; color: #e2e8f0; }
+    #tabDrama,
+    #tabDrama[data-dtheme="slate"] {
+      --dm-primary: #5B7890;
+      --dm-deep: #435C70;
+      --dm-sec: #8FA7BA;
+      --dm-alt: #B08D7B;
+      --dm-soft: #F5F8FA;
+      --dm-soft2: #EAF0F5;
+      --dm-border: #E4EAF0;
+      --dm-border-s: #CCD7E1;
+      --dm-ok: #5C8372;
+      --dm-ok-soft: #F2F7F5;
+      --dm-warn: #A8845A;
+      --dm-warn-soft: #FAF6F0;
+      --dm-danger: #A66565;
+      --dm-danger-soft: #FAF2F2;
+    }
+    #tabDrama[data-dtheme="sage"] {
+      --dm-primary: #5C7F71;
+      --dm-deep: #456357;
+      --dm-sec: #91AEA2;
+      --dm-alt: #A88C75;
+      --dm-soft: #F4F8F6;
+      --dm-soft2: #E8F0EC;
+      --dm-border: #E0EAE5;
+      --dm-border-s: #C8D9D1;
+      --dm-ok: #527867;
+      --dm-ok-soft: #EFF6F3;
+      --dm-warn: #A6865D;
+      --dm-warn-soft: #FAF6F0;
+      --dm-danger: #A36868;
+      --dm-danger-soft: #FAF3F3;
+    }
+    #tabDrama[data-dtheme="clay"] {
+      --dm-primary: #9C7567;
+      --dm-deep: #7D5B4F;
+      --dm-sec: #C2A498;
+      --dm-alt: #6D8291;
+      --dm-soft: #FAF6F4;
+      --dm-soft2: #F2E9E5;
+      --dm-border: #ECE3DF;
+      --dm-border-s: #D9CAC3;
+      --dm-ok: #648272;
+      --dm-ok-soft: #F2F7F4;
+      --dm-warn: #A88358;
+      --dm-warn-soft: #FAF6F0;
+      --dm-danger: #A66060;
+      --dm-danger-soft: #FAF2F2;
+    }
+    #tabDrama[data-dtheme="mauve"] {
+      --dm-primary: #7B6D8E;
+      --dm-deep: #5F5370;
+      --dm-sec: #A99EB8;
+      --dm-alt: #718A8C;
+      --dm-soft: #F7F5FA;
+      --dm-soft2: #EEEAF4;
+      --dm-border: #E8E3F0;
+      --dm-border-s: #D3CBE0;
+      --dm-ok: #5E8376;
+      --dm-ok-soft: #F2F7F5;
+      --dm-warn: #A68660;
+      --dm-warn-soft: #FAF6F1;
+      --dm-danger: #A66570;
+      --dm-danger-soft: #FAF2F4;
+    }
+    #tabDrama[data-dtheme="graphite"] {
+      --dm-primary: #535D68;
+      --dm-deep: #3B434C;
+      --dm-sec: #8C95A0;
+      --dm-alt: #7B8F86;
+      --dm-soft: #F6F7F8;
+      --dm-soft2: #ECEFF2;
+      --dm-border: #E5E8EC;
+      --dm-border-s: #CFD5DC;
+      --dm-ok: #5E7F72;
+      --dm-ok-soft: #F2F7F5;
+      --dm-warn: #9E825E;
+      --dm-warn-soft: #F9F6F1;
+      --dm-danger: #9E6565;
+      --dm-danger-soft: #FAF3F3;
+    }
+    #tabDrama .card {
+      background: #FFFFFF;
+      border: 1px solid var(--dm-border);
+      box-shadow: none;
+      border-radius: 14px;
+    }
+    #tabDrama .sync-bar {
+      background: #FFFFFF;
+      border: 1px solid var(--dm-border-s);
+      color: var(--dm-deep);
+    }
+    #tabDrama .eyebrow { color: var(--dm-primary); }
+    #tabDrama .btn-primary {
+      background: var(--dm-primary);
+      color: #FFFFFF;
+    }
+    #tabDrama .btn-navy {
+      background: var(--dm-soft);
+      color: var(--dm-deep);
+      border: 1px solid var(--dm-border-s);
+    }
+    #tabDrama .pill {
+      background: #FFFFFF;
+      border: 1px solid var(--dm-border-s);
+      color: #55606E;
+      border-radius: 8px;
+    }
+    #tabDrama .pill.active-dark {
+      background: var(--dm-primary);
+      border-color: var(--dm-primary);
+      color: #FFFFFF;
+    }
+    .d-geo-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .d-geo-shapes {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .d-geo-sq { width: 10px; height: 10px; background: var(--dm-primary); border-radius: 2px; }
+    .d-geo-ci { width: 10px; height: 10px; background: var(--dm-sec); border-radius: 50%; }
+    .d-geo-tr {
+      width: 0; height: 0;
+      border-left: 5.5px solid transparent;
+      border-right: 5.5px solid transparent;
+      border-bottom: 10px solid var(--dm-alt);
+    }
+    .d-theme-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--dm-border-s);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+    .d-theme-lbl { font-size: 11px; font-weight: 700; color: #646F7C; }
+    .d-theme-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease;
+    }
+    .d-theme-dot.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px #232A32;
+    }
+    .drama-hero {
+      background: #FFFFFF;
+      color: #232A32;
+      border: 1px solid var(--dm-border-s);
+      border-left: 4px solid var(--dm-primary);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .drama-hero::after {
+      content: "";
+      position: absolute;
+      right: -24px;
+      top: -24px;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 14px solid var(--dm-soft);
+      pointer-events: none;
+    }
+    .drama-hero-title { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; color: var(--dm-deep); }
+    .drama-hero-text { font-size: 12.5px; line-height: 1.55; color: #525D6A; position: relative; z-index: 1; }
+    .d-pc-spec {
+      background: var(--dm-soft);
+      border: 1px solid var(--dm-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      color: #4B5563;
+      line-height: 1.55;
+    }
     .drama-kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -675,56 +862,85 @@
       margin-bottom: 12px;
     }
     .drama-kpi {
-      background: #ffffff;
-      border: 1px solid #eef0f5;
+      background: #FFFFFF;
+      border: 1px solid var(--dm-border);
       border-radius: 14px;
       padding: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      position: relative;
+      overflow: hidden;
     }
-    .drama-kpi-lbl { font-size: 11px; color: #6b7280; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-    .drama-kpi-val { font-size: 22px; font-weight: 800; color: #111827; margin: 4px 0 3px; font-variant-numeric: tabular-nums; }
-    .drama-kpi-sub { font-size: 11px; color: #6b7280; line-height: 1.35; }
+    .drama-kpi-geo {
+      position: absolute;
+      right: 8px;
+      bottom: 6px;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+    .drama-kpi-lbl { font-size: 11px; color: #646F7C; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .drama-kpi-val { font-size: 22px; font-weight: 800; color: var(--dm-deep); margin: 4px 0 3px; font-variant-numeric: tabular-nums; }
+    .drama-kpi-sub { font-size: 11px; color: #646F7C; line-height: 1.35; }
     .d-badge {
-      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 4px;
       font-size: 10.5px; font-weight: 700; white-space: nowrap;
     }
-    .d-badge-green { background: #ecfdf5; color: #059669; }
-    .d-badge-red { background: #fef2f2; color: #dc2626; }
-    .d-badge-amber { background: #fffbeb; color: #b45309; }
-    .d-badge-blue { background: #eff6ff; color: #1d4ed8; }
-    .d-badge-gray { background: #f1f5f9; color: #475569; }
+    .d-badge-green { background: var(--dm-ok-soft); color: var(--dm-ok); }
+    .d-badge-red { background: var(--dm-danger-soft); color: var(--dm-danger); }
+    .d-badge-amber { background: var(--dm-warn-soft); color: var(--dm-warn); }
+    .d-badge-blue { background: var(--dm-soft); color: var(--dm-deep); border: 1px solid var(--dm-border); }
+    .d-badge-gray { background: #F5F6F8; color: #646F7C; }
     .d-svg-wrap { width: 100%; overflow-x: auto; }
     .d-svg-wrap svg { width: 100%; height: auto; display: block; }
-    .d-meter {
-      background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+    .d-ring-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
     }
-    .d-meter-bar { height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+    .d-ring-card {
+      background: #FFFFFF;
+      border: 1px solid var(--dm-border);
+      border-radius: 12px;
+      padding: 11px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .d-meter-bar { height: 7px; background: var(--dm-soft2); border-radius: 99px; overflow: hidden; margin: 5px 0; }
     .d-meter-fill { height: 100%; border-radius: 99px; }
     .d-rec {
-      border-left: 3.5px solid #e63b2e; background: #fff8f6; border-radius: 10px;
-      padding: 10px 12px; margin-bottom: 8px; font-size: 12px;
+      border: 1px solid var(--dm-border);
+      border-left: 3.5px solid var(--dm-primary);
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
     }
-    .d-rec.p1 { border-left-color: #2563eb; background: #f5f9ff; }
+    .d-rec.p1 { border-left-color: var(--dm-sec); }
     .d-item-card {
-      background: #ffffff; border: 1px solid #eef0f5; border-radius: 14px;
-      padding: 13px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      background: #FFFFFF; border: 1px solid var(--dm-border); border-radius: 12px;
+      padding: 12px; margin-bottom: 9px;
     }
-    .d-slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .d-timeline {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: relative;
+    }
     .d-slot {
-      border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px; background: #f8fafc; text-align: center;
+      border: 1px solid var(--dm-border); border-radius: 12px; padding: 10px 8px;
+      background: #FFFFFF; text-align: center;
     }
-    .d-slot.mand { border-color: #fed7aa; background: #fffaf5; }
-    .d-slot.occ { border-color: #86efac; background: #f0fdf4; }
+    .d-slot.mand { border-top: 3px solid var(--dm-primary); }
+    .d-slot.occ { border-top: 3px solid var(--dm-ok); background: var(--dm-ok-soft); }
     .d-mini-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .d-mini-table th, .d-mini-table td {
-      padding: 8px 6px; border-bottom: 1px solid #eef0f5; text-align: left; vertical-align: top;
+      padding: 8px 6px; border-bottom: 1px solid var(--dm-border); text-align: left; vertical-align: top;
     }
-    .d-mini-table th { color: #6b7280; font-size: 11px; background: #f8fafc; white-space: nowrap; }
-    .d-link { color: #2563eb; font-weight: 700; text-decoration: none; }
+    .d-mini-table th { color: #646F7C; font-size: 11px; background: var(--dm-soft); white-space: nowrap; }
+    .d-link { color: var(--dm-deep); font-weight: 700; text-decoration: none; }
     .d-link:hover { text-decoration: underline; }
     .d-mount-pill {
-      display: inline-block; background: #fff1eb; border: 1px solid #fdba74; color: #c2410c;
-      font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 8px; margin-top: 4px;
+      display: inline-block; background: var(--dm-soft); border: 1px solid var(--dm-border-s); color: var(--dm-deep);
+      font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; margin-top: 4px;
     }
   </style>
 </head>
@@ -981,15 +1197,29 @@
     </div>
 
     <!-- ==================== TAB 4: KUAISHOU SHORT DRAMA OPS ==================== -->
-    <div id="tabDrama" class="hidden">
+    <div id="tabDrama" class="hidden" data-dtheme="slate">
       <div id="dramaSyncBar" class="sync-bar">
         <span id="dramaSyncTxt">正在同步快手短剧查阅数据...</span>
         <span id="dramaSyncTime">--</span>
       </div>
 
-      <div class="eyebrow">KUAISHOU SHORT DRAMA OPS</div>
-      <h1 class="page-title">快手短剧查阅与破万控制台</h1>
-      <div class="page-sub">每次查阅自动前置复盘历史播放量与自学习优化结论 · 追踪每日发布状态、挂载一致性与流量防打断</div>
+      <div class="d-geo-topbar">
+        <div class="d-geo-shapes">
+          <span class="d-geo-sq"></span><span class="d-geo-ci"></span><span class="d-geo-tr"></span>
+          <span class="eyebrow" style="margin:0 0 0 4px;">GEOMETRIC DRAMA WORKBENCH</span>
+        </div>
+        <div class="d-theme-bar" id="dramaThemeBar" title="切换低饱和莫兰迪主题色">
+          <span class="d-theme-lbl">切换配色</span>
+          <button type="button" class="d-theme-dot active" data-dtheme="slate" style="background:#5B7890;" title="雾霾蓝灰"></button>
+          <button type="button" class="d-theme-dot" data-dtheme="sage" style="background:#5C7F71;" title="鼠尾草绿"></button>
+          <button type="button" class="d-theme-dot" data-dtheme="clay" style="background:#9C7567;" title="陶土暖杏"></button>
+          <button type="button" class="d-theme-dot" data-dtheme="mauve" style="background:#7B6D8E;" title="浅烟紫灰"></button>
+          <button type="button" class="d-theme-dot" data-dtheme="graphite" style="background:#535D68;" title="静谧炭灰"></button>
+        </div>
+      </div>
+
+      <h1 class="page-title">快手短剧可视化工作台</h1>
+      <div class="page-sub">纯白极简几何界面 · 前置播放量复盘与自学习 · 电脑端通栏变现任务挂载与防打断发布台</div>
 
       <!-- Account Selector & Direct Jump Card -->
       <div class="card">
@@ -1002,8 +1232,13 @@
         </div>
         <div class="btn-row" style="margin-top:0;">
           <a id="dramaAccProfileLink" href="#" target="_blank" rel="noopener" class="btn btn-primary">↗ 直达我的快手账号主页</a>
-          <a id="dramaLocalStudioLink" href="http://localhost:3789" target="_blank" rel="noopener" class="btn btn-navy">🖥️ 打开本地剪辑/同步后台</a>
+          <a id="dramaLocalStudioLink" href="http://localhost:3789" target="_blank" rel="noopener" class="btn btn-navy">🖥️ 打开本地剪辑/电脑发布台</a>
         </div>
+      </div>
+
+      <!-- PC Auto-Publish Spec Strip -->
+      <div class="d-pc-spec">
+        <b>电脑端发布锁定规范：</b>通栏服务 → <b>关联短剧变现任务</b>（右侧精确填入一致剧名） · 作者声明 → <b>个人观点，仅供参考</b> · 互动 → <b>仅勾「允许别人跟我拍同框」</b> · <b>所有人可见</b> · <b>立即发布</b>
       </div>
 
       <!-- Sub-view Pills -->
@@ -1018,27 +1253,31 @@
       <!-- Sub 1: Overview & Pre-review -->
       <div id="dramaSubOverview">
         <div class="drama-hero">
-          <div class="drama-hero-title">📌 本次查阅前置复盘 · 纯自然流诊断与最新学习结论</div>
+          <div class="drama-hero-title">◆ 本次查阅前置复盘 · 纯自然流诊断与最新学习结论</div>
           <div id="dramaHeroSummary" class="drama-hero-text">加载中...</div>
         </div>
 
         <div class="drama-kpi-grid">
           <div class="drama-kpi">
-            <div class="drama-kpi-lbl"><span>纯自然流最高</span><span class="d-badge d-badge-red">破万目标</span></div>
+            <svg class="drama-kpi-geo" width="38" height="38" viewBox="0 0 38 38"><circle cx="24" cy="24" r="12" fill="none" stroke="var(--dm-primary)" stroke-width="2"/><circle cx="24" cy="24" r="4" fill="var(--dm-sec)"/></svg>
+            <div class="drama-kpi-lbl"><span>纯自然流最高</span><span class="d-badge d-badge-blue">破万目标</span></div>
             <div class="drama-kpi-val" id="dKpiMax">-</div>
             <div class="drama-kpi-sub" id="dKpiGap">-</div>
           </div>
           <div class="drama-kpi">
+            <svg class="drama-kpi-geo" width="38" height="38" viewBox="0 0 38 38"><rect x="12" y="12" width="20" height="20" rx="3" fill="none" stroke="var(--dm-primary)" stroke-width="2"/><rect x="18" y="18" width="8" height="8" fill="var(--dm-sec)"/></svg>
             <div class="drama-kpi-lbl"><span>近5条自然流均播</span><span class="d-badge d-badge-blue" id="dKpiPaidTag">剥离投流</span></div>
             <div class="drama-kpi-val" id="dKpiAvg">-</div>
             <div class="drama-kpi-sub" id="dKpiInteract">-</div>
           </div>
           <div class="drama-kpi">
+            <svg class="drama-kpi-geo" width="38" height="38" viewBox="0 0 38 38"><polygon points="22,6 35,32 9,32" fill="none" stroke="var(--dm-primary)" stroke-width="2"/></svg>
             <div class="drama-kpi-lbl"><span>流量防打断状态</span><span id="dKpiGateBadge" class="d-badge d-badge-green">-</span></div>
             <div class="drama-kpi-val" id="dKpiVph" style="font-size:17px;">-</div>
             <div class="drama-kpi-sub" id="dKpiGateReason">-</div>
           </div>
           <div class="drama-kpi">
+            <svg class="drama-kpi-geo" width="38" height="38" viewBox="0 0 38 38"><polygon points="21,6 34,19 21,32 8,19" fill="none" stroke="var(--dm-primary)" stroke-width="2"/></svg>
             <div class="drama-kpi-lbl"><span>今日/累计发布</span><span id="dKpiFans" class="d-badge d-badge-gray">-</span></div>
             <div class="drama-kpi-val" id="dKpiTaskTotal">-</div>
             <div class="drama-kpi-sub" id="dKpiTaskBreak">-</div>
@@ -1047,10 +1286,19 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">📈 纯自然流历史播放量走势（红虚线 = 10,000 破万线）</span>
+            <span class="card-title">📈 纯自然流历史播放量面积走势（虚线 = 10,000 破万线）</span>
             <span class="card-hint">已剥离 9 月底投流作品</span>
           </div>
           <div id="dramaTrendSvg" class="d-svg-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">🧭 实时流速避让仪表盘 &amp; 今日排期节点</span>
+            <span class="card-hint">流速超暂停线自动延后</span>
+          </div>
+          <div id="dramaSpeedGaugeSvg" class="d-svg-wrap" style="max-width:340px;margin:0 auto 10px;"></div>
+          <div id="dramaOverviewSlotsWrap" class="d-timeline"></div>
         </div>
 
         <div class="card">
@@ -1076,7 +1324,7 @@
             <span class="card-title">📋 每日发布明细总表</span>
             <span id="dramaTasksCountHint" class="card-hint">0 条任务</span>
           </div>
-          <div class="card-hint" style="margin-bottom:8px;">含作品名称、发布账号（点击直达快手主页）、具体作品链接、计划/实际时间、发布状态及挂载短剧一致性核验</div>
+          <div class="card-hint" style="margin-bottom:8px;">含作品名称、发布账号（点击直达快手主页）、具体作品链接、计划/实际时间、发布状态及通栏变现任务挂载一致性核验</div>
           <div id="dramaTasksList"></div>
         </div>
       </div>
@@ -1085,10 +1333,10 @@
       <div id="dramaSubLearning" class="hidden">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">🎯 破 10,000+ 自然流四大卡点实时进度</span>
+            <span class="card-title">🎯 破 10,000+ 自然流四大卡点几何环形仪</span>
             <span class="card-hint">随每次新作品同步动态迭代</span>
           </div>
-          <div id="dramaBottlenecksWrap"></div>
+          <div id="dramaBottlenecksWrap" class="d-ring-grid"></div>
         </div>
 
         <div class="card">
@@ -1101,7 +1349,7 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">🕒 纯自然流各时段均播表现（红=必发 · 绿=自学习3档）</span>
+            <span class="card-title">🕒 纯自然流各时段均播表现（深色=必发 · 绿=自学习3档）</span>
           </div>
           <div id="dramaHoursSvg" class="d-svg-wrap"></div>
         </div>
@@ -1125,15 +1373,16 @@
       <div id="dramaSubRadar" class="hidden">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">🔥 每日爆款短剧候选池（近1~3天 &amp; 点赞≥1000）</span>
+            <span class="card-title">🔥 今日筛选爆款候选（含 #快来看短剧 · 近1~3天 · 点赞≥1000）</span>
             <span id="dramaRadarCount" class="card-hint">0 条</span>
           </div>
+          <div class="card-hint" style="margin-bottom:8px;">点击「↗ 打开原视频」核对左下角「观看全集」跳转剧名后，在电脑工作台一键确认入库并触发 PC 端「通栏服务→关联短剧变现任务」挂载</div>
           <div id="dramaRadarList"></div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">✅ 可推广短剧有效库（保证可挂载「添加通栏→短剧推广」）</span>
+            <span class="card-title">✅ 可推广短剧有效库（保证可挂载「关联短剧变现任务」）</span>
             <span id="dramaCatalogCount" class="card-hint">0 部</span>
           </div>
           <div id="dramaCatalogList"></div>
@@ -1144,14 +1393,14 @@
       <div id="dramaSubVelocity" class="hidden">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">📅 今日黄金排期槽位（间隔 &gt; 2 小时 · 11:00 / 22:30 必发）</span>
+            <span class="card-title">📅 今日黄金排期几何时间轴（间隔 &gt; 2 小时 · 11:00 / 22:30 必发）</span>
           </div>
-          <div id="dramaSlotsWrap" class="d-slot-grid"></div>
+          <div id="dramaSlotsWrap" class="d-timeline"></div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">⚡ 上一条作品实时流速监控（红线暂停 · 绿线平稳放行）</span>
+            <span class="card-title">⚡ 上一条作品实时流速监控（虚线暂停 · 平稳放行）</span>
           </div>
           <div id="dramaVelocitySvg" class="d-svg-wrap"></div>
           <div style="overflow-x:auto;margin-top:10px;">
@@ -2798,6 +3047,7 @@
         $('tabImages').classList.toggle('hidden', tab !== 'images');
         $('tabVideo').classList.toggle('hidden', tab !== 'video');
         if ($('tabDrama')) $('tabDrama').classList.toggle('hidden', tab !== 'drama');
+        document.body.classList.toggle('drama-pure-white', tab === 'drama');
         var btns = document.querySelectorAll('.nav-btn');
         for (var i = 0; i < btns.length; i++) {
           btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tab);
@@ -4016,12 +4266,49 @@
         };
       };
 
-      /* ========== Tab 4: Kuaishou Short Drama Ops Dashboard ========== */
+      /* ========== Tab 4: Kuaishou Short Drama Ops Dashboard (Pure-White Geometric) ========== */
       var DRAMA_CACHE_KEY = 'ks_drama_dashboard_cache_v1';
+      var DRAMA_THEME_KEY = 'ks_drama_morandi_theme_v1';
+      var DRAMA_PALETTES = {
+        slate: { primary: '#5B7890', deep: '#435C70', sec: '#8FA7BA', ok: '#5C8372', warn: '#A8845A', danger: '#A66565', soft: '#EAF0F5' },
+        sage: { primary: '#5C7F71', deep: '#456357', sec: '#91AEA2', ok: '#527867', warn: '#A6865D', danger: '#A36868', soft: '#E8F0EC' },
+        clay: { primary: '#9C7567', deep: '#7D5B4F', sec: '#C2A498', ok: '#648272', warn: '#A88358', danger: '#A66060', soft: '#F2E9E5' },
+        mauve: { primary: '#7B6D8E', deep: '#5F5370', sec: '#A99EB8', ok: '#5E8376', warn: '#A68660', danger: '#A66570', soft: '#EEEAF4' },
+        graphite: { primary: '#535D68', deep: '#3B434C', sec: '#8C95A0', ok: '#5E7F72', warn: '#9E825E', danger: '#9E6565', soft: '#ECEFF2' }
+      };
       var dramaData = null;
       var dramaDataLoaded = false;
       var dramaSelectedAccountId = null;
       var dramaActiveSub = 'overview';
+      var dramaTheme = 'slate';
+      try {
+        var savedTheme = localStorage.getItem(DRAMA_THEME_KEY);
+        if (savedTheme && DRAMA_PALETTES[savedTheme]) dramaTheme = savedTheme;
+      } catch (e) {}
+
+      function dPal() {
+        return DRAMA_PALETTES[dramaTheme] || DRAMA_PALETTES.slate;
+      }
+
+      function dApplyTheme(name, rerender) {
+        if (!DRAMA_PALETTES[name]) name = 'slate';
+        dramaTheme = name;
+        if ($('tabDrama')) $('tabDrama').setAttribute('data-dtheme', name);
+        try { localStorage.setItem(DRAMA_THEME_KEY, name); } catch (e) {}
+        var dots = document.querySelectorAll('#dramaThemeBar .d-theme-dot');
+        for (var i = 0; i < dots.length; i++) {
+          dots[i].classList.toggle('active', dots[i].getAttribute('data-dtheme') === name);
+        }
+        if (rerender && dramaData) renderDramaDashboard();
+      }
+
+      var dramaThemeDots = document.querySelectorAll('#dramaThemeBar .d-theme-dot');
+      for (var dt = 0; dt < dramaThemeDots.length; dt++) {
+        (function (dot) {
+          dot.onclick = function () { dApplyTheme(dot.getAttribute('data-dtheme'), true); };
+        })(dramaThemeDots[dt]);
+      }
+      dApplyTheme(dramaTheme, false);
 
       function dFmtNum(n) {
         var v = Number(n || 0);
@@ -4077,7 +4364,8 @@
           el.innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">暂无自然流播放数据</div>';
           return;
         }
-        var W = 580, H = 200, padL = 44, padR = 16, padT = 22, padB = 34;
+        var pal = dPal();
+        var W = 580, H = 205, padL = 44, padR = 16, padT = 24, padB = 34;
         var maxV = 10500;
         for (var i = 0; i < series.length; i++) {
           if (series[i].views > maxV) maxV = series[i].views * 1.1;
@@ -4094,26 +4382,69 @@
         for (var j = 0; j < series.length; j++) {
           pts.push(xAt(j).toFixed(1) + ',' + yAt(series[j].views).toFixed(1));
         }
+        var areaPts = xAt(0).toFixed(1) + ',' + (padT + plotH).toFixed(1) + ' ' + pts.join(' ') + ' ' + xAt(series.length - 1).toFixed(1) + ',' + (padT + plotH).toFixed(1);
         var y10k = yAt(10000).toFixed(1);
+        var y5k = yAt(5000).toFixed(1);
         var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
-        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#e5e7eb" stroke-width="1"/>';
-        svg += '<line x1="' + padL + '" y1="' + y10k + '" x2="' + (W - padR) + '" y2="' + y10k + '" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,4"/>';
-        svg += '<text x="' + (W - padR - 2) + '" y="' + (Number(y10k) - 4) + '" text-anchor="end" fill="#dc2626" font-size="10" font-weight="700">10,000 破万线</text>';
-        svg += '<text x="' + (padL - 5) + '" y="' + (Number(y10k) + 3) + '" text-anchor="end" fill="#dc2626" font-size="9">1万</text>';
-        svg += '<text x="' + (padL - 5) + '" y="' + (padT + plotH) + '" text-anchor="end" fill="#9ca3af" font-size="9">0</text>';
-        svg += '<polyline fill="none" stroke="#e63b2e" stroke-width="2.5" points="' + pts.join(' ') + '"/>';
+        svg += '<defs><linearGradient id="dmAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + pal.primary + '" stop-opacity="0.22"/><stop offset="100%" stop-color="' + pal.primary + '" stop-opacity="0.01"/></linearGradient></defs>';
+        svg += '<line x1="' + padL + '" y1="' + y5k + '" x2="' + (W - padR) + '" y2="' + y5k + '" stroke="#EEF2F6" stroke-width="1"/>';
+        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#E4EAF0" stroke-width="1"/>';
+        svg += '<line x1="' + padL + '" y1="' + y10k + '" x2="' + (W - padR) + '" y2="' + y10k + '" stroke="' + pal.danger + '" stroke-width="1.4" stroke-dasharray="5,4"/>';
+        svg += '<text x="' + (W - padR - 2) + '" y="' + (Number(y10k) - 4) + '" text-anchor="end" fill="' + pal.danger + '" font-size="10" font-weight="700">10,000 破万目标线</text>';
+        svg += '<text x="' + (padL - 5) + '" y="' + (Number(y10k) + 3) + '" text-anchor="end" fill="' + pal.danger + '" font-size="9">1万</text>';
+        svg += '<text x="' + (padL - 5) + '" y="' + (Number(y5k) + 3) + '" text-anchor="end" fill="#9AA4B0" font-size="9">5千</text>';
+        svg += '<text x="' + (padL - 5) + '" y="' + (padT + plotH) + '" text-anchor="end" fill="#9AA4B0" font-size="9">0</text>';
+        svg += '<polygon fill="url(#dmAreaGrad)" points="' + areaPts + '"/>';
+        svg += '<polyline fill="none" stroke="' + pal.primary + '" stroke-width="2.4" stroke-linejoin="round" points="' + pts.join(' ') + '"/>';
         for (var k = 0; k < series.length; k++) {
           var cx = xAt(k).toFixed(1);
           var cy = yAt(series[k].views).toFixed(1);
-          var col = series[k].is_duplicate ? '#94a3b8' : (series[k].views >= 10000 ? '#059669' : '#e63b2e');
-          svg += '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="' + col + '" stroke="#fff" stroke-width="1.5"><title>' + escapeHtml(series[k].drama_name + ' (' + series[k].date + '): ' + series[k].views + '播放') + '</title></circle>';
+          var col = series[k].is_duplicate ? '#B8C0C8' : (series[k].views >= 10000 ? pal.ok : pal.primary);
+          svg += '<circle cx="' + cx + '" cy="' + cy + '" r="4.2" fill="' + col + '" stroke="#FFFFFF" stroke-width="1.8"><title>' + escapeHtml(series[k].drama_name + ' (' + series[k].date + '): ' + series[k].views + '播放') + '</title></circle>';
           if (series[k].views >= 1500 || k === series.length - 1) {
-            svg += '<text x="' + cx + '" y="' + (Number(cy) - 7) + '" text-anchor="middle" fill="#111827" font-size="9.5" font-weight="700">' + dFmtNum(series[k].views) + '</text>';
+            svg += '<text x="' + cx + '" y="' + (Number(cy) - 8) + '" text-anchor="middle" fill="' + pal.deep + '" font-size="9.5" font-weight="700">' + dFmtNum(series[k].views) + '</text>';
           }
           if (k === 0 || k === series.length - 1 || k % Math.max(1, Math.ceil(series.length / 5)) === 0) {
-            svg += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" fill="#6b7280" font-size="9">' + escapeHtml(String(series[k].date || '').slice(0, 5)) + '</text>';
+            svg += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" fill="#646F7C" font-size="9">' + escapeHtml(String(series[k].date || '').slice(0, 5)) + '</text>';
           }
         }
+        svg += '</svg>';
+        el.innerHTML = svg;
+      }
+
+      function renderSvgSpeedGauge(containerId, gate) {
+        var el = $(containerId);
+        if (!el) return;
+        var pal = dPal();
+        var vph = Number((gate && gate.latestVelocityVph) || 0);
+        var pauseTh = Number((gate && gate.pauseThresholdVph) || 500);
+        var maxScale = Math.max(pauseTh * 2, vph * 1.15, 1000);
+        var ratio = Math.max(0, Math.min(1, vph / maxScale));
+        var angleDeg = -180 + ratio * 180;
+        var rad = angleDeg * Math.PI / 180;
+        var cx = 140, cy = 112, r = 82;
+        var nx = cx + Math.cos(rad) * (r - 12);
+        var ny = cy + Math.sin(rad) * (r - 12);
+        var okRatio = Math.min(0.95, Number((gate && gate.resumeThresholdVph) || 300) / maxScale);
+        var warnRatio = Math.min(0.98, pauseTh / maxScale);
+        function arcPath(a0, a1) {
+          var r0 = (-180 + a0 * 180) * Math.PI / 180;
+          var r1 = (-180 + a1 * 180) * Math.PI / 180;
+          var x0 = cx + Math.cos(r0) * r, y0 = cy + Math.sin(r0) * r;
+          var x1 = cx + Math.cos(r1) * r, y1 = cy + Math.sin(r1) * r;
+          return 'M ' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A ' + r + ' ' + r + ' 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
+        }
+        var svg = '<svg viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg">';
+        svg += '<path d="' + arcPath(0, okRatio) + '" fill="none" stroke="' + pal.ok + '" stroke-width="11" stroke-linecap="butt" opacity="0.72"/>';
+        svg += '<path d="' + arcPath(okRatio, warnRatio) + '" fill="none" stroke="' + pal.warn + '" stroke-width="11" stroke-linecap="butt" opacity="0.62"/>';
+        svg += '<path d="' + arcPath(warnRatio, 1) + '" fill="none" stroke="' + pal.danger + '" stroke-width="11" stroke-linecap="butt" opacity="0.75"/>';
+        svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" stroke="' + pal.deep + '" stroke-width="3" stroke-linecap="round"/>';
+        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="' + pal.primary + '"/>';
+        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="2.5" fill="#FFFFFF"/>';
+        svg += '<text x="' + cx + '" y="' + (cy - 22) + '" text-anchor="middle" font-size="18" font-weight="800" fill="' + pal.deep + '">' + dFmtNum(vph) + '</text>';
+        svg += '<text x="' + cx + '" y="' + (cy - 8) + '" text-anchor="middle" font-size="10" fill="#646F7C">播放 / 小时</text>';
+        svg += '<text x="38" y="130" font-size="9.5" fill="' + pal.ok + '" font-weight="700">平稳放行 ≤' + ((gate && gate.resumeThresholdVph) || 300) + '</text>';
+        svg += '<text x="242" y="130" text-anchor="end" font-size="9.5" fill="' + pal.danger + '" font-weight="700">避让暂停 &gt;' + pauseTh + '</text>';
         svg += '</svg>';
         el.innerHTML = svg;
       }
@@ -4125,7 +4456,8 @@
           el.innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">暂无数据</div>';
           return;
         }
-        var W = 580, H = 185, padL = 44, padR = 14, padT = 22, padB = 34;
+        var pal = dPal();
+        var W = 580, H = 188, padL = 44, padR = 14, padT = 22, padB = 34;
         var maxV = (opts && opts.minMax) || 600;
         for (var i = 0; i < items.length; i++) {
           if (items[i].value > maxV) maxV = items[i].value * 1.15;
@@ -4133,30 +4465,30 @@
         var plotW = W - padL - padR;
         var plotH = H - padT - padB;
         var step = plotW / items.length;
-        var barW = Math.min(30, Math.max(10, step * 0.58));
+        var barW = Math.min(28, Math.max(10, step * 0.56));
         function yAt(v) { return padT + plotH - (Math.max(0, v) / maxV) * plotH; }
 
         var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
-        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#e5e7eb" stroke-width="1"/>';
+        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#E4EAF0" stroke-width="1"/>';
         if (opts && opts.warnLine) {
           var yW = yAt(opts.warnLine).toFixed(1);
-          svg += '<line x1="' + padL + '" y1="' + yW + '" x2="' + (W - padR) + '" y2="' + yW + '" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,3"/>';
-          svg += '<text x="' + (W - padR) + '" y="' + (Number(yW) - 3) + '" text-anchor="end" fill="#dc2626" font-size="9.5" font-weight="700">' + escapeHtml(opts.warnLabel || '') + '</text>';
+          svg += '<line x1="' + padL + '" y1="' + yW + '" x2="' + (W - padR) + '" y2="' + yW + '" stroke="' + pal.danger + '" stroke-width="1.3" stroke-dasharray="4,3"/>';
+          svg += '<text x="' + (W - padR) + '" y="' + (Number(yW) - 3) + '" text-anchor="end" fill="' + pal.danger + '" font-size="9.5" font-weight="700">' + escapeHtml(opts.warnLabel || '') + '</text>';
         }
         if (opts && opts.okLine) {
           var yO = yAt(opts.okLine).toFixed(1);
-          svg += '<line x1="' + padL + '" y1="' + yO + '" x2="' + (W - padR) + '" y2="' + yO + '" stroke="#059669" stroke-width="1.2" stroke-dasharray="4,3"/>';
-          svg += '<text x="' + (W - padR) + '" y="' + (Number(yO) - 3) + '" text-anchor="end" fill="#059669" font-size="9.5" font-weight="700">' + escapeHtml(opts.okLabel || '') + '</text>';
+          svg += '<line x1="' + padL + '" y1="' + yO + '" x2="' + (W - padR) + '" y2="' + yO + '" stroke="' + pal.ok + '" stroke-width="1.2" stroke-dasharray="4,3"/>';
+          svg += '<text x="' + (W - padR) + '" y="' + (Number(yO) - 3) + '" text-anchor="end" fill="' + pal.ok + '" font-size="9.5" font-weight="700">' + escapeHtml(opts.okLabel || '') + '</text>';
         }
         for (var k = 0; k < items.length; k++) {
           var x = padL + k * step + (step - barW) / 2;
           var y = yAt(items[k].value);
           var bh = Math.max(2, padT + plotH - y);
-          svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="' + (items[k].color || '#2563eb') + '"><title>' + escapeHtml(items[k].label + ': ' + items[k].value) + '</title></rect>';
+          svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="5" fill="' + (items[k].color || pal.primary) + '"><title>' + escapeHtml(items[k].label + ': ' + items[k].value) + '</title></rect>';
           if (items[k].topTag) {
-            svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle" fill="' + (items[k].color || '#111827') + '" font-size="9" font-weight="700">' + escapeHtml(items[k].topTag) + '</text>';
+            svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle" fill="' + (items[k].color || pal.deep) + '" font-size="9" font-weight="700">' + escapeHtml(items[k].topTag) + '</text>';
           }
-          svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#6b7280" font-size="9">' + escapeHtml(items[k].shortLabel || items[k].label) + '</text>';
+          svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#646F7C" font-size="9">' + escapeHtml(items[k].shortLabel || items[k].label) + '</text>';
         }
         svg += '</svg>';
         el.innerHTML = svg;
@@ -4233,8 +4565,10 @@
         $('dKpiTaskTotal').textContent = tasks.length + ' 条排期';
         $('dKpiTaskBreak').textContent = '成功 ' + pubCnt + ' · 就绪 ' + readyCnt + ' · 避让暂停 ' + pausedCnt;
 
-        // Trend SVG
+        // Trend SVG & Velocity Speedometer Gauge
+        var pal = dPal();
         renderSvgTrendChart('dramaTrendSvg', bundle.viewsTrendSeries || []);
+        renderSvgSpeedGauge('dramaSpeedGaugeSvg', gate);
 
         // History Works Table
         var allHist = (bundle.recentOrganicWorks || []).concat(bundle.paidWorks || []);
@@ -4297,42 +4631,50 @@
           }
         }
 
-        // Learning: Bottlenecks
+        // Learning: Geometric Radial Donut Rings for the 4 Bottlenecks
         var bWrap = '';
         var bObj = bundle.bottleneckScores || {};
         for (var bk in bObj) {
           if (!Object.prototype.hasOwnProperty.call(bObj, bk)) continue;
           var bm = bObj[bk];
-          var fillCol = bm.status === 'critical' ? '#dc2626' : (bm.status === 'warning' ? '#d97706' : '#059669');
-          bWrap += '<div class="d-meter">'
-            + '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;"><span>' + escapeHtml(bm.name) + '</span><span style="color:' + fillCol + ';">' + bm.progressPct + '%</span></div>'
-            + '<div class="card-hint">当前：<b>' + escapeHtml(bm.current) + '</b></div>'
-            + '<div class="d-meter-bar"><div class="d-meter-fill" style="width:' + bm.progressPct + '%;background:' + fillCol + ';"></div></div>'
-            + '<div class="card-hint">破万达标线：' + escapeHtml(bm.target) + '</div>'
+          var pct = Math.max(0, Math.min(100, Number(bm.progressPct || 0)));
+          var r = 30;
+          var circ = 2 * Math.PI * r;
+          var dashOff = circ * (1 - pct / 100);
+          var fillCol = bm.status === 'critical' ? pal.danger : (bm.status === 'warning' ? pal.warn : pal.ok);
+          bWrap += '<div class="d-ring-card">'
+            + '<svg width="78" height="78" viewBox="0 0 78 78">'
+            + '<circle cx="39" cy="39" r="' + r + '" fill="none" stroke="' + pal.soft + '" stroke-width="6.5"/>'
+            + '<circle cx="39" cy="39" r="' + r + '" fill="none" stroke="' + fillCol + '" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + dashOff.toFixed(1) + '" transform="rotate(-90 39 39)"/>'
+            + '<text x="39" y="43" text-anchor="middle" font-size="14" font-weight="800" fill="#232A32">' + pct + '%</text>'
+            + '</svg>'
+            + '<div style="font-size:12px;font-weight:800;color:#232A32;">' + escapeHtml(bm.name) + '</div>'
+            + '<div style="font-size:11px;font-weight:700;color:' + pal.deep + ';">' + escapeHtml(bm.current) + '</div>'
+            + '<div class="card-hint" style="font-size:10.5px;">目标：' + escapeHtml(bm.target) + '</div>'
             + '</div>';
         }
         $('dramaBottlenecksWrap').innerHTML = bWrap;
 
-        // Learning: Genres
+        // Learning: Genres (Low-saturation Morandi bars)
         var gHtml = '';
         var gList = bundle.genreWeights || [];
         for (var gi = 0; gi < gList.length; gi++) {
           var g = gList[gi];
-          var gCol = g.tier === 'CORE_WINNING' ? '#e63b2e' : (g.tier === 'AVOID_BLACKLIST' ? '#94a3b8' : '#2563eb');
-          var gBdg = g.tier === 'CORE_WINNING' ? 'd-badge-red' : (g.tier === 'AVOID_BLACKLIST' ? 'd-badge-gray' : 'd-badge-blue');
-          gHtml += '<div style="margin-bottom:8px;">'
+          var gCol = g.tier === 'CORE_WINNING' ? pal.primary : (g.tier === 'AVOID_BLACKLIST' ? '#C5CCD4' : pal.sec);
+          var gBdg = g.tier === 'CORE_WINNING' ? 'd-badge-blue' : (g.tier === 'AVOID_BLACKLIST' ? 'd-badge-gray' : 'd-badge-green');
+          gHtml += '<div style="margin-bottom:9px;">'
             + '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span><b>' + escapeHtml(g.genre) + '</b> <span class="d-badge ' + gBdg + '">' + escapeHtml(g.tierLabel) + '</span></span><span>均播 ' + dFmtNum(g.avgViews) + ' · <b>' + g.score + '分</b></span></div>'
             + '<div class="d-meter-bar" style="margin:0;"><div class="d-meter-fill" style="width:' + g.score + '%;background:' + gCol + ';"></div></div>'
             + '</div>';
         }
         $('dramaGenresWrap').innerHTML = gHtml;
         $('dramaKeywordsWrap').innerHTML = '<b>自动锁定搜剧词：</b>' + (bundle.recommendedKeywords || []).map(function (k) {
-          return '<span class="d-badge d-badge-red" style="margin:2px;">' + escapeHtml(k) + '</span>';
+          return '<span class="d-badge d-badge-blue" style="margin:2px;">' + escapeHtml(k) + '</span>';
         }).join('') + '<div style="margin-top:5px;"><b>拉黑避坑题材：</b>' + ((bundle.blacklistedGenres || []).length ? bundle.blacklistedGenres.map(function (k) {
           return '<span class="d-badge d-badge-gray" style="margin:2px;">✕ ' + escapeHtml(k) + '</span>';
         }).join('') : '无') + '</div>';
 
-        // Learning: Hours SVG
+        // Learning: Hours SVG (Low-saturation Morandi)
         var hrs = (bundle.hourWeights || []).slice().sort(function (x, y) { return x.hour - y.hour; });
         var mandHrs = (acc.mandatory_slots || ['11:00', '22:30']).map(function (s) { return Number(String(s).split(':')[0]); });
         var extHr = Number(String(bundle.recommendedExtraSlot || '19:00').split(':')[0]);
@@ -4344,7 +4686,7 @@
             label: hrs[hi2].label,
             shortLabel: hrs[hi2].hour + '点',
             value: hrs[hi2].avgViews,
-            color: isMand ? '#e63b2e' : (isExt ? '#059669' : '#64748b'),
+            color: isMand ? pal.primary : (isExt ? pal.ok : pal.sec),
             topTag: isMand ? '必发' : (isExt ? '3档' : '')
           });
         }
@@ -4408,18 +4750,19 @@
           $('dramaCatalogList').innerHTML = catHtml;
         }
 
-        // Slots & Velocity
+        // Slots & Velocity (sync to both Overview & Velocity sub-views!)
         var slots = bundle.todaySlots || [];
         var slHtml = '';
         for (var si = 0; si < slots.length; si++) {
           var sl = slots[si];
           slHtml += '<div class="d-slot ' + (sl.mandatory ? 'mand' : '') + ' ' + (sl.occupied ? 'occ' : '') + '">'
-            + '<div style="font-size:11px;font-weight:700;color:' + (sl.mandatory ? '#c2410c' : '#1d4ed8') + ';">' + escapeHtml(sl.mandatory ? '必发档' : '自学习3档') + '</div>'
-            + '<div style="font-size:17px;font-weight:800;margin:4px 0;">' + escapeHtml(String(sl.time || '').slice(11, 16)) + '</div>'
-            + '<div class="card-hint">' + (sl.occupied ? ('已占：' + escapeHtml(sl.occupiedBy.drama_name)) : '空闲 · ≥2h') + '</div>'
+            + '<div style="font-size:11px;font-weight:700;color:' + (sl.mandatory ? pal.primary : pal.ok) + ';">' + escapeHtml(sl.mandatory ? '● 必发档' : '▲ 自学习3档') + '</div>'
+            + '<div style="font-size:17px;font-weight:800;margin:4px 0;color:#232A32;">' + escapeHtml(String(sl.time || '').slice(11, 16)) + '</div>'
+            + '<div class="card-hint">' + (sl.occupied ? ('已占：' + escapeHtml(sl.occupiedBy.drama_name)) : '空闲 · 间隔≥2h') + '</div>'
             + '</div>';
         }
         $('dramaSlotsWrap').innerHTML = slHtml;
+        if ($('dramaOverviewSlotsWrap')) $('dramaOverviewSlotsWrap').innerHTML = slHtml;
 
         var snaps = (bundle.velocitySnapshots || []).slice(-14);
         var vItems = [];
@@ -4428,7 +4771,7 @@
             label: snaps[vi].recorded_at,
             shortLabel: String(snaps[vi].recorded_at || '').slice(11, 16),
             value: Number(snaps[vi].views_per_hour || 0),
-            color: snaps[vi].status_decision === 'SURGING_PAUSE' ? '#f59e0b' : '#2563eb'
+            color: snaps[vi].status_decision === 'SURGING_PAUSE' ? pal.warn : pal.primary
           });
         }
         renderSvgBarChart('dramaVelocitySvg', vItems, {

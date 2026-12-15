@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-15 19:53:07",
+  "updatedAt": "2026-12-15 20:22:15",
   "webUrl": "https://lllfxy.github.io/toutiao-hot/?tab=drama",
   "localStudioUrl": "http://localhost:3789",
   "lanStudioUrl": "http://10.10.1.6:3789",
@@ -1370,8 +1370,8 @@
         "allow": false,
         "code": "INTERVAL_LOCKED",
         "statusLabel": "间隔锁定中 (<2小时)",
-        "reason": "上一条作品《寒酸布衣返乡被全家嫌弃，当众摊牌那一刻全村跪求原谅！布衣归家试亲心 #逆袭爽剧 #打脸反转 #短剧推荐 #快来看短剧》发布于 34 分钟前，未满硬间隔 120 分钟，需再等待 86 分钟",
-        "waitMinutes": 86,
+        "reason": "上一条作品《寒酸布衣返乡被全家嫌弃，当众摊牌那一刻全村跪求原谅！布衣归家试亲心 #逆袭爽剧 #打脸反转 #短剧推荐 #快来看短剧》发布于 64 分钟前，未满硬间隔 120 分钟，需再等待 56 分钟",
+        "waitMinutes": 56,
         "latestVelocityVph": null,
         "pauseThresholdVph": 500,
         "resumeThresholdVph": 300
@@ -1472,12 +1472,8 @@
           "label": "22:30 必发黄金档",
           "time": "2026-12-15 22:30:00",
           "mandatory": true,
-          "occupied": true,
-          "occupiedBy": {
-            "id": 9,
-            "drama_name": "全职妈妈的逆风翻盘",
-            "status": "SCHEDULED"
-          }
+          "occupied": false,
+          "occupiedBy": null
         }
       ],
       "tasks": [
@@ -1534,14 +1530,14 @@
           "scheduled_time": "2026-12-15 22:30:00",
           "original_scheduled_time": "2026-12-15 22:30:00",
           "actual_publish_time": null,
-          "status": "SCHEDULED",
+          "status": "CANCELLED",
           "pause_reason": "",
           "pause_count": 0,
           "published_photo_id": "",
           "published_work_url": "",
-          "failure_reason": "",
+          "failure_reason": "已撤回：该剧为6月老剧且全网搬运饱和度过高，不适合千粉小号冲万播",
           "manual_mount_confirmed": false,
-          "updated_at": "2026-12-15 19:52:53"
+          "updated_at": "2026-12-15 20:22:12"
         },
         {
           "id": 6,
@@ -2100,6 +2096,13 @@
       ],
       "logs": [
         {
+          "id": 101,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-15 19:53:17"
+        },
+        {
           "id": 100,
           "category": "pc_publish",
           "level": "warn",
@@ -2301,13 +2304,6 @@
           "level": "info",
           "message": "检测到手机端云同步提交了 13 条审片并请求自动择优发布，正在静默为所有启用的账号执行...",
           "created_at": "2026-12-15 19:03:24"
-        },
-        {
-          "id": 69,
-          "category": "cloud_sync",
-          "level": "info",
-          "message": "已自动从云端同步手机审片结果：通过 11 条、淘汰 1 条",
-          "created_at": "2026-12-15 19:02:24"
         }
       ]
     },
@@ -3447,6 +3443,13 @@
         }
       ],
       "logs": [
+        {
+          "id": 101,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-15 19:53:17"
+        },
         {
           "id": 95,
           "category": "web_sync",

@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>头条多账号专属后台工作台</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --card: #ffffff;
+      --border: #e6ecf2;
+      --border-strong: #d5e0eb;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #5b7fa6;
+      --primary-deep: #365678;
+      --primary-soft: #eef4fa;
+      --sage: #5e948c;
+      --sage-soft: #eaf4f1;
+      --ochre: #9c7442;
+      --ochre-soft: #f7f1e5;
+      --danger: #a8564e;
+      --danger-soft: #faeeec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .top-back {
+      text-decoration: none;
+      color: var(--primary-deep);
+      background: var(--primary-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .top-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .shell {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 14px 64px;
+    }
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+    .page-h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .page-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+    .channel-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .channel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+    .fold-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 11px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card.is-collapsed .fold-head { margin-bottom: 0; }
+    .card.is-collapsed .fold-body { display: none; }
+    .fold-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .fold-title { font-size: 14px; font-weight: 800; color: var(--text); }
+    .fold-sub { font-size: 11px; color: var(--muted); }
+    .fold-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill-btn {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--primary-deep);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .pill-btn.primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .pill-btn.sage { background: var(--sage); border-color: var(--sage); color: #ffffff; }
+    .pill-btn.soft { background: var(--primary-soft); border-color: var(--border-strong); color: var(--primary-deep); }
+    .pill-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .btn.sage { background: var(--sage); border-color: var(--sage); color: #ffffff; }
+    .btn.soft { background: var(--primary-soft); border-color: var(--border-strong); color: var(--primary-deep); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .btn-row .btn { flex: 1; min-width: 108px; }
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin: 7px 0 3px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--sage-soft); color: #356159; }
+    .badge.warn { background: var(--danger-soft); color: var(--danger); }
+    .badge.wait { background: var(--ochre-soft); color: var(--ochre); }
+    .badge.blue { background: var(--primary-soft); color: var(--primary-deep); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 8px;
+    }
+    .acc-card {
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      background: #fbfcfd;
+      font-size: 12px;
+      line-height: 1.55;
+      cursor: pointer;
+    }
+    .acc-card.active { border-color: var(--primary); background: #f4f8fc; }
+    .sub-box {
+      margin-top: 10px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px dashed var(--border-strong);
+      background: var(--surface);
+    }
+    .timeline-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .slot-chip {
+      flex: 1;
+      min-width: 88px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 11px;
+    }
+    .slot-chip.done { border-color: #b7dcd4; background: var(--sage-soft); color: #2f5c54; }
+    .slot-chip.missed { border-color: #ebd4cf; background: var(--danger-soft); color: var(--danger); }
+    .slot-chip.partial { border-color: #e6d5b8; background: var(--ochre-soft); color: var(--ochre); }
+    .draft-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px;
+      margin-bottom: 9px;
+      background: #ffffff;
+    }
+    .draft-imgs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .draft-img-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+      text-align: center;
+    }
+    .draft-img-item img {
+      width: 100%;
+      height: 68px;
+      object-fit: cover;
+      display: block;
+    }
+    .draft-img-cap { font-size: 10px; color: var(--muted); padding: 2px 4px; }
+    .title-chip {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .title-chip.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-deep); font-weight: 700; }
+    .job-banner {
+      border: 1px solid #c6d8ec;
+      background: #f3f8fd;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: rgba(30, 41, 59, 0.94);
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 999;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+    }
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 7px 0;
+    }
+    .health-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      font-size: 11px;
+    }
+    .health-kpi b { display: block; font-size: 13px; color: var(--text); margin-bottom: 1px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <a href="./index.html?tab=analytics" class="top-back">← 返回工坊</a>
+      <span class="top-title">头条专属可视化后台</span>
+    </div>
+    <div class="top-actions">
+      <button id="btnToggleAllModules" type="button" class="pill-btn">全部展开 ▾</button>
+      <button id="btnTopSync" type="button" class="pill-btn primary">🔄 同步</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="eyebrow">TOUTIAO MULTI-ACCOUNT ADMIN WORKBENCH</div>
+    <h1 class="page-h1">头条多账号矩阵与发稿后台</h1>
+    <div class="page-sub">完全独立于快手短剧 · 沙箱隔离扫码 · 全号排期总控 · 发前草稿微调 · 收益风控体检 · 每日复盘进化</div>
+
+    <!-- Channel & Mobile 4G Remote Control Bar (Isolated toutiao-admin-cmd.json) -->
+    <div class="channel-bar">
+      <div class="channel-row">
+        <div style="min-width:0;flex:1;">
+          <strong id="channelBadge" style="color:var(--text);">⏳ 正在检测头条后台连接通道...</strong>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">状态更新：<span id="stateUpdatedAt">--</span> · 前台阅读更新：<span id="statsUpdatedAt">--</span></div>
+        </div>
+        <button id="btnToggleTokenBox" type="button" class="pill-btn soft">☁️ 外网遥控 ▾</button>
+      </div>
+      <div id="tokenDrawer" class="hidden" style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--border-strong);">
+        <div style="font-size:11.5px;color:var(--muted);line-height:1.55;margin-bottom:6px;">
+          电脑直连 <code>http://localhost:3789/toutiao-admin</code> 免配置秒级响应；手机 4G 外网自动读取本机已存 GitHub Token 并通过头条专属指令文件 <code>toutiao-admin-cmd.json</code> 遥控家里电脑（与快手彻底分离）。
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input id="ghTokenInput" type="password" class="input" style="flex:1;min-width:180px;" placeholder="粘贴 GitHub Token（若短剧页填过会自动复用）" />
+          <button id="btnSaveToken" type="button" class="btn primary">保存 Token</button>
+          <button id="btnClearToken" type="button" class="btn">清除</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Publish Job Banner (Shown when silent batch publish is running or just finished) -->
+    <div id="publishJobBanner" class="job-banner hidden"></div>
+
+    <!-- MODULE 1: Multi-Account Sandbox & One-Click QR Login Center -->
+    <section id="modAccounts" class="card">
+      <div class="fold-head" data-fold="modAccounts">
+        <div class="fold-left">
+          <span class="fold-title">① 多号沙箱与一键扫码中心</span>
+          <span id="mod1Hint" class="fold-sub">独立 Chrome/Edge 沙箱防关联 · 网页直接加新号/重扫/改资料</span>
+        </div>
+        <div class="fold-right">
+          <button type="button" class="pill-btn" data-fold-btn="modAccounts">收起 ▴</button>
+        </div>
+      </div>
+      <div class="fold-body">
+        <select id="adminAccSelect" class="select"></select>
+        <div class="btn-row">
+          <button id="btnLoginSelected" type="button" class="btn primary">🔑 独立窗扫码登录</button>
+          <button id="btnToggleAddAcc" type="button" class="btn soft">➕ 新增头条号</button>
+          <button id="btnToggleEditAcc" type="button" class="btn">✏️ 改资料/排期</button>
+        </div>
+
+        <!-- Inline Collapsible Add New Account Form -->
+        <div id="addAccBox" class="sub-box hidden">
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">➕ 新增独立隔离头条号席位</div>
+          <label class="label">目标昵称</label>
+          <input id="newAccName" class="input" placeholder="如：寒暑气象站 / 四时晴雨录" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label class="label">隔离浏览器引擎</label>
+              <select id="newAccChannel" class="select">
+                <option value="msedge">Microsoft Edge（推荐防滑块卡死）</option>
+                <option value="chrome">Google Chrome</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">错峰 3 档排期（逗号分隔）</label>
+              <input id="newAccSlots" class="input" value="09:00,14:00,19:00" />
+            </div>
+          </div>
+          <label class="label">账号简介</label>
+          <input id="newAccBio" class="input" value="聚焦全国各省气温剧变与雨雪预警，用大白话讲透未来7天穿衣与出行指南。" />
+          <div class="btn-row">
+            <button id="btnSubmitNewAcc" type="button" class="btn primary">确认创建席位</button>
+            <button id="btnCancelNewAcc" type="button" class="btn">取消</button>
+          </div>
+        </div>
+
+        <!-- Inline Collapsible Edit Selected Account Form -->
+        <div id="editAccBox" class="sub-box hidden">
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">✏️ 修改当前选中账号设置</div>
+          <label class="label">展示昵称</label>
+          <input id="editAccName" class="input" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label class="label">每日 3 档排期</label>
+              <input id="editAccSlots" class="input" placeholder="09:30,14:30,19:30" />
+            </div>
+            <div>
+              <label class="label">发文审核模式</label>
+              <select id="editAccPubMode" class="select">
+                <option value="auto">全自动静默直发</option>
+                <option value="review_first">先出草稿审标题再发</option>
+              </select>
+            </div>
+          </div>
+          <label class="label">账号简介</label>
+          <input id="editAccBio" class="input" />
+          <label class="label">账号人设风格备注</label>
+          <input id="editAccPersona" class="input" />
+          <div class="btn-row">
+            <button id="btnSaveEditAcc" type="button" class="btn primary">💾 保存账号设置</button>
+            <button id="btnCancelEditAcc" type="button" class="btn">取消</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Account Matrix Cards -->
+        <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span id="matrixCountHint" style="font-size:11.5px;font-weight:700;color:var(--muted);">多账号矩阵</span>
+          <button id="btnFoldMatrixCards" type="button" class="pill-btn">收起卡片 ▴</button>
+        </div>
+        <div id="matrixCardsWrap" style="margin-top:7px;">
+          <div id="accMatrixGrid" class="grid-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: Multi-Account Schedule Control & Instant Silent Publisher -->
+    <section id="modSchedule" class="card">
+      <div class="fold-head" data-fold="modSchedule">
+        <div class="fold-left">
+          <span class="fold-title">② 自动排期总控与一键静默发稿台</span>
+          <span id="mod2Hint" class="fold-sub">每号独立排期开关 · 今日 3 档时间轴 · 随时补发 1~10 篇</span>
+        </div>
+        <div class="fold-right">
+          <button type="button" class="pill-btn" data-fold-btn="modSchedule">收起 ▴</button>
+        </div>
+      </div>
+      <div class="fold-body">
+        <div id="scheduleList"></div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: Pre-Publish Draft Review & Quick Title Editor -->
+    <section id="modDrafts" class="card is-collapsed">
+      <div class="fold-head" data-fold="modDrafts">
+        <div class="fold-left">
+          <span class="fold-title">③ 发前草稿审核与快捷微调台</span>
+          <span id="mod3Hint" class="fold-sub">3 备选标题切换/微调 · 3 图横版落位预览 · 单篇一键静默直发</span>
+        </div>
+        <div class="fold-right">
+          <span id="draftCountBadge" class="badge blue">0 篇</span>
+          <button type="button" class="pill-btn" data-fold-btn="modDrafts">展开 ▾</button>
+        </div>
+      </div>
+      <div class="fold-body">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;align-items:center;">
+          <select id="draftFilterMode" class="select" style="flex:1;min-width:150px;">
+            <option value="unpub">仅看当前选中账号未发草稿</option>
+            <option value="all">显示全部最新 40 篇草稿</option>
+          </select>
+          <input id="draftSearchInput" class="input" style="flex:1;min-width:140px;" placeholder="🔍 搜省份或标题..." />
+        </div>
+        <div id="draftList"></div>
+      </div>
+    </section>
+
+    <!-- MODULE 4: Monetization, Appreciation Progress & Risk Health Audit -->
+    <section id="modHealth" class="card is-collapsed">
+      <div class="fold-head" data-fold="modHealth">
+        <div class="fold-left">
+          <span class="fold-title">④ 多号收益、赞赏解锁与风控体检中心</span>
+          <span id="mod4Hint" class="fold-sub">信用分 · 文章/微头条收益 · 赞赏解锁倒计时 · 实名完善告警</span>
+        </div>
+        <div class="fold-right">
+          <button type="button" class="pill-btn" data-fold-btn="modHealth">展开 ▾</button>
+        </div>
+      </div>
+      <div class="fold-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;">
+          <span id="healthUpdatedHint" style="font-size:11.5px;color:var(--muted);">上次体检：--</span>
+          <button id="btnRunHealthAudit" type="button" class="pill-btn primary">🩺 一键全号静默体检</button>
+        </div>
+        <div id="healthList"></div>
+      </div>
+    </section>
+
+    <!-- MODULE 5: Daily 23:30 Trend Review & One-Click Strategy Adoption -->
+    <section id="modReview" class="card is-collapsed">
+      <div class="fold-head" data-fold="modReview">
+        <div class="fold-left">
+          <span class="fold-title">⑤ 每日 23:30 趋势复盘与策略一键采纳</span>
+          <span id="mod5Hint" class="fold-sub">对比前 3 日均值 · 根因诊断 · 一键把胜出高流省写入主力池</span>
+        </div>
+        <div class="fold-right">
+          <button type="button" class="pill-btn" data-fold-btn="modReview">展开 ▾</button>
+        </div>
+      </div>
+      <div class="fold-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <div id="revDatePills" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+          <button id="btnRecomputeReview" type="button" class="pill-btn soft">🔄 立即重抓并复盘</button>
+        </div>
+        <div id="reviewList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastEl" class="toast hidden"></div>
+
+  <script>
+    (function () {
+      var GH_REPO = 'fxyday/nuyoah-hot';
+      var GH_TOKEN_KEY = 'ks_drama_gh_token_v1'; // Reuse saved browser token seamlessly; commands go ONLY to toutiao-admin-cmd.json!
+      var STATE_CACHE_KEY = 'toutiao_admin_state_cache_v1';
+      var LOCAL_BASE = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || String(location.port) === '3789')
+        ? location.origin
+        : 'http://127.0.0.1:3789';
+
+      var adminState = null;
+      var selectedAccId = '';
+      var selectedReviewDate = '';
+      var pcOnline = false;
+      var jobPollTimer = null;
+      var cloudPollTimer = null;
+      var MODULE_IDS = ['modAccounts', 'modSchedule', 'modDrafts', 'modHealth', 'modReview'];
+
+      function $(id) { return document.getElementById(id); }
+      function escapeHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function fmtNum(n) {
+        n = Number(n) || 0;
+        if (n >= 10000) return (n / 10000).toFixed(1) + '万';
+        return String(n);
+      }
+      function showToast(msg) {
+        var el = $('toastEl');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { el.classList.add('hidden'); }, 3200);
+      }
+      function getToken() {
+        try { return (localStorage.getItem(GH_TOKEN_KEY) || '').trim(); } catch (e) { return ''; }
+      }
+      function utf8ToBase64(str) {
+        return btoa(unescape(encodeURIComponent(str)));
+      }
+
+      // Module fold helpers
+      function setFold(modId, expanded) {
+        var sec = $(modId);
+        if (!sec) return;
+        sec.classList.toggle('is-collapsed', !expanded);
+        var btn = sec.querySelector('[data-fold-btn="' + modId + '"]');
+        if (btn) btn.textContent = expanded ? '收起 ▴' : '展开 ▾';
+        syncToggleAllBtn();
+      }
+      function syncToggleAllBtn() {
+        var anyCollapsed = MODULE_IDS.some(function (id) {
+          var el = $(id);
+          return el && el.classList.contains('is-collapsed');
+        });
+        if ($('btnToggleAllModules')) {
+          $('btnToggleAllModules').textContent = anyCollapsed ? '全部展开 ▾' : '全部收起 ▴';
+        }
+      }
+      document.querySelectorAll('.fold-head[data-fold]').forEach(function (head) {
+        head.onclick = function () {
+          var id = head.getAttribute('data-fold');
+          var sec = $(id);
+          if (!sec) return;
+          setFold(id, sec.classList.contains('is-collapsed'));
+        };
+      });
+      $('btnToggleAllModules').onclick = function () {
+        var anyCollapsed = MODULE_IDS.some(function (id) {
+          var el = $(id);
+          return el && el.classList.contains('is-collapsed');
+        });
+        MODULE_IDS.forEach(function (id) { setFold(id, anyCollapsed); });
+      };
+      syncToggleAllBtn();
+
+      // Token drawer
+      if ($('ghTokenInput') && getToken()) $('ghTokenInput').value = getToken();
+      $('btnToggleTokenBox').onclick = function () {
+        var dr = $('tokenDrawer');
+        var open = dr.classList.contains('hidden');
+        dr.classList.toggle('hidden', !open);
+        $('btnToggleTokenBox').textContent = open ? '收起遥控 ▴' : '☁️ 外网遥控 ▾';
+      };
+      $('btnSaveToken').onclick = function () {
+        var v = ($('ghTokenInput').value || '').trim();
+        if (!v) { showToast('请先粘贴 GitHub Token'); return; }
+        try { localStorage.setItem(GH_TOKEN_KEY, v); } catch (e) {}
+        showToast('Token 已保存，手机外网可随时遥控头条后台');
+        updateChannelBanner();
+      };
+      $('btnClearToken').onclick = function () {
+        try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {}
+        $('ghTokenInput').value = '';
+        showToast('已清除本机 Token');
+        updateChannelBanner();
+      };
+
+      function updateChannelBanner() {
+        var el = $('channelBadge');
+        if (!el) return;
+        if (pcOnline) {
+          el.textContent = '🟢 已直连电脑头条后台（毫秒响应 · 全功能可用）';
+        } else if (getToken()) {
+          el.textContent = '☁️ 手机 4G 外网遥控模式（已就绪 · 专属通道 toutiao-admin-cmd.json）';
+        } else {
+          el.textContent = '📖 云端只读模式（点右侧「☁️ 外网遥控」粘贴 Token 即可手机远程操作）';
+        }
+      }
+
+      // Fetch state: PC local API first -> zero-cache GitHub Contents API -> Raw -> Pages
+      function fetchAdminState(silent) {
+        var ts = Date.now();
+        return fetch(LOCAL_BASE + '/api/toutiao-admin/state?t=' + ts, { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error('local ' + r.status); return r.json(); })
+          .then(function (j) {
+            if (!j || !j.ok || !j.state) throw new Error('bad local state');
+            pcOnline = true;
+            applyState(j.state);
+            return j.state;
+          })
+          .catch(function () {
+            pcOnline = false;
+            var tok = getToken();
+            var p = tok
+              ? fetch('https://api.github.com/repos/' + GH_REPO + '/contents/toutiao-admin-state.json?ref=main&t=' + ts, {
+                  cache: 'no-store',
+                  headers: { 'Accept': 'application/vnd.github.raw+json', 'Authorization': 'Bearer ' + tok }
+                }).then(function (r) { if (!r.ok) throw new Error('gh ' + r.status); return r.json(); })
+              : Promise.reject(new Error('no token'));
+
+            return p
+              .catch(function () {
+                return fetch('https://raw.githubusercontent.com/' + GH_REPO + '/main/toutiao-admin-state.json?t=' + ts, { cache: 'no-store' })
+                  .then(function (r) { if (!r.ok) throw new Error('raw ' + r.status); return r.json(); });
+              })
+              .catch(function () {
+                return fetch('./toutiao-admin-state.json?t=' + ts, { cache: 'no-store' })
+                  .then(function (r) { if (!r.ok) throw new Error('localfile ' + r.status); return r.json(); });
+              })
+              .then(function (st) {
+                applyState(st);
+                return st;
+              })
+              .catch(function () {
+                try {
+                  var cached = localStorage.getItem(STATE_CACHE_KEY);
+                  if (cached) applyState(JSON.parse(cached));
+                } catch (e) {}
+                if (!silent) showToast('暂未读取到最新状态，展示缓存数据');
+                updateChannelBanner();
+              });
+          });
+      }
+
+      // Send remote mobile command via dedicated toutiao-admin-cmd.json (ZERO overlap with Kuaishou!)
+      function dispatchCloudCommand(action, payload, waitLabel) {
+        var tok = getToken();
+        if (!tok) {
+          showToast('当前不在电脑旁：请先点「☁️ 外网遥控」粘贴 GitHub Token 后即可远程控制');
+          $('tokenDrawer').classList.remove('hidden');
+          return Promise.reject(new Error('NO_TOKEN'));
+        }
+        var prevUpdatedAt = (adminState && adminState.updatedAt) ? adminState.updatedAt : '';
+        var apiUrl = 'https://api.github.com/repos/' + GH_REPO + '/contents/toutiao-admin-cmd.json';
+        var headers = {
+          'Authorization': 'Bearer ' + tok,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+        var cmdObj = {
+          cmdId: 'ttcmd_' + Date.now(),
+          action: action,
+          payload: payload || {},
+          requestedAt: new Date().toISOString(),
+          handledByPc: false
+        };
+        showToast('☁️ 正在下发指令至家里电脑...');
+        return fetch(apiUrl + '?t=' + Date.now(), { headers: headers, cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : {}; })
+          .then(function (meta) {
+            var putBody = {
+              message: 'chore(toutiao-admin-cmd): ' + action,
+              content: utf8ToBase64(JSON.stringify(cmdObj, null, 2)),
+              branch: 'main'
+            };
+            if (meta && meta.sha) putBody.sha = meta.sha;
+            return fetch(apiUrl, { method: 'PUT', headers: headers, body: JSON.stringify(putBody) });
+          })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            showToast(waitLabel || '☁️ 指令已发出！家里电脑 30 秒内自动执行并回传');
+            pollCloudStateUntilChanged(prevUpdatedAt, 24);
+          })
+          .catch(function (err) {
+            showToast('外网指令发送失败：' + (err && err.message ? err.message : ''));
+          });
+      }
+
+      function pollCloudStateUntilChanged(prevUpdatedAt, left) {
+        if (cloudPollTimer) clearTimeout(cloudPollTimer);
+        if (left <= 0) return;
+        cloudPollTimer = setTimeout(function () {
+          fetchAdminState(true).then(function (st) {
+            if (st && st.updatedAt && st.updatedAt !== prevUpdatedAt) {
+              showToast('✅ 家里电脑已执行完毕并回传最新状态（' + st.updatedAt + '）');
+            } else {
+              pollCloudStateUntilChanged(prevUpdatedAt, left - 1);
+            }
+          });
+        }, 5000);
+      }
+
+      // Unified action caller: try PC local API first, auto-fallback to mobile cloud command!
+      function callAdminAction(method, apiPath, bodyObj, cloudAction, cloudPayload, cloudWaitLabel) {
+        return fetch(LOCAL_BASE + '/api/toutiao-admin' + apiPath, {
+          method: method,
+          headers: { 'Content-Type': 'application/json' },
+          body: bodyObj ? JSON.stringify(bodyObj) : undefined
+        })
+          .then(function (r) {
+            return r.json().then(function (j) {
+              if (!r.ok || !j.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+              return j;
+            });
+          })
+          .then(function (j) {
+            pcOnline = true;
+            if (j.state) applyState(j.state);
+            return { via: 'pc', data: j };
+          })
+          .catch(function (err) {
+            // If PC responded with a real validation error, show it instead of cloud fallback
+            if (pcOnline && err && err.message && !/Failed to fetch|NetworkError|Load failed/i.test(err.message)) {
+              showToast('⚠️ ' + err.message);
+              throw err;
+            }
+            if (!cloudAction) {
+              showToast('⚠️ 该操作需在电脑端直连后台执行');
+              throw err;
+            }
+            return dispatchCloudCommand(cloudAction, cloudPayload, cloudWaitLabel).then(function () {
+              return { via: 'cloud' };
+            });
+          });
+      }
+
+      function applyState(st) {
+        if (!st) return;
+        adminState = st;
+        try { localStorage.setItem(STATE_CACHE_KEY, JSON.stringify(st)); } catch (e) {}
+        if (!selectedAccId && st.accounts && st.accounts.length) {
+          selectedAccId = st.accounts[0].id;
+        }
+        updateChannelBanner();
+        if ($('stateUpdatedAt')) $('stateUpdatedAt').textContent = st.updatedAt || '--';
+        if ($('statsUpdatedAt')) $('statsUpdatedAt').textContent = st.statsUpdatedAt || '--';
+        renderPublishJobBanner();
+        renderModule1Accounts();
+        renderModule2Schedule();
+        renderModule3Drafts();
+        renderModule4Health();
+        renderModule5Reviews();
+
+        // Auto-poll while a silent publish batch is actively running
+        if (st.activePublishJob && st.activePublishJob.status === 'RUNNING') {
+          if (!jobPollTimer) {
+            jobPollTimer = setInterval(function () { fetchAdminState(true); }, 4000);
+          }
+        } else if (jobPollTimer) {
+          clearInterval(jobPollTimer);
+          jobPollTimer = null;
+        }
+      }
+
+      function getSelectedAcc() {
+        if (!adminState || !Array.isArray(adminState.accounts)) return null;
+        return adminState.accounts.find(function (a) { return a.id === selectedAccId; }) || adminState.accounts[0] || null;
+      }
+
+      function renderPublishJobBanner() {
+        var box = $('publishJobBanner');
+        var job = adminState && adminState.activePublishJob;
+        if (!job) { box.classList.add('hidden'); return; }
+        box.classList.remove('hidden');
+        var stBadge = job.status === 'RUNNING'
+          ? '<span class="badge blue">🚀 后台静默发布中</span>'
+          : (job.status === 'DONE' ? '<span class="badge ok">✅ 全部发布完成</span>' : '<span class="badge warn">⚠️ 任务中止</span>');
+        var logsHtml = (job.logs || []).slice(-4).map(function (l) {
+          return '<div style="font-size:11px;color:#475569;margin-top:2px;">' + escapeHtml(l) + '</div>';
+        }).join('');
+        box.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            '<strong>' + escapeHtml(job.accountName) + ' · 进度 ' + job.done + ' / ' + job.total + ' 篇</strong>' +
+            stBadge +
+          '</div>' +
+          '<div style="font-size:11.5px;color:var(--primary-deep);margin-top:3px;">当前：' + escapeHtml(job.currentTitle || '') + '</div>' +
+          logsHtml;
+      }
+
+      // MODULE 1: Multi-Account Sandbox & QR Login
+      function renderModule1Accounts() {
+        var accs = (adminState && adminState.accounts) || [];
+        var activeCnt = accs.filter(function (a) { return a.status === 'active'; }).length;
+        if ($('mod1Hint')) $('mod1Hint').textContent = '共 ' + accs.length + ' 席位 · 在线 ' + activeCnt + ' · 待绑 ' + (accs.length - activeCnt);
+        if ($('matrixCountHint')) $('matrixCountHint').textContent = '独立沙箱矩阵（共 ' + accs.length + ' 个，点击卡片切号）';
+
+        var sel = $('adminAccSelect');
+        sel.innerHTML = accs.map(function (a) {
+          var clean = a.name.replace(/（待登录绑定）/, '');
+          var st = a.status === 'active' ? ('在线 · 今日' + a.todayPublished + '/50篇 · ' + fmtNum(a.todayReads) + '读') : '待扫码绑定';
+          return '<option value="' + escapeHtml(a.id) + '"' + (a.id === selectedAccId ? ' selected' : '') + '>' + escapeHtml(clean + '（' + st + '）') + '</option>';
+        }).join('');
+
+        var grid = $('accMatrixGrid');
+        grid.innerHTML = accs.map(function (a) {
+          var clean = a.name.replace(/（待登录绑定）/, '');
+          var isCur = a.id === selectedAccId;
+          var eng = a.channel === 'msedge' ? 'Edge沙箱' : 'Chrome沙箱';
+          var stPill = a.status === 'active'
+            ? '<span class="badge ok">✅ 沙箱在线</span>'
+            : '<span class="badge wait">⏳ 待扫码</span>';
+          var modePill = a.publishMode === 'review_first'
+            ? '<span class="badge wait">审稿后发</span>'
+            : '<span class="badge blue">全自动</span>';
+          return '<div class="acc-card' + (isCur ? ' active' : '') + '" data-pick-acc="' + escapeHtml(a.id) + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px;">' +
+              '<strong>' + escapeHtml(clean) + ' <span style="font-weight:500;color:var(--muted);font-size:10.5px;">(' + eng + ')</span></strong>' +
+              stPill +
+            '</div>' +
+            '<div style="color:#475569;">今日 <b>' + a.todayPublished + '/' + a.dailyLimit + '</b>篇 · 读 <b>' + fmtNum(a.todayReads) + '</b> · 展 <b>' + fmtNum(a.todayImpressions) + '</b></div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:4px;font-size:11px;color:var(--muted);">' +
+              '<span>排期：' + escapeHtml((a.slots || []).join('/')) + '</span>' +
+              modePill +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        grid.querySelectorAll('[data-pick-acc]').forEach(function (el) {
+          el.onclick = function () {
+            selectedAccId = el.getAttribute('data-pick-acc');
+            renderModule1Accounts();
+            renderModule3Drafts();
+            fillEditAccForm();
+          };
+        });
+        fillEditAccForm();
+      }
+
+      function fillEditAccForm() {
+        var acc = getSelectedAcc();
+        if (!acc) return;
+        $('editAccName').value = acc.name.replace(/（待登录绑定）/, '');
+        $('editAccSlots').value = (acc.slots || []).join(',');
+        $('editAccPubMode').value = acc.publishMode || 'auto';
+        $('editAccBio').value = acc.bio || '';
+        $('editAccPersona').value = acc.persona || '';
+      }
+
+      // MODULE 2: Schedule Control & Instant Publisher
+      function renderModule2Schedule() {
+        var accs = (adminState && adminState.accounts) || [];
+        var list = $('scheduleList');
+        list.innerHTML = accs.map(function (a) {
+          var clean = a.name.replace(/（待登录绑定）/, '');
+          var isOn = a.autoScheduleEnabled !== false;
+          var tlHtml = (a.slotsTimeline || []).map(function (sl) {
+            var cls = sl.state === 'DONE' ? 'done' : (sl.state === 'MISSED' ? 'missed' : (sl.state === 'PARTIAL' ? 'partial' : ''));
+            var lbl = sl.state === 'DONE' ? ('✅ ' + sl.count + '篇') : (sl.state === 'PARTIAL' ? ('🟡 ' + sl.count + '篇') : (sl.state === 'MISSED' ? '⚠️ 未触发' : '🕒 待到点'));
+            return '<div class="slot-chip ' + cls + '"><div style="font-weight:800;">' + escapeHtml(sl.slot) + '</div><div>' + lbl + '</div></div>';
+          }).join('');
+
+          return '<div class="draft-card" style="margin-bottom:9px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+              '<div><strong>' + escapeHtml(clean) + '</strong> <span style="font-size:11px;color:var(--muted);">今日 ' + a.todayPublished + '/' + a.dailyLimit + ' 篇 · 首发 ' + a.firstPubRateToday + '%</span></div>' +
+              '<button type="button" class="pill-btn ' + (isOn ? 'sage' : '') + '" data-toggle-sched="' + escapeHtml(a.id) + '" data-sched-next="' + (isOn ? 'false' : 'true') + '">' +
+                (isOn ? '自动排期：已开' : '自动排期：已关') +
+              '</button>' +
+            '</div>' +
+            '<div class="timeline-row">' + tlHtml + '</div>' +
+            (a.status === 'active'
+              ? '<div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap;">' +
+                  '<select class="select" style="width:auto;min-width:96px;padding:6px 8px;font-size:12px;" id="pubCnt_' + escapeHtml(a.id) + '">' +
+                    '<option value="1">发 1 篇</option><option value="3">发 3 篇</option><option value="5">发 5 篇</option><option value="10" selected>发 10 篇</option>' +
+                  '</select>' +
+                  '<button type="button" class="btn primary" style="flex:1;padding:7px 10px;" data-pub-batch="' + escapeHtml(a.id) + '">⚡ 立即静默发未发草稿（3图+三图封面）</button>' +
+                '</div>'
+              : '<div style="font-size:11px;color:var(--ochre);margin-top:7px;">该席位尚未扫码绑定，完成扫码后即可开启自动排期与一键发稿。</div>') +
+          '</div>';
+        }).join('');
+
+        list.querySelectorAll('[data-toggle-sched]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-toggle-sched');
+            var nextVal = btn.getAttribute('data-sched-next') === 'true';
+            callAdminAction('PATCH', '/accounts/' + aid, { autoScheduleEnabled: nextVal }, 'update_account', { accountId: aid, patch: { autoScheduleEnabled: nextVal } }, '☁️ 已下发排期开关变更指令')
+              .then(function (r) { if (r.via === 'pc') showToast('已切换自动排期开关并同步云端'); })
+              .catch(function () {});
+          };
+        });
+
+        list.querySelectorAll('[data-pub-batch]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-pub-batch');
+            var cntEl = $('pubCnt_' + aid);
+            var cnt = cntEl ? Number(cntEl.value) : 10;
+            if (!confirm('确认立即在后台静默为该账号连续发布 ' + cnt + ' 篇未发草稿（3图排版 + 三图封面 + 头条首发）？')) return;
+            callAdminAction('POST', '/publish', { accountId: aid, count: cnt }, 'publish_batch', { accountId: aid, count: cnt }, '☁️ 静默发稿指令已发往家里电脑，约 30 秒内启动')
+              .then(function (r) {
+                if (r.via === 'pc') {
+                  showToast('🚀 已启动后台静默串行发布，顶部实时显示进度');
+                  fetchAdminState(true);
+                }
+              })
+              .catch(function () {});
+          };
+        });
+      }
+
+      // MODULE 3: Pre-Publish Draft Review & Quick Title微调
+      function renderModule3Drafts() {
+        var acc = getSelectedAcc();
+        var pubSet = {};
+        if (acc && Array.isArray(acc.publishedIds)) {
+          acc.publishedIds.forEach(function (id) { pubSet[id] = true; });
+        }
+        var mode = $('draftFilterMode') ? $('draftFilterMode').value : 'unpub';
+        var kw = ($('draftSearchInput') ? $('draftSearchInput').value.trim().toLowerCase() : '');
+        var allDrafts = (adminState && adminState.drafts) || [];
+        var filtered = allDrafts.filter(function (d) {
+          if (mode === 'unpub' && pubSet[d.id]) return false;
+          if (kw) {
+            var hay = ((d.category || '') + ' ' + (d.titles || []).join(' ')).toLowerCase();
+            if (hay.indexOf(kw) === -1) return false;
+          }
+          return true;
+        });
+
+        if ($('draftCountBadge')) $('draftCountBadge').textContent = filtered.length + ' 篇';
+        var wrap = $('draftList');
+        if (!filtered.length) {
+          wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;font-size:12px;">当前筛选下暂无草稿</div>';
+          return;
+        }
+
+        var posLabels = ['首段下方(图1)', '中段下方(图2)', '末段下方(图3)'];
+        wrap.innerHTML = filtered.slice(0, 15).map(function (d) {
+          var t0 = (d.titles && d.titles[0]) || '';
+          var hasNum = /\d/.test(t0);
+          var isPub = !!pubSet[d.id];
+          var chips = (d.titles || []).map(function (t, ti) {
+            return '<button type="button" class="title-chip' + (ti === 0 ? ' active' : '') + '" data-pick-title="' + escapeHtml(d.id) + '" data-tidx="' + ti + '">' +
+              (ti === 0 ? '★ 主标题：' : ('备选' + (ti + 1) + '：')) + escapeHtml(t) + ' (' + t.length + '字)' +
+            '</button>';
+          }).join('');
+          var imgsHtml = (d.images || []).slice(0, 3).map(function (src, ii) {
+            var imgUrl = pcOnline ? (LOCAL_BASE + '/toutiao/' + src) : ('./' + src);
+            return '<div class="draft-img-item"><img src="' + escapeHtml(imgUrl) + '" loading="lazy" /><div class="draft-img-cap">' + (posLabels[ii] || ('图' + (ii + 1))) + '</div></div>';
+          }).join('');
+
+          return '<div class="draft-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+              '<span style="font-size:11.5px;font-weight:700;color:var(--primary-deep);">' + escapeHtml(d.category) + ' · ' + d.wordCount + '字 · ' + (d.images.length >= 3 ? '三图封面✅' : (d.images.length + '图')) + '</span>' +
+              (isPub ? '<span class="badge ok">该号已发</span>' : '<span class="badge blue">待发草稿</span>') +
+            '</div>' +
+            chips +
+            '<div style="display:flex;gap:6px;align-items:center;margin-top:6px;">' +
+              '<input id="dtInput_' + escapeHtml(d.id) + '" class="input" style="flex:1;padding:6px 8px;font-size:12px;" value="' + escapeHtml(t0) + '" maxlength="30" />' +
+              '<span id="dtMeta_' + escapeHtml(d.id) + '" class="badge ' + (hasNum ? 'ok' : 'wait') + '">' + t0.length + '/30' + (hasNum ? ' 含数字' : ' 缺数字') + '</span>' +
+            '</div>' +
+            '<div class="draft-imgs">' + imgsHtml + '</div>' +
+            '<div class="btn-row" style="margin-top:6px;">' +
+              '<button type="button" class="btn soft" data-save-draft="' + escapeHtml(d.id) + '">💾 保存主标题</button>' +
+              '<button type="button" class="btn primary" data-pub-one="' + escapeHtml(d.id) + '"' + (isPub || !acc || acc.status !== 'active' ? ' disabled' : '') + '>🚀 静默发给「' + escapeHtml(acc ? acc.name.replace(/（待登录绑定）/, '') : '') + '」</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        wrap.querySelectorAll('[data-pick-title]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-pick-title');
+            var tidx = Number(btn.getAttribute('data-tidx'));
+            var dr = allDrafts.find(function (x) { return x.id === aid; });
+            if (!dr || !dr.titles[tidx]) return;
+            var inp = $('dtInput_' + aid);
+            if (inp) {
+              inp.value = dr.titles[tidx];
+              inp.dispatchEvent(new Event('input'));
+            }
+          };
+        });
+        wrap.querySelectorAll('input[id^="dtInput_"]').forEach(function (inp) {
+          inp.oninput = function () {
+            var aid = inp.id.replace('dtInput_', '');
+            var v = inp.value.trim();
+            var hasN = /\d/.test(v);
+            var m = $('dtMeta_' + aid);
+            if (m) {
+              m.className = 'badge ' + (v.length <= 30 && hasN ? 'ok' : (v.length > 30 ? 'warn' : 'wait'));
+              m.textContent = v.length + '/30' + (hasN ? ' 含数字' : ' 缺数字');
+            }
+          };
+        });
+        wrap.querySelectorAll('[data-save-draft]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-save-draft');
+            var inp = $('dtInput_' + aid);
+            var title = inp ? inp.value.trim() : '';
+            if (!title || title.length > 30) { showToast('主标题须在 1~30 字以内'); return; }
+            callAdminAction('PATCH', '/drafts/' + aid, { title: title }, 'update_draft', { articleId: aid, title: title }, '☁️ 已下发草稿标题修改指令')
+              .then(function (r) { if (r.via === 'pc') showToast('✅ 草稿主标题已保存并同步'); })
+              .catch(function () {});
+          };
+        });
+        wrap.querySelectorAll('[data-pub-one]').forEach(function (btn) {
+          btn.onclick = function () {
+            var artId = btn.getAttribute('data-pub-one');
+            var targetAcc = getSelectedAcc();
+            if (!targetAcc) return;
+            callAdminAction('POST', '/publish', { accountId: targetAcc.id, articleIds: [artId] }, 'publish_batch', { accountId: targetAcc.id, articleIds: [artId] }, '☁️ 单篇静默发布指令已发出')
+              .then(function (r) {
+                if (r.via === 'pc') {
+                  showToast('🚀 已启动单篇静默发布（3图 + 三图封面 + 头条首发）');
+                  fetchAdminState(true);
+                }
+              })
+              .catch(function () {});
+          };
+        });
+      }
+
+      // MODULE 4: Health, Monetization, Appreciation & Risk Audit
+      function renderModule4Health() {
+        var accs = (adminState && adminState.accounts) || [];
+        if ($('healthUpdatedHint')) {
+          $('healthUpdatedHint').textContent = '上次体检：' + ((adminState && adminState.healthUpdatedAt) || '尚未执行（点击右侧按钮立刻检测）');
+        }
+        var wrap = $('healthList');
+        wrap.innerHTML = accs.map(function (a) {
+          var clean = a.name.replace(/（待登录绑定）/, '');
+          var h = a.health;
+          if (!h) {
+            return '<div class="draft-card"><strong>' + escapeHtml(clean) + '</strong> <span class="badge wait">待体检</span><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">点击上方「🩺 一键全号静默体检」获取信用分、收益权益与赞赏解锁进度。</div></div>';
+          }
+          var stCls = h.loginOk ? 'ok' : (h.status === 'EXPIRED' ? 'warn' : 'wait');
+          var stTxt = h.loginOk ? ('✅ ' + escapeHtml(h.authorLevel || '在线')) : (h.status === 'EXPIRED' ? '⚠️ 登录过期' : '⏳ 待扫码');
+          var alertsHtml = (h.alerts && h.alerts.length)
+            ? '<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:var(--danger-soft);border:1px solid #f0dad5;color:var(--danger);font-size:11.5px;line-height:1.5;">' +
+                h.alerts.map(function (al) { return '<div>⚠️ ' + escapeHtml(al) + '</div>'; }).join('') +
+              '</div>'
+            : '<div style="margin-top:6px;font-size:11.5px;color:#356159;">✓ 无风控告警，账号状态健康</div>';
+
+          return '<div class="draft-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+              '<strong>' + escapeHtml(clean) + '</strong>' +
+              '<span class="badge ' + stCls + '">' + stTxt + '</span>' +
+            '</div>' +
+            '<div class="health-grid">' +
+              '<div class="health-kpi"><b>' + (h.creditScore !== null && h.creditScore !== undefined ? (h.creditScore + '分') : '--') + '</b>信用分</div>' +
+              '<div class="health-kpi"><b>' + (h.articleMonetization ? '✅ 已开' : '未开') + '</b>文章/微头条收益</div>' +
+              '<div class="health-kpi"><b>' + escapeHtml(h.balanceText || '--') + '</b>可提现余额</div>' +
+            '</div>' +
+            '<div style="font-size:11.5px;color:#475569;">🎁 图文赞赏：' + escapeHtml(h.appreciationHint || '--') + '</div>' +
+            alertsHtml +
+          '</div>';
+        }).join('');
+      }
+
+      // MODULE 5: Daily 23:30 Trend Review & One-Click Strategy Adoption
+      function renderModule5Reviews() {
+        var list = (adminState && adminState.recentReviews) || [];
+        var pillsWrap = $('revDatePills');
+        var wrap = $('reviewList');
+        if (!list.length) {
+          pillsWrap.innerHTML = '';
+          wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px;font-size:12px;">暂无夜间复盘记录</div>';
+          return;
+        }
+        if (!selectedReviewDate || !list.some(function (r) { return r.date === selectedReviewDate; })) {
+          selectedReviewDate = list[0].date;
+        }
+        pillsWrap.innerHTML = list.map(function (rv) {
+          var icon = rv.overallTrend === 'GROWING' ? '📈' : (rv.overallTrend === 'DECLINING' ? '📉' : '➡️');
+          return '<button type="button" class="pill-btn ' + (rv.date === selectedReviewDate ? 'primary' : '') + '" data-rev-date="' + escapeHtml(rv.date) + '">' + icon + ' ' + rv.date.slice(5) + '</button>';
+        }).join('');
+        pillsWrap.querySelectorAll('[data-rev-date]').forEach(function (b) {
+          b.onclick = function () { selectedReviewDate = b.getAttribute('data-rev-date'); renderModule5Reviews(); };
+        });
+
+        var cur = list.find(function (r) { return r.date === selectedReviewDate; }) || list[0];
+        wrap.innerHTML = (cur.accounts || []).map(function (a) {
+          var cls = a.trend === 'GROWING' ? 'ok' : (a.trend === 'DECLINING' ? 'warn' : (a.trend === 'BASELINE' ? 'wait' : 'blue'));
+          var delta = (a.vsPrev3Pct !== null && a.vsPrev3Pct !== undefined) ? (' (' + (a.vsPrev3Pct >= 0 ? '+' : '') + a.vsPrev3Pct + '%)') : '';
+          var winProvs = (a.winningProvinces || []).slice(0, 4).map(function (p) { return p.province; }).join('、');
+          return '<div class="draft-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">' +
+              '<strong>' + escapeHtml(a.accountName) + '</strong>' +
+              '<span class="badge ' + cls + '">' + escapeHtml(a.trendLabel) + delta + '</span>' +
+            '</div>' +
+            '<div style="font-size:11.5px;color:#475569;margin-bottom:6px;">当日 ' + a.today.total + ' 篇 · 总读 ' + fmtNum(a.today.reads) + ' · 均读 ' + fmtNum(a.today.avgReads) + ' · CTR ' + a.today.ctr + '% · 首发 ' + a.today.firstPubRate + '%</div>' +
+            (a.causes && a.causes.length ? '<div style="font-size:11.5px;color:var(--danger);margin-bottom:4px;">🔍 ' + escapeHtml(a.causes[0]) + '</div>' : '') +
+            (a.strengths && a.strengths.length ? '<div style="font-size:11.5px;color:#356159;margin-bottom:4px;">✨ ' + escapeHtml(a.strengths[0]) + '</div>' : '') +
+            (a.nextActions && a.nextActions.length ? '<div style="font-size:11.5px;color:var(--primary-deep);margin-bottom:7px;">🎯 ' + escapeHtml(a.nextActions[0]) + '</div>' : '') +
+            (winProvs ? '<button type="button" class="btn soft" style="width:100%;padding:6px 10px;" data-adopt-prov="' + escapeHtml(a.accountId) + '">✅ 一键采纳胜出省权重（' + escapeHtml(winProvs) + '）</button>' : '') +
+          '</div>';
+        }).join('');
+
+        wrap.querySelectorAll('[data-adopt-prov]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-adopt-prov');
+            callAdminAction('POST', '/strategy/adopt', { accountId: aid }, 'adopt_strategy', { accountId: aid }, '☁️ 已下发采纳胜出省权重指令')
+              .then(function (r) { if (r.via === 'pc') showToast('✅ 已将胜出省份写入该号主力池并同步云端'); })
+              .catch(function () {});
+          };
+        });
+      }
+
+      // Bind top & module controls
+      $('adminAccSelect').onchange = function () {
+        selectedAccId = $('adminAccSelect').value;
+        renderModule1Accounts();
+        renderModule3Drafts();
+      };
+      $('btnFoldMatrixCards').onclick = function () {
+        var w = $('matrixCardsWrap');
+        var willShow = w.classList.contains('hidden');
+        w.classList.toggle('hidden', !willShow);
+        $('btnFoldMatrixCards').textContent = willShow ? '收起卡片 ▴' : '展开卡片 ▾';
+      };
+      $('btnToggleAddAcc').onclick = function () {
+        $('editAccBox').classList.add('hidden');
+        $('addAccBox').classList.toggle('hidden');
+      };
+      $('btnCancelNewAcc').onclick = function () { $('addAccBox').classList.add('hidden'); };
+      $('btnSubmitNewAcc').onclick = function () {
+        var payload = {
+          name: $('newAccName').value.trim(),
+          channel: $('newAccChannel').value,
+          slots: $('newAccSlots').value.trim(),
+          bio: $('newAccBio').value.trim()
+        };
+        if (!payload.name) { showToast('请输入新账号昵称'); return; }
+        callAdminAction('POST', '/accounts', payload, 'add_account', payload, '☁️ 新增头条号指令已发出')
+          .then(function (r) {
+            $('addAccBox').classList.add('hidden');
+            $('newAccName').value = '';
+            if (r.via === 'pc') showToast('✅ 已创建新账号席位，点击「独立窗扫码登录」即可绑定');
+          })
+          .catch(function () {});
+      };
+      $('btnToggleEditAcc').onclick = function () {
+        $('addAccBox').classList.add('hidden');
+        fillEditAccForm();
+        $('editAccBox').classList.toggle('hidden');
+      };
+      $('btnCancelEditAcc').onclick = function () { $('editAccBox').classList.add('hidden'); };
+      $('btnSaveEditAcc').onclick = function () {
+        var acc = getSelectedAcc();
+        if (!acc) return;
+        var patch = {
+          name: $('editAccName').value.trim(),
+          slots: $('editAccSlots').value.trim(),
+          publishMode: $('editAccPubMode').value,
+          bio: $('editAccBio').value.trim(),
+          persona: $('editAccPersona').value.trim()
+        };
+        callAdminAction('PATCH', '/accounts/' + acc.id, patch, 'update_account', { accountId: acc.id, patch: patch }, '☁️ 账号资料修改指令已发出')
+          .then(function (r) {
+            $('editAccBox').classList.add('hidden');
+            if (r.via === 'pc') showToast('✅ 账号资料与排期已保存并同步');
+          })
+          .catch(function () {});
+      };
+      $('btnLoginSelected').onclick = function () {
+        var acc = getSelectedAcc();
+        if (!acc) return;
+        callAdminAction('POST', '/accounts/' + acc.id + '/login', {}, null, null, null)
+          .then(function (r) { showToast((r.data && r.data.message) || '已弹出独立扫码窗口'); })
+          .catch(function () {});
+      };
+      $('draftFilterMode').onchange = renderModule3Drafts;
+      $('draftSearchInput').oninput = renderModule3Drafts;
+
+      $('btnRunHealthAudit').onclick = function () {
+        var btn = $('btnRunHealthAudit');
+        btn.disabled = true; btn.textContent = '⏳ 静默体检中...';
+        callAdminAction('POST', '/health-audit', {}, 'health_audit', {}, '☁️ 全号体检指令已发往家里电脑，约 30~50 秒回传')
+          .then(function (r) { if (r.via === 'pc') showToast('✅ 全号信用分/收益/赞赏体检完成并已同步'); })
+          .catch(function () {})
+          .finally(function () { btn.disabled = false; btn.textContent = '🩺 一键全号静默体检'; });
+      };
+
+      function triggerSyncAll() {
+        var btn = $('btnTopSync');
+        btn.disabled = true; btn.textContent = '⏳ 同步中...';
+        callAdminAction('POST', '/sync-stats', { pages: 5, pushWeb: true }, 'sync_stats', {}, '☁️ 实时抓取指令已发出，约 20~45 秒自动更新')
+          .then(function (r) { if (r.via === 'pc') showToast('✅ 头条前台实时阅读量与后台状态已同步一致'); })
+          .catch(function () {})
+          .finally(function () { btn.disabled = false; btn.textContent = '🔄 同步'; });
+      }
+      $('btnTopSync').onclick = triggerSyncAll;
+      $('btnRecomputeReview').onclick = triggerSyncAll;
+
+      fetchAdminState(false);
+    })();
+  </script>
+</body>
+</html>

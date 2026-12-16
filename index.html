@@ -4190,9 +4190,10 @@
           });
       }
 
+      var toutiaoLiveRefreshing = false;
       function fetchArticles(isManual) {
         var btn = $('refreshCloudBtn');
-        if (btn) btn.textContent = '刷新中...';
+        if (btn && !toutiaoLiveRefreshing) btn.textContent = '刷新中...';
         fetchJsonRealtime('articles.json')
           .then(function (data) {
             var rawList = (data && Array.isArray(data.articles)) ? data.articles : [];
@@ -4201,7 +4202,8 @@
             saveCache();
             $('syncBar').classList.remove('offline');
             $('syncTxt').textContent = '✓ 外网实时已同步近 7 天成品（共 ' + articles.length + ' 篇）';
-            $('syncTime').textContent = updatedAt;
+            var latestLiveAt = (analyticsData && analyticsData.updatedAt && analyticsData.updatedAt > updatedAt) ? analyticsData.updatedAt : updatedAt;
+            $('syncTime').textContent = latestLiveAt;
             if ($('mineArtSyncTime')) $('mineArtSyncTime').textContent = updatedAt;
             if ($('mineArtCnt')) $('mineArtCnt').textContent = String(articles.length);
             populateArticleSelect();
@@ -4225,7 +4227,7 @@
             if (isManual) showToast('刷新失败，当前显示缓存数据');
           })
           .finally(function () {
-            btn.textContent = '🔄 刷新成品';
+            if (btn && !toutiaoLiveRefreshing) btn.textContent = '🔄 刷新成品';
           });
       }
 
@@ -4488,7 +4490,13 @@
               }
             });
         } else {
-          fetchArticles(true);
+          if (typeof triggerToutiaoLiveRefresh === 'function') {
+            triggerToutiaoLiveRefresh();
+          } else {
+            fetchArticles(true);
+            fetchAccountStats(true);
+            fetchNightlyReviews();
+          }
           fetchDramaDashboard(false);
         }
       };
@@ -7898,7 +7906,7 @@
       }
 
       function fetchAccountStats(isManual) {
-        if ($('anRefreshBtn')) $('anRefreshBtn').textContent = '同步中...';
+        if ($('anRefreshBtn') && !toutiaoLiveRefreshing) $('anRefreshBtn').textContent = '同步中...';
         fetchJsonRealtime('account-stats.json')
           .then(function (data) {
             analyticsData = data;
@@ -7906,6 +7914,9 @@
             try { localStorage.setItem(STATS_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
             if ($('anSyncTxt')) $('anSyncTxt').textContent = '✓ 已实时同步多账号阅读分档数据';
             if ($('anSyncTime')) $('anSyncTime').textContent = data.updatedAt || '刚刚';
+            if ($('syncTime') && data.updatedAt && (!updatedAt || data.updatedAt > updatedAt)) {
+              $('syncTime').textContent = data.updatedAt;
+            }
             if (!anSelectedDates.length) {
               applyDatePreset(anActivePreset || 'last7');
             } else {
@@ -7928,7 +7939,7 @@
             if ($('anSyncTxt')) $('anSyncTxt').textContent = '当前展示本地缓存（联网后自动刷新）';
           })
           .finally(function () {
-            if ($('anRefreshBtn')) $('anRefreshBtn').textContent = '🔄 刷新';
+            if ($('anRefreshBtn') && !toutiaoLiveRefreshing) $('anRefreshBtn').textContent = '🔄 刷新';
           });
       }
 
@@ -8061,8 +8072,146 @@
       };
       syncAnToggleAllBtn();
 
+      // Live real-time Toutiao frontend scraper trigger (PC instant direct bridge + Mobile 4G cloud command fallback)
+      var toutiaoCloudPollTimer = null;
+
+      function applyFreshToutiaoStatsPayload(statsObj, reviewsObj) {
+        if (!statsObj) return;
+        analyticsData = statsObj;
+        analyticsLoaded = true;
+        try { localStorage.setItem(STATS_CACHE_KEY, JSON.stringify(statsObj)); } catch (e) {}
+        var freshAt = statsObj.updatedAt || '刚刚';
+        if ($('anSyncTxt')) $('anSyncTxt').textContent = '✓ 已与头条前台实时校准一致';
+        if ($('anSyncTime')) $('anSyncTime').textContent = freshAt;
+        if ($('mineStatsSyncTime')) $('mineStatsSyncTime').textContent = freshAt;
+        if ($('syncTime')) $('syncTime').textContent = freshAt;
+        if ($('syncTxt') && articles.length > 0) {
+          $('syncTxt').textContent = '✓ 成品与头条前台阅读量已同步（共 ' + articles.length + ' 篇）';
+        }
+        if (!anSelectedDates.length) {
+          applyDatePreset(anActivePreset || 'last7');
+        } else {
+          renderAnalytics();
+        }
+        renderMinePanel();
+        if (reviewsObj) {
+          nightlyReviewsData = reviewsObj;
+          try { localStorage.setItem(REVIEWS_CACHE_KEY, JSON.stringify(reviewsObj)); } catch (e) {}
+          renderNightlyReviews();
+        }
+      }
+
+      function setToutiaoRefreshButtonsBusy(busy, label) {
+        toutiaoLiveRefreshing = !!busy;
+        var btnTop = $('refreshCloudBtn');
+        var btnAn = $('anRefreshBtn');
+        var btnMine = $('mineSyncNowBtn');
+        if (btnTop) {
+          btnTop.disabled = !!busy;
+          btnTop.textContent = busy ? (label || '⏳ 同步头条前台...') : '🔄 刷新成品';
+        }
+        if (btnAn) {
+          btnAn.disabled = !!busy;
+          btnAn.textContent = busy ? '⏳ 实时抓取中...' : '🔄 刷新';
+        }
+        if (btnMine) {
+          btnMine.disabled = !!busy;
+          btnMine.textContent = busy ? '⏳ 正在实时抓取头条前台阅读量...' : '🔄 立即拉取最新文章与阅读数据';
+        }
+      }
+
+      function pollCloudToutiaoStatsUntilUpdated(prevUpdatedAt, attemptsLeft) {
+        if (toutiaoCloudPollTimer) clearTimeout(toutiaoCloudPollTimer);
+        if (attemptsLeft <= 0) {
+          setToutiaoRefreshButtonsBusy(false);
+          if ($('anSyncTxt')) $('anSyncTxt').textContent = 'ℹ️ 已下发抓取指令，若电脑刚完成回传请再点一次刷新';
+          showToast('已通知电脑拉取最新头条阅读量，请稍后再点一次刷新查看');
+          return;
+        }
+        toutiaoCloudPollTimer = setTimeout(function () {
+          fetchJsonRealtime('account-stats.json')
+            .then(function (obj) {
+              if (obj && obj.updatedAt && obj.updatedAt !== prevUpdatedAt) {
+                applyFreshToutiaoStatsPayload(obj, null);
+                fetchNightlyReviews();
+                fetchArticles(false);
+                setToutiaoRefreshButtonsBusy(false);
+                showToast('✅ 头条前台最新阅读量已实时回传（更新：' + obj.updatedAt + '）');
+              } else {
+                if ($('anSyncTxt')) $('anSyncTxt').textContent = '⏳ 家里电脑正在后台抓取头条前台最新阅读量（剩余监测 ' + (attemptsLeft - 1) + ' 次）...';
+                pollCloudToutiaoStatsUntilUpdated(prevUpdatedAt, attemptsLeft - 1);
+              }
+            })
+            .catch(function () {
+              pollCloudToutiaoStatsUntilUpdated(prevUpdatedAt, attemptsLeft - 1);
+            });
+        }, 10000);
+      }
+
+      function triggerToutiaoLiveRefresh() {
+        if (toutiaoLiveRefreshing) return;
+        var prevAt = (analyticsData && analyticsData.updatedAt) ? analyticsData.updatedAt : '';
+        setToutiaoRefreshButtonsBusy(true, '⏳ 同步头条前台...');
+        if ($('anSyncTxt')) $('anSyncTxt').textContent = '⏳ 正在静默连接头条后台抓取最新前台阅读量与展现量...';
+        if ($('anSyncTime')) $('anSyncTime').textContent = '⏳ 同步中...';
+        if ($('syncTime')) $('syncTime').textContent = '⏳ 同步中...';
+        showToast('正在实时抓取头条前台最新阅读量...');
+
+        // Also refresh articles.json in parallel
+        fetchArticles(false);
+
+        // 1. Direct PC local bridge (instant zero-CDN-delay live scrape!)
+        var localBase = (typeof getLocalApiBase === 'function') ? getLocalApiBase() : 'http://127.0.0.1:3789';
+        fetch(localBase + '/api/toutiao/sync-stats', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pushWeb: true, pages: 12 })
+        })
+          .then(function (r) {
+            if (!r.ok) throw new Error('local toutiao sync ' + r.status);
+            return r.json();
+          })
+          .then(function (res) {
+            if (!res || !res.ok || !res.stats) throw new Error((res && res.error) || 'invalid sync payload');
+            pcBackendOnline = true;
+            applyFreshToutiaoStatsPayload(res.stats, res.reviews || null);
+            var parts = (res.summary || []).map(function (s) {
+              return s.name + '(今日' + fmtNum(s.todayReads) + '读/' + s.todayArticles + '篇)';
+            });
+            showToast('✅ 头条前台已实时同步 (' + (res.updatedAt || '').slice(11, 19) + ')：' + (parts.join(' · ') || '已更新'));
+            setToutiaoRefreshButtonsBusy(false);
+          })
+          .catch(function () {
+            // 2. Mobile 4G/5G external network fallback: trigger home PC via GitHub cloud command + zero-cache Contents API polling!
+            if (typeof getSavedGhToken === 'function' && getSavedGhToken() && typeof pushReviewsToGitHubCloud === 'function') {
+              if ($('anSyncTxt')) $('anSyncTxt').textContent = '☁️ 手机外网模式：已通知家里电脑立即抓取头条前台最新阅读量，约 20~40 秒自动刷新...';
+              pushReviewsToGitHubCloud(false, function (ok) {
+                if (ok) {
+                  showToast('☁️ 已通知家里电脑实时抓取头条前台阅读量，约 20~40 秒自动刷新');
+                  pollCloudToutiaoStatsUntilUpdated(prevAt, 16);
+                } else {
+                  fetchAccountStats(true);
+                  fetchNightlyReviews();
+                  setToutiaoRefreshButtonsBusy(false);
+                }
+              }, {
+                requestSyncToutiaoStats: true,
+                syncToutiaoRequestedAt: new Date().toISOString()
+              });
+            } else {
+              // Fallback: pull latest cloud snapshot directly
+              fetchAccountStats(false);
+              fetchNightlyReviews();
+              setTimeout(function () {
+                setToutiaoRefreshButtonsBusy(false);
+                showToast('已拉取云端最新快照（若需手机外网远程触发电脑即时抓取头条前台，请在「🎭 短剧查阅 → ☁️ 手机↔电脑同步」粘贴一次仓库 Token）');
+              }, 1200);
+            }
+          });
+      }
+
       // Bind Analytics & Mine controls
-      if ($('anRefreshBtn')) $('anRefreshBtn').onclick = function () { fetchAccountStats(true); fetchNightlyReviews(); };
+      if ($('anRefreshBtn')) $('anRefreshBtn').onclick = function () { triggerToutiaoLiveRefresh(); };
       if ($('anMultiToggleBtn')) $('anMultiToggleBtn').onclick = function () {
         anMultiSelectMode = !anMultiSelectMode;
         renderAnalytics();
@@ -8087,9 +8236,7 @@
       if ($('openImageToolBtn')) $('openImageToolBtn').onclick = function () { switchTab('images'); };
       if ($('openVideoToolBtn')) $('openVideoToolBtn').onclick = function () { switchTab('video'); };
       if ($('mineSyncNowBtn')) $('mineSyncNowBtn').onclick = function () {
-        fetchArticles(true);
-        fetchAccountStats(true);
-        fetchNightlyReviews();
+        triggerToutiaoLiveRefresh();
       };
 
       loadCache();

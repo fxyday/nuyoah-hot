@@ -1797,6 +1797,18 @@
         </div>
         <div id="dramaLiveActionStatus" class="card-hint hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);font-weight:700;"></div>
 
+        <!-- Multi-Account Parallel Sandbox Status Strip (Zero Creator Center Switching!) -->
+        <div style="margin-top:10px;padding:9px 10px;border-radius:10px;background:#fff;border:1px solid var(--dm-border-s);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:7px;">
+            <span style="font-size:12px;font-weight:800;color:var(--dm-deep);">🔀 多账号独立沙箱并行矩阵（免切号同时发布）</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="btnDramaParallelPublishAll" type="button" class="d-collapse-btn" style="background:var(--dm-accent);color:#fff;border-color:var(--dm-accent);">⚡ 全号并行发布</button>
+              <button id="btnDramaLoginExpired" type="button" class="d-collapse-btn" title="仅电脑端生效：为未登录账号弹出独立扫码窗，不顶掉其他已登录账号">🔑 仅扫过期号</button>
+            </div>
+          </div>
+          <div id="dramaMultiAccGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px;"></div>
+        </div>
+
         <!-- Pinned Top Cross-Device Sync Bar (Always visible on Screen 1 across all sub-tabs!) -->
         <div style="margin-top:10px;padding:9px 10px;border-radius:10px;background:var(--dm-soft);border:1px solid var(--dm-border-s);">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:7px;">
@@ -5706,6 +5718,58 @@
         }
         accSel.innerHTML = optHtml;
 
+        // Render Multi-Account Parallel Sandbox Matrix cards (click to switch view; zero Creator Center switching!)
+        var multiGrid = $('dramaMultiAccGrid');
+        if (multiGrid) {
+          var mgHtml = '';
+          for (var mi = 0; mi < dramaData.accounts.length; mi++) {
+            var mb = dramaData.accounts[mi];
+            var ma = mb.account;
+            var mg = mb.trafficGate || {};
+            var mTasks = mb.tasks || [];
+            var nextTask = null;
+            for (var mti = mTasks.length - 1; mti >= 0; mti--) {
+              if (mTasks[mti].status === 'SCHEDULED' || mTasks[mti].status === 'READY_TO_PUBLISH' || mTasks[mti].status === 'PAUSED_VELOCITY') {
+                nextTask = mTasks[mti];
+                break;
+              }
+            }
+            var isCur = ma.id === dramaSelectedAccountId;
+            var lState = ma.creator_login_state || 'UNKNOWN';
+            var lBadge = lState === 'OK'
+              ? '<span class="d-badge d-badge-green">✅ 沙箱在线</span>'
+              : (lState === 'MISMATCH'
+                ? '<span class="d-badge d-badge-red">🚫 串号待重扫</span>'
+                : '<span class="d-badge d-badge-red">⚠️ 待独立扫码</span>');
+            var latestV = (mb.allWorks && mb.allWorks.length) ? dFmtNum(mb.allWorks[0].views) : '0';
+            mgHtml += '<div data-switch-acc="' + ma.id + '" style="cursor:pointer;padding:8px 10px;border-radius:8px;border:1.5px solid '
+              + (isCur ? 'var(--dm-accent)' : 'var(--dm-border-s)')
+              + ';background:' + (isCur ? 'var(--dm-soft)' : '#fafbfc') + ';font-size:11.5px;line-height:1.5;">'
+              + '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;">'
+              + '<strong style="color:var(--dm-deep);">' + escapeHtml(ma.nickname) + ' <span style="font-weight:500;color:#64748b;">(' + escapeHtml(ma.account_key || '') + ')</span></strong>'
+              + lBadge
+              + '</div>'
+              + '<div style="color:#475569;">粉丝 <b>' + dFmtNum(ma.followers) + '</b> · 最新播 <b>' + latestV + '</b> · 流速 <b>' + dFmtNum(mg.latestVelocityVph || 0) + '/时</b></div>'
+              + '<div style="color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">下档：'
+              + (nextTask ? (escapeHtml(String(nextTask.scheduled_time || '').slice(11, 16)) + ' ' + escapeHtml(nextTask.drama_name || '')) : '今日待排期')
+              + '</div>'
+              + '</div>';
+          }
+          multiGrid.innerHTML = mgHtml;
+          var mCards = multiGrid.querySelectorAll('[data-switch-acc]');
+          for (var mci = 0; mci < mCards.length; mci++) {
+            (function (el) {
+              el.onclick = function () {
+                var tid = Number(el.getAttribute('data-switch-acc'));
+                if (tid && tid !== dramaSelectedAccountId) {
+                  dramaSelectedAccountId = tid;
+                  renderDramaDashboard();
+                }
+              };
+            })(mCards[mci]);
+          }
+        }
+
         var acc = bundle.account;
         var st = bundle.organicStats;
         var gate = bundle.trafficGate;
@@ -6440,14 +6504,18 @@
               refreshAccountId: (extraCmd && extraCmd.refreshAccountId) ? Number(extraCmd.refreshAccountId) : 1,
               requestSyncViewsOnly: Boolean(extraCmd && extraCmd.requestSyncViewsOnly),
               syncViewsRequestedAt: (extraCmd && extraCmd.syncViewsRequestedAt) ? extraCmd.syncViewsRequestedAt : '',
+              requestPublishAllDue: Boolean(extraCmd && extraCmd.requestPublishAllDue),
+              publishAllRequestedAt: (extraCmd && extraCmd.publishAllRequestedAt) ? extraCmd.publishAllRequestedAt : '',
               reviews: merged
             };
             var putPayload = {
-              message: (extraCmd && extraCmd.requestSyncViewsOnly)
+              message: (extraCmd && extraCmd.requestPublishAllDue)
+                ? 'chore(mobile-cmd): request multi-account parallel publish from mobile'
+                : ((extraCmd && extraCmd.requestSyncViewsOnly)
                 ? 'chore(mobile-cmd): request fast dual-account view sync from mobile'
                 : ((extraCmd && extraCmd.requestRefreshRadar)
                     ? 'chore(mobile-cmd): request remote viral drama refresh from mobile'
-                    : 'chore(mobile-review): sync drama review decisions from mobile'),
+                    : 'chore(mobile-review): sync drama review decisions from mobile')),
               content: utf8ToBase64(JSON.stringify(bodyObj, null, 2)),
               branch: 'main'
             };
@@ -7393,6 +7461,79 @@
       if ($('btnDramaSmartUpdate')) $('btnDramaSmartUpdate').onclick = triggerSmartAccountRefresh;
       if ($('btnSubmitReviewsAndPublish')) $('btnSubmitReviewsAndPublish').onclick = submitReviewsAndAutoPublish;
       if ($('btnSubmitReviewsAndPublish2')) $('btnSubmitReviewsAndPublish2').onclick = submitReviewsAndAutoPublish;
+
+      if ($('btnDramaParallelPublishAll')) {
+        $('btnDramaParallelPublishAll').onclick = function () {
+          var btn = $('btnDramaParallelPublishAll');
+          var prevAt = (dramaData && dramaData.updatedAt) ? dramaData.updatedAt : '';
+          btn.disabled = true;
+          btn.textContent = '⏳ 多号并行检测中...';
+          showDramaStatusBox('dramaLiveActionStatus', '⏳ 正在独立沙箱中同时检测所有账号流速并并行静默发布到点视频（免切号）...');
+          fetch(getLocalApiBase() + '/api/accounts/publish-all-due', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pushWeb: true })
+          })
+            .then(function (r) { if (!r.ok) throw new Error('local ' + r.status); return r.json(); })
+            .then(function (res) {
+              var parts = [];
+              var list = (res && res.results) || [];
+              for (var i = 0; i < list.length; i++) {
+                var item = list[i];
+                parts.push(item.nickname + '：' + (item.published ? ('🚀已发 ' + item.dramaName) : (item.message || item.gateLabel || '暂未到点')));
+              }
+              var msg = '✅ 多账号独立沙箱并行检测完成：' + parts.join(' ｜ ');
+              showDramaStatusBox('dramaLiveActionStatus', msg);
+              showToast(msg);
+              fetchDramaDashboard(false, true);
+              btn.disabled = false;
+              btn.textContent = '⚡ 全号并行发布';
+            })
+            .catch(function () {
+              if (getSavedGhToken()) {
+                pushReviewsToGitHubCloud(false, function (ok) {
+                  if (ok) {
+                    showDramaStatusBox('dramaLiveActionStatus', '☁️ 已通过云端通知家里电脑执行「多账号独立沙箱并行发布」，约20~40秒回传结果...');
+                    pollCloudDramaUntilUpdated(prevAt, 14, 'views', function () {
+                      btn.disabled = false;
+                      btn.textContent = '⚡ 全号并行发布';
+                    });
+                  } else {
+                    btn.disabled = false;
+                    btn.textContent = '⚡ 全号并行发布';
+                  }
+                }, {
+                  requestPublishAllDue: true,
+                  publishAllRequestedAt: new Date().toISOString()
+                });
+              } else {
+                showDramaStatusBox('dramaLiveActionStatus', '⚠️ 手机外网需先在下方「☁️ 手机↔电脑同步设置」粘贴一次新仓库 Token 才能远程触发多号并行发布。');
+                btn.disabled = false;
+                btn.textContent = '⚡ 全号并行发布';
+              }
+            });
+        };
+      }
+
+      if ($('btnDramaLoginExpired')) {
+        $('btnDramaLoginExpired').onclick = function () {
+          var btn = $('btnDramaLoginExpired');
+          btn.disabled = true;
+          fetch(getLocalApiBase() + '/api/accounts/browser/login-expired', { method: 'POST' })
+            .then(function (r) { if (!r.ok) throw new Error('local ' + r.status); return r.json(); })
+            .then(function (res) {
+              var msg = (res && res.message) || '已弹出未登录账号独立扫码窗口';
+              showDramaStatusBox('dramaLiveActionStatus', '🔑 ' + msg);
+              showToast(msg);
+            })
+            .catch(function () {
+              showToast('请在电脑端打开本页或 http://localhost:3789 点击，即可弹出对应账号独立沙箱扫码窗');
+            })
+            .finally(function () {
+              btn.disabled = false;
+            });
+        };
+      }
 
       function fetchDramaDashboard(isManual, preferLocal) {
         var syncBar = $('dramaSyncBar');

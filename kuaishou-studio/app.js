@@ -1,0 +1,2379 @@
+/* global echarts */
+
+const THEME_PALETTES = {
+  slate: { primary: '#5B7890', secondary: '#8DA6BA', ok: '#5E8473', warn: '#A8845B', danger: '#A66565', area: 'rgba(91,120,144,0.12)' },
+  sage: { primary: '#5C7F71', secondary: '#92AFA3', ok: '#537A68', warn: '#A6865E', danger: '#A36868', area: 'rgba(92,127,113,0.12)' },
+  clay: { primary: '#9C7567', secondary: '#C2A498', ok: '#648272', warn: '#A88358', danger: '#A66060', area: 'rgba(156,117,103,0.12)' },
+  mauve: { primary: '#7B6D8E', secondary: '#A99EB8', ok: '#5E8376', warn: '#A68660', danger: '#A66570', area: 'rgba(123,109,142,0.12)' },
+  graphite: { primary: '#535D68', secondary: '#8C95A0', ok: '#5E7F72', warn: '#9E825E', danger: '#9E6565', area: 'rgba(83,93,104,0.12)' },
+};
+
+const state = {
+  accounts: [],
+  currentAccountId: 1,
+  dashboard: null,
+  charts: {},
+  currentView: 'overview',
+  theme: localStorage.getItem('ks_studio_theme') || 'slate',
+  historyExpanded: false,
+  allHistCache: [],
+  dateFilters: {
+    nightly: { mode: 'last7', exact: '' },
+    tasks: { mode: 'last7', exact: '' },
+    hist: { mode: 'last7', exact: '' },
+    learn: { mode: 'last7', exact: '' },
+    radar: { mode: 'last7', exact: '' },
+    catalog: { mode: 'all', exact: '' },
+    vel: { mode: 'last7', exact: '' },
+    logs: { mode: 'last3', exact: '' },
+  },
+  isCloudHosted: !(location.hostname === 'localhost' || location.hostname === '127.0.0.1' || String(location.port) === '3789'),
+  localApiBase: 'http://127.0.0.1:3789',
+  pcBackendOnline: !(location.hostname !== 'localhost' && location.hostname !== '127.0.0.1' && String(location.port) !== '3789'),
+  cloudSnapshot: null,
+};
+
+const GH_CLOUD_OWNER = 'fxyday';
+const GH_CLOUD_REPO = 'nuyoah-hot';
+const GH_RAW_BASE = `https://raw.githubusercontent.com/${GH_CLOUD_OWNER}/${GH_CLOUD_REPO}/main/`;
+const GH_API_BASE = `https://api.github.com/repos/${GH_CLOUD_OWNER}/${GH_CLOUD_REPO}/contents/`;
+const GH_TOKEN_STORAGE_KEY = 'TOUTIAO_GH_SYNC_TOKEN_V1';
+
+function getSavedCloudToken() {
+  try { return (localStorage.getItem(GH_TOKEN_STORAGE_KEY) || '').trim(); } catch { return ''; }
+}
+
+async function fetchWithTimeout(url, opts = {}, timeoutMs = 2000) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const tm = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    return await fetch(url, ctrl ? { ...opts, signal: ctrl.signal } : opts);
+  } finally {
+    if (tm) clearTimeout(tm);
+  }
+}
+
+async function probeLocalPcBackend() {
+  if (!state.isCloudHosted) {
+    state.pcBackendOnline = true;
+    return true;
+  }
+  try {
+    const r = await fetchWithTimeout(`${state.localApiBase}/api/accounts?t=${Date.now()}`, { cache: 'no-store' }, 1600);
+    if (r.ok) {
+      state.pcBackendOnline = true;
+      return true;
+    }
+  } catch {}
+  state.pcBackendOnline = false;
+  return false;
+}
+
+async function fetchCloudSnapshotJson() {
+  const ts = Date.now();
+  const tok = getSavedCloudToken();
+  if (tok) {
+    try {
+      const r = await fetch(`${GH_API_BASE}kuaishou-drama.json?ref=main&t=${ts}`, {
+        cache: 'no-store',
+        headers: { Accept: 'application/vnd.github.raw+json', Authorization: `Bearer ${tok}` },
+      });
+      if (r.ok) return await r.json();
+    } catch {}
+  }
+  try {
+    const r = await fetch(`${GH_RAW_BASE}kuaishou-drama.json?t=${ts}`, { cache: 'no-store' });
+    if (r.ok) return await r.json();
+  } catch {}
+  const r2 = await fetch(`./kuaishou-drama.json?t=${ts}`, { cache: 'no-store' });
+  if (!r2.ok) throw new Error('无法拉取云端数据');
+  return await r2.json();
+}
+
+async function sendMobileCloudCommand(extraCmd) {
+  const tok = getSavedCloudToken();
+  if (!tok) {
+    throw new Error('手机 4G 外网远程操作需先在头条短剧主站「☁️ 手机↔电脑同步设置」粘贴一次新仓库 GitHub Token（数据浏览完全免 Token）');
+  }
+  const apiUrl = `${GH_API_BASE}drama-reviews.json`;
+  const headers = {
+    Authorization: `Bearer ${tok}`,
+    Accept: 'application/vnd.github+json',
+    'Content-Type': 'application/json',
+  };
+  let meta = null;
+  try {
+    const r = await fetch(`${apiUrl}?ref=main&t=${Date.now()}`, { cache: 'no-store', headers });
+    if (r.ok) meta = await r.json();
+  } catch {}
+  let existing = { reviews: {} };
+  if (meta && meta.content) {
+    try { existing = JSON.parse(decodeURIComponent(escape(atob(String(meta.content).replace(/\s+/g, ''))))); } catch {}
+  }
+  const bodyObj = {
+    schemaVersion: 1,
+    updatedAt: new Date().toISOString(),
+    writtenBy: 'mobile_workbench',
+    reviews: existing.reviews || {},
+    ...extraCmd,
+  };
+  const payload = {
+    message: 'chore(mobile-workbench): remote command from responsive workbench',
+    content: btoa(unescape(encodeURIComponent(JSON.stringify(bodyObj, null, 2)))),
+    branch: 'main',
+  };
+  if (meta && meta.sha) payload.sha = meta.sha;
+  const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(payload) });
+  if (!putRes.ok) throw new Error(`云端指令下发失败 (${putRes.status})`);
+  return { ok: true, cloudDispatched: true };
+}
+
+function buildDashboardFromCloudSnapshot(snap, accountId) {
+  const bundles = (snap && snap.accounts) || [];
+  const bundle = bundles.find((b) => b.account && b.account.id === accountId) || bundles[0];
+  if (!bundle) throw new Error('云端暂无账号数据');
+  const acc = bundle.account;
+  return {
+    ok: true,
+    cloudMode: true,
+    serverInfo: {
+      lanBaseUrl: snap.lanStudioUrl || '云端手机/电脑自适应模式',
+      updatedAt: snap.updatedAt,
+    },
+    preReviewAndLearning: {
+      account: acc,
+      organicStats: bundle.organicStats || {},
+      summaryText: `${bundle.summaryText || ''}（☁️ 当前为手机/云端同步模式 · 最新更新时间：${snap.updatedAt || '--'}）`,
+      viewsTrendSeries: bundle.viewsTrendSeries || [],
+      recentOrganicWorks: bundle.recentOrganicWorks || [],
+      paidWorks: bundle.paidWorks || [],
+      genreWeights: bundle.genreWeights || [],
+      recommendedKeywords: bundle.recommendedKeywords || [],
+      blacklistedGenres: bundle.blacklistedGenres || [],
+      hourWeights: bundle.hourWeights || [],
+      recommendedExtraSlot: bundle.recommendedExtraSlot || acc.optional_slot || '19:00',
+      durationInsights: bundle.durationInsights || {},
+      bottleneckScores: bundle.bottleneckScores || {},
+      actionRecommendations: bundle.actionRecommendations || [],
+    },
+    trafficGate: bundle.trafficGate || {},
+    velocitySnapshots: bundle.velocitySnapshots || [],
+    todaySlots: bundle.todaySlots || [],
+    tasks: bundle.tasks || [],
+    allWorks: bundle.allWorks || [],
+    radarCandidates: bundle.radarCandidates || [],
+    promoCatalog: snap.promoCatalog || [],
+    learningHistory: bundle.learningHistory || [],
+    nightlyReviews: bundle.nightlyReviews || [],
+    logs: bundle.logs || [],
+    rawMediaFiles: [],
+  };
+}
+
+function getLocalYmdOffset(offsetDays = 0) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + Number(offsetDays || 0));
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function fmtDayLabel(ymd) {
+  if (!ymd) return '未知日期';
+  if (ymd === getLocalYmdOffset(0)) return `${ymd}（今天）`;
+  if (ymd === getLocalYmdOffset(-1)) return `${ymd}（昨天）`;
+  if (ymd === getLocalYmdOffset(-2)) return `${ymd}（前天）`;
+  return ymd;
+}
+
+function matchesDateFilter(ymd, filterObj) {
+  const mode = (filterObj && filterObj.mode) || 'all';
+  if (mode === 'all') return true;
+  const d = String(ymd || '').slice(0, 10);
+  if (!d) return false;
+  if (mode === 'today') return d === getLocalYmdOffset(0);
+  if (mode === 'yesterday') return d === getLocalYmdOffset(-1);
+  if (mode === 'daybefore') return d === getLocalYmdOffset(-2);
+  if (mode === 'last3') return d >= getLocalYmdOffset(-2);
+  if (mode === 'last7') return d >= getLocalYmdOffset(-6);
+  if (mode === 'last30') return d >= getLocalYmdOffset(-29);
+  if (mode === 'exact') return !filterObj.exact || d === filterObj.exact;
+  return true;
+}
+
+function dateModeLabel(filterObj) {
+  const mode = (filterObj && filterObj.mode) || 'all';
+  if (mode === 'today') return `今天 (${getLocalYmdOffset(0).slice(5)})`;
+  if (mode === 'yesterday') return `昨天 (${getLocalYmdOffset(-1).slice(5)})`;
+  if (mode === 'daybefore') return `前天 (${getLocalYmdOffset(-2).slice(5)})`;
+  if (mode === 'last3') return '近3天';
+  if (mode === 'last7') return '近7天';
+  if (mode === 'last30') return '近30天';
+  if (mode === 'exact') return filterObj.exact ? fmtDayLabel(filterObj.exact) : '指定日期';
+  return '全部时间';
+}
+
+function renderDateQueryBar(containerId, filterKey, dayEntries, kpiBoxes, onChangeFn) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  const f = state.dateFilters[filterKey] || { mode: 'all', exact: '' };
+  const presets = [
+    ['today', '今天'],
+    ['yesterday', '昨天'],
+    ['daybefore', '前天'],
+    ['last3', '近3天'],
+    ['last7', '近7天'],
+    ['last30', '近30天'],
+    ['all', '全部'],
+  ];
+  const pillsHtml = presets
+    .map(([k, lbl]) => `<button type="button" class="date-pill ${f.mode === k ? 'active' : ''}" data-dmode="${k}">${lbl}</button>`)
+    .join('');
+
+  const optsHtml =
+    `<option value="">📅 按有记录的日期直达（共 ${dayEntries.length} 天）...</option>` +
+    dayEntries
+      .map(
+        (de) =>
+          `<option value="${esc(de.date)}" ${f.mode === 'exact' && f.exact === de.date ? 'selected' : ''}>${esc(
+            `${fmtDayLabel(de.date)} · ${de.summary}`
+          )}</option>`
+      )
+      .join('');
+
+  const kpiHtml = (kpiBoxes || [])
+    .map(
+      (b) =>
+        `<div class="period-kpi-box"><div class="period-kpi-lbl">${esc(b.label)}</div><div class="period-kpi-val" style="${
+          b.accent ? 'color:var(--m-primary);' : ''
+        }">${b.valueHtml}</div></div>`
+    )
+    .join('');
+
+  wrap.innerHTML = `
+    <div class="date-query-wrap">
+      <div class="date-pill-row">${pillsHtml}</div>
+      <div class="date-pick-row">
+        <select class="dq-exact-sel">${optsHtml}</select>
+        <input type="date" class="dq-custom-date" value="${esc(f.mode === 'exact' ? f.exact : '')}" title="选择任意单天查看当天具体数据" />
+      </div>
+      ${kpiHtml ? `<div class="period-kpi-strip">${kpiHtml}</div>` : ''}
+    </div>
+  `;
+
+  wrap.querySelectorAll('.date-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.dateFilters[filterKey] = { mode: btn.dataset.dmode, exact: '' };
+      onChangeFn();
+    });
+  });
+  const sel = wrap.querySelector('.dq-exact-sel');
+  if (sel) {
+    sel.addEventListener('change', () => {
+      state.dateFilters[filterKey] = sel.value ? { mode: 'exact', exact: sel.value } : { mode: 'last7', exact: '' };
+      onChangeFn();
+    });
+  }
+  const dt = wrap.querySelector('.dq-custom-date');
+  if (dt) {
+    dt.addEventListener('change', () => {
+      state.dateFilters[filterKey] = dt.value ? { mode: 'exact', exact: dt.value } : { mode: 'last7', exact: '' };
+      onChangeFn();
+    });
+  }
+}
+
+function getPal() {
+  return THEME_PALETTES[state.theme] || THEME_PALETTES.slate;
+}
+
+function applyTheme(name, rerender = true) {
+  if (!THEME_PALETTES[name]) name = 'slate';
+  state.theme = name;
+  document.documentElement.setAttribute('data-theme', name);
+  try { localStorage.setItem('ks_studio_theme', name); } catch {}
+  document.querySelectorAll('.theme-dot').forEach((d) => {
+    d.classList.toggle('active', d.dataset.setTheme === name);
+  });
+  if (rerender && state.dashboard) renderAll();
+}
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString('zh-CN');
+}
+
+function fmtDur(sec) {
+  const s = Number(sec || 0);
+  if (!s) return '-';
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function toast(msg, type = 'info') {
+  const box = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+
+async function api(url, opts = {}) {
+  const fullUrl = state.isCloudHosted && state.pcBackendOnline && url.startsWith('/api')
+    ? `${state.localApiBase}${url}`
+    : url;
+
+  // On Mobile 4G when PC localhost is unreachable, translate key remote actions into cloud commands!
+  if (state.isCloudHosted && !state.pcBackendOnline && url.startsWith('/api')) {
+    if (url.includes('/browser/sync') || url.includes('/accounts/sync-all')) {
+      await sendMobileCloudCommand({ requestSyncViewsOnly: true, syncViewsRequestedAt: new Date().toISOString() });
+      return { ok: true, updatedCount: 0, insertedCount: 0, totalViewsDelta: 0, message: '☁️ 已通过云端通知家里电脑立即拉取双号最新播放量与流速（约20秒自动更新）' };
+    }
+    if (url.includes('/accounts/publish-all-due')) {
+      await sendMobileCloudCommand({ requestPublishAllDue: true, publishAllRequestedAt: new Date().toISOString() });
+      return { ok: true, results: [], message: '☁️ 已通知家里电脑执行多号独立沙箱并行发布' };
+    }
+    if (url.includes('/radar/search') || url.includes('/refresh-all')) {
+      await sendMobileCloudCommand({ requestRefreshRadar: true, refreshRequestedAt: new Date().toISOString(), refreshAccountId: state.currentAccountId });
+      return { ok: true, matchedCount: 0, message: '☁️ 已通知家里电脑执行7天高赞多词搜剧并同步上线' };
+    }
+    throw new Error('当前为手机 4G 远程模式，该桌面操作需在家里电脑或同 Wi-Fi 下执行（刷新播放、并行发布、搜新剧均支持 4G 远程触发）');
+  }
+
+  const res = await fetch(fullUrl, {
+    headers: opts.body instanceof FormData ? {} : { 'Content-Type': 'application/json' },
+    ...opts,
+    body: opts.body && !(opts.body instanceof FormData) ? JSON.stringify(opts.body) : opts.body,
+  });
+  const data = await res.json();
+  if (!res.ok || data.ok === false) {
+    throw new Error(data.error || data.message || `请求失败 (${res.status})`);
+  }
+  return data;
+}
+
+function switchView(viewName) {
+  state.currentView = viewName;
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.view === viewName);
+  });
+  document.querySelectorAll('.view-section').forEach((sec) => {
+    sec.classList.toggle('active', sec.id === `view-${viewName}`);
+  });
+  setTimeout(() => {
+    Object.values(state.charts).forEach((ch) => ch && ch.resize());
+  }, 60);
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+window.closeModal = function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+};
+
+function getChart(id) {
+  const dom = document.getElementById(id);
+  if (!dom) return null;
+  if (!state.charts[id]) {
+    state.charts[id] = echarts.init(dom);
+  }
+  return state.charts[id];
+}
+
+function renderStatusBadge(status) {
+  const map = {
+    DRAFT: ['badge-gray', '草稿'],
+    SCHEDULED: ['badge-blue', '⏳ 已排期等待'],
+    PAUSED_VELOCITY: ['badge-amber', '🟠 流量避让/顺延'],
+    READY_TO_PUBLISH: ['badge-accent', '🚀 就绪待发布'],
+    PUBLISHING: ['badge-blue', '⏫ 后台静默发布中'],
+    PUBLISHED: ['badge-green', '✅ 发布成功'],
+    FAILED: ['badge-red', '❌ 发布失败'],
+    CANCELLED: ['badge-gray', '已取消'],
+  };
+  const [cls, label] = map[status] || ['badge-gray', status];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function renderConsistencyBadge(status) {
+  if (status === 'PASSED') return '<span class="badge badge-green">✅ 三重一致通过</span>';
+  if (status === 'FAILED') return '<span class="badge badge-red">❌ 校验拦截</span>';
+  return '<span class="badge badge-amber">⏳ 待校验</span>';
+}
+
+async function loadAccounts() {
+  if (state.isCloudHosted) {
+    await probeLocalPcBackend();
+  }
+  if (!state.isCloudHosted || state.pcBackendOnline) {
+    const res = await api('/api/accounts');
+    state.accounts = res.accounts || [];
+  } else {
+    const snap = await fetchCloudSnapshotJson();
+    state.cloudSnapshot = snap;
+    state.accounts = (snap.accounts || []).map((b) => ({
+      ...b.account,
+      mandatory_slots_json: JSON.stringify(b.account.mandatory_slots || ['11:00', '22:30']),
+    }));
+  }
+  const sel = document.getElementById('accountSelect');
+  sel.innerHTML = state.accounts
+    .map(
+      (a) =>
+        `<option value="${a.id}" ${a.id === state.currentAccountId ? 'selected' : ''}>${esc(a.nickname)} (${fmtNum(a.followers)}粉 · ${
+          a.can_promote_drama ? '可推广' : '起号期'
+        })</option>`
+    )
+    .join('');
+  if (!state.accounts.some((a) => a.id === state.currentAccountId) && state.accounts.length) {
+    state.currentAccountId = state.accounts[0].id;
+  }
+}
+
+async function loadDashboard() {
+  await loadAccounts();
+  if (!state.isCloudHosted || state.pcBackendOnline) {
+    const data = await api(`/api/accounts/${state.currentAccountId}/dashboard`);
+    state.dashboard = data;
+  } else {
+    const snap = state.cloudSnapshot || (await fetchCloudSnapshotJson());
+    state.cloudSnapshot = snap;
+    state.dashboard = buildDashboardFromCloudSnapshot(snap, state.currentAccountId);
+  }
+  renderAll();
+}
+
+function renderAll() {
+  const d = state.dashboard;
+  if (!d) return;
+
+  const { preReviewAndLearning: lr, trafficGate: gate, serverInfo } = d;
+  const acc = lr.account;
+  const stats = lr.organicStats;
+
+  // Topbar & Sidebar
+  document.getElementById('lanAddressBox').textContent = serverInfo.lanBaseUrl;
+  const profLink = document.getElementById('accountProfileLink');
+  if (acc.profile_url) {
+    profLink.href = acc.profile_url;
+    profLink.style.display = 'inline-flex';
+  } else {
+    profLink.style.display = 'none';
+  }
+  document.getElementById('accountBadgeWrap').innerHTML = acc.can_promote_drama
+    ? `<span class="badge badge-green">已开通短剧推广</span>`
+    : `<span class="badge badge-amber">未满1000粉 · 起号冲粉</span>`;
+
+  // Pre-Review Banner
+  document.getElementById('preReviewSummaryText').textContent = lr.summaryText;
+
+  // KPIs
+  document.getElementById('kpiMaxViews').textContent = fmtNum(stats.organicMaxViews);
+  document.getElementById('kpiGapTo10k').textContent =
+    stats.gapTo10k > 0
+      ? `距单条破万还差 ${fmtNum(stats.gapTo10k)}（已破万 ${stats.over10kCount} 条）`
+      : `🎉 已成功破万！累计破万作品 ${stats.over10kCount} 条`;
+
+  document.getElementById('kpiRecentAvg').textContent = fmtNum(stats.recent5AvgViews);
+  document.getElementById('kpiPaidExcludedTag').textContent = `已剥离 ${stats.paidExcludedCount} 条投流`;
+  document.getElementById('kpiLikeCommentMeta').textContent = `近5条点赞率 ${stats.currentLikeRate}% ｜ 均评 ${stats.currentAvgComments} ｜ 标题均分 ${stats.currentTitleScore}`;
+
+  const gateBadge = document.getElementById('kpiGateBadge');
+  gateBadge.textContent = gate.statusLabel;
+  gateBadge.className = `badge ${gate.allow ? 'badge-green' : 'badge-amber'}`;
+  const vphExtra = gate.latestWorkViews != null ? ` · 最新 ${fmtNum(gate.latestWorkViews)} 播` : '';
+  document.getElementById('kpiCurrentVph').textContent = `${fmtNum(gate.latestVelocityVph || 0)} 播放/小时${vphExtra}`;
+  document.getElementById('kpiGateReason').textContent = `${gate.reason}${gate.latestSnapshotAt ? `（最近采样：${String(gate.latestSnapshotAt).slice(5, 16)} · 活跃期每5分钟自动测速）` : ''}`;
+
+  const pubCount = d.tasks.filter((t) => t.status === 'PUBLISHED').length;
+  const pausedCount = d.tasks.filter((t) => t.status === 'PAUSED_VELOCITY').length;
+  const readyCount = d.tasks.filter((t) => t.status === 'READY_TO_PUBLISH').length;
+  document.getElementById('kpiFollowersTag').textContent = `粉丝 ${fmtNum(acc.followers)}`;
+  document.getElementById('kpiTaskCount').textContent = `${d.tasks.length} 条任务`;
+  document.getElementById('kpiTaskBreakdown').textContent = `成功 ${pubCount} ｜ 就绪 ${readyCount} ｜ 避让暂停 ${pausedCount}`;
+
+  // Charts
+  renderViewsTrendChart(lr.viewsTrendSeries);
+  renderVelocityChart(d.velocitySnapshots, gate);
+  renderGenreWeightsChart(lr.genreWeights);
+  renderHourWeightsChart(lr.hourWeights, acc.mandatory_slots, lr.recommendedExtraSlot);
+
+  // Tables & Panels
+  renderNightlyReviews(d.nightlyReviews || []);
+  renderTasksTable(d.tasks);
+  renderHistoryWorksTable(d.allWorks || [...(lr.recentOrganicWorks || []), ...(lr.paidWorks || [])]);
+  renderLearningPanel(lr, d.learningHistory);
+  renderRadarAndCatalog(d.radarCandidates, d.promoCatalog);
+  renderStudioSelectors(d.promoCatalog, d.rawMediaFiles, d.todaySlots);
+  renderSchedulerView(d.todaySlots, d.velocitySnapshots, acc);
+  renderAccountsAndLogs(state.accounts, d.logs);
+}
+
+function renderNightlyReviews(reviews) {
+  if (reviews) state.allNightlyReviewsCache = reviews;
+  const list = state.allNightlyReviewsCache || [];
+  const f = state.dateFilters.nightly;
+
+  const dayMap = new Map();
+  for (const r of list) {
+    const dk = String(r.targetDate || r.created_at || '').slice(0, 10);
+    if (!dk) continue;
+    const m = r.metrics || {};
+    dayMap.set(dk, `${r.trendLabel || r.trend} · 总播 ${fmtNum(m.dayTotalViews || 0)}`);
+  }
+  const dayEntries = [...dayMap.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, summary]) => ({ date, summary }));
+
+  const filtered = list.filter((r) => matchesDateFilter(r.targetDate || r.created_at, f));
+  const growCnt = filtered.filter((r) => r.trend === 'GROWING').length;
+  const fixCnt = filtered.filter((r) => r.trend === 'DECLINING' || r.trend === 'MIXED').length;
+  const latest = filtered[0] || list[0] || null;
+
+  renderDateQueryBar(
+    'localNightlyDateBar',
+    'nightly',
+    dayEntries,
+    [
+      { label: '复盘时段', valueHtml: esc(dateModeLabel(f)) },
+      { label: '复盘次数', valueHtml: `${filtered.length} 次` },
+      { label: '增长 / 需优化', valueHtml: `<span style="color:var(--m-ok);">${growCnt} 增</span> / <span style="color:var(--m-danger);">${fixCnt} 调</span>` },
+      {
+        label: '最近一次趋势',
+        valueHtml: latest ? esc(String(latest.trendLabel || '').slice(0, 10)) : '待首晚生成',
+        accent: true,
+      },
+    ],
+    () => renderNightlyReviews()
+  );
+
+  const wrap = document.getElementById('localNightlyReviewList');
+  if (!wrap) return;
+  if (!filtered.length) {
+    wrap.innerHTML = `<div class="muted" style="padding:14px;text-align:center;border:1px dashed var(--m-border-strong);border-radius:8px;">该时段暂无夜间复盘报告。系统每晚 23:45 与凌晨 01:30 自动核查当日播放趋势；你也可以点右上角「🌙 立即跑趋势复盘」马上生成。</div>`;
+    return;
+  }
+
+  wrap.innerHTML = filtered
+    .slice(0, 10)
+    .map((r) => {
+      const m = r.metrics || {};
+      const cls = r.trend === 'GROWING' ? 'growing' : r.trend === 'DECLINING' ? 'declining' : r.trend === 'MIXED' ? 'mixed' : '';
+      const badgeCls = r.trend === 'GROWING' ? 'badge-green' : r.trend === 'DECLINING' ? 'badge-red' : r.trend === 'MIXED' ? 'badge-amber' : 'badge-gray';
+      const winsHtml = (r.winningLessons || []).length
+        ? `<div style="margin-top:6px;font-size:12px;font-weight:700;color:var(--m-ok);">✅ 沉淀优势（自动学习固化）：</div><ul class="nightly-list">${r.winningLessons
+            .map((x) => `<li>${esc(x)}</li>`)
+            .join('')}</ul>`
+        : '';
+      const causesHtml = (r.rootCauses || []).length
+        ? `<div style="margin-top:6px;font-size:12px;font-weight:700;color:var(--m-danger);">🔍 原因排查（未增长/低播归因）：</div><ul class="nightly-list">${r.rootCauses
+            .map((x) => `<li>${esc(x)}</li>`)
+            .join('')}</ul>`
+        : '';
+      const actsHtml = (r.nextActions || []).length
+        ? `<div style="margin-top:6px;font-size:12px;font-weight:700;color:var(--m-primary);">🚀 次日自动完善动作：</div><ul class="nightly-list">${r.nextActions
+            .map((x) => `<li>${esc(x)}</li>`)
+            .join('')}</ul>`
+        : '';
+      return `
+        <div class="nightly-card ${cls}">
+          <div class="flex-row" style="justify-content:space-between;">
+            <div style="font-weight:800;font-size:13.5px;">📅 ${esc(fmtDayLabel(r.targetDate))} <span class="badge ${badgeCls}">${esc(r.trendLabel || r.trend)}</span></div>
+            <span class="muted">复盘时间：${esc(r.evaluatedAt || r.created_at || '')}</span>
+          </div>
+          <div style="font-size:12.5px;margin-top:6px;">
+            当日发 <b>${m.dayCount || 0}</b> 条 · 总播放 <b style="color:var(--m-primary);">${fmtNum(m.dayTotalViews || 0)}</b> · 均播 <b>${fmtNum(
+        m.dayAvgViews || 0
+      )}</b>（历史基线 ${fmtNum(m.baseAvgViews || 0)}，变化 <b>${(m.growthPct || 0) >= 0 ? '+' : ''}${m.growthPct || 0}%</b>）· 单条最高 <b>${fmtNum(
+        m.dayMaxViews || 0
+      )}</b> · ${m.dayLikes || 0}赞 / ${m.dayComments || 0}评
+          </div>
+          ${winsHtml}
+          ${causesHtml}
+          ${actsHtml}
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function renderViewsTrendChart(series) {
+  const ch = getChart('chartViewsTrend');
+  if (!ch) return;
+  const pal = getPal();
+  ch.setOption({
+    tooltip: {
+      trigger: 'axis',
+      formatter: (params) => {
+        const idx = params[0].dataIndex;
+        const item = series[idx];
+        return `<b>${esc(item.drama_name)}</b><br/>时间：${item.date}<br/>题材：${esc(item.genre)}<br/>纯自然流播放：<b>${fmtNum(item.views)}</b><br/>点赞：${item.likes} ｜ 评论：${item.comments}${
+          item.is_duplicate ? `<br/><span style="color:${pal.danger}">⚠️ 重复素材查重低播</span>` : ''
+        }`;
+      },
+    },
+    grid: { left: 52, right: 20, top: 28, bottom: 40 },
+    xAxis: {
+      type: 'category',
+      data: series.map((s) => s.date),
+      axisLabel: { fontSize: 11, rotate: 20, color: '#646F7C' },
+      axisLine: { lineStyle: { color: '#E4EAF0' } },
+    },
+    yAxis: { type: 'value', name: '播放量', splitLine: { lineStyle: { color: '#F1F4F7', type: 'dashed' } } },
+    series: [
+      {
+        name: '纯自然流播放量',
+        type: 'line',
+        smooth: 0.3,
+        symbol: 'circle',
+        symbolSize: 8,
+        data: series.map((s) => ({
+          value: s.views,
+          itemStyle: { color: s.is_duplicate ? '#B0B8C1' : s.views >= 10000 ? pal.ok : pal.primary, borderColor: '#fff', borderWidth: 2 },
+        })),
+        areaStyle: { color: pal.area },
+        lineStyle: { width: 2.5, color: pal.primary },
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          data: [
+            {
+              yAxis: 10000,
+              lineStyle: { color: pal.danger, type: 'dashed', width: 1.6 },
+              label: { formatter: '破万目标线 10,000', position: 'insideEndTop', color: pal.danger, fontWeight: 700 },
+            },
+          ],
+        },
+      },
+    ],
+  });
+}
+
+function renderVelocityChart(snaps, gate) {
+  const ch = getChart('chartVelocity');
+  if (!ch) return;
+  const pal = getPal();
+  const list = snaps.slice(-20);
+  ch.setOption({
+    tooltip: { trigger: 'axis' },
+    grid: { left: 54, right: 24, top: 28, bottom: 38 },
+    xAxis: {
+      type: 'category',
+      data: list.map((s) => s.recorded_at.slice(5, 16)),
+      axisLabel: { fontSize: 11, rotate: 20, color: '#646F7C' },
+      axisLine: { lineStyle: { color: '#E4EAF0' } },
+    },
+    yAxis: { type: 'value', name: '播放/小时', splitLine: { lineStyle: { color: '#F1F4F7', type: 'dashed' } } },
+    series: [
+      {
+        name: '实时流速(播放/小时)',
+        type: 'bar',
+        barMaxWidth: 24,
+        data: list.map((s) => ({
+          value: Number(s.views_per_hour || 0),
+          itemStyle: {
+            color: s.status_decision === 'SURGING_PAUSE' ? pal.warn : pal.primary,
+            borderRadius: [6, 6, 0, 0],
+          },
+        })),
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          data: [
+            {
+              yAxis: gate.pauseThresholdVph || 500,
+              lineStyle: { color: pal.danger, type: 'dashed', width: 1.6 },
+              label: { formatter: `暂停避让线 ${gate.pauseThresholdVph || 500}/时`, color: pal.danger },
+            },
+            {
+              yAxis: gate.resumeThresholdVph || 300,
+              lineStyle: { color: pal.ok, type: 'dashed', width: 1.4 },
+              label: { formatter: `平稳放行线 ${gate.resumeThresholdVph || 300}/时`, color: pal.ok },
+            },
+          ],
+        },
+      },
+    ],
+  });
+}
+
+function renderGenreWeightsChart(genres) {
+  const ch = getChart('chartGenreWeights');
+  if (!ch) return;
+  const pal = getPal();
+  ch.setOption({
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: 108, right: 24, top: 18, bottom: 26 },
+    xAxis: { type: 'value', max: 100, name: '胜率分', splitLine: { lineStyle: { color: '#F1F4F7', type: 'dashed' } } },
+    yAxis: { type: 'category', inverse: true, data: genres.map((g) => g.genre), axisLine: { lineStyle: { color: '#E4EAF0' } } },
+    series: [
+      {
+        type: 'bar',
+        barMaxWidth: 20,
+        data: genres.map((g) => ({
+          value: g.score,
+          itemStyle: {
+            color: g.tier === 'CORE_WINNING' ? pal.primary : g.tier === 'AVOID_BLACKLIST' ? '#C7CED6' : pal.secondary,
+            borderRadius: [0, 8, 8, 0],
+          },
+        })),
+        label: { show: true, position: 'right', color: '#4B5563', formatter: (p) => `${p.value}分 (${genres[p.dataIndex].tierLabel})` },
+      },
+    ],
+  });
+}
+
+function renderHourWeightsChart(hours, mandatorySlots, extraSlot) {
+  const ch = getChart('chartHourWeights');
+  if (!ch) return;
+  const pal = getPal();
+  const sorted = [...hours].sort((a, b) => a.hour - b.hour);
+  const mandHours = (mandatorySlots || []).map((s) => Number(s.split(':')[0]));
+  const extraHour = Number((extraSlot || '19:00').split(':')[0]);
+
+  ch.setOption({
+    tooltip: { trigger: 'axis' },
+    grid: { left: 54, right: 18, top: 24, bottom: 32 },
+    xAxis: { type: 'category', data: sorted.map((h) => h.label), axisLine: { lineStyle: { color: '#E4EAF0' } } },
+    yAxis: { type: 'value', name: '纯自然流均播', splitLine: { lineStyle: { color: '#F1F4F7', type: 'dashed' } } },
+    series: [
+      {
+        type: 'bar',
+        barMaxWidth: 26,
+        data: sorted.map((h) => ({
+          value: h.avgViews,
+          itemStyle: {
+            color: mandHours.includes(h.hour)
+              ? pal.primary
+              : h.hour === extraHour
+                ? pal.ok
+                : pal.secondary,
+            borderRadius: [6, 6, 0, 0],
+          },
+        })),
+        label: {
+          show: true,
+          position: 'top',
+          fontSize: 10,
+          color: '#4B5563',
+          formatter: (p) => {
+            const hr = sorted[p.dataIndex].hour;
+            if (mandHours.includes(hr)) return '必发';
+            if (hr === extraHour) return '推荐3档';
+            return '';
+          },
+        },
+      },
+    ],
+  });
+}
+
+function renderTasksTable(tasks) {
+  if (tasks) state.allTasksCache = tasks;
+  const list = state.allTasksCache || [];
+  const f = state.dateFilters.tasks;
+  const fStatus = document.getElementById('localTasksStatusFilter') ? document.getElementById('localTasksStatusFilter').value : 'ALL';
+
+  const dayMap = new Map();
+  for (const t of list) {
+    const dk = String(t.actual_publish_time || t.scheduled_time || t.created_at || '').slice(0, 10);
+    if (!dk) continue;
+    const prev = dayMap.get(dk) || { total: 0, pub: 0, views: 0 };
+    prev.total += 1;
+    if (t.status === 'PUBLISHED') prev.pub += 1;
+    if (t.live_views != null) prev.views += Number(t.live_views || 0);
+    dayMap.set(dk, prev);
+  }
+  const dayEntries = [...dayMap.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, v]) => ({ date, summary: `${v.total}条 (已发${v.pub} · ${fmtNum(v.views)}播)` }));
+
+  const filtered = list.filter((t) => {
+    const dk = String(t.actual_publish_time || t.scheduled_time || t.created_at || '').slice(0, 10);
+    if (!matchesDateFilter(dk, f)) return false;
+    if (fStatus === 'ALL') return true;
+    if (fStatus === 'FAILED') return t.status === 'FAILED' || t.status === 'CANCELLED';
+    return t.status === fStatus;
+  });
+
+  const pubCnt = filtered.filter((t) => t.status === 'PUBLISHED').length;
+  const pendCnt = filtered.filter((t) => ['SCHEDULED', 'READY_TO_PUBLISH', 'PAUSED_VELOCITY'].includes(t.status)).length;
+  const liveRows = filtered.filter((t) => t.live_views != null);
+  const sumViews = liveRows.reduce((s, t) => s + Number(t.live_views || 0), 0);
+  const sumLikes = liveRows.reduce((s, t) => s + Number(t.live_likes || 0), 0);
+  const sumCmts = liveRows.reduce((s, t) => s + Number(t.live_comments || 0), 0);
+  const avgViews = liveRows.length ? Math.round(sumViews / liveRows.length) : 0;
+
+  renderDateQueryBar(
+    'localTasksDateBar',
+    'tasks',
+    dayEntries,
+    [
+      { label: '查询时段', valueHtml: esc(dateModeLabel(f)) },
+      { label: '任务 / 已发 / 待发', valueHtml: `${filtered.length} <span class="muted">(${pubCnt}发 / ${pendCnt}待)</span>` },
+      { label: '已发作品总播放', valueHtml: fmtNum(sumViews), accent: true },
+      { label: '均播 / 互动', valueHtml: `${fmtNum(avgViews)} <span class="muted">(${sumLikes}赞/${sumCmts}评)</span>` },
+    ],
+    () => renderTasksTable()
+  );
+
+  const tbody = document.getElementById('tasksTableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:24px;">${esc(dateModeLabel(f))} 暂无匹配的排期发布任务</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered
+    .map((t) => {
+      const workLinkHtml = t.published_work_url
+        ? `<a class="link-ext" href="${esc(t.published_work_url)}" target="_blank" rel="noopener">↗ 直达作品</a>`
+        : `<span class="muted">发布后回填</span>`;
+      const accLinkHtml = t.account_profile_url
+        ? `<a class="link-ext" href="${esc(t.account_profile_url)}" target="_blank" rel="noopener">${esc(t.account_nickname)} ↗</a>`
+        : esc(t.account_nickname);
+
+      const liveHtml =
+        t.live_views != null
+          ? `<div style="margin-top:4px;font-size:12px;">👁 <b style="color:var(--m-primary);">${fmtNum(t.live_views)}</b> 播 · ${fmtNum(t.live_likes)}赞/${fmtNum(t.live_comments)}评</div>`
+          : '';
+
+      let extraNote = '';
+      if (t.pause_reason && t.status !== 'PUBLISHED') {
+        const isLoginBlock = /登录已过期|串号|重新扫码/.test(t.pause_reason);
+        extraNote = `<div class="muted" style="color:${isLoginBlock ? '#dc2626' : '#b45309'};margin-top:3px;">${isLoginBlock ? '⚠️ 待恢复登录' : '顺延原因'}：${esc(t.pause_reason)}${t.pause_count ? `（已自动顺延 ${t.pause_count} 次）` : ''}${isLoginBlock ? ` <button class="btn btn-sm" style="margin-left:4px;padding:1px 6px;" onclick="loginAccountSandbox(${t.account_id})">🔑 独立扫码</button>` : ''}</div>`;
+      } else if (t.status === 'FAILED' && t.failure_reason) {
+        extraNote = `<div class="muted" style="color:#dc2626;margin-top:3px;">失败原因：${esc(t.failure_reason)} <button class="btn btn-sm btn-amber" style="margin-left:4px;padding:1px 6px;" onclick="correctAndRetryTask(${t.id}, '${esc(String(t.promo_drama_name || t.drama_name || '').replace(/[《》']/g, ''))}')">✏️ 手动纠错剧名重发</button></div>`;
+      }
+
+      return `
+        <tr>
+          <td><b>#${t.id}</b></td>
+          <td style="max-width:260px;">
+            <div style="font-weight:700;">${esc(String(t.drama_name || '').replace(/[《》]/g, ''))} <span class="badge badge-gray">${esc(t.genre)}</span></div>
+            <div class="muted" style="margin-top:2px;">${esc(String(t.work_title || '').replace(/[《》]/g, ''))}</div>
+          </td>
+          <td>${accLinkHtml}</td>
+          <td>
+            <div>计划：<b>${esc(t.scheduled_time)}</b></div>
+            <div class="muted">实际：${esc(t.actual_publish_time || '-')}</div>
+          </td>
+          <td>${renderStatusBadge(t.status)}${liveHtml}${extraNote}</td>
+          <td>
+            <div style="font-weight:600;color:#ff4906;">挂载：${esc(String(t.promo_drama_name || '').replace(/[《》]/g, ''))}</div>
+            <div style="margin-top:3px;">${renderConsistencyBadge(t.consistency_status)}</div>
+          </td>
+          <td>${workLinkHtml}</td>
+          <td>
+            <div class="flex-row">
+              <button class="btn btn-sm" onclick="auditTask(${t.id})">校验</button>
+              <button class="btn btn-sm btn-primary" onclick="pcPublishTask(${t.id})">🖥️ 电脑挂载发</button>
+              ${
+                t.status !== 'PUBLISHED' && t.status !== 'CANCELLED'
+                  ? `<button class="btn btn-sm" onclick="correctAndRetryTask(${t.id}, '${esc(String(t.promo_drama_name || t.drama_name || '').replace(/[《》']/g, ''))}')">✏️ 纠错剧名</button>`
+                  : ''
+              }
+              <button class="btn btn-sm btn-blue" onclick="openHandoff(${t.id})">📱 核对包</button>
+              ${
+                t.status !== 'PUBLISHED' && t.status !== 'CANCELLED'
+                  ? `<button class="btn btn-sm btn-danger" onclick="failTask(${t.id})">取消</button>`
+                  : ''
+              }
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join('');
+}
+
+function renderHistoryWorksTable(allWorksList) {
+  if (allWorksList) {
+    state.allHistCache = allWorksList;
+    const gSel = document.getElementById('localHistGenre');
+    if (gSel) {
+      const prev = gSel.value || 'ALL';
+      const genres = [...new Set(state.allHistCache.map((w) => w.genre || '未分类'))];
+      gSel.innerHTML = `<option value="ALL">题材：全部</option>` + genres.map((g) => `<option value="${esc(g)}" ${prev === g ? 'selected' : ''}>${esc(g)}</option>`).join('');
+    }
+  }
+  const list = state.allHistCache || [];
+  const f = state.dateFilters.hist;
+  const kw = (document.getElementById('localHistSearch')?.value || '').trim().toLowerCase();
+  const fType = document.getElementById('localHistType')?.value || 'ALL';
+  const fGenre = document.getElementById('localHistGenre')?.value || 'ALL';
+
+  const dayMap = new Map();
+  for (const w of list) {
+    const dk = String(w.publish_time || '').slice(0, 10);
+    if (!dk) continue;
+    const prev = dayMap.get(dk) || { count: 0, views: 0 };
+    prev.count += 1;
+    prev.views += Number(w.views || 0);
+    dayMap.set(dk, prev);
+  }
+  const dayEntries = [...dayMap.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, v]) => ({ date, summary: `${v.count}条 · 共 ${fmtNum(v.views)} 播` }));
+
+  const filtered = list.filter((w) => {
+    if (!matchesDateFilter(w.publish_time, f)) return false;
+    if (fType === 'organic' && w.is_paid_promo) return false;
+    if (fType === 'paid' && !w.is_paid_promo) return false;
+    if (fType === 'high' && Number(w.views || 0) < 1000) return false;
+    if (fGenre !== 'ALL' && (w.genre || '未分类') !== fGenre) return false;
+    if (kw && !`${w.drama_name || ''} ${w.title || ''} ${w.genre || ''} ${w.notes || ''}`.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+
+  const sumViews = filtered.reduce((s, w) => s + Number(w.views || 0), 0);
+  const maxViews = filtered.length ? Math.max(...filtered.map((w) => Number(w.views || 0))) : 0;
+  const avgViews = filtered.length ? Math.round(sumViews / filtered.length) : 0;
+  const sumLikes = filtered.reduce((s, w) => s + Number(w.likes || 0), 0);
+  const sumCmts = filtered.reduce((s, w) => s + Number(w.comments || 0), 0);
+
+  const subHint = document.getElementById('localHistorySubHint');
+  if (subHint) {
+    subHint.textContent = `${dateModeLabel(f)} · 命中 ${filtered.length} / 全量 ${list.length} 条 · 总播放 ${fmtNum(sumViews)} · 均播 ${fmtNum(avgViews)}`;
+  }
+  const btn = document.getElementById('btnToggleLocalHistory');
+  if (btn) btn.textContent = state.historyExpanded ? '收起明细 ▴' : `展开查询 (${filtered.length}条) ▾`;
+  const foldWrap = document.getElementById('localHistoryFoldWrap');
+  if (foldWrap) foldWrap.style.display = state.historyExpanded ? '' : 'none';
+
+  renderDateQueryBar(
+    'localHistDateBar',
+    'hist',
+    dayEntries,
+    [
+      { label: '查询时段', valueHtml: esc(dateModeLabel(f)) },
+      { label: '时段总播放', valueHtml: fmtNum(sumViews), accent: true },
+      { label: '作品数 / 均播', valueHtml: `${filtered.length}条 · ${fmtNum(avgViews)}` },
+      { label: '单条峰值 / 互动', valueHtml: `${fmtNum(maxViews)} <span class="muted">(${sumLikes}赞/${sumCmts}评)</span>` },
+    ],
+    () => {
+      state.historyExpanded = true;
+      renderHistoryWorksTable();
+    }
+  );
+
+  const tbody = document.getElementById('historyWorksBody');
+  tbody.innerHTML = filtered.length
+    ? filtered
+        .map((w) => {
+          const typeBadge = w.is_paid_promo
+            ? '<span class="badge badge-gray">投流(已剔除)</span>'
+            : w.is_duplicate_flagged
+              ? '<span class="badge badge-red">重复查重样本</span>'
+              : '<span class="badge badge-green">纯自然流</span>';
+          const deltaHtml = w.last_views_delta > 0 ? `<span style="color:var(--m-ok);font-weight:700;"> (+${fmtNum(w.last_views_delta)})</span>` : '';
+          return `
+            <tr>
+              <td style="white-space:nowrap;">${esc(w.publish_time)}</td>
+              <td style="max-width:240px;">
+                <div style="font-weight:600;">${esc(String(w.drama_name || w.title || '').replace(/[《》]/g, ''))}</div>
+                <div class="muted">${esc(w.notes || w.title)}</div>
+              </td>
+              <td><span class="badge badge-blue">${esc(w.genre)}</span></td>
+              <td>${fmtDur(w.duration_sec)}</td>
+              <td><b>${fmtNum(w.views)}</b>${deltaHtml}</td>
+              <td>${fmtNum(w.likes)} / ${fmtNum(w.comments)}</td>
+              <td>${w.completion_rate_pct != null ? `${w.completion_rate_pct}%` : '-'} / ${w.retention_5s_pct != null ? `${w.retention_5s_pct}%` : '-'}</td>
+              <td>${w.clarity_score ?? '-'} / ${w.title_score ?? '-'}</td>
+              <td>
+                ${typeBadge}
+                <button class="btn btn-sm" style="margin-left:4px;padding:1px 6px;font-size:11px;" onclick="togglePaidFlag(${w.id}, ${w.is_paid_promo ? 0 : 1})">切换</button>
+              </td>
+              <td>${w.work_url ? `<a class="link-ext" href="${esc(w.work_url)}" target="_blank">↗ 打开</a>` : '-'}</td>
+            </tr>
+          `;
+        })
+        .join('')
+    : `<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:18px;">${esc(dateModeLabel(f))} 暂无匹配的历史作品</td></tr>`;
+}
+
+function renderLearningPanel(lr, history) {
+  // Geometric SVG Radial Progress Rings for the 4 Breakthrough Bottlenecks
+  const pal = getPal();
+  const metersWrap = document.getElementById('bottleneckMeters');
+  metersWrap.innerHTML = Object.values(lr.bottleneckScores)
+    .map((b) => {
+      const pct = Math.max(0, Math.min(100, Number(b.progressPct || 0)));
+      const r = 34;
+      const circ = 2 * Math.PI * r;
+      const offset = circ * (1 - pct / 100);
+      const stroke = b.status === 'critical' ? pal.danger : b.status === 'warning' ? pal.warn : pal.ok;
+      return `
+      <div class="ring-card">
+        <svg width="88" height="88" viewBox="0 0 88 88">
+          <circle cx="44" cy="44" r="${r}" fill="none" stroke="var(--m-soft-2)" stroke-width="7"/>
+          <circle cx="44" cy="44" r="${r}" fill="none" stroke="${stroke}" stroke-width="7" stroke-linecap="round"
+            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 44 44)"/>
+          <text x="44" y="48" text-anchor="middle" font-size="16" font-weight="800" fill="var(--text-main)">${pct}%</text>
+        </svg>
+        <div class="ring-title">${esc(b.name)}</div>
+        <div class="ring-cur">${esc(b.current)}</div>
+        <div class="ring-tgt">目标：${esc(b.target)}</div>
+      </div>
+    `;
+    })
+    .join('');
+
+  // Keywords
+  document.getElementById('learnedKeywordsWrap').innerHTML = `
+    <div style="font-size:12.5px;">
+      <b>自动锁定每日搜剧词：</b>
+      ${lr.recommendedKeywords.map((k) => `<span class="badge badge-accent" style="margin:2px;">${esc(k)}</span>`).join('')}
+    </div>
+    <div style="font-size:12.5px;margin-top:6px;">
+      <b>自动拉黑避坑题材：</b>
+      ${
+        lr.blacklistedGenres.length
+          ? lr.blacklistedGenres.map((g) => `<span class="badge badge-gray" style="margin:2px;">✕ ${esc(g)}</span>`).join('')
+          : '<span class="muted">无</span>'
+      }
+    </div>
+  `;
+
+  // Recommendations (filterable by priority dropdown)
+  state.allRecsCache = lr.actionRecommendations || [];
+  renderLocalRecommendations();
+
+  // Learning History (filterable by trigger_source & limit, collapsed by default)
+  state.allLearnHistoryCache = history || [];
+  const srcSel = document.getElementById('localLearnSourceFilter');
+  if (srcSel) {
+    const prev = srcSel.value || 'ALL';
+    const sources = [...new Set(state.allLearnHistoryCache.map((h) => h.trigger_source).filter(Boolean))];
+    srcSel.innerHTML = `<option value="ALL">触发源：全部 (${state.allLearnHistoryCache.length})</option>`
+      + sources.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    if (sources.includes(prev)) srcSel.value = prev;
+  }
+  renderLocalLearningHistory();
+}
+
+function renderLocalRecommendations() {
+  const list = state.allRecsCache || [];
+  const pFilter = document.getElementById('localRecPriorityFilter') ? document.getElementById('localRecPriorityFilter').value : 'ALL';
+  const filtered = list.filter((r) => pFilter === 'ALL' || r.priority === pFilter);
+  const el = document.getElementById('recommendationsList');
+  if (!el) return;
+  el.innerHTML = filtered.length
+    ? filtered
+        .map(
+          (r) => `
+      <div class="rec-item ${r.priority === 'P1' ? 'p1' : ''}">
+        <h4><span class="badge ${r.priority === 'P0' ? 'badge-red' : 'badge-blue'}">${r.priority}</span> ${esc(r.title)} <span class="badge badge-gray">${esc(r.tag)}</span></h4>
+        <p>${esc(r.detail)}</p>
+      </div>
+    `
+        )
+        .join('')
+    : '<div class="muted" style="padding:10px;">无匹配优先级的指令</div>';
+}
+
+function renderLocalLearningHistory() {
+  const list = state.allLearnHistoryCache || [];
+  const f = state.dateFilters.learn;
+  const src = document.getElementById('localLearnSourceFilter') ? document.getElementById('localLearnSourceFilter').value : 'ALL';
+  const limit = Number(document.getElementById('localLearnLimitFilter') ? document.getElementById('localLearnLimitFilter').value : 10);
+
+  const dayMap = new Map();
+  for (const h of list) {
+    const dk = String(h.created_at || '').slice(0, 10);
+    if (!dk) continue;
+    dayMap.set(dk, (dayMap.get(dk) || 0) + 1);
+  }
+  const dayEntries = [...dayMap.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, c]) => ({ date, summary: `${c} 次自学习演进` }));
+
+  const filtered = list.filter((h) => matchesDateFilter(h.created_at, f) && (src === 'ALL' || h.trigger_source === src));
+  const shown = filtered.slice(0, limit);
+
+  renderDateQueryBar(
+    'localLearnDateBar',
+    'learn',
+    dayEntries,
+    [
+      { label: '查询时段', valueHtml: esc(dateModeLabel(f)) },
+      { label: '迭代记录数', valueHtml: `${filtered.length} 次`, accent: true },
+      { label: '最新均播', valueHtml: filtered[0] ? fmtNum(filtered[0].organic_avg_views) : '-' },
+      { label: '最新峰值', valueHtml: filtered[0] ? fmtNum(filtered[0].organic_max_views) : '-' },
+    ],
+    () => renderLocalLearningHistory()
+  );
+
+  const prevEl = document.getElementById('localLearnLogPreview');
+  if (prevEl) {
+    prevEl.textContent = list.length
+      ? `${dateModeLabel(f)} 筛选 ${filtered.length} / 共 ${list.length} 条 · 最新：${list[0].created_at} [${list[0].trigger_source}]`
+      : '暂无迭代日志';
+  }
+  const tbody = document.getElementById('learningHistoryBody');
+  if (!tbody) return;
+  tbody.innerHTML = shown.length
+    ? shown
+        .map(
+          (h) => `
+      <tr>
+        <td style="white-space:nowrap;">${esc(h.created_at)}</td>
+        <td><span class="badge badge-blue">${esc(h.trigger_source)}</span></td>
+        <td>${h.organic_works_analyzed} 条</td>
+        <td>均 ${fmtNum(h.organic_avg_views)} / 最高 <b>${fmtNum(h.organic_max_views)}</b></td>
+        <td style="font-size:12px;">${esc(h.summary_text)}</td>
+      </tr>
+    `
+        )
+        .join('')
+    : `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:14px;">${esc(dateModeLabel(f))} 无匹配学习迭代记录</td></tr>`;
+}
+
+function renderRadarAndCatalog(candidates, catalog) {
+  if (candidates) {
+    state.allRadarCache = candidates;
+    const gSel = document.getElementById('localRadGenreFilter');
+    if (gSel) {
+      const prev = gSel.value || 'ALL';
+      const genres = [...new Set(candidates.map((c) => c.genre || '未分类'))];
+      gSel.innerHTML = `<option value="ALL">题材：全部</option>` + genres.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+      if (genres.includes(prev)) gSel.value = prev;
+    }
+  }
+  if (catalog) state.allCatalogCache = catalog;
+
+  const rList = state.allRadarCache || [];
+  const rf = state.dateFilters.radar;
+  const kw = (document.getElementById('localRadSearch') ? document.getElementById('localRadSearch').value.trim().toLowerCase() : '');
+  const fVer = document.getElementById('localRadVerifyFilter') ? document.getElementById('localRadVerifyFilter').value : 'ALL';
+  const fGen = document.getElementById('localRadGenreFilter') ? document.getElementById('localRadGenreFilter').value : 'ALL';
+
+  const rDayMap = new Map();
+  for (const c of rList) {
+    const dk = String(c.published_at || c.discovered_at || '').slice(0, 10);
+    if (!dk) continue;
+    const prev = rDayMap.get(dk) || { count: 0, maxLikes: 0 };
+    prev.count += 1;
+    prev.maxLikes = Math.max(prev.maxLikes, Number(c.likes || 0));
+    rDayMap.set(dk, prev);
+  }
+  const rDayEntries = [...rDayMap.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, v]) => ({ date, summary: `${v.count}条 · 最高 ${fmtNum(v.maxLikes)}赞` }));
+
+  const filteredRad = rList.filter((c) => {
+    const dk = String(c.published_at || c.discovered_at || '').slice(0, 10);
+    if (!matchesDateFilter(dk, rf)) return false;
+    const isApproved = c.status === 'approved' || c.status === 'scheduled' || c.promo_verified;
+    const isRejected = c.status === 'rejected';
+    if (fVer === 'verified' && !isApproved) return false;
+    if (fVer === 'pending' && (isApproved || isRejected)) return false;
+    if (fVer === 'rejected' && !isRejected) return false;
+    if (fGen !== 'ALL' && (c.genre || '未分类') !== fGen) return false;
+    if (kw) {
+      const hay = `${c.extracted_drama_name || ''} ${c.raw_title || ''} ${c.source_author || ''}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  const radApp = filteredRad.filter((c) => c.status === 'approved' || c.status === 'scheduled' || c.promo_verified).length;
+  const radMaxL = filteredRad.length ? Math.max(...filteredRad.map((c) => Number(c.likes || 0))) : 0;
+  const radAvgSc = filteredRad.length ? Math.round(filteredRad.reduce((s, c) => s + Number(c.match_score || 0), 0) / filteredRad.length) : 0;
+  renderDateQueryBar(
+    'localRadDateBar',
+    'radar',
+    rDayEntries,
+    [
+      { label: '视频发布时段', valueHtml: esc(dateModeLabel(rf)) },
+      { label: '命中爆款', valueHtml: `${filteredRad.length} 条`, accent: true },
+      { label: '已通过 / 待审', valueHtml: `${radApp} / ${Math.max(0, filteredRad.length - radApp)}` },
+      { label: '最高赞 / 均契合', valueHtml: `${fmtNum(radMaxL)} <span class="muted">(${radAvgSc}分)</span>` },
+    ],
+    () => renderRadarAndCatalog()
+  );
+
+  const rBody = document.getElementById('radarTableBody');
+  if (!filteredRad.length) {
+    rBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:20px;">${esc(dateModeLabel(rf))} 暂无符合筛选条件的爆款候选</td></tr>`;
+  } else {
+    rBody.innerHTML = filteredRad
+      .map(
+        (c) => `
+        <tr>
+          <td style="max-width:260px;">
+            <div style="font-weight:700;">${esc(String(c.extracted_drama_name || '未识别').replace(/[《》]/g, ''))} ${
+              c.duplicate_warning ? '<span class="badge badge-red">⚠️ 历史发过防重</span>' : ''
+            }</div>
+            <div class="muted">${esc(c.raw_title)} ${
+              c.source_url ? `<a class="link-ext" href="${esc(c.source_url)}" target="_blank">↗ 原视频</a>` : ''
+            }</div>
+          </td>
+          <td><span class="badge badge-blue">${esc(c.genre)}</span></td>
+          <td><b>${fmtNum(c.likes)} 赞</b><div class="muted">${esc(String(c.published_at || '').slice(5, 16))} (${c.age_days}天)</div></td>
+          <td><span class="badge ${c.match_score >= 70 ? 'badge-accent' : 'badge-gray'}">${c.match_score} 分</span></td>
+          <td>
+            ${
+              c.promo_verified
+                ? `<span class="badge badge-green">✅ 可推广有效</span>`
+                : `<span class="badge badge-red">❌ 未核验可推广</span>`
+            }
+            <div class="muted" style="max-width:220px;">${esc(c.promo_verify_note)}</div>
+          </td>
+          <td>
+            <div class="flex-row">
+              ${
+                !c.promo_verified
+                  ? `<button class="btn btn-sm btn-green" onclick="quickAddCatalog('${esc(c.extracted_drama_name)}','${esc(c.genre)}')">确认可推广并入库</button>`
+                  : `<button class="btn btn-sm btn-primary" onclick="sendCandidateToStudio('${esc(c.extracted_drama_name)}','${esc(c.genre)}')">送去剪辑排期 →</button>`
+              }
+            </div>
+          </td>
+        </tr>
+      `
+      )
+      .join('');
+  }
+
+  const catList = state.allCatalogCache || [];
+  const cf = state.dateFilters.catalog;
+  const fCatStatus = document.getElementById('localCatStatusFilter') ? document.getElementById('localCatStatusFilter').value : 'ALL';
+
+  const cDayMap = new Map();
+  for (const item of catList) {
+    const dk = String(item.verified_at || item.created_at || '').slice(0, 10);
+    if (!dk) continue;
+    cDayMap.set(dk, (cDayMap.get(dk) || 0) + 1);
+  }
+  const cDayEntries = [...cDayMap.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, cnt]) => ({ date, summary: `${cnt} 部核验入库` }));
+
+  const filteredCat = catList.filter(
+    (item) => matchesDateFilter(item.verified_at || item.created_at, cf) && (fCatStatus === 'ALL' || item.status === fCatStatus)
+  );
+  const activeCatCnt = filteredCat.filter((i) => i.status === 'active').length;
+
+  renderDateQueryBar(
+    'localCatDateBar',
+    'catalog',
+    cDayEntries,
+    [
+      { label: '入库核验时段', valueHtml: esc(dateModeLabel(cf)) },
+      { label: '在架可挂 / 总数', valueHtml: `${activeCatCnt} / ${filteredCat.length}`, accent: true },
+      { label: '核心高爆题材', valueHtml: `${filteredCat.filter((i) => ['现实底层逆袭', '年代农村亲情'].includes(i.genre)).length} 部` },
+      { label: '最近核验', valueHtml: filteredCat[0] ? esc(String(filteredCat[0].verified_at || '').slice(5, 16)) : '-' },
+    ],
+    () => renderRadarAndCatalog()
+  );
+
+  const cBody = document.getElementById('catalogTableBody');
+  if (!filteredCat.length) {
+    cBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">${esc(dateModeLabel(cf))} 暂无匹配的可推广剧目</td></tr>`;
+  } else {
+    cBody.innerHTML = filteredCat
+      .map((item) => {
+        let aliases = [];
+        try {
+          aliases = JSON.parse(item.aliases_json || '[]');
+        } catch {}
+        return `
+          <tr>
+            <td><b>${esc(String(item.drama_name || '').replace(/[《》]/g, ''))}</b><div class="muted">${esc(String(item.verified_at || '').slice(0, 16))}</div></td>
+            <td><span class="badge badge-blue">${esc(item.genre)}</span></td>
+            <td class="muted">${esc(aliases.join('、') || '-')}</td>
+            <td class="muted">${esc(item.platform_channel)}</td>
+            <td><span class="badge ${item.status === 'active' ? 'badge-green' : 'badge-red'}">${
+              item.status === 'active' ? '在架可推广' : item.status
+            }</span></td>
+            <td>
+              <div class="flex-row">
+                <button class="btn btn-sm" onclick="toggleCatalogStatus(${item.id}, '${item.status === 'active' ? 'expired' : 'active'}')">${
+                  item.status === 'active' ? '标为下架' : '恢复在架'
+                }</button>
+                <button class="btn btn-sm btn-primary" onclick="sendCandidateToStudio('${esc(item.drama_name)}','${esc(item.genre)}')">去剪辑</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+}
+
+function renderStudioSelectors(catalog, rawFiles, slots) {
+  const dramaSel = document.getElementById('studioDramaSelect');
+  const prevDrama = dramaSel.value;
+  const activeCatalog = catalog.filter((c) => c.status === 'active');
+  dramaSel.innerHTML = activeCatalog.length
+    ? activeCatalog.map((c) => `<option value="${esc(c.drama_name)}" data-genre="${esc(c.genre)}">${esc(c.drama_name)}(${esc(c.genre)} · 可推广✅)</option>`).join('')
+    : '<option value="">请先在「爆款雷达 & 可推广库」录入在架可推广短剧</option>';
+  if (prevDrama && activeCatalog.some((c) => c.drama_name === prevDrama)) {
+    dramaSel.value = prevDrama;
+  }
+
+  const rawSel = document.getElementById('studioRawSelect');
+  const prevRaw = rawSel.value;
+  rawSel.innerHTML = rawFiles.length
+    ? rawFiles.map((f) => `<option value="${esc(f.fullPath)}">${esc(f.filename)} (${f.sizeMb} MB)</option>`).join('')
+    : '<option value="">暂无原片，请右侧上传或将MP4放入 workspace_media/raw_dramas</option>';
+  if (prevRaw && rawFiles.some((f) => f.fullPath === prevRaw)) {
+    rawSel.value = prevRaw;
+  }
+
+  const slotSel = document.getElementById('taskSlotSelect');
+  slotSel.innerHTML = slots
+    .map(
+      (s) =>
+        `<option value="${esc(s.time)}" data-type="${esc(s.slot_type)}">${esc(s.label)} (${s.time.slice(11, 16)})${
+          s.occupied ? ' [已占]' : ''
+        }</option>`
+    )
+    .join('');
+
+  const schedInput = document.getElementById('taskScheduledTime');
+  if (!schedInput.value && slots.length) {
+    const firstFree = slots.find((s) => !s.occupied) || slots[0];
+    schedInput.value = firstFree.time;
+  }
+}
+
+function renderSchedulerView(slots, snaps, acc) {
+  document.getElementById('todaySlotsGrid').innerHTML = slots
+    .map(
+      (s) => `
+      <div class="slot-card ${s.mandatory ? 'mandatory' : ''} ${s.occupied ? 'occupied' : ''}">
+        <div class="flex-row" style="justify-content:space-between;">
+          <b>${esc(s.label)}</b>
+          <span class="badge ${s.mandatory ? 'badge-accent' : 'badge-blue'}">${s.mandatory ? '必发锁定' : '自学习推荐'}</span>
+        </div>
+        <div style="font-size:18px;font-weight:800;">${esc(s.time)}</div>
+        <div class="muted">${
+          s.occupied
+            ? `已排期：#${s.occupiedBy.id}${esc(s.occupiedBy.drama_name)}(${s.occupiedBy.status})`
+            : '空闲档位 · 满足 ≥ 2小时硬间隔'
+        }</div>
+      </div>
+    `
+    )
+    .join('');
+
+  state.allVelSnapsCache = snaps || [];
+  renderLocalVelSnaps();
+  // Fill config inputs
+  const mSlots = acc.mandatory_slots || ['11:00', '22:30'];
+  document.getElementById('cfgDailyCount').value = acc.daily_target_count;
+  document.getElementById('cfgMinInterval').value = acc.min_interval_minutes;
+  document.getElementById('cfgMand1').value = mSlots[0] || '11:00';
+  document.getElementById('cfgMand2').value = mSlots[1] || '22:30';
+  document.getElementById('cfgOptSlot').value = acc.optional_slot || '19:00';
+  document.getElementById('cfgCalmChecks').value = acc.velocity_calm_checks;
+  document.getElementById('cfgPauseGain').value = acc.velocity_pause_gain_30m;
+  document.getElementById('cfgResumeGain').value = acc.velocity_resume_gain_30m;
+}
+
+function renderLocalVelSnaps() {
+  const snaps = state.allVelSnapsCache || [];
+  const f = state.dateFilters.vel;
+  const fDec = document.getElementById('localVelDecisionFilter') ? document.getElementById('localVelDecisionFilter').value : 'ALL';
+
+  const vDayMap = new Map();
+  for (const s of snaps) {
+    const dk = String(s.recorded_at || '').slice(0, 10);
+    if (!dk) continue;
+    vDayMap.set(dk, (vDayMap.get(dk) || 0) + 1);
+  }
+  const vDayEntries = [...vDayMap.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, cnt]) => ({ date, summary: `${cnt} 次流速采样` }));
+
+  const rev = [...snaps].reverse().filter((s) => matchesDateFilter(s.recorded_at, f) && (fDec === 'ALL' || s.status_decision === fDec));
+  const maxVph = rev.length ? Math.max(...rev.map((s) => Number(s.views_per_hour || 0))) : 0;
+  const pauseCnt = rev.filter((s) => s.status_decision === 'SURGING_PAUSE').length;
+  renderDateQueryBar(
+    'localVelDateBar',
+    'vel',
+    vDayEntries,
+    [
+      { label: '采样时段', valueHtml: esc(dateModeLabel(f)) },
+      { label: '采样次数', valueHtml: `${rev.length} 次` },
+      { label: '峰值流速(/时)', valueHtml: fmtNum(maxVph), accent: true },
+      { label: '触发避让次数', valueHtml: `${pauseCnt} 次` },
+    ],
+    () => renderLocalVelSnaps()
+  );
+
+  const sBody = document.getElementById('velocitySnapshotsBody');
+  if (!sBody) return;
+  sBody.innerHTML = rev.length
+    ? rev
+        .slice(0, 40)
+        .map(
+          (s) => `
+      <tr>
+        <td style="white-space:nowrap;">${esc(s.recorded_at)}</td>
+        <td>${esc(s.work_title)}</td>
+        <td><b>${fmtNum(s.views)}</b></td>
+        <td>+${fmtNum(s.delta_views)} / ${s.delta_minutes}分</td>
+        <td><b>${fmtNum(s.views_per_hour)}</b></td>
+        <td><span class="badge ${
+          s.status_decision === 'SURGING_PAUSE' ? 'badge-amber' : s.status_decision === 'CALM_ALLOW' ? 'badge-green' : 'badge-gray'
+        }">${s.status_decision === 'SURGING_PAUSE' ? '🟠 爬坡避让' : s.status_decision === 'CALM_ALLOW' ? '🟢 平稳放行' : '基线'}</span></td>
+      </tr>
+    `
+        )
+        .join('')
+    : `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:12px;">${esc(dateModeLabel(f))} 无匹配采样记录</td></tr>`;
+}
+
+function renderLocalSysLogs() {
+  const logs = state.allSysLogsCache || [];
+  const f = state.dateFilters.logs;
+  const fCat = document.getElementById('localLogCatFilter') ? document.getElementById('localLogCatFilter').value : 'ALL';
+  const fLvl = document.getElementById('localLogLvlFilter') ? document.getElementById('localLogLvlFilter').value : 'ALL';
+  const limit = Number(document.getElementById('localLogLimitFilter') ? document.getElementById('localLogLimitFilter').value : 20);
+
+  const lDayMap = new Map();
+  for (const l of logs) {
+    const dk = String(l.created_at || '').slice(0, 10);
+    if (!dk) continue;
+    lDayMap.set(dk, (lDayMap.get(dk) || 0) + 1);
+  }
+  const lDayEntries = [...lDayMap.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, cnt]) => ({ date, summary: `${cnt} 条日志` }));
+
+  const filtered = logs.filter(
+    (l) => matchesDateFilter(l.created_at, f) && (fCat === 'ALL' || l.category === fCat) && (fLvl === 'ALL' || l.level === fLvl)
+  );
+  renderDateQueryBar(
+    'localLogsDateBar',
+    'logs',
+    lDayEntries,
+    [
+      { label: '日志时段', valueHtml: esc(dateModeLabel(f)) },
+      { label: '匹配日志数', valueHtml: `${filtered.length} 条`, accent: true },
+      { label: '警告数', valueHtml: `${filtered.filter((l) => l.level === 'warn').length} 条` },
+      { label: '错误数', valueHtml: `${filtered.filter((l) => l.level === 'error').length} 条` },
+    ],
+    () => renderLocalSysLogs()
+  );
+
+  const shown = filtered.slice(0, limit);
+  const prevEl = document.getElementById('localSysLogsPreview');
+  if (prevEl) {
+    prevEl.textContent = logs.length
+      ? `${dateModeLabel(f)} 筛选 ${filtered.length} / 共 ${logs.length} 条 · 最新：${logs[0].created_at} [${logs[0].category}] ${String(logs[0].message || '').slice(0, 48)}`
+      : '暂无系统日志';
+  }
+  const tbody = document.getElementById('logsTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = shown.length
+    ? shown
+        .map(
+          (l) => `
+      <tr>
+        <td style="white-space:nowrap;">${esc(l.created_at)}</td>
+        <td><span class="badge badge-gray">${esc(l.category)}</span></td>
+        <td><span class="badge ${l.level === 'warn' ? 'badge-amber' : l.level === 'error' ? 'badge-red' : 'badge-blue'}">${esc(l.level)}</span></td>
+        <td>${esc(l.message)}</td>
+      </tr>
+    `
+        )
+        .join('')
+    : `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:12px;">${esc(dateModeLabel(f))} 无匹配日志</td></tr>`;
+}
+
+function renderAccountsAndLogs(accounts, logs) {
+  document.getElementById('accountsListBody').innerHTML = accounts
+    .map((a) => {
+      let ms = ['11:00', '22:30'];
+      try {
+        ms = JSON.parse(a.mandatory_slots_json || '["11:00","22:30"]');
+      } catch {}
+      const loginState = a.creator_login_state || 'UNKNOWN';
+      const loginBadge =
+        loginState === 'OK'
+          ? '<span class="badge badge-green">✅ 创作者在线 · 可静默发</span>'
+          : loginState === 'MISMATCH'
+          ? '<span class="badge badge-red">🚫 串号拦截 · 需重扫</span>'
+          : loginState === 'EXPIRED'
+          ? '<span class="badge badge-red">⚠️ 已过期 · 需独立扫码</span>'
+          : '<span class="badge badge-gray">待检测</span>';
+      return `
+        <tr>
+          <td>
+            <b>${esc(a.nickname)}</b>
+            <div class="muted" style="font-size:11px;">独立沙箱 <code>${esc(a.account_key || '')}</code></div>
+          </td>
+          <td>${a.uid || '-'} ${a.profile_url ? `<a class="link-ext" href="${esc(a.profile_url)}" target="_blank">↗ 主页</a>` : ''}</td>
+          <td><b>${fmtNum(a.followers)}</b></td>
+          <td>${
+            a.can_promote_drama
+              ? '<span class="badge badge-green">已开通短剧推广</span>'
+              : `<span class="badge badge-amber">起号期(&lt;1000粉)</span> <button class="btn btn-sm btn-green" onclick="enablePromoForAccount(${a.id})">破千粉开启推广</button>`
+          }</td>
+          <td>${loginBadge}</td>
+          <td>${ms.join(' / ')} + ${esc(a.optional_slot)}</td>
+          <td class="muted">${esc(a.last_synced_at || '未同步')}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm" onclick="loginAccountSandbox(${a.id})">🔑 独立扫码</button>
+            <button class="btn btn-sm btn-green" onclick="publishSingleAccountDue(${a.id})">⚡ 静默发</button>
+            <button class="btn btn-sm btn-blue" onclick="switchToAccount(${a.id})">查看</button>
+          </td>
+        </tr>
+      `;
+    })
+    .join('');
+
+  state.allSysLogsCache = logs || [];
+  const catSel = document.getElementById('localLogCatFilter');
+  if (catSel) {
+    const prev = catSel.value || 'ALL';
+    const cats = [...new Set(state.allSysLogsCache.map((l) => l.category).filter(Boolean))];
+    catSel.innerHTML = `<option value="ALL">模块：全部</option>` + cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if (cats.includes(prev)) catSel.value = prev;
+  }
+  renderLocalSysLogs();
+}
+
+// ==========================================
+// Interactive Actions
+// ==========================================
+window.auditTask = async function auditTask(taskId) {
+  try {
+    const res = await api(`/api/tasks/${taskId}/audit`, { method: 'POST' });
+    toast(`任务 #${taskId} 一致性校验结果：${res.audit.status}`, res.audit.report.passed ? 'success' : 'warn');
+    await loadDashboard();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.failTask = async function failTask(taskId) {
+  const reason = prompt('请输入取消或发布失败的原因（留空默认取消排期）：', '人工取消排期');
+  if (reason === null) return;
+  try {
+    await api(`/api/tasks/${taskId}/mark-failed`, {
+      method: 'POST',
+      body: { cancel: reason.includes('取消'), failure_reason: reason },
+    });
+    toast('已更新任务状态', 'info');
+    await loadDashboard();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.openHandoff = async function openHandoff(taskId) {
+  try {
+    const res = await api(`/api/tasks/${taskId}/mobile-handoff`);
+    const t = res.task;
+    let report = { checks: [] };
+    try {
+      report = JSON.parse(t.consistency_report_json || '{}');
+    } catch {}
+
+    const checksHtml = (report.checks || [])
+      .map(
+        (c) =>
+          `<div style="font-size:12.5px;margin-bottom:4px;">${c.ok ? '✅' : '❌'} <b>${esc(c.label)}</b>：${esc(c.detail)}</div>`
+      )
+      .join('');
+
+    document.getElementById('handoffModalBody').innerHTML = `
+      <div class="mount-highlight-box">
+        <div style="font-size:12px;font-weight:700;color:#9a3412;">⚠️ 手机发布页「添加通栏 → 短剧推广」唯一必须挂载的剧名：</div>
+        <div class="big-drama">${esc(t.promo_drama_name)}</div>
+        <div class="muted">视频与通栏必须 100% 一致，账号：<b>${esc(t.account_nickname)}</b></div>
+      </div>
+
+      <div class="grid-2" style="align-items:center;margin-bottom:12px;">
+        <div style="text-align:center;">
+          <img src="${res.qrDataUrl}" alt="手机扫码传片二维码" style="width:190px;border:1px solid #e2e8f0;border-radius:10px;padding:6px;" />
+          <div class="muted" style="margin-top:4px;">手机连同一 Wi-Fi 扫码下载高画质成片与文案</div>
+          <div style="margin-top:6px;">
+            ${res.videoDownloadUrl ? `<a class="btn btn-sm btn-blue" href="${res.videoDownloadUrl}">⬇ 电脑下载成片</a>` : '<span class="badge badge-amber">尚未切片生成成片</span>'}
+            <a class="btn btn-sm" href="${res.mobilePageUrl}" target="_blank">↗ 打开手机页预览</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:700;margin-bottom:6px;">三重一致性校验明细：</div>
+          ${checksHtml || '<div class="muted">暂无校验记录</div>'}
+          <div style="margin-top:10px;font-weight:700;">一键复制破万文案：</div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;font-size:12px;margin:4px 0;">${esc(t.work_title)}</div>
+          <button class="btn btn-sm" onclick="copyText(${JSON.stringify(t.work_title)})">📋 复制发布标题</button>
+          <button class="btn btn-sm" onclick="copyText(${JSON.stringify(t.pinned_comment)})">📋 复制开播置顶评论</button>
+        </div>
+      </div>
+
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px;">
+        <div style="font-weight:700;margin-bottom:8px;">发布完成后回填确认（立刻启动每15分钟流速防打断监控）：</div>
+        <div class="form-grid-2" style="margin-bottom:8px;">
+          <div class="field"><label>发布后快手作品链接（可选，供查阅台直达）</label><input id="confirmWorkUrl" placeholder="https://www.kuaishou.com/short-video/..." value="${esc(t.published_work_url || '')}" /></div>
+          <div class="field"><label>作品 photoId（可选）</label><input id="confirmPhotoId" placeholder="如 3x4ijbhuvskumdk" value="${esc(t.published_photo_id || '')}" /></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#065f46;margin-bottom:10px;cursor:pointer;">
+          <input type="checkbox" id="confirmMountConsistent" />
+          我已核对确认：手机端「添加通栏 → 短剧推广」挂载的剧名与本视频${esc(t.promo_drama_name)}100% 一致
+        </label>
+        <button class="btn btn-green" style="width:100%;" onclick="confirmPublished(${t.id})">✅ 标记发布成功并开始追踪播放增速</button>
+      </div>
+    `;
+    openModal('handoffModal');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.copyText = function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => toast('已复制到剪贴板', 'success'));
+};
+
+window.confirmPublished = async function confirmPublished(taskId) {
+  const confirmed = document.getElementById('confirmMountConsistent').checked;
+  const workUrl = document.getElementById('confirmWorkUrl').value.trim();
+  const photoId = document.getElementById('confirmPhotoId').value.trim();
+  try {
+    await api(`/api/tasks/${taskId}/mark-published`, {
+      method: 'POST',
+      body: {
+        manual_mount_confirmed: confirmed,
+        published_work_url: workUrl,
+        published_photo_id: photoId,
+      },
+    });
+    closeModal('handoffModal');
+    toast('已记录发布成功，流速监控与自学习追踪已启动！', 'success');
+    await loadDashboard();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.togglePaidFlag = async function togglePaidFlag(workId, isPaid) {
+  try {
+    const res = await api(`/api/works/${workId}/paid-flag`, { method: 'PATCH', body: { is_paid_promo: isPaid } });
+    toast(`已更新流量标签并重新学习：${res.learningSummary}`, 'success');
+    await loadDashboard();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.pcPublishTask = async function pcPublishTask(taskId) {
+  try {
+    toast('正在后台静默执行电脑端发布（挂载短剧变现任务 + 个人观点仅供参考，全程不弹窗）...', 'info');
+    const res = await api(`/api/tasks/${taskId}/pc-publish`, { method: 'POST', body: { autoSubmit: true, silent: true } });
+    toast((res.result && res.result.message) || '后台静默发布已完成并自动同步网站', res.ok ? 'success' : 'warn');
+    await loadDashboard();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.correctAndRetryTask = async function correctAndRetryTask(taskId, currentDramaName) {
+  const input = window.prompt(
+    '请输入你在手机快手确认的正确短剧名称（不要带《》；修改后系统将自动执行 3 轮多词检索并尝试挂载发布）：',
+    currentDramaName || ''
+  );
+  if (input === null) return;
+  const cleanName = String(input).replace(/[《》]/g, '').trim();
+  if (!cleanName) {
+    toast('剧名不能为空', 'warn');
+    return;
+  }
+  try {
+    toast(`正在纠错为「${cleanName}」并重新 3 轮检索挂载发布...`, 'info');
+    const res = await api(`/api/accounts/${state.currentAccountId}/tasks/${taskId}/correct-and-retry`, {
+      method: 'POST',
+      body: { drama_name: cleanName, promo_drama_name: cleanName, publishNow: true },
+    });
+    toast(res.message || '纠错重试完成', res.publishResult && res.publishResult.autoSubmitted ? 'success' : 'warn');
+    await loadDashboard();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.quickAddCatalog = async function quickAddCatalog(dramaName, genre) {
+  let finalName = dramaName;
+  if (!finalName || finalName.includes('待手机核对剧名')) {
+    const input = prompt('请填写确认左下角「观看全集」跳转后的精确短剧名称（需与电脑端「关联短剧变现任务」一致）：', '');
+    if (!input || !input.trim()) return;
+    finalName = input.trim();
+  }
+  try {
+    await api('/api/promo-catalog', { method: 'POST', body: { drama_name: finalName, genre, status: 'active' } });
+    toast(`已将${finalName}加入可推广有效库并重新核验全部候选！`, 'success');
+    await loadDashboard();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.toggleCatalogStatus = async function toggleCatalogStatus(id, status) {
+  try {
+    await api(`/api/promo-catalog/${id}`, { method: 'PATCH', body: { status } });
+    toast('剧目上架状态已更新', 'success');
+    await loadDashboard();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.sendCandidateToStudio = function sendCandidateToStudio(dramaName, genre) {
+  switchView('studio');
+  const sel = document.getElementById('studioDramaSelect');
+  sel.value = dramaName;
+  document.getElementById('studioGenre').value = genre;
+  document.getElementById('btnGenCopy').click();
+  toast(`已载入可推广短剧${dramaName}到剪辑工坊`, 'info');
+};
+
+window.switchToAccount = async function switchToAccount(id) {
+  state.currentAccountId = id;
+  await loadDashboard();
+  switchView('overview');
+  toast('已切换账号并完成前置复盘加载', 'info');
+};
+
+window.loginAccountSandbox = async function loginAccountSandbox(id) {
+  try {
+    toast('正在弹出该账号独立 Chrome 沙箱窗口（不影响其他已登录账号）...', 'info');
+    const res = await api(`/api/accounts/${id}/browser/login`, { method: 'POST' });
+    toast(res.message || '已打开独立沙箱扫码窗口', 'success');
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+};
+
+window.publishSingleAccountDue = async function publishSingleAccountDue(id) {
+  try {
+    toast('正在该账号独立沙箱内静默核验流速并触发发布...', 'info');
+    const res = await api('/api/accounts/publish-all-due', {
+      method: 'POST',
+      body: { accountIds: [id], pushWeb: true },
+    });
+    const r = (res.results && res.results[0]) || {};
+    toast(
+      r.published
+        ? `🚀 ${r.nickname} 静默发布成功：${r.dramaName}`
+        : `${r.nickname}：${r.message || r.gateLabel || '当前未到发片条件'}`,
+      r.published ? 'success' : 'info'
+    );
+    await loadDashboard();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+};
+
+window.enablePromoForAccount = async function enablePromoForAccount(id) {
+  try {
+    await api(`/api/accounts/${id}/settings`, { method: 'PATCH', body: { can_promote_drama: 1 } });
+    toast('已升级为可推广短剧账号！', 'success');
+    await loadDashboard();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+};
+
+// ==========================================
+// Event Listeners Binding
+// ==========================================
+function bindEvents() {
+  document.querySelectorAll('.theme-dot').forEach((dot) => {
+    dot.addEventListener('click', () => applyTheme(dot.dataset.setTheme, true));
+  });
+  const toggleHistBtn = document.getElementById('btnToggleLocalHistory');
+  if (toggleHistBtn) {
+    toggleHistBtn.addEventListener('click', () => {
+      state.historyExpanded = !state.historyExpanded;
+      renderHistoryWorksTable();
+    });
+  }
+  ['localHistSearch', 'localHistType', 'localHistGenre'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(id === 'localHistSearch' ? 'input' : 'change', () => renderHistoryWorksTable());
+  });
+
+  // Generic collapsible card fold toggles across all views
+  document.querySelectorAll('[data-fold-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.foldTarget);
+      if (!target) return;
+      const isHidden = target.style.display === 'none';
+      target.style.display = isHidden ? '' : 'none';
+      btn.textContent = isHidden ? (btn.dataset.openLabel || '收起 ▴') : (btn.dataset.closeLabel || '展开 ▾');
+    });
+  });
+
+  // Dropdown filter bindings for tasks, recommendations, learning logs, radar, catalog, velocity & system logs
+  const bindCh = (id, fn, ev = 'change') => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(ev, fn);
+  };
+  bindCh('localTasksStatusFilter', () => renderTasksTable());
+  bindCh('localRecPriorityFilter', () => renderLocalRecommendations());
+  bindCh('localLearnSourceFilter', () => renderLocalLearningHistory());
+  bindCh('localLearnLimitFilter', () => renderLocalLearningHistory());
+  bindCh('localRadSearch', () => renderRadarAndCatalog(), 'input');
+  bindCh('localRadVerifyFilter', () => renderRadarAndCatalog());
+  bindCh('localRadGenreFilter', () => renderRadarAndCatalog());
+  bindCh('localCatStatusFilter', () => renderRadarAndCatalog());
+  bindCh('localVelDecisionFilter', () => renderLocalVelSnaps());
+  bindCh('localLogCatFilter', () => renderLocalSysLogs());
+  bindCh('localLogLvlFilter', () => renderLocalSysLogs());
+  bindCh('localLogLimitFilter', () => renderLocalSysLogs());
+
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  document.getElementById('accountSelect').addEventListener('change', async (e) => {
+    state.currentAccountId = Number(e.target.value);
+    await loadDashboard();
+  });
+
+  const nightlyBtn = document.getElementById('btnRunNightlyReviewNow');
+  if (nightlyBtn) {
+    nightlyBtn.addEventListener('click', async () => {
+      nightlyBtn.disabled = true;
+      nightlyBtn.textContent = '🌙 正在同步并深度复盘...';
+      try {
+        const res = await api(`/api/accounts/${state.currentAccountId}/review/nightly`, {
+          method: 'POST',
+          body: { syncFirst: true, pushWeb: true },
+        });
+        toast(`趋势复盘完成：${res.review.trendLabel}（已同步新网站）`, 'success');
+        await loadDashboard();
+      } catch (e) {
+        toast(e.message, 'error');
+      } finally {
+        nightlyBtn.disabled = false;
+        nightlyBtn.textContent = '🌙 立即跑趋势复盘';
+      }
+    });
+  }
+
+  document.getElementById('btnGoRadarFromBanner').addEventListener('click', () => switchView('radar'));
+  document.getElementById('btnJumpVelocity').addEventListener('click', () => switchView('scheduler'));
+  document.getElementById('btnJumpStudio').addEventListener('click', () => switchView('studio'));
+  document.getElementById('btnQuickNewAccount').addEventListener('click', () => openModal('addAccountModal'));
+  document.getElementById('btnOpenAddAccModal2').addEventListener('click', () => openModal('addAccountModal'));
+  document.getElementById('btnOpenAddWorkModal').addEventListener('click', () => openModal('addWorkModal'));
+
+  const btnCheckAllLogin = document.getElementById('btnCheckAllLoginStatus');
+  if (btnCheckAllLogin) {
+    btnCheckAllLogin.addEventListener('click', async () => {
+      btnCheckAllLogin.disabled = true;
+      btnCheckAllLogin.textContent = '⏳ 并行检测中...';
+      try {
+        const res = await api('/api/accounts/browser/status-all?pushWeb=1');
+        const summary = (res.results || [])
+          .map((r) => `${r.nickname}:${r.loginState === 'OK' ? '✅在线' : (r.loginState === 'MISMATCH' ? '🚫串号' : '⚠️过期')}`)
+          .join(' / ');
+        toast(`多账号沙箱检测完成：${summary}`, 'success');
+        await loadDashboard();
+      } catch (e) {
+        toast(e.message, 'error');
+      } finally {
+        btnCheckAllLogin.disabled = false;
+        btnCheckAllLogin.textContent = '🔍 全号并行测登录';
+      }
+    });
+  }
+
+  const btnLoginExpired = document.getElementById('btnLoginExpiredAccounts');
+  if (btnLoginExpired) {
+    btnLoginExpired.addEventListener('click', async () => {
+      btnLoginExpired.disabled = true;
+      try {
+        const res = await api('/api/accounts/browser/login-expired', { method: 'POST' });
+        toast(res.message || '已检查待登录账号', 'success');
+      } catch (e) {
+        toast(e.message, 'error');
+      } finally {
+        btnLoginExpired.disabled = false;
+      }
+    });
+  }
+
+  const btnPubAllDue = document.getElementById('btnPublishAllDueAccounts');
+  if (btnPubAllDue) {
+    btnPubAllDue.addEventListener('click', async () => {
+      btnPubAllDue.disabled = true;
+      btnPubAllDue.textContent = '⏳ 全号并行发布中...';
+      try {
+        const res = await api('/api/accounts/publish-all-due', { method: 'POST', body: { pushWeb: true } });
+        const summary = (res.results || [])
+          .map((r) => `${r.nickname}:${r.published ? ('🚀已发 ' + r.dramaName) : (r.message || r.gateLabel || '待机')}`)
+          .join(' ｜ ');
+        toast(`多账号并行检测完成：${summary}`, 'success');
+        await loadDashboard();
+      } catch (e) {
+        toast(e.message, 'error');
+      } finally {
+        btnPubAllDue.disabled = false;
+        btnPubAllDue.textContent = '⚡ 全号同时并行发布';
+      }
+    });
+  }
+
+  document.getElementById('btnOpenChromeLogin').addEventListener('click', async () => {
+    try {
+      const res = await api(`/api/accounts/${state.currentAccountId}/browser/login`, { method: 'POST' });
+      toast(res.message, 'success');
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  });
+
+  document.getElementById('btnPushToutiaoWeb').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = '推送中...';
+    try {
+      const res = await api('/api/web-sync/push', { method: 'POST' });
+      toast(res.message || '已同步推送至头条网站短剧栏目！', 'success');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '☁️ 同步到头条网站';
+    }
+  });
+
+  document.getElementById('btnSyncLive').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = '同步中...';
+    try {
+      const res = await api(`/api/accounts/${state.currentAccountId}/browser/sync`, { method: 'POST', body: { pushWeb: true } });
+      if (res.needsLogin && !res.ok) {
+        toast(res.message, 'warn');
+      } else if (res.creatorNeedsLogin) {
+        toast(`已通过公开主页兜底同步实时播放量（更新 ${res.updatedCount} 条、新增 +${res.totalViewsDelta || 0} 播放），但创作者中心登录已过期，请点「登录快手浏览器」重新扫码以保障自动发布！`, 'warn');
+        await loadDashboard();
+      } else {
+        toast(`同步完成：更新 ${res.updatedCount} 条、新增 ${res.insertedCount} 条（+${res.totalViewsDelta || 0} 播放），已完成新一轮自学习并同步网站！`, 'success');
+        await loadDashboard();
+      }
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🔄 同步最新播放量 & 学习';
+    }
+  });
+
+  const runLearningHandler = async () => {
+    try {
+      const res = await api(`/api/accounts/${state.currentAccountId}/learning/run`, {
+        method: 'POST',
+        body: { trigger: 'manual_prereview_optimization' },
+      });
+      toast(`新一轮自学习完成：${res.learning.summaryText}`, 'success');
+      await loadDashboard();
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  };
+  document.getElementById('btnRunLearningNow').addEventListener('click', runLearningHandler);
+  document.getElementById('btnTriggerLearningCycle').addEventListener('click', runLearningHandler);
+
+  // Add account
+  document.getElementById('btnSubmitNewAccount').addEventListener('click', async () => {
+    try {
+      const res = await api('/api/accounts', {
+        method: 'POST',
+        body: {
+          nickname: document.getElementById('newAccNickname').value.trim(),
+          profile_url: document.getElementById('newAccUrl').value.trim(),
+          followers: Number(document.getElementById('newAccFans').value || 0),
+          can_promote_drama: Number(document.getElementById('newAccCanPromo').value),
+        },
+      });
+      closeModal('addAccountModal');
+      state.currentAccountId = res.account.id;
+      toast(`已添加账号「${res.account.nickname}」`, 'success');
+      await loadDashboard();
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  });
+
+  // Add historical / new work data
+  document.getElementById('btnSubmitNewWork').addEventListener('click', async () => {
+    try {
+      const res = await api(`/api/accounts/${state.currentAccountId}/works`, {
+        method: 'POST',
+        body: {
+          drama_name: document.getElementById('wkDramaName').value.trim(),
+          genre: document.getElementById('wkGenre').value,
+          title: document.getElementById('wkTitle').value.trim(),
+          views: Number(document.getElementById('wkViews').value || 0),
+          likes: Number(document.getElementById('wkLikes').value || 0),
+          comments: Number(document.getElementById('wkComments').value || 0),
+          duration_sec: Number(document.getElementById('wkDuration').value || 0),
+          completion_rate_pct: document.getElementById('wkCompletion').value,
+          clarity_score: document.getElementById('wkClarity').value,
+          work_url: document.getElementById('wkUrl').value.trim(),
+          is_paid_promo: Number(document.getElementById('wkIsPaid').value),
+        },
+      });
+      closeModal('addWorkModal');
+      toast(`作品数据已入库并完成新一轮学习：${res.learningSummary}`, 'success');
+      await loadDashboard();
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  });
+
+  // Radar live search
+  document.getElementById('btnRunChromeRadar').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = '搜索中...';
+    try {
+      const kwRaw = document.getElementById('radarCustomKeywords').value.trim();
+      const keywords = kwRaw ? kwRaw.split(/[,，\s]+/).filter(Boolean) : undefined;
+      const res = await api(`/api/accounts/${state.currentAccountId}/radar/search`, {
+        method: 'POST',
+        body: { keywords, minLikes: 1000, maxAgeDays: 3 },
+      });
+      if (res.needsVerification) {
+        toast(res.message, 'warn');
+      } else {
+        toast(`雷达扫描完成：扫到 ${res.totalScanned} 条，筛出近3天点赞≥1000爆款 ${res.matchedCount} 条`, 'success');
+        await loadDashboard();
+      }
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🔍 真实浏览器搜快手爆款';
+    }
+  });
+
+  // Radar manual add
+  document.getElementById('btnAddManualRadar').addEventListener('click', async () => {
+    try {
+      const res = await api(`/api/accounts/${state.currentAccountId}/radar/manual`, {
+        method: 'POST',
+        body: {
+          raw_title: document.getElementById('radTitle').value.trim(),
+          likes: Number(document.getElementById('radLikes').value || 0),
+          age_days: Number(document.getElementById('radAgeDays').value || 1),
+          genre: document.getElementById('radGenre').value,
+          source_url: document.getElementById('radUrl').value.trim(),
+        },
+      });
+      document.getElementById('radTitle').value = '';
+      document.getElementById('radUrl').value = '';
+      toast(`已入库爆款${res.candidate.extracted_drama_name}（匹配分 ${res.candidate.match_score}）`, 'success');
+      await loadDashboard();
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  });
+
+  // Promo catalog add
+  document.getElementById('btnAddCatalog').addEventListener('click', async () => {
+    try {
+      const res = await api('/api/promo-catalog', {
+        method: 'POST',
+        body: {
+          drama_name: document.getElementById('catDramaName').value.trim(),
+          aliases: document.getElementById('catAliases').value.trim(),
+          genre: document.getElementById('catGenre').value,
+          platform_channel: document.getElementById('catChannel').value.trim(),
+          promo_link: document.getElementById('catPromoLink').value.trim(),
+          status: 'active',
+        },
+      });
+      document.getElementById('catDramaName').value = '';
+      document.getElementById('catAliases').value = '';
+      toast(`可推广短剧${res.item.drama_name}已入库，已自动重新校验全部热剧！`, 'success');
+      await loadDashboard();
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  });
+
+  // Upload raw video
+  document.getElementById('btnUploadRaw').addEventListener('click', async () => {
+    const fileInput = document.getElementById('studioUploadInput');
+    if (!fileInput.files.length) return toast('请先选择本地授权原片 MP4 文件', 'warn');
+    const fd = new FormData();
+    fd.append('video', fileInput.files[0]);
+    try {
+      const res = await api('/api/media/upload', { method: 'POST', body: fd });
+      toast(`原片上传成功：${res.file.filename} (${res.file.sizeMb} MB)`, 'success');
+      fileInput.value = '';
+      await loadDashboard();
+      document.getElementById('studioRawSelect').value = res.file.fullPath;
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  });
+
+  // Generate breakthrough titles & pinned comments
+  document.getElementById('btnGenCopy').addEventListener('click', async () => {
+    const dramaName = document.getElementById('studioDramaSelect').value;
+    if (!dramaName) return toast('请先在「爆款雷达 & 可推广库」录入至少一部可推广短剧', 'warn');
+    const genre = document.getElementById('studioGenre').value;
+    try {
+      const res = await api('/api/studio/generate-copy', {
+        method: 'POST',
+        body: { drama_name: dramaName, genre },
+      });
+      const copy = res.copy;
+      document.getElementById('studioCoverL1').value = copy.coverLine1;
+      document.getElementById('studioCoverL2').value = copy.coverLine2;
+      document.getElementById('taskTitleInput').value = copy.titles[0];
+      document.getElementById('taskPinnedCommentInput').value = copy.pinnedComments[0];
+      document.getElementById('generatedCopyOptions').innerHTML = `
+        <div class="muted" style="margin-bottom:6px;font-weight:700;">点击下方备选爆款标题一键切换（已内置情绪冲突+站队提问+剧名）：</div>
+        ${copy.titles
+          .map(
+            (t, idx) =>
+              `<div class="copy-option" onclick="document.getElementById('taskTitleInput').value=${JSON.stringify(t)};document.getElementById('taskPinnedCommentInput').value=${JSON.stringify(copy.pinnedComments[idx] || copy.pinnedComments[0])}"><b>方案 ${idx + 1}：</b>${esc(t)}</div>`
+          )
+          .join('')}
+      `;
+      toast('已生成 3 套高分争议标题 + 置顶评论破冰话术 + 封面双行大字', 'success');
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  });
+
+  // Process video via FFmpeg
+  document.getElementById('btnProcessVideo').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const dramaName = document.getElementById('studioDramaSelect').value;
+    const rawPath = document.getElementById('studioRawSelect').value;
+    if (!dramaName) return toast('请先选择已核验可推广的短剧', 'warn');
+    if (!rawPath) return toast('请先上传或选择本地授权原片视频', 'warn');
+
+    btn.disabled = true;
+    btn.textContent = 'FFmpeg 正在无损高画质去重切片...';
+    try {
+      const res = await api('/api/studio/process-video', {
+        method: 'POST',
+        body: {
+          account_id: state.currentAccountId,
+          drama_name: dramaName,
+          raw_video_path: rawPath,
+          start_sec: Number(document.getElementById('studioStartSec').value || 2),
+          duration_sec: Number(document.getElementById('studioDurationSec').value || 210),
+          crf: Number(document.getElementById('studioCrf').value || 18),
+          speed_factor: Number(document.getElementById('studioSpeed').value || 1.015),
+          mirror: document.getElementById('studioMirror').value === 'true',
+          add_top_banner: document.getElementById('studioTopBanner').value === 'true',
+          cover_line1: document.getElementById('studioCoverL1').value.trim(),
+          cover_line2: document.getElementById('studioCoverL2').value.trim(),
+        },
+      });
+      const r = res.result;
+      document.getElementById('taskRawVideoPath').value = rawPath;
+      document.getElementById('taskProcessedVideoPath').value = r.outputVideoPath;
+      document.getElementById('taskCoverImagePath').value = r.outputCoverPath;
+      document.getElementById('taskDurationSec').value = r.durationSec;
+      document.getElementById('taskFingerprint').value = r.fingerprint;
+
+      const outBox = document.getElementById('studioOutputBox');
+      outBox.style.display = 'block';
+      outBox.innerHTML = `
+        <div class="flex-row" style="align-items:flex-start;">
+          <img class="cover-preview" src="${r.coverUrl}" alt="生成的封面图" />
+          <div style="flex:1;font-size:12.5px;">
+            <div style="font-weight:800;color:#065f46;margin-bottom:4px;">✅ 高画质去重成片 &amp; 封面图生成成功！</div>
+            <div>输出成片：<b>${esc(r.outputVideoName)}</b></div>
+            <div>规格参数：${r.width}×${r.height} ｜ 时长 ${r.durationSec}秒 ｜ 码率 ${r.bitRateKbps}kbps (${esc(r.clarityPreset)})</div>
+            <div>元数据强绑定：<code>KS_DRAMA:${esc(dramaName)}</code></div>
+            <div>防重指纹：<code>${esc(r.fingerprint)}</code></div>
+            <div style="margin-top:8px;"><a class="btn btn-sm btn-blue" href="${r.videoUrl}" target="_blank">▶ 预览成片</a></div>
+          </div>
+        </div>
+      `;
+      toast('高画质去重成片生成成功！可直接点击右侧「创建排期任务」', 'success');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '⚡ 执行 FFmpeg 高画质去重切片';
+    }
+  });
+
+  // Slot selector updates scheduled_time
+  document.getElementById('taskSlotSelect').addEventListener('change', (e) => {
+    document.getElementById('taskScheduledTime').value = e.target.value;
+  });
+
+  // Create scheduled publish task
+  document.getElementById('btnCreateScheduledTask').addEventListener('click', async () => {
+    const dramaName = document.getElementById('studioDramaSelect').value;
+    if (!dramaName) return toast('请先选择可推广短剧', 'warn');
+    const slotSel = document.getElementById('taskSlotSelect');
+    const slotOpt = slotSel.options[slotSel.selectedIndex];
+    try {
+      const res = await api('/api/tasks', {
+        method: 'POST',
+        body: {
+          account_id: state.currentAccountId,
+          drama_name: dramaName,
+          promo_drama_name: dramaName,
+          genre: document.getElementById('studioGenre').value,
+          work_title: document.getElementById('taskTitleInput').value.trim(),
+          pinned_comment: document.getElementById('taskPinnedCommentInput').value.trim(),
+          cover_hook_line1: document.getElementById('studioCoverL1').value.trim(),
+          cover_hook_line2: document.getElementById('studioCoverL2').value.trim(),
+          raw_video_path: document.getElementById('taskRawVideoPath').value,
+          processed_video_path: document.getElementById('taskProcessedVideoPath').value,
+          cover_image_path: document.getElementById('taskCoverImagePath').value,
+          video_duration_sec: Number(document.getElementById('taskDurationSec').value || 0),
+          content_fingerprint: document.getElementById('taskFingerprint').value,
+          slot_type: (slotOpt && slotOpt.dataset.type) || 'MANUAL',
+          scheduled_time: document.getElementById('taskScheduledTime').value.trim(),
+        },
+      });
+      toast(`排期任务 #${res.task.id} 已创建！三重一致性校验：${res.audit.status}`, res.audit.report.passed ? 'success' : 'warn');
+      await loadDashboard();
+      switchView('overview');
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  });
+
+  // Scheduler & Velocity checks
+  const tickHandler = async () => {
+    try {
+      const res = await api(`/api/accounts/${state.currentAccountId}/scheduler/tick`, { method: 'POST' });
+      const actCount = (res.outcome.actions || []).length;
+      toast(`门禁检查完成：${res.outcome.gate.statusLabel}（处理到期任务 ${actCount} 条）`, res.outcome.gate.allow ? 'success' : 'warn');
+      await loadDashboard();
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  };
+  document.getElementById('btnTickScheduler').addEventListener('click', tickHandler);
+  document.getElementById('btnRunGateCheckNow').addEventListener('click', tickHandler);
+
+  document.getElementById('btnSubmitVelocitySample').addEventListener('click', async () => {
+    const views = Number(document.getElementById('velViewsInput').value);
+    if (!views && views !== 0) return toast('请输入当前最新播放量', 'warn');
+    try {
+      const res = await api(`/api/accounts/${state.currentAccountId}/velocity/sample`, {
+        method: 'POST',
+        body: { views, likes: Number(document.getElementById('velLikesInput').value || 0) },
+      });
+      const r = res.result;
+      toast(`流速 ${r.viewsPerHour} 播放/小时 → ${r.decision === 'SURGING_PAUSE' ? '🟠 流量爬坡，已触发暂停避让！' : '🟢 流速平稳，允许放行'}`, r.decision === 'SURGING_PAUSE' ? 'warn' : 'success');
+      await loadDashboard();
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  });
+
+  // Simulation helpers so user can immediately verify pause/resume behavior
+  document.getElementById('btnSimulateSurge').addEventListener('click', async () => {
+    const snaps = (state.dashboard && state.dashboard.velocitySnapshots) || [];
+    const last = snaps[snaps.length - 1];
+    const baseViews = last ? Number(last.views) : 3626;
+    const baseMs = last ? new Date(last.recorded_at.replace(' ', 'T')).getTime() : Date.now() - 30 * 60000;
+    const nextMs = Math.max(Date.now(), baseMs + 30 * 60000);
+    const pad = (n) => String(n).padStart(2, '0');
+    const d = new Date(nextMs);
+    const ts = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    try {
+      const res = await api(`/api/accounts/${state.currentAccountId}/velocity/sample`, {
+        method: 'POST',
+        body: { views: baseViews + 900, likes: 12, recorded_at: ts },
+      });
+      toast(`模拟起量成功：折合 ${res.result.viewsPerHour} 播放/小时 → 已自动触发流量避让暂停！`, 'warn');
+      await loadDashboard();
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  });
+
+  document.getElementById('btnSimulateCalm').addEventListener('click', async () => {
+    const snaps = (state.dashboard && state.dashboard.velocitySnapshots) || [];
+    const last = snaps[snaps.length - 1];
+    const baseViews = last ? Number(last.views) : 3626;
+    const baseMs = last ? new Date(last.recorded_at.replace(' ', 'T')).getTime() : Date.now() - 30 * 60000;
+    const nextMs = Math.max(Date.now(), baseMs + 30 * 60000);
+    const pad = (n) => String(n).padStart(2, '0');
+    const d = new Date(nextMs);
+    const ts = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    try {
+      const res = await api(`/api/accounts/${state.currentAccountId}/velocity/sample`, {
+        method: 'POST',
+        body: { views: baseViews + 20, likes: 12, recorded_at: ts },
+      });
+      toast(`模拟平稳采样：折合 ${res.result.viewsPerHour} 播放/小时 → ${res.result.gateOutcome.gate.statusLabel}`, 'success');
+      await loadDashboard();
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  });
+
+  // Save account strategy settings
+  document.getElementById('btnSaveAccountConfig').addEventListener('click', async () => {
+    try {
+      await api(`/api/accounts/${state.currentAccountId}/settings`, {
+        method: 'PATCH',
+        body: {
+          daily_target_count: Number(document.getElementById('cfgDailyCount').value),
+          min_interval_minutes: Number(document.getElementById('cfgMinInterval').value),
+          mandatory_slots: [
+            document.getElementById('cfgMand1').value.trim(),
+            document.getElementById('cfgMand2').value.trim(),
+          ].filter(Boolean),
+          optional_slot: document.getElementById('cfgOptSlot').value.trim(),
+          velocity_calm_checks: Number(document.getElementById('cfgCalmChecks').value),
+          velocity_pause_gain_30m: Number(document.getElementById('cfgPauseGain').value),
+          velocity_resume_gain_30m: Number(document.getElementById('cfgResumeGain').value),
+        },
+      });
+      toast('排期与流量防打断策略已保存生效！', 'success');
+      await loadDashboard();
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    Object.values(state.charts).forEach((ch) => ch && ch.resize());
+  });
+}
+
+(async function init() {
+  applyTheme(state.theme, false);
+  bindEvents();
+  try {
+    await loadDashboard();
+  } catch (e) {
+    toast(`初始化失败：${e.message}`, 'error');
+  }
+
+  // Silent 60-second auto-refresh so live 5-min velocity & play counts always stay current automatically
+  setInterval(() => {
+    if (document.hidden) return;
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (document.querySelector('.modal-backdrop.open')) return;
+    loadDashboard().catch(() => {});
+  }, 60 * 1000);
+})();

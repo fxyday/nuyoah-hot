@@ -1983,14 +1983,30 @@
       <div id="dramaSubTasks" class="hidden">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">📋 每日发布明细总表</span>
+            <span class="card-title">📋 每日发布台（按日查询内容与播放量）</span>
             <div style="display:flex;gap:6px;align-items:center;">
               <span id="dramaTasksCountHint" class="card-hint">0 条任务</span>
               <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaTasksFoldBody" data-open="收起 ▴" data-close="展开明细 ▾">收起 ▴</button>
             </div>
           </div>
-          <div class="card-hint" style="margin-bottom:8px;">含作品名称、发布账号（点击直达快手主页）、具体作品链接、计划/实际时间、发布状态及通栏变现任务挂载一致性核验</div>
+          <div class="card-hint" style="margin-bottom:8px;">按天查看每日发布内容、账号链接、实时播放量/赞/评、挂载通栏剧名与发布状态</div>
           <div id="dramaTasksFoldBody">
+            <div id="dTasksDatePills" class="d-date-bar">
+              <button type="button" class="d-date-pill" data-tdate="today">今天</button>
+              <button type="button" class="d-date-pill" data-tdate="yesterday">昨天</button>
+              <button type="button" class="d-date-pill" data-tdate="daybefore">前天</button>
+              <button type="button" class="d-date-pill" data-tdate="last3">近3天</button>
+              <button type="button" class="d-date-pill active" data-tdate="last7">近7天</button>
+              <button type="button" class="d-date-pill" data-tdate="last30">近30天</button>
+              <button type="button" class="d-date-pill" data-tdate="all">全部</button>
+            </div>
+            <div class="d-date-pick-row">
+              <select id="dTasksExactDate" class="select">
+                <option value="">📅 按有发布/排期记录的日期直达...</option>
+              </select>
+              <input id="dTasksCustomDate" type="date" class="input" title="选择任意单天查看当天发布明细" />
+            </div>
+            <div id="dTasksSummaryStrip" class="d-hist-kpi-strip"></div>
             <div class="d-filter-row">
               <input id="dTasksSearch" type="text" class="input" placeholder="🔍 搜剧名 / 标题..." />
               <select id="dTasksStatus" class="select">
@@ -2083,14 +2099,29 @@
       <div id="dramaSubRadar" class="hidden">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">🔥 今日筛选爆款审片池（含 #快来看短剧 · 近1~3天 · 点赞≥1000）</span>
+            <span class="card-title">🔥 爆款待审池（按日查询 · #快来看短剧 · 点赞≥1000）</span>
             <div style="display:flex;gap:6px;align-items:center;">
               <span id="dramaRadarCount" class="card-hint">0 条</span>
               <button id="btnToggleRadarList" type="button" class="d-collapse-btn">收起 ▴</button>
             </div>
           </div>
-          <div class="card-hint" style="margin-bottom:8px;">点「↗ 打开原视频审片」核对左下角「观看全集」跳转剧名，填好精确剧名并点「✅ 通过可发」即可</div>
+          <div class="card-hint" style="margin-bottom:8px;">支持按天查看发现/发布的蓝海爆款，点「↗ 打开原视频审片」核对剧名并点「✅ 通过可发」即可</div>
           <div id="dramaRadarFoldBody">
+            <div id="dRadDatePills" class="d-date-bar">
+              <button type="button" class="d-date-pill" data-rdate="today">今天</button>
+              <button type="button" class="d-date-pill" data-rdate="yesterday">昨天</button>
+              <button type="button" class="d-date-pill" data-rdate="daybefore">前天</button>
+              <button type="button" class="d-date-pill active" data-rdate="last3">近3天</button>
+              <button type="button" class="d-date-pill" data-rdate="last7">近7天</button>
+              <button type="button" class="d-date-pill" data-rdate="all">全部</button>
+            </div>
+            <div class="d-date-pick-row">
+              <select id="dRadExactDate" class="select">
+                <option value="">📅 按视频发布日期直达...</option>
+              </select>
+              <input id="dRadCustomDate" type="date" class="input" title="选择任意单天查看当天爆款视频" />
+            </div>
+            <div id="dRadSummaryStrip" class="d-hist-kpi-strip"></div>
             <div class="d-filter-row">
               <input id="dRadSearch" type="text" class="input" placeholder="🔍 搜作者 / 剧名..." />
               <select id="dRadAudit" class="select">
@@ -2105,9 +2136,9 @@
                 <option value="2000">点赞 ≥ 2,000</option>
               </select>
               <select id="dRadLimit" class="select">
-                <option value="5">显示前 5 条</option>
-                <option value="10">显示前 10 条</option>
-                <option value="999">显示全部</option>
+                <option value="999">按日折叠显示全部</option>
+                <option value="10">最多 10 条</option>
+                <option value="5">最多 5 条</option>
               </select>
             </div>
             <div id="dramaRadarList"></div>
@@ -2121,14 +2152,30 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">✅ 可推广短剧有效库（保证可挂载「关联短剧变现任务」）</span>
+            <span class="card-title">✅ 可推广短剧有效库（按入库日期查询 · 可挂载变现）</span>
             <div style="display:flex;gap:6px;align-items:center;">
               <span id="dramaCatalogCount" class="card-hint">0 部</span>
               <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaCatalogFoldBody" data-open="收起 ▴" data-close="展开有效库 ▾">展开有效库 ▾</button>
             </div>
           </div>
           <div id="dramaCatalogFoldBody" class="hidden">
+            <div id="dCatDatePills" class="d-date-bar">
+              <button type="button" class="d-date-pill" data-cdate="today">今天</button>
+              <button type="button" class="d-date-pill" data-cdate="yesterday">昨天</button>
+              <button type="button" class="d-date-pill" data-cdate="daybefore">前天</button>
+              <button type="button" class="d-date-pill" data-cdate="last7">近7天</button>
+              <button type="button" class="d-date-pill" data-cdate="last30">近30天</button>
+              <button type="button" class="d-date-pill active" data-cdate="all">全部</button>
+            </div>
+            <div class="d-date-pick-row">
+              <select id="dCatExactDate" class="select">
+                <option value="">📅 按入库核验日期直达...</option>
+              </select>
+              <input id="dCatCustomDate" type="date" class="input" title="选择任意单天查看当天入库剧目" />
+            </div>
+            <div id="dCatSummaryStrip" class="d-hist-kpi-strip"></div>
             <div class="d-filter-row">
+              <input id="dCatSearch" type="text" class="input" placeholder="🔍 搜可推广剧名 / 题材..." />
               <select id="dCatStatus" class="select">
                 <option value="ALL">状态：全部</option>
                 <option value="active">在架可挂</option>
@@ -5774,6 +5821,46 @@
       var dramaHistoryExpanded = false;
       var dramaHistDateMode = 'last7'; // today | yesterday | daybefore | last3 | last7 | last30 | all | exact
       var dramaHistExactDateVal = '';
+      var dramaTasksDateMode = 'last7';
+      var dramaTasksExactDateVal = '';
+      var dramaRadDateMode = 'last3';
+      var dramaRadExactDateVal = '';
+      var dramaCatDateMode = 'all';
+      var dramaCatExactDateVal = '';
+
+      function dramaMatchesDateRange(ymd, mode, exactVal) {
+        if (!mode || mode === 'all') return true;
+        var d = String(ymd || '').slice(0, 10);
+        if (!d) return mode === 'all';
+        if (mode === 'today') return d === getLocalYmdWithOffset(0);
+        if (mode === 'yesterday') return d === getLocalYmdWithOffset(-1);
+        if (mode === 'daybefore') return d === getLocalYmdWithOffset(-2);
+        if (mode === 'last3') return d >= getLocalYmdWithOffset(-2);
+        if (mode === 'last7') return d >= getLocalYmdWithOffset(-6);
+        if (mode === 'last30') return d >= getLocalYmdWithOffset(-29);
+        if (mode === 'exact') return !exactVal || d === exactVal;
+        return true;
+      }
+
+      function dramaDateModeLabel(mode, exactVal) {
+        if (mode === 'today') return '今天 (' + getLocalYmdWithOffset(0).slice(5) + ')';
+        if (mode === 'yesterday') return '昨天 (' + getLocalYmdWithOffset(-1).slice(5) + ')';
+        if (mode === 'daybefore') return '前天 (' + getLocalYmdWithOffset(-2).slice(5) + ')';
+        if (mode === 'last3') return '近3天';
+        if (mode === 'last7') return '近7天';
+        if (mode === 'last30') return '近30天';
+        if (mode === 'exact') return exactVal ? formatHistDayLabel(exactVal) : '指定日期';
+        return '全部时间';
+      }
+
+      function syncDatePillsUI(wrapId, attrName, activeMode) {
+        var wrap = $(wrapId);
+        if (!wrap) return;
+        var btns = wrap.querySelectorAll('.d-date-pill');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', btns[i].getAttribute(attrName) === activeMode);
+        }
+      }
       var dramaOvRadarOpen = true;
       var dramaTabRadarOpen = true;
       var lastHistCache = [];
@@ -5793,9 +5880,41 @@
         var list = lastTasksCache || [];
         var kw = ($('dTasksSearch') ? $('dTasksSearch').value.trim().toLowerCase() : '');
         var fSt = ($('dTasksStatus') ? $('dTasksStatus').value : 'ALL');
+
+        // Build per-day index for exact-date dropdown
+        var dayAgg = {};
+        var dayKeys = [];
+        for (var di = 0; di < list.length; di++) {
+          var td = list[di];
+          var dKey = String(td.actual_publish_time || td.scheduled_time || td.created_at || '').slice(0, 10);
+          if (!dKey) continue;
+          if (!dayAgg[dKey]) {
+            dayAgg[dKey] = { total: 0, pub: 0, views: 0 };
+            dayKeys.push(dKey);
+          }
+          dayAgg[dKey].total += 1;
+          if (td.status === 'PUBLISHED') dayAgg[dKey].pub += 1;
+          if (td.live_views != null) dayAgg[dKey].views += Number(td.live_views || 0);
+        }
+        dayKeys.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+        if ($('dTasksExactDate')) {
+          var opts = '<option value="">📅 按有发布/排期记录的日期直达（共 ' + dayKeys.length + ' 天）...</option>';
+          for (var dk = 0; dk < dayKeys.length; dk++) {
+            var ymd = dayKeys[dk];
+            var st = dayAgg[ymd];
+            opts += '<option value="' + escapeHtml(ymd) + '"' + (dramaTasksDateMode === 'exact' && dramaTasksExactDateVal === ymd ? ' selected' : '') + '>'
+              + escapeHtml(formatHistDayLabel(ymd) + ' · ' + st.total + '条 (已发' + st.pub + ' · ' + dFmtNum(st.views) + '播)')
+              + '</option>';
+          }
+          $('dTasksExactDate').innerHTML = opts;
+        }
+        syncDatePillsUI('dTasksDatePills', 'data-tdate', dramaTasksDateMode);
+
         var filtered = [];
         for (var i = 0; i < list.length; i++) {
           var t = list[i];
+          var tDay = String(t.actual_publish_time || t.scheduled_time || t.created_at || '').slice(0, 10);
+          if (!dramaMatchesDateRange(tDay, dramaTasksDateMode, dramaTasksExactDateVal)) continue;
           if (fSt !== 'ALL') {
             if (fSt === 'FAILED' && t.status !== 'FAILED' && t.status !== 'CANCELLED') continue;
             if (fSt !== 'FAILED' && t.status !== fSt) continue;
@@ -5806,37 +5925,110 @@
           }
           filtered.push(t);
         }
-        if ($('dramaTasksCountHint')) $('dramaTasksCountHint').textContent = filtered.length + ' / ' + list.length + ' 条任务';
+
+        var pubCnt = 0, pendCnt = 0, sumViews = 0, sumLikes = 0, sumCmts = 0, liveCnt = 0;
+        for (var s = 0; s < filtered.length; s++) {
+          var tf = filtered[s];
+          if (tf.status === 'PUBLISHED') pubCnt++;
+          if (tf.status === 'SCHEDULED' || tf.status === 'READY_TO_PUBLISH' || tf.status === 'PAUSED_VELOCITY') pendCnt++;
+          if (tf.live_views != null) {
+            liveCnt++;
+            sumViews += Number(tf.live_views || 0);
+            sumLikes += Number(tf.live_likes || 0);
+            sumCmts += Number(tf.live_comments || 0);
+          }
+        }
+        var avgViews = liveCnt ? Math.round(sumViews / liveCnt) : 0;
+        var modeLbl = dramaDateModeLabel(dramaTasksDateMode, dramaTasksExactDateVal);
+
+        if ($('dramaTasksCountHint')) {
+          $('dramaTasksCountHint').textContent = modeLbl + ' · ' + filtered.length + '条 · 总播 ' + dFmtNum(sumViews);
+        }
+        if ($('dTasksSummaryStrip')) {
+          $('dTasksSummaryStrip').innerHTML =
+            '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">查询时段</div><div class="d-hist-kpi-val" style="font-size:12.5px;">' + escapeHtml(modeLbl) + '</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">任务 / 已发 / 待发</div><div class="d-hist-kpi-val">' + filtered.length + '<span style="font-size:11px;font-weight:600;color:#64748b;"> (' + pubCnt + '发/' + pendCnt + '待)</span></div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">已发总播放</div><div class="d-hist-kpi-val" style="color:var(--dm-accent,#5C7C99);">' + dFmtNum(sumViews) + '</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">均播 / 互动</div><div class="d-hist-kpi-val">' + dFmtNum(avgViews) + '<span style="font-size:10.5px;font-weight:600;color:#64748b;"> (' + sumLikes + '赞/' + sumCmts + '评)</span></div></div>';
+        }
+
         if (!$('dramaTasksList')) return;
         if (!filtered.length) {
-          $('dramaTasksList').innerHTML = '<div class="card-hint" style="padding:18px 0;text-align:center;">暂无匹配的排期发布记录。在审片池填好剧名点通过后，点「🚀 更新审片」即可自动入队静默发布。</div>';
+          $('dramaTasksList').innerHTML = '<div style="text-align:center;color:#94a3b8;padding:16px 10px;font-size:12px;border:1px dashed var(--dm-border-s,#d1d5db);border-radius:8px;background:#fff;">'
+            + escapeHtml(modeLbl) + ' 暂无排期或发布记录（可切换上方「今天 / 昨天 / 近7天 / 全部」查看）</div>';
           return;
         }
+
+        // Group tasks by date into collapsible <details> accordions
+        var gMap = {};
+        var gDates = [];
+        for (var gi = 0; gi < filtered.length; gi++) {
+          var tItem = filtered[gi];
+          var dStr = String(tItem.actual_publish_time || tItem.scheduled_time || tItem.created_at || '').slice(0, 10) || '未知日期';
+          if (!gMap[dStr]) {
+            gMap[dStr] = { date: dStr, items: [], pub: 0, pend: 0, views: 0 };
+            gDates.push(dStr);
+          }
+          gMap[dStr].items.push(tItem);
+          if (tItem.status === 'PUBLISHED') gMap[dStr].pub += 1;
+          if (tItem.status === 'SCHEDULED' || tItem.status === 'READY_TO_PUBLISH' || tItem.status === 'PAUSED_VELOCITY') gMap[dStr].pend += 1;
+          if (tItem.live_views != null) gMap[dStr].views += Number(tItem.live_views || 0);
+        }
+        gDates.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+
+        var isSingleDay = (dramaTasksDateMode === 'today' || dramaTasksDateMode === 'yesterday' || dramaTasksDateMode === 'daybefore' || dramaTasksDateMode === 'exact');
         var tHtml = '';
-        for (var tk = 0; tk < filtered.length; tk++) {
-          var t2 = filtered[tk];
-          var cBadge = t2.consistency_status === 'PASSED'
-            ? '<span class="d-badge d-badge-green">✅ 三重一致通过</span>'
-            : (t2.consistency_status === 'FAILED' ? '<span class="d-badge d-badge-red">❌ 一致性拦截</span>' : '<span class="d-badge d-badge-amber">⏳ 待校验</span>');
-          tHtml += '<div class="d-item-card">'
-            + '<div class="card-head" style="margin-bottom:6px;">'
-            + '<span style="font-weight:800;font-size:14px;">#' + t2.id + ' ' + escapeHtml(t2.drama_name) + '</span>'
-            + dStatusBadge(t2.status)
-            + '</div>'
-            + '<div style="font-size:12.5px;color:#374151;margin-bottom:6px;">' + escapeHtml(t2.work_title) + '</div>'
-            + '<div class="d-mount-pill">挂载通栏剧名：' + escapeHtml(t2.promo_drama_name) + '</div> ' + cBadge
-            + '<div class="card-hint" style="margin-top:7px;">'
-            + '账号：<a class="d-link" href="' + escapeHtml(t2.account_profile_url || '#') + '" target="_blank">' + escapeHtml(t2.account_nickname) + ' ↗</a>'
-            + ' ｜ 计划：<b>' + escapeHtml(t2.scheduled_time) + '</b>'
-            + (t2.actual_publish_time ? (' ｜ 实际：<b>' + escapeHtml(t2.actual_publish_time) + '</b>') : '')
-            + '</div>'
-            + (t2.pause_reason ? ('<div style="font-size:11.5px;color:#b45309;margin-top:4px;">⏸️ 避让原因：' + escapeHtml(t2.pause_reason) + '</div>') : '')
-            + (t2.failure_reason ? ('<div style="font-size:11.5px;color:#dc2626;margin-top:4px;">❌ 失败原因：' + escapeHtml(t2.failure_reason) + '</div>') : '')
-            + '<div class="btn-row" style="margin-top:8px;">'
-            + '<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.work_title) + '">📋 复制标题</button>'
-            + (t2.pinned_comment ? ('<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.pinned_comment) + '">💬 复制置顶评论</button>') : '')
-            + (t2.published_work_url ? ('<a class="btn btn-soft" href="' + escapeHtml(t2.published_work_url) + '" target="_blank">↗ 直达发布作品</a>') : '')
-            + '</div></div>';
+        for (var gIdx = 0; gIdx < gDates.length; gIdx++) {
+          var grp = gMap[gDates[gIdx]];
+          var openAttr = (isSingleDay || gIdx === 0) ? ' open' : '';
+          var cardsHtml = '';
+          for (var tk = 0; tk < grp.items.length; tk++) {
+            var t2 = grp.items[tk];
+            var cBadge = t2.consistency_status === 'PASSED'
+              ? '<span class="d-badge d-badge-green">✅ 三重一致通过</span>'
+              : (t2.consistency_status === 'FAILED' ? '<span class="d-badge d-badge-red">❌ 一致性拦截</span>' : '<span class="d-badge d-badge-amber">⏳ 待校验</span>');
+            var liveStatHtml = '';
+            if (t2.live_views != null) {
+              var dlt = t2.live_views_delta > 0 ? (' <span style="color:#5C8372;">+' + dFmtNum(t2.live_views_delta) + '</span>') : '';
+              liveStatHtml = '<div style="margin:6px 0;padding:6px 9px;border-radius:7px;background:var(--dm-soft,#f8fafc);border:1px solid var(--dm-border-s,#e2e8f0);font-size:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">'
+                + '<span>👁 实时播放：<b style="color:var(--dm-accent,#5C7C99);font-size:13.5px;">' + dFmtNum(t2.live_views) + '</b>' + dlt + '</span>'
+                + '<span>👍 ' + dFmtNum(t2.live_likes) + ' 赞</span>'
+                + '<span>💬 ' + dFmtNum(t2.live_comments) + ' 评</span>'
+                + (t2.video_duration_sec ? ('<span>⏱ ' + dFmtDur(t2.video_duration_sec) + '</span>') : '')
+                + '</div>';
+            }
+            cardsHtml += '<div class="d-item-card" style="margin:6px 4px;">'
+              + '<div class="card-head" style="margin-bottom:6px;">'
+              + '<span style="font-weight:800;font-size:14px;">#' + t2.id + ' ' + escapeHtml(String(t2.drama_name || '').replace(/[《》]/g, '')) + '</span>'
+              + dStatusBadge(t2.status)
+              + '</div>'
+              + '<div style="font-size:12.5px;color:#374151;margin-bottom:6px;">' + escapeHtml(String(t2.work_title || '').replace(/[《》]/g, '')) + '</div>'
+              + liveStatHtml
+              + '<div class="d-mount-pill">挂载通栏剧名：' + escapeHtml(String(t2.promo_drama_name || '').replace(/[《》]/g, '')) + '</div> ' + cBadge
+              + '<div class="card-hint" style="margin-top:7px;">'
+              + '账号：<a class="d-link" href="' + escapeHtml(t2.account_profile_url || '#') + '" target="_blank">' + escapeHtml(t2.account_nickname) + ' ↗</a>'
+              + ' ｜ 计划：<b>' + escapeHtml(t2.scheduled_time) + '</b>'
+              + (t2.actual_publish_time ? (' ｜ 实际：<b>' + escapeHtml(t2.actual_publish_time) + '</b>') : '')
+              + '</div>'
+              + (t2.pause_reason ? ('<div style="font-size:11.5px;color:#b45309;margin-top:4px;">⏸️ 避让原因：' + escapeHtml(t2.pause_reason) + '</div>') : '')
+              + (t2.failure_reason ? ('<div style="font-size:11.5px;color:#dc2626;margin-top:4px;">❌ 失败原因：' + escapeHtml(t2.failure_reason) + '</div>') : '')
+              + '<div class="btn-row" style="margin-top:8px;">'
+              + '<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.work_title) + '">📋 复制标题</button>'
+              + (t2.pinned_comment ? ('<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.pinned_comment) + '">💬 复制置顶评论</button>') : '')
+              + (t2.published_work_url ? ('<a class="btn btn-soft" href="' + escapeHtml(t2.published_work_url) + '" target="_blank">↗ 直达发布作品</a>') : '')
+              + '</div></div>';
+          }
+          tHtml += '<details class="d-day-fold"' + openAttr + '>'
+            + '<summary>'
+              + '<span class="d-day-fold-left">📅 ' + escapeHtml(formatHistDayLabel(grp.date)) + ' <span class="d-badge d-badge-gray">' + grp.items.length + '条</span></span>'
+              + '<span class="d-day-fold-metrics">'
+                + '<span>已发 <b>' + grp.pub + '</b> · 待发 ' + grp.pend + '</span>'
+                + '<span>总播 <b style="color:var(--dm-accent,#5C7C99);">' + dFmtNum(grp.views) + '</b></span>'
+                + '<span style="color:#94a3b8;">▾</span>'
+              + '</span>'
+            + '</summary>'
+            + '<div class="d-day-fold-body">' + cardsHtml + '</div>'
+            + '</details>';
         }
         $('dramaTasksList').innerHTML = tHtml;
         var copyBtns = $('dramaTasksList').querySelectorAll('.drama-copy-btn');
@@ -5889,24 +6081,103 @@
       function renderDramaCatalogList() {
         var cats = lastCatalogCache || [];
         var fSt = ($('dCatStatus') ? $('dCatStatus').value : 'ALL');
-        var filtered = [];
-        for (var i = 0; i < cats.length; i++) {
-          if (fSt !== 'ALL' && cats[i].status !== fSt) continue;
-          filtered.push(cats[i]);
+        var kw = ($('dCatSearch') ? $('dCatSearch').value.trim().toLowerCase() : '');
+
+        // Build per-day index by verified_at
+        var dayAgg = {};
+        var dayKeys = [];
+        for (var di = 0; di < cats.length; di++) {
+          var cd = cats[di];
+          var dKey = String(cd.verified_at || '').slice(0, 10);
+          if (!dKey) continue;
+          if (!dayAgg[dKey]) {
+            dayAgg[dKey] = { count: 0, active: 0 };
+            dayKeys.push(dKey);
+          }
+          dayAgg[dKey].count += 1;
+          if (cd.status === 'active') dayAgg[dKey].active += 1;
         }
-        if ($('dramaCatalogCount')) $('dramaCatalogCount').textContent = filtered.length + ' 部';
+        dayKeys.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+        if ($('dCatExactDate')) {
+          var opts = '<option value="">📅 按入库核验日期直达（共 ' + dayKeys.length + ' 天）...</option>';
+          for (var dk = 0; dk < dayKeys.length; dk++) {
+            var ymd = dayKeys[dk];
+            opts += '<option value="' + escapeHtml(ymd) + '"' + (dramaCatDateMode === 'exact' && dramaCatExactDateVal === ymd ? ' selected' : '') + '>'
+              + escapeHtml(formatHistDayLabel(ymd) + ' · ' + dayAgg[ymd].count + '部 (在架' + dayAgg[ymd].active + ')')
+              + '</option>';
+          }
+          $('dCatExactDate').innerHTML = opts;
+        }
+        syncDatePillsUI('dCatDatePills', 'data-cdate', dramaCatDateMode);
+
+        var filtered = [];
+        var activeCnt = 0, coreCnt = 0, latestVer = '--';
+        for (var i = 0; i < cats.length; i++) {
+          var it = cats[i];
+          var cDay = String(it.verified_at || '').slice(0, 10);
+          if (!dramaMatchesDateRange(cDay, dramaCatDateMode, dramaCatExactDateVal)) continue;
+          if (fSt !== 'ALL' && it.status !== fSt) continue;
+          if (kw) {
+            var hay = ((it.drama_name || '') + ' ' + (it.genre || '') + ' ' + (it.platform_channel || '') + ' ' + (it.notes || '')).toLowerCase();
+            if (hay.indexOf(kw) === -1) continue;
+          }
+          filtered.push(it);
+          if (it.status === 'active') activeCnt++;
+          if (it.genre === '现实底层逆袭' || it.genre === '年代农村亲情') coreCnt++;
+          if (it.verified_at && (latestVer === '--' || it.verified_at > latestVer)) latestVer = it.verified_at;
+        }
+
+        var modeLbl = dramaDateModeLabel(dramaCatDateMode, dramaCatExactDateVal);
+        if ($('dramaCatalogCount')) $('dramaCatalogCount').textContent = modeLbl + ' · ' + filtered.length + ' 部';
+        if ($('dCatSummaryStrip')) {
+          $('dCatSummaryStrip').innerHTML =
+            '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">查询时段</div><div class="d-hist-kpi-val" style="font-size:12.5px;">' + escapeHtml(modeLbl) + '</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">在架可挂 / 总数</div><div class="d-hist-kpi-val" style="color:var(--dm-accent,#5C7C99);">' + activeCnt + ' / ' + filtered.length + '</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">主推高爆题材</div><div class="d-hist-kpi-val">' + coreCnt + ' 部</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">最近核验</div><div class="d-hist-kpi-val" style="font-size:11.5px;">' + escapeHtml(String(latestVer).slice(5, 16)) + '</div></div>';
+        }
         if (!$('dramaCatalogList')) return;
         if (!filtered.length) {
-          $('dramaCatalogList').innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">暂无匹配的可推广有效剧目。</div>';
+          $('dramaCatalogList').innerHTML = '<div style="text-align:center;color:#94a3b8;padding:14px;font-size:12px;border:1px dashed var(--dm-border-s,#d1d5db);border-radius:8px;background:#fff;">'
+            + escapeHtml(modeLbl) + ' 暂无匹配的可推广有效剧目（可切「全部」查看）</div>';
           return;
         }
+
+        var gMap = {};
+        var gDates = [];
+        for (var gi = 0; gi < filtered.length; gi++) {
+          var item = filtered[gi];
+          var dStr = String(item.verified_at || '').slice(0, 10) || '历史入库';
+          if (!gMap[dStr]) {
+            gMap[dStr] = { date: dStr, items: [], active: 0 };
+            gDates.push(dStr);
+          }
+          gMap[dStr].items.push(item);
+          if (item.status === 'active') gMap[dStr].active += 1;
+        }
+        gDates.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+
+        var isSingleDay = (dramaCatDateMode === 'today' || dramaCatDateMode === 'yesterday' || dramaCatDateMode === 'daybefore' || dramaCatDateMode === 'exact');
         var catHtml = '';
-        for (var ci = 0; ci < filtered.length; ci++) {
-          var item = filtered[ci];
-          catHtml += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eef0f5;font-size:12.5px;">'
-            + '<div><b>' + escapeHtml(item.drama_name) + '</b> <span class="d-badge d-badge-blue">' + escapeHtml(item.genre) + '</span><div class="card-hint">' + escapeHtml(item.platform_channel) + '</div></div>'
-            + '<span class="d-badge ' + (item.status === 'active' ? 'd-badge-green' : 'd-badge-red') + '">' + (item.status === 'active' ? '在架可挂' : item.status) + '</span>'
-            + '</div>';
+        for (var gIdx = 0; gIdx < gDates.length; gIdx++) {
+          var grp = gMap[gDates[gIdx]];
+          var openAttr = (isSingleDay || gIdx === 0) ? ' open' : '';
+          var inner = '';
+          for (var ci = 0; ci < grp.items.length; ci++) {
+            var cItem = grp.items[ci];
+            inner += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #eef0f5;font-size:12.5px;">'
+              + '<div><b>' + escapeHtml(String(cItem.drama_name || '').replace(/[《》]/g, '')) + '</b> <span class="d-badge d-badge-blue">' + escapeHtml(cItem.genre) + '</span>'
+              + '<div class="card-hint">' + escapeHtml(cItem.platform_channel) + (cItem.verified_at ? (' · ' + escapeHtml(String(cItem.verified_at).slice(11, 16))) : '') + '</div></div>'
+              + '<span class="d-badge ' + (cItem.status === 'active' ? 'd-badge-green' : 'd-badge-red') + '">' + (cItem.status === 'active' ? '在架可挂' : cItem.status) + '</span>'
+              + '</div>';
+          }
+          catHtml += '<details class="d-day-fold"' + openAttr + '>'
+            + '<summary>'
+              + '<span class="d-day-fold-left">📅 ' + escapeHtml(formatHistDayLabel(grp.date)) + ' <span class="d-badge d-badge-gray">' + grp.items.length + '部</span></span>'
+              + '<span class="d-day-fold-metrics"><span>在架可挂 <b style="color:var(--dm-accent,#5C7C99);">' + grp.active + '</b></span><span style="color:#94a3b8;">▾</span></span>'
+            + '</summary>'
+            + '<div class="d-day-fold-body">' + inner + '</div>'
+            + '</details>';
         }
         $('dramaCatalogList').innerHTML = catHtml;
       }
@@ -6303,15 +6574,46 @@
         grpWrap.innerHTML = gHtml;
       }
 
-      function buildRadarAuditCards(rads, searchId, auditId, likesId, limitId, listElId, countElId) {
+      function buildRadarAuditCards(rads, searchId, auditId, likesId, limitId, listElId, countElId, useDateGrouping) {
         var kw = ($(searchId) ? $(searchId).value.trim().toLowerCase() : '');
         var fAudit = ($(auditId) ? $(auditId).value : 'ALL');
         var minL = Number($(likesId) ? $(likesId).value : 0);
         var maxShow = Number($(limitId) ? $(limitId).value : 999);
 
+        if (useDateGrouping) {
+          var rDayAgg = {};
+          var rDayKeys = [];
+          for (var di = 0; di < rads.length; di++) {
+            var rc = rads[di];
+            var rdKey = String(rc.published_at || rc.discovered_at || '').slice(0, 10);
+            if (!rdKey) continue;
+            if (!rDayAgg[rdKey]) {
+              rDayAgg[rdKey] = { count: 0, maxLikes: 0 };
+              rDayKeys.push(rdKey);
+            }
+            rDayAgg[rdKey].count += 1;
+            if (Number(rc.likes || 0) > rDayAgg[rdKey].maxLikes) rDayAgg[rdKey].maxLikes = Number(rc.likes || 0);
+          }
+          rDayKeys.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+          if ($('dRadExactDate')) {
+            var rOpts = '<option value="">📅 按视频发布日期直达（共 ' + rDayKeys.length + ' 天）...</option>';
+            for (var rdk = 0; rdk < rDayKeys.length; rdk++) {
+              var rymd = rDayKeys[rdk];
+              rOpts += '<option value="' + escapeHtml(rymd) + '"' + (dramaRadDateMode === 'exact' && dramaRadExactDateVal === rymd ? ' selected' : '') + '>'
+                + escapeHtml(formatHistDayLabel(rymd) + ' · ' + rDayAgg[rymd].count + '条 · 最高 ' + dFmtNum(rDayAgg[rymd].maxLikes) + '赞')
+                + '</option>';
+            }
+            $('dRadExactDate').innerHTML = rOpts;
+          }
+          syncDatePillsUI('dRadDatePills', 'data-rdate', dramaRadDateMode);
+        }
+
         var filtered = [];
+        var appCnt = 0, pendCnt = 0, maxLikes = 0, scoreSum = 0;
         for (var i = 0; i < rads.length; i++) {
           var c = rads[i];
+          var cDay = String(c.published_at || c.discovered_at || '').slice(0, 10);
+          if (useDateGrouping && !dramaMatchesDateRange(cDay, dramaRadDateMode, dramaRadExactDateVal)) continue;
           var rev = dramaReviewMap[c.source_photo_id] || {};
           var auditSt = rev.decision || (c.status === 'approved' || c.status === 'scheduled' || c.promo_verified ? 'approved' : (c.status === 'rejected' ? 'rejected' : 'pending'));
           if (fAudit !== 'ALL' && auditSt !== fAudit) continue;
@@ -6320,36 +6622,54 @@
             var hay = ((c.source_author || '') + ' ' + (rev.dramaName || c.extracted_drama_name || '') + ' ' + (c.raw_title || '')).toLowerCase();
             if (hay.indexOf(kw) === -1) continue;
           }
-          filtered.push({ c: c, rev: rev, auditSt: auditSt });
+          filtered.push({ c: c, rev: rev, auditSt: auditSt, day: cDay || '未知日期' });
+          if (auditSt === 'approved') appCnt++;
+          if (auditSt === 'pending') pendCnt++;
+          if (Number(c.likes || 0) > maxLikes) maxLikes = Number(c.likes || 0);
+          scoreSum += Number(c.match_score || 0);
         }
 
-        if ($(countElId)) $(countElId).textContent = filtered.length + ' / ' + rads.length + ' 条';
+        var rModeLbl = useDateGrouping ? dramaDateModeLabel(dramaRadDateMode, dramaRadExactDateVal) : '';
+        if ($(countElId)) {
+          $(countElId).textContent = useDateGrouping
+            ? (rModeLbl + ' · ' + filtered.length + ' 条')
+            : (filtered.length + ' / ' + rads.length + ' 条');
+        }
+        if (useDateGrouping && $('dRadSummaryStrip')) {
+          var avgSc = filtered.length ? Math.round(scoreSum / filtered.length) : 0;
+          $('dRadSummaryStrip').innerHTML =
+            '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">查询时段</div><div class="d-hist-kpi-val" style="font-size:12.5px;">' + escapeHtml(rModeLbl) + '</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">命中爆款</div><div class="d-hist-kpi-val" style="color:var(--dm-accent,#5C7C99);">' + filtered.length + ' 条</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">已通过 / 待审</div><div class="d-hist-kpi-val">' + appCnt + ' / ' + pendCnt + '</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">最高赞 / 均契合</div><div class="d-hist-kpi-val">' + dFmtNum(maxLikes) + '<span style="font-size:10.5px;font-weight:600;color:#64748b;"> · ' + avgSc + '分</span></div></div>';
+        }
+
         var el = $(listElId);
         if (!el) return;
         if (!filtered.length) {
-          el.innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">暂无符合筛选条件的爆款视频</div>';
+          el.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:14px;font-size:12px;border:1px dashed var(--dm-border-s,#d1d5db);border-radius:8px;background:#fff;">'
+            + (useDateGrouping ? (escapeHtml(rModeLbl) + ' 暂无符合筛选条件的爆款视频（可点「近3天 / 近7天 / 全部」查看）') : '暂无符合筛选条件的爆款视频')
+            + '</div>';
           return;
         }
 
-        var showLen = Math.min(filtered.length, maxShow);
-        var html = '';
-        for (var j = 0; j < showLen; j++) {
-          var item = filtered[j].c;
-          var rev2 = filtered[j].rev;
-          var st = filtered[j].auditSt;
+        var renderOneCard = function (entry) {
+          var item = entry.c;
+          var rev2 = entry.rev;
+          var st = entry.auditSt;
           var pid = item.source_photo_id || String(item.id);
-          var dispName = rev2.dramaName || (String(item.extracted_drama_name || '').indexOf('待手机核对剧名') === -1 ? item.extracted_drama_name : '');
+          var dispName = String(rev2.dramaName || (String(item.extracted_drama_name || '').indexOf('待手机核对剧名') === -1 ? item.extracted_drama_name : '')).replace(/[《》]/g, '');
           var stBadge = st === 'approved'
             ? '<span class="d-badge d-badge-green">✅ 审核通过可发布</span>'
             : (st === 'rejected' ? '<span class="d-badge d-badge-gray">❌ 已淘汰</span>' : '<span class="d-badge d-badge-amber">⏳ 待你审片</span>');
 
-          html += '<div class="d-item-card">'
+          return '<div class="d-item-card" style="margin:6px 4px;">'
             + '<div class="card-head" style="margin-bottom:5px;">'
-            + '<span style="font-weight:800;font-size:13.5px;">' + (dispName ? ('' + escapeHtml(dispName) + '') : ('同行：' + escapeHtml(item.source_author || '快手短剧'))) + '</span>'
+            + '<span style="font-weight:800;font-size:13.5px;">' + (dispName ? escapeHtml(dispName) : ('同行：' + escapeHtml(item.source_author || '快手短剧'))) + '</span>'
             + stBadge
             + '</div>'
             + '<div style="font-size:12px;margin-bottom:5px;">'
-            + '<b>' + dFmtNum(item.likes) + ' 赞</b> · 发布于 <b>' + escapeHtml(String(item.published_at || '').slice(5, 16)) + '</b>（' + item.age_days + '天前） · 作者：' + escapeHtml(item.source_author || '-')
+            + '<b>' + dFmtNum(item.likes) + ' 赞</b> · 契合 <b>' + (item.match_score || 0) + '分</b> · 发布于 <b>' + escapeHtml(String(item.published_at || '').slice(5, 16)) + '</b>（' + item.age_days + '天前） · 作者：' + escapeHtml(item.source_author || '-')
             + '</div>'
             + '<div class="card-hint" style="margin-bottom:6px;">' + escapeHtml(item.raw_title || '') + '</div>'
             + '<div class="btn-row" style="margin-top:0;margin-bottom:6px;">'
@@ -6360,15 +6680,51 @@
             + '<div style="width:100%;font-size:11px;font-weight:700;color:var(--dm-deep);">挂载短剧名称（填入精确剧名，后台自动按此挂通栏并填个人观点）：</div>'
             + '<input type="text" class="d-review-input d-rad-name-inp" data-pid="' + escapeHtml(pid) + '" value="' + escapeHtml(dispName) + '" placeholder="输入对应短剧名称（与通栏短剧变现任务一致）..." />'
             + '<select class="d-review-input d-rad-genre-sel" data-pid="' + escapeHtml(pid) + '" style="flex:0 0 auto;min-width:118px;">'
+            + '<option value="现实底层逆袭"' + ((rev2.genre || item.genre) === '现实底层逆袭' ? ' selected' : '') + '>现实底层逆袭</option>'
             + '<option value="年代农村亲情"' + ((rev2.genre || item.genre) === '年代农村亲情' ? ' selected' : '') + '>年代农村亲情</option>'
             + '<option value="婆媳家庭矛盾"' + ((rev2.genre || item.genre) === '婆媳家庭矛盾' ? ' selected' : '') + '>婆媳家庭矛盾</option>'
             + '<option value="现实家庭伦理"' + ((rev2.genre || item.genre) === '现实家庭伦理' ? ' selected' : '') + '>现实家庭伦理</option>'
-            + '<option value="现实底层逆袭"' + ((rev2.genre || item.genre) === '现实底层逆袭' ? ' selected' : '') + '>现实底层逆袭</option>'
             + '</select>'
             + '<button type="button" class="btn btn-soft d-rad-approve" data-pid="' + escapeHtml(pid) + '" style="background:var(--dm-ok-soft);color:var(--dm-ok);">✅ 通过可发</button>'
             + '<button type="button" class="btn btn-soft d-rad-reject" data-pid="' + escapeHtml(pid) + '">❌ 淘汰</button>'
             + '</div>'
             + '</div>';
+        };
+
+        var showLen = Math.min(filtered.length, maxShow);
+        var html = '';
+        if (useDateGrouping) {
+          var rgMap = {};
+          var rgDates = [];
+          for (var j = 0; j < showLen; j++) {
+            var ent = filtered[j];
+            if (!rgMap[ent.day]) {
+              rgMap[ent.day] = { date: ent.day, items: [], maxL: 0, app: 0 };
+              rgDates.push(ent.day);
+            }
+            rgMap[ent.day].items.push(ent);
+            if (Number(ent.c.likes || 0) > rgMap[ent.day].maxL) rgMap[ent.day].maxL = Number(ent.c.likes || 0);
+            if (ent.auditSt === 'approved') rgMap[ent.day].app += 1;
+          }
+          rgDates.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+          var isSingleRad = (dramaRadDateMode === 'today' || dramaRadDateMode === 'yesterday' || dramaRadDateMode === 'daybefore' || dramaRadDateMode === 'exact');
+          for (var rgIdx = 0; rgIdx < rgDates.length; rgIdx++) {
+            var rgrp = rgMap[rgDates[rgIdx]];
+            var openAttr = (isSingleRad || rgIdx === 0) ? ' open' : '';
+            var bodyHtml = '';
+            for (var rci = 0; rci < rgrp.items.length; rci++) bodyHtml += renderOneCard(rgrp.items[rci]);
+            html += '<details class="d-day-fold"' + openAttr + '>'
+              + '<summary>'
+                + '<span class="d-day-fold-left">📅 ' + escapeHtml(formatHistDayLabel(rgrp.date)) + ' <span class="d-badge d-badge-gray">' + rgrp.items.length + '条</span></span>'
+                + '<span class="d-day-fold-metrics"><span>最高 <b style="color:var(--dm-accent,#5C7C99);">' + dFmtNum(rgrp.maxL) + '赞</b></span><span>已过 ' + rgrp.app + '条</span><span style="color:#94a3b8;">▾</span></span>'
+              + '</summary>'
+              + '<div class="d-day-fold-body">' + bodyHtml + '</div>'
+              + '</details>';
+          }
+        } else {
+          for (var j2 = 0; j2 < showLen; j2++) {
+            html += renderOneCard(filtered[j2]);
+          }
         }
         el.innerHTML = html;
 
@@ -6440,8 +6796,8 @@
       function renderDramaRadarBoxes(rads) {
         if (rads) lastRadarCache = rads;
         var list = lastRadarCache || [];
-        buildRadarAuditCards(list, 'dOvRadSearch', 'dOvRadAudit', 'dOvRadLikes', 'dOvRadLimit', 'dramaOverviewRadarList', 'dramaOverviewRadarCount');
-        buildRadarAuditCards(list, 'dRadSearch', 'dRadAudit', 'dRadLikes', 'dRadLimit', 'dramaRadarList', 'dramaRadarCount');
+        buildRadarAuditCards(list, 'dOvRadSearch', 'dOvRadAudit', 'dOvRadLikes', 'dOvRadLimit', 'dramaOverviewRadarList', 'dramaOverviewRadarCount', false);
+        buildRadarAuditCards(list, 'dRadSearch', 'dRadAudit', 'dRadLikes', 'dRadLimit', 'dramaRadarList', 'dramaRadarCount', true);
       }
 
       function copyApprovedListToAi() {
@@ -6537,6 +6893,97 @@
       if ($('dRadLimit')) $('dRadLimit').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dTasksSearch')) $('dTasksSearch').oninput = function () { renderDramaTasksList(); };
       if ($('dTasksStatus')) $('dTasksStatus').onchange = function () { renderDramaTasksList(); };
+      if ($('dTasksDatePills')) {
+        var tDateBtns = $('dTasksDatePills').querySelectorAll('.d-date-pill');
+        for (var td = 0; td < tDateBtns.length; td++) {
+          (function (btn) {
+            btn.onclick = function () {
+              dramaTasksDateMode = btn.getAttribute('data-tdate') || 'last7';
+              dramaTasksExactDateVal = '';
+              if ($('dTasksCustomDate')) $('dTasksCustomDate').value = '';
+              renderDramaTasksList();
+            };
+          })(tDateBtns[td]);
+        }
+      }
+      if ($('dTasksExactDate')) {
+        $('dTasksExactDate').onchange = function () {
+          var v = $('dTasksExactDate').value;
+          dramaTasksDateMode = v ? 'exact' : 'last7';
+          dramaTasksExactDateVal = v || '';
+          if ($('dTasksCustomDate')) $('dTasksCustomDate').value = v || '';
+          renderDramaTasksList();
+        };
+      }
+      if ($('dTasksCustomDate')) {
+        $('dTasksCustomDate').onchange = function () {
+          var v = $('dTasksCustomDate').value;
+          dramaTasksDateMode = v ? 'exact' : 'last7';
+          dramaTasksExactDateVal = v || '';
+          renderDramaTasksList();
+        };
+      }
+      if ($('dRadDatePills')) {
+        var rDateBtns = $('dRadDatePills').querySelectorAll('.d-date-pill');
+        for (var rd = 0; rd < rDateBtns.length; rd++) {
+          (function (btn) {
+            btn.onclick = function () {
+              dramaRadDateMode = btn.getAttribute('data-rdate') || 'last3';
+              dramaRadExactDateVal = '';
+              if ($('dRadCustomDate')) $('dRadCustomDate').value = '';
+              renderDramaRadarBoxes(lastRadarCache);
+            };
+          })(rDateBtns[rd]);
+        }
+      }
+      if ($('dRadExactDate')) {
+        $('dRadExactDate').onchange = function () {
+          var v = $('dRadExactDate').value;
+          dramaRadDateMode = v ? 'exact' : 'last3';
+          dramaRadExactDateVal = v || '';
+          if ($('dRadCustomDate')) $('dRadCustomDate').value = v || '';
+          renderDramaRadarBoxes(lastRadarCache);
+        };
+      }
+      if ($('dRadCustomDate')) {
+        $('dRadCustomDate').onchange = function () {
+          var v = $('dRadCustomDate').value;
+          dramaRadDateMode = v ? 'exact' : 'last3';
+          dramaRadExactDateVal = v || '';
+          renderDramaRadarBoxes(lastRadarCache);
+        };
+      }
+      if ($('dCatDatePills')) {
+        var cDateBtns = $('dCatDatePills').querySelectorAll('.d-date-pill');
+        for (var cd = 0; cd < cDateBtns.length; cd++) {
+          (function (btn) {
+            btn.onclick = function () {
+              dramaCatDateMode = btn.getAttribute('data-cdate') || 'all';
+              dramaCatExactDateVal = '';
+              if ($('dCatCustomDate')) $('dCatCustomDate').value = '';
+              renderDramaCatalogList();
+            };
+          })(cDateBtns[cd]);
+        }
+      }
+      if ($('dCatExactDate')) {
+        $('dCatExactDate').onchange = function () {
+          var v = $('dCatExactDate').value;
+          dramaCatDateMode = v ? 'exact' : 'all';
+          dramaCatExactDateVal = v || '';
+          if ($('dCatCustomDate')) $('dCatCustomDate').value = v || '';
+          renderDramaCatalogList();
+        };
+      }
+      if ($('dCatCustomDate')) {
+        $('dCatCustomDate').onchange = function () {
+          var v = $('dCatCustomDate').value;
+          dramaCatDateMode = v ? 'exact' : 'all';
+          dramaCatExactDateVal = v || '';
+          renderDramaCatalogList();
+        };
+      }
+      if ($('dCatSearch')) $('dCatSearch').oninput = function () { renderDramaCatalogList(); };
       if ($('dRecPriority')) $('dRecPriority').onchange = function () { renderDramaRecsList(); };
       if ($('dLearnSource')) $('dLearnSource').onchange = function () { renderDramaLearnLogs(); };
       if ($('dLearnLimit')) $('dLearnLimit').onchange = function () { renderDramaLearnLogs(); };

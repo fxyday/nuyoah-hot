@@ -2057,6 +2057,19 @@
 
         <div class="card">
           <div class="card-head">
+            <span class="card-title">🌙 每日夜间/凌晨播放量趋势复盘与自动调优（23:45 · 01:30）</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span id="dramaNightlyCount" class="card-hint">0 份报告</span>
+              <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaNightlyFoldBody" data-open="收起 ▴" data-close="展开复盘 ▾">收起 ▴</button>
+            </div>
+          </div>
+          <div id="dramaNightlyFoldBody">
+            <div id="dramaNightlyWrap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
             <span class="card-title">💡 系统自动生成的下一条破万指令</span>
             <div style="display:flex;gap:6px;align-items:center;">
               <select id="dRecPriority" class="select" style="width:auto;padding:4px 8px;font-size:11.5px;">
@@ -5760,7 +5773,37 @@
         }
         renderSvgBarChart('dramaHoursSvg', hrItems, { minMax: 1000 });
 
-        // Learning: Recommendations & Learning Iteration Log (filterable + default collapsed)
+        // Learning: Nightly Growth Reviews + Recommendations + Iteration Log
+        var nRevs = bundle.nightlyReviews || [];
+        if ($('dramaNightlyCount')) $('dramaNightlyCount').textContent = nRevs.length + ' 份报告';
+        if ($('dramaNightlyWrap')) {
+          if (!nRevs.length) {
+            $('dramaNightlyWrap').innerHTML = '<div class="card-hint" style="padding:10px 0;">每晚 23:45 与凌晨 01:30 自动核查当日播放趋势并生成归因/优势沉淀报告。</div>';
+          } else {
+            var nHtml = '';
+            for (var ni = 0; ni < nRevs.length; ni++) {
+              var nr = nRevs[ni];
+              var nm = nr.metrics || {};
+              var nOpen = ni === 0 ? ' open' : '';
+              var nBdg = nr.trend === 'GROWING' ? 'd-badge-green' : (nr.trend === 'DECLINING' ? 'd-badge-red' : 'd-badge-amber');
+              var wList = (nr.winningLessons || []).map(function (x) { return '<div style="color:#4F7A65;font-size:12px;margin-top:3px;">✅ ' + escapeHtml(x) + '</div>'; }).join('');
+              var cList = (nr.rootCauses || []).map(function (x) { return '<div style="color:#A65E5E;font-size:12px;margin-top:3px;">🔍 ' + escapeHtml(x) + '</div>'; }).join('');
+              var aList = (nr.nextActions || []).map(function (x) { return '<div style="color:var(--dm-deep,#334155);font-size:12px;margin-top:3px;">🚀 ' + escapeHtml(x) + '</div>'; }).join('');
+              nHtml += '<details class="d-day-fold"' + nOpen + '>'
+                + '<summary>'
+                  + '<span class="d-day-fold-left">📅 ' + escapeHtml(formatHistDayLabel(nr.targetDate)) + ' <span class="d-badge ' + nBdg + '">' + escapeHtml(nr.trendLabel || nr.trend) + '</span></span>'
+                  + '<span class="d-day-fold-metrics"><span>总播 <b>' + dFmtNum(nm.dayTotalViews || 0) + '</b></span><span>均播 ' + dFmtNum(nm.dayAvgViews || 0) + ' (' + ((nm.growthPct || 0) >= 0 ? '+' : '') + (nm.growthPct || 0) + '%)</span><span style="color:#94a3b8;">▾</span></span>'
+                + '</summary>'
+                + '<div class="d-day-fold-body" style="padding:8px 11px;">'
+                  + '<div class="card-hint">当日发 ' + (nm.dayCount || 0) + ' 条 · 最高 ' + dFmtNum(nm.dayMaxViews || 0) + ' · 对比基线均播 ' + dFmtNum(nm.baseAvgViews || 0) + ' · 复盘于 ' + escapeHtml(nr.evaluatedAt || '') + '</div>'
+                  + wList + cList + aList
+                + '</div>'
+                + '</details>';
+            }
+            $('dramaNightlyWrap').innerHTML = nHtml;
+          }
+        }
+
         lastRecsCache = bundle.actionRecommendations || [];
         renderDramaRecsList();
 

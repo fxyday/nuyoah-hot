@@ -6366,6 +6366,7 @@
               + '<div class="btn-row" style="margin-top:8px;">'
               + '<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.work_title) + '">📋 复制标题</button>'
               + (t2.pinned_comment ? ('<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.pinned_comment) + '">💬 复制置顶评论</button>') : '')
+              + (t2.status !== 'PUBLISHED' && t2.status !== 'CANCELLED' ? ('<button type="button" class="btn btn-navy drama-correct-btn" data-tid="' + t2.id + '" data-accid="' + t2.account_id + '" data-dname="' + escapeHtml(String(t2.promo_drama_name || t2.drama_name || '').replace(/[《》]/g, '')) + '">✏️ 纠错剧名重发</button>') : '')
               + (t2.published_work_url ? ('<a class="btn btn-soft" href="' + escapeHtml(t2.published_work_url) + '" target="_blank">↗ 直达发布作品</a>') : '')
               + '</div></div>';
           }
@@ -6387,6 +6388,39 @@
           (function (b) {
             b.onclick = function () { copyText(b.getAttribute('data-copy'), '已复制文案'); };
           })(copyBtns[cb]);
+        }
+        var corrBtns = $('dramaTasksList').querySelectorAll('.drama-correct-btn');
+        for (var crb = 0; crb < corrBtns.length; crb++) {
+          (function (b) {
+            b.onclick = function () {
+              var tid = Number(b.getAttribute('data-tid'));
+              var aid = Number(b.getAttribute('data-accid')) || dramaSelectedAccountId || 1;
+              var oldN = b.getAttribute('data-dname') || '';
+              var input = window.prompt('请输入你在手机快手确认的正确短剧名称（不要带《》；确认后后台将自动3轮检索并挂载发布）：', oldN);
+              if (input === null) return;
+              var cleanN = String(input).replace(/[《》]/g, '').trim();
+              if (!cleanN) { showToast('剧名不能为空'); return; }
+              b.disabled = true;
+              b.textContent = '⏳ 3轮检索重发中...';
+              fetch(getLocalApiBase() + '/api/accounts/' + aid + '/tasks/' + tid + '/correct-and-retry', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ drama_name: cleanN, promo_drama_name: cleanN, publishNow: true })
+              })
+                .then(function (r) { if (!r.ok) throw new Error('local ' + r.status); return r.json(); })
+                .then(function (res) {
+                  showToast((res && res.message) || '纠错重试完成');
+                  fetchDramaDashboard(false, true);
+                })
+                .catch(function () {
+                  showToast('请在电脑端打开本页或 http://localhost:3789 点击「纠错剧名重发」直接触发PC后台3轮检索挂载');
+                })
+                .finally(function () {
+                  b.disabled = false;
+                  b.textContent = '✏️ 纠错剧名重发';
+                });
+            };
+          })(corrBtns[crb]);
         }
       }
 

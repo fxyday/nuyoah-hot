@@ -4409,7 +4409,29 @@
               body: JSON.stringify({ pushWeb: true })
             })
               .then(function (r) { return r.json(); })
-              .then(function () { fetchDramaDashboard(true, true); })
+              .then(function (syncRes) {
+                fetchDramaDashboard(false, true);
+                if (syncRes && Array.isArray(syncRes.results)) {
+                  var parts = [];
+                  var expiredNames = [];
+                  for (var si = 0; si < syncRes.results.length; si++) {
+                    var sr = syncRes.results[si];
+                    if (sr.ok) {
+                      parts.push(sr.nickname + '(+' + (sr.totalViewsDelta || 0) + '播放)');
+                    } else {
+                      parts.push(sr.nickname + '(同步受限)');
+                    }
+                    if (sr.creatorNeedsLogin || sr.needsLogin) expiredNames.push(sr.nickname);
+                  }
+                  var msg = '✅ 播放量已实时同步：' + parts.join(' / ');
+                  if (expiredNames.length) {
+                    msg += '（⚠️ ' + expiredNames.join('、') + ' 创作者中心需重扫码，已通过公开主页兜底同步播放）';
+                  }
+                  showToast(msg);
+                } else {
+                  showToast('已刷新最新快手短剧实时播放量与发布数据');
+                }
+              })
               .catch(function () { fetchDramaDashboard(true, false); })
               .finally(function () {
                 if (btnR) { btnR.disabled = false; btnR.textContent = '🔄 刷新成品'; }
@@ -4421,7 +4443,7 @@
               pushReviewsToGitHubCloud(false, function (ok) {
                 if (ok) {
                   showToast('☁️ 已通知家里电脑拉取最新双号播放量，约30秒自动刷新');
-                  pollCloudDramaUntilUpdated(prevAt, 6);
+                  pollCloudDramaUntilUpdated(prevAt, 6, 'views');
                 }
               }, {
                 requestSyncViewsOnly: true,
@@ -5644,9 +5666,22 @@
         var st = bundle.organicStats;
         var gate = bundle.trafficGate;
 
-        $('dramaAccPromoBadge').innerHTML = acc.can_promote_drama
+        var promoHtml = acc.can_promote_drama
           ? '<span class="d-badge d-badge-green">已开通短剧推广</span>'
           : '<span class="d-badge d-badge-amber">未满1000粉 · 冲粉期</span>';
+        if (acc.creator_login_state === 'EXPIRED') {
+          promoHtml += ' <span class="d-badge d-badge-red" title="播放量已通过公开主页自动兜底同步，但自动发布挂载需回本地工作台重新扫码">⚠️ 创作者登录过期（播放兜底正常 · 自动发需重扫）</span>';
+        }
+        $('dramaAccPromoBadge').innerHTML = promoHtml;
+        if ($('dramaSyncTxt')) {
+          var syncNote = '✓ ' + acc.nickname + ' 最近同步：' + (acc.last_synced_at || '--');
+          if (acc.creator_login_state === 'EXPIRED') {
+            syncNote += ' ｜ ⚠️ 创作者登录已失效（已自动用公开主页同步播放量，请在电脑端重扫码恢复自动发布）';
+          } else {
+            syncNote += '（发前/发后自动同步 · 点顶部刷新即刻拉取双号最新播放量）';
+          }
+          $('dramaSyncTxt').textContent = syncNote;
+        }
 
         var pLink = $('dramaAccProfileLink');
         if (acc.profile_url) {
@@ -7164,10 +7199,13 @@
 
       var remoteRefreshPollTimer = null;
 
-      function pollCloudDramaUntilUpdated(prevUpdatedAt, attemptsLeft) {
+      function pollCloudDramaUntilUpdated(prevUpdatedAt, attemptsLeft, mode) {
         if (remoteRefreshPollTimer) clearTimeout(remoteRefreshPollTimer);
+        var isViewsOnly = mode === 'views';
         if (attemptsLeft <= 0) {
-          showDramaStatusBox('dramaLiveActionStatus', 'ℹ️ 云端拉片指令已下发，若家里电脑刚完成扫描请稍后下拉刷新页面即可看到最新待审视频。');
+          showDramaStatusBox('dramaLiveActionStatus', isViewsOnly
+            ? 'ℹ️ 播放量刷新指令已下发，若家里电脑刚完成拉取请稍后点一次刷新即可看到最新数据。'
+            : 'ℹ️ 云端拉片指令已下发，若家里电脑刚完成扫描请稍后下拉刷新页面即可看到最新待审视频。');
           return;
         }
         remoteRefreshPollTimer = setTimeout(function () {
@@ -7182,15 +7220,19 @@
                 try { localStorage.setItem(DRAMA_CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
                 if ($('dramaSyncTime')) $('dramaSyncTime').textContent = obj.updatedAt;
                 renderDramaDashboard();
-                showDramaStatusBox('dramaLiveActionStatus', '✅ 手机外网远程更新完成！家里电脑已静默扫完最新爆款并回传（更新时间：' + obj.updatedAt + '），请直接审片！');
-                showToast('✅ 新一批待审视频已自动更新到手机！');
+                showDramaStatusBox('dramaLiveActionStatus', isViewsOnly
+                  ? '✅ 双号最新播放量已同步回传（更新时间：' + obj.updatedAt + '）！'
+                  : '✅ 手机外网远程更新完成！家里电脑已静默扫完最新爆款并回传（更新时间：' + obj.updatedAt + '），请直接审片！');
+                showToast(isViewsOnly ? '✅ 双号最新播放量已自动更新！' : '✅ 新一批待审视频已自动更新到手机！');
               } else {
-                showDramaStatusBox('dramaLiveActionStatus', '⏳ 家里电脑正在后台静默搜片并更新网站中，页面自动监测刷新（剩余监测 ' + (attemptsLeft - 1) + ' 次）...');
-                pollCloudDramaUntilUpdated(prevUpdatedAt, attemptsLeft - 1);
+                showDramaStatusBox('dramaLiveActionStatus', isViewsOnly
+                  ? '⏳ 家里电脑正在后台拉取双号最新播放量中，页面自动监测刷新（剩余监测 ' + (attemptsLeft - 1) + ' 次）...'
+                  : '⏳ 家里电脑正在后台静默搜片并更新网站中，页面自动监测刷新（剩余监测 ' + (attemptsLeft - 1) + ' 次）...');
+                pollCloudDramaUntilUpdated(prevUpdatedAt, attemptsLeft - 1, mode);
               }
             })
             .catch(function () {
-              pollCloudDramaUntilUpdated(prevUpdatedAt, attemptsLeft - 1);
+              pollCloudDramaUntilUpdated(prevUpdatedAt, attemptsLeft - 1, mode);
             });
         }, 15000);
       }

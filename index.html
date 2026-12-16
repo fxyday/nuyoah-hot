@@ -8017,7 +8017,7 @@
 
         // 1. Account Pills + Top Toutiao Sandbox Matrix Card
         var todayKey = analyticsData.today || (avail[0] || '');
-        var activeAccsCnt = accsAll.filter(function (a) { return a.status === 'active'; }).length;
+        var activeAccsCnt = accsAll.filter(function (a) { return a.status !== 'pending_login' && a.status !== 'NO_PROFILE' && a.status !== 'NEED_LOGIN'; }).length;
         var pendingAccsCnt = accsAll.length - activeAccsCnt;
         var todayAllArts = 0, todayAllReads = 0;
         for (var tci = 0; tci < accsAll.length; tci++) {
@@ -8033,9 +8033,11 @@
             var sa0 = accsAll[si0];
             var sClean = sa0.name.replace(/（待登录绑定）/, '');
             var sd0 = sa0.daily && todayKey ? sa0.daily[todayKey] : null;
-            var sTag = sa0.status === 'active'
+            var isPendingAcc = sa0.status === 'pending_login' || sa0.status === 'NO_PROFILE';
+            var isNeedLoginAcc = sa0.status === 'NEED_LOGIN';
+            var sTag = (!isPendingAcc && !isNeedLoginAcc)
               ? ('今日 ' + (sd0 ? sd0.total : 0) + '/50 篇 · ' + fmtNum(sd0 ? sd0.reads : 0) + ' 读')
-              : (sa0.status === 'NEED_LOGIN' ? '⚠️ 登录过期需重扫' : '待扫码绑定');
+              : (isNeedLoginAcc ? '⚠️ 登录过期需重扫' : '待扫码绑定');
             selOpts += '<option value="' + escapeHtml(sa0.id) + '"' + (anSelectedAccount === sa0.id ? ' selected' : '') + '>' + escapeHtml(sClean + '（' + sTag + '）') + '</option>';
           }
           anSel.innerHTML = selOpts;
@@ -8049,15 +8051,15 @@
             topBadge.textContent = '✅ ' + activeAccsCnt + ' 在线' + (pendingAccsCnt ? (' · ' + pendingAccsCnt + ' 待绑') : '');
           } else if (accs[0]) {
             var curA = accs[0];
-            if (curA.status === 'active') {
-              topBadge.className = 'an-status-pill ok';
-              topBadge.textContent = '✅ ' + (curA.channel === 'msedge' ? 'Edge' : 'Chrome') + ' 沙箱在线' + (curA.trialMode ? ' · 试跑期' : '');
-            } else if (curA.status === 'NEED_LOGIN') {
+            if (curA.status === 'NEED_LOGIN') {
               topBadge.className = 'an-status-pill warn';
               topBadge.textContent = '⚠️ 登录过期需重扫';
-            } else {
+            } else if (curA.status === 'pending_login' || curA.status === 'NO_PROFILE') {
               topBadge.className = 'an-status-pill wait';
               topBadge.textContent = '⏳ 待扫码绑定';
+            } else {
+              topBadge.className = 'an-status-pill ok';
+              topBadge.textContent = '✅ ' + (curA.channel === 'msedge' ? 'Edge' : 'Chrome') + ' 沙箱在线' + (curA.trialMode ? ' · 试跑期' : '');
             }
           }
         }
@@ -8077,8 +8079,9 @@
             var tImp = dToday ? (dToday.impressions || 0) : 0;
             var tFpRate = (dToday && tCount > 0) ? Math.round((dToday.firstPubCount || 0) / tCount * 100) : 0;
             var engineTxt = (a.channel === 'msedge') ? 'Edge沙箱' : 'Chrome沙箱';
-            var pillCls = a.status === 'active' ? 'ok' : (a.status === 'NEED_LOGIN' ? 'warn' : 'wait');
-            var pillTxt = a.status === 'active' ? '✅ 沙箱在线' : (a.status === 'NEED_LOGIN' ? '⚠️ 需重扫' : '⏳ 待绑定');
+            var isPendingCard = a.status === 'pending_login' || a.status === 'NO_PROFILE';
+            var pillCls = a.status === 'NEED_LOGIN' ? 'warn' : (isPendingCard ? 'wait' : 'ok');
+            var pillTxt = a.status === 'NEED_LOGIN' ? '⚠️ 需重扫' : (isPendingCard ? '⏳ 待绑定' : '✅ 沙箱在线');
             var lastPubTxt = a.lastPublishTimeToday ? ('最近 ' + a.lastPublishTimeToday) : (tCount > 0 ? '今日已发' : '今日未发');
             var slotsStr = Array.isArray(a.slots) && a.slots.length ? a.slots.join('/') : '--';
             var nextSlotTxt = a.nextSlot ? ('下档 ' + a.nextSlot) : ('排期 ' + slotsStr);
@@ -8108,7 +8111,7 @@
         var allBtn = document.createElement('button');
         allBtn.type = 'button';
         allBtn.className = 'an-pill' + (anSelectedAccount === 'ALL' ? ' active' : '');
-        allBtn.textContent = '全部账号汇总 (' + accsAll.filter(function (a) { return a.status === 'active'; }).length + ')';
+        allBtn.textContent = '全部账号汇总 (' + activeAccsCnt + ')';
         allBtn.onclick = function () { anSelectedAccount = 'ALL'; renderAnalytics(); };
         accWrap.appendChild(allBtn);
         for (var ai = 0; ai < accsAll.length; ai++) {
@@ -8116,14 +8119,14 @@
             var b = document.createElement('button');
             b.type = 'button';
             b.className = 'an-pill' + (anSelectedAccount === a.id ? ' active' : '');
-            var stTag = a.status === 'active' ? '' : ' · 待绑定';
+            var stTag = (a.status === 'pending_login' || a.status === 'NO_PROFILE') ? ' · 待绑定' : (a.status === 'NEED_LOGIN' ? ' · 需重扫' : '');
             b.textContent = a.name.replace(/（待登录绑定）/, '') + stTag;
             b.onclick = function () { anSelectedAccount = a.id; renderAnalytics(); };
             accWrap.appendChild(b);
           })(accsAll[ai]);
         }
         $('anAccSummaryHint').textContent = anSelectedAccount === 'ALL'
-          ? ('已激活 ' + accsAll.filter(function (a) { return a.status === 'active'; }).length + ' / 共 ' + accsAll.length + ' 席位')
+          ? ('已激活 ' + activeAccsCnt + ' / 共 ' + accsAll.length + ' 席位')
           : (accs[0] ? accs[0].role : '');
 
         // 2. Preset pills highlight & Date chips
@@ -8450,7 +8453,7 @@
 
         var accs = (analyticsData && Array.isArray(analyticsData.accounts)) ? analyticsData.accounts : [];
         if ($('mineAccCountBadge')) {
-          var actCnt = accs.filter(function (a) { return a.status === 'active'; }).length;
+          var actCnt = accs.filter(function (a) { return a.status !== 'pending_login' && a.status !== 'NO_PROFILE' && a.status !== 'NEED_LOGIN'; }).length;
           $('mineAccCountBadge').textContent = actCnt + ' 已激活 / ' + accs.length + ' 席位';
         }
         var wrap = $('mineAccountsList');
@@ -8461,9 +8464,11 @@
         }
         var todayKey = (analyticsData && analyticsData.today) || '';
         wrap.innerHTML = accs.map(function (a) {
-          var isActive = a.status === 'active';
-          var dotColor = isActive ? '#5e948c' : '#c89a5b';
-          var statusTxt = isActive ? '在线运行中' : '待扫码绑定';
+          var isPending = a.status === 'pending_login' || a.status === 'NO_PROFILE';
+          var isNeedLogin = a.status === 'NEED_LOGIN';
+          var isActive = !isPending && !isNeedLogin;
+          var dotColor = isActive ? '#5e948c' : (isNeedLogin ? '#a8564e' : '#c89a5b');
+          var statusTxt = isActive ? '在线运行中' : (isNeedLogin ? '登录过期需重扫' : '待扫码绑定');
           var todayObj = (a.daily && todayKey && a.daily[todayKey]) ? a.daily[todayKey] : null;
           var topRegs = (a.regionRanking || []).slice(0, 4).map(function (r) { return r.province; }).join(' / ');
           var sugHtml = (!isActive && a.suggestedNicknames && a.suggestedNicknames.length)

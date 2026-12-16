@@ -403,8 +403,8 @@
               </select>
             </div>
             <div>
-              <label class="label">错峰 3 档排期（逗号分隔）</label>
-              <input id="newAccSlots" class="input" value="09:00,14:00,19:00" />
+              <label class="label">错峰 5 档排期（逗号分隔）</label>
+              <input id="newAccSlots" class="input" value="08:00,11:00,14:00,17:00,20:00" />
             </div>
           </div>
           <label class="label">账号简介</label>
@@ -422,8 +422,8 @@
           <input id="editAccName" class="input" />
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div>
-              <label class="label">每日 3 档排期</label>
-              <input id="editAccSlots" class="input" placeholder="09:30,14:30,19:30" />
+              <label class="label">每日 5 档满额排期</label>
+              <input id="editAccSlots" class="input" placeholder="07:30,10:30,13:30,16:30,19:30" />
             </div>
             <div>
               <label class="label">发文审核模式</label>
@@ -459,7 +459,7 @@
       <div class="fold-head" data-fold="modSchedule">
         <div class="fold-left">
           <span class="fold-title">② 自动排期总控与一键静默发稿台</span>
-          <span id="mod2Hint" class="fold-sub">每号独立排期开关 · 今日 3 档时间轴 · 随时补发 1~10 篇</span>
+          <span id="mod2Hint" class="fold-sub">每号独立排期自动守护 · 到点自动发满 50 篇/日上限（缺稿自动采编） · 双号并发互不阻塞</span>
         </div>
         <div class="fold-right">
           <button type="button" class="pill-btn" data-fold-btn="modSchedule">收起 ▴</button>
@@ -802,8 +802,12 @@
         renderModule4Health();
         renderModule5Reviews();
 
-        // Auto-poll while a silent publish batch is actively running
-        if (st.activePublishJob && st.activePublishJob.status === 'RUNNING') {
+        // Auto-poll while ANY silent publish batch is actively running across accounts
+        var allJobs = (Array.isArray(st.activePublishJobs) && st.activePublishJobs.length)
+          ? st.activePublishJobs
+          : (st.activePublishJob ? [st.activePublishJob] : []);
+        var anyRunning = allJobs.some(function (j) { return j && j.status === 'RUNNING'; });
+        if (anyRunning) {
           if (!jobPollTimer) {
             jobPollTimer = setInterval(function () { fetchAdminState(true); }, 4000);
           }
@@ -820,22 +824,28 @@
 
       function renderPublishJobBanner() {
         var box = $('publishJobBanner');
-        var job = adminState && adminState.activePublishJob;
-        if (!job) { box.classList.add('hidden'); return; }
+        var jobs = (adminState && Array.isArray(adminState.activePublishJobs) && adminState.activePublishJobs.length)
+          ? adminState.activePublishJobs
+          : (adminState && adminState.activePublishJob ? [adminState.activePublishJob] : []);
+        jobs = jobs.filter(Boolean);
+        if (!jobs.length) { box.classList.add('hidden'); return; }
         box.classList.remove('hidden');
-        var stBadge = job.status === 'RUNNING'
-          ? '<span class="badge blue">🚀 后台静默发布中</span>'
-          : (job.status === 'DONE' ? '<span class="badge ok">✅ 全部发布完成</span>' : '<span class="badge warn">⚠️ 任务中止</span>');
-        var logsHtml = (job.logs || []).slice(-4).map(function (l) {
-          return '<div style="font-size:11px;color:#475569;margin-top:2px;">' + escapeHtml(l) + '</div>';
+        box.innerHTML = jobs.map(function (job, idx) {
+          var stBadge = job.status === 'RUNNING'
+            ? '<span class="badge blue">🚀 后台静默发布中</span>'
+            : (job.status === 'DONE' ? '<span class="badge ok">✅ 全部发布完成</span>' : '<span class="badge warn">⚠️ 任务中止</span>');
+          var logsHtml = (job.logs || []).slice(-3).map(function (l) {
+            return '<div style="font-size:11px;color:#475569;margin-top:2px;">' + escapeHtml(l) + '</div>';
+          }).join('');
+          return '<div style="' + (idx > 0 ? 'margin-top:10px;padding-top:9px;border-top:1px dashed #c6d8ec;' : '') + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+              '<strong>' + escapeHtml(job.accountName) + ' · 进度 ' + job.done + ' / ' + job.total + ' 篇</strong>' +
+              stBadge +
+            '</div>' +
+            '<div style="font-size:11.5px;color:var(--primary-deep);margin-top:3px;">当前：' + escapeHtml(job.currentTitle || '') + '</div>' +
+            logsHtml +
+          '</div>';
         }).join('');
-        box.innerHTML =
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-            '<strong>' + escapeHtml(job.accountName) + ' · 进度 ' + job.done + ' / ' + job.total + ' 篇</strong>' +
-            stBadge +
-          '</div>' +
-          '<div style="font-size:11.5px;color:var(--primary-deep);margin-top:3px;">当前：' + escapeHtml(job.currentTitle || '') + '</div>' +
-          logsHtml;
       }
 
       // MODULE 1: Multi-Account Sandbox & QR Login
@@ -910,9 +920,12 @@
             return '<div class="slot-chip ' + cls + '"><div style="font-weight:800;">' + escapeHtml(sl.slot) + '</div><div>' + lbl + '</div></div>';
           }).join('');
 
+          var maxDoneBadge = (a.dailyPlatformLimitReached || a.todayPublished >= a.dailyLimit)
+            ? ' <span class="badge ok">🎯 今日已达最大限额</span>'
+            : '';
           return '<div class="draft-card" style="margin-bottom:9px;">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-              '<div><strong>' + escapeHtml(clean) + '</strong> <span style="font-size:11px;color:var(--muted);">今日 ' + a.todayPublished + '/' + a.dailyLimit + ' 篇 · 首发 ' + a.firstPubRateToday + '%</span></div>' +
+              '<div><strong>' + escapeHtml(clean) + '</strong> <span style="font-size:11px;color:var(--muted);">今日 ' + a.todayPublished + '/' + a.dailyLimit + ' 篇 · 首发 ' + a.firstPubRateToday + '%</span>' + maxDoneBadge + '</div>' +
               '<button type="button" class="pill-btn ' + (isOn ? 'sage' : '') + '" data-toggle-sched="' + escapeHtml(a.id) + '" data-sched-next="' + (isOn ? 'false' : 'true') + '">' +
                 (isOn ? '自动排期：已开' : '自动排期：已关') +
               '</button>' +
@@ -1118,8 +1131,14 @@
           if (!h) {
             return '<div class="draft-card"><strong>' + escapeHtml(clean) + '</strong> <span class="badge wait">待体检</span><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">点击上方「🩺 一键全号静默体检」获取信用分、收益权益与赞赏解锁进度。</div></div>';
           }
-          var stCls = h.loginOk ? 'ok' : (h.status === 'EXPIRED' ? 'warn' : 'wait');
-          var stTxt = h.loginOk ? ('✅ ' + escapeHtml(h.authorLevel || '在线')) : (h.status === 'EXPIRED' ? '⚠️ 登录过期' : '⏳ 待扫码');
+          var stCls = (h.loginOk || h.status === 'BUSY') ? 'ok' : (h.status === 'EXPIRED' ? 'warn' : (h.status === 'ERROR' ? 'blue' : 'wait'));
+          var stTxt = h.loginOk
+            ? ('✅ ' + escapeHtml(h.authorLevel || '在线'))
+            : (h.status === 'BUSY'
+              ? '🚀 发稿中·在线'
+              : (h.status === 'EXPIRED'
+                ? '⚠️ 登录过期'
+                : (h.status === 'ERROR' ? 'ℹ️ 体检波动·已绑定' : '⏳ 待扫码')));
           var alertsHtml = (h.alerts && h.alerts.length)
             ? '<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:var(--danger-soft);border:1px solid #f0dad5;color:var(--danger);font-size:11.5px;line-height:1.5;">' +
                 h.alerts.map(function (al) { return '<div>⚠️ ' + escapeHtml(al) + '</div>'; }).join('') +

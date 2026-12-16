@@ -1448,6 +1448,96 @@
       gap: 6px;
       flex-shrink: 0;
     }
+    .an-select {
+      width: 100%;
+      border: 1px solid #dce3ec;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+    }
+    .an-select:focus {
+      border-color: #5b7fa6;
+    }
+    .an-matrix-actions {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .an-matrix-btn {
+      flex: 1;
+      min-width: 105px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid #dce3ec;
+      background: #f8fafc;
+      color: #334155;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .an-matrix-btn.primary {
+      background: #5b7fa6;
+      border-color: #5b7fa6;
+      color: #ffffff;
+    }
+    .an-matrix-btn.soft {
+      background: #ffffff;
+      border-color: #cbd8e6;
+      color: #365678;
+    }
+    .an-matrix-box {
+      margin-top: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e6ecf2;
+    }
+    .an-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .an-acc-mini {
+      cursor: pointer;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #e2e8f0;
+      background: #fafbfc;
+      font-size: 11.5px;
+      line-height: 1.55;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .an-acc-mini.active {
+      border-color: #5b7fa6;
+      background: #f4f8fc;
+    }
+    .an-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .an-status-pill.ok { background: #eaf4f1; color: #356159; }
+    .an-status-pill.warn { background: #faeeec; color: #a6544c; }
+    .an-status-pill.wait { background: #f7f1e5; color: #946d3a; }
     .mine-tool-item {
       display: flex;
       align-items: center;
@@ -1781,57 +1871,68 @@
       <h1 class="page-title">快手短剧可视化工作台</h1>
       <div class="page-sub">纯白极简几何界面 · 前置播放量复盘与自学习 · 电脑端通栏变现任务挂载与防打断发布台</div>
 
-      <!-- Account Selector & Direct Jump Card -->
+      <!-- Account Selector & Direct Jump Card (Mobile-Friendly Collapsible) -->
       <div class="card">
         <div class="card-head" style="margin-bottom:8px;">
-          <span class="card-title">当前快手账号</span>
-          <span id="dramaAccPromoBadge"></span>
-        </div>
-        <div class="field" style="margin-bottom:8px;">
-          <select id="dramaAccSelect" class="select"></select>
-        </div>
-        <div class="btn-row" style="margin-top:0;">
-          <a id="dramaAccProfileLink" href="#" target="_blank" rel="noopener" class="btn btn-primary">↗ 直达快手主页</a>
-          <button id="btnDramaSmartUpdate" type="button" class="btn btn-navy">🔄 一键更新(查账号+拉新片)</button>
-          <a id="dramaLocalStudioLink" href="http://localhost:3789" target="_blank" rel="noopener" class="btn btn-soft" style="padding:10px 11px;">🖥️ 剪辑台</a>
-        </div>
-        <div id="dramaLiveActionStatus" class="card-hint hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);font-weight:700;"></div>
-
-        <!-- Multi-Account Parallel Sandbox Status Strip (Zero Creator Center Switching!) -->
-        <div style="margin-top:10px;padding:9px 10px;border-radius:10px;background:#fff;border:1px solid var(--dm-border-s);">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:7px;">
-            <span style="font-size:12px;font-weight:800;color:var(--dm-deep);">🔀 多账号独立沙箱并行矩阵（免切号同时发布）</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button id="btnDramaParallelPublishAll" type="button" class="d-collapse-btn" style="background:var(--dm-accent);color:#fff;border-color:var(--dm-accent);">⚡ 全号并行发布</button>
-              <button id="btnDramaLoginExpired" type="button" class="d-collapse-btn" title="仅电脑端生效：为未登录账号弹出独立扫码窗，不顶掉其他已登录账号">🔑 仅扫过期号</button>
-            </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+            <span class="card-title">当前快手账号</span>
+            <span id="dramaAccPromoBadge"></span>
           </div>
-          <div id="dramaMultiAccGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px;"></div>
+          <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaAccCardFoldBody" data-open="收起账号区 ▴" data-close="展开账号区 ▾" style="white-space:nowrap;">收起账号区 ▴</button>
         </div>
-
-        <!-- Pinned Top Cross-Device Sync Bar (Always visible on Screen 1 across all sub-tabs!) -->
-        <div style="margin-top:10px;padding:9px 10px;border-radius:10px;background:var(--dm-soft);border:1px solid var(--dm-border-s);">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:7px;">
-            <span id="dramaCrossSyncBadge" style="font-size:11.5px;font-weight:700;color:var(--dm-deep);">⏳ 正在检测手机↔电脑同步通道...</span>
-            <button id="btnToggleCloudSyncDrawer" type="button" class="d-collapse-btn">☁️ 手机↔电脑同步设置 ▾</button>
+        <div id="dramaAccCardFoldBody">
+          <div class="field" style="margin-bottom:8px;">
+            <select id="dramaAccSelect" class="select"></select>
           </div>
           <div class="btn-row" style="margin-top:0;">
-            <button id="btnExportSyncCode" type="button" class="btn btn-soft" style="padding:7px 10px;font-size:12px;">📤 复制本机已审同步码</button>
-            <button id="btnImportSyncCode" type="button" class="btn btn-navy" style="padding:7px 10px;font-size:12px;">📥 粘贴导入手机已审记录</button>
+            <a id="dramaAccProfileLink" href="#" target="_blank" rel="noopener" class="btn btn-primary">↗ 直达快手主页</a>
+            <button id="btnDramaSmartUpdate" type="button" class="btn btn-navy">🔄 一键更新(查账号+拉新片)</button>
+            <a id="dramaLocalStudioLink" href="http://localhost:3789" target="_blank" rel="noopener" class="btn btn-soft" style="padding:10px 11px;">🖥️ 剪辑台</a>
           </div>
-          <div id="dramaCloudSyncDrawer" class="hidden" style="margin-top:9px;padding:10px 11px;border-radius:8px;background:#fff;border:1px dashed var(--dm-border-s);font-size:12px;line-height:1.55;">
-            <div style="font-weight:800;color:var(--dm-deep);margin-bottom:4px;">📱 手机与电脑自动同步方式（之前手机通过的记录已完整保留）：</div>
-            <div style="margin-bottom:6px;">
-              <b>方式 1（同 Wi-Fi 免配置 · 最简单）：</b>手机连和电脑同一个 Wi-Fi，点开
-              <a id="dramaLanDirectLink" href="http://10.10.1.6:3789/toutiao/?tab=drama" target="_blank" class="d-link">http://10.10.1.6:3789/toutiao/?tab=drama ↗</a>
-              （每次点「通过」秒级直写电脑后台并推送网站）。
+          <div id="dramaLiveActionStatus" class="card-hint hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);font-weight:700;"></div>
+
+          <!-- Multi-Account Parallel Sandbox Status Strip (Default Collapsed for Clean Mobile View!) -->
+          <div style="margin-top:10px;padding:9px 10px;border-radius:10px;background:#fff;border:1px solid var(--dm-border-s);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <span style="font-size:12px;font-weight:800;color:var(--dm-deep);">🔀 多账号独立沙箱并行矩阵</span>
+                <span id="dramaMultiAccSummary" style="font-size:11px;color:#64748b;">点击右侧展开查看各号状态</span>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                <button id="btnDramaParallelPublishAll" type="button" class="d-collapse-btn" style="background:var(--dm-accent);color:#fff;border-color:var(--dm-accent);white-space:nowrap;">⚡ 并行发布</button>
+                <button id="btnDramaLoginExpired" type="button" class="d-collapse-btn" style="white-space:nowrap;" title="仅电脑端生效：为未登录账号弹出独立扫码窗，不顶掉其他已登录账号">🔑 仅扫过期号</button>
+                <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaMultiAccFoldBody" data-open="收起矩阵 ▴" data-close="展开矩阵 ▾" style="white-space:nowrap;">展开矩阵 ▾</button>
+              </div>
             </div>
-            <div>
-              <b>方式 2（手机 4G/外网永久云同步）：</b>粘贴一次你的 GitHub 仓库写入 Token（仅存当前设备浏览器，绝不上传代码），外网点通过电脑 1 分钟内自动同步：
-              <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
-                <input id="dramaGhTokenInput" type="password" class="d-review-input" placeholder="粘贴 GitHub Token (ghp_... / github_pat_...)" />
-                <button id="btnSaveGhTokenAndSync" type="button" class="btn btn-primary" style="padding:6px 10px;font-size:12px;">💾 保存并立即同步云端</button>
-                <button id="btnClearGhToken" type="button" class="btn btn-soft" style="padding:6px 9px;font-size:12px;">清除</button>
+            <div id="dramaMultiAccFoldBody" class="hidden" style="margin-top:8px;">
+              <div id="dramaMultiAccGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px;"></div>
+            </div>
+          </div>
+
+          <!-- Pinned Top Cross-Device Sync Bar (Compact 1-Line Default, Expandable Drawer) -->
+          <div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--dm-soft);border:1px solid var(--dm-border-s);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <span id="dramaCrossSyncBadge" style="font-size:11.5px;font-weight:700;color:var(--dm-deep);">⏳ 正在检测手机↔电脑同步通道...</span>
+              <button id="btnToggleCloudSyncDrawer" type="button" class="d-collapse-btn" style="white-space:nowrap;">☁️ 同步与导入 ▾</button>
+            </div>
+            <div id="dramaCloudSyncDrawer" class="hidden" style="margin-top:9px;padding:10px 11px;border-radius:8px;background:#fff;border:1px dashed var(--dm-border-s);font-size:12px;line-height:1.55;">
+              <div class="btn-row" style="margin-top:0;margin-bottom:9px;">
+                <button id="btnExportSyncCode" type="button" class="btn btn-soft" style="padding:7px 10px;font-size:12px;">📤 复制本机已审同步码</button>
+                <button id="btnImportSyncCode" type="button" class="btn btn-navy" style="padding:7px 10px;font-size:12px;">📥 粘贴导入手机已审记录</button>
+              </div>
+              <div style="font-weight:800;color:var(--dm-deep);margin-bottom:4px;">📱 手机与电脑自动同步方式（之前手机通过的记录已完整保留）：</div>
+              <div style="margin-bottom:6px;">
+                <b>方式 1（同 Wi-Fi 免配置 · 最简单）：</b>手机连和电脑同一个 Wi-Fi，点开
+                <a id="dramaLanDirectLink" href="http://10.10.1.6:3789/toutiao/?tab=drama" target="_blank" class="d-link">http://10.10.1.6:3789/toutiao/?tab=drama ↗</a>
+                （每次点「通过」秒级直写电脑后台并推送网站）。
+              </div>
+              <div>
+                <b>方式 2（手机 4G/外网永久云同步）：</b>粘贴一次你的 GitHub 仓库写入 Token（仅存当前设备浏览器，绝不上传代码），外网点通过电脑 1 分钟内自动同步：
+                <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                  <input id="dramaGhTokenInput" type="password" class="d-review-input" placeholder="粘贴 GitHub Token (ghp_... / github_pat_...)" />
+                  <button id="btnSaveGhTokenAndSync" type="button" class="btn btn-primary" style="padding:6px 10px;font-size:12px;">💾 保存并立即同步云端</button>
+                  <button id="btnClearGhToken" type="button" class="btn btn-soft" style="padding:6px 9px;font-size:12px;">清除</button>
+                </div>
               </div>
             </div>
           </div>
@@ -2266,15 +2367,51 @@
         </div>
       </div>
 
-      <!-- Account Filter + Date Picker Card (Collapsible) -->
-      <div id="anCardFilter" class="an-card an-fold-card">
-        <div class="an-fold-head" data-an-fold="anCardFilter">
+      <!-- Toutiao Multi-Account Sandbox Matrix Workbench Card (Pure-White Low-Saturation, Collapsible) -->
+      <div id="anCardMatrix" class="an-card an-fold-card">
+        <div class="an-fold-head" data-an-fold="anCardMatrix">
           <div class="an-fold-head-left">
-            <span class="an-card-title">① 账号与日期筛选</span>
-            <span id="anAccSummaryHint" class="an-card-hint">全部账号</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="an-card-title">当前头条账号与多号沙箱状态</span>
+              <span id="anAccStatusBadge" class="an-status-pill ok">加载中...</span>
+            </div>
+            <span id="anMatrixHeaderSub" class="an-card-hint">独立 Chrome/Edge 沙箱隔离 · 实时查看各号发稿与下档排期</span>
           </div>
           <div class="an-fold-head-right">
-            <button type="button" class="an-fold-btn" data-an-fold="anCardFilter">收起 ▴</button>
+            <button type="button" class="an-fold-btn" data-an-fold="anCardMatrix">收起 ▴</button>
+          </div>
+        </div>
+        <div class="an-fold-body">
+          <select id="anAccSelect" class="an-select"></select>
+          <div class="an-matrix-actions">
+            <a href="https://mp.toutiao.com/profile_v4/index" target="_blank" rel="noopener" class="an-matrix-btn primary">↗ 直达头条后台</a>
+            <button id="anMatrixSyncBtn" type="button" class="an-matrix-btn soft">🔄 实时同步前台</button>
+            <button id="anMatrixGoArticlesBtn" type="button" class="an-matrix-btn">📝 查看成品库</button>
+          </div>
+          <div class="an-matrix-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <div style="display:flex;flex-direction:column;gap:1px;min-width:0;">
+                <span style="font-size:12px;font-weight:700;color:#1e293b;">🔀 头条多账号独立沙箱并行矩阵</span>
+                <span id="anMatrixSummary" style="font-size:11px;color:#64748b;">统计中...</span>
+              </div>
+              <button id="anToggleMatrixGridBtn" type="button" class="an-fold-btn">收起矩阵 ▴</button>
+            </div>
+            <div id="anMatrixGridWrap">
+              <div id="anMultiAccGrid" class="an-matrix-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Filter + Date Picker Card (Collapsible, Default Collapsed since Top Selector handles quick switch!) -->
+      <div id="anCardFilter" class="an-card an-fold-card is-collapsed">
+        <div class="an-fold-head" data-an-fold="anCardFilter">
+          <div class="an-fold-head-left">
+            <span class="an-card-title">① 账号标签与日期筛选</span>
+            <span id="anAccSummaryHint" class="an-card-hint">全部账号 · 近7天</span>
+          </div>
+          <div class="an-fold-head-right">
+            <button type="button" class="an-fold-btn" data-an-fold="anCardFilter">展开 ▾</button>
           </div>
         </div>
         <div class="an-fold-body">
@@ -5722,6 +5859,8 @@
         var multiGrid = $('dramaMultiAccGrid');
         if (multiGrid) {
           var mgHtml = '';
+          var dOnlineCnt = 0;
+          var dExpireCnt = 0;
           for (var mi = 0; mi < dramaData.accounts.length; mi++) {
             var mb = dramaData.accounts[mi];
             var ma = mb.account;
@@ -5736,6 +5875,7 @@
             }
             var isCur = ma.id === dramaSelectedAccountId;
             var lState = ma.creator_login_state || 'UNKNOWN';
+            if (lState === 'OK') dOnlineCnt++; else dExpireCnt++;
             var lBadge = lState === 'OK'
               ? '<span class="d-badge d-badge-green">✅ 沙箱在线</span>'
               : (lState === 'MISMATCH'
@@ -5756,6 +5896,9 @@
               + '</div>';
           }
           multiGrid.innerHTML = mgHtml;
+          if ($('dramaMultiAccSummary')) {
+            $('dramaMultiAccSummary').textContent = '共 ' + dramaData.accounts.length + ' 号 · 在线 ' + dOnlineCnt + (dExpireCnt ? (' · 待扫 ' + dExpireCnt) : ' · 全在线');
+          }
           var mCards = multiGrid.querySelectorAll('[data-switch-acc]');
           for (var mci = 0; mci < mCards.length; mci++) {
             (function (el) {
@@ -7232,7 +7375,7 @@
           if (!dr) return;
           var willOpen = dr.classList.contains('hidden');
           dr.classList.toggle('hidden', !willOpen);
-          $('btnToggleCloudSyncDrawer').textContent = willOpen ? '收起同步设置 ▴' : '☁️ 手机↔电脑同步 ▾';
+          $('btnToggleCloudSyncDrawer').textContent = willOpen ? '收起同步 ▴' : '☁️ 同步与导入 ▾';
         };
       }
       if ($('btnSaveGhTokenAndSync')) {
@@ -7703,7 +7846,94 @@
         var selSet = {};
         for (var i = 0; i < anSelectedDates.length; i++) selSet[anSelectedDates[i]] = true;
 
-        // 1. Account Pills
+        // 1. Account Pills + Top Toutiao Sandbox Matrix Card
+        var todayKey = analyticsData.today || (avail[0] || '');
+        var activeAccsCnt = accsAll.filter(function (a) { return a.status === 'active'; }).length;
+        var pendingAccsCnt = accsAll.length - activeAccsCnt;
+        var todayAllArts = 0, todayAllReads = 0;
+        for (var tci = 0; tci < accsAll.length; tci++) {
+          var tdObj = accsAll[tci].daily && todayKey ? accsAll[tci].daily[todayKey] : null;
+          if (tdObj) { todayAllArts += tdObj.total || 0; todayAllReads += tdObj.reads || 0; }
+        }
+
+        // Sync top dropdown selector
+        var anSel = $('anAccSelect');
+        if (anSel) {
+          var selOpts = '<option value="ALL"' + (anSelectedAccount === 'ALL' ? ' selected' : '') + '>全部头条账号汇总（' + activeAccsCnt + ' 在线 · 今日 ' + todayAllArts + ' 篇 / ' + fmtNum(todayAllReads) + ' 读）</option>';
+          for (var si0 = 0; si0 < accsAll.length; si0++) {
+            var sa0 = accsAll[si0];
+            var sClean = sa0.name.replace(/（待登录绑定）/, '');
+            var sd0 = sa0.daily && todayKey ? sa0.daily[todayKey] : null;
+            var sTag = sa0.status === 'active'
+              ? ('今日 ' + (sd0 ? sd0.total : 0) + '/50 篇 · ' + fmtNum(sd0 ? sd0.reads : 0) + ' 读')
+              : (sa0.status === 'NEED_LOGIN' ? '⚠️ 登录过期需重扫' : '待扫码绑定');
+            selOpts += '<option value="' + escapeHtml(sa0.id) + '"' + (anSelectedAccount === sa0.id ? ' selected' : '') + '>' + escapeHtml(sClean + '（' + sTag + '）') + '</option>';
+          }
+          anSel.innerHTML = selOpts;
+        }
+
+        // Top badge & matrix summary
+        var topBadge = $('anAccStatusBadge');
+        if (topBadge) {
+          if (anSelectedAccount === 'ALL') {
+            topBadge.className = 'an-status-pill ' + (activeAccsCnt > 0 ? 'ok' : 'wait');
+            topBadge.textContent = '✅ ' + activeAccsCnt + ' 在线' + (pendingAccsCnt ? (' · ' + pendingAccsCnt + ' 待绑') : '');
+          } else if (accs[0]) {
+            var curA = accs[0];
+            if (curA.status === 'active') {
+              topBadge.className = 'an-status-pill ok';
+              topBadge.textContent = '✅ ' + (curA.channel === 'msedge' ? 'Edge' : 'Chrome') + ' 沙箱在线' + (curA.trialMode ? ' · 试跑期' : '');
+            } else if (curA.status === 'NEED_LOGIN') {
+              topBadge.className = 'an-status-pill warn';
+              topBadge.textContent = '⚠️ 登录过期需重扫';
+            } else {
+              topBadge.className = 'an-status-pill wait';
+              topBadge.textContent = '⏳ 待扫码绑定';
+            }
+          }
+        }
+        if ($('anMatrixSummary')) {
+          $('anMatrixSummary').textContent = '共 ' + accsAll.length + ' 席位 · 在线 ' + activeAccsCnt + ' · 今日合计 ' + todayAllArts + ' 篇 / ' + fmtNum(todayAllReads) + ' 读';
+        }
+
+        // Render Toutiao Multi-Account Sandbox Matrix cards
+        var anGrid = $('anMultiAccGrid');
+        if (anGrid) {
+          anGrid.innerHTML = accsAll.map(function (a) {
+            var isCur = anSelectedAccount === a.id;
+            var cleanNm = a.name.replace(/（待登录绑定）/, '');
+            var dToday = (a.daily && todayKey) ? a.daily[todayKey] : null;
+            var tCount = dToday ? (dToday.total || 0) : 0;
+            var tReads = dToday ? (dToday.reads || 0) : 0;
+            var tImp = dToday ? (dToday.impressions || 0) : 0;
+            var tFpRate = (dToday && tCount > 0) ? Math.round((dToday.firstPubCount || 0) / tCount * 100) : 0;
+            var engineTxt = (a.channel === 'msedge') ? 'Edge沙箱' : 'Chrome沙箱';
+            var pillCls = a.status === 'active' ? 'ok' : (a.status === 'NEED_LOGIN' ? 'warn' : 'wait');
+            var pillTxt = a.status === 'active' ? '✅ 沙箱在线' : (a.status === 'NEED_LOGIN' ? '⚠️ 需重扫' : '⏳ 待绑定');
+            var lastPubTxt = a.lastPublishTimeToday ? ('最近 ' + a.lastPublishTimeToday) : (tCount > 0 ? '今日已发' : '今日未发');
+            var slotsStr = Array.isArray(a.slots) && a.slots.length ? a.slots.join('/') : '--';
+            var nextSlotTxt = a.nextSlot ? ('下档 ' + a.nextSlot) : ('排期 ' + slotsStr);
+            return '<div class="an-acc-mini' + (isCur ? ' active' : '') + '" data-an-acc-card="' + escapeHtml(a.id) + '">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;">' +
+                '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + ' <span style="font-weight:500;color:#64748b;font-size:10.5px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
+                '<span class="an-status-pill ' + pillCls + '">' + pillTxt + '</span>' +
+              '</div>' +
+              '<div style="color:#475569;">今日 <b>' + tCount + '/50</b>篇 · 阅读 <b>' + fmtNum(tReads) + '</b> · 展现 <b>' + fmtNum(tImp) + '</b>' + (tCount > 0 ? (' · 首发 <b>' + tFpRate + '%</b>') : '') + '</div>' +
+              '<div style="color:#64748b;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(lastPubTxt + ' · ' + nextSlotTxt + (a.trialMode ? ' · 地区试跑' : '')) + '</div>' +
+            '</div>';
+          }).join('');
+          var anCards = anGrid.querySelectorAll('[data-an-acc-card]');
+          for (var aci = 0; aci < anCards.length; aci++) {
+            (function (el) {
+              el.onclick = function () {
+                var tid = el.getAttribute('data-an-acc-card');
+                anSelectedAccount = (anSelectedAccount === tid) ? 'ALL' : tid;
+                renderAnalytics();
+              };
+            })(anCards[aci]);
+          }
+        }
+
         var accWrap = $('anAccPills');
         accWrap.innerHTML = '';
         var allBtn = document.createElement('button');
@@ -8123,7 +8353,7 @@
       }
 
       // Collapsible accordion controls for Analytics Dashboard
-      var AN_FOLD_IDS = ['anCardFilter', 'anCardTiers', 'anCardBar', 'anCardDonut', 'anCardCompare', 'anCardDetails', 'anCardReview'];
+      var AN_FOLD_IDS = ['anCardMatrix', 'anCardFilter', 'anCardTiers', 'anCardBar', 'anCardDonut', 'anCardCompare', 'anCardDetails', 'anCardReview'];
       var REVIEWS_CACHE_KEY = 'studio_nightly_reviews_v1';
       var nightlyReviewsData = null;
       var anSelectedReviewDate = '';
@@ -8392,6 +8622,19 @@
       }
 
       // Bind Analytics & Mine controls
+      if ($('anAccSelect')) $('anAccSelect').onchange = function () {
+        anSelectedAccount = $('anAccSelect').value || 'ALL';
+        renderAnalytics();
+      };
+      if ($('anMatrixSyncBtn')) $('anMatrixSyncBtn').onclick = function () { triggerToutiaoLiveRefresh(); };
+      if ($('anMatrixGoArticlesBtn')) $('anMatrixGoArticlesBtn').onclick = function () { switchTab('articles'); };
+      if ($('anToggleMatrixGridBtn')) $('anToggleMatrixGridBtn').onclick = function () {
+        var wrap = $('anMatrixGridWrap');
+        if (!wrap) return;
+        var willShow = wrap.classList.contains('hidden');
+        wrap.classList.toggle('hidden', !willShow);
+        $('anToggleMatrixGridBtn').textContent = willShow ? '收起矩阵 ▴' : '展开矩阵 ▾';
+      };
       if ($('anRefreshBtn')) $('anRefreshBtn').onclick = function () { triggerToutiaoLiveRefresh(); };
       if ($('anMultiToggleBtn')) $('anMultiToggleBtn').onclick = function () {
         anMultiSelectMode = !anMultiSelectMode;

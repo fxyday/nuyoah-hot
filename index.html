@@ -2363,6 +2363,23 @@
           <div id="anDetailList"></div>
         </div>
       </div>
+
+      <!-- Nightly Trend Review & Auto-Evolution Log (Default Collapsed) -->
+      <div id="anCardReview" class="an-card an-fold-card is-collapsed">
+        <div class="an-fold-head" data-an-fold="anCardReview">
+          <div class="an-fold-head-left">
+            <span class="an-card-title">⑧ 每日复盘与自动进化日志（每晚 23:30 自动巡检）</span>
+            <span id="anReviewHeadHint" class="an-card-hint">对比昨日与前3日均值 · 下滑查根因 · 增长学优势</span>
+          </div>
+          <div class="an-fold-head-right">
+            <button type="button" class="an-fold-btn" data-an-fold="anCardReview">展开 ▾</button>
+          </div>
+        </div>
+        <div class="an-fold-body">
+          <div id="anReviewDatePills" class="an-pill-row"></div>
+          <div id="anReviewContent"></div>
+        </div>
+      </div>
     </div>
 
     <!-- ==================== TAB: MINE (MY ACCOUNTS, EXTERNAL SYNC & TOOLBOX) ==================== -->
@@ -7791,7 +7808,97 @@
       }
 
       // Collapsible accordion controls for Analytics Dashboard
-      var AN_FOLD_IDS = ['anCardFilter', 'anCardTiers', 'anCardBar', 'anCardDonut', 'anCardCompare', 'anCardDetails'];
+      var AN_FOLD_IDS = ['anCardFilter', 'anCardTiers', 'anCardBar', 'anCardDonut', 'anCardCompare', 'anCardDetails', 'anCardReview'];
+      var REVIEWS_CACHE_KEY = 'studio_nightly_reviews_v1';
+      var nightlyReviewsData = null;
+      var anSelectedReviewDate = '';
+
+      function renderNightlyReviews() {
+        var wrap = $('anReviewContent');
+        var pillsWrap = $('anReviewDatePills');
+        var headHint = $('anReviewHeadHint');
+        if (!wrap || !pillsWrap) return;
+        var list = (nightlyReviewsData && Array.isArray(nightlyReviewsData.reviews)) ? nightlyReviewsData.reviews : [];
+        if (!list.length) {
+          pillsWrap.innerHTML = '';
+          wrap.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:16px;font-size:12px;">暂无夜间复盘记录，每晚 23:30 将自动对比当日趋势并写入次日策略</div>';
+          return;
+        }
+        if (!anSelectedReviewDate || !list.some(function (r) { return r.date === anSelectedReviewDate; })) {
+          anSelectedReviewDate = list[0].date;
+        }
+        pillsWrap.innerHTML = '';
+        for (var i = 0; i < list.length; i++) {
+          (function (rv) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'an-pill small' + (anSelectedReviewDate === rv.date ? ' active' : '');
+            var icon = rv.overallTrend === 'GROWING' ? '📈' : (rv.overallTrend === 'DECLINING' ? '📉' : '➡️');
+            b.textContent = icon + ' ' + rv.date.slice(5);
+            b.onclick = function () { anSelectedReviewDate = rv.date; renderNightlyReviews(); };
+            pillsWrap.appendChild(b);
+          })(list[i]);
+        }
+
+        var cur = list.find(function (r) { return r.date === anSelectedReviewDate; }) || list[0];
+        if (headHint) {
+          var ovTxt = cur.overallTrend === 'GROWING' ? '📈 增长' : (cur.overallTrend === 'DECLINING' ? '📉 下滑预警' : '➡️ 持平/基线');
+          headHint.textContent = '最新 ' + cur.date + ' · ' + ovTxt + ' · ' + (cur.summary ? (cur.summary.totalArticles + '篇 / ' + fmtNum(cur.summary.totalReads) + '阅读') : '');
+        }
+
+        var accList = cur.accounts || [];
+        var html = '<div style="font-size:11px;color:#64748b;margin-bottom:8px;">生成时间：' + escapeHtml(cur.generatedAt || '') + ' · 结论已自动同步至次日 08:00 / 09:30 发稿策略</div>';
+        for (var ai = 0; ai < accList.length; ai++) {
+          var a = accList[ai];
+          var badgeBg = '#eef3f8', badgeFg = '#4a6b8a', badgeTxt = '➡️ 基本持平';
+          if (a.trend === 'GROWING') { badgeBg = '#eaf4f1'; badgeFg = '#3d7068'; badgeTxt = '📈 增长趋势'; }
+          else if (a.trend === 'DECLINING') { badgeBg = '#faeeec'; badgeFg = '#a6544c'; badgeTxt = '📉 下滑预警'; }
+          else if (a.trend === 'BASELINE') { badgeBg = '#f7f1e5'; badgeFg = '#946d3a'; badgeTxt = '🌱 首日建基线'; }
+          var deltaStr = (a.vsPrev3Pct !== null && a.vsPrev3Pct !== undefined)
+            ? (' · 较前' + (a.baseline && a.baseline.prev3Avg ? a.baseline.prev3Avg.days : 3) + '日均读 ' + (a.vsPrev3Pct >= 0 ? '+' : '') + a.vsPrev3Pct + '%')
+            : '';
+          html += '<div style="border:1px solid #e6ecf2;border-radius:11px;padding:11px;margin-bottom:9px;background:#fcfdff;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+              '<strong style="font-size:13px;color:#1e293b;">' + escapeHtml(a.accountName || a.accountId) + '</strong>' +
+              '<span class="an-badge" style="background:' + badgeBg + ';color:' + badgeFg + ';">' + badgeTxt + deltaStr + '</span>' +
+            '</div>' +
+            '<div style="font-size:11px;color:#475569;margin-bottom:7px;line-height:1.6;">' +
+              '今日 <strong>' + (a.today ? a.today.total : 0) + '</strong> 篇 · 总阅读 <strong>' + fmtNum(a.today ? a.today.reads : 0) + '</strong> · 篇均 <strong>' + fmtNum(a.today ? a.today.avgReads : 0) + '</strong> · CTR <strong>' + (a.today ? a.today.ctr : 0) + '%</strong> · 首发率 <strong>' + (a.today ? a.today.firstPubRate : 0) + '%</strong>' +
+            '</div>';
+          if (a.causes && a.causes.length) {
+            html += '<div style="font-size:11.5px;color:#8f4a43;background:#fdf6f5;border:1px solid #f2dfd9;border-radius:8px;padding:7px 9px;margin-bottom:6px;line-height:1.55;">' +
+              '<strong>🔍 根因诊断：</strong>' + a.causes.map(function (c) { return '<div style="margin-top:2px;">• ' + escapeHtml(c) + '</div>'; }).join('') +
+            '</div>';
+          }
+          if (a.strengths && a.strengths.length) {
+            html += '<div style="font-size:11.5px;color:#356159;background:#f4faf8;border:1px solid #dcece7;border-radius:8px;padding:7px 9px;margin-bottom:6px;line-height:1.55;">' +
+              '<strong>✨ 优势沉淀：</strong>' + a.strengths.map(function (s) { return '<div style="margin-top:2px;">• ' + escapeHtml(s) + '</div>'; }).join('') +
+            '</div>';
+          }
+          if (a.nextActions && a.nextActions.length) {
+            html += '<div style="font-size:11.5px;color:#365678;background:#f3f7fb;border:1px solid #dce6f0;border-radius:8px;padding:7px 9px;line-height:1.55;">' +
+              '<strong>🎯 次日自动执行优化：</strong>' + a.nextActions.map(function (n) { return '<div style="margin-top:2px;">• ' + escapeHtml(n) + '</div>'; }).join('') +
+            '</div>';
+          }
+          html += '</div>';
+        }
+        wrap.innerHTML = html;
+      }
+
+      function fetchNightlyReviews() {
+        fetchJsonRealtime('nightly-reviews.json')
+          .then(function (data) {
+            nightlyReviewsData = data;
+            try { localStorage.setItem(REVIEWS_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+            renderNightlyReviews();
+          })
+          .catch(function () {
+            try {
+              var cached = localStorage.getItem(REVIEWS_CACHE_KEY);
+              if (cached) { nightlyReviewsData = JSON.parse(cached); renderNightlyReviews(); }
+            } catch (e) {}
+          });
+      }
       function setAnFold(cardId, expanded) {
         var card = $(cardId);
         if (!card) return;
@@ -7830,7 +7937,7 @@
       syncAnToggleAllBtn();
 
       // Bind Analytics & Mine controls
-      if ($('anRefreshBtn')) $('anRefreshBtn').onclick = function () { fetchAccountStats(true); };
+      if ($('anRefreshBtn')) $('anRefreshBtn').onclick = function () { fetchAccountStats(true); fetchNightlyReviews(); };
       if ($('anMultiToggleBtn')) $('anMultiToggleBtn').onclick = function () {
         anMultiSelectMode = !anMultiSelectMode;
         renderAnalytics();
@@ -7857,6 +7964,7 @@
       if ($('mineSyncNowBtn')) $('mineSyncNowBtn').onclick = function () {
         fetchArticles(true);
         fetchAccountStats(true);
+        fetchNightlyReviews();
       };
 
       loadCache();
@@ -7864,6 +7972,7 @@
       renderArticles();
       fetchArticles(false);
       fetchAccountStats(false);
+      fetchNightlyReviews();
       fetchDramaDashboard(false);
 
       // Manual refresh only via top-right / Mine refresh buttons (no background auto-polling)

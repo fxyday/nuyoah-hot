@@ -2231,7 +2231,7 @@
         <div style="font-size:12px;color:#475569;line-height:1.65;margin-bottom:10px;">
           <div>• 文章库最新同步：<strong id="mineArtSyncTime" style="color:#1e293b;">--</strong>（共 <span id="mineArtCnt">0</span> 篇近7天成品）</div>
           <div>• 阅读看板最新同步：<strong id="mineStatsSyncTime" style="color:#1e293b;">--</strong></div>
-          <div>• 同步通道：GitHub Raw 秒级云端直读 + Pages 兜底，手机停留页面时每 60 秒自动静默刷新。</div>
+          <div>• 同步通道：GitHub Raw 秒级云端直读 + Pages 兜底，打开页面或点击右上角/下方刷新按钮即可手动实时拉取最新动态。</div>
         </div>
         <button id="mineSyncNowBtn" type="button" class="an-pill active" style="width:100%;padding:9px 12px;border-radius:10px;">🔄 立即拉取最新文章与阅读数据</button>
       </div>
@@ -7277,17 +7277,7 @@
       fetchAccountStats(false);
       fetchDramaDashboard(false);
 
-      // Silent 60s external-network auto-refresh while page is visible on mobile/PC
-      setInterval(function () {
-        if (document.visibilityState === 'visible') {
-          fetchArticles(false);
-          if (activeMainTab === 'drama') {
-            fetchDramaDashboard(false, pcBackendOnline);
-          } else if (activeMainTab === 'analytics' || activeMainTab === 'mine') {
-            fetchAccountStats(false);
-          }
-        }
-      }, 60000);
+      // Manual refresh only via top-right / Mine refresh buttons (no background auto-polling)
 
       // Support ?tab=analytics / ?tab=mine / ?tab=drama direct jump
       try {

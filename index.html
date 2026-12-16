@@ -966,6 +966,113 @@
       cursor: pointer;
       font-family: inherit;
     }
+    .d-date-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .d-date-pill {
+      border: 1px solid var(--dm-border-s, #d1d5db);
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .d-date-pill.active {
+      background: var(--dm-accent, #5C7C99);
+      color: #FFFFFF;
+      border-color: var(--dm-accent, #5C7C99);
+    }
+    .d-date-pick-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+    .d-date-pick-row .select, .d-date-pick-row .input {
+      padding: 6px 9px;
+      font-size: 12px;
+      border-radius: 7px;
+      background: #FFFFFF;
+      border: 1px solid var(--dm-border-s, #d1d5db);
+    }
+    .d-hist-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .d-hist-kpi-box {
+      background: var(--dm-soft, #f8fafc);
+      border: 1px solid var(--dm-border-s, #e2e8f0);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .d-hist-kpi-lbl {
+      font-size: 10.5px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .d-hist-kpi-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.25;
+    }
+    .d-day-fold {
+      border: 1px solid var(--dm-border-s, #e2e8f0);
+      border-radius: 8px;
+      background: #FFFFFF;
+      margin-bottom: 7px;
+      overflow: hidden;
+    }
+    .d-day-fold > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 11px;
+      background: var(--dm-soft, #f8fafc);
+      font-size: 12px;
+      color: #334155;
+      user-select: none;
+    }
+    .d-day-fold > summary::-webkit-details-marker { display: none; }
+    .d-day-fold[open] > summary {
+      border-bottom: 1px solid var(--dm-border-s, #e2e8f0);
+    }
+    .d-day-fold-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+    .d-day-fold-metrics {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: #475569;
+    }
+    .d-day-fold-body {
+      overflow-x: auto;
+      padding: 2px 4px 4px;
+    }
+    @media (max-width: 520px) {
+      .d-hist-kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .d-date-pick-row { grid-template-columns: 1fr; }
+    }
     .d-review-bar {
       display: flex;
       flex-wrap: wrap;
@@ -1776,31 +1883,42 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">🔎 历史作品播放量明细（每次查阅先复盘）</span>
+            <span class="card-title">🔎 历史作品播放量明细（按日查询）</span>
             <div style="display:flex;gap:6px;align-items:center;">
               <span id="dramaHistoryCount" class="card-hint">0 条</span>
-              <button id="btnToggleDramaHistory" type="button" class="d-collapse-btn">展开全部 ▾</button>
+              <button id="btnToggleDramaHistory" type="button" class="d-collapse-btn">展开查询 ▾</button>
             </div>
           </div>
-          <div class="d-filter-row">
-            <input id="dHistSearch" type="text" class="input" placeholder="🔍 搜历史剧名 / 标题..." />
-            <select id="dHistType" class="select">
-              <option value="ALL">流量类型：全部</option>
-              <option value="organic">仅纯自然流</option>
-              <option value="high">播放 ≥ 1,000</option>
-              <option value="paid">仅投流样本</option>
-            </select>
-            <select id="dHistGenre" class="select">
-              <option value="ALL">题材：全部</option>
-            </select>
-          </div>
-          <div id="dramaHistoryFoldWrap" style="overflow-x:auto;">
-            <table class="d-mini-table">
-              <thead>
-                <tr><th>发布时间</th><th>剧名 / 题材</th><th>播放量</th><th>互动 / 完播</th><th>状态</th></tr>
-              </thead>
-              <tbody id="dramaHistoryTableBody"></tbody>
-            </table>
+          <div id="dramaHistoryFoldBody" class="hidden">
+            <div id="dHistDatePills" class="d-date-bar">
+              <button type="button" class="d-date-pill" data-hdate="today">今天</button>
+              <button type="button" class="d-date-pill" data-hdate="yesterday">昨天</button>
+              <button type="button" class="d-date-pill" data-hdate="daybefore">前天</button>
+              <button type="button" class="d-date-pill" data-hdate="last3">近3天</button>
+              <button type="button" class="d-date-pill active" data-hdate="last7">近7天</button>
+              <button type="button" class="d-date-pill" data-hdate="last30">近30天</button>
+              <button type="button" class="d-date-pill" data-hdate="all">全部</button>
+            </div>
+            <div class="d-date-pick-row">
+              <select id="dHistExactDate" class="select">
+                <option value="">📅 按有发布记录的日期直达...</option>
+              </select>
+              <input id="dHistCustomDate" type="date" class="input" title="选择任意单天查看当天播放量" />
+            </div>
+            <div id="dHistSummaryStrip" class="d-hist-kpi-strip"></div>
+            <div class="d-filter-row">
+              <input id="dHistSearch" type="text" class="input" placeholder="🔍 搜历史剧名 / 标题..." />
+              <select id="dHistType" class="select">
+                <option value="ALL">流量类型：全部</option>
+                <option value="organic">仅纯自然流</option>
+                <option value="high">播放 ≥ 1,000</option>
+                <option value="paid">仅投流样本</option>
+              </select>
+              <select id="dHistGenre" class="select">
+                <option value="ALL">题材：全部</option>
+              </select>
+            </div>
+            <div id="dramaHistoryDailyGroups"></div>
           </div>
         </div>
       </div>
@@ -5391,7 +5509,9 @@
         renderSvgSpeedGauge('dramaSpeedGaugeSvg', gate);
 
         // Bind Filter & Collapse State for History & Daily Viral Audit
-        var allHist = (bundle.recentOrganicWorks || []).concat(bundle.paidWorks || []);
+        var allHist = (bundle.allWorks && bundle.allWorks.length)
+          ? bundle.allWorks.slice()
+          : (bundle.recentOrganicWorks || []).concat(bundle.paidWorks || []);
         var histGenreSel = $('dHistGenre');
         if (histGenreSel) {
           var prevHG = histGenreSel.value || 'ALL';
@@ -5550,6 +5670,8 @@
         if (rawRev) dramaReviewMap = JSON.parse(rawRev) || {};
       } catch (e) {}
       var dramaHistoryExpanded = false;
+      var dramaHistDateMode = 'last7'; // today | yesterday | daybefore | last3 | last7 | last30 | all | exact
+      var dramaHistExactDateVal = '';
       var dramaOvRadarOpen = true;
       var dramaTabRadarOpen = true;
       var lastHistCache = [];
@@ -5872,6 +5994,28 @@
         try { localStorage.setItem(DRAMA_REVIEW_KEY, JSON.stringify(dramaReviewMap)); } catch (e) {}
       }
 
+      function getLocalYmdWithOffset(offsetDays) {
+        var d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + (offsetDays || 0));
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1);
+        var day = String(d.getDate());
+        if (m.length < 2) m = '0' + m;
+        if (day.length < 2) day = '0' + day;
+        return y + '-' + m + '-' + day;
+      }
+
+      function formatHistDayLabel(ymd) {
+        var today = getLocalYmdWithOffset(0);
+        var yesterday = getLocalYmdWithOffset(-1);
+        var daybefore = getLocalYmdWithOffset(-2);
+        if (ymd === today) return ymd + '（今天）';
+        if (ymd === yesterday) return ymd + '（昨天）';
+        if (ymd === daybefore) return ymd + '（前天）';
+        return ymd;
+      }
+
       function renderDramaHistoryTable(allHist) {
         if (allHist) lastHistCache = allHist;
         var list = lastHistCache || [];
@@ -5879,9 +6023,76 @@
         var fType = ($('dHistType') ? $('dHistType').value : 'ALL');
         var fGenre = ($('dHistGenre') ? $('dHistGenre').value : 'ALL');
 
+        var todayStr = getLocalYmdWithOffset(0);
+        var yesterdayStr = getLocalYmdWithOffset(-1);
+        var daybeforeStr = getLocalYmdWithOffset(-2);
+        var last3Cutoff = getLocalYmdWithOffset(-2);
+        var last7Cutoff = getLocalYmdWithOffset(-6);
+        var last30Cutoff = getLocalYmdWithOffset(-29);
+
+        // Populate exact-date dropdown with per-day work counts & total views
+        var dayAggMap = {};
+        var dayKeys = [];
+        for (var di = 0; di < list.length; di++) {
+          var wd = list[di];
+          var dKey = String(wd.publish_time || '').slice(0, 10);
+          if (!dKey) continue;
+          if (!dayAggMap[dKey]) {
+            dayAggMap[dKey] = { count: 0, views: 0 };
+            dayKeys.push(dKey);
+          }
+          dayAggMap[dKey].count += 1;
+          dayAggMap[dKey].views += Number(wd.views || 0);
+        }
+        dayKeys.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+
+        var exactSel = $('dHistExactDate');
+        if (exactSel) {
+          var opts = '<option value="">📅 按有发布记录的日期直达（共 ' + dayKeys.length + ' 天）...</option>';
+          for (var dk = 0; dk < dayKeys.length; dk++) {
+            var ymd = dayKeys[dk];
+            var st = dayAggMap[ymd];
+            opts += '<option value="' + escapeHtml(ymd) + '"' + (dramaHistDateMode === 'exact' && dramaHistExactDateVal === ymd ? ' selected' : '') + '>'
+              + escapeHtml(formatHistDayLabel(ymd) + ' · ' + st.count + '条 · 共 ' + dFmtNum(st.views) + ' 播')
+              + '</option>';
+          }
+          exactSel.innerHTML = opts;
+        }
+
+        // Highlight active preset pill
+        var pillWrap = $('dHistDatePills');
+        if (pillWrap) {
+          var pBtns = pillWrap.querySelectorAll('.d-date-pill');
+          for (var pb = 0; pb < pBtns.length; pb++) {
+            var pm = pBtns[pb].getAttribute('data-hdate');
+            pBtns[pb].classList.toggle('active', pm === dramaHistDateMode);
+          }
+        }
+
+        var modeLabelMap = {
+          today: '今天 (' + todayStr.slice(5) + ')',
+          yesterday: '昨天 (' + yesterdayStr.slice(5) + ')',
+          daybefore: '前天 (' + daybeforeStr.slice(5) + ')',
+          last3: '近3天',
+          last7: '近7天',
+          last30: '近30天',
+          all: '全部历史',
+          exact: dramaHistExactDateVal ? formatHistDayLabel(dramaHistExactDateVal) : '指定日期'
+        };
+        var modeLabel = modeLabelMap[dramaHistDateMode] || '近7天';
+
         var filtered = [];
         for (var i = 0; i < list.length; i++) {
           var w = list[i];
+          var wDay = String(w.publish_time || '').slice(0, 10);
+          if (dramaHistDateMode === 'today' && wDay !== todayStr) continue;
+          if (dramaHistDateMode === 'yesterday' && wDay !== yesterdayStr) continue;
+          if (dramaHistDateMode === 'daybefore' && wDay !== daybeforeStr) continue;
+          if (dramaHistDateMode === 'last3' && wDay < last3Cutoff) continue;
+          if (dramaHistDateMode === 'last7' && wDay < last7Cutoff) continue;
+          if (dramaHistDateMode === 'last30' && wDay < last30Cutoff) continue;
+          if (dramaHistDateMode === 'exact' && dramaHistExactDateVal && wDay !== dramaHistExactDateVal) continue;
+
           if (fType === 'organic' && w.is_paid_promo) continue;
           if (fType === 'paid' && !w.is_paid_promo) continue;
           if (fType === 'high' && Number(w.views || 0) < 1000) continue;
@@ -5893,38 +6104,101 @@
           filtered.push(w);
         }
 
-        var showLimit = dramaHistoryExpanded ? filtered.length : Math.min(4, filtered.length);
+        var sumViews = 0, maxViews = 0, sumLikes = 0, sumComments = 0;
+        for (var s = 0; s < filtered.length; s++) {
+          var vw = Number(filtered[s].views || 0);
+          sumViews += vw;
+          if (vw > maxViews) maxViews = vw;
+          sumLikes += Number(filtered[s].likes || 0);
+          sumComments += Number(filtered[s].comments || 0);
+        }
+        var avgViews = filtered.length ? Math.round(sumViews / filtered.length) : 0;
+
         if ($('dramaHistoryCount')) {
-          $('dramaHistoryCount').textContent = filtered.length === list.length
-            ? ('共 ' + list.length + ' 条' + (!dramaHistoryExpanded && filtered.length > 4 ? '（已折叠显示前4条）' : ''))
-            : ('筛选 ' + filtered.length + ' / ' + list.length + ' 条');
+          $('dramaHistoryCount').textContent = modeLabel + ' · ' + filtered.length + '条 · 共 ' + dFmtNum(sumViews) + ' 播';
         }
         if ($('btnToggleDramaHistory')) {
-          $('btnToggleDramaHistory').textContent = dramaHistoryExpanded
-            ? '收起明细 ▴'
-            : ('展开全部 (' + filtered.length + ') ▾');
+          $('btnToggleDramaHistory').textContent = dramaHistoryExpanded ? '收起 ▴' : '展开查询 ▾';
+        }
+        if ($('dramaHistoryFoldBody')) {
+          $('dramaHistoryFoldBody').classList.toggle('hidden', !dramaHistoryExpanded);
         }
 
-        var hRows = '';
-        for (var hi = 0; hi < showLimit; hi++) {
-          var w2 = filtered[hi];
-          var tag = w2.is_paid_promo
-            ? '<span class="d-badge d-badge-gray">投流</span>'
-            : (w2.is_duplicate_flagged ? '<span class="d-badge d-badge-red">查重</span>' : '<span class="d-badge d-badge-green">自然流</span>');
-          var deltaTxt = w2.last_views_delta > 0 ? (' <span style="color:#5C8372;font-weight:700;">+' + dFmtNum(w2.last_views_delta) + '</span>') : '';
-          var linkHtml = w2.work_url ? (' <a class="d-link" href="' + escapeHtml(w2.work_url) + '" target="_blank">↗</a>') : '';
-          hRows += '<tr>'
-            + '<td style="white-space:nowrap;">' + escapeHtml(String(w2.publish_time || '').slice(5, 16)) + '</td>'
-            + '<td><b>' + escapeHtml(w2.drama_name || w2.title) + '</b>' + linkHtml + '<div class="card-hint">' + escapeHtml(w2.genre || '') + ' · ' + dFmtDur(w2.duration_sec) + '</div></td>'
-            + '<td><b>' + dFmtNum(w2.views) + '</b>' + deltaTxt + '</td>'
-            + '<td>' + dFmtNum(w2.likes) + '赞/' + dFmtNum(w2.comments) + '评<div class="card-hint">' + (w2.completion_rate_pct != null ? ('完播' + w2.completion_rate_pct + '%') : '-') + '</div></td>'
-            + '<td>' + tag + '</td>'
-            + '</tr>';
+        // Render compact 4-box period KPI strip
+        if ($('dHistSummaryStrip')) {
+          $('dHistSummaryStrip').innerHTML =
+            '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">查询时段</div><div class="d-hist-kpi-val" style="font-size:12.5px;">' + escapeHtml(modeLabel) + '</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">时段总播放</div><div class="d-hist-kpi-val" style="color:var(--dm-accent,#5C7C99);">' + dFmtNum(sumViews) + '</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">作品 / 均播</div><div class="d-hist-kpi-val">' + filtered.length + '条 · ' + dFmtNum(avgViews) + '</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">单条峰值 / 互动</div><div class="d-hist-kpi-val">' + dFmtNum(maxViews) + '<span style="font-size:10.5px;font-weight:600;color:#64748b;"> (' + sumLikes + '赞/' + sumComments + '评)</span></div></div>';
         }
+
+        // Group filtered works by date (each day is a clean collapsible <details> accordion!)
+        var grpWrap = $('dramaHistoryDailyGroups');
+        if (!grpWrap) return;
         if (!filtered.length) {
-          hRows = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:14px;">无匹配历史作品，请切换筛选条件</td></tr>';
+          grpWrap.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:16px 10px;font-size:12px;border:1px dashed var(--dm-border-s,#d1d5db);border-radius:8px;background:#fff;">'
+            + escapeHtml(modeLabel) + ' 暂无匹配作品（可点击上方「昨天 / 近7天 / 全部」或下拉选具体日期查看）</div>';
+          return;
         }
-        if ($('dramaHistoryTableBody')) $('dramaHistoryTableBody').innerHTML = hRows;
+
+        var groupsMap = {};
+        var groupDates = [];
+        for (var gi = 0; gi < filtered.length; gi++) {
+          var item = filtered[gi];
+          var dStr = String(item.publish_time || '').slice(0, 10) || '未知日期';
+          if (!groupsMap[dStr]) {
+            groupsMap[dStr] = { date: dStr, items: [], totalViews: 0, totalDelta: 0, totalLikes: 0, totalComments: 0 };
+            groupDates.push(dStr);
+          }
+          groupsMap[dStr].items.push(item);
+          groupsMap[dStr].totalViews += Number(item.views || 0);
+          groupsMap[dStr].totalDelta += Math.max(0, Number(item.last_views_delta || 0));
+          groupsMap[dStr].totalLikes += Number(item.likes || 0);
+          groupsMap[dStr].totalComments += Number(item.comments || 0);
+        }
+        groupDates.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+
+        var isSingleDayQuery = (dramaHistDateMode === 'today' || dramaHistDateMode === 'yesterday' || dramaHistDateMode === 'daybefore' || dramaHistDateMode === 'exact');
+        var gHtml = '';
+        for (var gIdx = 0; gIdx < groupDates.length; gIdx++) {
+          var grp = groupsMap[groupDates[gIdx]];
+          var dayAvg = grp.items.length ? Math.round(grp.totalViews / grp.items.length) : 0;
+          var openAttr = (isSingleDayQuery || gIdx === 0) ? ' open' : '';
+          var rowsHtml = '';
+          for (var ri = 0; ri < grp.items.length; ri++) {
+            var w2 = grp.items[ri];
+            var tag = w2.is_paid_promo
+              ? '<span class="d-badge d-badge-gray">投流</span>'
+              : (w2.is_duplicate_flagged ? '<span class="d-badge d-badge-red">查重</span>' : '<span class="d-badge d-badge-green">自然流</span>');
+            var deltaTxt = w2.last_views_delta > 0 ? (' <span style="color:#5C8372;font-weight:700;">+' + dFmtNum(w2.last_views_delta) + '</span>') : '';
+            var linkHtml = w2.work_url ? (' <a class="d-link" href="' + escapeHtml(w2.work_url) + '" target="_blank">↗</a>') : '';
+            rowsHtml += '<tr>'
+              + '<td style="white-space:nowrap;">' + escapeHtml(String(w2.publish_time || '').slice(11, 16) || '--:--') + '</td>'
+              + '<td><b>' + escapeHtml(String(w2.drama_name || w2.title || '未命名').replace(/[《》]/g, '')) + '</b>' + linkHtml + '<div class="card-hint">' + escapeHtml(w2.genre || '') + ' · ' + dFmtDur(w2.duration_sec) + '</div></td>'
+              + '<td><b>' + dFmtNum(w2.views) + '</b>' + deltaTxt + '</td>'
+              + '<td>' + dFmtNum(w2.likes) + '赞/' + dFmtNum(w2.comments) + '评<div class="card-hint">' + (w2.completion_rate_pct != null ? ('完播' + w2.completion_rate_pct + '%') : '-') + '</div></td>'
+              + '<td>' + tag + '</td>'
+              + '</tr>';
+          }
+          gHtml += '<details class="d-day-fold"' + openAttr + '>'
+            + '<summary>'
+              + '<span class="d-day-fold-left">📅 ' + escapeHtml(formatHistDayLabel(grp.date)) + ' <span class="d-badge d-badge-gray" style="font-weight:700;">' + grp.items.length + '条</span></span>'
+              + '<span class="d-day-fold-metrics">'
+                + '<span>总播 <b style="color:var(--dm-accent,#5C7C99);">' + dFmtNum(grp.totalViews) + '</b></span>'
+                + '<span>均播 ' + dFmtNum(dayAvg) + '</span>'
+                + '<span>' + grp.totalLikes + '赞/' + grp.totalComments + '评</span>'
+                + '<span style="color:#94a3b8;">▾</span>'
+              + '</span>'
+            + '</summary>'
+            + '<div class="d-day-fold-body">'
+              + '<table class="d-mini-table"><thead><tr><th>时间</th><th>剧名 / 题材</th><th>播放量</th><th>互动 / 完播</th><th>状态</th></tr></thead><tbody>'
+              + rowsHtml
+              + '</tbody></table>'
+            + '</div>'
+            + '</details>';
+        }
+        grpWrap.innerHTML = gHtml;
       }
 
       function buildRadarAuditCards(rads, searchId, auditId, likesId, limitId, listElId, countElId) {
@@ -6088,6 +6362,49 @@
       if ($('btnToggleDramaHistory')) {
         $('btnToggleDramaHistory').onclick = function () {
           dramaHistoryExpanded = !dramaHistoryExpanded;
+          renderDramaHistoryTable(lastHistCache);
+        };
+      }
+      if ($('dHistDatePills')) {
+        var hDateBtns = $('dHistDatePills').querySelectorAll('.d-date-pill');
+        for (var hd = 0; hd < hDateBtns.length; hd++) {
+          (function (btn) {
+            btn.onclick = function () {
+              dramaHistDateMode = btn.getAttribute('data-hdate') || 'last7';
+              dramaHistExactDateVal = '';
+              if ($('dHistCustomDate')) $('dHistCustomDate').value = '';
+              dramaHistoryExpanded = true;
+              renderDramaHistoryTable(lastHistCache);
+            };
+          })(hDateBtns[hd]);
+        }
+      }
+      if ($('dHistExactDate')) {
+        $('dHistExactDate').onchange = function () {
+          var v = $('dHistExactDate').value;
+          if (v) {
+            dramaHistDateMode = 'exact';
+            dramaHistExactDateVal = v;
+            if ($('dHistCustomDate')) $('dHistCustomDate').value = v;
+          } else {
+            dramaHistDateMode = 'last7';
+            dramaHistExactDateVal = '';
+          }
+          dramaHistoryExpanded = true;
+          renderDramaHistoryTable(lastHistCache);
+        };
+      }
+      if ($('dHistCustomDate')) {
+        $('dHistCustomDate').onchange = function () {
+          var v2 = $('dHistCustomDate').value;
+          if (v2) {
+            dramaHistDateMode = 'exact';
+            dramaHistExactDateVal = v2;
+          } else {
+            dramaHistDateMode = 'last7';
+            dramaHistExactDateVal = '';
+          }
+          dramaHistoryExpanded = true;
           renderDramaHistoryTable(lastHistCache);
         };
       }

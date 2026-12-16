@@ -2124,20 +2124,20 @@
       <div id="dramaSubRadar" class="hidden">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">🔥 爆款待审池（按日查询 · #快来看短剧 · 点赞≥1000）</span>
+            <span class="card-title">🔥 爆款待审池（近7天 · 多词扩展 · #快来看短剧 · 高赞优先 · 每日≥10篇）</span>
             <div style="display:flex;gap:6px;align-items:center;">
               <span id="dramaRadarCount" class="card-hint">0 条</span>
               <button id="btnToggleRadarList" type="button" class="d-collapse-btn">收起 ▴</button>
             </div>
           </div>
-          <div class="card-hint" style="margin-bottom:8px;">支持按天查看发现/发布的蓝海爆款，点「↗ 打开原视频审片」核对剧名并点「✅ 通过可发」即可</div>
+          <div class="card-hint" style="margin-bottom:8px;">支持按天查看近7天多词检索到的高赞适配爆款（按点赞量与账号匹配度降序），点「↗ 打开原视频审片」核对剧名并点「✅ 通过可发」即可</div>
           <div id="dramaRadarFoldBody">
             <div id="dRadDatePills" class="d-date-bar">
               <button type="button" class="d-date-pill" data-rdate="today">今天</button>
               <button type="button" class="d-date-pill" data-rdate="yesterday">昨天</button>
               <button type="button" class="d-date-pill" data-rdate="daybefore">前天</button>
-              <button type="button" class="d-date-pill active" data-rdate="last3">近3天</button>
-              <button type="button" class="d-date-pill" data-rdate="last7">近7天</button>
+              <button type="button" class="d-date-pill" data-rdate="last3">近3天</button>
+              <button type="button" class="d-date-pill active" data-rdate="last7">近7天</button>
               <button type="button" class="d-date-pill" data-rdate="all">全部</button>
             </div>
             <div class="d-date-pick-row">
@@ -6030,7 +6030,7 @@
       var dramaHistExactDateVal = '';
       var dramaTasksDateMode = 'last7';
       var dramaTasksExactDateVal = '';
-      var dramaRadDateMode = 'last3';
+      var dramaRadDateMode = 'last7';
       var dramaRadExactDateVal = '';
       var dramaCatDateMode = 'all';
       var dramaCatExactDateVal = '';

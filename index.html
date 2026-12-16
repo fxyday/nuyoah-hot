@@ -3977,7 +3977,7 @@
         if (activeArticleIdInStudio) sel.value = activeArticleIdInStudio;
       }
 
-      var GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/lllfxy/toutiao-hot/main/';
+      var GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/fxyday/nuyoah-hot/main/';
       function fetchJsonRealtime(filename) {
         var ts = Date.now();
         var rawUrl = GITHUB_RAW_BASE + filename + '?t=' + ts;
@@ -5885,7 +5885,7 @@
           if (onDone) onDone(false, '未配置 GitHub 云同步 Token');
           return;
         }
-        var apiUrl = 'https://api.github.com/repos/lllfxy/toutiao-hot/contents/drama-reviews.json';
+        var apiUrl = 'https://api.github.com/repos/fxyday/nuyoah-hot/contents/drama-reviews.json';
         var headers = {
           'Authorization': 'Bearer ' + tok,
           'Accept': 'application/vnd.github+json',
@@ -5947,7 +5947,7 @@
             if (onDone) onDone(true, '☁️ 已实时同步至云端！电脑端 30 秒内自动响应');
           })
           .catch(function (err) {
-            if (onDone) onDone(false, '云端同步失败（请检查 Token 是否有 lllfxy/toutiao-hot 仓库 Contents 读写权限）：' + (err && err.message ? err.message : ''));
+            if (onDone) onDone(false, '云端同步失败（请检查 Token 是否有 fxyday/nuyoah-hot 仓库 Contents 读写权限）：' + (err && err.message ? err.message : ''));
           });
       }
 
@@ -6562,7 +6562,7 @@
           return;
         }
         remoteRefreshPollTimer = setTimeout(function () {
-          var rawUrl = 'https://raw.githubusercontent.com/lllfxy/toutiao-hot/main/kuaishou-drama.json?t=' + Date.now();
+          var rawUrl = 'https://raw.githubusercontent.com/fxyday/nuyoah-hot/main/kuaishou-drama.json?t=' + Date.now();
           fetch(rawUrl, { cache: 'no-store' })
             .catch(function () { return fetch('./kuaishou-drama.json?t=' + Date.now(), { cache: 'no-store' }); })
             .then(function (r) { return r.ok ? r.json() : null; })

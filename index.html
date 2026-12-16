@@ -1887,7 +1887,7 @@
           <div class="btn-row" style="margin-top:0;">
             <a id="dramaAccProfileLink" href="#" target="_blank" rel="noopener" class="btn btn-primary">↗ 直达快手主页</a>
             <button id="btnDramaSmartUpdate" type="button" class="btn btn-navy">🔄 一键更新(查账号+拉新片)</button>
-            <a id="dramaLocalStudioLink" href="http://localhost:3789" target="_blank" rel="noopener" class="btn btn-soft" style="padding:10px 11px;">🖥️ 剪辑台</a>
+            <a id="dramaLocalStudioLink" href="./kuaishou-admin.html" class="btn btn-soft" style="padding:10px 11px;">📱💻 完整运营后台</a>
           </div>
           <div id="dramaLiveActionStatus" class="card-hint hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);font-weight:700;"></div>
 
@@ -5942,8 +5942,8 @@
         } else {
           pLink.classList.add('hidden');
         }
-        if ($('dramaLocalStudioLink') && dramaData.localStudioUrl) {
-          $('dramaLocalStudioLink').href = dramaData.localStudioUrl;
+        if ($('dramaLocalStudioLink')) {
+          $('dramaLocalStudioLink').href = './kuaishou-admin.html';
         }
 
         $('dramaHeroSummary').textContent = bundle.summaryText || '';

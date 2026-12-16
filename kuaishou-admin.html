@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+  <title>快手短剧全自动运营工作台 · 手机电脑自适应</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-s: #cbd5e1;
+      --accent: #5b7890;
+      --accent-deep: #3b5368;
+      --accent-soft: #eef3f7;
+      --ok: #3f7a62;
+      --ok-soft: #ecf5f1;
+      --warn: #a66c33;
+      --warn-soft: #fbf4ec;
+      --danger: #b54d4d;
+      --danger-soft: #fdf0f0;
+      --radius: 10px;
+      --sidebar-w: 236px;
+    }
+    [data-theme="sage"] { --accent:#5c7f71; --accent-deep:#3c5b4f; --accent-soft:#eef5f2; }
+    [data-theme="clay"] { --accent:#9c7567; --accent-deep:#6f4f44; --accent-soft:#f7f1ee; }
+    [data-theme="mauve"] { --accent:#7b6d8e; --accent-deep:#544766; --accent-soft:#f3f0f7; }
+    [data-theme="graphite"] { --accent:#535d68; --accent-deep:#323942; --accent-soft:#f0f2f5; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; overflow-x: hidden; }
+    a { color: var(--accent-deep); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Shell layout: PC sidebar + Mobile topbar */
+    .shell { display: flex; min-height: 100vh; background: var(--bg); }
+    .sidebar {
+      width: var(--sidebar-w); flex-shrink: 0; background: var(--surface);
+      border-right: 1px solid var(--border); padding: 18px 14px;
+      display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .geo-mark { display: inline-flex; align-items: center; gap: 3px; }
+    .geo-sq { width: 10px; height: 10px; background: var(--accent); display: inline-block; }
+    .geo-ci { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-deep); opacity: .75; display: inline-block; }
+    .geo-tr { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 10px solid var(--accent); opacity: .5; display: inline-block; }
+    .brand-title { font-size: 15px; font-weight: 800; color: var(--accent-deep); letter-spacing: .2px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+      color: var(--ink); padding: 9px 11px; border-radius: 8px; cursor: pointer;
+      font: 600 13.5px/1.3 inherit; display: flex; align-items: center; gap: 8px; transition: .15s;
+    }
+    .nav-btn:hover { background: var(--accent-soft); }
+    .nav-btn.active { background: var(--accent); color: #fff; }
+
+    .theme-row { display: flex; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .theme-lbl { font-size: 11px; color: var(--muted); margin-right: auto; }
+    .theme-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; padding: 0; }
+    .theme-dot.active { box-shadow: 0 0 0 2px var(--accent-deep); transform: scale(1.12); }
+
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.96);
+      backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+      padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .mobile-brand { display: none; align-items: center; gap: 6px; font-weight: 800; color: var(--accent-deep); font-size: 14px; }
+    .acc-select {
+      padding: 7px 10px; border: 1px solid var(--border-s); border-radius: 8px;
+      background: #fff; color: var(--ink); font: 600 13px/1.3 inherit; max-width: 280px; min-width: 150px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Mobile horizontal tabs (hidden on PC) */
+    .mobile-nav {
+      display: none; overflow-x: auto; white-space: nowrap; padding: 8px 12px; gap: 6px;
+      border-bottom: 1px solid var(--border); background: var(--surface);
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .mobile-nav::-webkit-scrollbar { display: none; }
+    .m-pill {
+      display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-s);
+      background: #fff; color: var(--ink); font: 600 12.5px/1.3 inherit; cursor: pointer;
+    }
+    .m-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .content { padding: 16px 20px 44px; max-width: 1320px; width: 100%; margin: 0 auto; }
+
+    .sync-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 12px; border-radius: var(--radius); background: var(--accent-soft);
+      border: 1px solid var(--border); font-size: 12px; color: var(--accent-deep); margin-bottom: 14px;
+    }
+    .sync-strip strong { font-weight: 700; }
+
+    /* Buttons & Badges */
+    .btn {
+      border: 1px solid var(--border-s); background: #fff; color: var(--ink);
+      padding: 7px 12px; border-radius: 8px; cursor: pointer; font: 600 12.5px/1.2 inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: .15s;
+    }
+    .btn:hover { background: var(--surface); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-deep); }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-warn { background: var(--warn-soft); color: var(--warn); border-color: #e6cca8; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #ebbfbf; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; line-height: 1.4; white-space: nowrap;
+    }
+    .b-ok { background: var(--ok-soft); color: var(--ok); }
+    .b-warn { background: var(--warn-soft); color: var(--warn); }
+    .b-danger { background: var(--danger-soft); color: var(--danger); }
+    .b-accent { background: var(--accent-soft); color: var(--accent-deep); }
+    .b-gray { background: #f1f5f9; color: #475569; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 14px;
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .card-title { font-size: 14.5px; font-weight: 800; color: var(--accent-deep); }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; position: relative; overflow: hidden;
+    }
+    .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+    .kpi-meta { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+
+    .multi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+    .acc-tile {
+      border: 1.5px solid var(--border); border-radius: 9px; padding: 11px 12px;
+      background: #fff; transition: .15s; cursor: pointer;
+    }
+    .acc-tile.active { border-color: var(--accent); background: var(--accent-soft); }
+    .acc-tile-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .acc-tile-stats { font-size: 12px; color: #475569; margin-bottom: 6px; }
+    .acc-tile-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+
+    .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; margin-bottom: 14px; }
+
+    /* Filters & Date Bars */
+    .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .pill-btn {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-s);
+      background: #fff; color: var(--ink); font: 600 12px/1.2 inherit; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .input, .select {
+      padding: 6px 9px; border: 1px solid var(--border-s); border-radius: 8px;
+      background: #fff; color: var(--ink); font: 12.5px/1.3 inherit; min-width: 110px;
+    }
+
+    /* Collapsible Day Groups */
+    details.day-fold { border: 1px solid var(--border); border-radius: 9px; margin-bottom: 8px; background: #fff; overflow: hidden; }
+    details.day-fold summary {
+      list-style: none; cursor: pointer; padding: 9px 12px; background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700;
+    }
+    details.day-fold summary::-webkit-details-marker { display: none; }
+    .day-body { padding: 10px 12px; }
+
+    /* Responsive tables & item cards */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 11.5px; color: var(--muted); background: var(--surface); white-space: nowrap; }
+
+    .item-card {
+      border: 1px solid var(--border); border-radius: 9px; padding: 11px 12px; margin-bottom: 8px; background: #fff;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+    .item-title { font-weight: 800; font-size: 13.5px; color: var(--ink); }
+    .item-meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .mount-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #fff3eb; color: #c2410c; font-size: 11.5px; font-weight: 700; }
+
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+      background: #1e293b; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; z-index: 9999; max-width: 92vw; text-align: center;
+      box-shadow: 0 8px 24px rgba(15,23,42,.22); opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .toast.show { opacity: 1; }
+
+    .svg-box { width: 100%; min-height: 170px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12px; }
+    .bar-track { flex: 1; height: 9px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    @media (max-width: 960px) {
+      .sidebar { display: none; }
+      .mobile-brand { display: inline-flex; }
+      .mobile-nav { display: flex; }
+      .topbar { padding: 9px 12px; }
+      .content { padding: 12px 12px 44px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .kpi { padding: 10px 11px; }
+      .kpi-val { font-size: 17px; }
+      .two-col { grid-template-columns: 1fr; }
+      .acc-select { max-width: 100%; flex: 1; min-width: 0; font-size: 12.5px; }
+      .top-actions .btn { padding: 6px 9px; font-size: 12px; }
+      .card { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- PC Left Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <span class="geo-mark"><span class="geo-sq"></span><span class="geo-ci"></span><span class="geo-tr"></span></span>
+          <div>
+            <div class="brand-title">快手短剧运营台</div>
+            <div class="brand-sub">手机 + 电脑全适配 · 24h云端同步</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="pcNav">
+        <button type="button" class="nav-btn active" data-tab="overview">📊 前置复盘总览</button>
+        <button type="button" class="nav-btn" data-tab="tasks">📋 每日发布排期台</button>
+        <button type="button" class="nav-btn" data-tab="radar">🔥 7天高赞雷达审片</button>
+        <button type="button" class="nav-btn" data-tab="velocity">⏱️ 实时流速与复盘</button>
+        <button type="button" class="nav-btn" data-tab="learning">🧠 自学习破万诊断</button>
+        <button type="button" class="nav-btn" data-tab="accounts">⚙️ 多号矩阵与日志</button>
+      </nav>
+
+      <div style="margin-top:auto;">
+        <a href="./index.html?tab=drama" class="btn" style="width:100%;margin-bottom:8px;">← 返回头条/短剧总站</a>
+        <div class="theme-row">
+          <span class="theme-lbl">低饱和配色</span>
+          <button type="button" class="theme-dot active" data-t="slate" style="background:#5b7890;" title="雾霾蓝灰"></button>
+          <button type="button" class="theme-dot" data-t="sage" style="background:#5c7f71;" title="鼠尾草绿"></button>
+          <button type="button" class="theme-dot" data-t="clay" style="background:#9c7567;" title="陶土暖杏"></button>
+          <button type="button" class="theme-dot" data-t="mauve" style="background:#7b6d8e;" title="浅烟紫灰"></button>
+          <button type="button" class="theme-dot" data-t="graphite" style="background:#535d68;" title="静谧炭灰"></button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <!-- Sticky Topbar -->
+      <header class="topbar">
+        <div class="top-left">
+          <span class="mobile-brand">
+            <span class="geo-sq"></span><span>短剧后台</span>
+          </span>
+          <select id="accSelect" class="acc-select"></select>
+        </div>
+        <div class="top-actions">
+          <button id="btnSyncAll" type="button" class="btn btn-primary">🔄 刷新播放与流速</button>
+          <button id="btnParallelPub" type="button" class="btn btn-ok">⚡ 全号并行发布</button>
+          <a id="linkMainSite" href="./index.html?tab=drama" class="btn">🏠 主站</a>
+        </div>
+      </header>
+
+      <!-- Mobile Horizontal Nav -->
+      <div class="mobile-nav" id="mobileNav">
+        <button type="button" class="m-pill active" data-tab="overview">📊 复盘总览</button>
+        <button type="button" class="m-pill" data-tab="tasks">📋 每日发布台</button>
+        <button type="button" class="m-pill" data-tab="radar">🔥 7天高赞雷达</button>
+        <button type="button" class="m-pill" data-tab="velocity">⏱️ 流速与复盘</button>
+        <button type="button" class="m-pill" data-tab="learning">🧠 自学习破万</button>
+        <button type="button" class="m-pill" data-tab="accounts">⚙️ 多号与日志</button>
+      </div>
+
+      <main class="content">
+        <!-- Live Sync Status Bar -->
+        <div class="sync-strip">
+          <span id="syncText">⏳ 正在连接实时数据通道...</span>
+          <span>更新：<strong id="syncTime">--</strong> · <span id="connModeBadge" class="badge b-gray">检测中</span></span>
+        </div>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview">
+          <!-- Multi-Account Parallel Sandbox Matrix -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">🔀 多账号独立沙箱总控（免切号 · 互不顶号）</div>
+                <div class="card-sub">每个账号独享独立 Chrome 沙箱与每 30 分钟双域保活；个位数流速停涨自动补发</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="btnCheckLogins" type="button" class="btn btn-sm">🔍 全号测登录</button>
+                <button id="btnLoginExpired" type="button" class="btn btn-sm btn-warn">🔑 仅扫过期号</button>
+              </div>
+            </div>
+            <div id="multiAccMatrix" class="multi-grid"></div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-lbl">实时流速 & 发布门禁</div>
+              <div class="kpi-val" id="kpiVph">--</div>
+              <div class="kpi-meta"><span id="kpiGateBadge" class="badge b-accent">--</span><div id="kpiGateReason" style="margin-top:4px;"></div></div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">纯自然流最高播放</div>
+              <div class="kpi-val" id="kpiMax">--</div>
+              <div class="kpi-meta" id="kpiGap">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">近 5 条自然流均播</div>
+              <div class="kpi-val" id="kpiAvg">--</div>
+              <div class="kpi-meta" id="kpiInteract">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">账号粉丝 & 今日发布</div>
+              <div class="kpi-val" id="kpiFans">--</div>
+              <div class="kpi-meta" id="kpiTodayPub">--</div>
+            </div>
+          </div>
+
+          <!-- Trend Chart + Velocity Gauge -->
+          <div class="two-col">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div class="card-title">📈 自然流播放趋势（对比破万线）</div>
+                <span class="card-sub" id="heroSummary"></span>
+              </div>
+              <div id="trendSvg" class="svg-box"></div>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div class="card-title">⏱️ 最新 5 分钟瞬时流速快照</div>
+                <span class="card-sub">≤9/时停涨即补发 · &gt;500/时避让</span>
+              </div>
+              <div id="velMiniList"></div>
+            </div>
+          </div>
+
+          <!-- History Works Per-Date Query -->
+          <div class="card" style="margin-top:14px;">
+            <div class="card-head">
+              <div class="card-title">🔍 历史作品播放明细（按日期查询）</div>
+              <span class="card-sub" id="histCount">--</span>
+            </div>
+            <div class="filter-bar" id="histDatePills">
+              <button type="button" class="pill-btn" data-d="today">今天</button>
+              <button type="button" class="pill-btn" data-d="yesterday">昨天</button>
+              <button type="button" class="pill-btn" data-d="daybefore">前天</button>
+              <button type="button" class="pill-btn active" data-d="last7">近7天</button>
+              <button type="button" class="pill-btn" data-d="last30">近30天</button>
+              <button type="button" class="pill-btn" data-d="all">全部</button>
+              <input id="histCustomDate" type="date" class="input" />
+              <input id="histSearch" type="text" class="input" placeholder="搜剧名..." />
+            </div>
+            <div id="histSummaryStrip" class="sync-strip" style="margin-bottom:10px;background:var(--surface);"></div>
+            <div id="histList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: DAILY PUBLISH TASKS -->
+        <section id="tab-tasks" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">📋 每日发布排期台（不限3条 · 自动前移补发）</div>
+                <div class="card-sub">无剧自动秒切下一条至当前时间发布；支持手动「✏️ 纠错剧名重发」与「⚡ 电脑挂载发」</div>
+              </div>
+              <button id="btnAutoFill" type="button" class="btn btn-sm btn-primary">＋ 立即补位排期</button>
+            </div>
+            <div class="filter-bar" id="taskDatePills">
+              <button type="button" class="pill-btn active" data-d="today">今天</button>
+              <button type="button" class="pill-btn" data-d="yesterday">昨天</button>
+              <button type="button" class="pill-btn" data-d="last7">近7天</button>
+              <button type="button" class="pill-btn" data-d="all">全部</button>
+              <input id="taskCustomDate" type="date" class="input" />
+              <select id="taskStatusFilter" class="select">
+                <option value="ALL">状态：全部</option>
+                <option value="PENDING">待发布 / 顺延</option>
+                <option value="PUBLISHED">已发布成功</option>
+                <option value="FAILED">发布失败（可纠错）</option>
+              </select>
+            </div>
+            <div id="taskSummaryStrip" class="sync-strip" style="margin-bottom:10px;background:var(--surface);"></div>
+            <div id="tasksList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: 7-DAY VIRAL RADAR -->
+        <section id="tab-radar" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">🔥 7天高赞爆款雷达审片池（#快来看短剧 · 点赞≥1000 · 保底≥10篇）</div>
+                <div class="card-sub">按点赞量与账号适配度降序；在手机快手核对左下角「观看全集」剧名后点通过即可自动纳入补位</div>
+              </div>
+              <button id="btnRunRadar" type="button" class="btn btn-sm btn-primary">🔎 立即多词搜新剧</button>
+            </div>
+            <div class="filter-bar" id="radDatePills">
+              <button type="button" class="pill-btn" data-d="today">今天</button>
+              <button type="button" class="pill-btn" data-d="yesterday">昨天</button>
+              <button type="button" class="pill-btn active" data-d="last7">近7天</button>
+              <button type="button" class="pill-btn" data-d="all">全部</button>
+              <input id="radSearch" type="text" class="input" placeholder="搜达人 / 剧名..." />
+              <select id="radStatusFilter" class="select">
+                <option value="ALL">全部状态</option>
+                <option value="new">⏳ 待审</option>
+                <option value="approved">✅ 已通过</option>
+                <option value="rejected">❌ 已淘汰</option>
+              </select>
+            </div>
+            <div id="radarList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: VELOCITY & NIGHTLY REVIEWS -->
+        <section id="tab-velocity" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">⏱️ 实时流速采样记录（每 5 分钟瞬时测速 · 最新 60 条）</div>
+              <select id="velDecFilter" class="select">
+                <option value="ALL">判定：全部</option>
+                <option value="SURGING_PAUSE">避让暂停</option>
+                <option value="CALM_ALLOW">平稳放行</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>采样时间</th><th>作品</th><th>播放量</th><th>增量/耗时</th><th>瞬时流速(/时)</th><th>判定</th></tr>
+                </thead>
+                <tbody id="velTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🌙 每日夜间深度增长复盘（23:45 / 01:30 自动归因优化）</div>
+              <button id="btnRunNightly" type="button" class="btn btn-sm">🌙 立即执行复盘</button>
+            </div>
+            <div id="nightlyList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: SELF-LEARNING DIAGNOSIS -->
+        <section id="tab-learning" class="hidden">
+          <div class="two-col">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head"><div class="card-title">🎯 账号题材权重（纯自然流自学习）</div></div>
+              <div id="genreBars"></div>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head"><div class="card-title">🕒 黄金发布时段热度</div></div>
+              <div id="hourBars"></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px;">
+            <div class="card-head"><div class="card-title">💡 破万优化行动建议</div></div>
+            <div id="recsList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: ACCOUNTS, CLOUD SYNC & LOGS -->
+        <section id="tab-accounts" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">☁️ 手机 4G ↔ 家里电脑云端同步设置</div>
+              <span class="card-sub">Token 仅存当前设备浏览器本地，绝不上传代码</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input id="ghTokenInput" type="password" class="input" style="flex:1;min-width:220px;" placeholder="粘贴 GitHub Token (github_pat_... / ghp_...)" />
+              <button id="btnSaveToken" type="button" class="btn btn-primary">💾 保存 Token</button>
+              <button id="btnClearToken" type="button" class="btn">清除</button>
+            </div>
+            <div id="tokenHint" class="card-sub" style="margin-top:6px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">📜 系统运行与风控审计日志</div>
+              <select id="logCatFilter" class="select"><option value="ALL">全部模块</option></select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>时间</th><th>模块</th><th>级别</th><th>内容</th></tr></thead>
+                <tbody id="logsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      var GH_OWNER = 'fxyday';
+      var GH_REPO = 'nuyoah-hot';
+      var GH_RAW_BASE = 'https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/main/';
+      var GH_API_BASE = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/';
+      var GH_TOKEN_KEY = 'TOUTIAO_GH_SYNC_TOKEN_V1';
+      var CACHE_KEY = 'KS_ADMIN_SNAPSHOT_CACHE_V1';
+      var THEME_KEY = 'KS_ADMIN_THEME_V1';
+
+      var state = {
+        data: null,
+        accountId: 1,
+        tab: 'overview',
+        pcOnline: false,
+        histDate: 'last7',
+        histCustom: '',
+        histSearch: '',
+        taskDate: 'today',
+        taskCustom: '',
+        taskStatus: 'ALL',
+        radDate: 'last7',
+        radSearch: '',
+        radStatus: 'ALL',
+        velDec: 'ALL',
+        logCat: 'ALL'
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function fmtNum(n) {
+        var x = Number(n || 0);
+        if (isNaN(x)) return '0';
+        return x.toLocaleString('zh-CN');
+      }
+      function toast(msg) {
+        var el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.remove('show'); }, 3200);
+      }
+      function getToken() {
+        try { return (localStorage.getItem(GH_TOKEN_KEY) || '').trim(); } catch (e) { return ''; }
+      }
+      function getLocalBase() {
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || String(location.port) === '3789') {
+          return location.origin;
+        }
+        return (state.data && state.data.localStudioUrl) ? state.data.localStudioUrl : 'http://127.0.0.1:3789';
+      }
+      function ymdOffset(days) {
+        var d = new Date(Date.now() + days * 86400000);
+        var p = function (n) { return (n < 10 ? '0' : '') + n; };
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+      }
+      function matchDateFilter(dateStr, mode, customVal) {
+        var d = String(dateStr || '').slice(0, 10);
+        if (customVal) return d === customVal;
+        if (!mode || mode === 'all') return true;
+        if (mode === 'today') return d === ymdOffset(0);
+        if (mode === 'yesterday') return d === ymdOffset(-1);
+        if (mode === 'daybefore') return d === ymdOffset(-2);
+        if (mode === 'last7') return d >= ymdOffset(-6);
+        if (mode === 'last30') return d >= ymdOffset(-29);
+        return true;
+      }
+      function utf8ToB64(str) {
+        return btoa(unescape(encodeURIComponent(str)));
+      }
+      function b64ToUtf8(b64) {
+        return decodeURIComponent(escape(atob(String(b64 || '').replace(/\s+/g, ''))));
+      }
+
+      /* Theme switcher */
+      function applyTheme(t) {
+        var val = t || 'slate';
+        if (val === 'slate') document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.setAttribute('data-theme', val);
+        try { localStorage.setItem(THEME_KEY, val); } catch (e) {}
+        var dots = document.querySelectorAll('.theme-dot');
+        for (var i = 0; i < dots.length; i++) {
+          dots[i].classList.toggle('active', dots[i].getAttribute('data-t') === val);
+        }
+      }
+
+      /* Fetch helpers: PC Local-first (0ms) -> GitHub Contents API (0s cache) -> raw -> relative */
+      function fetchLocalFast(path, timeoutMs) {
+        var url = getLocalBase() + path + (path.indexOf('?') === -1 ? '?t=' : '&t=') + Date.now();
+        return new Promise(function (resolve, reject) {
+          var done = false;
+          var tm = setTimeout(function () {
+            if (!done) { done = true; reject(new Error('timeout')); }
+          }, timeoutMs || 1800);
+          fetch(url, { cache: 'no-store' })
+            .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+            .then(function (j) {
+              if (!done) { done = true; clearTimeout(tm); state.pcOnline = true; resolve(j); }
+            })
+            .catch(function (e) {
+              if (!done) { done = true; clearTimeout(tm); reject(e); }
+            });
+        });
+      }
+
+      function fetchCloudJson(filename) {
+        var ts = Date.now();
+        var tok = getToken();
+        if (tok) {
+          return fetch(GH_API_BASE + filename + '?ref=main&t=' + ts, {
+            cache: 'no-store',
+            headers: { 'Accept': 'application/vnd.github.raw+json', 'Authorization': 'Bearer ' + tok }
+          })
+            .then(function (r) { if (!r.ok) throw new Error('api ' + r.status); return r.json(); })
+            .catch(function () {
+              return fetch(GH_RAW_BASE + filename + '?t=' + ts, { cache: 'no-store' })
+                .then(function (r) { if (!r.ok) throw new Error('raw ' + r.status); return r.json(); });
+            });
+        }
+        return fetch(GH_RAW_BASE + filename + '?t=' + ts, { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error('raw ' + r.status); return r.json(); })
+          .catch(function () {
+            return fetch('./' + filename + '?t=' + ts, { cache: 'no-store' })
+              .then(function (r) { if (!r.ok) throw new Error('rel ' + r.status); return r.json(); });
+          });
+      }
+
+      function sendCloudCommand(extraCmd, reviewPatch, cb) {
+        var tok = getToken();
+        if (!tok) {
+          toast('手机外网远程控制需先在「⚙️ 多号与日志」粘贴一次 GitHub Token');
+          if (cb) cb(false);
+          return;
+        }
+        var apiUrl = GH_API_BASE + 'drama-reviews.json';
+        var headers = {
+          'Authorization': 'Bearer ' + tok,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+        fetch(apiUrl + '?ref=main&t=' + Date.now(), { cache: 'no-store', headers: headers })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (meta) {
+            var existing = { reviews: {} };
+            if (meta && meta.content) {
+              try { existing = JSON.parse(b64ToUtf8(meta.content)); } catch (e) {}
+            }
+            var merged = existing.reviews || {};
+            if (reviewPatch) {
+              for (var k in reviewPatch) {
+                if (Object.prototype.hasOwnProperty.call(reviewPatch, k)) merged[k] = reviewPatch[k];
+              }
+            }
+            var body = {
+              schemaVersion: 1,
+              updatedAt: new Date().toISOString(),
+              writtenBy: 'mobile_admin',
+              reviews: merged
+            };
+            if (extraCmd) {
+              for (var ek in extraCmd) {
+                if (Object.prototype.hasOwnProperty.call(extraCmd, ek)) body[ek] = extraCmd[ek];
+              }
+            }
+            var payload = {
+              message: 'chore(mobile-admin): remote command from responsive workbench',
+              content: utf8ToB64(JSON.stringify(body, null, 2)),
+              branch: 'main'
+            };
+            if (meta && meta.sha) payload.sha = meta.sha;
+            return fetch(apiUrl, { method: 'PUT', headers: headers, body: JSON.stringify(payload) });
+          })
+          .then(function (r) {
+            if (!r || !r.ok) throw new Error('cloud put failed');
+            if (cb) cb(true);
+          })
+          .catch(function (e) {
+            toast('云端指令发送失败：' + e.message);
+            if (cb) cb(false);
+          });
+      }
+
+      function pollCloudUpdated(prevAt, triesLeft) {
+        if (triesLeft <= 0) return;
+        setTimeout(function () {
+          fetchCloudJson('kuaishou-drama.json')
+            .then(function (obj) {
+              if (obj && obj.updatedAt && obj.updatedAt !== prevAt) {
+                state.data = obj;
+                try { localStorage.setItem(CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
+                renderAll();
+                toast('✅ 家里电脑已同步最新数据（' + obj.updatedAt + '）');
+              } else {
+                pollCloudUpdated(prevAt, triesLeft - 1);
+              }
+            })
+            .catch(function () { pollCloudUpdated(prevAt, triesLeft - 1); });
+        }, 5000);
+      }
+
+      function loadSnapshot(isSilent) {
+        var prevAt = (state.data && state.data.updatedAt) ? state.data.updatedAt : '';
+        return fetchLocalFast('/toutiao/kuaishou-drama.json', 1800)
+          .catch(function () {
+            state.pcOnline = false;
+            return fetchCloudJson('kuaishou-drama.json');
+          })
+          .then(function (obj) {
+            if (isSilent && obj && obj.updatedAt && obj.updatedAt === prevAt) return;
+            state.data = obj;
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
+            renderAll();
+          })
+          .catch(function () {
+            try {
+              var cached = localStorage.getItem(CACHE_KEY);
+              if (cached && !state.data) {
+                state.data = JSON.parse(cached);
+                renderAll();
+              }
+            } catch (e) {}
+          });
+      }
+
+      function getCurrentBundle() {
+        if (!state.data || !state.data.accounts || !state.data.accounts.length) return null;
+        for (var i = 0; i < state.data.accounts.length; i++) {
+          if (state.data.accounts[i].account.id === state.accountId) return state.data.accounts[i];
+        }
+        state.accountId = state.data.accounts[0].account.id;
+        return state.data.accounts[0];
+      }
+
+      function statusBadge(st) {
+        var map = {
+          PUBLISHED: ['b-ok', '✅ 发布成功'],
+          READY_TO_PUBLISH: ['b-accent', '🚀 就绪待发布'],
+          PUBLISHING: ['b-accent', '⏫ 后台发布中'],
+          PAUSED_VELOCITY: ['b-warn', '🟠 避让/顺延'],
+          SCHEDULED: ['b-gray', '⏳ 已排期等待'],
+          FAILED: ['b-danger', '❌ 发布失败'],
+          CANCELLED: ['b-gray', '已取消']
+        };
+        var item = map[st] || ['b-gray', st];
+        return '<span class="badge ' + item[0] + '">' + item[1] + '</span>';
+      }
+
+      function renderAll() {
+        var bundle = getCurrentBundle();
+        if (!bundle) return;
+        var acc = bundle.account;
+        var st = bundle.organicStats || {};
+        var gate = bundle.trafficGate || {};
+
+        // Account selector
+        var sel = $('accSelect');
+        var opts = '';
+        for (var i = 0; i < state.data.accounts.length; i++) {
+          var a = state.data.accounts[i].account;
+          opts += '<option value="' + a.id + '"' + (a.id === state.accountId ? ' selected' : '') + '>'
+            + esc(a.nickname) + '（' + fmtNum(a.followers) + '粉 · ' + (a.can_promote_drama ? '可挂推广' : '冲千粉') + '）</option>';
+        }
+        sel.innerHTML = opts;
+
+        // Top sync strip
+        $('syncTime').textContent = state.data.updatedAt || '--';
+        $('connModeBadge').textContent = state.pcOnline ? '🟢 本机0ms直连' : (getToken() ? '☁️ 4G云端可控' : '☁️ 4G只读模式');
+        $('connModeBadge').className = 'badge ' + (state.pcOnline ? 'b-ok' : 'b-accent');
+        $('syncText').innerHTML = '✓ <strong>' + esc(acc.nickname) + '</strong> 最近同步 ' + esc(acc.last_synced_at || '--')
+          + ' · 活跃期每 5 分钟瞬时测速 · 前台 60 秒自动刷新';
+
+        // Multi-account matrix
+        var mHtml = '';
+        for (var mi = 0; mi < state.data.accounts.length; mi++) {
+          var mb = state.data.accounts[mi];
+          var ma = mb.account;
+          var mg = mb.trafficGate || {};
+          var latestW = (mb.allWorks && mb.allWorks.length) ? mb.allWorks[0] : null;
+          var ls = ma.creator_login_state || 'UNKNOWN';
+          var lb = ls === 'OK'
+            ? '<span class="badge b-ok">✅ 沙箱在线</span>'
+            : (ls === 'MISMATCH' ? '<span class="badge b-danger">🚫 串号拦截</span>' : '<span class="badge b-danger">⚠️ 待扫码</span>');
+          mHtml += '<div class="acc-tile' + (ma.id === state.accountId ? ' active' : '') + '" data-pick-acc="' + ma.id + '">'
+            + '<div class="acc-tile-top"><strong>' + esc(ma.nickname) + ' <span style="font-weight:500;color:#64748b;font-size:11px;">(' + esc(ma.account_key) + ')</span></strong>' + lb + '</div>'
+            + '<div class="acc-tile-stats">粉丝 <b>' + fmtNum(ma.followers) + '</b> · 最新 <b>' + (latestW ? fmtNum(latestW.views) : 0) + '</b> 播 · 流速 <b>' + fmtNum(mg.latestVelocityVph || 0) + '/时</b></div>'
+            + '<div style="font-size:11.5px;color:#64748b;">门禁：<b>' + esc(mg.statusLabel || '--') + '</b></div>'
+            + '<div class="acc-tile-actions">'
+            + (state.pcOnline ? ('<button type="button" class="btn btn-sm" data-login-acc="' + ma.id + '">🔑 独立扫码</button>') : '')
+            + '<button type="button" class="btn btn-sm btn-ok" data-pub-acc="' + ma.id + '">⚡ 静默发</button>'
+            + (ma.profile_url ? ('<a class="btn btn-sm" href="' + esc(ma.profile_url) + '" target="_blank">↗ 主页</a>') : '')
+            + '</div></div>';
+        }
+        $('multiAccMatrix').innerHTML = mHtml;
+        bindMatrixButtons();
+
+        // KPIs
+        $('kpiVph').textContent = fmtNum(gate.latestVelocityVph || 0) + ' 播放/时';
+        $('kpiGateBadge').textContent = gate.statusLabel || '--';
+        $('kpiGateBadge').className = 'badge ' + (gate.allow ? 'b-ok' : 'b-warn');
+        $('kpiGateReason').textContent = (gate.latestWorkViews != null ? ('最新 ' + fmtNum(gate.latestWorkViews) + ' 播 · ') : '') + (gate.reason || '');
+
+        $('kpiMax').textContent = fmtNum(st.organicMaxViews || 0);
+        $('kpiGap').textContent = st.gapTo10k > 0 ? ('距破万差 ' + fmtNum(st.gapTo10k) + '（已破万 ' + (st.over10kCount || 0) + ' 条）') : ('🎉 已破万 ' + (st.over10kCount || 0) + ' 条');
+        $('kpiAvg').textContent = fmtNum(st.recent5AvgViews || 0);
+        $('kpiInteract').textContent = '点赞率 ' + (st.currentLikeRate || 0) + '% · 均评 ' + (st.currentAvgComments || 0);
+
+        var todayKey = ymdOffset(0);
+        var pubToday = 0, pendCnt = 0;
+        var tasks = bundle.tasks || [];
+        for (var ti = 0; ti < tasks.length; ti++) {
+          if (tasks[ti].status === 'PUBLISHED' && String(tasks[ti].actual_publish_time || '').slice(0, 10) === todayKey) pubToday++;
+          if (tasks[ti].status === 'SCHEDULED' || tasks[ti].status === 'READY_TO_PUBLISH' || tasks[ti].status === 'PAUSED_VELOCITY') pendCnt++;
+        }
+        $('kpiFans').textContent = fmtNum(acc.followers) + ' 粉';
+        $('kpiTodayPub').textContent = '今日已发 ' + pubToday + ' 条 · 待发队列 ' + pendCnt + ' 条';
+        $('heroSummary').textContent = bundle.summaryText || '';
+
+        renderTrendSvg(bundle.viewsTrendSeries || []);
+        renderVelMini(bundle.velocitySnapshots || []);
+        renderHistory(bundle.allWorks || []);
+        renderTasks(tasks);
+        renderRadar(bundle.radarCandidates || []);
+        renderVelocityTable(bundle.velocitySnapshots || []);
+        renderNightly(bundle.nightlyReviews || []);
+        renderLearning(bundle);
+        renderLogs(bundle.logs || []);
+        renderTokenState();
+      }
+
+      function bindMatrixButtons() {
+        var tiles = $('multiAccMatrix').querySelectorAll('[data-pick-acc]');
+        for (var i = 0; i < tiles.length; i++) {
+          (function (el) {
+            el.onclick = function (ev) {
+              if (ev.target.closest('button') || ev.target.closest('a')) return;
+              state.accountId = Number(el.getAttribute('data-pick-acc'));
+              renderAll();
+            };
+          })(tiles[i]);
+        }
+        var lBtns = $('multiAccMatrix').querySelectorAll('[data-login-acc]');
+        for (var j = 0; j < lBtns.length; j++) {
+          (function (b) {
+            b.onclick = function () {
+              var id = Number(b.getAttribute('data-login-acc'));
+              fetch(getLocalBase() + '/api/accounts/' + id + '/browser/login', { method: 'POST' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) { toast(res.message || '已弹出独立扫码窗口'); })
+                .catch(function () { toast('请在电脑端点击弹出独立扫码窗'); });
+            };
+          })(lBtns[j]);
+        }
+        var pBtns = $('multiAccMatrix').querySelectorAll('[data-pub-acc]');
+        for (var k = 0; k < pBtns.length; k++) {
+          (function (b) {
+            b.onclick = function () {
+              var id = Number(b.getAttribute('data-pub-acc'));
+              b.disabled = true;
+              triggerPublishAll([id], function () { b.disabled = false; });
+            };
+          })(pBtns[k]);
+        }
+      }
+
+      function renderTrendSvg(series) {
+        var box = $('trendSvg');
+        if (!series || !series.length) { box.innerHTML = '<div class="card-sub">暂无趋势数据</div>'; return; }
+        var w = 620, h = 185, padL = 42, padR = 16, padT = 16, padB = 28;
+        var maxV = 10000;
+        for (var i = 0; i < series.length; i++) if (Number(series[i].views || 0) > maxV) maxV = Number(series[i].views);
+        maxV = Math.ceil(maxV * 1.12);
+        var pts = [];
+        var stepX = series.length > 1 ? (w - padL - padR) / (series.length - 1) : 0;
+        for (var j = 0; j < series.length; j++) {
+          var x = padL + j * stepX;
+          var y = padT + (1 - Number(series[j].views || 0) / maxV) * (h - padT - padB);
+          pts.push({ x: x, y: y, v: Number(series[j].views || 0), d: String(series[j].date || '').slice(5, 10) });
+        }
+        var y10k = padT + (1 - 10000 / maxV) * (h - padT - padB);
+        var pathD = '';
+        for (var k = 0; k < pts.length; k++) pathD += (k === 0 ? 'M' : 'L') + pts[k].x.toFixed(1) + ' ' + pts[k].y.toFixed(1) + ' ';
+        var circles = '';
+        for (var m = 0; m < pts.length; m++) {
+          circles += '<circle cx="' + pts[m].x.toFixed(1) + '" cy="' + pts[m].y.toFixed(1) + '" r="3.5" fill="var(--accent-deep)" />'
+            + '<text x="' + pts[m].x.toFixed(1) + '" y="' + (pts[m].y - 7).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="#475569">' + pts[m].v + '</text>';
+        }
+        box.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;">'
+          + '<line x1="' + padL + '" y1="' + y10k.toFixed(1) + '" x2="' + (w - padR) + '" y2="' + y10k.toFixed(1) + '" stroke="#3f7a62" stroke-dasharray="4 3" stroke-width="1" />'
+          + '<text x="' + (padL + 4) + '" y="' + (y10k - 4).toFixed(1) + '" font-size="10" fill="#3f7a62">10,000 破万线</text>'
+          + '<path d="' + pathD + '" fill="none" stroke="var(--accent)" stroke-width="2.2" />'
+          + circles + '</svg>';
+      }
+
+      function renderVelMini(snaps) {
+        var box = $('velMiniList');
+        if (!snaps || !snaps.length) { box.innerHTML = '<div class="card-sub">暂无采样</div>'; return; }
+        var recent = snaps.slice(-6).reverse();
+        var html = '';
+        for (var i = 0; i < recent.length; i++) {
+          var s = recent[i];
+          var cls = s.status_decision === 'SURGING_PAUSE' ? 'b-warn' : 'b-ok';
+          var txt = s.status_decision === 'SURGING_PAUSE' ? '爬坡避让' : '平稳放行';
+          html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;">'
+            + '<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>' + esc(String(s.recorded_at || '').slice(11, 16)) + '</b> ' + esc(s.work_title) + '</div>'
+            + '<div style="white-space:nowrap;"><b>' + fmtNum(s.views) + '</b>播 · <b>' + fmtNum(s.views_per_hour) + '</b>/时 <span class="badge ' + cls + '">' + txt + '</span></div>'
+            + '</div>';
+        }
+        box.innerHTML = html;
+      }
+
+      function renderHistory(works) {
+        var kw = state.histSearch.toLowerCase();
+        var list = [];
+        for (var i = 0; i < works.length; i++) {
+          var w = works[i];
+          if (!matchDateFilter(w.publish_time, state.histDate, state.histCustom)) continue;
+          if (kw && (String(w.drama_name || '') + String(w.title || '')).toLowerCase().indexOf(kw) === -1) continue;
+          list.push(w);
+        }
+        $('histCount').textContent = list.length + ' / ' + works.length + ' 条';
+        var sumV = 0, maxV = 0;
+        for (var j = 0; j < list.length; j++) {
+          var v = Number(list[j].views || 0);
+          sumV += v; if (v > maxV) maxV = v;
+        }
+        $('histSummaryStrip').innerHTML = '<span>筛选 <b>' + list.length + '</b> 条 · 总播 <b>' + fmtNum(sumV) + '</b> · 均播 <b>' + (list.length ? fmtNum(Math.round(sumV / list.length)) : 0) + '</b> · 最高 <b>' + fmtNum(maxV) + '</b></span>';
+
+        if (!list.length) { $('histList').innerHTML = '<div class="card-sub">当前筛选区间暂无作品</div>'; return; }
+        var groups = {};
+        var order = [];
+        for (var k = 0; k < list.length; k++) {
+          var day = String(list[k].publish_time || '').slice(0, 10) || '未知';
+          if (!groups[day]) { groups[day] = { items: [], views: 0 }; order.push(day); }
+          groups[day].items.push(list[k]);
+          groups[day].views += Number(list[k].views || 0);
+        }
+        var html = '';
+        for (var g = 0; g < order.length; g++) {
+          var dk = order[g];
+          var grp = groups[dk];
+          var rows = '';
+          for (var r = 0; r < grp.items.length; r++) {
+            var it = grp.items[r];
+            rows += '<div class="item-card">'
+              + '<div class="item-head"><div class="item-title">' + esc(String(it.drama_name || it.title || '').replace(/[《》]/g, '')) + ' <span class="badge b-gray">' + esc(it.genre || '') + '</span></div>'
+              + '<div style="font-size:15px;font-weight:800;color:var(--accent-deep);">' + fmtNum(it.views) + ' 播</div></div>'
+              + '<div class="item-meta">发布：' + esc(it.publish_time) + ' · ' + fmtNum(it.likes) + '赞 / ' + fmtNum(it.comments) + '评'
+              + (it.work_url ? (' · <a href="' + esc(it.work_url) + '" target="_blank">↗ 原视频</a>') : '') + '</div>'
+              + '</div>';
+          }
+          html += '<details class="day-fold"' + (g === 0 ? ' open' : '') + '>'
+            + '<summary><span>📅 ' + esc(dk) + '（' + grp.items.length + '条）</span><span>总播 <b>' + fmtNum(grp.views) + '</b> ▾</span></summary>'
+            + '<div class="day-body">' + rows + '</div></details>';
+        }
+        $('histList').innerHTML = html;
+      }
+
+      function renderTasks(tasks) {
+        var list = [];
+        for (var i = 0; i < tasks.length; i++) {
+          var t = tasks[i];
+          var dRef = t.actual_publish_time || t.scheduled_time;
+          if (!matchDateFilter(dRef, state.taskDate, state.taskCustom)) continue;
+          if (state.taskStatus === 'PENDING' && !(t.status === 'SCHEDULED' || t.status === 'PAUSED_VELOCITY' || t.status === 'READY_TO_PUBLISH' || t.status === 'PUBLISHING')) continue;
+          if (state.taskStatus === 'PUBLISHED' && t.status !== 'PUBLISHED') continue;
+          if (state.taskStatus === 'FAILED' && t.status !== 'FAILED') continue;
+          list.push(t);
+        }
+        var pub = 0, pend = 0, fail = 0;
+        for (var j = 0; j < list.length; j++) {
+          if (list[j].status === 'PUBLISHED') pub++;
+          else if (list[j].status === 'FAILED') fail++;
+          else if (list[j].status !== 'CANCELLED') pend++;
+        }
+        $('taskSummaryStrip').innerHTML = '<span>筛选 <b>' + list.length + '</b> 条 · 已发 <b>' + pub + '</b> · 待发 <b>' + pend + '</b> · 失败 <b>' + fail + '</b></span>';
+
+        if (!list.length) { $('tasksList').innerHTML = '<div class="card-sub">当前区间暂无排期任务</div>'; return; }
+        var html = '';
+        for (var k = 0; k < list.length; k++) {
+          var tk = list[k];
+          var dName = String(tk.promo_drama_name || tk.drama_name || '').replace(/[《》]/g, '');
+          html += '<div class="item-card">'
+            + '<div class="item-head"><div class="item-title">#' + tk.id + ' ' + esc(dName) + ' <span class="badge b-gray">' + esc(tk.genre || '') + '</span></div>' + statusBadge(tk.status) + '</div>'
+            + '<div class="item-meta">' + esc(String(tk.work_title || '').replace(/[《》]/g, '')) + '</div>'
+            + '<div class="item-meta" style="margin-top:4px;">计划：<b>' + esc(tk.scheduled_time) + '</b>'
+            + (tk.actual_publish_time ? (' ｜ 实际：<b>' + esc(tk.actual_publish_time) + '</b>') : '')
+            + (tk.live_views != null ? (' ｜ 实时 <b>' + fmtNum(tk.live_views) + '</b> 播') : '') + '</div>'
+            + '<div style="margin-top:5px;"><span class="mount-pill">挂载：' + esc(dName) + '</span></div>'
+            + (tk.pause_reason ? ('<div style="font-size:12px;color:var(--warn);margin-top:5px;">⏸️ ' + esc(tk.pause_reason) + '</div>') : '')
+            + (tk.failure_reason ? ('<div style="font-size:12px;color:var(--danger);margin-top:5px;">❌ ' + esc(tk.failure_reason) + '</div>') : '')
+            + '<div class="item-actions">'
+            + (tk.status !== 'PUBLISHED' && tk.status !== 'CANCELLED' ? ('<button type="button" class="btn btn-sm btn-primary" data-pc-pub="' + tk.id + '">🖥️ 立即挂载发</button>') : '')
+            + (tk.status !== 'PUBLISHED' && tk.status !== 'CANCELLED' ? ('<button type="button" class="btn btn-sm btn-warn" data-corr-id="' + tk.id + '" data-corr-acc="' + tk.account_id + '" data-corr-name="' + esc(dName) + '">✏️ 纠错剧名重发</button>') : '')
+            + (tk.published_work_url ? ('<a class="btn btn-sm" href="' + esc(tk.published_work_url) + '" target="_blank">↗ 原视频</a>') : '')
+            + '</div></div>';
+        }
+        $('tasksList').innerHTML = html;
+
+        var pBtns = $('tasksList').querySelectorAll('[data-pc-pub]');
+        for (var pi = 0; pi < pBtns.length; pi++) {
+          (function (b) {
+            b.onclick = function () {
+              var tid = Number(b.getAttribute('data-pc-pub'));
+              b.disabled = true;
+              fetch(getLocalBase() + '/api/tasks/' + tid + '/pc-publish', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ autoSubmit: true, silent: true })
+              })
+                .then(function (r) { return r.json(); })
+                .then(function (res) { toast((res.result && res.result.message) || '已执行'); loadSnapshot(false); })
+                .catch(function () { toast('单条直发需本机直连；手机 4G 可点顶部「⚡ 全号并行发布」'); })
+                .finally(function () { b.disabled = false; });
+            };
+          })(pBtns[pi]);
+        }
+        var cBtns = $('tasksList').querySelectorAll('[data-corr-id]');
+        for (var ci = 0; ci < cBtns.length; ci++) {
+          (function (b) {
+            b.onclick = function () {
+              var tid = Number(b.getAttribute('data-corr-id'));
+              var aid = Number(b.getAttribute('data-corr-acc')) || state.accountId;
+              var oldN = b.getAttribute('data-corr-name') || '';
+              var inp = window.prompt('请输入你在手机快手确认的正确短剧名称（不要带《》）：', oldN);
+              if (inp === null) return;
+              var clean = String(inp).replace(/[《》]/g, '').trim();
+              if (!clean) return;
+              b.disabled = true;
+              fetch(getLocalBase() + '/api/accounts/' + aid + '/tasks/' + tid + '/correct-and-retry', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ drama_name: clean, promo_drama_name: clean, publishNow: true })
+              })
+                .then(function (r) { return r.json(); })
+                .then(function (res) { toast(res.message || '纠错完成'); loadSnapshot(false); })
+                .catch(function () { toast('请在电脑端或同 Wi-Fi 下执行单条纠错重发'); })
+                .finally(function () { b.disabled = false; });
+            };
+          })(cBtns[ci]);
+        }
+      }
+
+      function renderRadar(cands) {
+        var kw = state.radSearch.toLowerCase();
+        var list = [];
+        for (var i = 0; i < cands.length; i++) {
+          var c = cands[i];
+          if (!matchDateFilter(c.published_at || c.discovered_at, state.radDate, '')) continue;
+          if (state.radStatus !== 'ALL' && c.status !== state.radStatus) continue;
+          if (kw && (String(c.extracted_drama_name || '') + String(c.source_author || '') + String(c.raw_title || '')).toLowerCase().indexOf(kw) === -1) continue;
+          list.push(c);
+        }
+        list.sort(function (a, b) { return Number(b.likes || 0) - Number(a.likes || 0); });
+        if (!list.length) { $('radarList').innerHTML = '<div class="card-sub">当前筛选暂无待审短剧，可点上方「🔎 立即多词搜新剧」</div>'; return; }
+        var html = '';
+        for (var j = 0; j < Math.min(list.length, 40); j++) {
+          var it = list[j];
+          var dName = String(it.extracted_drama_name || '').replace(/[《》]/g, '');
+          var stTag = it.status === 'approved' ? '<span class="badge b-ok">✅ 已通过</span>' : (it.status === 'rejected' ? '<span class="badge b-danger">❌ 已淘汰</span>' : '<span class="badge b-warn">⏳ 待审</span>');
+          html += '<div class="item-card">'
+            + '<div class="item-head"><div class="item-title">' + esc(dName) + ' <span class="badge b-accent">' + fmtNum(it.likes) + ' 赞</span></div>' + stTag + '</div>'
+            + '<div class="item-meta">达人：' + esc(it.source_author || '-') + ' · 发布约 ' + esc(it.age_days) + ' 天前 · 题材：' + esc(it.genre || '') + ' · 适配分 ' + esc(it.match_score || 0) + '</div>'
+            + '<div class="item-actions">'
+            + '<a class="btn btn-sm" href="' + esc(it.source_url || '#') + '" target="_blank">↗ 打开原视频核对剧名</a>'
+            + '<input type="text" class="input" style="flex:1;min-width:130px;" id="radName_' + it.id + '" value="' + esc(dName.indexOf('待手机核对') === 0 ? '' : dName) + '" placeholder="填手机核对后的准确剧名" />'
+            + '<button type="button" class="btn btn-sm btn-ok" data-rev-ok="' + it.id + '" data-pid="' + esc(it.source_photo_id || String(it.id)) + '" data-genre="' + esc(it.genre || '') + '">✅ 通过</button>'
+            + '<button type="button" class="btn btn-sm btn-danger" data-rev-no="' + it.id + '" data-pid="' + esc(it.source_photo_id || String(it.id)) + '">❌ 淘汰</button>'
+            + '</div></div>';
+        }
+        $('radarList').innerHTML = html;
+
+        var okBtns = $('radarList').querySelectorAll('[data-rev-ok]');
+        for (var oi = 0; oi < okBtns.length; oi++) {
+          (function (b) {
+            b.onclick = function () {
+              var id = b.getAttribute('data-rev-ok');
+              var pid = b.getAttribute('data-pid');
+              var gn = b.getAttribute('data-genre') || '年代农村亲情';
+              var dn = ($('radName_' + id) ? $('radName_' + id).value : '').replace(/[《》]/g, '').trim();
+              if (!dn) { toast('请先填入准确剧名再通过'); return; }
+              submitSingleReview(pid, 'approved', dn, gn);
+            };
+          })(okBtns[oi]);
+        }
+        var noBtns = $('radarList').querySelectorAll('[data-rev-no]');
+        for (var ni = 0; ni < noBtns.length; ni++) {
+          (function (b) {
+            b.onclick = function () {
+              submitSingleReview(b.getAttribute('data-pid'), 'rejected', '', '');
+            };
+          })(noBtns[ni]);
+        }
+      }
+
+      function submitSingleReview(pid, decision, dramaName, genre) {
+        var entry = { photoId: pid, decision: decision, dramaName: dramaName, genre: genre || '年代农村亲情' };
+        if (state.pcOnline) {
+          fetch(getLocalBase() + '/api/accounts/' + state.accountId + '/reviews/quick', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reviews: [entry], pushWeb: true })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function () { toast(decision === 'approved' ? ('✅ 已通过「' + dramaName + '」并同步') : '已淘汰'); loadSnapshot(false); })
+            .catch(function () { sendReviewCloud(pid, entry); });
+        } else {
+          sendReviewCloud(pid, entry);
+        }
+      }
+
+      function sendReviewCloud(pid, entry) {
+        var patch = {};
+        patch[pid] = { decision: entry.decision, dramaName: entry.dramaName, genre: entry.genre, updatedAt: new Date().toISOString() };
+        sendCloudCommand(null, patch, function (ok) {
+          if (ok) toast('☁️ 审片已同步云端，家里电脑 30 秒内自动入库！');
+        });
+      }
+
+      function renderVelocityTable(snaps) {
+        var rows = '';
+        for (var i = snaps.length - 1; i >= 0; i--) {
+          var s = snaps[i];
+          if (state.velDec !== 'ALL' && s.status_decision !== state.velDec) continue;
+          var cls = s.status_decision === 'SURGING_PAUSE' ? 'b-warn' : 'b-ok';
+          var txt = s.status_decision === 'SURGING_PAUSE' ? '爬坡避让' : '平稳放行';
+          rows += '<tr><td>' + esc(String(s.recorded_at || '').slice(5, 16)) + '</td><td>' + esc(s.work_title) + '</td>'
+            + '<td><b>' + fmtNum(s.views) + '</b></td><td>+' + fmtNum(s.delta_views) + ' / ' + esc(s.delta_minutes) + 'm</td>'
+            + '<td><b>' + fmtNum(s.views_per_hour) + '</b></td><td><span class="badge ' + cls + '">' + txt + '</span></td></tr>';
+        }
+        $('velTableBody').innerHTML = rows || '<tr><td colspan="6" class="card-sub">暂无采样</td></tr>';
+      }
+
+      function renderNightly(list) {
+        if (!list || !list.length) { $('nightlyList').innerHTML = '<div class="card-sub">暂无夜间复盘记录</div>'; return; }
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var r = list[i];
+          var cls = r.trend_status === 'GROWING' ? 'b-ok' : (r.trend_status === 'DECLINING' ? 'b-danger' : 'b-warn');
+          html += '<div class="item-card"><div class="item-head"><div class="item-title">📅 ' + esc(r.review_date) + ' · 均播 ' + fmtNum(r.day_avg_views) + '（基线 ' + fmtNum(r.baseline_avg_views) + '）</div><span class="badge ' + cls + '">' + esc(r.trend_label || r.trend_status) + '</span></div>'
+            + '<div class="item-meta">' + esc(r.summary_text || '') + '</div></div>';
+        }
+        $('nightlyList').innerHTML = html;
+      }
+
+      function renderLearning(bundle) {
+        var gws = bundle.genreWeights || [];
+        var gHtml = '';
+        for (var i = 0; i < gws.length; i++) {
+          var g = gws[i];
+          gHtml += '<div class="bar-row"><span style="width:96px;font-weight:700;">' + esc(g.genre) + '</span>'
+            + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(6, Number(g.score || 0))) + '%;"></div></div>'
+            + '<span style="width:70px;text-align:right;">' + fmtNum(g.avgViews) + '播</span></div>';
+        }
+        $('genreBars').innerHTML = gHtml || '<div class="card-sub">暂无数据</div>';
+
+        var hrs = bundle.hourWeights || [];
+        var maxH = 1;
+        for (var j = 0; j < hrs.length; j++) if (Number(hrs[j].avgViews || 0) > maxH) maxH = Number(hrs[j].avgViews);
+        var hHtml = '';
+        for (var k = 0; k < hrs.length; k++) {
+          var h = hrs[k];
+          hHtml += '<div class="bar-row"><span style="width:52px;font-weight:700;">' + esc(h.label) + '</span>'
+            + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(Number(h.avgViews || 0) / maxH * 100) + '%;"></div></div>'
+            + '<span style="width:70px;text-align:right;">' + fmtNum(h.avgViews) + '播</span></div>';
+        }
+        $('hourBars').innerHTML = hHtml || '<div class="card-sub">暂无数据</div>';
+
+        var recs = bundle.actionRecommendations || [];
+        var rHtml = '';
+        for (var m = 0; m < recs.length; m++) {
+          rHtml += '<div class="item-card"><div class="item-head"><div class="item-title">' + esc(recs[m].title) + '</div><span class="badge b-accent">' + esc(recs[m].priority) + '</span></div>'
+            + '<div class="item-meta">' + esc(recs[m].detail) + '</div></div>';
+        }
+        $('recsList').innerHTML = rHtml || '<div class="card-sub">暂无建议</div>';
+      }
+
+      function renderLogs(logs) {
+        var cats = {};
+        for (var i = 0; i < logs.length; i++) if (logs[i].category) cats[logs[i].category] = 1;
+        var sel = $('logCatFilter');
+        var opts = '<option value="ALL">全部模块</option>';
+        for (var c in cats) if (Object.prototype.hasOwnProperty.call(cats, c)) opts += '<option value="' + esc(c) + '"' + (state.logCat === c ? ' selected' : '') + '>' + esc(c) + '</option>';
+        sel.innerHTML = opts;
+
+        var rows = '';
+        for (var j = 0; j < logs.length; j++) {
+          var l = logs[j];
+          if (state.logCat !== 'ALL' && l.category !== state.logCat) continue;
+          var cls = l.level === 'warn' ? 'b-warn' : (l.level === 'error' ? 'b-danger' : 'b-accent');
+          rows += '<tr><td style="white-space:nowrap;">' + esc(String(l.created_at || '').slice(5, 19)) + '</td>'
+            + '<td><span class="badge b-gray">' + esc(l.category) + '</span></td>'
+            + '<td><span class="badge ' + cls + '">' + esc(l.level) + '</span></td>'
+            + '<td>' + esc(l.message) + '</td></tr>';
+        }
+        $('logsTableBody').innerHTML = rows || '<tr><td colspan="4" class="card-sub">暂无日志</td></tr>';
+      }
+
+      function renderTokenState() {
+        var tok = getToken();
+        $('ghTokenInput').value = tok;
+        $('tokenHint').textContent = tok ? '✅ 已保存云端同步 Token（手机 4G 可直接远程触发拉播放、搜新剧、并行发布）' : '尚未保存 Token（当前仅可查看；粘贴一次即可在手机 4G 远程控制家里电脑）';
+      }
+
+      function switchTab(tab) {
+        state.tab = tab;
+        var secs = ['overview', 'tasks', 'radar', 'velocity', 'learning', 'accounts'];
+        for (var i = 0; i < secs.length; i++) {
+          $('tab-' + secs[i]).classList.toggle('hidden', secs[i] !== tab);
+        }
+        var btns = document.querySelectorAll('#pcNav .nav-btn, #mobileNav .m-pill');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === tab);
+        }
+      }
+
+      function triggerPublishAll(accountIds, doneCb) {
+        var prevAt = (state.data && state.data.updatedAt) ? state.data.updatedAt : '';
+        var payload = { pushWeb: true };
+        if (accountIds && accountIds.length) payload.accountIds = accountIds;
+        fetch(getLocalBase() + '/api/accounts/publish-all-due', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        })
+          .then(function (r) { if (!r.ok) throw new Error('local ' + r.status); return r.json(); })
+          .then(function (res) {
+            var parts = [];
+            var list = (res && res.results) || [];
+            for (var i = 0; i < list.length; i++) {
+              parts.push(list[i].nickname + ':' + (list[i].published ? ('🚀已发 ' + list[i].dramaName) : (list[i].message || list[i].gateLabel || '待机')));
+            }
+            toast(parts.join(' ｜ ') || '多号并行检测完成');
+            loadSnapshot(false);
+            if (doneCb) doneCb();
+          })
+          .catch(function () {
+            sendCloudCommand({ requestPublishAllDue: true, publishAllRequestedAt: new Date().toISOString() }, null, function (ok) {
+              if (ok) { toast('☁️ 已远程通知家里电脑执行多号并行发布'); pollCloudUpdated(prevAt, 12); }
+              if (doneCb) doneCb();
+            });
+          });
+      }
+
+      /* Event bindings */
+      function bindUI() {
+        var navs = document.querySelectorAll('#pcNav .nav-btn, #mobileNav .m-pill');
+        for (var i = 0; i < navs.length; i++) {
+          (function (b) { b.onclick = function () { switchTab(b.getAttribute('data-tab')); }; })(navs[i]);
+        }
+        var dots = document.querySelectorAll('.theme-dot');
+        for (var j = 0; j < dots.length; j++) {
+          (function (d) { d.onclick = function () { applyTheme(d.getAttribute('data-t')); }; })(dots[j]);
+        }
+        $('accSelect').onchange = function () { state.accountId = Number($('accSelect').value); renderAll(); };
+
+        $('btnSyncAll').onclick = function () {
+          var b = $('btnSyncAll');
+          var prevAt = (state.data && state.data.updatedAt) ? state.data.updatedAt : '';
+          b.disabled = true; b.textContent = '⏳ 同步中...';
+          fetch(getLocalBase() + '/api/accounts/sync-all', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pushWeb: true })
+          })
+            .then(function (r) { if (!r.ok) throw new Error('local'); return r.json(); })
+            .then(function () { toast('✅ 双号最新播放量与流速已即时更新'); return loadSnapshot(false); })
+            .catch(function () {
+              sendCloudCommand({ requestSyncViewsOnly: true, syncViewsRequestedAt: new Date().toISOString() }, null, function (ok) {
+                if (ok) { toast('☁️ 已通知家里电脑拉取最新播放与流速，约15~30秒自动刷新'); pollCloudUpdated(prevAt, 14); }
+                else loadSnapshot(false);
+              });
+            })
+            .finally(function () { b.disabled = false; b.textContent = '🔄 刷新播放与流速'; });
+        };
+
+        $('btnParallelPub').onclick = function () {
+          var b = $('btnParallelPub'); b.disabled = true;
+          triggerPublishAll(null, function () { b.disabled = false; });
+        };
+        $('btnCheckLogins').onclick = function () {
+          fetch(getLocalBase() + '/api/accounts/browser/status-all?pushWeb=1')
+            .then(function (r) { return r.json(); })
+            .then(function () { toast('✅ 全号沙箱登录态检测完成'); loadSnapshot(false); })
+            .catch(function () { toast('登录态检测需本机直连（云端每30分钟自动更新）'); });
+        };
+        $('btnLoginExpired').onclick = function () {
+          fetch(getLocalBase() + '/api/accounts/browser/login-expired', { method: 'POST' })
+            .then(function (r) { return r.json(); })
+            .then(function (res) { toast(res.message || '已检查'); })
+            .catch(function () { toast('弹出扫码窗需在电脑端操作'); });
+        };
+        $('btnAutoFill').onclick = function () {
+          fetch(getLocalBase() + '/api/accounts/' + state.accountId + '/schedule/auto-fill', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pushWeb: true, replenishTarget: 2 })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (res) { toast(res.message || '补位完成'); loadSnapshot(false); })
+            .catch(function () { toast('后台每5分钟也会自动补位'); });
+        };
+        $('btnRunRadar').onclick = function () {
+          var b = $('btnRunRadar'); b.disabled = true; b.textContent = '⏳ 多词搜剧中...';
+          var prevAt = (state.data && state.data.updatedAt) ? state.data.updatedAt : '';
+          fetch(getLocalBase() + '/api/accounts/' + state.accountId + '/refresh-all', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pushWeb: true, maxAgeDays: 7, minLikes: 1000, targetCount: 12 })
+          })
+            .then(function (r) { if (!r.ok) throw new Error('local'); return r.json(); })
+            .then(function (res) { toast('✅ 已筛出 ' + ((res.radarRes && res.radarRes.matchedCount) || 0) + ' 条7天高赞剧'); loadSnapshot(false); })
+            .catch(function () {
+              sendCloudCommand({ requestRefreshRadar: true, refreshRequestedAt: new Date().toISOString(), refreshAccountId: state.accountId }, null, function (ok) {
+                if (ok) { toast('☁️ 已远程通知家里电脑执行7天高赞搜剧'); pollCloudUpdated(prevAt, 16); }
+              });
+            })
+            .finally(function () { b.disabled = false; b.textContent = '🔎 立即多词搜新剧'; });
+        };
+        $('btnRunNightly').onclick = function () {
+          fetch(getLocalBase() + '/api/nightly-review/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pushWeb: true }) })
+            .then(function (r) { return r.json(); })
+            .then(function () { toast('✅ 深度复盘已完成并同步'); loadSnapshot(false); })
+            .catch(function () { toast('手动触发复盘需本机直连（每晚23:45自动运行）'); });
+        };
+
+        // Filter bindings
+        function bindDateBar(barId, key) {
+          var btns = $(barId).querySelectorAll('.pill-btn');
+          for (var x = 0; x < btns.length; x++) {
+            (function (b) {
+              b.onclick = function () {
+                state[key] = b.getAttribute('data-d');
+                if (key === 'histDate') { state.histCustom = ''; $('histCustomDate').value = ''; }
+                if (key === 'taskDate') { state.taskCustom = ''; $('taskCustomDate').value = ''; }
+                for (var y = 0; y < btns.length; y++) btns[y].classList.toggle('active', btns[y] === b);
+                renderAll();
+              };
+            })(btns[x]);
+          }
+        }
+        bindDateBar('histDatePills', 'histDate');
+        bindDateBar('taskDatePills', 'taskDate');
+        bindDateBar('radDatePills', 'radDate');
+
+        $('histCustomDate').onchange = function () { state.histCustom = this.value; renderAll(); };
+        $('histSearch').oninput = function () { state.histSearch = this.value.trim(); renderAll(); };
+        $('taskCustomDate').onchange = function () { state.taskCustom = this.value; renderAll(); };
+        $('taskStatusFilter').onchange = function () { state.taskStatus = this.value; renderAll(); };
+        $('radSearch').oninput = function () { state.radSearch = this.value.trim(); renderAll(); };
+        $('radStatusFilter').onchange = function () { state.radStatus = this.value; renderAll(); };
+        $('velDecFilter').onchange = function () { state.velDec = this.value; renderAll(); };
+        $('logCatFilter').onchange = function () { state.logCat = this.value; renderAll(); };
+
+        $('btnSaveToken').onclick = function () {
+          var v = $('ghTokenInput').value.trim();
+          try { localStorage.setItem(GH_TOKEN_KEY, v); } catch (e) {}
+          renderTokenState();
+          toast('💾 Token 已保存到本设备浏览器！');
+          loadSnapshot(false);
+        };
+        $('btnClearToken').onclick = function () {
+          try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {}
+          renderTokenState();
+          toast('已清除本设备 Token');
+        };
+      }
+
+      /* Init */
+      try { applyTheme(localStorage.getItem(THEME_KEY) || 'slate'); } catch (e) {}
+      bindUI();
+      loadSnapshot(false);
+      // 60s silent auto-refresh
+      setInterval(function () {
+        if (document.hidden) return;
+        var tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        loadSnapshot(true);
+      }, 60000);
+    })();
+  </script>
+</body>
+</html>

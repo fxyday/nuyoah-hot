@@ -6504,18 +6504,22 @@
               refreshAccountId: (extraCmd && extraCmd.refreshAccountId) ? Number(extraCmd.refreshAccountId) : 1,
               requestSyncViewsOnly: Boolean(extraCmd && extraCmd.requestSyncViewsOnly),
               syncViewsRequestedAt: (extraCmd && extraCmd.syncViewsRequestedAt) ? extraCmd.syncViewsRequestedAt : '',
+              requestSyncToutiaoStats: Boolean(extraCmd && extraCmd.requestSyncToutiaoStats),
+              syncToutiaoRequestedAt: (extraCmd && extraCmd.syncToutiaoRequestedAt) ? extraCmd.syncToutiaoRequestedAt : '',
               requestPublishAllDue: Boolean(extraCmd && extraCmd.requestPublishAllDue),
               publishAllRequestedAt: (extraCmd && extraCmd.publishAllRequestedAt) ? extraCmd.publishAllRequestedAt : '',
               reviews: merged
             };
             var putPayload = {
-              message: (extraCmd && extraCmd.requestPublishAllDue)
+              message: (extraCmd && extraCmd.requestSyncToutiaoStats)
+                ? 'chore(mobile-cmd): request live toutiao read stats sync from mobile'
+                : ((extraCmd && extraCmd.requestPublishAllDue)
                 ? 'chore(mobile-cmd): request multi-account parallel publish from mobile'
                 : ((extraCmd && extraCmd.requestSyncViewsOnly)
                 ? 'chore(mobile-cmd): request fast dual-account view sync from mobile'
                 : ((extraCmd && extraCmd.requestRefreshRadar)
                     ? 'chore(mobile-cmd): request remote viral drama refresh from mobile'
-                    : 'chore(mobile-review): sync drama review decisions from mobile')),
+                    : 'chore(mobile-review): sync drama review decisions from mobile'))),
               content: utf8ToBase64(JSON.stringify(bodyObj, null, 2)),
               branch: 'main'
             };
@@ -8279,34 +8283,35 @@
                 setToutiaoRefreshButtonsBusy(false);
                 showToast('✅ 头条前台最新阅读量已实时回传（更新：' + obj.updatedAt + '）');
               } else {
-                if ($('anSyncTxt')) $('anSyncTxt').textContent = '⏳ 家里电脑正在后台抓取头条前台最新阅读量（剩余监测 ' + (attemptsLeft - 1) + ' 次）...';
+                if ($('anSyncTxt')) $('anSyncTxt').textContent = '⏳ 家里电脑正在后台并行抓取头条前台阅读量（每4秒自动检测，剩余 ' + (attemptsLeft - 1) + ' 次）...';
+                if ($('syncTxt')) $('syncTxt').textContent = '⏳ 电脑后台并行抓取头条前台阅读量中...';
                 pollCloudToutiaoStatsUntilUpdated(prevUpdatedAt, attemptsLeft - 1);
               }
             })
             .catch(function () {
               pollCloudToutiaoStatsUntilUpdated(prevUpdatedAt, attemptsLeft - 1);
             });
-        }, 10000);
+        }, 4000);
       }
 
       function triggerToutiaoLiveRefresh() {
         if (toutiaoLiveRefreshing) return;
         var prevAt = (analyticsData && analyticsData.updatedAt) ? analyticsData.updatedAt : '';
         setToutiaoRefreshButtonsBusy(true, '⏳ 同步头条前台...');
-        if ($('anSyncTxt')) $('anSyncTxt').textContent = '⏳ 正在静默连接头条后台抓取最新前台阅读量与展现量...';
+        if ($('anSyncTxt')) $('anSyncTxt').textContent = '⏳ 正在静默并行抓取全头条号最新前台阅读量与展现量...';
         if ($('anSyncTime')) $('anSyncTime').textContent = '⏳ 同步中...';
         if ($('syncTime')) $('syncTime').textContent = '⏳ 同步中...';
-        showToast('正在实时抓取头条前台最新阅读量...');
+        showToast('正在并行抓取头条前台最新阅读量...');
 
         // Also refresh articles.json in parallel
         fetchArticles(false);
 
-        // 1. Direct PC local bridge (instant zero-CDN-delay live scrape!)
+        // 1. Direct PC local bridge (instant zero-CDN-delay fast parallel live scrape!)
         var localBase = (typeof getLocalApiBase === 'function') ? getLocalApiBase() : 'http://127.0.0.1:3789';
         fetch(localBase + '/api/toutiao/sync-stats', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pushWeb: true, pages: 12 })
+          body: JSON.stringify({ pushWeb: true, pages: 5 })
         })
           .then(function (r) {
             if (!r.ok) throw new Error('local toutiao sync ' + r.status);
@@ -8325,11 +8330,12 @@
           .catch(function () {
             // 2. Mobile 4G/5G external network fallback: trigger home PC via GitHub cloud command + zero-cache Contents API polling!
             if (typeof getSavedGhToken === 'function' && getSavedGhToken() && typeof pushReviewsToGitHubCloud === 'function') {
-              if ($('anSyncTxt')) $('anSyncTxt').textContent = '☁️ 手机外网模式：已通知家里电脑立即抓取头条前台最新阅读量，约 20~40 秒自动刷新...';
+              if ($('anSyncTxt')) $('anSyncTxt').textContent = '☁️ 手机外网指令已发出：家里电脑 30 秒内并行抓取并回传，每 4 秒自动刷新...';
+              if ($('syncTxt')) $('syncTxt').textContent = '☁️ 手机指令已发出，等待家里电脑回传最新头条阅读量...';
               pushReviewsToGitHubCloud(false, function (ok) {
                 if (ok) {
-                  showToast('☁️ 已通知家里电脑实时抓取头条前台阅读量，约 20~40 秒自动刷新');
-                  pollCloudToutiaoStatsUntilUpdated(prevAt, 16);
+                  showToast('☁️ 已通知家里电脑并行抓取头条前台阅读量，约 20~45 秒自动跳出最新数据');
+                  pollCloudToutiaoStatsUntilUpdated(prevAt, 30);
                 } else {
                   fetchAccountStats(true);
                   fetchNightlyReviews();

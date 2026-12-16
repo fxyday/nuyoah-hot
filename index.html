@@ -1392,6 +1392,62 @@
       background: #f1f5f9;
       color: #475569;
     }
+    .an-fold-card {
+      padding: 12px 14px;
+    }
+    .an-fold-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 10px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .an-fold-card.is-collapsed .an-fold-head {
+      margin-bottom: 0;
+    }
+    .an-fold-card.is-collapsed .an-fold-body {
+      display: none;
+    }
+    .an-fold-head-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .an-fold-head-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .an-fold-btn {
+      border: 1px solid #dce3ec;
+      background: #f8fafc;
+      color: #5b7fa6;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .an-fold-card.is-collapsed .an-fold-btn {
+      background: #eef3f8;
+      border-color: #cbd8e6;
+      color: #365678;
+    }
+    .an-sync-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .mine-tool-item {
       display: flex;
       align-items: center;
@@ -2128,91 +2184,137 @@
       <div class="an-sub">按文章发布日严格归属，每篇仅计入唯一最高阅读档次（零重复计数），支持外网随时按账号、单日或多日区间下钻查看</div>
 
       <div class="an-sync-bar">
-        <div>
+        <div style="min-width:0;flex:1;">
           <strong id="anSyncTxt" style="color:#1e293b;">正在连接云端实时数据...</strong>
           <div style="font-size:11px;color:#64748b;margin-top:2px;">外网直连同步（无需局域网）· 更新：<span id="anSyncTime">--</span></div>
         </div>
-        <button id="anRefreshBtn" type="button" class="an-pill small">🔄 刷新</button>
-      </div>
-
-      <!-- Account Filter + Date Picker Card -->
-      <div class="an-card">
-        <div class="an-card-head" style="margin-bottom:6px;">
-          <span class="an-card-title">① 账号筛选</span>
-          <span id="anAccSummaryHint" class="an-card-hint">全部账号</span>
-        </div>
-        <div id="anAccPills" class="an-pill-row"></div>
-
-        <div class="an-card-head" style="margin:10px 0 6px;">
-          <span class="an-card-title">② 日期筛选（单天 / 多天自由组合）</span>
-          <button id="anMultiToggleBtn" type="button" class="an-pill small">多选模式: 关</button>
-        </div>
-        <div id="anPresetPills" class="an-pill-row">
-          <button type="button" class="an-pill small" data-preset="today">今天</button>
-          <button type="button" class="an-pill small" data-preset="yesterday">昨天</button>
-          <button type="button" class="an-pill small" data-preset="daybefore">前天</button>
-          <button type="button" class="an-pill small" data-preset="last3">近3天</button>
-          <button type="button" class="an-pill small active" data-preset="last7">近7天</button>
-          <button type="button" class="an-pill small" data-preset="all">全部</button>
-        </div>
-        <div id="anDateChips" class="an-pill-row" style="margin-bottom:4px;"></div>
-        <div class="an-date-range">
-          <span>自定义区间：</span>
-          <input id="anStartDate" type="date" class="an-date-input" />
-          <span>至</span>
-          <input id="anEndDate" type="date" class="an-date-input" />
-          <button id="anApplyRangeBtn" type="button" class="an-pill small">应用</button>
+        <div class="an-sync-actions">
+          <button id="anToggleAllFoldBtn" type="button" class="an-pill small">全部展开 ▾</button>
+          <button id="anRefreshBtn" type="button" class="an-pill small">🔄 刷新</button>
         </div>
       </div>
 
-      <!-- Core KPI + 5 Mutually Exclusive Tiers -->
-      <div class="an-card">
-        <div class="an-card-head">
-          <span class="an-card-title">③ 所选时段阅读量档次分布（互斥零重复）</span>
-          <span id="anSelectedDatesLabel" class="an-card-hint">--</span>
+      <!-- Account Filter + Date Picker Card (Collapsible) -->
+      <div id="anCardFilter" class="an-card an-fold-card">
+        <div class="an-fold-head" data-an-fold="anCardFilter">
+          <div class="an-fold-head-left">
+            <span class="an-card-title">① 账号与日期筛选</span>
+            <span id="anAccSummaryHint" class="an-card-hint">全部账号</span>
+          </div>
+          <div class="an-fold-head-right">
+            <button type="button" class="an-fold-btn" data-an-fold="anCardFilter">收起 ▴</button>
+          </div>
         </div>
-        <div id="anKpiGrid" class="an-kpi-grid"></div>
-        <div id="anTierGrid" class="an-tier-grid"></div>
-        <div id="an5kNote" style="font-size:11px;color:#64748b;margin-top:8px;text-align:right;"></div>
+        <div class="an-fold-body">
+          <div id="anAccPills" class="an-pill-row"></div>
+
+          <div class="an-card-head" style="margin:10px 0 6px;">
+            <span class="an-card-title" style="font-size:13px;">② 日期筛选（单天 / 多天自由组合）</span>
+            <button id="anMultiToggleBtn" type="button" class="an-pill small">多选模式: 关</button>
+          </div>
+          <div id="anPresetPills" class="an-pill-row">
+            <button type="button" class="an-pill small" data-preset="today">今天</button>
+            <button type="button" class="an-pill small" data-preset="yesterday">昨天</button>
+            <button type="button" class="an-pill small" data-preset="daybefore">前天</button>
+            <button type="button" class="an-pill small" data-preset="last3">近3天</button>
+            <button type="button" class="an-pill small active" data-preset="last7">近7天</button>
+            <button type="button" class="an-pill small" data-preset="all">全部</button>
+          </div>
+          <div id="anDateChips" class="an-pill-row" style="margin-bottom:4px;"></div>
+          <div class="an-date-range">
+            <span>自定义区间：</span>
+            <input id="anStartDate" type="date" class="an-date-input" />
+            <span>至</span>
+            <input id="anEndDate" type="date" class="an-date-input" />
+            <button id="anApplyRangeBtn" type="button" class="an-pill small">应用</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Daily Stacked Bar Chart (SVG) -->
-      <div class="an-card">
-        <div class="an-card-head">
-          <span class="an-card-title">④ 每日各阅读档次篇数趋势（点击柱子切换该日）</span>
-          <span class="an-card-hint">柱高 = 当日实际总篇数</span>
+      <!-- Core KPI + 5 Mutually Exclusive Tiers (Collapsible, Default Open) -->
+      <div id="anCardTiers" class="an-card an-fold-card">
+        <div class="an-fold-head" data-an-fold="anCardTiers">
+          <div class="an-fold-head-left">
+            <span class="an-card-title">③ 所选时段阅读量档次分布（互斥零重复）</span>
+            <span id="anSelectedDatesLabel" class="an-card-hint">--</span>
+          </div>
+          <div class="an-fold-head-right">
+            <button type="button" class="an-fold-btn" data-an-fold="anCardTiers">收起 ▴</button>
+          </div>
         </div>
-        <div id="anLegend" class="an-legend"></div>
-        <div id="anBarChartWrap" class="an-chart-wrap"></div>
+        <div class="an-fold-body">
+          <div id="anKpiGrid" class="an-kpi-grid"></div>
+          <div id="anTierGrid" class="an-tier-grid"></div>
+          <div id="an5kNote" style="font-size:11px;color:#64748b;margin-top:8px;text-align:right;"></div>
+        </div>
       </div>
 
-      <!-- Donut + Tier Proportions -->
-      <div class="an-card">
-        <div class="an-card-head">
-          <span class="an-card-title">⑤ 档次占比结构</span>
-          <span class="an-card-hint">低饱和占比视图</span>
+      <!-- Daily Stacked Bar Chart (SVG, Default Collapsed) -->
+      <div id="anCardBar" class="an-card an-fold-card is-collapsed">
+        <div class="an-fold-head" data-an-fold="anCardBar">
+          <div class="an-fold-head-left">
+            <span class="an-card-title">④ 每日各阅读档次篇数趋势</span>
+            <span class="an-card-hint">点击展开柱状图 · 点柱子可切单日</span>
+          </div>
+          <div class="an-fold-head-right">
+            <button type="button" class="an-fold-btn" data-an-fold="anCardBar">展开 ▾</button>
+          </div>
         </div>
-        <div id="anDonutWrap" class="an-donut-layout"></div>
+        <div class="an-fold-body">
+          <div id="anLegend" class="an-legend"></div>
+          <div id="anBarChartWrap" class="an-chart-wrap"></div>
+        </div>
       </div>
 
-      <!-- Multi-Account Comparison & Regional Trial Affinity -->
-      <div class="an-card">
-        <div class="an-card-head">
-          <span class="an-card-title">⑥ 多账号分档对比 &amp; 地区适配画像</span>
-          <span class="an-card-hint">用于新号 3~5 天地区试跑选优</span>
+      <!-- Donut + Tier Proportions (Default Collapsed) -->
+      <div id="anCardDonut" class="an-card an-fold-card is-collapsed">
+        <div class="an-fold-head" data-an-fold="anCardDonut">
+          <div class="an-fold-head-left">
+            <span class="an-card-title">⑤ 档次占比结构</span>
+            <span class="an-card-hint">环形图与各档占比进度条</span>
+          </div>
+          <div class="an-fold-head-right">
+            <button type="button" class="an-fold-btn" data-an-fold="anCardDonut">展开 ▾</button>
+          </div>
         </div>
-        <div id="anAccCompareWrap" style="overflow-x:auto;"></div>
-        <div id="anRegionWrap" style="margin-top:12px;"></div>
+        <div class="an-fold-body">
+          <div id="anDonutWrap" class="an-donut-layout"></div>
+        </div>
       </div>
 
-      <!-- Article Details by Selected Dates & Tier -->
-      <div class="an-card">
-        <div class="an-card-head">
-          <span class="an-card-title">⑦ 所选日期文章明细</span>
-          <span id="anDetailCount" class="an-card-hint">0 篇</span>
+      <!-- Multi-Account Comparison & Regional Trial Affinity (Default Collapsed) -->
+      <div id="anCardCompare" class="an-card an-fold-card is-collapsed">
+        <div class="an-fold-head" data-an-fold="anCardCompare">
+          <div class="an-fold-head-left">
+            <span class="an-card-title">⑥ 多账号分档对比 &amp; 地区适配画像</span>
+            <span class="an-card-hint">新号 3~5 天地区试跑选优表</span>
+          </div>
+          <div class="an-fold-head-right">
+            <button type="button" class="an-fold-btn" data-an-fold="anCardCompare">展开 ▾</button>
+          </div>
         </div>
-        <div id="anTierFilterPills" class="an-pill-row"></div>
-        <div id="anDetailList"></div>
+        <div class="an-fold-body">
+          <div id="anAccCompareWrap" style="overflow-x:auto;"></div>
+          <div id="anRegionWrap" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- Article Details by Selected Dates & Tier (Default Collapsed) -->
+      <div id="anCardDetails" class="an-card an-fold-card is-collapsed">
+        <div class="an-fold-head" data-an-fold="anCardDetails">
+          <div class="an-fold-head-left">
+            <span class="an-card-title">⑦ 所选日期文章明细</span>
+            <span class="an-card-hint">按阅读量倒序 · 点上方档次卡自动展开</span>
+          </div>
+          <div class="an-fold-head-right">
+            <span id="anDetailCount" class="an-card-hint" style="font-weight:700;color:#5b7fa6;">0 篇</span>
+            <button type="button" class="an-fold-btn" data-an-fold="anCardDetails">展开 ▾</button>
+          </div>
+        </div>
+        <div class="an-fold-body">
+          <div id="anTierFilterPills" class="an-pill-row"></div>
+          <div id="anDetailList"></div>
+        </div>
       </div>
     </div>
 
@@ -6985,6 +7087,7 @@
             box.innerHTML = '<div class="an-tier-num">' + totals[tm.key] + '</div><div class="an-tier-name">' + tm.label + '</div>';
             box.onclick = function () {
               anActiveTierFilter = (anActiveTierFilter === tm.key) ? 'ALL' : tm.key;
+              if (anActiveTierFilter !== 'ALL') setAnFold('anCardDetails', true);
               renderAnalytics();
             };
             tierGrid.appendChild(box);
@@ -7239,6 +7342,45 @@
             if ($('anRefreshBtn')) $('anRefreshBtn').textContent = '🔄 刷新';
           });
       }
+
+      // Collapsible accordion controls for Analytics Dashboard
+      var AN_FOLD_IDS = ['anCardFilter', 'anCardTiers', 'anCardBar', 'anCardDonut', 'anCardCompare', 'anCardDetails'];
+      function setAnFold(cardId, expanded) {
+        var card = $(cardId);
+        if (!card) return;
+        card.classList.toggle('is-collapsed', !expanded);
+        var btn = card.querySelector('.an-fold-btn');
+        if (btn) btn.textContent = expanded ? '收起 ▴' : '展开 ▾';
+        syncAnToggleAllBtn();
+      }
+      function syncAnToggleAllBtn() {
+        var allBtn = $('anToggleAllFoldBtn');
+        if (!allBtn) return;
+        var anyCollapsed = AN_FOLD_IDS.some(function (id) {
+          var el = $(id);
+          return el && el.classList.contains('is-collapsed');
+        });
+        allBtn.textContent = anyCollapsed ? '全部展开 ▾' : '全部收起 ▴';
+      }
+      var anFoldHeads = document.querySelectorAll('#tabAnalytics .an-fold-head');
+      for (var fhi = 0; fhi < anFoldHeads.length; fhi++) {
+        (function (head) {
+          head.onclick = function () {
+            var cid = head.getAttribute('data-an-fold');
+            var card = $(cid);
+            if (!card) return;
+            setAnFold(cid, card.classList.contains('is-collapsed'));
+          };
+        })(anFoldHeads[fhi]);
+      }
+      if ($('anToggleAllFoldBtn')) $('anToggleAllFoldBtn').onclick = function () {
+        var anyCollapsed = AN_FOLD_IDS.some(function (id) {
+          var el = $(id);
+          return el && el.classList.contains('is-collapsed');
+        });
+        for (var i = 0; i < AN_FOLD_IDS.length; i++) setAnFold(AN_FOLD_IDS[i], anyCollapsed);
+      };
+      syncAnToggleAllBtn();
 
       // Bind Analytics & Mine controls
       if ($('anRefreshBtn')) $('anRefreshBtn').onclick = function () { fetchAccountStats(true); };

@@ -4102,12 +4102,11 @@
 
       $('refreshCloudBtn').onclick = function () {
         if (activeMainTab === 'drama') {
-          if (dramaPcConnected) {
+          if (pcBackendOnline) {
             var btnR = $('refreshCloudBtn');
-            var accId = activeDramaAccountId || 1;
-            if (btnR) { btnR.disabled = true; btnR.textContent = '⏳ 拉取实时播放...'; }
-            showToast('正在后台静默同步快手最新播放量...');
-            fetch(getLocalApiBase() + '/api/accounts/' + accId + '/browser/sync', {
+            if (btnR) { btnR.disabled = true; btnR.textContent = '⏳ 同步双号播放...'; }
+            showToast('正在后台静默同步双号最新播放量...');
+            fetch(getLocalApiBase() + '/api/accounts/sync-all', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ pushWeb: true })
@@ -4119,7 +4118,19 @@
                 if (btnR) { btnR.disabled = false; btnR.textContent = '🔄 刷新成品'; }
               });
           } else {
+            var prevAt = (dramaData && dramaData.updatedAt) ? dramaData.updatedAt : '';
             fetchDramaDashboard(true, false);
+            if (getSavedGhToken()) {
+              pushReviewsToGitHubCloud(false, function (ok) {
+                if (ok) {
+                  showToast('☁️ 已通知家里电脑拉取最新双号播放量，约30秒自动刷新');
+                  pollCloudDramaUntilUpdated(prevAt, 6);
+                }
+              }, {
+                requestSyncViewsOnly: true,
+                syncViewsRequestedAt: new Date().toISOString()
+              });
+            }
           }
         } else {
           fetchArticles(true);
@@ -5789,12 +5800,16 @@
               requestRefreshRadar: Boolean(extraCmd && extraCmd.requestRefreshRadar),
               refreshRequestedAt: (extraCmd && extraCmd.refreshRequestedAt) ? extraCmd.refreshRequestedAt : '',
               refreshAccountId: (extraCmd && extraCmd.refreshAccountId) ? Number(extraCmd.refreshAccountId) : 1,
+              requestSyncViewsOnly: Boolean(extraCmd && extraCmd.requestSyncViewsOnly),
+              syncViewsRequestedAt: (extraCmd && extraCmd.syncViewsRequestedAt) ? extraCmd.syncViewsRequestedAt : '',
               reviews: merged
             };
             var putPayload = {
-              message: (extraCmd && extraCmd.requestRefreshRadar)
-                ? 'chore(mobile-cmd): request remote viral drama refresh from mobile'
-                : 'chore(mobile-review): sync drama review decisions from mobile',
+              message: (extraCmd && extraCmd.requestSyncViewsOnly)
+                ? 'chore(mobile-cmd): request fast dual-account view sync from mobile'
+                : ((extraCmd && extraCmd.requestRefreshRadar)
+                    ? 'chore(mobile-cmd): request remote viral drama refresh from mobile'
+                    : 'chore(mobile-review): sync drama review decisions from mobile'),
               content: utf8ToBase64(JSON.stringify(bodyObj, null, 2)),
               branch: 'main'
             };
@@ -6378,7 +6393,7 @@
             dramaDataLoaded = true;
             try { localStorage.setItem(DRAMA_CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
             if (syncBar) syncBar.classList.remove('offline');
-            if ($('dramaSyncTxt')) $('dramaSyncTxt').textContent = '✓ 短剧查阅台已实时同步（每10分钟后台自动拉取最新播放量）';
+            if ($('dramaSyncTxt')) $('dramaSyncTxt').textContent = '✓ 短剧查阅台已同步（发前/发后自动同步 · 点顶部刷新即刻拉取双号最新播放量）';
             if ($('dramaSyncTime')) $('dramaSyncTime').textContent = obj.updatedAt || '--';
             probePcBackendConnection();
             // Also fetch shared drama-reviews.json in real time to merge cloud-synced reviews across Phone & PC!
@@ -6950,7 +6965,7 @@
         if (document.visibilityState === 'visible') {
           fetchArticles(false);
           if (activeMainTab === 'drama') {
-            fetchDramaDashboard(false, dramaPcConnected);
+            fetchDramaDashboard(false, pcBackendOnline);
           } else if (activeMainTab === 'analytics' || activeMainTab === 'mine') {
             fetchAccountStats(false);
           }

@@ -5784,9 +5784,9 @@
         if ($('dramaSyncTxt')) {
           var syncNote = '✓ ' + acc.nickname + ' 最近同步：' + (acc.last_synced_at || '--');
           if (acc.creator_login_state === 'EXPIRED') {
-            syncNote += ' ｜ ⚠️ 创作者登录过期（每30分钟兜底同步播放与流速，自动发布需电脑重扫）';
+            syncNote += ' ｜ ⚠️ 创作者登录过期（活跃期每5分钟兜底测速 · 前台60秒自动刷新，自动发需电脑重扫）';
           } else {
-            syncNote += '（每30分钟自动校准播放与流速 · 点顶部刷新立即同步）';
+            syncNote += '（活跃期每5分钟自动测速 · 前台60秒自动刷新 · 点顶部刷新秒拉）';
           }
           $('dramaSyncTxt').textContent = syncNote;
         }
@@ -7539,28 +7539,62 @@
         };
       }
 
-      function fetchDramaDashboard(isManual, preferLocal) {
+      function fetchLocalJsonFast(relPath, timeoutMs) {
+        var url = getLocalApiBase() + relPath + '?t=' + Date.now();
+        return new Promise(function (resolve, reject) {
+          var settled = false;
+          var timer = setTimeout(function () {
+            if (!settled) { settled = true; reject(new Error('local timeout')); }
+          }, timeoutMs || 1800);
+          fetch(url, { cache: 'no-store' })
+            .then(function (r) {
+              if (!r.ok) throw new Error('local ' + r.status);
+              return r.json();
+            })
+            .then(function (data) {
+              if (!settled) {
+                settled = true;
+                clearTimeout(timer);
+                pcBackendOnline = true;
+                resolve(data);
+              }
+            })
+            .catch(function (err) {
+              if (!settled) {
+                settled = true;
+                clearTimeout(timer);
+                reject(err);
+              }
+            });
+        });
+      }
+
+      function fetchDramaDashboard(isManual, preferLocal, isSilentBg) {
         var syncBar = $('dramaSyncBar');
-        if ($('dramaSyncTxt')) $('dramaSyncTxt').textContent = '正在实时同步最新短剧与播放数据...';
-        var fetchPrimary = preferLocal
-          ? fetch(getLocalApiBase() + '/toutiao/kuaishou-drama.json?t=' + Date.now(), { cache: 'no-store' })
-              .then(function (r) { if (!r.ok) throw new Error('local ' + r.status); return r.json(); })
+        var prevAt = (dramaData && dramaData.updatedAt) ? dramaData.updatedAt : '';
+        if (!isSilentBg && $('dramaSyncTxt')) $('dramaSyncTxt').textContent = '正在实时同步最新短剧与播放数据...';
+
+        // PC local-first (0ms CDN delay!) with fast 1.8s fallback to zero-cache GitHub Contents API / raw on Mobile 4G!
+        var fetchPrimary = (preferLocal !== false)
+          ? fetchLocalJsonFast('/toutiao/kuaishou-drama.json', 1800)
               .catch(function () { return fetchJsonRealtime('kuaishou-drama.json'); })
           : fetchJsonRealtime('kuaishou-drama.json');
 
         fetchPrimary
           .then(function (obj) {
+            if (isSilentBg && obj && obj.updatedAt && obj.updatedAt === prevAt) {
+              return;
+            }
             dramaData = obj;
             dramaDataLoaded = true;
             try { localStorage.setItem(DRAMA_CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
             if (syncBar) syncBar.classList.remove('offline');
-            if ($('dramaSyncTxt')) $('dramaSyncTxt').textContent = '✓ 短剧查阅台已同步（发前/发后自动同步 · 点顶部刷新即刻拉取双号最新播放量）';
+            if ($('dramaSyncTxt')) $('dramaSyncTxt').textContent = '✓ 短剧查阅台已同步（活跃期每5分钟自动测速 · 前台60秒自动刷新）';
             if ($('dramaSyncTime')) $('dramaSyncTime').textContent = obj.updatedAt || '--';
-            probePcBackendConnection();
+            if (!isSilentBg) probePcBackendConnection();
             // Also fetch shared drama-reviews.json in real time to merge cloud-synced reviews across Phone & PC!
-            var fetchReviews = preferLocal
-              ? fetch(getLocalApiBase() + '/toutiao/drama-reviews.json?t=' + Date.now(), { cache: 'no-store' })
-                  .then(function (rr) { return rr.ok ? rr.json() : null; })
+            var fetchReviews = pcBackendOnline
+              ? fetchLocalJsonFast('/toutiao/drama-reviews.json', 1800)
                   .catch(function () { return fetchJsonRealtime('drama-reviews.json').catch(function () { return null; }); })
               : fetchJsonRealtime('drama-reviews.json').catch(function () { return null; });
 
@@ -7584,7 +7618,7 @@
               .catch(function () {
                 renderDramaDashboard();
               });
-            if (isManual) showToast('已刷新最新快手短剧实时播放量与发布数据');
+            if (isManual) showToast('已刷新最新快手短剧实时播放量与流速数据');
           })
           .catch(function () {
             try {
@@ -8394,7 +8428,13 @@
       fetchNightlyReviews();
       fetchDramaDashboard(false);
 
-      // Manual refresh only via top-right / Mine refresh buttons (no background auto-polling)
+      // Silent 60s foreground auto-refresh on Drama tab (0ms local PC read or zero-cache GitHub Contents API, only re-renders when updatedAt changes!)
+      setInterval(function () {
+        if (document.hidden || activeMainTab !== 'drama') return;
+        var tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        fetchDramaDashboard(false, true, true);
+      }, 60000);
 
       // Support ?tab=analytics / ?tab=mine / ?tab=drama direct jump
       try {

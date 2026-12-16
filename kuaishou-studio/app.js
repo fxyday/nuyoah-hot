@@ -502,9 +502,10 @@ function renderAll() {
   const capBadgeText = gate.maxDailyPosts ? ` · 今日 ${gate.todayPublishedCount || 0}/${gate.maxDailyPosts}条` : '';
   gateBadge.textContent = `${gate.statusLabel}${capBadgeText}`;
   gateBadge.className = `badge ${gate.allow ? 'badge-green' : 'badge-amber'}`;
-  const vphExtra = gate.latestWorkViews != null ? ` · 最新 ${fmtNum(gate.latestWorkViews)} 播` : '';
-  document.getElementById('kpiCurrentVph').textContent = `${fmtNum(gate.latestVelocityVph || 0)} 播放/小时${vphExtra}`;
-  document.getElementById('kpiGateReason').textContent = `${gate.reason}${gate.latestSnapshotAt ? `（最近采样：${String(gate.latestSnapshotAt).slice(5, 16)} · 活跃期每5分钟自动测速）` : ''}`;
+  const gain30mText = gate.gain30m != null ? `近30分 +${fmtNum(gate.gain30m)}播` : `${fmtNum(gate.latestVelocityVph || 0)} 播/时`;
+  const vphExtra = gate.latestWorkViews != null ? ` · 上条 ${fmtNum(gate.latestWorkViews)}/100播` : '';
+  document.getElementById('kpiCurrentVph').textContent = `${gain30mText}${vphExtra}`;
+  document.getElementById('kpiGateReason').textContent = `${gate.reason}${gate.latestSnapshotAt ? `（最近监测：${String(gate.latestSnapshotAt).slice(5, 16)} · 定时监测账号动态）` : ''}`;
 
   const pubCount = d.tasks.filter((t) => t.status === 'PUBLISHED').length;
   const pausedCount = d.tasks.filter((t) => t.status === 'PAUSED_VELOCITY').length;
@@ -1877,6 +1878,44 @@ function bindEvents() {
   }
 
   document.getElementById('btnGoRadarFromBanner').addEventListener('click', () => switchView('radar'));
+
+  const handleForcePublishTop = async (btnEl) => {
+    const acc = state.accounts.find((a) => a.id === state.currentAccountId);
+    const accName = acc ? acc.nickname : `账号 #${state.currentAccountId}`;
+    if (!confirm(`确认为账号「${accName}」手动放行，立刻将候选池中排名第 1 的适配视频发出吗？（单日上限仍严格保护为 5 条）`)) {
+      return;
+    }
+    const origText = btnEl.textContent;
+    btnEl.disabled = true;
+    btnEl.textContent = '⏳ 正在挑选排名第1视频并静默发布...';
+    try {
+      if (IS_STATIC_CLOUD) {
+        await sendMobileCloudCommand({
+          requestForcePublishTop: true,
+          forcePublishTopRequestedAt: new Date().toISOString(),
+          forcePublishTopAccountId: state.currentAccountId,
+        });
+        toast(`☁️ 已下发手机手动放行指令！家里电脑 30 秒内将为「${accName}」静默发出排名第1视频`, 'success');
+        setTimeout(() => loadDashboard().catch(() => {}), 40000);
+      } else {
+        const res = await api(`/api/accounts/${state.currentAccountId}/publish-top-now`, {
+          method: 'POST',
+          body: { manualForceOverride: true, pushWeb: true },
+        });
+        toast(res.message || (res.published ? '✅ 已发出排名第1视频' : '⚠️ 未发出'), res.published ? 'success' : 'warn');
+        await loadDashboard();
+      }
+    } catch (e) {
+      toast(e.message, 'error');
+    } finally {
+      btnEl.disabled = false;
+      btnEl.textContent = origText;
+    }
+  };
+  const btnForceTop1 = document.getElementById('btnForcePublishTopNow');
+  const btnForceTop2 = document.getElementById('btnForcePublishTopInGate');
+  if (btnForceTop1) btnForceTop1.addEventListener('click', () => handleForcePublishTop(btnForceTop1));
+  if (btnForceTop2) btnForceTop2.addEventListener('click', () => handleForcePublishTop(btnForceTop2));
   const btnQuickUp = document.getElementById('btnQuickManualUpload');
   if (btnQuickUp) {
     btnQuickUp.addEventListener('click', () => {

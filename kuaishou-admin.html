@@ -70,7 +70,8 @@
           <div class="flex-row">
             <button class="btn btn-sm" id="btnRunLearningNow">🧠 立即复盘学习</button>
             <button class="btn btn-sm" id="btnQuickManualUpload">📱 上传自选短剧</button>
-            <button class="btn btn-primary btn-sm" id="btnGoRadarFromBanner">🔥 按最新权重搜爆款</button>
+            <button class="btn btn-primary btn-sm" id="btnForcePublishTopNow">🚀 立即发排名第1视频</button>
+            <button class="btn btn-sm" id="btnGoRadarFromBanner">🔥 搜爆款</button>
           </div>
         </div>
 
@@ -90,9 +91,12 @@
           </div>
           <div class="kpi-card">
             <svg class="kpi-geo-corner" width="44" height="44" viewBox="0 0 44 44"><polygon points="26,8 42,38 10,38" fill="none" stroke="var(--m-primary)" stroke-width="2"/></svg>
-            <div class="kpi-label"><span>流量防打断状态灯</span><span id="kpiGateBadge" class="badge badge-green">检测中</span></div>
-            <div class="kpi-value" id="kpiCurrentVph" style="font-size:21px;">-</div>
+            <div class="kpi-label"><span>动态监测门禁（破百+半小时个位数）</span><span id="kpiGateBadge" class="badge badge-green">检测中</span></div>
+            <div class="kpi-value" id="kpiCurrentVph" style="font-size:19px;">-</div>
             <div class="kpi-meta" id="kpiGateReason">-</div>
+            <div style="margin-top:8px;">
+              <button class="btn btn-primary btn-sm" id="btnForcePublishTopInGate" style="width:100%;">🚀 立即发排名第1视频（跳过破百等待）</button>
+            </div>
           </div>
           <div class="kpi-card">
             <svg class="kpi-geo-corner" width="44" height="44" viewBox="0 0 44 44"><polygon points="24,6 40,22 24,38 8,22" fill="none" stroke="var(--m-primary)" stroke-width="2"/></svg>

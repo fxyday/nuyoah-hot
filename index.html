@@ -1975,9 +1975,13 @@
           </div>
           <div class="drama-kpi">
             <svg class="drama-kpi-geo" width="38" height="38" viewBox="0 0 38 38"><polygon points="22,6 35,32 9,32" fill="none" stroke="var(--dm-primary)" stroke-width="2"/></svg>
-            <div class="drama-kpi-lbl"><span>流量防打断状态</span><span id="dKpiGateBadge" class="d-badge d-badge-green">-</span></div>
-            <div class="drama-kpi-val" id="dKpiVph" style="font-size:17px;">-</div>
+            <div class="drama-kpi-lbl"><span>动态监测（破百+半小时个位数）</span><span id="dKpiGateBadge" class="d-badge d-badge-green">-</span></div>
+            <div class="drama-kpi-val" id="dKpiVph" style="font-size:16px;">-</div>
             <div class="drama-kpi-sub" id="dKpiGateReason">-</div>
+            <div style="margin-top:8px;">
+              <button id="btnDmForcePublishTop" type="button" class="btn btn-primary" style="width:100%;padding:7px 10px;font-size:12px;">🚀 立即发排名第1视频（手动放行）</button>
+            </div>
+            <div id="dmForcePublishResult" class="card-hint hidden" style="margin-top:6px;padding:7px 9px;border-radius:6px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.45;font-size:11.5px;"></div>
           </div>
           <div class="drama-kpi">
             <svg class="drama-kpi-geo" width="38" height="38" viewBox="0 0 38 38"><polygon points="21,6 34,19 21,32 8,19" fill="none" stroke="var(--dm-primary)" stroke-width="2"/></svg>
@@ -6729,6 +6733,9 @@
               syncToutiaoRequestedAt: (extraCmd && extraCmd.syncToutiaoRequestedAt) ? extraCmd.syncToutiaoRequestedAt : '',
               requestPublishAllDue: Boolean(extraCmd && extraCmd.requestPublishAllDue),
               publishAllRequestedAt: (extraCmd && extraCmd.publishAllRequestedAt) ? extraCmd.publishAllRequestedAt : '',
+              requestForcePublishTop: Boolean(extraCmd && extraCmd.requestForcePublishTop),
+              forcePublishTopRequestedAt: (extraCmd && extraCmd.forcePublishTopRequestedAt) ? extraCmd.forcePublishTopRequestedAt : '',
+              forcePublishTopAccountId: (extraCmd && extraCmd.forcePublishTopAccountId) ? Number(extraCmd.forcePublishTopAccountId) : 1,
               handledManualIds: existingHandledIds,
               manualSubmissions: existingManualSubs,
               reviews: merged
@@ -7302,6 +7309,64 @@
           }
           dramaHistoryExpanded = true;
           renderDramaHistoryTable(lastHistCache);
+        };
+      }
+      if ($('btnDmForcePublishTop')) {
+        $('btnDmForcePublishTop').onclick = function () {
+          var accObj = getActiveDramaAccount();
+          var accId = accObj && accObj.account ? Number(accObj.account.id) : 1;
+          var accName = accObj && accObj.account ? accObj.account.nickname : ('账号 #' + accId);
+          if (!confirm('确认为账号「' + accName + '」手动放行，立刻将候选池中排名第 1 的视频静默发出吗？（每日上限仍保护为 5 条）')) return;
+          var btn = $('btnDmForcePublishTop');
+          btn.disabled = true;
+          btn.textContent = '⏳ 正在挑选排名第1视频并发布...';
+          showDramaStatusBox('dmForcePublishResult', '⏳ 正在为「' + accName + '」匹配候选池排名第 1 的视频...');
+
+          if (pcBackendOnline && pcBackendBase) {
+            fetch(pcBackendBase + '/api/accounts/' + accId + '/publish-top-now', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ manualForceOverride: true, pushWeb: true })
+            })
+              .then(function (r) { return r.json(); })
+              .then(function (res) {
+                var msg = (res && res.message) || (res && res.published ? '✅ 已成功发布排名第1视频！' : '⚠️ 未发布');
+                showDramaStatusBox('dmForcePublishResult', msg);
+                showToast(msg);
+                fetchDramaDashboard(false, true);
+              })
+              .catch(function (err) {
+                showDramaStatusBox('dmForcePublishResult', '⚠️ 触发失败：' + (err.message || err));
+              })
+              .finally(function () {
+                btn.disabled = false;
+                btn.textContent = '🚀 立即发排名第1视频（手动放行）';
+              });
+            return;
+          }
+
+          if (getSavedGhToken()) {
+            pushReviewsToGitHubCloud(false, function (ok, msg) {
+              btn.disabled = false;
+              btn.textContent = '🚀 立即发排名第1视频（手动放行）';
+              if (ok) {
+                showDramaStatusBox('dmForcePublishResult', '☁️ 已下发手机手动放行指令！家里电脑 30 秒内将自动为「' + accName + '」选出排名第 1 的视频并静默发布，稍后自动刷新结果。');
+                showToast('☁️ 已下发「立即发排名第1视频」云端指令！');
+                setTimeout(function () { fetchDramaDashboard(false, true); }, 40000);
+              } else {
+                showDramaStatusBox('dmForcePublishResult', '⚠️ 云端下发失败：' + msg);
+              }
+            }, {
+              requestForcePublishTop: true,
+              forcePublishTopRequestedAt: new Date().toISOString(),
+              forcePublishTopAccountId: accId
+            });
+            return;
+          }
+
+          btn.disabled = false;
+          btn.textContent = '🚀 立即发排名第1视频（手动放行）';
+          showDramaStatusBox('dmForcePublishResult', '⚠️ 手机 4G 远程触发请先点上方「☁️ 手机↔电脑同步」配置一次 GitHub Token。');
         };
       }
       var dramaManualUpOpen = true;

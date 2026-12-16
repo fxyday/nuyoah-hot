@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>快手短剧智能选品与择机发布查阅台</title>
   <link rel="stylesheet" href="./kuaishou-studio/styles.css" />
-  <script src="./kuaishou-studio/echarts.min.js"></script>
+  <script src="/vendor/echarts.min.js"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -27,7 +27,7 @@
       <button class="nav-item" data-view="scheduler">⏱️ 智能排期 & 流速防打断</button>
       <button class="nav-item" data-view="accounts">⚙️ 多账号管理 & 日志</button>
     </nav>
-    <div class="sidebar-footer"><a href="./index.html?tab=drama" class="btn btn-sm" style="width:100%;margin-bottom:8px;justify-content:center;">← 返回头条/短剧总站</a>
+    <div class="sidebar-footer">
       <div>局域网手机传片地址</div>
       <div class="lan-box" id="lanAddressBox">加载中...</div>
     </div>
@@ -69,6 +69,7 @@
           </div>
           <div class="flex-row">
             <button class="btn btn-sm" id="btnRunLearningNow">🧠 立即复盘学习</button>
+            <button class="btn btn-sm" id="btnQuickManualUpload">📱 上传自选短剧</button>
             <button class="btn btn-primary btn-sm" id="btnGoRadarFromBanner">🔥 按最新权重搜爆款</button>
           </div>
         </div>
@@ -350,30 +351,59 @@
             </div>
           </div>
 
-          <!-- Manual quick add viral drama (collapsed by default) -->
-          <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px 14px;margin-bottom:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div style="font-weight:700;font-size:13px;">+ 快速补录手机刷到的近 1~3 天千赞爆款短剧</div>
-              <button class="btn btn-sm" data-fold-target="localManualRadarForm" data-open-label="收起表单 ▴" data-close-label="展开手动补录 ▾">展开手动补录 ▾</button>
+          <!-- Manual quick add viral drama (mobile + PC cloud-ready, open by default for fast phone upload!) -->
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:700;font-size:13.5px;color:#0f172a;">📱 手机 / 电脑上传自选短剧（粘贴链接 + 剧名 → AI 自动筛选适合哪个账号）</div>
+                <div style="font-size:12px;color:#64748b;margin-top:2px;">支持直接粘贴快手App复制的分享口令/短链接，手机外网提交后电脑30秒内自动解析入库并评分</div>
+              </div>
+              <button class="btn btn-sm" data-fold-target="localManualRadarForm" data-open-label="收起上传 ▴" data-close-label="展开手动上传 ▾">收起上传 ▴</button>
             </div>
-            <div id="localManualRadarForm" class="form-grid" style="display:none;margin-top:10px;">
-              <div class="field"><label>短剧名称 / 原视频标题 *</label><input id="radTitle" placeholder="例：娘亲别哭婆婆抢走救命钱..." /></div>
-              <div class="field"><label>点赞量 (需 ≥ 1000) *</label><input id="radLikes" type="number" value="2800" /></div>
-              <div class="field"><label>发布天数 (需 ≤ 3天)</label><input id="radAgeDays" type="number" step="0.5" value="1" /></div>
-              <div class="field"><label>题材分类</label>
-                <select id="radGenre">
-                  <option value="年代农村亲情">年代农村亲情（主推）</option>
-                  <option value="婆媳家庭矛盾">婆媳家庭矛盾（主推）</option>
-                  <option value="现实家庭伦理">现实家庭伦理（主推）</option>
-                  <option value="现实底层逆袭">现实底层逆袭（主推）</option>
-                  <option value="古装玄幻">古装玄幻（避坑）</option>
-                  <option value="霸总玛丽苏">霸总玛丽苏（避坑）</option>
-                </select>
+            <div id="localManualRadarForm" style="margin-top:10px;">
+              <div class="form-grid">
+                <div class="field" style="grid-column:span 2;">
+                  <label>快手视频链接 / 分享口令 *</label>
+                  <input id="radUrl" placeholder="直接粘贴快手分享口令或 https://v.kuaishou.com/... / short-video/..." />
+                </div>
+                <div class="field">
+                  <label>短剧名称 *（自动去书名号）</label>
+                  <input id="radTitle" placeholder="例：白纱谜局（确保与挂载剧名一致）" />
+                </div>
+                <div class="field">
+                  <label>题材分类</label>
+                  <select id="radGenre">
+                    <option value="自动识别">自动识别（推荐）</option>
+                    <option value="年代农村亲情">年代农村亲情（主推）</option>
+                    <option value="现实底层逆袭">现实底层逆袭（主推）</option>
+                    <option value="现实家庭伦理">现实家庭伦理（主推）</option>
+                    <option value="婆媳家庭矛盾">婆媳家庭矛盾（主推）</option>
+                    <option value="古装玄幻">古装玄幻（避坑）</option>
+                    <option value="霸总玛丽苏">霸总玛丽苏（避坑）</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>目标账号</label>
+                  <select id="radTargetAccount">
+                    <option value="auto">🤖 AI自动评估最适合的账号</option>
+                    <option value="1">账号1 · 予安星辰（变现挂载）</option>
+                    <option value="2">账号2 · 拾光琥珀（起号冲千粉）</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>当前点赞量参考</label>
+                  <input id="radLikes" type="number" value="2000" />
+                </div>
+                <div class="field" style="grid-column:span 2;">
+                  <label>亮点 / 备注（选填）</label>
+                  <input id="radNotes" placeholder="例：手机实测星火计划可挂载、开头3秒冲突很强..." />
+                </div>
               </div>
-              <div class="field"><label>快手对标原视频链接</label><input id="radUrl" placeholder="https://www.kuaishou.com/short-video/..." /></div>
-              <div class="field" style="justify-content:flex-end;">
-                <button class="btn btn-blue" id="btnAddManualRadar">入库并校验可推广</button>
+              <div class="flex-row" style="margin-top:10px;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <span style="font-size:11.5px;color:#64748b;">🛡️ 每日防限流硬上限：每号每天最多发 5 条 · 两条严格间隔 ≥ 2 小时</span>
+                <button class="btn btn-primary btn-sm" id="btnAddManualRadar">📤 上传入库并 AI 筛选适配账号</button>
               </div>
+              <div id="manualRadarResult" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:#ffffff;border:1px solid #cbd5e1;font-size:12.5px;line-height:1.6;"></div>
             </div>
           </div>
 

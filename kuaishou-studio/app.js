@@ -110,12 +110,21 @@ async function sendMobileCloudCommand(extraCmd) {
   if (meta && meta.content) {
     try { existing = JSON.parse(decodeURIComponent(escape(atob(String(meta.content).replace(/\s+/g, ''))))); } catch {}
   }
+  const existingManuals = Array.isArray(existing.manualSubmissions) ? existing.manualSubmissions.slice() : [];
+  const existingHandled = Array.isArray(existing.handledManualIds) ? existing.handledManualIds.slice() : [];
+  const cleanExtra = { ...(extraCmd || {}) };
+  if (cleanExtra.appendManualSubmission) {
+    existingManuals.push(cleanExtra.appendManualSubmission);
+    delete cleanExtra.appendManualSubmission;
+  }
   const bodyObj = {
     schemaVersion: 1,
     updatedAt: new Date().toISOString(),
     writtenBy: 'mobile_workbench',
     reviews: existing.reviews || {},
-    ...extraCmd,
+    handledManualIds: existingHandled,
+    manualSubmissions: existingManuals,
+    ...cleanExtra,
   };
   const payload = {
     message: 'chore(mobile-workbench): remote command from responsive workbench',
@@ -490,7 +499,8 @@ function renderAll() {
   document.getElementById('kpiLikeCommentMeta').textContent = `近5条点赞率 ${stats.currentLikeRate}% ｜ 均评 ${stats.currentAvgComments} ｜ 标题均分 ${stats.currentTitleScore}`;
 
   const gateBadge = document.getElementById('kpiGateBadge');
-  gateBadge.textContent = gate.statusLabel;
+  const capBadgeText = gate.maxDailyPosts ? ` · 今日 ${gate.todayPublishedCount || 0}/${gate.maxDailyPosts}条` : '';
+  gateBadge.textContent = `${gate.statusLabel}${capBadgeText}`;
   gateBadge.className = `badge ${gate.allow ? 'badge-green' : 'badge-amber'}`;
   const vphExtra = gate.latestWorkViews != null ? ` · 最新 ${fmtNum(gate.latestWorkViews)} 播` : '';
   document.getElementById('kpiCurrentVph').textContent = `${fmtNum(gate.latestVelocityVph || 0)} 播放/小时${vphExtra}`;
@@ -1867,6 +1877,19 @@ function bindEvents() {
   }
 
   document.getElementById('btnGoRadarFromBanner').addEventListener('click', () => switchView('radar'));
+  const btnQuickUp = document.getElementById('btnQuickManualUpload');
+  if (btnQuickUp) {
+    btnQuickUp.addEventListener('click', () => {
+      switchView('radar');
+      const formEl = document.getElementById('localManualRadarForm');
+      if (formEl) formEl.style.display = 'block';
+      const urlEl = document.getElementById('radUrl');
+      if (urlEl) {
+        urlEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => urlEl.focus(), 200);
+      }
+    });
+  }
   document.getElementById('btnJumpVelocity').addEventListener('click', () => switchView('scheduler'));
   document.getElementById('btnJumpStudio').addEventListener('click', () => switchView('studio'));
   document.getElementById('btnQuickNewAccount').addEventListener('click', () => openModal('addAccountModal'));
@@ -2066,25 +2089,78 @@ function bindEvents() {
     }
   });
 
-  // Radar manual add
+  // Radar manual upload (works on BOTH PC localhost AND Phone 4G GitHub Pages cloud sync!)
   document.getElementById('btnAddManualRadar').addEventListener('click', async () => {
+    const btn = document.getElementById('btnAddManualRadar');
+    const resBox = document.getElementById('manualRadarResult');
+    const url = (document.getElementById('radUrl').value || '').trim();
+    const dramaName = (document.getElementById('radTitle').value || '').replace(/[《》]/g, '').trim();
+    const genre = (document.getElementById('radGenre').value || '自动识别').trim();
+    const targetAccount = (document.getElementById('radTargetAccount') ? document.getElementById('radTargetAccount').value : 'auto') || 'auto';
+    const likes = Number(document.getElementById('radLikes').value || 2000);
+    const notes = (document.getElementById('radNotes') ? document.getElementById('radNotes').value : '').trim();
+
+    if (!dramaName && !url) {
+      toast('请至少填写短剧名称或粘贴快手视频链接', 'warn');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ 正在提交并 AI 筛选...';
+    if (resBox) {
+      resBox.style.display = 'block';
+      resBox.innerHTML = '⏳ 正在解析短剧链接并评估双账号适配度...';
+    }
     try {
-      const res = await api(`/api/accounts/${state.currentAccountId}/radar/manual`, {
-        method: 'POST',
-        body: {
-          raw_title: document.getElementById('radTitle').value.trim(),
-          likes: Number(document.getElementById('radLikes').value || 0),
-          age_days: Number(document.getElementById('radAgeDays').value || 1),
-          genre: document.getElementById('radGenre').value,
-          source_url: document.getElementById('radUrl').value.trim(),
-        },
-      });
-      document.getElementById('radTitle').value = '';
-      document.getElementById('radUrl').value = '';
-      toast(`已入库爆款${res.candidate.extracted_drama_name}（匹配分 ${res.candidate.match_score}）`, 'success');
-      await loadDashboard();
+      if (IS_STATIC_CLOUD) {
+        const subId = `msub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        await sendMobileCloudCommand({
+          appendManualSubmission: {
+            id: subId,
+            url,
+            dramaName,
+            genre,
+            targetAccount,
+            likes,
+            notes,
+            submittedAt: new Date().toISOString(),
+          },
+        });
+        document.getElementById('radTitle').value = '';
+        document.getElementById('radUrl').value = '';
+        if (document.getElementById('radNotes')) document.getElementById('radNotes').value = '';
+        if (resBox) {
+          resBox.innerHTML = `✅ <strong>☁️ 手机上传成功！</strong>「${esc(dramaName || '自选短剧')}」已写入云端队列，家里电脑后台 <strong>30 秒内</strong> 将自动解析短链接、AI 评估双号适配度并加入已审片库（稍后自动刷新展示结果）。`;
+        }
+        toast('☁️ 已提交云端！电脑 30 秒内自动入库并筛选账号', 'success');
+        setTimeout(() => loadDashboard().catch(() => {}), 35000);
+      } else {
+        const res = await api('/api/radar/manual-submit', {
+          method: 'POST',
+          body: { url, dramaName, genre, targetAccount, likes, notes, pushWeb: true },
+        });
+        document.getElementById('radTitle').value = '';
+        document.getElementById('radUrl').value = '';
+        if (document.getElementById('radNotes')) document.getElementById('radNotes').value = '';
+        const ev = res.evaluation || {};
+        const accHtml = (ev.perAccount || [])
+          .map((a) => {
+            const color = a.fitLevel === '强烈推荐' ? '#16a34a' : a.fitLevel === '适合发布' ? '#2563eb' : a.fitLevel === '不建议' ? '#dc2626' : '#d97706';
+            return `<div style="margin-top:4px;">• <strong>${esc(a.nickname)}</strong>：<span style="color:${color};font-weight:700;">${esc(a.fitLevel)}（${a.score}分）</span> — ${esc((a.reasons || []).join('；'))}</div>`;
+          })
+          .join('');
+        if (resBox) {
+          resBox.innerHTML = `✅ <strong>已入库并自动审核通过：${esc(res.dramaName || res.sourcePhotoId)}</strong>（识别题材：${esc(res.genre)}，最佳推荐：<strong>${esc(ev.bestAccountName || '-')}</strong>）${accHtml}`;
+        }
+        toast(`✅ 已入库「${res.dramaName}」· 推荐 ${ev.bestAccountName}`, 'success');
+        await loadDashboard();
+      }
     } catch (e) {
+      if (resBox) resBox.innerHTML = `<span style="color:#dc2626;">⚠️ 提交失败：${esc(e.message)}</span>`;
       toast(e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📤 上传入库并 AI 筛选适配账号';
     }
   });
 

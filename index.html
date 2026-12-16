@@ -2012,6 +2012,42 @@
           </div>
         </div>
 
+        <!-- Mobile Self-Found Drama Upload Card (Link + Drama Name -> Cloud Sync -> AI Account Screening) -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">📱 手机上传自选短剧（粘贴快手链接 + 剧名 → AI 自动筛选账号）</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="card-hint">单号每日最多5条防限流</span>
+              <button id="btnToggleManualUpload" type="button" class="d-collapse-btn">收起 ▴</button>
+            </div>
+          </div>
+          <div id="dramaManualUploadBody">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:8px;">
+              <input id="dmSubUrl" type="text" class="input" placeholder="粘贴快手视频链接或分享口令（必填/选填）" />
+              <input id="dmSubName" type="text" class="input" placeholder="输入准确短剧名称（自动去书名号）" />
+              <select id="dmSubGenre" class="select">
+                <option value="自动识别">题材：AI自动识别</option>
+                <option value="年代农村亲情">年代农村亲情（主推）</option>
+                <option value="现实底层逆袭">现实底层逆袭（主推）</option>
+                <option value="现实家庭伦理">现实家庭伦理（主推）</option>
+                <option value="婆媳家庭矛盾">婆媳家庭矛盾（主推）</option>
+                <option value="古装玄幻">古装玄幻（避坑）</option>
+                <option value="霸总玛丽苏">霸总玛丽苏（避坑）</option>
+              </select>
+              <select id="dmSubTarget" class="select">
+                <option value="auto">🤖 AI自动匹配最适合账号</option>
+                <option value="1">账号1 · 予安星辰（变现挂载）</option>
+                <option value="2">账号2 · 拾光琥珀（冲千粉）</option>
+              </select>
+              <input id="dmSubNotes" type="text" class="input" placeholder="选填备注（例：开头很炸 / 手机实测可挂）" />
+            </div>
+            <div class="btn-row">
+              <button id="btnDmManualSubmit" type="button" class="btn btn-primary">📤 上传自选短剧并 AI 筛选</button>
+            </div>
+            <div id="dmManualSubmitResult" class="card-hint hidden" style="margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.55;"></div>
+          </div>
+        </div>
+
         <!-- Daily Screened Viral Video Audit Box (Direct Links + Approve/Reject + Collapsible + Filterable + Cross-Device Sync) -->
         <div class="card">
           <div class="card-head">
@@ -6653,11 +6689,18 @@
           .then(function (r) { return r.ok ? r.json() : {}; })
           .then(function (meta) {
             var existingReviews = {};
+            var existingManualSubs = [];
+            var existingHandledIds = [];
             if (meta && meta.content) {
               try {
                 var parsed = JSON.parse(base64ToUtf8(String(meta.content).replace(/\s+/g, '')));
                 if (parsed && parsed.reviews) existingReviews = parsed.reviews;
+                if (parsed && Array.isArray(parsed.manualSubmissions)) existingManualSubs = parsed.manualSubmissions.slice();
+                if (parsed && Array.isArray(parsed.handledManualIds)) existingHandledIds = parsed.handledManualIds.slice();
               } catch (e) {}
+            }
+            if (extraCmd && extraCmd.appendManualSubmission) {
+              existingManualSubs.push(extraCmd.appendManualSubmission);
             }
             var merged = {};
             for (var k in existingReviews) {
@@ -6686,6 +6729,8 @@
               syncToutiaoRequestedAt: (extraCmd && extraCmd.syncToutiaoRequestedAt) ? extraCmd.syncToutiaoRequestedAt : '',
               requestPublishAllDue: Boolean(extraCmd && extraCmd.requestPublishAllDue),
               publishAllRequestedAt: (extraCmd && extraCmd.publishAllRequestedAt) ? extraCmd.publishAllRequestedAt : '',
+              handledManualIds: existingHandledIds,
+              manualSubmissions: existingManualSubs,
               reviews: merged
             };
             var putPayload = {
@@ -7257,6 +7302,95 @@
           }
           dramaHistoryExpanded = true;
           renderDramaHistoryTable(lastHistCache);
+        };
+      }
+      var dramaManualUpOpen = true;
+      if ($('btnToggleManualUpload')) {
+        $('btnToggleManualUpload').onclick = function () {
+          dramaManualUpOpen = !dramaManualUpOpen;
+          if ($('dramaManualUploadBody')) $('dramaManualUploadBody').classList.toggle('hidden', !dramaManualUpOpen);
+          $('btnToggleManualUpload').textContent = dramaManualUpOpen ? '收起 ▴' : '展开上传 ▾';
+        };
+      }
+      if ($('btnDmManualSubmit')) {
+        $('btnDmManualSubmit').onclick = function () {
+          var urlVal = ($('dmSubUrl') ? $('dmSubUrl').value : '').trim();
+          var nameVal = ($('dmSubName') ? $('dmSubName').value : '').replace(/[《》]/g, '').trim();
+          var genreVal = ($('dmSubGenre') ? $('dmSubGenre').value : '自动识别').trim();
+          var targetVal = ($('dmSubTarget') ? $('dmSubTarget').value : 'auto').trim();
+          var notesVal = ($('dmSubNotes') ? $('dmSubNotes').value : '').trim();
+          if (!nameVal && !urlVal) {
+            showToast('请至少填写短剧名称或粘贴快手视频链接');
+            return;
+          }
+          var btn = $('btnDmManualSubmit');
+          btn.disabled = true;
+          btn.textContent = '⏳ 正在上传并 AI 筛选...';
+          showDramaStatusBox('dmManualSubmitResult', '⏳ 正在提交短剧链接并评估两个账号的适配度...');
+
+          var clearInputs = function () {
+            if ($('dmSubUrl')) $('dmSubUrl').value = '';
+            if ($('dmSubName')) $('dmSubName').value = '';
+            if ($('dmSubNotes')) $('dmSubNotes').value = '';
+          };
+
+          if (pcBackendOnline && pcBackendBase) {
+            fetch(pcBackendBase + '/api/radar/manual-submit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url: urlVal, dramaName: nameVal, genre: genreVal, targetAccount: targetVal, notes: notesVal, pushWeb: true })
+            })
+              .then(function (r) { return r.json(); })
+              .then(function (res) {
+                if (!res || !res.ok) throw new Error((res && res.error) || '提交失败');
+                clearInputs();
+                var ev = res.evaluation || {};
+                var lines = (ev.perAccount || []).map(function (a) {
+                  return a.nickname + '：' + a.fitLevel + '(' + a.score + '分 · ' + (a.reasons || []).join('；') + ')';
+                }).join(' | ');
+                showDramaStatusBox('dmManualSubmitResult', '✅ 已入库并审核通过：「' + (res.dramaName || res.sourcePhotoId) + '」（题材：' + res.genre + '，推荐：' + (ev.bestAccountName || '-') + '）｜' + lines);
+                showToast('✅ 自选短剧已入库并完成双号 AI 筛选！');
+                fetchDramaDashboard(false, true);
+              })
+              .catch(function (err) {
+                showDramaStatusBox('dmManualSubmitResult', '⚠️ 提交失败：' + (err.message || err));
+              })
+              .finally(function () {
+                btn.disabled = false;
+                btn.textContent = '📤 上传自选短剧并 AI 筛选';
+              });
+            return;
+          }
+
+          if (getSavedGhToken()) {
+            var subItem = {
+              id: 'msub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              url: urlVal,
+              dramaName: nameVal,
+              genre: genreVal,
+              targetAccount: targetVal,
+              likes: 2000,
+              notes: notesVal,
+              submittedAt: new Date().toISOString()
+            };
+            pushReviewsToGitHubCloud(false, function (ok, msg) {
+              btn.disabled = false;
+              btn.textContent = '📤 上传自选短剧并 AI 筛选';
+              if (ok) {
+                clearInputs();
+                showDramaStatusBox('dmManualSubmitResult', '☁️ 手机上传成功！「' + (nameVal || '自选短剧') + '」已同步至云端，电脑后台 30 秒内将自动解析快手链接、完成双号适配筛选并入库，请稍候自动刷新查看评分。');
+                showToast('☁️ 已提交云端！电脑 30 秒内自动入库筛选');
+                setTimeout(function () { fetchDramaDashboard(false, true); }, 35000);
+              } else {
+                showDramaStatusBox('dmManualSubmitResult', '⚠️ 云端提交失败：' + msg);
+              }
+            }, { appendManualSubmission: subItem });
+            return;
+          }
+
+          btn.disabled = false;
+          btn.textContent = '📤 上传自选短剧并 AI 筛选';
+          showDramaStatusBox('dmManualSubmitResult', '⚠️ 手机 4G 外网上传请先点上方「☁️ 手机↔电脑同步」粘贴一次你的 GitHub 仓库 Token（保存一次后永久免填）。');
         };
       }
       if ($('btnToggleOverviewRadar')) {

@@ -1,0 +1,1096 @@
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
+import { execFileSync } from 'child_process';
+import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
+import { withProfileLock } from './profile-lock.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright-core');
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ACCOUNTS_CFG_PATH = path.join(__dirname, 'accounts-config.json');
+const ARTICLES_PATH = path.join(__dirname, 'articles.json');
+const GLOBAL_DUP_PATH = path.join(__dirname, 'global-dedup-registry.json');
+const SEED_TOKENS_PATH = path.join(__dirname, 'viral-author-seeds.json');
+const HARVEST_LEDGER_PATH = path.join(__dirname, 'harvest-ledger.json');
+
+const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|寒冬|暖冬|低温|零下|℃|预警|气象|霜冻|湿冷|回暖|入冬|积雪|停课|停运|高速封闭|大雾|暴风雪|冰雪|严寒|供暖|防冻|台风|高温|干旱|沙尘|强对流|雷暴|冰雹|追雪|看雪|初雪/;
+const NOISE_RE = /股市|A股|涨停|跌停|明星|娱乐|离婚|出轨|电视剧|电影票房|NBA|CBA|国足|游戏|手游|穿搭推荐|星座|运势|算命|彩票|基金|黄金价格/;
+const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究)[:：]?/;
+
+const KNOWN_PROVINCES = [
+  '江苏','河北','湖北','安徽','重庆','四川','广东','陕西','上海','广西',
+  '天津','贵州','福建','江西','山西','辽宁','山东','吉林','浙江','河南',
+  '湖南','北京','云南','海南','甘肃','新疆','内蒙古','黑龙江','宁夏','青海','西藏'
+];
+
+const CITY_TO_PROV = {
+  '南京':'江苏','苏州':'江苏','徐州':'江苏','无锡':'江苏','常州':'江苏','南通':'江苏','扬州':'江苏',
+  '石家庄':'河北','保定':'河北','张家口':'河北','康保':'河北','宣化':'河北','唐山':'河北','秦皇岛':'河北','邯郸':'河北',
+  '武汉':'湖北','宜昌':'湖北','襄阳':'湖北','十堰':'湖北','恩施':'湖北','荆州':'湖北','黄石':'湖北','神农架':'湖北',
+  '合肥':'安徽','芜湖':'安徽','六安':'安徽','阜阳':'安徽','安庆':'安徽','黄山':'安徽','亳州':'安徽','蚌埠':'安徽',
+  '城口':'重庆','巫溪':'重庆','酉阳':'重庆','万州':'重庆','涪陵':'重庆',
+  '成都':'四川','阿坝':'四川','甘孜':'四川','绵阳':'四川','乐山':'四川','宜宾':'四川','泸州':'四川','达州':'四川',
+  '广州':'广东','深圳':'广东','湛江':'广东','韶关':'广东','清远':'广东','佛山':'广东','东莞':'广东','珠海':'广东','粤北':'广东',
+  '西安':'陕西','宝鸡':'陕西','咸阳':'陕西','延安':'陕西','榆林':'陕西','汉中':'陕西','鄠邑':'陕西','渭南':'陕西',
+  '南宁':'广西','桂林':'广西','柳州':'广西','北海':'广西','玉林':'广西',
+  '贵阳':'贵州','遵义':'贵州','毕节':'贵州','六盘水':'贵州','铜仁':'贵州','黔中':'贵州','黔北':'贵州',
+  '福州':'福建','厦门':'福建','泉州':'福建','南平':'福建','三明':'福建','宁德':'福建',
+  '南昌':'江西','九江':'江西','赣州':'江西','庐山':'江西','上饶':'江西','景德镇':'江西','赣北':'江西',
+  '太原':'山西','大同':'山西','运城':'山西','临汾':'山西','长治':'山西','晋中':'山西','忻州':'山西',
+  '沈阳':'辽宁','大连':'辽宁','丹东':'辽宁','鞍山':'辽宁','抚顺':'辽宁','锦州':'辽宁','营口':'辽宁',
+  '济南':'山东','青岛':'山东','烟台':'山东','威海':'山东','临沂':'山东','淄博':'山东','潍坊':'山东',
+  '长春':'吉林','延边':'吉林','通化':'吉林','白山':'吉林','松原':'吉林',
+  '杭州':'浙江','宁波':'浙江','温州':'浙江','嘉兴':'浙江','湖州':'浙江','绍兴':'浙江','金华':'浙江','台州':'浙江','丽水':'浙江','衢州':'浙江',
+  '郑州':'河南','洛阳':'河南','开封':'河南','南阳':'河南','周口':'河南','信阳':'河南','商丘':'河南','安阳':'河南',
+  '长沙':'湖南','株洲':'湖南','湘潭':'湖南','衡阳':'湖南','岳阳':'湖南','常德':'湖南','张家界':'湖南','怀化':'湖南','郴州':'湖南',
+  '昆明':'云南','大理':'云南','丽江':'云南','昭通':'云南','曲靖':'云南',
+  '兰州':'甘肃','天水':'甘肃','定西':'甘肃','会宁':'甘肃','酒泉':'甘肃','平凉':'甘肃',
+  '哈尔滨':'黑龙江','齐齐哈尔':'黑龙江','牡丹江':'黑龙江','佳木斯':'黑龙江','漠河':'黑龙江',
+  '呼和浩特':'内蒙古','包头':'内蒙古','呼伦贝尔':'内蒙古','赤峰':'内蒙古',
+  '乌鲁木齐':'新疆','阿勒泰':'新疆','伊犁':'新疆','喀什':'新疆',
+  '海口':'海南','三亚':'海南','银川':'宁夏','西宁':'青海','拉萨':'西藏'
+};
+
+function getBeijingNow() {
+  const bj = new Date(Date.now() + 8 * 3600 * 1000);
+  return {
+    dateStr: bj.toISOString().slice(0, 10),
+    fullStr: bj.toISOString().replace('T', ' ').slice(0, 19),
+    hm: bj.toISOString().slice(11, 16),
+    compactTs: bj.toISOString().replace(/[-:T]/g, '').slice(0, 12),
+  };
+}
+
+function readJsonSafe(p, fallback) {
+  try {
+    if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch {}
+  return fallback;
+}
+
+function writeJsonSafe(p, obj) {
+  const tmp = `${p}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), 'utf8');
+  fs.renameSync(tmp, p);
+}
+
+function parseArgs(argv) {
+  const out = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i].startsWith('--')) {
+      const k = argv[i].slice(2);
+      const v = (i + 1 < argv.length && !argv[i + 1].startsWith('--')) ? argv[++i] : 'true';
+      out[k] = v;
+    } else {
+      out._.push(argv[i]);
+    }
+  }
+  return out;
+}
+
+function inferProvince(text, fallbackText = '') {
+  const check = (hay) => {
+    const s = String(hay || '');
+    for (const p of KNOWN_PROVINCES) {
+      if (s.includes(p)) return p;
+    }
+    for (const [city, prov] of Object.entries(CITY_TO_PROV)) {
+      if (s.includes(city)) return prov;
+    }
+    return '';
+  };
+  return check(text) || check(fallbackText) || '全国';
+}
+
+function inferTopicTag(text) {
+  const hay = String(text || '');
+  if (/停课|停运|停航|高速封闭|列车停运|客运/.test(hay)) return '交通停运停课';
+  if (/追雪|看雪|高铁售罄|赏雪|旅游/.test(hay)) return '追雪热潮';
+  if (/冻雨|暗冰|道路结冰/.test(hay)) return '冻雨暗冰';
+  if (/特大暴雪|暴雪|积雪|破纪录|极值/.test(hay)) return '暴雪破纪录';
+  if (/暖冬|为什么这么冷|气候|厄尔尼诺|拉尼娜/.test(hay)) return '气候反差';
+  if (/暴雨|连阴雨|湿冷|放晴|阳光/.test(hay)) return '阴雨湿冷';
+  if (/大风|阵风|寒潮|暴跌|零下|极寒/.test(hay)) return '强冷大风';
+  return '雨雪降温';
+}
+
+function cnBigrams(str) {
+  const clean = String(str || '').replace(/[^\u4e00-\u9fa50-9a-zA-Z]/g, '');
+  const set = new Set();
+  for (let i = 0; i < clean.length - 1; i++) {
+    set.add(clean.slice(i, i + 2));
+  }
+  return set;
+}
+
+function titleSimilarity(a, b) {
+  const sa = cnBigrams(a);
+  const sb = cnBigrams(b);
+  if (!sa.size || !sb.size) return 0;
+  let inter = 0;
+  for (const x of sa) if (sb.has(x)) inter++;
+  return inter / Math.max(1, sa.size + sb.size - inter);
+}
+
+function resolvePythonBin() {
+  for (const p of [process.env.PYTHON_BIN, 'G:\\d\\adaconda\\python.exe', 'python'].filter(Boolean)) {
+    if (p === 'python' || fs.existsSync(p)) return p;
+  }
+  return 'python';
+}
+
+// Clean & faithfully restructure real source article text into 4 crisp paragraphs (~420-520 chars)
+// ZERO fabricated facts: every single sentence & figure comes directly from the real viral source!
+function buildFaithfulBodyFromSource(rawText, sourceTitle, sourceName, province) {
+  const lines = String(rawText || '')
+    .replace(/\r/g, '\n')
+    .split(/\n+/)
+    .map(l => l.replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, ' ').trim())
+    .filter(l => {
+      if (l.length < 16) return false;
+      if (BOILERPLATE_LINE_RE.test(l)) return false;
+      if (/^(图\s*\d+|▲|△|▼|★|☆|点击|长按|扫码|打开APP|返回搜狐|查看更多|原标题)/.test(l)) return false;
+      if (/关注.*点赞|评论区.*聊聊|欢迎.*留言|免责声明|如有侵权/.test(l)) return false;
+      return true;
+    });
+
+  // Natural light de-boilerplate & journalistic smoothing (keeps 100% factual accuracy!)
+  function polishSentence(s) {
+    return s
+      .replace(/^据[^，。：:]{2,14}(报道|消息|最新消息|最新预报|获悉)[，,:：]?\s*/g, '')
+      .replace(/^记者从[^，。]{2,16}获悉[，,]?\s*/g, '')
+      .replace(/^日前[，,]?\s*/g, '近日，')
+      .replace(/（来源[:：][^）]{1,30}）/g, '')
+      .replace(/\(来源[:：][^)]{1,30}\)/g, '')
+      .replace(/【[^】]{1,24}】/g, '')
+      .replace(/#\S+#/g, '')
+      .replace(/!{2,}/g, '！')
+      .replace(/\?{2,}/g, '？')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  // Split into clean sentences while preserving paragraph boundaries
+  const cleanedLines = [];
+  const seenSent = new Set();
+  for (const l of lines) {
+    const p = polishSentence(l);
+    if (p.length < 18) continue;
+    const key = p.slice(0, 20);
+    if (seenSent.has(key)) continue;
+    seenSent.add(key);
+    cleanedLines.push(p);
+  }
+
+  if (cleanedLines.length < 2) return null;
+
+  // Score paragraphs by factual richness (numbers, temperatures, dates, places, weather/livelihood terms)
+  function factScore(s, idx) {
+    let sc = 0;
+    if (/\d/.test(s)) sc += 3;
+    if (/℃|度|毫米|厘米|级|小时|日|明天|今夜|夜间|下周/.test(s)) sc += 4;
+    if (WEATHER_RE.test(s)) sc += 3;
+    if (/提醒|建议|注意|出行|防滑|保暖|供暖|停运|停课|高速|高铁|农/.test(s)) sc += 2;
+    if (s.length >= 40 && s.length <= 180) sc += 2;
+    if (idx === 0) sc += 2; // lead paragraph bonus
+    return sc;
+  }
+
+  // Build 4 balanced paragraphs in chronological order of the original article (~110-135 chars each, total ~430-530 chars)
+  const sentences = [];
+  for (const line of cleanedLines) {
+    const parts = line.split(/(?<=[。！？；])/).map(x => x.trim()).filter(x => x.length >= 10);
+    for (const pt of parts) sentences.push(pt);
+  }
+  if (sentences.length < 3) return null;
+
+  // Pick high-value factual sentences preserving original order up to ~510 chars
+  const scored = sentences.map((s, idx) => ({ s, idx, sc: factScore(s, idx) }));
+  // Always keep lead sentence + highest-value factual sentences in original reading order
+  const selectedIdx = new Set([0]);
+  let totalLen = sentences[0].length;
+  const sortedByVal = scored.slice(1).sort((a, b) => b.sc - a.sc || a.idx - b.idx);
+  for (const item of sortedByVal) {
+    if (totalLen >= 490) break;
+    if (totalLen + item.s.length > 560 && totalLen >= 380) continue;
+    selectedIdx.add(item.idx);
+    totalLen += item.s.length;
+  }
+  const ordered = [...selectedIdx].sort((a, b) => a - b).map(i => sentences[i]);
+
+  // Pack ordered sentences into 4 clean paragraphs (or 3 if short)
+  const targetParas = ordered.length >= 4 ? 4 : Math.max(3, ordered.length);
+  const perParaTarget = Math.max(85, Math.ceil(totalLen / targetParas));
+  const paras = [];
+  let buf = '';
+  for (let i = 0; i < ordered.length; i++) {
+    const sent = ordered[i];
+    const remainSents = ordered.length - i;
+    const remainParas = targetParas - paras.length;
+    if (buf && (buf.length + sent.length > perParaTarget + 32 || remainSents <= remainParas - 1)) {
+      paras.push(buf.trim());
+      buf = sent;
+    } else {
+      buf += sent;
+    }
+  }
+  if (buf.trim()) paras.push(buf.trim());
+
+  // Normalize to strictly 3~4 clean paragraphs
+  while (paras.length > 4) {
+    const last = paras.pop();
+    paras[paras.length - 1] += last;
+  }
+
+  const finalBody = paras.map(p => {
+    let t = p.trim();
+    if (!/[。！？…]$/.test(t)) t += '。';
+    return t;
+  }).join('\n\n');
+
+  const charLen = finalBody.replace(/\s+/g, '').length;
+  if (charLen < 220) return null;
+  return finalBody;
+}
+
+function trimToTitleLen(raw, maxLen = 29) {
+  let s = String(raw || '')
+    .replace(/【[^】]*】/g, '')
+    .replace(/\|.*$/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/[“”"]/g, '')
+    .replace(/^[,，、。：:；;！？!+＋\-\s]+/, '')
+    .replace(/[,，、：:；;+＋\/\-\s]+$/, '')
+    .trim();
+  if (s.length <= maxLen) return s;
+  // Cut cleanly at last natural punctuation or space before maxLen
+  const cut = s.slice(0, maxLen);
+  const lastP = Math.max(cut.lastIndexOf('，'), cut.lastIndexOf('？'), cut.lastIndexOf('！'), cut.lastIndexOf('：'), cut.lastIndexOf('、'), cut.lastIndexOf(' '));
+  if (lastP >= 13) return cut.slice(0, lastP).replace(/[,，、：:；;+＋\/\-\s]+$/, '');
+  return cut.replace(/[,，、：:；;+＋\/\-\s]+$/, '');
+}
+
+// Content-bound, anti-homogenized 8-style title generator
+// Generates 3 genuinely diverse candidate titles rooted strictly in the source article's real title & facts!
+function generateDiverseTitles(cand, body, province, topicTag, styleState) {
+  const srcTitle = String(cand.title || '').trim();
+  const clauses = srcTitle
+    .replace(/[|｜]/g, '，')
+    .replace(/【[^】]*】/g, '')
+    .split(/[！!？?，,。：:；;\s]+/)
+    .map(c => c.replace(/[+＋\/\-]+$/, '').trim())
+    .filter(c => c.length >= 4);
+
+  const bodySents = String(body || '')
+    .split(/[。！？\n]+/)
+    .map(s => s.trim())
+    .filter(s => s.length >= 10);
+
+  // Extract concrete real anchors from source title + body
+  const tempHit = (srcTitle + ' ' + body).match(/(?:零下|-)\s*\d+(?:\.\d+)?\s*[℃度]|降温\d+(?:[-~～至]\d+)?\s*[℃度]|跌至-?\d+(?:\.\d+)?\s*[℃度]/);
+  const snowHit = (srcTitle + ' ' + body).match(/积雪[^\s，。]{0,6}\d+(?:\.\d+)?\s*厘米|特大暴雪|大暴雪|暴雪|大到暴雪|雨夹雪|冻雨|暴雨/);
+  const timeHit = (srcTitle + ' ' + body).match(/今夜|今晚|明夜|明起|1[7-9]日|2[0-3]日|本周末|下周|未来[三两32]天|连下\d+天/);
+  const eventHit = (srcTitle + ' ' + body).match(/停课|全线停运|全部停运|停运|高速封闭|破\d*年?纪录|同期极值|刷新低|售罄|晒了?\d+小时太阳/);
+
+  const mainFact = clauses[0] || srcTitle.slice(0, 16);
+  const secondFact = clauses[1] || (bodySents[0] ? bodySents[0].slice(0, 14) : '');
+  const thirdFact = clauses[2] || (bodySents[1] ? bodySents[1].slice(0, 14) : '');
+
+  const provPrefix = province && province !== '全国' ? province : '';
+  const hasProvInMain = provPrefix && mainFact.includes(provPrefix);
+
+  const candidatesByStyle = [];
+
+  // Style 1: direct_news (clean factual statement, ZERO exclamation mark)
+  {
+    let t = '';
+    if (clauses.length >= 2) {
+      t = `${clauses[0].replace(/[!！?？]/g, '')}，${clauses[1].replace(/[!！?？]/g, '')}`;
+    } else if (secondFact) {
+      t = `${mainFact}，${secondFact}`;
+    } else {
+      t = srcTitle.replace(/[!！]/g, '，');
+    }
+    if (provPrefix && !t.includes(provPrefix) && t.length <= 24) t = `${provPrefix}${t}`;
+    candidatesByStyle.push({ style: 'direct_news', title: trimToTitleLen(t, 28) });
+  }
+
+  // Style 2: question_hook (natural curiosity question ending in ？)
+  {
+    let t = '';
+    if (/还要|多久|何时|怎么|为何|为什么|哪里/.test(srcTitle)) {
+      t = srcTitle.replace(/[!！]/g, '，').replace(/[。]+$/, '');
+      if (!t.endsWith('？')) t = trimToTitleLen(t, 27) + '？';
+    } else if (topicTag === '气候反差') {
+      t = `${trimToTitleLen(mainFact, 16)}，最新气象解读来了`;
+    } else if (snowHit && timeHit) {
+      t = `${provPrefix}${timeHit[0]}${snowHit[0]}还要下多久？实况与降温节奏看清`;
+    } else if (tempHit) {
+      t = `${provPrefix}气温探底${tempHit[0]}，这轮冷空气何时才到头？`;
+    } else {
+      t = `${trimToTitleLen(mainFact, 15)}，接下来天气怎么走？`;
+    }
+    candidatesByStyle.push({ style: 'question_hook', title: trimToTitleLen(t, 28) });
+  }
+
+  // Style 3: colon_brief (authoritative news-desk colon format)
+  {
+    const leadTag = eventHit
+      ? `${provPrefix}最新动态`
+      : (topicTag === '暴雪破纪录' ? `${provPrefix}实况速报` : (topicTag === '冻雨暗冰' ? `${provPrefix}出行预警` : `${provPrefix}最新天气`));
+    const core = clauses.length >= 2
+      ? `${clauses[0]}，${clauses[1]}`
+      : (secondFact ? `${mainFact}，${secondFact}` : mainFact);
+    const cleanedCore = core.replace(new RegExp(`^${provPrefix}`), '').replace(/[!！]/g, '，');
+    candidatesByStyle.push({ style: 'colon_brief', title: trimToTitleLen(`${leadTag}：${cleanedCore}`, 28) });
+  }
+
+  // Style 4: livelihood_guide (warm conversational angle, great for acc_2)
+  {
+    let t = '';
+    if (provPrefix && timeHit && snowHit) {
+      t = `${provPrefix}人出行多留意，${timeHit[0]}${snowHit[0]}叠加降温防路滑`;
+    } else if (provPrefix && tempHit) {
+      t = `${provPrefix}早晚冻手冻脚，实况已到${tempHit[0]}，穿衣别大意`;
+    } else if (secondFact) {
+      t = `${hasProvInMain ? '' : provPrefix}${trimToTitleLen(mainFact, 13)}，出门防风保暖别松懈`;
+    } else {
+      t = `${provPrefix}天气变化快，${trimToTitleLen(mainFact, 16)}`;
+    }
+    candidatesByStyle.push({ style: 'livelihood_guide', title: trimToTitleLen(t, 28) });
+  }
+
+  // Style 5: timeline_update (time-anchored journalistic progression)
+  {
+    let t = '';
+    if (timeHit && clauses.length >= 2) {
+      const rest = clauses.find(c => !c.includes(timeHit[0])) || clauses[0];
+      t = `${timeHit[0]}起${provPrefix && !rest.includes(provPrefix) ? provPrefix : ''}${rest}，${clauses[clauses.length - 1] !== rest ? clauses[clauses.length - 1] : (tempHit ? `气温${tempHit[0]}` : '影响范围扩大')}`;
+    } else if (clauses.length >= 2) {
+      t = `${clauses[1]}，${clauses[0]}`;
+    } else {
+      t = `${provPrefix}新一轮过程临近，${trimToTitleLen(mainFact, 15)}`;
+    }
+    candidatesByStyle.push({ style: 'timeline_update', title: trimToTitleLen(t.replace(/[!！]/g, '，'), 28) });
+  }
+
+  // Style 6: contrast_or_phenomenon (human/event contrast without !)
+  {
+    let t = '';
+    if (eventHit && clauses.length >= 2) {
+      t = `${clauses[0].replace(/[!！]/g, '')}，${(thirdFact || clauses[1]).replace(/[!！]/g, '')}`;
+    } else if (tempHit && snowHit) {
+      t = `${provPrefix}${snowHit[0]}叠加${tempHit[0]}，这些区域受影响较明显`;
+    } else if (clauses.length >= 2) {
+      t = `一边是${trimToTitleLen(clauses[0].replace(/[!！]/g, ''), 11)}，一边是${trimToTitleLen(clauses[1].replace(/[!！]/g, ''), 11)}`;
+    } else {
+      t = `${trimToTitleLen(mainFact, 16)}，背后降温节奏已明朗`;
+    }
+    candidatesByStyle.push({ style: 'contrast_scene', title: trimToTitleLen(t, 28) });
+  }
+
+  // Style 7: alert_exclaim (used SPARINGLY — max 2 per 10-article batch!)
+  if (styleState.exclaimCount < 2 && (eventHit || topicTag === '暴雪破纪录' || topicTag === '冻雨暗冰')) {
+    const first = trimToTitleLen(mainFact.replace(/[!！?？]/g, ''), 13);
+    const second = trimToTitleLen((clauses[1] || secondFact || '').replace(/[!！?？]/g, ''), 13);
+    if (first.length >= 6 && second.length >= 6) {
+      candidatesByStyle.push({ style: 'alert_exclaim', title: trimToTitleLen(`${first}！${second}`, 28) });
+    }
+  }
+
+  // Filter valid titles (14..29 chars, unique)
+  const valid = [];
+  const seenT = new Set();
+  for (const c of candidatesByStyle) {
+    const t = String(c.title || '').trim();
+    if (t.length < 13 || t.length > 30) continue;
+    if (seenT.has(t)) continue;
+    seenT.add(t);
+    valid.push({ style: c.style, title: t });
+  }
+
+  // Pick a primary style that hasn't been overused in this batch and wasn't just used on the previous article!
+  const ranked = valid.slice().sort((a, b) => {
+    const aPrev = a.style === styleState.lastStyle ? 10 : 0;
+    const bPrev = b.style === styleState.lastStyle ? 10 : 0;
+    const aUse = styleState.usedCounts[a.style] || 0;
+    const bUse = styleState.usedCounts[b.style] || 0;
+    // Prefer style matching account/topic flavor
+    const aPref = (a.style === 'question_hook' && topicTag === '气候反差') ? -2
+      : (a.style === 'direct_news' && topicTag === '交通停运停课') ? -2
+      : (a.style === 'livelihood_guide' && cand._targetAcc === 'acc_2') ? -1.5
+      : (a.style === 'colon_brief' && topicTag === '暴雪破纪录') ? -1
+      : 0;
+    const bPref = (b.style === 'question_hook' && topicTag === '气候反差') ? -2
+      : (b.style === 'direct_news' && topicTag === '交通停运停课') ? -2
+      : (b.style === 'livelihood_guide' && cand._targetAcc === 'acc_2') ? -1.5
+      : (b.style === 'colon_brief' && topicTag === '暴雪破纪录') ? -1
+      : 0;
+    // Enforce cap on starting with digits (max 2 per batch)
+    const aDig = /^\d|-/.test(a.title) && styleState.digitStartCount >= 2 ? 6 : 0;
+    const bDig = /^\d|-/.test(b.title) && styleState.digitStartCount >= 2 ? 6 : 0;
+    return (aPrev + aUse * 2 + aPref + aDig) - (bPrev + bUse * 2 + bPref + bDig);
+  });
+
+  const primary = ranked[0] || { style: 'direct_news', title: trimToTitleLen(srcTitle.replace(/[!！]/g, '，'), 28) };
+  styleState.lastStyle = primary.style;
+  styleState.usedCounts[primary.style] = (styleState.usedCounts[primary.style] || 0) + 1;
+  if (primary.title.includes('！') || primary.title.includes('!')) styleState.exclaimCount += 1;
+  if (/^\d|-/.test(primary.title)) styleState.digitStartCount += 1;
+
+  // Return 3 genuinely diverse candidate titles so user can also one-click switch during review
+  const picks = [primary.title];
+  for (const r of ranked.slice(1)) {
+    if (picks.length >= 3) break;
+    if (titleSimilarity(r.title, picks[0]) < 0.72) picks.push(r.title);
+  }
+  for (const r of valid) {
+    if (picks.length >= 3) break;
+    if (!picks.includes(r.title)) picks.push(r.title);
+  }
+  return { titles: picks.slice(0, 3), primaryStyle: primary.style };
+}
+
+function getTodayLedgerProvinces(accountId, dateStr) {
+  const p = (!accountId || accountId === 'acc_yisilu')
+    ? path.join(__dirname, 'publish-ledger.json')
+    : path.join(__dirname, `publish-ledger-${accountId}.json`);
+  const ledger = readJsonSafe(p, { days: {} });
+  const recs = (ledger.days && ledger.days[dateStr] && ledger.days[dateStr].records) || [];
+  const provs = new Set();
+  for (const r of recs) {
+    const pr = inferProvince(r.title || '');
+    if (pr && pr !== '全国') provs.add(pr);
+  }
+  return provs;
+}
+
+async function downloadValidImages(page, urls, outDir, usedImgHashes) {
+  fs.mkdirSync(outDir, { recursive: true });
+  const saved = [];
+  for (const u of urls) {
+    if (saved.length >= 3) break;
+    if (!u || !u.startsWith('http')) continue;
+    if (/avatar|emoji|icon|logo|qrcode|erweima|gif(\?|$)/i.test(u)) continue;
+    try {
+      // Download via browser context (inherits Toutiao cookies & referer, converts any webp/png/jpeg cleanly via canvas to high-res JPEG!)
+      const b64 = await page.evaluate(async (imgUrl) => {
+        try {
+          const resp = await fetch(imgUrl, { credentials: 'include' });
+          if (!resp.ok) return null;
+          const blob = await resp.blob();
+          const bmp = await createImageBitmap(blob);
+          const w = bmp.width;
+          const h = bmp.height;
+          if (w < 420 || h < 240) { bmp.close(); return null; }
+          const ratio = w / h;
+          if (ratio < 0.55 || ratio > 2.6) { bmp.close(); return null; }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(bmp, 0, 0);
+          bmp.close();
+          // Quick blank/pure-white or pure-gray radar check
+          const sm = document.createElement('canvas');
+          sm.width = 48; sm.height = 36;
+          const sctx = sm.getContext('2d');
+          sctx.drawImage(canvas, 0, 0, 48, 36);
+          const d = sctx.getImageData(0, 0, 48, 36).data;
+          let satSum = 0, whiteCnt = 0;
+          const totalPx = 48 * 36;
+          for (let i = 0; i < d.length; i += 4) {
+            const mx = Math.max(d[i], d[i + 1], d[i + 2]);
+            const mn = Math.min(d[i], d[i + 1], d[i + 2]);
+            const sat = mx - mn;
+            satSum += sat;
+            if (mx > 235 && sat < 16) whiteCnt++;
+          }
+          const meanSat = satSum / totalPx;
+          const whiteFrac = whiteCnt / totalPx;
+          if (whiteFrac > 0.88) return null; // blank/empty screenshot
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          return { dataUrl, w, h, meanSat: Number(meanSat.toFixed(1)), ratio: Number(ratio.toFixed(2)) };
+        } catch {
+          return null;
+        }
+      }, u);
+      if (!b64 || !b64.dataUrl) continue;
+      const raw = Buffer.from(b64.dataUrl.replace(/^data:image\/jpeg;base64,/, ''), 'base64');
+      if (raw.length < 12000) continue;
+      const hash = crypto.createHash('md5').update(raw).digest('hex');
+      if (usedImgHashes.has(hash)) continue;
+      usedImgHashes.add(hash);
+
+      const idx = saved.length + 1;
+      const filePath = path.join(outDir, `img_${idx}.jpg`);
+      fs.writeFileSync(filePath, raw);
+      saved.push({
+        relPath: `images/${path.basename(outDir)}/img_${idx}.jpg`,
+        w: b64.w,
+        h: b64.h,
+        meanSat: b64.meanSat,
+        ratio: b64.ratio,
+        hash,
+      });
+    } catch {}
+  }
+  return saved;
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const now = getBeijingNow();
+  const slotLabel = args.slot || now.hm;
+  const targetTotal = Math.max(2, Math.min(20, parseInt(args.count || '10', 10)));
+  const maxFreshHours = parseFloat(args['max-hours'] || '12');
+  const dryRun = args['dry-run'] === 'true';
+
+  const cfg = readJsonSafe(ACCOUNTS_CFG_PATH, { accounts: [], globalRules: {} });
+  const activeAccounts = (cfg.accounts || []).filter(a => a.status === 'active');
+  if (!activeAccounts.length) {
+    console.log(JSON.stringify({ ok: false, error: 'NO_ACTIVE_ACCOUNTS' }));
+    process.exit(1);
+  }
+
+  const articlesData = readJsonSafe(ARTICLES_PATH, { updatedAt: '', articles: [] });
+  const existingArticles = articlesData.articles || [];
+  const gDup = readJsonSafe(GLOBAL_DUP_PATH, { usedArticleIds: [], usedOriginUrls: [] });
+  const harvestLedger = readJsonSafe(HARVEST_LEDGER_PATH, { runs: [], harvestedOriginIds: [] });
+
+  // Build strict dedup sets across ALL existing drafts, published ledger, and past harvests
+  const usedOriginIds = new Set(harvestLedger.harvestedOriginIds || []);
+  const usedOriginUrls = new Set(gDup.usedOriginUrls || []);
+  const recentTitles24h = [];
+  const todayPendingProvByAcc = {};
+  for (const acc of activeAccounts) {
+    todayPendingProvByAcc[acc.id] = getTodayLedgerProvinces(acc.id, now.dateStr);
+  }
+
+  const nowMs = Date.now();
+  for (const a of existingArticles) {
+    if (a.originUrl) {
+      usedOriginUrls.add(a.originUrl);
+      const m = String(a.originUrl).match(/\/article\/(\d{10,})/);
+      if (m) usedOriginIds.add(m[1]);
+    }
+    if (a.originId) usedOriginIds.add(String(a.originId));
+    const cMs = Date.parse(String(a.createdAt || '').replace(' ', 'T') + '+08:00');
+    if (Number.isFinite(cMs) && (nowMs - cMs) <= 24 * 3600 * 1000) {
+      if (a.titles && a.titles[0]) recentTitles24h.push(a.titles[0]);
+      if (a.reviewStatus !== 'rejected' && a.targetAccountId && todayPendingProvByAcc[a.targetAccountId]) {
+        const pr = inferProvince(`${a.category || ''} ${(a.titles || [])[0] || ''}`);
+        if (pr && pr !== '全国') todayPendingProvByAcc[a.targetAccountId].add(pr);
+      }
+    }
+  }
+
+  // Load & merge seed author tokens
+  const seedStore = readJsonSafe(SEED_TOKENS_PATH, { tokens: {}, updatedAt: '' });
+  const tokenMap = new Map(Object.entries(seedStore.tokens || {}));
+
+  const harvestResult = await withProfileLock('acc_yisilu', 'harvest-daily-viral', async () => {
+    const ctx = await chromium.launchPersistentContext(path.join(__dirname, '.chrome-profile-toutiao'), {
+      channel: 'chrome',
+      headless: true,
+      viewport: { width: 1440, height: 960 },
+      ignoreDefaultArgs: ['--enable-automation'],
+      args: ['--disable-blink-features=AutomationControlled'],
+    });
+    await ctx.addInitScript(() => {
+      try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); } catch {}
+    });
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const byId = new Map();
+    const hotBoardKeywords = new Set();
+
+    function ingest(it, tag) {
+      if (!it || typeof it !== 'object') return;
+      const title = String(it.title || '').trim();
+      const id = String(it.item_id || it.group_id || '');
+      if (!title || title.length < 10 || !id || !/^\d{10,}$/.test(id)) return;
+      if (NOISE_RE.test(title)) return;
+      // Skip pure video posts with no text
+      if (it.has_video && !it.article_type && Number(it.video_duration || 0) > 0 && !it.abstract) return;
+      const source = String(it.source || it.media_name || it.user_info?.name || '').trim();
+      if (source === '弈思录' || source === '晴雨观象记') return;
+      const isWeather = WEATHER_RE.test(title) || WEATHER_RE.test(String(it.abstract || ''));
+      if (!isWeather) return;
+
+      const pubTs = Number(it.publish_time || it.create_time || it.behot_time || 0);
+      const readCount = Number(it.read_count || it.go_detail_count || 0);
+      const showCount = Number(it.show_count || it.itemCell?.itemCounter?.showCount || 0);
+      const commentCount = Number(it.comment_count || it.itemCell?.itemCounter?.commentCount || 0);
+      const diggCount = Number(it.digg_count || it.like_count || it.itemCell?.itemCounter?.diggCount || 0);
+      const imgs = [];
+      for (const im of (it.image_list || [])) {
+        const u = typeof im === 'string' ? im : (im?.url || im?.pc_url);
+        if (u && u.startsWith('http')) imgs.push(u);
+      }
+      if (it.middle_image) {
+        const u = typeof it.middle_image === 'string' ? it.middle_image : it.middle_image.url;
+        if (u && u.startsWith('http')) imgs.push(u);
+      }
+
+      const ageHours = pubTs ? Number(((nowSec - pubTs) / 3600).toFixed(2)) : 999;
+      const prev = byId.get(id);
+      if (!prev || readCount > prev.readCount || showCount > prev.showCount) {
+        byId.set(id, {
+          id,
+          title,
+          url: `https://www.toutiao.com/article/${id}/`,
+          pubTs,
+          pubTimeBj: pubTs ? new Date(pubTs * 1000 + 8 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19) : '',
+          ageHours,
+          readCount: Math.max(readCount, prev ? prev.readCount : 0),
+          showCount: Math.max(showCount, prev ? prev.showCount : 0),
+          commentCount: Math.max(commentCount, prev ? prev.commentCount : 0),
+          diggCount: Math.max(diggCount, prev ? prev.diggCount : 0),
+          source,
+          abstract: String(it.abstract || '').trim(),
+          images: [...new Set([...imgs, ...(prev ? prev.images : [])])],
+          tag,
+        });
+      }
+      const uTok = it.user_info?.token || '';
+      if (uTok && (readCount >= 1000 || showCount >= 5000 || !tokenMap.has(uTok))) {
+        tokenMap.set(uTok, source || tokenMap.get(uTok) || '');
+      }
+    }
+
+    try {
+      const page = ctx.pages()[0] || await ctx.newPage();
+      page.setDefaultTimeout(15000);
+
+      // Capture passive recommendation/related JSON feeds
+      page.on('response', async (resp) => {
+        try {
+          const u = resp.url();
+          const ct = resp.headers()['content-type'] || '';
+          if (!ct.includes('json')) return;
+          if (!/related|recommend|feed|list/.test(u)) return;
+          const j = await resp.json().catch(() => null);
+          if (!j) return;
+          const arrs = [j.data, j.data?.data, j.data?.related_articles, j.data?.list].filter(Array.isArray);
+          for (const arr of arrs) for (const it of arr) ingest(it, 'passive_related');
+        } catch {}
+      });
+
+      await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 22000 }).catch(() => {});
+      await page.waitForTimeout(1400);
+
+      // 1. Live Hot-Board Weather & Livelihood Topics
+      const hotInfo = await page.evaluate(async () => {
+        const weatherRe = /天气|降温|寒潮|冷空气|暴雪|大雪|冻雨|结冰|冰冻|暖冬|积雪|降雨|降雪|预警|大风|停课|停运|追雪|暴雨|台风|高温|沙尘/;
+        const tokens = [];
+        const titles = [];
+        try {
+          const r = await fetch('https://www.toutiao.com/hot-event/hot-board/?origin=toutiao_pc', { credentials: 'include' });
+          const j = await r.json();
+          const hots = (j.data || []).filter(x => weatherRe.test(x.Title || '') && x.Url);
+          for (const h of hots.slice(0, 10)) {
+            titles.push(h.Title);
+            try {
+              const hr = await fetch(h.Url, { credentials: 'include' });
+              const html = await hr.text();
+              for (const m of html.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) tokens.push(m[1]);
+            } catch {}
+          }
+        } catch {}
+        return { tokens: [...new Set(tokens)], titles };
+      }).catch(() => ({ tokens: [], titles: [] }));
+      for (const tk of hotInfo.tokens) if (!tokenMap.has(tk)) tokenMap.set(tk, 'hotboard');
+      for (const ht of hotInfo.titles) {
+        const pr = inferProvince(ht);
+        if (pr && pr !== '全国') hotBoardKeywords.add(pr);
+      }
+
+      // 2. Multi-channel PC feeds (shallow + fast)
+      const pcDump = await page.evaluate(async () => {
+        const chIds = ['0', '3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960'];
+        const out = [];
+        for (const ch of chIds) {
+          let maxBehot = 0;
+          for (let p = 0; p < 5; p++) {
+            try {
+              const u = `https://www.toutiao.com/api/pc/list/feed?channel_id=${ch}&max_behot_time=${maxBehot}&category=pc_profile_channel&aid=24&app_name=toutiao_web`;
+              const r = await fetch(u, { credentials: 'include' });
+              const j = await r.json().catch(() => null);
+              const list = (j && Array.isArray(j.data)) ? j.data : [];
+              if (!list.length) break;
+              for (const it of list) out.push({ ch, it });
+              const nextB = Number(list[list.length - 1].behot_time || 0);
+              if (!nextB || nextB === maxBehot) break;
+              maxBehot = nextB;
+            } catch { break; }
+            await new Promise(res => setTimeout(res, 100));
+          }
+        }
+        return out;
+      });
+      for (const r of pcDump) ingest(r.it, `pc:${r.ch}`);
+
+      // 3. Bootstrap seed author tokens from historical winning articles if seed bank is small
+      if (tokenMap.size < 45) {
+        const histUrls = [...new Set(
+          existingArticles
+            .filter(a => String(a.originUrl || '').includes('toutiao.com/article/'))
+            .slice(0, 60)
+            .map(a => a.originUrl)
+        )];
+        const seedToks = await page.evaluate(async (urls) => {
+          const found = [];
+          for (let i = 0; i < urls.length; i += 6) {
+            const batch = urls.slice(i, i + 6);
+            await Promise.all(batch.map(async (u) => {
+              try {
+                const r = await fetch(u, { credentials: 'include' });
+                const html = await r.text();
+                for (const m of html.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) found.push(m[1]);
+              } catch {}
+            }));
+          }
+          return [...new Set(found)];
+        }, histUrls).catch(() => []);
+        for (const tk of seedToks) if (!tokenMap.has(tk)) tokenMap.set(tk, 'seed_hist');
+      }
+
+      // 4. Parallel wave scan across up to 140 weather/news author feeds
+      const scanTokens = [...tokenMap.keys()].slice(0, 140);
+      const authorPosts = await page.evaluate(async (toks) => {
+        const out = [];
+        for (let i = 0; i < toks.length; i += 8) {
+          const batch = toks.slice(i, i + 8);
+          await Promise.all(batch.map(async (token) => {
+            try {
+              const u = `https://www.toutiao.com/api/pc/list/user/feed?category=profile_all&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`;
+              const r = await fetch(u, { credentials: 'include' });
+              const j = await r.json().catch(() => null);
+              const list = (j && Array.isArray(j.data)) ? j.data : [];
+              for (const it of list.slice(0, 12)) out.push(it);
+            } catch {}
+          }));
+          await new Promise(res => setTimeout(res, 110));
+        }
+        return out;
+      }, scanTokens);
+      for (const it of authorPosts) ingest(it, 'author_feed');
+
+      // 5. Snowball top 5 viral pages to catch breaking related hits
+      const prelimTop = [...byId.values()]
+        .filter(x => x.ageHours <= 18)
+        .sort((a, b) => (b.readCount + b.showCount * 0.15) - (a.readCount + a.showCount * 0.15))
+        .slice(0, 5);
+      for (const sa of prelimTop) {
+        await page.goto(sa.url, { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
+        await page.waitForTimeout(1000);
+        await page.evaluate(() => window.scrollBy(0, 1400)).catch(() => {});
+        await page.waitForTimeout(700);
+      }
+
+      // Persist expanded seed token bank (capped at 180 freshest tokens)
+      const saveToks = {};
+      for (const [k, v] of [...tokenMap.entries()].slice(-180)) saveToks[k] = v;
+      writeJsonSafe(SEED_TOKENS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveToks).length, tokens: saveToks });
+
+      // Score & filter REAL viral candidates (NEVER fabricate!)
+      function viralScore(x) {
+        const rph = x.readCount / Math.max(0.5, x.ageHours);
+        let sc = 0;
+        if (x.readCount >= 5000) sc += 50000 + x.readCount * 2;
+        else if (x.readCount >= 2000) sc += 15000 + x.readCount * 1.8;
+        else sc += x.readCount * 1.5;
+        sc += x.showCount * 0.22;
+        sc += rph * 18;
+        sc += x.diggCount * 25 + x.commentCount * 40;
+        const pr = inferProvince(x.title);
+        if (hotBoardKeywords.has(pr)) sc += 3500;
+        if (x.ageHours <= maxFreshHours) sc += 4000;
+        else if (x.ageHours <= 18) sc += 1000;
+        if ((x.images || []).length >= 2) sc += 1500;
+        return sc;
+      }
+
+      const pool = [...byId.values()]
+        .filter(x => {
+          if (x.ageHours > 18) return false;
+          if (usedOriginIds.has(x.id) || usedOriginUrls.has(x.url)) return false;
+          // Must have real viral traction (high reads, high impressions, or hot-board velocity)
+          const rph = x.readCount / Math.max(0.5, x.ageHours);
+          const hasTraction = x.readCount >= 300 || x.showCount >= 2200 || rph >= 180 || hotBoardKeywords.has(inferProvince(x.title, x.source));
+          if (!hasTraction) return false;
+          // Exclude titles too similar to last 24h drafts
+          for (const prevT of recentTitles24h) {
+            if (titleSimilarity(x.title, prevT) >= 0.48) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => viralScore(b) - viralScore(a));
+
+      // Enrich top 36 candidates with real fullText & article images
+      const enriched = [];
+      for (const cand of pool.slice(0, 36)) {
+        try {
+          await page.goto(cand.url, { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
+          await page.waitForTimeout(850);
+          const detail = await page.evaluate(() => {
+            const box = document.querySelector('.article-content, article, .syl-article-base');
+            const text = box ? (box.innerText || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 4500) : '';
+            const imgs = box
+              ? [...box.querySelectorAll('img')]
+                  .map(im => im.getAttribute('data-src') || im.src || '')
+                  .filter(u => u.startsWith('http') && !/avatar|emoji|icon|logo|qrcode/i.test(u))
+              : [];
+            return { text, imgs: [...new Set(imgs)].slice(0, 8) };
+          }).catch(() => ({ text: '', imgs: [] }));
+
+          const province = inferProvince(`${cand.title} ${cand.source}`, detail.text.slice(0, 120));
+          const topicTag = inferTopicTag(`${cand.title} ${detail.text.slice(0, 240)}`);
+          const body = buildFaithfulBodyFromSource(detail.text, cand.title, cand.source, province);
+          if (!body) continue;
+
+          const allImgUrls = [...new Set([...(detail.imgs || []), ...(cand.images || [])])];
+          if (allImgUrls.length < 1) continue;
+
+          enriched.push({
+            ...cand,
+            province,
+            topicTag,
+            body,
+            allImgUrls,
+            viralScore: Math.round(viralScore(cand)),
+          });
+          if (enriched.length >= targetTotal + 12) break;
+        } catch {}
+      }
+
+      // Allocate strictly non-overlapping, persona-matched articles across active accounts (e.g. 5 + 5 = 10)
+      const perAccQuota = {};
+      const baseQ = Math.floor(targetTotal / activeAccounts.length);
+      let remQ = targetTotal - baseQ * activeAccounts.length;
+      for (const acc of activeAccounts) {
+        perAccQuota[acc.id] = baseQ + (remQ-- > 0 ? 1 : 0);
+      }
+
+      function accountAffinity(cand, acc) {
+        let sc = cand.viralScore / 10000;
+        const pref = acc.preferredProvinces || acc.trialRegionPool || [];
+        if (pref.includes(cand.province)) sc += 25;
+        if (acc.id === 'acc_yisilu') {
+          if (['暴雪破纪录', '交通停运停课', '气候反差', '强冷大风'].includes(cand.topicTag)) sc += 8;
+        } else {
+          if (['阴雨湿冷', '追雪热潮', '冻雨暗冰', '雨雪降温'].includes(cand.topicTag)) sc += 8;
+        }
+        return sc;
+      }
+
+      const selected = [];
+      const usedProvBatchGlobal = new Set();
+      const usedTopicProvPair = new Set();
+      const selectedTitles = [];
+      const accAssignedCount = Object.fromEntries(activeAccounts.map(a => [a.id, 0]));
+      const pickedIds = new Set();
+
+      // Round-robin pick so both accounts get balanced high-viral quality with ZERO overlap!
+      for (let round = 0; round < targetTotal; round++) {
+        let madeProgress = false;
+        for (const acc of activeAccounts) {
+          if (selected.length >= targetTotal) break;
+          if (accAssignedCount[acc.id] >= perAccQuota[acc.id]) continue;
+
+          const accTodayProvs = todayPendingProvByAcc[acc.id] || new Set();
+          const best = enriched
+            .filter(c => {
+              if (pickedIds.has(c.id)) return false;
+              // Never assign same province already published/pending today for this account
+              if (c.province !== '全国' && accTodayProvs.has(c.province)) return false;
+              // Strongly avoid same province across the two accounts in the same harvest batch
+              if (c.province !== '全国' && usedProvBatchGlobal.has(c.province)) return false;
+              // Never pick similar titles across accounts or within batch
+              for (const st of selectedTitles) {
+                if (titleSimilarity(c.title, st) >= 0.32) return false;
+              }
+              return true;
+            })
+            .sort((a, b) => accountAffinity(b, acc) - accountAffinity(a, acc))[0];
+
+          if (best) {
+            pickedIds.add(best.id);
+            if (best.province !== '全国') {
+              usedProvBatchGlobal.add(best.province);
+              accTodayProvs.add(best.province);
+            }
+            usedTopicProvPair.add(`${best.province}:${best.topicTag}`);
+            selectedTitles.push(best.title);
+            best._targetAcc = acc.id;
+            best._targetAccName = acc.name;
+            selected.push(best);
+            accAssignedCount[acc.id] += 1;
+            madeProgress = true;
+          }
+        }
+        if (!madeProgress) break;
+      }
+
+      // Secondary pass if strict province separation left < targetTotal (still enforces zero duplicate source, zero duplicate province per account, and title similarity < 0.28!)
+      if (selected.length < targetTotal) {
+        for (const acc of activeAccounts) {
+          while (selected.length < targetTotal && accAssignedCount[acc.id] < perAccQuota[acc.id]) {
+            const accTodayProvs = todayPendingProvByAcc[acc.id] || new Set();
+            const best = enriched
+              .filter(c => {
+                if (pickedIds.has(c.id)) return false;
+                if (c.province !== '全国' && accTodayProvs.has(c.province)) return false;
+                if (usedTopicProvPair.has(`${c.province}:${c.topicTag}`)) return false;
+                for (const st of selectedTitles) {
+                  if (titleSimilarity(c.title, st) >= 0.28) return false;
+                }
+                return true;
+              })
+              .sort((a, b) => accountAffinity(b, acc) - accountAffinity(a, acc))[0];
+            if (!best) break;
+            pickedIds.add(best.id);
+            if (best.province !== '全国') accTodayProvs.add(best.province);
+            usedTopicProvPair.add(`${best.province}:${best.topicTag}`);
+            selectedTitles.push(best.title);
+            best._targetAcc = acc.id;
+            best._targetAccName = acc.name;
+            selected.push(best);
+            accAssignedCount[acc.id] += 1;
+          }
+        }
+      }
+
+      // Download clean unique images & build final articles.json entries
+      const styleState = { lastStyle: '', usedCounts: {}, exclaimCount: 0, digitStartCount: 0 };
+      const usedImgHashes = new Set();
+      const createdArticles = [];
+
+      for (let i = 0; i < selected.length; i++) {
+        const item = selected[i];
+        const safeTag = item.id.slice(-6);
+        const aid = `art_${now.compactTs}_${item._targetAcc}_v${i + 1}_${safeTag}`;
+        const imgDir = path.join(__dirname, 'images', aid);
+
+        let savedImgs = [];
+        if (!dryRun) {
+          savedImgs = await downloadValidImages(page, item.allImgUrls, imgDir, usedImgHashes);
+          if (!savedImgs.length) continue;
+        }
+
+        const { titles, primaryStyle } = generateDiverseTitles(item, item.body, item.province, item.topicTag, styleState);
+        const wordCount = item.body.replace(/\s+/g, '').length;
+        const paraCount = item.body.split(/\n+/).filter(s => s.trim()).length;
+
+        const artObj = {
+          id: aid,
+          category: `${item.province}天气 · ${item.topicTag}`,
+          createdAt: now.fullStr.slice(0, 16),
+          targetAccountId: item._targetAcc,
+          reviewStatus: 'pending',
+          autoGenerated: false,
+          harvestSlot: slotLabel,
+          originId: item.id,
+          originUrl: item.url,
+          sourceName: item.source,
+          sourceTitle: item.title,
+          sourcePubTime: item.pubTimeBj,
+          sourceReadCount: item.readCount,
+          sourceShowCount: item.showCount,
+          titleStyle: primaryStyle,
+          titles,
+          wordCount,
+          paraCount,
+          body: item.body,
+          images: savedImgs.map(x => x.relPath),
+          imageTips: savedImgs.map((_, idx) => idx === 0 ? '首段下方配图（现场/实况主图）' : (idx === 1 ? '中段下方配图（落区/趋势参考）' : '末段下方配图（出行/防冻提醒）')),
+          imageHints: Object.fromEntries(savedImgs.map((_, idx) => [String(idx), { noAutoBR: false }])),
+        };
+        createdArticles.push(artObj);
+      }
+
+      return {
+        scannedCount: byId.size,
+        enrichedCount: enriched.length,
+        createdArticles,
+        hotBoardTitles: hotInfo.titles,
+      };
+    } finally {
+      await ctx.close();
+    }
+  }, { timeoutMs: 210000 });
+
+  const newArts = harvestResult.createdArticles || [];
+  if (!dryRun && newArts.length > 0) {
+    // Prepend newly harvested viral articles into articles.json
+    const freshData = readJsonSafe(ARTICLES_PATH, { updatedAt: '', articles: [] });
+    freshData.articles = [...newArts, ...(freshData.articles || [])];
+    freshData.updatedAt = now.fullStr.slice(0, 16);
+    writeJsonSafe(ARTICLES_PATH, freshData);
+
+    // Run V6 watermark healing + cover scoring immediately for each newly harvested article
+    const pyBin = resolvePythonBin();
+    for (const a of newArts) {
+      try {
+        execFileSync(pyBin, [path.join(__dirname, 'export-dedup-images.py'), '--article-id', a.id, '--force'], {
+          cwd: __dirname,
+          timeout: 60000,
+          windowsHide: true,
+          stdio: 'pipe',
+        });
+      } catch (e) {
+        console.warn(`[HarvestV6] export warning for ${a.id}:`, e.message);
+      }
+    }
+
+    // Record in harvest-ledger.json so the same slot won't double-run and same sources won't repeat
+    const hl = readJsonSafe(HARVEST_LEDGER_PATH, { runs: [], harvestedOriginIds: [] });
+    const idSet = new Set(hl.harvestedOriginIds || []);
+    for (const a of newArts) if (a.originId) idSet.add(a.originId);
+    hl.harvestedOriginIds = [...idSet].slice(-2000);
+    hl.runs = [
+      {
+        date: now.dateStr,
+        slot: slotLabel,
+        executedAt: now.fullStr,
+        count: newArts.length,
+        byAccount: newArts.reduce((m, a) => { m[a.targetAccountId] = (m[a.targetAccountId] || 0) + 1; return m; }, {}),
+        articleIds: newArts.map(a => a.id),
+      },
+      ...(hl.runs || []),
+    ].slice(0, 120);
+    writeJsonSafe(HARVEST_LEDGER_PATH, hl);
+  }
+
+  console.log(JSON.stringify({
+    ok: true,
+    dryRun,
+    date: now.dateStr,
+    slot: slotLabel,
+    scannedViralPool: harvestResult.scannedCount,
+    enrichedCandidates: harvestResult.enrichedCount,
+    createdCount: newArts.length,
+    byAccount: newArts.reduce((m, a) => { m[a.targetAccountId] = (m[a.targetAccountId] || 0) + 1; return m; }, {}),
+    articles: newArts.map(a => ({
+      id: a.id,
+      targetAccountId: a.targetAccountId,
+      category: a.category,
+      titleStyle: a.titleStyle,
+      title: a.titles[0],
+      wordCount: a.wordCount,
+      images: a.images.length,
+      source: a.sourceName,
+      sourceReadCount: a.sourceReadCount,
+      sourceShowCount: a.sourceShowCount,
+    })),
+  }, null, 2));
+}
+
+main().catch((err) => {
+  console.error(JSON.stringify({ ok: false, error: err && err.message ? err.message : String(err) }));
+  process.exit(1);
+});

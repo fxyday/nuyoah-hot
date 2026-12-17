@@ -17,11 +17,11 @@ const SEED_TOKENS_PATH = path.join(__dirname, 'viral-author-seeds.json');
 const HARVEST_LEDGER_PATH = path.join(__dirname, 'harvest-ledger.json');
 
 const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|寒冬|暖冬|低温|零下|℃|预警|气象|霜冻|湿冷|回暖|入冬|积雪|停课|停运|高速封闭|大雾|暴风雪|冰雪|严寒|供暖|防冻|台风|高温|干旱|沙尘|强对流|雷暴|冰雹|追雪|看雪|初雪/;
-const LIVELIHOOD_RE = /民生|社保|医保|养老金|退休|延迟退休|工资|补贴|消费券|以旧换新|油价|电价|水费|燃气|供暖|菜价|肉价|物价|房贷|利率|公积金|高速免费|高速|高铁|铁路|火车票|春运|放假|调休|寒假|开学|快递|外卖|停水|停电|收费|新规|正式实施|通告|地铁|通车|大桥|航班|客运|公交|交警|违章|驾照|年检|车险|停售|召回|下架|涨价|降价|免费开放|惠民/;
-const HEALTH_LIFE_RE = /流感|甲流|呼吸道|支原体|感冒|发烧|咳嗽|养生|体检|医院|医生提醒|急诊|急救|食品安全|一氧化碳|取暖|电热毯|羽绒服|保暖|用电安全|消防|起火|防诈骗|反诈|骗局|避坑|景区|免门票|旅游|滑雪|古镇|年货|菜市场|超市|胖东来|山姆|救援|暖心|环卫|食堂|校园|校车|供水|供电|采暖/;
-const QUALIFIED_TOPIC_RE = new RegExp(`(${WEATHER_RE.source}|${LIVELIHOOD_RE.source}|${HEALTH_LIFE_RE.source})`);
-const NOISE_RE = /股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|NBA|CBA|国足|英超|欧冠|游戏|手游|王者荣耀|原神|电竞|穿搭推荐|星座|运势|算命|彩票|双色球|特朗普|拜登|美军|以军|航母|导弹|俄乌|乌克兰|以色列|巴以|伊朗|霍尔木兹|联合国|巴基斯坦|美俄|北约|欧盟|战机|台海|冷链|产业园|招商引资|签约仪式|入驻/;
-const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究)[:：]?/;
+const LIVELIHOOD_RE = /民生|社保|医保|养老金|退休|延迟退休|工资|补贴|消费券|以旧换新|油价|电价|水费|燃气|供暖|菜价|肉价|物价|房贷|利率|公积金|高速免费|高速|高铁|铁路|火车票|春运|放假|调休|寒假|开学|快递|外卖|停水|停电|收费|新规|正式实施|通告|地铁|通车|大桥|航班|客运|公交|交警|违章|驾照|年检|车险|停售|召回|下架|涨价|降价|免费开放|惠民|银行|存款|账户|储户|12345|热线/;
+const HEALTH_LIFE_RE = /流感|甲流|呼吸道|支原体|感冒|发烧|咳嗽|养生|体检|医院|医生|急诊|急救|食品安全|一氧化碳|取暖|电热毯|羽绒服|保暖|用电安全|消防|起火|防诈骗|反诈|骗局|避坑|景区|免门票|旅游|滑雪|古镇|年货|菜市场|超市|胖东来|山姆|救援|暖心|环卫|食堂|校园|校车|供水|供电|采暖|机票|网约车|手术|医疗/;
+// Block off-niche noise (foreign geopolitics/military, celebrity gossip, stocks/crypto, sports scores, games, sensitive political/corruption cases)
+const NOISE_RE = /股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|NBA|CBA|国足|英超|欧冠|西甲|乒乓|王楚钦|孙颖莎|樊振东|斯诺克|羽毛球|网球|游戏|手游|王者荣耀|原神|电竞|穿搭推荐|星座|运势|算命|彩票|双色球|特朗普|拜登|普京|泽连斯基|美军|以军|航母|导弹|俄乌|乌克兰|以色列|巴以|伊朗|霍尔木兹|联合国|巴基斯坦|美俄|北约|欧盟|日本自卫队|高市|日官员|韩国总统|菲律宾|南海|战机|台海|台湾|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉弹劾|维和人员|冷链|产业园|招商引资|签约仪式|入驻|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪违法|中方：|外交部|使馆/;
+const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|作品声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究|\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})[:：]?/;
 
 const KNOWN_PROVINCES = [
   '江苏','河北','湖北','安徽','重庆','四川','广东','陕西','上海','广西',
@@ -111,27 +111,31 @@ function inferProvince(text, fallbackText = '') {
 function inferTopicTag(text) {
   const hay = String(text || '');
   if (/停课|停运|停航|高速封闭|列车停运|客运/.test(hay)) return '交通停运停课';
-  if (/追雪|看雪|高铁售罄|赏雪|景区|免门票|旅游|滑雪/.test(hay)) return '文旅出行';
+  if (/追雪|看雪|高铁售罄|赏雪|景区|免门票|旅游|滑雪|机票/.test(hay)) return '文旅出行';
   if (/冻雨|暗冰|道路结冰/.test(hay)) return '冻雨暗冰';
   if (/特大暴雪|暴雪|积雪|破纪录|极值/.test(hay)) return '暴雪极值';
   if (/暖冬|为什么这么冷|气候|厄尔尼诺|拉尼娜/.test(hay)) return '气候反差';
   if (/暴雨|连阴雨|湿冷|放晴|阳光/.test(hay)) return '阴雨湿冷';
   if (/大风|阵风|寒潮|暴跌|零下|极寒|降温|冷空气/.test(hay)) return '强冷大风';
-  if (/社保|医保|养老金|退休|工资|补贴|油价|电价|房贷|公积金|放假|调休|寒假|新规/.test(hay)) return '民生新政';
-  if (/流感|甲流|呼吸道|感冒|发烧|医生提醒|医院|急救|养生|体检/.test(hay)) return '健康科普';
-  if (/一氧化碳|取暖|消防|食品安全|防诈骗|反诈|骗局|避坑|用电安全/.test(hay)) return '安全提醒';
-  if (/高铁|铁路|高速|地铁|通车|春运|快递|菜价|超市|胖东来|山姆|物价/.test(hay)) return '生活出行';
-  return WEATHER_RE.test(hay) ? '天气预警' : '民生热点';
+  if (/银行|存款|储户|账户|进账|利率|房贷|公积金/.test(hay)) return '金融民生';
+  if (/社保|医保|养老金|退休|工资|补贴|油价|电价|放假|调休|寒假|新规|12345|热线/.test(hay)) return '民生新政';
+  if (/芯片|卫星|AI|人工智能|半导体|科技|大模型|新能源/.test(hay)) return '科技产业';
+  if (/流感|甲流|呼吸道|感冒|发烧|医生|医院|急救|养生|体检|手术|医疗/.test(hay)) return '健康科普';
+  if (/一氧化碳|取暖|消防|食品安全|防诈骗|反诈|骗局|洗钱|刑拘|警方|针头|避坑|用电安全/.test(hay)) return '安全法治';
+  if (/高铁|铁路|高速|地铁|通车|春运|快递|菜价|超市|胖东来|山姆|物价|网约车/.test(hay)) return '生活出行';
+  return WEATHER_RE.test(hay) ? '天气预警' : '社会热点';
 }
 
 function inferDomainLabel(text) {
   const hay = String(text || '');
   if (WEATHER_RE.test(hay)) return '天气';
-  if (/社保|医保|养老金|退休|工资|补贴|油价|房贷|公积金|放假|调休|寒假|新规/.test(hay)) return '民生';
-  if (/流感|甲流|医院|医生|健康|养生|体检|急救/.test(hay)) return '健康';
-  if (/高铁|铁路|高速|地铁|通车|春运|景区|旅游|滑雪|免门票/.test(hay)) return '出行';
-  if (/一氧化碳|消防|安全|防诈骗|反诈|食品安全/.test(hay)) return '安全';
-  return '生活';
+  if (/银行|存款|储户|账户|利率|房贷/.test(hay)) return '金融';
+  if (/芯片|卫星|AI|人工智能|半导体|科技|大模型/.test(hay)) return '科技';
+  if (/社保|医保|养老金|退休|工资|补贴|油价|放假|调休|寒假|新规|12345/.test(hay)) return '民生';
+  if (/流感|甲流|医院|医生|健康|养生|体检|急救|手术/.test(hay)) return '健康';
+  if (/高铁|铁路|高速|地铁|通车|春运|景区|旅游|滑雪|机票|网约车/.test(hay)) return '出行';
+  if (/一氧化碳|消防|安全|防诈骗|反诈|洗钱|警方|食品安全/.test(hay)) return '安全';
+  return '社会';
 }
 
 function cnBigrams(str) {
@@ -168,9 +172,10 @@ function buildFaithfulBodyFromSource(rawText, sourceTitle, sourceName, province)
     .map(l => l.replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, ' ').trim())
     .filter(l => {
       if (l.length < 16) return false;
+      if (sourceTitle && (l === sourceTitle || (sourceTitle.includes(l) && l.length > 14))) return false;
       if (BOILERPLATE_LINE_RE.test(l)) return false;
-      if (/^(图\s*\d+|▲|△|▼|★|☆|点击|长按|扫码|打开APP|返回搜狐|查看更多|原标题)/.test(l)) return false;
-      if (/关注.*点赞|评论区.*聊聊|欢迎.*留言|免责声明|如有侵权/.test(l)) return false;
+      if (/^(图\s*\d+|▲|△|▼|★|☆|点击|长按|扫码|打开APP|返回搜狐|查看更多|原标题|本文重点)/.test(l)) return false;
+      if (/关注.*点赞|评论区.*聊聊|欢迎.*留言|免责声明|如有侵权|内容取材于网络|在此致谢/.test(l)) return false;
       return true;
     });
 
@@ -655,20 +660,29 @@ async function main() {
       if (!it || typeof it !== 'object') return;
       const title = String(it.title || '').trim();
       const id = String(it.item_id || it.group_id || '');
-      if (!title || title.length < 10 || !id || !/^\d{10,}$/.test(id)) return;
+      // Exclude micro-toutiao long walls (>90 chars / newlines) and noise verticals (foreign geopolitics, celeb gossip, stocks, sports, games)
+      if (!title || title.length < 10 || title.length > 90 || title.includes('\n') || !id || !/^\d{10,}$/.test(id)) return;
       if (NOISE_RE.test(title)) return;
       // Skip pure video posts with no text
       if (it.has_video && !it.article_type && Number(it.video_duration || 0) > 0 && !it.abstract) return;
       const source = String(it.source || it.media_name || it.user_info?.name || '').trim();
-      if (source === '弈思录' || source === '晴雨观象记') return;
-      const isQualified = QUALIFIED_TOPIC_RE.test(title) || QUALIFIED_TOPIC_RE.test(String(it.abstract || ''));
-      if (!isQualified) return;
+      if (!source || source === '弈思录' || source === '晴雨观象记') return;
 
       const pubTs = Number(it.publish_time || it.create_time || it.behot_time || 0);
       const readCount = Number(it.read_count || it.go_detail_count || 0);
       const showCount = Number(it.show_count || it.itemCell?.itemCounter?.showCount || 0);
       const commentCount = Number(it.comment_count || it.itemCell?.itemCounter?.commentCount || 0);
       const diggCount = Number(it.digg_count || it.like_count || it.itemCell?.itemCounter?.diggCount || 0);
+
+      // Remember EVERY high-read domestic author token (>=5,000 reads!) to continuously grow our viral author bank
+      const uTok = it.user_info?.token || '';
+      if (uTok && readCount >= 5000) {
+        tokenMap.set(uTok, source);
+      }
+
+      const ageHours = pubTs ? Number(((nowSec - pubTs) / 3600).toFixed(2)) : 999;
+      if (!pubTs || ageHours > maxFreshHours || ageHours < 0) return;
+
       const imgs = [];
       for (const im of (it.image_list || [])) {
         const u = typeof im === 'string' ? im : (im?.url || im?.pc_url);
@@ -679,7 +693,6 @@ async function main() {
         if (u && u.startsWith('http')) imgs.push(u);
       }
 
-      const ageHours = pubTs ? Number(((nowSec - pubTs) / 3600).toFixed(2)) : 999;
       const prev = byId.get(id);
       if (!prev || readCount > prev.readCount || showCount > prev.showCount) {
         byId.set(id, {
@@ -687,7 +700,7 @@ async function main() {
           title,
           url: `https://www.toutiao.com/article/${id}/`,
           pubTs,
-          pubTimeBj: pubTs ? new Date(pubTs * 1000 + 8 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19) : '',
+          pubTimeBj: new Date(pubTs * 1000 + 8 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19),
           ageHours,
           readCount: Math.max(readCount, prev ? prev.readCount : 0),
           showCount: Math.max(showCount, prev ? prev.showCount : 0),
@@ -698,11 +711,6 @@ async function main() {
           images: [...new Set([...imgs, ...(prev ? prev.images : [])])],
           tag,
         });
-      }
-      const uTok = it.user_info?.token || '';
-      // Prioritize remembering authors who consistently achieve >= 5,000 real reads!
-      if (uTok && (readCount >= 5000 || !tokenMap.has(uTok))) {
-        tokenMap.set(uTok, source || tokenMap.get(uTok) || '');
       }
     }
 
@@ -727,22 +735,24 @@ async function main() {
       await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 22000 }).catch(() => {});
       await page.waitForTimeout(1400);
 
-      // 1. Live Hot-Board ALL Qualified Weather/Livelihood/Health/Travel Topics (top 25)
+      // 1. Live Hot-Board top 28 domestic non-noise topics (parallel waves of 6)
       const hotInfo = await page.evaluate(async () => {
-        const noiseRe = /明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|NBA|CBA|国足|游戏|手游|特朗普|美军|航母|导弹|俄乌|以色列|战机|台海/;
+        const noiseRe = /明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|NBA|CBA|国足|游戏|手游|特朗普|美军|以军|航母|导弹|俄乌|以色列|伊朗|台海|高市|莎拉|维和|反腐|落马/;
         const tokens = [];
         const titles = [];
         try {
           const r = await fetch('https://www.toutiao.com/hot-event/hot-board/?origin=toutiao_pc', { credentials: 'include' });
           const j = await r.json();
-          const hots = (j.data || []).filter(x => x.Title && x.Url && !noiseRe.test(x.Title));
-          for (const h of hots.slice(0, 18)) {
-            titles.push(h.Title);
-            try {
-              const hr = await fetch(h.Url, { credentials: 'include' });
-              const html = await hr.text();
-              for (const m of html.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) tokens.push(m[1]);
-            } catch {}
+          const hots = (j.data || []).filter(x => x.Title && x.Url && !noiseRe.test(x.Title)).slice(0, 28);
+          for (let i = 0; i < hots.length; i += 6) {
+            await Promise.all(hots.slice(i, i + 6).map(async (h) => {
+              titles.push(h.Title);
+              try {
+                const hr = await fetch(h.Url, { credentials: 'include' });
+                const html = await hr.text();
+                for (const m of html.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) tokens.push(m[1]);
+              } catch {}
+            }));
           }
         } catch {}
         return { tokens: [...new Set(tokens)], titles };
@@ -753,7 +763,7 @@ async function main() {
         if (pr && pr !== '全国') hotBoardKeywords.add(pr);
       }
 
-      // 2. Parallelized Multi-channel PC feeds: pc_profile_recommend (16p) + 12 pc_profile_channel numeric channels (6p each, waves of 5!)
+      // 2. Parallelized Firehose PC feeds: pc_profile_recommend (30p) + 14 pc_profile_channel numeric channels (8p each, waves of 5!)
       const pcDump = await page.evaluate(async () => {
         const out = [];
         async function pullChannel(ch, category, maxPages) {
@@ -770,12 +780,12 @@ async function main() {
               if (!nextB || nextB === maxBehot) break;
               maxBehot = nextB;
             } catch { break; }
-            await new Promise(res => setTimeout(res, 60));
+            await new Promise(res => setTimeout(res, 50));
           }
         }
         const jobs = [
-          { ch: '0', cat: 'pc_profile_recommend', pages: 16 },
-          ...['3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960', '3189398972', '3189398981', '3189398983', '3189398984', '3189398957'].map(ch => ({ ch, cat: 'pc_profile_channel', pages: 6 })),
+          { ch: '0', cat: 'pc_profile_recommend', pages: 30 },
+          ...['3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960', '3189398972', '3189398981', '3189398983', '3189398984', '3189398957', '3189399004', '3189398992'].map(ch => ({ ch, cat: 'pc_profile_channel', pages: 8 })),
         ];
         for (let i = 0; i < jobs.length; i += 5) {
           await Promise.all(jobs.slice(i, i + 5).map(jb => pullChannel(jb.ch, jb.cat, jb.pages)));
@@ -809,12 +819,13 @@ async function main() {
         for (const tk of seedToks) if (!tokenMap.has(tk)) tokenMap.set(tk, 'seed_hist');
       }
 
-      // 4. Parallel wave scan across up to 220 proven high-read authors (15 posts/author)
-      const scanTokens = [...tokenMap.keys()].slice(-220);
+      // 4. Parallel wave scan across up to 260 proven high-read authors (15 posts/author)
+      const scanTokens = [...tokenMap.keys()].slice(-260);
+      const scannedTokenSet = new Set(scanTokens);
       const authorPosts = await page.evaluate(async (toks) => {
         const out = [];
-        for (let i = 0; i < toks.length; i += 12) {
-          const batch = toks.slice(i, i + 12);
+        for (let i = 0; i < toks.length; i += 14) {
+          const batch = toks.slice(i, i + 14);
           await Promise.all(batch.map(async (token) => {
             try {
               const u = `https://www.toutiao.com/api/pc/list/user/feed?category=profile_all&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`;
@@ -824,27 +835,60 @@ async function main() {
               for (const it of list.slice(0, 15)) out.push(it);
             } catch {}
           }));
-          await new Promise(res => setTimeout(res, 90));
+          await new Promise(res => setTimeout(res, 60));
         }
         return out;
       }, scanTokens);
       for (const it of authorPosts) ingest(it, 'author_feed');
 
-      // 5. Snowball top 6 >=5,000-read (preferring >=10,000-read) pages to pull more 10k+ sibling viral hits!
+      // 5. Stage-2 Sibling Snowball: visit top 10 >=5,000-read (>=10,000 preferred) viral pages,
+      //    capture related recommendations + sidebar sibling author tokens, and scan those newly discovered authors too!
       const prelimTop = [...byId.values()]
         .filter(x => x.pubTs && x.ageHours <= maxFreshHours && x.readCount >= minReadCount)
         .sort((a, b) => b.readCount - a.readCount)
-        .slice(0, 6);
+        .slice(0, 10);
+      const siblingTokens = new Set();
       for (const sa of prelimTop) {
         await page.goto(sa.url, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => {});
-        await page.waitForTimeout(650);
-        await page.evaluate(() => window.scrollBy(0, 1500)).catch(() => {});
-        await page.waitForTimeout(450);
+        await page.waitForTimeout(600);
+        await page.evaluate(() => window.scrollBy(0, 1600)).catch(() => {});
+        await page.waitForTimeout(400);
+        const sideToks = await page.evaluate(() =>
+          [...document.querySelectorAll('a[href*="/c/user/token/"]')].map(a => {
+            const m = (a.href || '').match(/\/c\/user\/token\/([^/?#]+)/);
+            return m ? m[1] : null;
+          }).filter(Boolean)
+        ).catch(() => []);
+        for (const tk of sideToks) {
+          if (!scannedTokenSet.has(tk)) siblingTokens.add(tk);
+          if (!tokenMap.has(tk)) tokenMap.set(tk, 'snowball_sibling');
+        }
+      }
+      if (siblingTokens.size > 0) {
+        await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
+        const sibArr = [...siblingTokens].slice(0, 90);
+        const sibPosts = await page.evaluate(async (toks) => {
+          const out = [];
+          for (let i = 0; i < toks.length; i += 14) {
+            await Promise.all(toks.slice(i, i + 14).map(async (token) => {
+              try {
+                const u = `https://www.toutiao.com/api/pc/list/user/feed?category=profile_all&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`;
+                const r = await fetch(u, { credentials: 'include' });
+                const j = await r.json().catch(() => null);
+                const list = (j && Array.isArray(j.data)) ? j.data : [];
+                for (const it of list.slice(0, 15)) out.push(it);
+              } catch {}
+            }));
+            await new Promise(res => setTimeout(res, 60));
+          }
+          return out;
+        }, sibArr);
+        for (const it of sibPosts) ingest(it, 'sibling_snowball');
       }
 
-      // Persist expanded seed token bank (capped at 260 freshest high-read tokens)
+      // Persist expanded seed token bank (capped at 320 freshest high-read tokens)
       const saveToks = {};
-      for (const [k, v] of [...tokenMap.entries()].slice(-260)) saveToks[k] = v;
+      for (const [k, v] of [...tokenMap.entries()].slice(-320)) saveToks[k] = v;
       writeJsonSafe(SEED_TOKENS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveToks).length, tokens: saveToks });
 
       // STRICT REAL-READ RANKING:
@@ -889,6 +933,8 @@ async function main() {
             return { text, imgs: [...new Set(imgs)].slice(0, 8) };
           }).catch(() => ({ text: '', imgs: [] }));
 
+          if (!detail.text || detail.text.length < 220) continue;
+          if (NOISE_RE.test(detail.text.slice(0, 300))) continue;
           const province = inferProvince(`${cand.title} ${cand.source}`, detail.text.slice(0, 120));
           const topicTag = inferTopicTag(`${cand.title} ${detail.text.slice(0, 240)}`);
           const body = buildFaithfulBodyFromSource(detail.text, cand.title, cand.source, province);
@@ -923,9 +969,9 @@ async function main() {
         const pref = acc.preferredProvinces || acc.trialRegionPool || [];
         if (pref.includes(cand.province)) sc += 20;
         if (acc.id === 'acc_yisilu') {
-          if (['暴雪极值', '交通停运停课', '气候反差', '强冷大风', '民生新政', '民生热点'].includes(cand.topicTag)) sc += 12;
+          if (['金融民生', '民生新政', '科技产业', '交通停运停课', '暴雪极值', '气候反差', '安全法治'].includes(cand.topicTag)) sc += 15;
         } else {
-          if (['阴雨湿冷', '文旅出行', '冻雨暗冰', '健康科普', '安全提醒', '生活出行'].includes(cand.topicTag)) sc += 12;
+          if (['健康科普', '文旅出行', '生活出行', '阴雨湿冷', '冻雨暗冰', '天气预警', '社会热点'].includes(cand.topicTag)) sc += 15;
         }
         return sc;
       }

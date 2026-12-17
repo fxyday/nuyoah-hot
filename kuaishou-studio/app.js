@@ -412,7 +412,7 @@ function renderStatusBadge(status) {
     READY_TO_PUBLISH: ['badge-accent', '🚀 就绪待发布'],
     PUBLISHING: ['badge-blue', '⏫ 后台静默发布中'],
     PUBLISHED: ['badge-green', '✅ 发布成功'],
-    FAILED: ['badge-red', '❌ 发布失败'],
+    FAILED: ['badge-amber', '♻️ 待下轮按分再发'],
     CANCELLED: ['badge-gray', '已取消'],
   };
   const [cls, label] = map[status] || ['badge-gray', status];
@@ -903,8 +903,8 @@ function renderTasksTable(tasks) {
       if (t.pause_reason && t.status !== 'PUBLISHED') {
         const isLoginBlock = /登录已过期|串号|重新扫码/.test(t.pause_reason);
         extraNote = `<div class="muted" style="color:${isLoginBlock ? '#dc2626' : '#b45309'};margin-top:3px;">${isLoginBlock ? '⚠️ 待恢复登录' : '顺延原因'}：${esc(t.pause_reason)}${t.pause_count ? `（已自动顺延 ${t.pause_count} 次）` : ''}${isLoginBlock ? ` <button class="btn btn-sm" style="margin-left:4px;padding:1px 6px;" onclick="loginAccountSandbox(${t.account_id})">🔑 独立扫码</button>` : ''}</div>`;
-      } else if (t.status === 'FAILED' && t.failure_reason) {
-        extraNote = `<div class="muted" style="color:#dc2626;margin-top:3px;">失败原因：${esc(t.failure_reason)} <button class="btn btn-sm btn-amber" style="margin-left:4px;padding:1px 6px;" onclick="correctAndRetryTask(${t.id}, '${esc(String(t.promo_drama_name || t.drama_name || '').replace(/[《》']/g, ''))}')">✏️ 手动纠错剧名重发</button></div>`;
+      } else if (t.status === 'FAILED') {
+        extraNote = `<div class="muted" style="color:#b45309;margin-top:3px;"><span class="badge badge-blue" style="margin-right:4px;">♻️ 已自动回流下轮候选池 · 按最佳分竞争</span>${t.failure_reason ? `上次原因：${esc(t.failure_reason)}` : ''} <button class="btn btn-sm btn-green" style="margin-left:4px;padding:1px 7px;" onclick="recycleFailedTask(${t.id})">♻️ 立即重排</button> <button class="btn btn-sm btn-amber" style="margin-left:2px;padding:1px 6px;" onclick="correctAndRetryTask(${t.id}, '${esc(String(t.promo_drama_name || t.drama_name || '').replace(/[《》']/g, ''))}')">✏️ 纠错剧名</button></div>`;
       }
 
       return `
@@ -1947,6 +1947,23 @@ window.auditTask = async function auditTask(taskId) {
     await loadDashboard();
   } catch (e) {
     toast(e.message, 'error');
+  }
+};
+
+window.recycleFailedTask = async function recycleFailedTask(taskId) {
+  try {
+    if (state.isCloudHosted && !state.pcBackendOnline) {
+      await probeLocalPcBackend();
+    }
+    if (state.isCloudHosted && !state.pcBackendOnline) {
+      toast('请在电脑端工作台一键立即重排，或等待 20 分钟后系统自动按最佳分重新纳入候选池', 'warn');
+      return;
+    }
+    await api(`/api/tasks/${taskId}/recycle`, { method: 'POST', body: {} });
+    toast(`♻️ 任务 #${taskId} 已立即回流下轮候选池，将按最佳分择优发布！`, 'success');
+    await loadDashboard();
+  } catch (e) {
+    toast(`回流失败：${e.message}`, 'error');
   }
 };
 

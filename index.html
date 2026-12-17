@@ -6069,7 +6069,7 @@
           PAUSED_VELOCITY: ['d-badge-amber', '🟠 爬坡避让暂停'],
           READY_TO_PUBLISH: ['d-badge-red', '🚀 就绪待发'],
           PUBLISHED: ['d-badge-green', '✅ 发布成功'],
-          FAILED: ['d-badge-red', '❌ 发布失败'],
+          FAILED: ['d-badge-amber', '♻️ 待下轮按分再发'],
           CANCELLED: ['d-badge-gray', '已取消']
         };
         var item = map[status] || ['d-badge-gray', status || '-'];
@@ -6605,10 +6605,12 @@
               + (t2.actual_publish_time ? (' ｜ 实际：<b>' + escapeHtml(t2.actual_publish_time) + '</b>') : '')
               + '</div>'
               + (t2.pause_reason ? ('<div style="font-size:11.5px;color:#b45309;margin-top:4px;">⏸️ 避让原因：' + escapeHtml(t2.pause_reason) + '</div>') : '')
-              + (t2.failure_reason ? ('<div style="font-size:11.5px;color:#dc2626;margin-top:4px;">❌ 失败原因：' + escapeHtml(t2.failure_reason) + '</div>') : '')
+              + (t2.status === 'FAILED' ? '<div style="font-size:11.5px;color:#1e40af;margin-top:4px;">♻️ <b>已自动回流下轮候选池</b>（20分钟后自动重新参与最佳分竞争，不会丢弃）</div>' : '')
+              + (t2.failure_reason ? ('<div style="font-size:11.5px;color:#b45309;margin-top:3px;">上次未发原因：' + escapeHtml(t2.failure_reason) + '</div>') : '')
               + '<div class="btn-row" style="margin-top:8px;">'
               + '<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.work_title) + '">📋 复制标题</button>'
               + (t2.pinned_comment ? ('<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.pinned_comment) + '">💬 复制置顶评论</button>') : '')
+              + (t2.status === 'FAILED' ? ('<button type="button" class="btn btn-primary drama-recycle-btn" data-tid="' + t2.id + '">♻️ 立即回流重排</button>') : '')
               + (t2.status !== 'PUBLISHED' && t2.status !== 'CANCELLED' ? ('<button type="button" class="btn btn-navy drama-correct-btn" data-tid="' + t2.id + '" data-accid="' + t2.account_id + '" data-dname="' + escapeHtml(String(t2.promo_drama_name || t2.drama_name || '').replace(/[《》]/g, '')) + '">✏️ 纠错剧名重发</button>') : '')
               + (t2.published_work_url ? ('<a class="btn btn-soft" href="' + escapeHtml(t2.published_work_url) + '" target="_blank">↗ 直达发布作品</a>') : '')
               + '</div></div>';
@@ -6664,6 +6666,33 @@
                 });
             };
           })(corrBtns[crb]);
+        }
+        var recBtns = $('dramaTasksList').querySelectorAll('.drama-recycle-btn');
+        for (var rcb = 0; rcb < recBtns.length; rcb++) {
+          (function (b) {
+            b.onclick = function () {
+              var tid = Number(b.getAttribute('data-tid'));
+              b.disabled = true;
+              b.textContent = '⏳ 回流中...';
+              fetch(getLocalApiBase() + '/api/tasks/' + tid + '/recycle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}'
+              })
+                .then(function (r) { if (!r.ok) throw new Error('local ' + r.status); return r.json(); })
+                .then(function () {
+                  showToast('♻️ 任务 #' + tid + ' 已立即回流下轮候选池，等待按最佳分择优发布！');
+                  fetchDramaDashboard(false, true);
+                })
+                .catch(function () {
+                  showToast('20分钟冷却后系统会自动将其纳入下轮候选池；在电脑端打开 http://localhost:3789 可秒回流');
+                })
+                .finally(function () {
+                  b.disabled = false;
+                  b.textContent = '♻️ 立即回流重排';
+                });
+            };
+          })(recBtns[rcb]);
         }
       }
 

@@ -2046,6 +2046,7 @@
             <span class="d-gate-bar-title" id="dGateBarSummary">🛡️ 动态监测（破百+半小时个位数）</span>
             <div class="d-gate-bar-actions">
               <button id="btnDmForcePublishTop" type="button" class="btn btn-primary" style="padding:4px 9px;font-size:11.5px;white-space:nowrap;">🚀 立即发第1</button>
+              <button id="btnDmCancelForcePublish" type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11px;white-space:nowrap;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;" title="误触可立即退回撤销发布">↩️ 退回</button>
               <button id="btnToggleGateDetail" type="button" class="d-collapse-btn" style="padding:4px 8px;font-size:11px;">详情 ▾</button>
             </div>
           </div>
@@ -7925,6 +7926,38 @@
           showDramaStatusBox('dmManualSubmitResult', '⚠️ 手机 4G 远程同步请先点上方「☁️ 手机↔电脑同步」配置一次 GitHub Token。');
         };
       }
+      var dmForcePollTimer = null;
+      function pollDmForcePublishStatus(accId) {
+        if (dmForcePollTimer) clearInterval(dmForcePollTimer);
+        if (!pcBackendOnline || !pcBackendBase) return;
+        var tick = function () {
+          fetch(pcBackendBase + '/api/accounts/' + accId + '/publish-top-status')
+            .then(function (r) { return r.json(); })
+            .then(function (st) {
+              var job = st && st.job;
+              if ($('btnDmCancelForcePublish')) {
+                $('btnDmCancelForcePublish').textContent = (job && job.status === 'COUNTDOWN') ? ('↩️ 退回(' + job.remainingSec + 's)') : '↩️ 退回';
+              }
+              if (job && job.status === 'COUNTDOWN') {
+                showDramaStatusBox('dmForcePublishResult', '⏳ 后台已接管（' + job.remainingSec + ' 秒后开始发布，退出页面也会自动完成！误触点右侧「↩️ 退回」立即撤销）');
+              } else if (job && job.message) {
+                showDramaStatusBox('dmForcePublishResult', job.message);
+              }
+              if (!job || !job.active) {
+                clearInterval(dmForcePollTimer);
+                dmForcePollTimer = null;
+                if (job && (job.status === 'DONE' || job.status === 'CANCELLED' || job.status === 'FAILED')) {
+                  showToast(job.message || '后台发布状态已更新');
+                  fetchDramaDashboard(false, true);
+                }
+              }
+            })
+            .catch(function () {});
+        };
+        tick();
+        dmForcePollTimer = setInterval(tick, 2000);
+      }
+
       if ($('btnDmForcePublishTop')) {
         $('btnDmForcePublishTop').onclick = function () {
           var accObj = getActiveDramaAccount();
@@ -7932,28 +7965,28 @@
           var accName = accObj && accObj.account ? accObj.account.nickname : ('账号 #' + accId);
           var btn = $('btnDmForcePublishTop');
           btn.disabled = true;
-          btn.textContent = '⏳ 正在挑选排名第1视频并发布...';
-          showDramaStatusBox('dmForcePublishResult', '⏳ 正在为「' + accName + '」匹配候选池排名第 1 的视频...');
+          btn.textContent = '⏳ 提交队列...';
+          showDramaStatusBox('dmForcePublishResult', '⏳ 正在将「' + accName + '」提交后台异步发布队列...');
 
           if (pcBackendOnline && pcBackendBase) {
             fetch(pcBackendBase + '/api/accounts/' + accId + '/publish-top-now', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ manualForceOverride: true, pushWeb: true })
+              body: JSON.stringify({ manualForceOverride: true, pushWeb: true, graceSeconds: 15 })
             })
               .then(function (r) { return r.json(); })
               .then(function (res) {
-                var msg = (res && res.message) || (res && res.published ? '✅ 已成功发布排名第1视频！' : '⚠️ 未发布');
+                var msg = (res && res.message) || '⏳ 已提交后台队列，退出页面也会继续发，误触点右侧「↩️ 退回」即可撤销！';
                 showDramaStatusBox('dmForcePublishResult', msg);
                 showToast(msg);
-                fetchDramaDashboard(false, true);
+                pollDmForcePublishStatus(accId);
               })
               .catch(function (err) {
                 showDramaStatusBox('dmForcePublishResult', '⚠️ 触发失败：' + (err.message || err));
               })
               .finally(function () {
                 btn.disabled = false;
-                btn.textContent = '🚀 立即发排名第1视频（手动放行）';
+                btn.textContent = '🚀 立即发第1';
               });
             return;
           }
@@ -7961,11 +7994,10 @@
           if (getSavedGhToken()) {
             pushReviewsToGitHubCloud(false, function (ok, msg) {
               btn.disabled = false;
-              btn.textContent = '🚀 立即发排名第1视频（手动放行）';
+              btn.textContent = '🚀 立即发第1';
               if (ok) {
-                showDramaStatusBox('dmForcePublishResult', '☁️ 已下发手机手动放行指令！家里电脑 30 秒内将自动为「' + accName + '」选出排名第 1 的视频并静默发布，稍后自动刷新结果。');
-                showToast('☁️ 已下发「立即发排名第1视频」云端指令！');
-                setTimeout(function () { fetchDramaDashboard(false, true); }, 40000);
+                showDramaStatusBox('dmForcePublishResult', '☁️ 已下发异步发布指令！你现在可以退出页面干别的事，家里电脑 30 秒内接管执行（误触可点右侧「↩️ 退回」撤销）。');
+                showToast('☁️ 已提交后台异步发布指令！');
               } else {
                 showDramaStatusBox('dmForcePublishResult', '⚠️ 云端下发失败：' + msg);
               }
@@ -7978,8 +8010,53 @@
           }
 
           btn.disabled = false;
-          btn.textContent = '🚀 立即发排名第1视频（手动放行）';
-          showDramaStatusBox('dmForcePublishResult', '⚠️ 手机 4G 远程触发请先点上方「☁️ 手机↔电脑同步」配置一次 GitHub Token。');
+          btn.textContent = '🚀 立即发第1';
+          showDramaStatusBox('dmForcePublishResult', '⚠️ 手机 4G 远程触发请先点上方「☁️ 手机↔电脑同步」配置一次 GitHub Token；在电脑端打开 http://localhost:3789 免 Token 直接触发。');
+        };
+      }
+      if ($('btnDmCancelForcePublish')) {
+        $('btnDmCancelForcePublish').onclick = function () {
+          var accObj = getActiveDramaAccount();
+          var accId = accObj && accObj.account ? Number(accObj.account.id) : 1;
+          var btn = $('btnDmCancelForcePublish');
+          btn.disabled = true;
+          if (pcBackendOnline && pcBackendBase) {
+            fetch(pcBackendBase + '/api/accounts/' + accId + '/publish-top-cancel', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: '{}'
+            })
+              .then(function (r) { return r.json(); })
+              .then(function (res) {
+                var msg = (res && res.message) || '↩️ 已安全退回撤销！';
+                showDramaStatusBox('dmForcePublishResult', msg);
+                showToast(msg);
+                btn.textContent = '↩️ 退回';
+                if (dmForcePollTimer && (!res || !res.job || !res.job.active)) {
+                  clearInterval(dmForcePollTimer);
+                  dmForcePollTimer = null;
+                }
+              })
+              .catch(function (err) {
+                showDramaStatusBox('dmForcePublishResult', '⚠️ 退回失败：' + (err.message || err));
+              })
+              .finally(function () { btn.disabled = false; });
+            return;
+          }
+          if (getSavedGhToken()) {
+            pushReviewsToGitHubCloud(false, function (ok, msg) {
+              btn.disabled = false;
+              showDramaStatusBox('dmForcePublishResult', ok ? '↩️ 已下发云端退回撤销指令，电脑端将中止发布！' : ('⚠️ 退回失败：' + msg));
+              showToast(ok ? '↩️ 已下发退回撤销指令' : ('退回失败：' + msg));
+            }, {
+              requestCancelForcePublishTop: true,
+              cancelForcePublishRequestedAt: new Date().toISOString(),
+              cancelForcePublishAccountId: accId
+            });
+            return;
+          }
+          btn.disabled = false;
+          showDramaStatusBox('dmForcePublishResult', '⚠️ 手机 4G 退回需先配置 GitHub Token，电脑端直接访问 http://localhost:3789 即可秒撤。');
         };
       }
       var dramaManualUpOpen = true;

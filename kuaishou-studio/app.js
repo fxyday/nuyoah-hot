@@ -2258,16 +2258,61 @@ function bindEvents() {
 
   document.getElementById('btnGoRadarFromBanner').addEventListener('click', () => switchView('radar'));
 
+  let forcePubPollTimer = null;
+  const renderForcePublishJobBox = (job) => {
+    const statusBox = document.getElementById('forcePublishTopStatus');
+    const c1 = document.getElementById('btnCancelForcePublishTopNow');
+    const c2 = document.getElementById('btnCancelForcePublishTopInGate');
+    const active = Boolean(job && job.active);
+    [c1, c2].forEach((cb) => {
+      if (!cb) return;
+      cb.style.fontWeight = active ? '800' : '600';
+      cb.style.background = active ? '#fee2e2' : '#fef2f2';
+      cb.textContent = job && job.status === 'COUNTDOWN' ? `↩️ 退回(${job.remainingSec}s)` : '↩️ 退回';
+    });
+    if (!statusBox) return;
+    if (!job || job.status === 'IDLE') return;
+    statusBox.style.display = 'block';
+    if (job.status === 'COUNTDOWN') {
+      statusBox.textContent = `⏳ 后台已接管（${job.remainingSec} 秒后开始自动发布，现在关闭页面或切去干别的都会继续执行！如误触点右侧「↩️ 退回」立即撤销）`;
+    } else {
+      statusBox.textContent = job.message || '';
+    }
+  };
+
+  const startForcePublishPolling = (accId) => {
+    if (forcePubPollTimer) clearInterval(forcePubPollTimer);
+    const tick = async () => {
+      if (state.isCloudHosted && !state.pcBackendOnline) return;
+      try {
+        const st = await api(`/api/accounts/${accId}/publish-top-status`);
+        const job = st && st.job;
+        if (accId === state.currentAccountId) renderForcePublishJobBox(job);
+        if (!job || !job.active) {
+          clearInterval(forcePubPollTimer);
+          forcePubPollTimer = null;
+          if (job && (job.status === 'DONE' || job.status === 'CANCELLED' || job.status === 'FAILED')) {
+            toast(job.message || '后台发布状态已更新', job.status === 'DONE' ? 'success' : (job.status === 'CANCELLED' ? 'warn' : 'error'));
+            await loadDashboard();
+          }
+        }
+      } catch {}
+    };
+    tick();
+    forcePubPollTimer = setInterval(tick, 2000);
+  };
+
   const handleForcePublishTop = async (btnEl) => {
     const acc = state.accounts.find((a) => a.id === state.currentAccountId);
     const accName = acc ? acc.nickname : `账号 #${state.currentAccountId}`;
+    const targetAccId = state.currentAccountId;
     const origText = btnEl.textContent;
     btnEl.disabled = true;
-    btnEl.textContent = '⏳ 正在挑选排名第1视频并静默发布...';
+    btnEl.textContent = '⏳ 正在提交后台队列...';
     const statusBox = document.getElementById('forcePublishTopStatus');
     if (statusBox) {
       statusBox.style.display = 'block';
-      statusBox.textContent = `⏳ 正在为「${accName}」触发手动放行，请稍候...`;
+      statusBox.textContent = `⏳ 正在将「${accName}」提交至后台异步发布队列...`;
     }
     try {
       if (state.isCloudHosted && !state.pcBackendOnline) {
@@ -2278,21 +2323,21 @@ function bindEvents() {
         await sendMobileCloudCommand({
           requestForcePublishTop: true,
           forcePublishTopRequestedAt: new Date().toISOString(),
-          forcePublishTopAccountId: state.currentAccountId,
+          forcePublishTopAccountId: targetAccId,
         });
-        const msg = `☁️ 已下发手机手动放行指令！家里电脑 30 秒内将为「${accName}」静默发出排名第 1 视频`;
+        const msg = `☁️ 已下发手机异步发布指令！可立即退出页面干别的事，家里电脑 30 秒内接管执行（误触可点右侧「↩️ 退回」撤销）`;
         if (statusBox) statusBox.textContent = msg;
         toast(msg, 'success');
-        setTimeout(() => loadDashboard().catch(() => {}), 40000);
       } else {
-        const res = await api(`/api/accounts/${state.currentAccountId}/publish-top-now`, {
+        const res = await api(`/api/accounts/${targetAccId}/publish-top-now`, {
           method: 'POST',
-          body: { manualForceOverride: true, pushWeb: true },
+          body: { manualForceOverride: true, pushWeb: true, graceSeconds: 15 },
         });
-        const msg = res.message || (res.published ? '✅ 已发出排名第1视频' : '⚠️ 未发出');
-        if (statusBox) statusBox.textContent = msg;
-        toast(msg, res.published ? 'success' : 'warn');
-        await loadDashboard();
+        const msg = res.message || '⏳ 已提交后台异步发布队列，关闭页面也会继续执行！';
+        if (res.job) renderForcePublishJobBox(res.job);
+        else if (statusBox) statusBox.textContent = msg;
+        toast(msg, 'success');
+        startForcePublishPolling(targetAccId);
       }
     } catch (e) {
       if (statusBox) statusBox.textContent = `⚠️ 触发失败：${e.message}`;
@@ -2302,10 +2347,53 @@ function bindEvents() {
       btnEl.textContent = origText;
     }
   };
+
+  const handleCancelForcePublishTop = async (btnEl) => {
+    const targetAccId = state.currentAccountId;
+    const statusBox = document.getElementById('forcePublishTopStatus');
+    btnEl.disabled = true;
+    try {
+      if (state.isCloudHosted && !state.pcBackendOnline) {
+        await probeLocalPcBackend();
+      }
+      const useMobileCloud = state.isCloudHosted && !state.pcBackendOnline;
+      if (useMobileCloud) {
+        await sendMobileCloudCommand({
+          requestCancelForcePublishTop: true,
+          cancelForcePublishRequestedAt: new Date().toISOString(),
+          cancelForcePublishAccountId: targetAccId,
+        });
+        const msg = '↩️ 已下发云端退回指令，电脑端将立即中止本次发布！';
+        if (statusBox) { statusBox.style.display = 'block'; statusBox.textContent = msg; }
+        toast(msg, 'warn');
+      } else {
+        const res = await api(`/api/accounts/${targetAccId}/publish-top-cancel`, { method: 'POST', body: {} });
+        if (res.job) renderForcePublishJobBox(res.job);
+        const msg = res.message || '↩️ 已退回撤销本次发布！';
+        if (statusBox) { statusBox.style.display = 'block'; statusBox.textContent = msg; }
+        toast(msg, res.cancelled ? 'success' : 'warn');
+        if (forcePubPollTimer && (!res.job || !res.job.active)) {
+          clearInterval(forcePubPollTimer);
+          forcePubPollTimer = null;
+        }
+      }
+    } catch (e) {
+      toast(`退回失败：${e.message}`, 'error');
+    } finally {
+      btnEl.disabled = false;
+    }
+  };
+
   const btnForceTop1 = document.getElementById('btnForcePublishTopNow');
   const btnForceTop2 = document.getElementById('btnForcePublishTopInGate');
+  const btnCancelTop1 = document.getElementById('btnCancelForcePublishTopNow');
+  const btnCancelTop2 = document.getElementById('btnCancelForcePublishTopInGate');
   if (btnForceTop1) btnForceTop1.addEventListener('click', () => handleForcePublishTop(btnForceTop1));
   if (btnForceTop2) btnForceTop2.addEventListener('click', () => handleForcePublishTop(btnForceTop2));
+  if (btnCancelTop1) btnCancelTop1.addEventListener('click', () => handleCancelForcePublishTop(btnCancelTop1));
+  if (btnCancelTop2) btnCancelTop2.addEventListener('click', () => handleCancelForcePublishTop(btnCancelTop2));
+  // Restore active background job banner if user left & came back
+  setTimeout(() => { if (!state.isCloudHosted || state.pcBackendOnline) startForcePublishPolling(state.currentAccountId); }, 1200);
 
   const btnRegenCov = document.getElementById('btnRegenThreeCovers');
   if (btnRegenCov) btnRegenCov.addEventListener('click', () => regenCoversForCurrentTask());

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>快手短剧智能选品与择机发布查阅台</title>
-  <link rel="stylesheet" href="./kuaishou-studio/styles.css?v=202612171355" />
+  <link rel="stylesheet" href="./kuaishou-studio/styles.css?v=202612171412" />
   <script src="./kuaishou-studio/echarts.min.js"></script>
 </head>
 <body>
@@ -92,11 +92,14 @@
           </div>
           <div class="kpi-card">
             <svg class="kpi-geo-corner" width="44" height="44" viewBox="0 0 44 44"><polygon points="26,8 42,38 10,38" fill="none" stroke="var(--m-primary)" stroke-width="2"/></svg>
-            <div class="kpi-label"><span>动态监测门禁（破百+半小时个位数）</span><span id="kpiGateBadge" class="badge badge-green">检测中</span></div>
-            <div class="kpi-value" id="kpiCurrentVph" style="font-size:19px;">-</div>
-            <div class="kpi-meta" id="kpiGateReason">-</div>
-            <div style="margin-top:8px;">
-              <button class="btn btn-primary btn-sm" id="btnForcePublishTopInGate" style="width:100%;">🚀 立即发排名第1视频（跳过破百等待）</button>
+            <div class="kpi-label"><span>动态监测门禁</span><span id="kpiGateBadge" class="badge badge-green">检测中</span></div>
+            <div class="kpi-value" id="kpiCurrentVph" style="font-size:18px;">-</div>
+            <details class="kpi-gate-details">
+              <summary>破百+半小时个位规则详情 ▾</summary>
+              <div class="kpi-meta" id="kpiGateReason" style="margin-top:4px;">-</div>
+            </details>
+            <div style="margin-top:6px;">
+              <button class="btn btn-primary btn-sm" id="btnForcePublishTopInGate" style="width:100%;">🚀 立即发排名第1视频</button>
               <div id="forcePublishTopStatus" style="display:none;margin-top:6px;font-size:12px;color:#0f172a;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;line-height:1.45;"></div>
             </div>
           </div>
@@ -906,6 +909,6 @@
 </div>
 
 <div class="toast-container" id="toastContainer"></div>
-<script src="./kuaishou-studio/app.js?v=202612171355"></script>
+<script src="./kuaishou-studio/app.js?v=202612171412"></script>
 </body>
 </html>

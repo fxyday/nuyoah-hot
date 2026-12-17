@@ -894,14 +894,35 @@ tr:hover td { background: var(--m-soft); }
     flex-wrap: wrap;
     gap: 6px !important;
   }
-  .kpi-grid, .stats-grid, .grid-4, .grid-3, .grid-2 {
+  .kpi-grid, .stats-grid, .grid-4, .grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 8px !important;
   }
-  .charts-grid, .split-grid, .grid-2-uneven {
+  .grid-2, .charts-grid, .split-grid, .grid-2-uneven {
     grid-template-columns: 1fr !important;
+  }
+  .chart-box {
+    height: 285px !important;
+  }
+  .kpi-card {
+    padding: 11px 10px !important;
+  }
+  .kpi-value {
+    font-size: 20px !important;
   }
   .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .period-kpi-strip { grid-template-columns: repeat(2, 1fr); }
   .date-pick-row { grid-template-columns: 1fr; }
 }
+.kpi-gate-details {
+  margin-top: 4px;
+}
+.kpi-gate-details summary {
+  cursor: pointer;
+  font-size: 11.5px;
+  color: var(--m-primary);
+  font-weight: 600;
+  list-style: none;
+  user-select: none;
+}
+.kpi-gate-details summary::-webkit-details-marker { display: none; }

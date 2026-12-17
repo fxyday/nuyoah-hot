@@ -623,9 +623,12 @@ function renderViewsTrendChart(series) {
   const ch = getChart('chartViewsTrend');
   if (!ch) return;
   const pal = getPal();
+  const isMobile = window.innerWidth <= 768;
+  const startPct = isMobile && series.length > 10 ? Math.max(0, Math.round(((series.length - 10) / series.length) * 100)) : 0;
   ch.setOption({
     tooltip: {
       trigger: 'axis',
+      confine: true,
       formatter: (params) => {
         const idx = params[0].dataIndex;
         const item = series[idx];
@@ -634,35 +637,68 @@ function renderViewsTrendChart(series) {
         }`;
       },
     },
-    grid: { left: 52, right: 20, top: 28, bottom: 40 },
+    grid: { left: isMobile ? 44 : 52, right: isMobile ? 14 : 20, top: 32, bottom: isMobile ? 54 : 40 },
+    dataZoom: isMobile && series.length > 8
+      ? [
+          { type: 'inside', start: startPct, end: 100 },
+          { type: 'slider', height: 16, bottom: 4, start: startPct, end: 100, borderColor: '#e2e8f0' },
+        ]
+      : [],
     xAxis: {
       type: 'category',
       data: series.map((s) => s.date),
-      axisLabel: { fontSize: 11, rotate: 20, color: '#646F7C' },
-      axisLine: { lineStyle: { color: '#E4EAF0' } },
+      axisLabel: { fontSize: isMobile ? 11.5 : 11, rotate: isMobile ? 25 : 20, color: '#475569' },
+      axisLine: { lineStyle: { color: '#CBD5E1' } },
     },
-    yAxis: { type: 'value', name: '播放量', splitLine: { lineStyle: { color: '#F1F4F7', type: 'dashed' } } },
+    yAxis: {
+      type: 'value',
+      name: '播放量',
+      min: 0,
+      max: (val) => Math.max(11000, Math.ceil(val.max * 1.15)),
+      axisLabel: {
+        fontSize: isMobile ? 11 : 11,
+        formatter: (v) => (v >= 10000 ? `${v / 10000}万` : v >= 1000 ? `${v / 1000}k` : v),
+      },
+      splitLine: { lineStyle: { color: '#F1F4F7', type: 'dashed' } },
+    },
     series: [
       {
         name: '纯自然流播放量',
         type: 'line',
         smooth: 0.3,
         symbol: 'circle',
-        symbolSize: 8,
+        symbolSize: isMobile ? 9 : 8,
+        label: {
+          show: isMobile,
+          position: 'top',
+          fontSize: 10.5,
+          fontWeight: 700,
+          color: '#1e3a5f',
+          formatter: (p) => (p.value >= 300 ? fmtNum(p.value) : ''),
+        },
         data: series.map((s) => ({
           value: s.views,
           itemStyle: { color: s.is_duplicate ? '#B0B8C1' : s.views >= 10000 ? pal.ok : pal.primary, borderColor: '#fff', borderWidth: 2 },
         })),
         areaStyle: { color: pal.area },
-        lineStyle: { width: 2.5, color: pal.primary },
+        lineStyle: { width: isMobile ? 2.8 : 2.5, color: pal.primary },
         markLine: {
           silent: true,
           symbol: 'none',
           data: [
             {
               yAxis: 10000,
-              lineStyle: { color: pal.danger, type: 'dashed', width: 1.6 },
-              label: { formatter: '破万目标线 10,000', position: 'insideEndTop', color: pal.danger, fontWeight: 700 },
+              lineStyle: { color: '#DC2626', type: 'dashed', width: 2 },
+              label: {
+                formatter: '破万目标线 10,000',
+                position: 'insideEndTop',
+                color: '#B91C1C',
+                fontWeight: 800,
+                fontSize: isMobile ? 11.5 : 11,
+                backgroundColor: '#FEF2F2',
+                padding: [2, 6],
+                borderRadius: 4,
+              },
             },
           ],
         },

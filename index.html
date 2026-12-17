@@ -888,8 +888,61 @@
     .d-badge-amber { background: var(--dm-warn-soft); color: var(--dm-warn); }
     .d-badge-blue { background: var(--dm-soft); color: var(--dm-deep); border: 1px solid var(--dm-border); }
     .d-badge-gray { background: #F5F6F8; color: #646F7C; }
-    .d-svg-wrap { width: 100%; overflow-x: auto; }
+    .d-svg-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .d-svg-wrap svg { width: 100%; height: auto; display: block; }
+    .d-svg-wrap.d-trend-scroll svg { width: auto; max-width: none; min-width: 100%; height: auto; }
+    .d-gate-bar {
+      background: #FFFFFF;
+      border: 1px solid var(--dm-border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      margin-bottom: 12px;
+    }
+    .d-gate-bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .d-gate-bar-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--dm-deep);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+    .d-gate-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .d-trend-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .d-trend-tip {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--dm-soft);
+      border: 1px solid var(--dm-border);
+      font-size: 11.5px;
+      color: var(--dm-deep);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
     .d-ring-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -1975,13 +2028,9 @@
           </div>
           <div class="drama-kpi">
             <svg class="drama-kpi-geo" width="38" height="38" viewBox="0 0 38 38"><polygon points="22,6 35,32 9,32" fill="none" stroke="var(--dm-primary)" stroke-width="2"/></svg>
-            <div class="drama-kpi-lbl"><span>动态监测（破百+半小时个位数）</span><span id="dKpiGateBadge" class="d-badge d-badge-green">-</span></div>
-            <div class="drama-kpi-val" id="dKpiVph" style="font-size:16px;">-</div>
-            <div class="drama-kpi-sub" id="dKpiGateReason">-</div>
-            <div style="margin-top:8px;">
-              <button id="btnDmForcePublishTop" type="button" class="btn btn-primary" style="width:100%;padding:7px 10px;font-size:12px;">🚀 立即发排名第1视频（手动放行）</button>
-            </div>
-            <div id="dmForcePublishResult" class="card-hint hidden" style="margin-top:6px;padding:7px 9px;border-radius:6px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.45;font-size:11.5px;"></div>
+            <div class="drama-kpi-lbl"><span>动态监测</span><span id="dKpiGateBadge" class="d-badge d-badge-green">-</span></div>
+            <div class="drama-kpi-val" id="dKpiVph" style="font-size:15px;">-</div>
+            <div class="drama-kpi-sub" id="dKpiGateMini">破百+半小时个位放行</div>
           </div>
           <div class="drama-kpi">
             <svg class="drama-kpi-geo" width="38" height="38" viewBox="0 0 38 38"><polygon points="21,6 34,19 21,32 8,19" fill="none" stroke="var(--dm-primary)" stroke-width="2"/></svg>
@@ -1991,15 +2040,56 @@
           </div>
         </div>
 
+        <!-- Compact Collapsible Dynamic Gate Strip (Saves vertical space on mobile, 1-tap manual override or expand detail!) -->
+        <div class="d-gate-bar" id="dramaGateFoldCard">
+          <div class="d-gate-bar-head">
+            <span class="d-gate-bar-title" id="dGateBarSummary">🛡️ 动态监测（破百+半小时个位数）</span>
+            <div class="d-gate-bar-actions">
+              <button id="btnDmForcePublishTop" type="button" class="btn btn-primary" style="padding:4px 9px;font-size:11.5px;white-space:nowrap;">🚀 立即发第1</button>
+              <button id="btnToggleGateDetail" type="button" class="d-collapse-btn" style="padding:4px 8px;font-size:11px;">详情 ▾</button>
+            </div>
+          </div>
+          <div id="dramaGateDetailBody" class="hidden" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--dm-border);">
+            <div class="drama-kpi-sub" id="dKpiGateReason" style="font-size:12px;line-height:1.55;color:#334155;">-</div>
+          </div>
+          <div id="dmForcePublishResult" class="card-hint hidden" style="margin-top:6px;padding:7px 9px;border-radius:6px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.45;font-size:11.5px;"></div>
+        </div>
+
         <div class="card">
           <div class="card-head">
             <span class="card-title">📈 纯自然流历史播放量面积走势（虚线 = 10,000 破万线）</span>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <span class="card-hint">已剥离投流</span>
-              <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaTrendSvg" data-open="收起 ▴" data-close="展开走势 ▾">收起 ▴</button>
+            <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;">
+              <button id="btnDramaTrendZoom" type="button" class="d-collapse-btn" title="放大查看高清走势图">🔍 放大</button>
+              <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaTrendFoldWrap" data-open="收起 ▴" data-close="展开走势 ▾">收起 ▴</button>
             </div>
           </div>
-          <div id="dramaTrendSvg" class="d-svg-wrap"></div>
+          <div id="dramaTrendFoldWrap">
+            <div class="d-trend-toolbar">
+              <div id="dTrendRangePills" style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" class="d-date-pill" data-trange="10">近10条</button>
+                <button type="button" class="d-date-pill" data-trange="20">近20条</button>
+                <button type="button" class="d-date-pill" data-trange="all">全部</button>
+              </div>
+              <span class="card-hint" style="font-size:11px;">已剥离投流 · 点击圆点看明细</span>
+            </div>
+            <div id="dramaTrendSvg" class="d-svg-wrap d-trend-scroll"></div>
+            <div id="dramaTrendTip" class="d-trend-tip">点击走势图任意圆点可查看对应剧名与播放量，左右滑动可浏览完整曲线</div>
+          </div>
+        </div>
+
+        <!-- Full-Screen Mobile/PC Trend Chart Zoom Modal -->
+        <div id="dramaTrendZoomModal" class="hidden" style="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.62);display:flex;align-items:center;justify-content:center;padding:10px;">
+          <div style="width:100%;max-width:920px;background:#fff;border-radius:14px;padding:14px;box-shadow:0 20px 50px rgba(15,23,42,.3);max-height:92vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <div>
+                <div style="font-size:14.5px;font-weight:800;color:#0f172a;">📈 纯自然流历史播放量高清放大走势（虚线 = 10,000 破万线）</div>
+                <div style="font-size:11.5px;color:#64748b;">左右滑动查看全部历史作品 · 点击圆点查看详情</div>
+              </div>
+              <button id="btnCloseTrendZoomModal" type="button" class="d-collapse-btn">✕ 关闭</button>
+            </div>
+            <div id="dramaTrendZoomSvg" class="d-svg-wrap d-trend-scroll"></div>
+            <div id="dramaTrendZoomTip" class="d-trend-tip" style="margin-top:8px;">点击圆点可查看单条作品播放明细</div>
+          </div>
         </div>
 
         <div class="card">
@@ -5774,59 +5864,120 @@
         };
       }
 
-      function renderSvgTrendChart(containerId, series) {
+      var lastTrendSeriesCache = [];
+      var dramaTrendRange = (window.innerWidth <= 640 ? '10' : 'all');
+
+      function renderSvgTrendChart(containerId, series, opts) {
+        opts = opts || {};
         var el = $(containerId);
         if (!el) return;
         if (!series || !series.length) {
           el.innerHTML = '<div class="card-hint" style="padding:14px 0;text-align:center;">暂无自然流播放数据</div>';
           return;
         }
+        var isZoom = Boolean(opts.zoom);
+        var isMobile = window.innerWidth <= 640;
+        var rangeVal = isZoom ? 'all' : (opts.range || dramaTrendRange || (isMobile ? '10' : 'all'));
+        var vis = series;
+        if (rangeVal !== 'all') {
+          var lim = Number(rangeVal) || 10;
+          if (series.length > lim) vis = series.slice(series.length - lim);
+        }
+        // Sync range pills active state
+        if (!isZoom && $('dTrendRangePills')) {
+          var rBtns = $('dTrendRangePills').querySelectorAll('[data-trange]');
+          for (var rb = 0; rb < rBtns.length; rb++) {
+            var rv = rBtns[rb].getAttribute('data-trange');
+            rBtns[rb].className = 'd-date-pill' + (rv === String(rangeVal) ? ' active' : '');
+          }
+        }
+
         var pal = dPal();
-        var W = 580, H = 205, padL = 44, padR = 16, padT = 24, padB = 34;
-        var maxV = 10500;
-        for (var i = 0; i < series.length; i++) {
-          if (series[i].views > maxV) maxV = series[i].views * 1.1;
+        // Mobile-first crisp sizing: keep real rendered font sizes >= 11-12px and avoid horizontal squishing!
+        var stepPx = isZoom ? 64 : (isMobile ? 54 : 52);
+        var minW = isZoom ? 720 : (isMobile ? 350 : 580);
+        var W = Math.max(minW, 66 + Math.max(1, vis.length - 1) * stepPx + 30);
+        var H = isZoom ? 320 : (isMobile ? 255 : 225);
+        var padL = isMobile ? 42 : 46;
+        var padR = 24;
+        var padT = 30;
+        var padB = 38;
+        var maxV = 10800;
+        for (var i = 0; i < vis.length; i++) {
+          if (vis[i].views > maxV) maxV = vis[i].views * 1.12;
         }
         var plotW = W - padL - padR;
         var plotH = H - padT - padB;
         function xAt(idx) {
-          return series.length === 1 ? padL + plotW / 2 : padL + (idx / (series.length - 1)) * plotW;
+          return vis.length === 1 ? padL + plotW / 2 : padL + (idx / (vis.length - 1)) * plotW;
         }
         function yAt(v) {
           return padT + plotH - (Math.max(0, v) / maxV) * plotH;
         }
         var pts = [];
-        for (var j = 0; j < series.length; j++) {
-          pts.push(xAt(j).toFixed(1) + ',' + yAt(series[j].views).toFixed(1));
+        for (var j = 0; j < vis.length; j++) {
+          pts.push(xAt(j).toFixed(1) + ',' + yAt(vis[j].views).toFixed(1));
         }
-        var areaPts = xAt(0).toFixed(1) + ',' + (padT + plotH).toFixed(1) + ' ' + pts.join(' ') + ' ' + xAt(series.length - 1).toFixed(1) + ',' + (padT + plotH).toFixed(1);
+        var areaPts = xAt(0).toFixed(1) + ',' + (padT + plotH).toFixed(1) + ' ' + pts.join(' ') + ' ' + xAt(vis.length - 1).toFixed(1) + ',' + (padT + plotH).toFixed(1);
         var y10k = yAt(10000).toFixed(1);
         var y5k = yAt(5000).toFixed(1);
-        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
-        svg += '<defs><linearGradient id="dmAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + pal.primary + '" stop-opacity="0.22"/><stop offset="100%" stop-color="' + pal.primary + '" stop-opacity="0.01"/></linearGradient></defs>';
-        svg += '<line x1="' + padL + '" y1="' + y5k + '" x2="' + (W - padR) + '" y2="' + y5k + '" stroke="#EEF2F6" stroke-width="1"/>';
-        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#E4EAF0" stroke-width="1"/>';
-        svg += '<line x1="' + padL + '" y1="' + y10k + '" x2="' + (W - padR) + '" y2="' + y10k + '" stroke="' + pal.danger + '" stroke-width="1.4" stroke-dasharray="5,4"/>';
-        svg += '<text x="' + (W - padR - 2) + '" y="' + (Number(y10k) - 4) + '" text-anchor="end" fill="' + pal.danger + '" font-size="10" font-weight="700">10,000 破万目标线</text>';
-        svg += '<text x="' + (padL - 5) + '" y="' + (Number(y10k) + 3) + '" text-anchor="end" fill="' + pal.danger + '" font-size="9">1万</text>';
-        svg += '<text x="' + (padL - 5) + '" y="' + (Number(y5k) + 3) + '" text-anchor="end" fill="#9AA4B0" font-size="9">5千</text>';
-        svg += '<text x="' + (padL - 5) + '" y="' + (padT + plotH) + '" text-anchor="end" fill="#9AA4B0" font-size="9">0</text>';
-        svg += '<polygon fill="url(#dmAreaGrad)" points="' + areaPts + '"/>';
-        svg += '<polyline fill="none" stroke="' + pal.primary + '" stroke-width="2.4" stroke-linejoin="round" points="' + pts.join(' ') + '"/>';
-        for (var k = 0; k < series.length; k++) {
+        var y25k = yAt(2500).toFixed(1);
+        var gradId = 'dmAreaGrad_' + containerId;
+        var svgStyle = (isMobile || isZoom || W > minW) ? (' style="width:' + W + 'px;height:' + H + 'px;display:block;"') : '';
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '"' + svgStyle + ' xmlns="http://www.w3.org/2000/svg">';
+        svg += '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + pal.primary + '" stop-opacity="0.28"/><stop offset="100%" stop-color="' + pal.primary + '" stop-opacity="0.02"/></linearGradient></defs>';
+        svg += '<line x1="' + padL + '" y1="' + y25k + '" x2="' + (W - padR) + '" y2="' + y25k + '" stroke="#F1F5F9" stroke-width="1"/>';
+        svg += '<line x1="' + padL + '" y1="' + y5k + '" x2="' + (W - padR) + '" y2="' + y5k + '" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>';
+        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#CBD5E1" stroke-width="1.2"/>';
+        // Prominent 10,000 breakthrough dashed line + pill badge
+        svg += '<line x1="' + padL + '" y1="' + y10k + '" x2="' + (W - padR) + '" y2="' + y10k + '" stroke="#DC2626" stroke-width="2" stroke-dasharray="6,4"/>';
+        svg += '<rect x="' + (W - padR - 122) + '" y="' + (Number(y10k) - 21) + '" width="122" height="17" rx="4" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="0.9"/>';
+        svg += '<text x="' + (W - padR - 61) + '" y="' + (Number(y10k) - 9) + '" text-anchor="middle" fill="#B91C1C" font-size="11" font-weight="800">10,000 破万目标线</text>';
+        svg += '<text x="' + (padL - 6) + '" y="' + (Number(y10k) + 4) + '" text-anchor="end" fill="#B91C1C" font-size="11.5" font-weight="700">1万</text>';
+        svg += '<text x="' + (padL - 6) + '" y="' + (Number(y5k) + 4) + '" text-anchor="end" fill="#64748B" font-size="11">5千</text>';
+        svg += '<text x="' + (padL - 6) + '" y="' + (Number(y25k) + 4) + '" text-anchor="end" fill="#94A3B8" font-size="10.5">2.5千</text>';
+        svg += '<text x="' + (padL - 6) + '" y="' + (padT + plotH + 4) + '" text-anchor="end" fill="#94A3B8" font-size="11">0</text>';
+        svg += '<polygon fill="url(#' + gradId + ')" points="' + areaPts + '"/>';
+        svg += '<polyline fill="none" stroke="' + pal.primary + '" stroke-width="2.8" stroke-linejoin="round" points="' + pts.join(' ') + '"/>';
+        var labelEvery = vis.length <= 12 ? 1 : Math.max(1, Math.ceil(vis.length / 8));
+        for (var k = 0; k < vis.length; k++) {
           var cx = xAt(k).toFixed(1);
-          var cy = yAt(series[k].views).toFixed(1);
-          var col = series[k].is_duplicate ? '#B8C0C8' : (series[k].views >= 10000 ? pal.ok : pal.primary);
-          svg += '<circle cx="' + cx + '" cy="' + cy + '" r="4.2" fill="' + col + '" stroke="#FFFFFF" stroke-width="1.8"><title>' + escapeHtml(series[k].drama_name + ' (' + series[k].date + '): ' + series[k].views + '播放') + '</title></circle>';
-          if (series[k].views >= 1500 || k === series.length - 1) {
-            svg += '<text x="' + cx + '" y="' + (Number(cy) - 8) + '" text-anchor="middle" fill="' + pal.deep + '" font-size="9.5" font-weight="700">' + dFmtNum(series[k].views) + '</text>';
+          var cy = yAt(vis[k].views).toFixed(1);
+          var col = vis[k].is_duplicate ? '#94A3B8' : (vis[k].views >= 10000 ? '#16A34A' : pal.primary);
+          // Bigger invisible tap hit-target + visible dot
+          svg += '<g class="d-trend-pt" data-tidx="' + k + '" style="cursor:pointer;">';
+          svg += '<circle cx="' + cx + '" cy="' + cy + '" r="14" fill="transparent"/>';
+          svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (isZoom ? '6' : '5.2') + '" fill="' + col + '" stroke="#FFFFFF" stroke-width="2"><title>' + escapeHtml(vis[k].drama_name + ' (' + vis[k].date + '): ' + vis[k].views + '播放') + '</title></circle>';
+          if (vis[k].views >= 500 || k === vis.length - 1 || vis.length <= 12) {
+            svg += '<text x="' + cx + '" y="' + (Number(cy) - 10) + '" text-anchor="middle" fill="' + pal.deep + '" font-size="' + (isZoom ? '12.5' : '11.5') + '" font-weight="800">' + dFmtNum(vis[k].views) + '</text>';
           }
-          if (k === 0 || k === series.length - 1 || k % Math.max(1, Math.ceil(series.length / 5)) === 0) {
-            svg += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" fill="#646F7C" font-size="9">' + escapeHtml(String(series[k].date || '').slice(0, 5)) + '</text>';
+          if (k === 0 || k === vis.length - 1 || k % labelEvery === 0) {
+            svg += '<text x="' + cx + '" y="' + (H - 10) + '" text-anchor="middle" fill="#475569" font-size="11" font-weight="600">' + escapeHtml(String(vis[k].date || '').slice(0, 5)) + '</text>';
           }
+          svg += '</g>';
         }
         svg += '</svg>';
         el.innerHTML = svg;
+        // Auto-scroll to latest (rightmost) works so recent trend is immediately in view!
+        if (el.scrollWidth > el.clientWidth) {
+          el.scrollLeft = el.scrollWidth;
+        }
+        var tipEl = $(isZoom ? 'dramaTrendZoomTip' : 'dramaTrendTip');
+        var updateTip = function (idx) {
+          var pt = vis[idx];
+          if (!pt || !tipEl) return;
+          var gap = Math.max(0, 10000 - Number(pt.views || 0));
+          tipEl.innerHTML = '<span>📌 <b>' + escapeHtml(pt.drama_name || '短剧') + '</b>（' + escapeHtml(pt.date || '-') + '）</span>'
+            + '<span style="font-weight:800;color:' + (pt.views >= 10000 ? '#15803d' : '#1e3a5f') + ';">' + dFmtNum(pt.views) + ' 播放'
+            + (gap > 0 ? (' · 距破万差 ' + dFmtNum(gap)) : ' · 🎉 已破万') + '</span>';
+        };
+        if (vis.length) updateTip(vis.length - 1);
+        var ptEls = el.querySelectorAll('.d-trend-pt');
+        for (var pti = 0; pti < ptEls.length; pti++) {
+          (function (g) {
+            g.onclick = function () { updateTip(Number(g.getAttribute('data-tidx') || 0)); };
+          })(ptEls[pti]);
+        }
       }
 
       function renderSvgSpeedGauge(containerId, gate) {
@@ -6039,11 +6190,17 @@
 
         $('dKpiGateBadge').textContent = gate.statusLabel;
         $('dKpiGateBadge').className = 'd-badge ' + (gate.allow ? 'd-badge-green' : 'd-badge-amber');
-        var vphStr = dFmtNum(gate.latestVelocityVph || 0) + ' 播放/时';
+        var vphStr = dFmtNum(gate.latestVelocityVph || 0) + ' 播/时';
         if (gate.latestWorkViews != null) {
-          vphStr += ' · 最新 ' + dFmtNum(gate.latestWorkViews) + '播';
+          vphStr += ' · ' + dFmtNum(gate.latestWorkViews) + '播';
         }
         $('dKpiVph').textContent = vphStr;
+        if ($('dKpiGateMini')) {
+          $('dKpiGateMini').textContent = (gate.allow ? '✅ 已达放行条件' : '⏳ 未破百/静待平稳') + (gate.latestSnapshotAt ? (' · ' + String(gate.latestSnapshotAt).slice(11, 16)) : '');
+        }
+        if ($('dGateBarSummary')) {
+          $('dGateBarSummary').textContent = '🛡️ 动态监测（' + (gate.statusLabel || '监测中') + ' · 破百+半小时个位）';
+        }
         $('dKpiGateReason').textContent = gate.reason + (gate.latestSnapshotAt ? ('（采样：' + String(gate.latestSnapshotAt).slice(5, 16) + '）') : '');
 
         var tasks = bundle.tasks || [];
@@ -6059,7 +6216,8 @@
 
         // Trend SVG & Velocity Speedometer Gauge
         var pal = dPal();
-        renderSvgTrendChart('dramaTrendSvg', bundle.viewsTrendSeries || []);
+        lastTrendSeriesCache = bundle.viewsTrendSeries || [];
+        renderSvgTrendChart('dramaTrendSvg', lastTrendSeriesCache);
         renderSvgSpeedGauge('dramaSpeedGaugeSvg', gate);
 
         // Bind Filter & Collapse State for History & Daily Viral Audit
@@ -7532,6 +7690,42 @@
         }
         var msg = '以下是我审核通过、左下角有「观看全集」且可以发布的今日爆款短剧，请帮我录入可推广库、剪辑去重并按 PC 通栏「关联短剧变现任务」排期发布：\n' + approved.join('\n');
         copyText(msg, '已复制 ' + approved.length + ' 条审核通过剧单！直接粘贴发给 AI 即可');
+      }
+
+      if ($('btnToggleGateDetail') && $('dramaGateDetailBody')) {
+        $('btnToggleGateDetail').onclick = function () {
+          var body = $('dramaGateDetailBody');
+          var isHid = body.classList.contains('hidden');
+          body.classList.toggle('hidden');
+          $('btnToggleGateDetail').textContent = isHid ? '收起 ▴' : '详情 ▾';
+        };
+      }
+      if ($('dTrendRangePills')) {
+        var trBtns = $('dTrendRangePills').querySelectorAll('[data-trange]');
+        for (var tri = 0; tri < trBtns.length; tri++) {
+          (function (btn) {
+            btn.onclick = function () {
+              dramaTrendRange = btn.getAttribute('data-trange') || '10';
+              renderSvgTrendChart('dramaTrendSvg', lastTrendSeriesCache, { range: dramaTrendRange });
+            };
+          })(trBtns[tri]);
+        }
+      }
+      if ($('btnDramaTrendZoom')) {
+        $('btnDramaTrendZoom').onclick = function () {
+          if ($('dramaTrendZoomModal')) $('dramaTrendZoomModal').classList.remove('hidden');
+          renderSvgTrendChart('dramaTrendZoomSvg', lastTrendSeriesCache, { zoom: true });
+        };
+      }
+      if ($('btnCloseTrendZoomModal')) {
+        $('btnCloseTrendZoomModal').onclick = function () {
+          if ($('dramaTrendZoomModal')) $('dramaTrendZoomModal').classList.add('hidden');
+        };
+      }
+      if ($('dramaTrendZoomModal')) {
+        $('dramaTrendZoomModal').onclick = function (ev) {
+          if (ev.target === $('dramaTrendZoomModal')) $('dramaTrendZoomModal').classList.add('hidden');
+        };
       }
 
       if ($('btnToggleDramaHistory')) {

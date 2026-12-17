@@ -8100,7 +8100,7 @@
             var isPendingAcc = sa0.status === 'pending_login' || sa0.status === 'NO_PROFILE';
             var isNeedLoginAcc = sa0.status === 'NEED_LOGIN';
             var sTag = (!isPendingAcc && !isNeedLoginAcc)
-              ? ('今日 ' + (sd0 ? sd0.total : 0) + '/50 篇 · ' + fmtNum(sd0 ? sd0.reads : 0) + ' 读')
+              ? ('今日 ' + (sd0 ? sd0.total : 0) + '/30 篇 · ' + fmtNum(sd0 ? sd0.reads : 0) + ' 读')
               : (isNeedLoginAcc ? '⚠️ 登录过期需重扫' : '待扫码绑定');
             selOpts += '<option value="' + escapeHtml(sa0.id) + '"' + (anSelectedAccount === sa0.id ? ' selected' : '') + '>' + escapeHtml(sClean + '（' + sTag + '）') + '</option>';
           }
@@ -8154,7 +8154,7 @@
                 '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + ' <span style="font-weight:500;color:#64748b;font-size:10.5px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
                 '<span class="an-status-pill ' + pillCls + '">' + pillTxt + '</span>' +
               '</div>' +
-              '<div style="color:#475569;">今日 <b>' + tCount + '/50</b>篇 · 阅读 <b>' + fmtNum(tReads) + '</b> · 展现 <b>' + fmtNum(tImp) + '</b>' + (tCount > 0 ? (' · 首发 <b>' + tFpRate + '%</b>') : '') + '</div>' +
+              '<div style="color:#475569;">今日 <b>' + tCount + '/30</b>篇 · 阅读 <b>' + fmtNum(tReads) + '</b> · 展现 <b>' + fmtNum(tImp) + '</b>' + (tCount > 0 ? (' · 首发 <b>' + tFpRate + '%</b>') : '') + '</div>' +
               '<div style="color:#64748b;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(lastPubTxt + ' · ' + nextSlotTxt + (a.trialMode ? ' · 地区试跑' : '')) + '</div>' +
             '</div>';
           }).join('');
@@ -8546,7 +8546,7 @@
             '</div>' +
             '<div style="font-size:11px;color:#64748b;margin-top:4px;">定位：' + escapeHtml(a.role || '') + ' · 排期：' + escapeHtml((a.slots || []).join(' / ')) + '</div>' +
             (isActive
-              ? ('<div style="font-size:11px;color:#475569;margin-top:4px;">今日发文：<strong>' + (todayObj ? todayObj.total : 0) + '/50</strong> · 已追踪：' + (a.totalTrackedArticles || 0) + '篇' + (topRegs ? ' · 主力省：' + escapeHtml(topRegs) : '') + '</div>')
+              ? ('<div style="font-size:11px;color:#475569;margin-top:4px;">今日发文：<strong>' + (todayObj ? todayObj.total : 0) + '/30</strong> · 已追踪：' + (a.totalTrackedArticles || 0) + '篇' + (topRegs ? ' · 主力省：' + escapeHtml(topRegs) : '') + '</div>')
               : sugHtml) +
           '</div>';
         }).join('');

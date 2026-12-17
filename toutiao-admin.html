@@ -403,8 +403,8 @@
               </select>
             </div>
             <div>
-              <label class="label">错峰 5 档排期（逗号分隔）</label>
-              <input id="newAccSlots" class="input" value="08:00,11:00,14:00,17:00,20:00" />
+              <label class="label">错峰 3 档排期（每档最多10篇，逗号分隔）</label>
+              <input id="newAccSlots" class="input" value="08:00,13:30,19:00" />
             </div>
           </div>
           <label class="label">账号简介</label>
@@ -422,8 +422,8 @@
           <input id="editAccName" class="input" />
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div>
-              <label class="label">每日 5 档满额排期</label>
-              <input id="editAccSlots" class="input" placeholder="07:30,10:30,13:30,16:30,19:30" />
+              <label class="label">每日 3 档排期（每档最多10篇，日上限30篇）</label>
+              <input id="editAccSlots" class="input" placeholder="07:30,13:00,18:30" />
             </div>
             <div>
               <label class="label">发文审核模式</label>
@@ -459,7 +459,7 @@
       <div class="fold-head" data-fold="modSchedule">
         <div class="fold-left">
           <span class="fold-title">② 自动排期总控与一键静默发稿台</span>
-          <span id="mod2Hint" class="fold-sub">每号独立排期自动守护 · 到点自动发满 50 篇/日上限（缺稿自动采编） · 双号并发互不阻塞</span>
+          <span id="mod2Hint" class="fold-sub">每日上限 30 篇 · 单批最多 10 篇 · 同省去重 · 已禁用模板灌水以保阅读权重</span>
         </div>
         <div class="fold-right">
           <button type="button" class="pill-btn" data-fold-btn="modSchedule">收起 ▴</button>
@@ -858,7 +858,7 @@
         var sel = $('adminAccSelect');
         sel.innerHTML = accs.map(function (a) {
           var clean = a.name.replace(/（待登录绑定）/, '');
-          var st = a.status === 'active' ? ('在线 · 今日' + a.todayPublished + '/50篇 · ' + fmtNum(a.todayReads) + '读') : '待扫码绑定';
+          var st = a.status === 'active' ? ('在线 · 今日' + a.todayPublished + '/' + (a.dailyLimit || 30) + '篇 · ' + fmtNum(a.todayReads) + '读') : '待扫码绑定';
           return '<option value="' + escapeHtml(a.id) + '"' + (a.id === selectedAccId ? ' selected' : '') + '>' + escapeHtml(clean + '（' + st + '）') + '</option>';
         }).join('');
 
@@ -934,8 +934,8 @@
             (a.status === 'active'
               ? '<div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap;">' +
                   '<select class="select" style="width:auto;min-width:118px;padding:6px 8px;font-size:12px;" id="pubCnt_' + escapeHtml(a.id) + '">' +
-                    '<option value="MAX" selected>冲满上限(最多' + Math.max(0, a.dailyLimit - a.todayPublished) + '篇)</option>' +
-                    '<option value="10">发 10 篇</option><option value="5">发 5 篇</option><option value="3">发 3 篇</option><option value="1">发 1 篇</option>' +
+                    '<option value="10" selected>本批最多发 ' + Math.min(10, Math.max(0, a.dailyLimit - a.todayPublished)) + ' 篇（单次上限10）</option>' +
+                    '<option value="5">发 5 篇</option><option value="3">发 3 篇</option><option value="1">发 1 篇</option>' +
                   '</select>' +
                   '<button type="button" class="btn primary" style="flex:1;padding:7px 10px;" data-pub-batch="' + escapeHtml(a.id) + '">⚡ 静默发12h内新鲜草稿（优先已筛好）</button>' +
                 '</div>'
@@ -959,12 +959,10 @@
             var cntEl = $('pubCnt_' + aid);
             var rawVal = cntEl ? cntEl.value : 'MAX';
             var fillToMax = rawVal === 'MAX';
-            var cnt = fillToMax ? 50 : Number(rawVal);
-            var tip = fillToMax
-              ? '确认立即在后台静默把该账号当前全部「12小时内新鲜未发草稿」一直发到今日最大上限（50篇或触达平台上限自动停）？'
-              : ('确认立即在后台静默为该账号连续发布 ' + cnt + ' 篇「12小时内新鲜未发草稿」（优先已筛好标题，3图+三图封面+头条首发）？');
+            var cnt = Math.min(10, fillToMax ? 10 : Number(rawVal));
+            var tip = '确认立即在后台静默为该账号发布最多 ' + cnt + ' 篇「12小时内真实新闻草稿」（单批严格<=10篇、每日上限30篇、同省去重、防重复发稿）？';
             if (!confirm(tip)) return;
-            callAdminAction('POST', '/publish', { accountId: aid, count: cnt, fillToMax: fillToMax }, 'publish_batch', { accountId: aid, count: cnt, fillToMax: fillToMax }, '☁️ 满额静默发稿指令已发往家里电脑，约 30 秒内启动')
+            callAdminAction('POST', '/publish', { accountId: aid, count: cnt, fillToMax: false }, 'publish_batch', { accountId: aid, count: cnt, fillToMax: false }, '☁️ 单批发稿指令已发往家里电脑（最多10篇），约 30 秒内启动')
               .then(function (r) {
                 if (r.via === 'pc') {
                   showToast('🚀 已启动后台静默串行发布（严格仅发12h内新鲜稿），顶部实时显示进度');

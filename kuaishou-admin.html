@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>快手短剧智能选品与择机发布查阅台</title>
-  <link rel="stylesheet" href="./kuaishou-studio/styles.css?v=202612170955" />
+  <link rel="stylesheet" href="./kuaishou-studio/styles.css?v=202612171030" />
   <script src="/vendor/echarts.min.js"></script>
 </head>
 <body>
@@ -352,7 +352,8 @@
               <div class="card-sub">自动按自学习最高权重题材去快手搜爆款，并强校验是否已在「可推广有效库」中</div>
             </div>
             <div class="flex-row">
-              <input id="radarCustomKeywords" type="text" placeholder="自定义关键词(逗号分隔，留空自动用自学习词)" style="width:270px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+              <input id="radarCustomKeywords" type="text" placeholder="自定义关键词(逗号分隔，留空自动用自学习词)" style="width:240px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+              <button class="btn btn-sm" id="btnVerifyApprovedDramas">🔍 检测已审剧名</button>
               <button class="btn btn-primary btn-sm" id="btnRunChromeRadar">🔍 真实浏览器搜快手爆款</button>
             </div>
           </div>
@@ -418,8 +419,10 @@
             <div class="field"><input id="localRadSearch" type="text" placeholder="🔍 搜剧名 / 标题 / 作者..." /></div>
             <div class="field">
               <select id="localRadVerifyFilter">
-                <option value="ALL">审核/挂载状态：全部</option>
-                <option value="verified">✅ 已审通过/可推广</option>
+                <option value="ALL">审核/检测信号：全部</option>
+                <option value="green">🟢 已审通过 · 剧名检测通过</option>
+                <option value="missing">🟠 未检测到 · 待手机收藏</option>
+                <option value="verified">✅ 已审通过（含待检）</option>
                 <option value="pending">⏳ 待审核核验</option>
                 <option value="rejected">❌ 已淘汰</option>
               </select>
@@ -852,6 +855,6 @@
 </div>
 
 <div class="toast-container" id="toastContainer"></div>
-<script src="./kuaishou-studio/app.js?v=202612170955"></script>
+<script src="./kuaishou-studio/app.js?v=202612171030"></script>
 </body>
 </html>

@@ -1185,8 +1185,11 @@ function renderRadarAndCatalog(candidates, catalog) {
   const filteredRad = rList.filter((c) => {
     const dk = String(c.published_at || c.discovered_at || '').slice(0, 10);
     if (!matchesDateFilter(dk, rf)) return false;
-    const isApproved = c.status === 'approved' || c.status === 'scheduled' || c.promo_verified;
+    const pv = Number(c.promo_verified || 0);
+    const isApproved = c.status === 'approved' || c.status === 'scheduled' || pv !== 0;
     const isRejected = c.status === 'rejected';
+    if (fVer === 'green' && pv !== 2) return false;
+    if (fVer === 'missing' && pv !== -1) return false;
     if (fVer === 'verified' && !isApproved) return false;
     if (fVer === 'pending' && (isApproved || isRejected)) return false;
     if (fVer === 'rejected' && !isRejected) return false;
@@ -1235,16 +1238,21 @@ function renderRadarAndCatalog(candidates, catalog) {
           <td><span class="badge ${c.match_score >= 70 ? 'badge-accent' : 'badge-gray'}">${c.match_score} 分</span></td>
           <td>
             ${
-              c.promo_verified
-                ? `<span class="badge badge-green">✅ 可推广有效</span>`
-                : `<span class="badge badge-red">❌ 未核验可推广</span>`
+              Number(c.promo_verified) === 2
+                ? `<span class="badge badge-green">🟢 已审通过 · 剧名检测通过</span>`
+                : Number(c.promo_verified) === -1
+                ? `<span class="badge badge-amber">🟠 PC未检测到 · 待手机收藏</span>`
+                : c.status === 'approved' || Number(c.promo_verified) === 1
+                ? `<span class="badge badge-blue">✅ 已审通过 · 待检测剧名</span>`
+                : `<span class="badge badge-gray">⏳ 待审片核验</span>`
             }
+            ${c.source_author === '我的快手收藏' ? '<span class="badge badge-accent" style="margin-left:4px;">⭐ 收藏夹</span>' : ''}
             <div class="muted" style="max-width:220px;">${esc(c.promo_verify_note)}</div>
           </td>
           <td>
             <div class="flex-row">
               ${
-                !c.promo_verified
+                Number(c.promo_verified) <= 0 && c.status !== 'approved'
                   ? `<button class="btn btn-sm btn-green" onclick="quickAddCatalog('${esc(c.extracted_drama_name)}','${esc(c.genre)}')">确认可推广并入库</button>`
                   : `<button class="btn btn-sm btn-primary" onclick="sendCandidateToStudio('${esc(c.extracted_drama_name)}','${esc(c.genre)}')">送去剪辑排期 →</button>`
               }
@@ -1924,6 +1932,35 @@ function bindEvents() {
   const btnForceTop2 = document.getElementById('btnForcePublishTopInGate');
   if (btnForceTop1) btnForceTop1.addEventListener('click', () => handleForcePublishTop(btnForceTop1));
   if (btnForceTop2) btnForceTop2.addEventListener('click', () => handleForcePublishTop(btnForceTop2));
+
+  const btnVerifyApp = document.getElementById('btnVerifyApprovedDramas');
+  if (btnVerifyApp) {
+    btnVerifyApp.addEventListener('click', async () => {
+      const orig = btnVerifyApp.textContent;
+      btnVerifyApp.disabled = true;
+      btnVerifyApp.textContent = '⏳ 检测中...';
+      try {
+        if (state.isCloudHosted && !state.pcBackendOnline) {
+          await sendMobileCloudCommand({
+            requestVerifyApproved: true,
+            verifyApprovedRequestedAt: new Date().toISOString(),
+            verifyApprovedAccountId: 1,
+          });
+          toast('☁️ 已下发「检测已审剧名」指令！30秒内更新绿灯/待收藏信号标志', 'success');
+          setTimeout(() => loadDashboard().catch(() => {}), 35000);
+        } else {
+          const res = await api('/api/accounts/1/radar/verify-approved', { method: 'POST', body: { pushWeb: true } });
+          toast(`检测完成：🟢 绿灯通过 ${res.verifiedCount || 0} 部 ｜ 🟠 未检测到（待手机收藏）${res.missingCount || 0} 部`, 'success');
+          await loadDashboard();
+        }
+      } catch (e) {
+        toast(`检测失败：${e.message}`, 'error');
+      } finally {
+        btnVerifyApp.disabled = false;
+        btnVerifyApp.textContent = orig;
+      }
+    });
+  }
 
   const btnSyncFav = document.getElementById('btnSyncMyFavorites');
   if (btnSyncFav) {

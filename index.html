@@ -2048,6 +2048,7 @@
             <div class="btn-row">
               <button id="btnDmManualSubmit" type="button" class="btn btn-primary">📤 上传自选短剧并 AI 筛选</button>
               <button id="btnDmSyncFavorites" type="button" class="btn btn-navy">⭐ 同步我的快手收藏列表</button>
+              <button id="btnDmVerifyApproved" type="button" class="btn btn-soft">🔍 检测已审剧名(绿灯标志)</button>
             </div>
             <div id="dmManualSubmitResult" class="card-hint hidden" style="margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.55;"></div>
           </div>
@@ -6740,6 +6741,9 @@
               requestSyncFavorites: Boolean(extraCmd && extraCmd.requestSyncFavorites),
               syncFavoritesRequestedAt: (extraCmd && extraCmd.syncFavoritesRequestedAt) ? extraCmd.syncFavoritesRequestedAt : '',
               syncFavoritesAccountId: (extraCmd && extraCmd.syncFavoritesAccountId) ? Number(extraCmd.syncFavoritesAccountId) : 1,
+              requestVerifyApproved: Boolean(extraCmd && extraCmd.requestVerifyApproved),
+              verifyApprovedRequestedAt: (extraCmd && extraCmd.verifyApprovedRequestedAt) ? extraCmd.verifyApprovedRequestedAt : '',
+              verifyApprovedAccountId: (extraCmd && extraCmd.verifyApprovedAccountId) ? Number(extraCmd.verifyApprovedAccountId) : 1,
               handledManualIds: existingHandledIds,
               manualSubmissions: existingManualSubs,
               reviews: merged
@@ -7108,9 +7112,17 @@
           var st = entry.auditSt;
           var pid = item.source_photo_id || String(item.id);
           var dispName = String(rev2.dramaName || (String(item.extracted_drama_name || '').indexOf('待手机核对剧名') === -1 ? item.extracted_drama_name : '')).replace(/[《》]/g, '');
+          var pvNum = Number(item.promo_verified || 0);
           var stBadge = st === 'approved'
-            ? '<span class="d-badge d-badge-green">✅ 审核通过可发布</span>'
+            ? (pvNum === 2
+                ? '<span class="d-badge d-badge-green" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;font-weight:800;">🟢 已审通过 · 剧名检测通过</span>'
+                : (pvNum === -1
+                    ? '<span class="d-badge d-badge-amber" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;font-weight:700;">🟠 未检测到 · 待手机收藏</span>'
+                    : '<span class="d-badge d-badge-green">✅ 审核通过（待检测剧名）</span>'))
             : (st === 'rejected' ? '<span class="d-badge d-badge-gray">❌ 已淘汰</span>' : '<span class="d-badge d-badge-amber">⏳ 待你审片</span>');
+          if (item.source_author === '我的快手收藏') {
+            stBadge += ' <span class="d-badge d-badge-blue">⭐ 收藏夹</span>';
+          }
 
           return '<div class="d-item-card" style="margin:6px 4px;">'
             + '<div class="card-head" style="margin-bottom:5px;">'
@@ -7313,6 +7325,55 @@
           }
           dramaHistoryExpanded = true;
           renderDramaHistoryTable(lastHistCache);
+        };
+      }
+      if ($('btnDmVerifyApproved')) {
+        $('btnDmVerifyApproved').onclick = function () {
+          var btn = $('btnDmVerifyApproved');
+          btn.disabled = true;
+          btn.textContent = '⏳ 正在检测已审剧名...';
+          showDramaStatusBox('dmManualSubmitResult', '⏳ 正在将所有已审核通过的短剧名与 PC 短剧任务池实时比对...');
+          if (pcBackendOnline && pcBackendBase) {
+            fetch(pcBackendBase + '/api/accounts/1/radar/verify-approved', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ pushWeb: true })
+            })
+              .then(function (r) { return r.json(); })
+              .then(function (res) {
+                var missNames = (res && res.missingList ? res.missingList : []).map(function (x) { return x.dramaName; }).slice(0, 12).join('、');
+                var okNames = (res && res.verifiedList ? res.verifiedList : []).map(function (x) { return x.dramaName; }).join('、') || '暂无';
+                var msg = '🔍 检测完成！🟢 剧名检测通过（' + ((res && res.verifiedCount) || 0) + '部）：' + okNames
+                  + ' ｜ 🟠 PC暂未检测到（' + ((res && res.missingCount) || 0) + '部，请在手机快手收藏）：' + (missNames || '无');
+                showDramaStatusBox('dmManualSubmitResult', msg);
+                showToast('🔍 已审剧名检测完成：🟢 ' + ((res && res.verifiedCount) || 0) + ' 部通过');
+                fetchDramaDashboard(false, true);
+              })
+              .catch(function (err) {
+                showDramaStatusBox('dmManualSubmitResult', '⚠️ 检测失败：' + (err.message || err));
+              })
+              .finally(function () {
+                btn.disabled = false;
+                btn.textContent = '🔍 检测已审剧名(绿灯标志)';
+              });
+            return;
+          }
+          if (getSavedGhToken()) {
+            pushReviewsToGitHubCloud(false, function (ok, msg) {
+              btn.disabled = false;
+              btn.textContent = '🔍 检测已审剧名(绿灯标志)';
+              showDramaStatusBox('dmManualSubmitResult', ok ? '☁️ 已下发检测指令！电脑 30 秒内完成全部已审剧名核验并刷新绿灯/待收藏标志。' : ('⚠️ 失败：' + msg));
+              if (ok) setTimeout(function () { fetchDramaDashboard(false, true); }, 35000);
+            }, {
+              requestVerifyApproved: true,
+              verifyApprovedRequestedAt: new Date().toISOString(),
+              verifyApprovedAccountId: 1
+            });
+            return;
+          }
+          btn.disabled = false;
+          btn.textContent = '🔍 检测已审剧名(绿灯标志)';
+          showDramaStatusBox('dmManualSubmitResult', '⚠️ 手机 4G 远程检测请先点上方「☁️ 手机↔电脑同步」配置一次 GitHub Token。');
         };
       }
       if ($('btnDmSyncFavorites')) {

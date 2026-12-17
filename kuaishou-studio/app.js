@@ -888,6 +888,11 @@ function renderTasksTable(tasks) {
           <td>
             <div class="flex-row">
               <button class="btn btn-sm" onclick="auditTask(${t.id})">校验</button>
+              ${
+                t.status !== 'PUBLISHED' && t.status !== 'CANCELLED'
+                  ? `<button class="btn btn-sm btn-amber" onclick="openCoverPicker(${t.id})">🎨 ${t.cover_approved ? '已选封面' : '3选1封面'}</button>`
+                  : ''
+              }
               <button class="btn btn-sm btn-primary" onclick="pcPublishTask(${t.id})">🖥️ 电脑挂载发</button>
               ${
                 t.status !== 'PUBLISHED' && t.status !== 'CANCELLED'
@@ -1523,7 +1528,9 @@ function renderAccountsAndLogs(accounts, logs) {
       const loginState = a.creator_login_state || 'UNKNOWN';
       const loginBadge =
         loginState === 'OK'
-          ? '<span class="badge badge-green">✅ 创作者在线 · 可静默发</span>'
+          ? '<span class="badge badge-green">🟢 已永久绑定 · 在线</span>'
+          : loginState === 'PENDING_BIND' || String(a.status || '').startsWith('待扫码')
+          ? '<span class="badge badge-amber">⏳ 待下午扫码绑定</span>'
           : loginState === 'MISMATCH'
           ? '<span class="badge badge-red">🚫 串号拦截 · 需重扫</span>'
           : loginState === 'EXPIRED'
@@ -1546,7 +1553,8 @@ function renderAccountsAndLogs(accounts, logs) {
           <td>${ms.join(' / ')} + ${esc(a.optional_slot)}</td>
           <td class="muted">${esc(a.last_synced_at || '未同步')}</td>
           <td style="white-space:nowrap;">
-            <button class="btn btn-sm" onclick="loginAccountSandbox(${a.id})">🔑 独立扫码</button>
+            <button class="btn btn-sm" onclick="loginAccountSandbox(${a.id})">🔑 1.独立扫码</button>
+            <button class="btn btn-sm btn-primary" onclick="bindAccountPermanent(${a.id})">🔗 2.永久绑定</button>
             <button class="btn btn-sm btn-green" onclick="publishSingleAccountDue(${a.id})">⚡ 静默发</button>
             <button class="btn btn-sm btn-blue" onclick="switchToAccount(${a.id})">查看</button>
           </td>
@@ -1569,6 +1577,143 @@ function renderAccountsAndLogs(accounts, logs) {
 // ==========================================
 // Interactive Actions
 // ==========================================
+window.bindAccountPermanent = async function bindAccountPermanent(accId) {
+  try {
+    toast(`正在为账号 #${accId} 执行一次性永久绑定并备份持久化 Cookie（约 8 秒）...`, 'info');
+    const res = await api(`/api/accounts/${accId}/browser/bind-now`, { method: 'POST' });
+    toast(res.message || '✅ 永久绑定完成', 'success');
+    await loadDashboard();
+  } catch (e) {
+    toast(`永久绑定失败：${e.message}`, 'error');
+  }
+};
+
+let currentCoverPickerTaskId = null;
+
+function renderCoverPickerCards(task) {
+  const grid = document.getElementById('coverPickerGrid');
+  const titleEl = document.getElementById('coverPickerTitle');
+  const stEl = document.getElementById('coverPickerStatus');
+  if (!grid || !task) return;
+  if (titleEl) titleEl.textContent = `🎨 任务 #${task.id}「${String(task.drama_name || '').replace(/[《》]/g, '')}」· 3张正能量主体凸显封面三选一`;
+  let covers = [];
+  if (Array.isArray(task.cover_candidates) && task.cover_candidates.length) {
+    covers = task.cover_candidates;
+  } else if (task.cover_candidates_json) {
+    try { covers = JSON.parse(task.cover_candidates_json || '[]'); } catch {}
+  }
+  if (!covers.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;border:1px dashed #cbd5e1;border-radius:10px;color:#64748b;">
+      当前任务尚未生成 3 张正能量备选封面，请点击右上角 <b>「🔄 重新生成3张封面」</b>（约 5 秒完成）！
+    </div>`;
+    if (stEl) stEl.textContent = '';
+    return;
+  }
+  const useCloudImg = state.isCloudHosted && !state.pcBackendOnline;
+  const selIdx = Number(task.selected_cover_index || 0);
+  grid.innerHTML = covers
+    .map((c, idx) => {
+      const imgUrl = useCloudImg
+        ? (c.webUrl || `./kuaishou-studio/covers/${c.filename || ''}`)
+        : (c.localUrl || `/api/media/covers/${c.filename || ''}`);
+      const isSelected = task.cover_approved && selIdx === idx;
+      return `
+        <div style="border:${isSelected ? '2px solid #16a34a' : '1px solid #e2e8f0'};border-radius:10px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b style="font-size:12.5px;">${esc(c.styleLabel || `封面 ${c.code || idx + 1}`)}</b>
+            ${isSelected ? '<span class="badge badge-green">已选定</span>' : ''}
+          </div>
+          <div style="width:100%;aspect-ratio:9/16;max-height:320px;overflow:hidden;border-radius:8px;background:#0f172a;display:flex;align-items:center;justify-content:center;">
+            <img src="${esc(imgUrl)}?t=${Date.now()}" alt="封面预览" style="width:100%;height:100%;object-fit:cover;" />
+          </div>
+          <div class="muted" style="font-size:11.5px;">主标：${esc(c.headline || '-')}</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button class="btn btn-sm" onclick="selectTaskCoverChoice(${task.id}, ${idx}, false)">✅ 仅选定此封面</button>
+            <button class="btn btn-sm btn-primary" onclick="selectTaskCoverChoice(${task.id}, ${idx}, true)">🚀 选定此封面并立即发布</button>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+  if (stEl) stEl.textContent = task.cover_approved ? `✅ 当前已审核锁定封面 ${['A', 'B', 'C'][selIdx] || selIdx + 1}` : '请选择最满意的一张正能量主角凸显封面，点击即可锁定或直接静默发布';
+}
+
+window.openCoverPicker = async function openCoverPicker(taskId) {
+  currentCoverPickerTaskId = taskId;
+  const tasks = (state.dashboard && state.dashboard.tasks) || [];
+  let task = tasks.find((x) => Number(x.id) === Number(taskId));
+  if (!task) {
+    toast('未找到该排期任务', 'warn');
+    return;
+  }
+  openModal('coverPickerModal');
+  renderCoverPickerCards(task);
+  const hasCovers = (Array.isArray(task.cover_candidates) && task.cover_candidates.length > 0) ||
+    (task.cover_candidates_json && task.cover_candidates_json !== '[]');
+  if (!hasCovers && (!state.isCloudHosted || state.pcBackendOnline)) {
+    await regenCoversForCurrentTask();
+  }
+};
+
+async function regenCoversForCurrentTask() {
+  if (!currentCoverPickerTaskId) return;
+  const btn = document.getElementById('btnRegenThreeCovers');
+  const stEl = document.getElementById('coverPickerStatus');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 生成3张封面中...'; }
+  if (stEl) stEl.textContent = '⏳ 正在优选 3 个高亮主角关键帧并合成正能量无遮挡封面...';
+  try {
+    const res = await api(`/api/accounts/${state.currentAccountId}/tasks/${currentCoverPickerTaskId}/generate-covers`, {
+      method: 'POST',
+      body: { pushWeb: true },
+    });
+    toast('🎨 已生成 3 张正能量主角凸显备选封面！', 'success');
+    await loadDashboard();
+    const updatedTask = ((state.dashboard && state.dashboard.tasks) || []).find((x) => Number(x.id) === Number(currentCoverPickerTaskId));
+    if (updatedTask) renderCoverPickerCards(updatedTask);
+  } catch (e) {
+    if (stEl) stEl.textContent = `⚠️ 生成失败：${e.message}`;
+    toast(e.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 重新生成3张封面'; }
+  }
+}
+
+window.selectTaskCoverChoice = async function selectTaskCoverChoice(taskId, coverIndex, publishNow) {
+  const stEl = document.getElementById('coverPickerStatus');
+  if (stEl) stEl.textContent = publishNow ? '⏳ 正在锁定所选封面并静默发布到快手...' : '⏳ 正在锁定所选封面...';
+  try {
+    if (state.isCloudHosted && !state.pcBackendOnline) {
+      await sendMobileCloudCommand({
+        selectCoverCmd: {
+          requestedAt: new Date().toISOString(),
+          accountId: state.currentAccountId,
+          taskId,
+          coverIndex,
+          publishNow: Boolean(publishNow),
+        },
+      });
+      const msg = publishNow
+        ? `☁️ 已选定封面 ${['A', 'B', 'C'][coverIndex]} 并下发立即发布指令！电脑 30 秒内用该封面静默发出`
+        : `☁️ 已选定封面 ${['A', 'B', 'C'][coverIndex]}！电脑 30 秒内自动同步锁定`;
+      if (stEl) stEl.textContent = msg;
+      toast(msg, 'success');
+      return;
+    }
+    const res = await api(`/api/accounts/${state.currentAccountId}/tasks/${taskId}/select-cover`, {
+      method: 'POST',
+      body: { coverIndex, publishNow: Boolean(publishNow), pushWeb: true },
+    });
+    if (stEl) stEl.textContent = res.message || '✅ 封面已锁定';
+    toast(res.message || '✅ 封面已锁定', res.published || !publishNow ? 'success' : 'warn');
+    await loadDashboard();
+    const updatedTask = ((state.dashboard && state.dashboard.tasks) || []).find((x) => Number(x.id) === Number(taskId));
+    if (updatedTask) renderCoverPickerCards(updatedTask);
+  } catch (e) {
+    if (stEl) stEl.textContent = `⚠️ 操作失败：${e.message}`;
+    toast(e.message, 'error');
+  }
+};
+
 window.auditTask = async function auditTask(taskId) {
   try {
     const res = await api(`/api/tasks/${taskId}/audit`, { method: 'POST' });
@@ -1932,6 +2077,9 @@ function bindEvents() {
   const btnForceTop2 = document.getElementById('btnForcePublishTopInGate');
   if (btnForceTop1) btnForceTop1.addEventListener('click', () => handleForcePublishTop(btnForceTop1));
   if (btnForceTop2) btnForceTop2.addEventListener('click', () => handleForcePublishTop(btnForceTop2));
+
+  const btnRegenCov = document.getElementById('btnRegenThreeCovers');
+  if (btnRegenCov) btnRegenCov.addEventListener('click', () => regenCoversForCurrentTask());
 
   const btnVerifyApp = document.getElementById('btnVerifyApprovedDramas');
   if (btnVerifyApp) {

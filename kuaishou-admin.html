@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>快手短剧智能选品与择机发布查阅台</title>
-  <link rel="stylesheet" href="./kuaishou-studio/styles.css?v=202612171030" />
+  <link rel="stylesheet" href="./kuaishou-studio/styles.css?v=202612171040" />
   <script src="/vendor/echarts.min.js"></script>
 </head>
 <body>
@@ -854,7 +854,25 @@
   </div>
 </div>
 
+<!-- ==================== MODAL: 3 POSITIVE-ENERGY COVER PICKER ==================== -->
+<div class="modal-backdrop" id="coverPickerModal">
+  <div class="modal" style="max-width:860px;">
+    <div class="modal-header">
+      <div>
+        <h3 style="font-size:16px;" id="coverPickerTitle">🎨 正能量主体凸显 · 3张备选封面审核选图</h3>
+        <div class="muted" style="font-size:12px;margin-top:2px;">自动优选高清明亮人物关键帧 · 主角居中 100% 无遮挡 · 零违禁正能量文案（过 AI 审推入流量池）</div>
+      </div>
+      <div class="flex-row">
+        <button class="btn btn-sm btn-blue" id="btnRegenThreeCovers">🔄 重新生成3张封面</button>
+        <button class="btn btn-sm" onclick="closeModal('coverPickerModal')">✕</button>
+      </div>
+    </div>
+    <div id="coverPickerGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px;"></div>
+    <div id="coverPickerStatus" class="muted" style="margin-top:10px;font-size:12.5px;"></div>
+  </div>
+</div>
+
 <div class="toast-container" id="toastContainer"></div>
-<script src="./kuaishou-studio/app.js?v=202612171030"></script>
+<script src="./kuaishou-studio/app.js?v=202612171040"></script>
 </body>
 </html>

@@ -468,7 +468,7 @@ function getTodayLedgerProvinces(accountId, dateStr) {
   return provs;
 }
 
-async function downloadValidImages(page, urls, outDir, usedImgHashes) {
+async function downloadValidImages(ctx, page, urls, outDir, usedImgHashes) {
   fs.mkdirSync(outDir, { recursive: true });
   const saved = [];
   for (const u of urls) {
@@ -476,25 +476,39 @@ async function downloadValidImages(page, urls, outDir, usedImgHashes) {
     if (!u || !u.startsWith('http')) continue;
     if (/avatar|emoji|icon|logo|qrcode|erweima|gif(\?|$)/i.test(u)) continue;
     try {
-      // Download via browser context (inherits Toutiao cookies & referer, converts any webp/png/jpeg cleanly via canvas to high-res JPEG!)
-      const b64 = await page.evaluate(async (imgUrl) => {
+      // Download via Playwright ctx.request (Node.js side — ZERO browser CORS blocks, inherits cookies!)
+      const resp = await ctx.request.get(u, {
+        timeout: 12000,
+        headers: {
+          Referer: 'https://www.toutiao.com/',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        },
+      });
+      if (!resp.ok()) continue;
+      const buf = await resp.body();
+      if (!buf || buf.length < 8000) continue;
+      const ct = (resp.headers()['content-type'] || 'image/jpeg').split(';')[0].trim();
+      const srcDataUrl = `data:${ct.startsWith('image/') ? ct : 'image/jpeg'};base64,${buf.toString('base64')}`;
+
+      // Decode & quality-check any format (JPEG/PNG/WebP/HEIC-supported) to crisp JPEG via local canvas (same-origin = ZERO CORS!)
+      const b64 = await page.evaluate(async (dataUrlIn) => {
         try {
-          const resp = await fetch(imgUrl, { credentials: 'include' });
-          if (!resp.ok) return null;
-          const blob = await resp.blob();
+          const r = await fetch(dataUrlIn);
+          const blob = await r.blob();
           const bmp = await createImageBitmap(blob);
           const w = bmp.width;
           const h = bmp.height;
-          if (w < 420 || h < 240) { bmp.close(); return null; }
+          if (w < 380 || h < 220) { bmp.close(); return null; }
           const ratio = w / h;
-          if (ratio < 0.55 || ratio > 2.6) { bmp.close(); return null; }
+          if (ratio < 0.50 || ratio > 2.8) { bmp.close(); return null; }
           const canvas = document.createElement('canvas');
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(bmp, 0, 0);
+          const c = canvas.getContext('2d');
+          c.fillStyle = '#ffffff';
+          c.fillRect(0, 0, w, h);
+          c.drawImage(bmp, 0, 0);
           bmp.close();
-          // Quick blank/pure-white or pure-gray radar check
           const sm = document.createElement('canvas');
           sm.width = 48; sm.height = 36;
           const sctx = sm.getContext('2d');
@@ -511,16 +525,16 @@ async function downloadValidImages(page, urls, outDir, usedImgHashes) {
           }
           const meanSat = satSum / totalPx;
           const whiteFrac = whiteCnt / totalPx;
-          if (whiteFrac > 0.88) return null; // blank/empty screenshot
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-          return { dataUrl, w, h, meanSat: Number(meanSat.toFixed(1)), ratio: Number(ratio.toFixed(2)) };
+          if (whiteFrac > 0.90) return null;
+          const outUrl = canvas.toDataURL('image/jpeg', 0.92);
+          return { dataUrl: outUrl, w, h, meanSat: Number(meanSat.toFixed(1)), ratio: Number(ratio.toFixed(2)) };
         } catch {
           return null;
         }
-      }, u);
+      }, srcDataUrl);
       if (!b64 || !b64.dataUrl) continue;
       const raw = Buffer.from(b64.dataUrl.replace(/^data:image\/jpeg;base64,/, ''), 'base64');
-      if (raw.length < 12000) continue;
+      if (raw.length < 10000) continue;
       const hash = crypto.createHash('md5').update(raw).digest('hex');
       if (usedImgHashes.has(hash)) continue;
       usedImgHashes.add(hash);
@@ -974,6 +988,36 @@ async function main() {
         }
       }
 
+      // Pass 3: Ensure both accounts fill cleanly if still short (strictly ZERO duplicate originId & title similarity < 0.34)
+      if (selected.length < targetTotal) {
+        for (let round = 0; round < targetTotal; round++) {
+          let madeProgress = false;
+          for (const acc of activeAccounts) {
+            if (selected.length >= targetTotal) break;
+            if (accAssignedCount[acc.id] >= perAccQuota[acc.id]) continue;
+            const best = enriched
+              .filter(c => {
+                if (pickedIds.has(c.id)) return false;
+                for (const st of selectedTitles) {
+                  if (titleSimilarity(c.title, st) >= 0.34) return false;
+                }
+                return true;
+              })
+              .sort((a, b) => accountAffinity(b, acc) - accountAffinity(a, acc))[0];
+            if (best) {
+              pickedIds.add(best.id);
+              selectedTitles.push(best.title);
+              best._targetAcc = acc.id;
+              best._targetAccName = acc.name;
+              selected.push(best);
+              accAssignedCount[acc.id] += 1;
+              madeProgress = true;
+            }
+          }
+          if (!madeProgress) break;
+        }
+      }
+
       // Download clean unique images & build final articles.json entries
       const styleState = { lastStyle: '', usedCounts: {}, exclaimCount: 0, digitStartCount: 0 };
       const usedImgHashes = new Set();
@@ -987,7 +1031,7 @@ async function main() {
 
         let savedImgs = [];
         if (!dryRun) {
-          savedImgs = await downloadValidImages(page, item.allImgUrls, imgDir, usedImgHashes);
+          savedImgs = await downloadValidImages(ctx, page, item.allImgUrls, imgDir, usedImgHashes);
           if (!savedImgs.length) continue;
         }
 

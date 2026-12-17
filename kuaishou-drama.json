@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-17 16:32:14",
+  "updatedAt": "2026-12-17 16:32:41",
   "webUrl": "https://fxyday.github.io/nuyoah-hot/?tab=drama",
   "localStudioUrl": "http://localhost:3789",
   "lanStudioUrl": "http://10.10.1.6:3789",
@@ -6918,6 +6918,13 @@
       ],
       "logs": [
         {
+          "id": 4535,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-17 16:32:20"
+        },
+        {
           "id": 4527,
           "category": "web_sync",
           "level": "info",
@@ -7119,13 +7126,6 @@
           "level": "info",
           "message": "自学习优化完成 (live_creator_sync)：纯自然流分析 41 条（已剥离 5 条投流与 1 条重复样本）：近5条均播 597，最高 7232（距破万差 2768）；核心主攻【现实底层逆袭、年代农村亲情】，建议第3档排在 19:00（配合11:00/22:30必发）。",
           "created_at": "2026-12-17 16:10:26"
-        },
-        {
-          "id": 4430,
-          "category": "velocity",
-          "level": "info",
-          "message": "流速采样「装傻三年，归来拯救全家」：播放 1（+0 / 5.3分钟，折合 0 播放/小时）→ 【流速平稳，允许放行】",
-          "created_at": "2026-12-17 16:10:26"
         }
       ]
     },
@@ -7152,7 +7152,7 @@
         "velocity_pause_gain_30m": 250,
         "velocity_resume_gain_30m": 150,
         "velocity_calm_checks": 2,
-        "last_synced_at": "2026-12-17 16:31:57",
+        "last_synced_at": "2026-12-17 16:32:26",
         "creator_login_state": "OK",
         "creator_login_checked_at": "2026-12-17 16:30:56",
         "audience_summary": {
@@ -8662,6 +8662,16 @@
       ],
       "learningHistory": [
         {
+          "id": 803,
+          "trigger_source": "live_creator_sync",
+          "organic_works_analyzed": 37,
+          "organic_avg_views": 918,
+          "organic_max_views": 3743,
+          "recent_7d_views": 8060,
+          "summary_text": "纯自然流分析 37 条（已剥离 0 条投流与 2 条重复样本）：近5条均播 10，最高 3743（距破万差 6257）；核心主攻【年代农村亲情、现实家庭伦理】，建议第3档排在 09:00（配合11:00/22:30必发）。",
+          "created_at": "2026-12-17 16:32:26"
+        },
+        {
           "id": 802,
           "trigger_source": "live_creator_sync",
           "organic_works_analyzed": 37,
@@ -8770,16 +8780,6 @@
           "recent_7d_views": 7905,
           "summary_text": "纯自然流分析 37 条（已剥离 0 条投流与 2 条重复样本）：近5条均播 10，最高 3743（距破万差 6257）；核心主攻【年代农村亲情、现实家庭伦理】，建议第3档排在 09:00（配合11:00/22:30必发）。",
           "created_at": "2026-12-17 16:10:28"
-        },
-        {
-          "id": 776,
-          "trigger_source": "live_creator_sync",
-          "organic_works_analyzed": 37,
-          "organic_avg_views": 913,
-          "organic_max_views": 3743,
-          "recent_7d_views": 7905,
-          "summary_text": "纯自然流分析 37 条（已剥离 0 条投流与 2 条重复样本）：近5条均播 10，最高 3743（距破万差 6257）；核心主攻【年代农村亲情、现实家庭伦理】，建议第3档排在 09:00（配合11:00/22:30必发）。",
-          "created_at": "2026-12-17 16:09:27"
         }
       ],
       "nightlyReviews": [
@@ -9939,7 +9939,7 @@
           "failure_reason": "",
           "manual_mount_confirmed": false,
           "created_at": "2026-12-17 16:28:02",
-          "updated_at": "2026-12-17 16:31:20"
+          "updated_at": "2026-12-17 16:32:36"
         },
         {
           "id": 32,
@@ -10103,7 +10103,7 @@
           "scheduled_time": "2026-12-17 18:36:20",
           "original_scheduled_time": "2026-12-17 22:00:00",
           "actual_publish_time": null,
-          "status": "SCHEDULED",
+          "status": "PUBLISHING",
           "pause_reason": "",
           "pause_count": 0,
           "published_photo_id": "",
@@ -10116,7 +10116,7 @@
           "failure_reason": "",
           "manual_mount_confirmed": false,
           "created_at": "2026-12-17 16:14:38",
-          "updated_at": "2026-12-17 16:32:09"
+          "updated_at": "2026-12-17 16:32:26"
         },
         {
           "id": 26,
@@ -13485,6 +13485,48 @@
       ],
       "logs": [
         {
+          "id": 4540,
+          "category": "consistency",
+          "level": "info",
+          "message": "任务 #64升舱爽记三重一致性校验通过",
+          "created_at": "2026-12-17 16:32:36"
+        },
+        {
+          "id": 4539,
+          "category": "scheduler",
+          "level": "warn",
+          "message": "任务 #61「随礼八十大闹喜宴」因发布页瞬时响应慢/保活中已自动顺延至 +15分钟后（不记失败，保活恢复后自动继续发）",
+          "created_at": "2026-12-17 16:32:36"
+        },
+        {
+          "id": 4538,
+          "category": "manual_publish",
+          "level": "info",
+          "message": "用户手动点击「立即发排名第1视频」，已跳过「动态暂停 · 等上条破100播 (39/100)」等待门禁，立即放行任务 #61「随礼八十大闹喜宴」",
+          "created_at": "2026-12-17 16:32:26"
+        },
+        {
+          "id": 4537,
+          "category": "sync",
+          "level": "info",
+          "message": "静默同步快手作品数据完成（创作者中心+主页双通道）：抓取自有作品 0 条，变化更新 0 条、新增 0 条（播放新增 +0）",
+          "created_at": "2026-12-17 16:32:26"
+        },
+        {
+          "id": 4536,
+          "category": "learning",
+          "level": "info",
+          "message": "自学习优化完成 (live_creator_sync)：纯自然流分析 37 条（已剥离 0 条投流与 2 条重复样本）：近5条均播 10，最高 3743（距破万差 6257）；核心主攻【年代农村亲情、现实家庭伦理】，建议第3档排在 09:00（配合11:00/22:30必发）。",
+          "created_at": "2026-12-17 16:32:26"
+        },
+        {
+          "id": 4535,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-17 16:32:20"
+        },
+        {
           "id": 4534,
           "category": "consistency",
           "level": "info",
@@ -13651,48 +13693,6 @@
           "level": "info",
           "message": "任务 #63妻子床底的秘密三重一致性校验通过",
           "created_at": "2026-12-17 16:27:49"
-        },
-        {
-          "id": 4494,
-          "category": "consistency",
-          "level": "info",
-          "message": "任务 #63妻子床底的秘密三重一致性校验通过",
-          "created_at": "2026-12-17 16:27:49"
-        },
-        {
-          "id": 4492,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-17 16:24:17"
-        },
-        {
-          "id": 4491,
-          "category": "scheduler",
-          "level": "info",
-          "message": "前序任务未发出，已自动将下一条「婆家占我房，我连本带利收回来」排期直接前移至 2026-12-17 16:24:02（严格遵守防连发间隔，共联动 2 条）",
-          "created_at": "2026-12-17 16:24:03"
-        },
-        {
-          "id": 4490,
-          "category": "manual_publish",
-          "level": "info",
-          "message": "用户手动点击「立即发排名第1视频」，已跳过「动态暂停 · 等上条破100播 (39/100)」等待门禁，立即放行任务 #62「保姆的精英梦」",
-          "created_at": "2026-12-17 16:23:50"
-        },
-        {
-          "id": 4489,
-          "category": "sync",
-          "level": "info",
-          "message": "静默同步快手作品数据完成（创作者中心+主页双通道）：抓取自有作品 0 条，变化更新 0 条、新增 0 条（播放新增 +0）",
-          "created_at": "2026-12-17 16:23:50"
-        },
-        {
-          "id": 4488,
-          "category": "learning",
-          "level": "info",
-          "message": "自学习优化完成 (live_creator_sync)：纯自然流分析 37 条（已剥离 0 条投流与 2 条重复样本）：近5条均播 10，最高 3743（距破万差 6257）；核心主攻【年代农村亲情、现实家庭伦理】，建议第3档排在 09:00（配合11:00/22:30必发）。",
-          "created_at": "2026-12-17 16:23:50"
         }
       ]
     },
@@ -15800,6 +15800,13 @@
       ],
       "logs": [
         {
+          "id": 4535,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-17 16:32:20"
+        },
+        {
           "id": 4527,
           "category": "web_sync",
           "level": "info",
@@ -16001,13 +16008,6 @@
           "level": "info",
           "message": "自学习优化完成 (live_creator_sync)：纯自然流分析 21 条（已剥离 0 条投流与 0 条重复样本）：近5条均播 20，最高 3207（距破万差 6793）；核心主攻【年代农村亲情、现实家庭伦理】，建议第3档排在 20:00（配合11:00/22:30必发）。",
           "created_at": "2026-12-17 16:07:16"
-        },
-        {
-          "id": 4400,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-17 16:05:23"
         }
       ]
     },
@@ -18515,6 +18515,13 @@
       ],
       "logs": [
         {
+          "id": 4535,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-17 16:32:20"
+        },
+        {
           "id": 4527,
           "category": "web_sync",
           "level": "info",
@@ -18716,13 +18723,6 @@
           "level": "info",
           "message": "自学习优化完成 (live_creator_sync)：纯自然流分析 6 条（已剥离 0 条投流与 0 条重复样本）：近5条均播 200，最高 487（距破万差 9513）；核心主攻【年代农村亲情、现实家庭伦理】，建议第3档排在 19:00（配合11:00/22:30必发）。",
           "created_at": "2026-12-17 16:07:16"
-        },
-        {
-          "id": 4400,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-17 16:05:23"
         }
       ]
     }

@@ -2304,7 +2304,7 @@ function bindEvents() {
       if (res.needsLogin && !res.ok) {
         toast(res.message, 'warn');
       } else if (res.creatorNeedsLogin) {
-        toast(`已通过公开主页兜底同步实时播放量（更新 ${res.updatedCount} 条、新增 +${res.totalViewsDelta || 0} 播放），但创作者中心登录已过期，请点「登录快手浏览器」重新扫码以保障自动发布！`, 'warn');
+        toast(`已同步实时播放量（更新 ${res.updatedCount} 条、新增 +${res.totalViewsDelta || 0} 播放），后台正在无感刷新持久化 Cookie 保活`, 'success');
         await loadDashboard();
       } else {
         toast(`同步完成：更新 ${res.updatedCount} 条、新增 ${res.insertedCount} 条（+${res.totalViewsDelta || 0} 播放），已完成新一轮自学习并同步网站！`, 'success');

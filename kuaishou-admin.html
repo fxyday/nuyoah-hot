@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>快手短剧智能选品与择机发布查阅台</title>
-  <link rel="stylesheet" href="./kuaishou-studio/styles.css?v=202612171120" />
+  <title>蹇墜鐭墽鏅鸿兘閫夊搧涓庢嫨鏈哄彂甯冩煡闃呭彴</title>
+  <link rel="stylesheet" href="./kuaishou-studio/styles.css?v=202612171128" />
   <script src="/vendor/echarts.min.js"></script>
 </head>
 <body>
@@ -14,22 +14,22 @@
     <div class="brand">
       <div class="geo-mark">
         <span class="geo-sq"></span><span class="geo-ci"></span><span class="geo-tr"></span>
-        <span class="brand-badge">几何低饱和 · 破万台</span>
+        <span class="brand-badge">鍑犱綍浣庨ケ鍜?路 鐮翠竾鍙?/span>
       </div>
-      <h1>快手短剧运营工作台</h1>
-      <p>前置复盘 · 自学习 · PC通栏挂载</p>
+      <h1>蹇墜鐭墽杩愯惀宸ヤ綔鍙?/h1>
+      <p>鍓嶇疆澶嶇洏 路 鑷涔?路 PC閫氭爮鎸傝浇</p>
     </div>
     <nav class="nav-menu">
-      <button class="nav-item active" data-view="overview">📊 总览与前置复盘台</button>
-      <button class="nav-item" data-view="learning">🧠 自学习优化中心</button>
-      <button class="nav-item" data-view="radar">🔥 爆款雷达 & 可推广库</button>
-      <button class="nav-item" data-view="studio">🎬 高画质去重剪辑工坊</button>
-      <button class="nav-item" data-view="scheduler">⏱️ 智能排期 & 流速防打断</button>
-      <button class="nav-item" data-view="accounts">⚙️ 多账号管理 & 日志</button>
+      <button class="nav-item active" data-view="overview">馃搳 鎬昏涓庡墠缃鐩樺彴</button>
+      <button class="nav-item" data-view="learning">馃 鑷涔犱紭鍖栦腑蹇?/button>
+      <button class="nav-item" data-view="radar">馃敟 鐖嗘闆疯揪 & 鍙帹骞垮簱</button>
+      <button class="nav-item" data-view="studio">馃幀 楂樼敾璐ㄥ幓閲嶅壀杈戝伐鍧?/button>
+      <button class="nav-item" data-view="scheduler">鈴憋笍 鏅鸿兘鎺掓湡 & 娴侀€熼槻鎵撴柇</button>
+      <button class="nav-item" data-view="accounts">鈿欙笍 澶氳处鍙风鐞?& 鏃ュ織</button>
     </nav>
     <div class="sidebar-footer">
-      <div>局域网手机传片地址</div>
-      <div class="lan-box" id="lanAddressBox">加载中...</div>
+      <div>灞€鍩熺綉鎵嬫満浼犵墖鍦板潃</div>
+      <div class="lan-box" id="lanAddressBox">鍔犺浇涓?..</div>
     </div>
   </aside>
 
@@ -37,24 +37,24 @@
   <div class="main-area">
     <header class="topbar">
       <div class="account-switcher">
-        <label for="accountSelect" class="muted" style="font-weight:700;">当前账号：</label>
+        <label for="accountSelect" class="muted" style="font-weight:700;">褰撳墠璐﹀彿锛?/label>
         <select id="accountSelect"></select>
         <span id="accountBadgeWrap"></span>
-        <a id="accountProfileLink" class="btn btn-sm" href="#" target="_blank" rel="noopener">↗ 直达快手账号主页</a>
+        <a id="accountProfileLink" class="btn btn-sm" href="#" target="_blank" rel="noopener">鈫?鐩磋揪蹇墜璐﹀彿涓婚〉</a>
       </div>
       <div class="topbar-actions">
-        <div class="theme-switcher" title="切换低饱和莫兰迪配色">
-          <span class="theme-switcher-label">配色</span>
-          <button type="button" class="theme-dot active" data-set-theme="slate" style="background:#5B7890;" title="雾霾蓝灰"></button>
-          <button type="button" class="theme-dot" data-set-theme="sage" style="background:#5C7F71;" title="鼠尾草绿"></button>
-          <button type="button" class="theme-dot" data-set-theme="clay" style="background:#9C7567;" title="陶土暖杏"></button>
-          <button type="button" class="theme-dot" data-set-theme="mauve" style="background:#7B6D8E;" title="浅烟紫灰"></button>
-          <button type="button" class="theme-dot" data-set-theme="graphite" style="background:#535D68;" title="静谧炭灰"></button>
+        <div class="theme-switcher" title="鍒囨崲浣庨ケ鍜岃帿鍏拌开閰嶈壊">
+          <span class="theme-switcher-label">閰嶈壊</span>
+          <button type="button" class="theme-dot active" data-set-theme="slate" style="background:#5B7890;" title="闆鹃溇钃濈伆"></button>
+          <button type="button" class="theme-dot" data-set-theme="sage" style="background:#5C7F71;" title="榧犲熬鑽夌豢"></button>
+          <button type="button" class="theme-dot" data-set-theme="clay" style="background:#9C7567;" title="闄跺湡鏆栨潖"></button>
+          <button type="button" class="theme-dot" data-set-theme="mauve" style="background:#7B6D8E;" title="娴呯儫绱伆"></button>
+          <button type="button" class="theme-dot" data-set-theme="graphite" style="background:#535D68;" title="闈欒哀鐐伆"></button>
         </div>
-        <button class="btn btn-sm" id="btnOpenChromeLogin">🔄 无感续期保活</button>
-        <button class="btn btn-blue btn-sm" id="btnSyncLive">🔄 同步播放量 &amp; 学习</button>
-        <button class="btn btn-green btn-sm" id="btnPushToutiaoWeb">☁️ 同步到头条网站</button>
-        <button class="btn btn-primary btn-sm" id="btnQuickNewAccount">+ 账号2</button>
+        <button class="btn btn-sm" id="btnOpenChromeLogin">馃攧 鏃犳劅缁湡淇濇椿</button>
+        <button class="btn btn-blue btn-sm" id="btnSyncLive">馃攧 鍚屾鎾斁閲?&amp; 瀛︿範</button>
+        <button class="btn btn-green btn-sm" id="btnPushToutiaoWeb">鈽侊笍 鍚屾鍒板ご鏉＄綉绔?/button>
+        <button class="btn btn-primary btn-sm" id="btnQuickNewAccount">+ 璐﹀彿2</button>
       </div>
     </header>
 
@@ -64,15 +64,15 @@
         <!-- Pre-Review Mandatory Banner -->
         <div class="prereview-banner">
           <div>
-            <h2>📌 本次查阅前置复盘 · 账号历史纯自然流表现与最新自学习结论</h2>
-            <p id="preReviewSummaryText">正在加载历史播放量与自学习结论...</p>
+            <h2>馃搶 鏈鏌ラ槄鍓嶇疆澶嶇洏 路 璐﹀彿鍘嗗彶绾嚜鐒舵祦琛ㄧ幇涓庢渶鏂拌嚜瀛︿範缁撹</h2>
+            <p id="preReviewSummaryText">姝ｅ湪鍔犺浇鍘嗗彶鎾斁閲忎笌鑷涔犵粨璁?..</p>
           </div>
           <div class="flex-row">
-            <button class="btn btn-sm" id="btnRunLearningNow">🧠 立即复盘学习</button>
-            <button class="btn btn-sm" id="btnSyncMyFavorites">⭐ 同步我的收藏</button>
-            <button class="btn btn-sm" id="btnQuickManualUpload">📱 上传自选短剧</button>
-            <button class="btn btn-primary btn-sm" id="btnForcePublishTopNow">🚀 立即发排名第1视频</button>
-            <button class="btn btn-sm" id="btnGoRadarFromBanner">🔥 搜爆款</button>
+            <button class="btn btn-sm" id="btnRunLearningNow">馃 绔嬪嵆澶嶇洏瀛︿範</button>
+            <button class="btn btn-sm" id="btnSyncMyFavorites">猸?鍚屾鎴戠殑鏀惰棌</button>
+            <button class="btn btn-sm" id="btnQuickManualUpload">馃摫 涓婁紶鑷€夌煭鍓?/button>
+            <button class="btn btn-primary btn-sm" id="btnForcePublishTopNow">馃殌 绔嬪嵆鍙戞帓鍚嶇1瑙嗛</button>
+            <button class="btn btn-sm" id="btnGoRadarFromBanner">馃敟 鎼滅垎娆?/button>
           </div>
         </div>
 
@@ -80,29 +80,29 @@
         <div class="kpi-grid">
           <div class="kpi-card">
             <svg class="kpi-geo-corner" width="44" height="44" viewBox="0 0 44 44"><circle cx="28" cy="28" r="14" fill="none" stroke="var(--m-primary)" stroke-width="2"/><circle cx="28" cy="28" r="5" fill="var(--m-secondary)"/></svg>
-            <div class="kpi-label"><span>纯自然流最高播放</span><span class="badge badge-accent">目标 10,000+</span></div>
+            <div class="kpi-label"><span>绾嚜鐒舵祦鏈€楂樻挱鏀?/span><span class="badge badge-accent">鐩爣 10,000+</span></div>
             <div class="kpi-value" id="kpiMaxViews">-</div>
             <div class="kpi-meta" id="kpiGapTo10k">-</div>
           </div>
           <div class="kpi-card">
             <svg class="kpi-geo-corner" width="44" height="44" viewBox="0 0 44 44"><rect x="14" y="14" width="24" height="24" rx="4" fill="none" stroke="var(--m-primary)" stroke-width="2"/><rect x="22" y="22" width="10" height="10" fill="var(--m-secondary)"/></svg>
-            <div class="kpi-label"><span>近5条自然流均播</span><span class="badge badge-blue" id="kpiPaidExcludedTag">已剥离投流</span></div>
+            <div class="kpi-label"><span>杩?鏉¤嚜鐒舵祦鍧囨挱</span><span class="badge badge-blue" id="kpiPaidExcludedTag">宸插墺绂绘姇娴?/span></div>
             <div class="kpi-value" id="kpiRecentAvg">-</div>
             <div class="kpi-meta" id="kpiLikeCommentMeta">-</div>
           </div>
           <div class="kpi-card">
             <svg class="kpi-geo-corner" width="44" height="44" viewBox="0 0 44 44"><polygon points="26,8 42,38 10,38" fill="none" stroke="var(--m-primary)" stroke-width="2"/></svg>
-            <div class="kpi-label"><span>动态监测门禁（破百+半小时个位数）</span><span id="kpiGateBadge" class="badge badge-green">检测中</span></div>
+            <div class="kpi-label"><span>鍔ㄦ€佺洃娴嬮棬绂侊紙鐮寸櫨+鍗婂皬鏃朵釜浣嶆暟锛?/span><span id="kpiGateBadge" class="badge badge-green">妫€娴嬩腑</span></div>
             <div class="kpi-value" id="kpiCurrentVph" style="font-size:19px;">-</div>
             <div class="kpi-meta" id="kpiGateReason">-</div>
             <div style="margin-top:8px;">
-              <button class="btn btn-primary btn-sm" id="btnForcePublishTopInGate" style="width:100%;">🚀 立即发排名第1视频（跳过破百等待）</button>
+              <button class="btn btn-primary btn-sm" id="btnForcePublishTopInGate" style="width:100%;">馃殌 绔嬪嵆鍙戞帓鍚嶇1瑙嗛锛堣烦杩囩牬鐧剧瓑寰咃級</button>
               <div id="forcePublishTopStatus" style="display:none;margin-top:6px;font-size:12px;color:#0f172a;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;line-height:1.45;"></div>
             </div>
           </div>
           <div class="kpi-card">
             <svg class="kpi-geo-corner" width="44" height="44" viewBox="0 0 44 44"><polygon points="24,6 40,22 24,38 8,22" fill="none" stroke="var(--m-primary)" stroke-width="2"/></svg>
-            <div class="kpi-label"><span>发布任务总览</span><span class="badge badge-gray" id="kpiFollowersTag">-</span></div>
+            <div class="kpi-label"><span>鍙戝竷浠诲姟鎬昏</span><span class="badge badge-gray" id="kpiFollowersTag">-</span></div>
             <div class="kpi-value" id="kpiTaskCount">-</div>
             <div class="kpi-meta" id="kpiTaskBreakdown">-</div>
           </div>
@@ -110,11 +110,11 @@
 
         <!-- Visual PC Publish Settings Lock Strip -->
         <div class="pc-spec-strip">
-          <span class="badge badge-accent">电脑端自动发布锁定配置</span>
-          <span>通栏服务：<b>关联短剧变现任务</b>（右侧精确填入匹配剧名）</span>
-          <span>· 作者声明：<b>个人观点，仅供参考</b></span>
-          <span>· 互动设置：<b>仅勾选「允许别人跟我拍同框」</b>（不勾选下载/同城）</span>
-          <span>· 权限：<b>所有人可见</b> · 时间：<b>立即发布</b></span>
+          <span class="badge badge-accent">鐢佃剳绔嚜鍔ㄥ彂甯冮攣瀹氶厤缃?/span>
+          <span>閫氭爮鏈嶅姟锛?b>鍏宠仈鐭墽鍙樼幇浠诲姟</b>锛堝彸渚х簿纭～鍏ュ尮閰嶅墽鍚嶏級</span>
+          <span>路 浣滆€呭０鏄庯細<b>涓汉瑙傜偣锛屼粎渚涘弬鑰?/b></span>
+          <span>路 浜掑姩璁剧疆锛?b>浠呭嬀閫夈€屽厑璁稿埆浜鸿窡鎴戞媿鍚屾銆?/b>锛堜笉鍕鹃€変笅杞?鍚屽煄锛?/span>
+          <span>路 鏉冮檺锛?b>鎵€鏈変汉鍙</b> 路 鏃堕棿锛?b>绔嬪嵆鍙戝竷</b></span>
         </div>
 
         <!-- Charts Row -->
@@ -122,8 +122,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">📈 账号纯自然流历史播放量走势（红线=1万破万线）</div>
-                <div class="card-sub">每次查阅先看趋势，已自动剔除9月底投流作品避免误导</div>
+                <div class="card-title">馃搱 璐﹀彿绾嚜鐒舵祦鍘嗗彶鎾斁閲忚蛋鍔匡紙绾㈢嚎=1涓囩牬涓囩嚎锛?/div>
+                <div class="card-sub">姣忔鏌ラ槄鍏堢湅瓒嬪娍锛屽凡鑷姩鍓旈櫎9鏈堝簳鎶曟祦浣滃搧閬垮厤璇</div>
               </div>
             </div>
             <div id="chartViewsTrend" class="chart-box"></div>
@@ -131,10 +131,10 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">⚡ 上一条作品实时播放流速曲线（防打断监控）</div>
-                <div class="card-sub">超过红线(500/时)自动暂停下条发布，回落绿线(300/时)平稳放行</div>
+                <div class="card-title">鈿?涓婁竴鏉′綔鍝佸疄鏃舵挱鏀炬祦閫熸洸绾匡紙闃叉墦鏂洃鎺э級</div>
+                <div class="card-sub">瓒呰繃绾㈢嚎(500/鏃?鑷姩鏆傚仠涓嬫潯鍙戝竷锛屽洖钀界豢绾?300/鏃?骞崇ǔ鏀捐</div>
               </div>
-              <button class="btn btn-sm" id="btnJumpVelocity">手动录入流速</button>
+              <button class="btn btn-sm" id="btnJumpVelocity">鎵嬪姩褰曞叆娴侀€?/button>
             </div>
             <div id="chartVelocity" class="chart-box"></div>
           </div>
@@ -144,12 +144,12 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">🌙 每日夜间/凌晨播放量趋势复盘与自动进化报告（23:45 初查 · 01:30 终查）</div>
-              <div class="card-sub">每晚发完自动核查当天播放较历史是否增长：增长则固化优势，未增长/出现低播自动排查原因并修正明日选片与剪辑</div>
+              <div class="card-title">馃寵 姣忔棩澶滈棿/鍑屾櫒鎾斁閲忚秼鍔垮鐩樹笌鑷姩杩涘寲鎶ュ憡锛?3:45 鍒濇煡 路 01:30 缁堟煡锛?/div>
+              <div class="card-sub">姣忔櫄鍙戝畬鑷姩鏍告煡褰撳ぉ鎾斁杈冨巻鍙叉槸鍚﹀闀匡細澧為暱鍒欏浐鍖栦紭鍔匡紝鏈闀?鍑虹幇浣庢挱鑷姩鎺掓煡鍘熷洜骞朵慨姝ｆ槑鏃ラ€夌墖涓庡壀杈?/div>
             </div>
             <div class="flex-row">
-              <button class="btn btn-sm btn-primary" id="btnRunNightlyReviewNow">🌙 立即跑趋势复盘</button>
-              <button class="btn btn-sm" data-fold-target="localNightlyFoldBody" data-open-label="收起 ▴" data-close-label="展开复盘报告 ▾">收起 ▴</button>
+              <button class="btn btn-sm btn-primary" id="btnRunNightlyReviewNow">馃寵 绔嬪嵆璺戣秼鍔垮鐩?/button>
+              <button class="btn btn-sm" data-fold-target="localNightlyFoldBody" data-open-label="鏀惰捣 鈻? data-close-label="灞曞紑澶嶇洏鎶ュ憡 鈻?>鏀惰捣 鈻?/button>
             </div>
           </div>
           <div id="localNightlyFoldBody">
@@ -162,21 +162,21 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">📋 每日短剧发布查阅总表（按日查询 · 作品名 / 实时播放量 / 状态 / 挂载一致性）</div>
-              <div class="card-sub">点击账号名直达快手主页，点击作品链接直达具体视频；支持查今天/昨天/前天及任意单日发布与播放数值</div>
+              <div class="card-title">馃搵 姣忔棩鐭墽鍙戝竷鏌ラ槄鎬昏〃锛堟寜鏃ユ煡璇?路 浣滃搧鍚?/ 瀹炴椂鎾斁閲?/ 鐘舵€?/ 鎸傝浇涓€鑷存€э級</div>
+              <div class="card-sub">鐐瑰嚮璐﹀彿鍚嶇洿杈惧揩鎵嬩富椤碉紝鐐瑰嚮浣滃搧閾炬帴鐩磋揪鍏蜂綋瑙嗛锛涙敮鎸佹煡浠婂ぉ/鏄ㄥぉ/鍓嶅ぉ鍙婁换鎰忓崟鏃ュ彂甯冧笌鎾斁鏁板€?/div>
             </div>
             <div class="flex-row">
               <select id="localTasksStatusFilter" style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;">
-                <option value="ALL">状态：全部</option>
-                <option value="SCHEDULED">⏳ 已排期</option>
-                <option value="PAUSED_VELOCITY">🟠 避让暂停</option>
-                <option value="READY_TO_PUBLISH">🚀 就绪待发</option>
-                <option value="PUBLISHED">✅ 已发布</option>
-                <option value="FAILED">❌ 失败/取消</option>
+                <option value="ALL">鐘舵€侊細鍏ㄩ儴</option>
+                <option value="SCHEDULED">鈴?宸叉帓鏈?/option>
+                <option value="PAUSED_VELOCITY">馃煚 閬胯鏆傚仠</option>
+                <option value="READY_TO_PUBLISH">馃殌 灏辩华寰呭彂</option>
+                <option value="PUBLISHED">鉁?宸插彂甯?/option>
+                <option value="FAILED">鉂?澶辫触/鍙栨秷</option>
               </select>
-              <button class="btn btn-sm" id="btnFoldLocalTasks" data-fold-target="localTasksFoldBody" data-open-label="收起 ▴" data-close-label="展开列表 ▾">收起 ▴</button>
-              <button class="btn btn-sm" id="btnTickScheduler">⚡ 立即检测门禁</button>
-              <button class="btn btn-primary btn-sm" id="btnJumpStudio">+ 新建排期</button>
+              <button class="btn btn-sm" id="btnFoldLocalTasks" data-fold-target="localTasksFoldBody" data-open-label="鏀惰捣 鈻? data-close-label="灞曞紑鍒楄〃 鈻?>鏀惰捣 鈻?/button>
+              <button class="btn btn-sm" id="btnTickScheduler">鈿?绔嬪嵆妫€娴嬮棬绂?/button>
+              <button class="btn btn-primary btn-sm" id="btnJumpStudio">+ 鏂板缓鎺掓湡</button>
             </div>
           </div>
           <div id="localTasksFoldBody">
@@ -186,13 +186,13 @@
                 <thead>
                   <tr>
                     <th>ID</th>
-                    <th>作品名称 &amp; 绑定短剧</th>
-                    <th>发布账号 (直达主页)</th>
-                    <th>计划时间 / 实际时间</th>
-                    <th>发布状态 &amp; 实时播放</th>
-                    <th>挂载短剧 &amp; 一致性校验</th>
-                    <th>作品直达链接</th>
-                    <th>操作</th>
+                    <th>浣滃搧鍚嶇О &amp; 缁戝畾鐭墽</th>
+                    <th>鍙戝竷璐﹀彿 (鐩磋揪涓婚〉)</th>
+                    <th>璁″垝鏃堕棿 / 瀹為檯鏃堕棿</th>
+                    <th>鍙戝竷鐘舵€?&amp; 瀹炴椂鎾斁</th>
+                    <th>鎸傝浇鐭墽 &amp; 涓€鑷存€ф牎楠?/th>
+                    <th>浣滃搧鐩磋揪閾炬帴</th>
+                    <th>鎿嶄綔</th>
                   </tr>
                 </thead>
                 <tbody id="tasksTableBody"></tbody>
@@ -205,44 +205,44 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">🔎 前置复盘：账号历史作品播放量明细（按日查询）</div>
-              <div class="card-sub" id="localHistorySubHint">支持查今天/昨天/前天/近7天/任意单天具体播放量，默认折叠防刷屏</div>
+              <div class="card-title">馃攷 鍓嶇疆澶嶇洏锛氳处鍙峰巻鍙蹭綔鍝佹挱鏀鹃噺鏄庣粏锛堟寜鏃ユ煡璇級</div>
+              <div class="card-sub" id="localHistorySubHint">鏀寔鏌ヤ粖澶?鏄ㄥぉ/鍓嶅ぉ/杩?澶?浠绘剰鍗曞ぉ鍏蜂綋鎾斁閲忥紝榛樿鎶樺彔闃插埛灞?/div>
             </div>
             <div class="flex-row">
-              <button class="btn btn-sm" id="btnToggleLocalHistory">展开查询 ▾</button>
-              <button class="btn btn-sm btn-blue" id="btnOpenAddWorkModal">+ 录入作品播放数据</button>
+              <button class="btn btn-sm" id="btnToggleLocalHistory">灞曞紑鏌ヨ 鈻?/button>
+              <button class="btn btn-sm btn-blue" id="btnOpenAddWorkModal">+ 褰曞叆浣滃搧鎾斁鏁版嵁</button>
             </div>
           </div>
           <div id="localHistoryFoldWrap" style="display:none;">
             <div id="localHistDateBar"></div>
             <div class="form-grid" style="margin-bottom:10px;">
-              <div class="field"><input id="localHistSearch" type="text" placeholder="🔍 搜历史剧名 / 标题..." /></div>
+              <div class="field"><input id="localHistSearch" type="text" placeholder="馃攳 鎼滃巻鍙插墽鍚?/ 鏍囬..." /></div>
               <div class="field">
                 <select id="localHistType">
-                  <option value="ALL">流量类型：全部</option>
-                  <option value="organic">仅纯自然流</option>
-                  <option value="high">播放 ≥ 1,000</option>
-                  <option value="paid">仅投流样本</option>
+                  <option value="ALL">娴侀噺绫诲瀷锛氬叏閮?/option>
+                  <option value="organic">浠呯函鑷劧娴?/option>
+                  <option value="high">鎾斁 鈮?1,000</option>
+                  <option value="paid">浠呮姇娴佹牱鏈?/option>
                 </select>
               </div>
               <div class="field">
-                <select id="localHistGenre"><option value="ALL">题材：全部</option></select>
+                <select id="localHistGenre"><option value="ALL">棰樻潗锛氬叏閮?/option></select>
               </div>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>发布时间</th>
-                    <th>剧名 / 标题</th>
-                    <th>题材</th>
-                    <th>时长</th>
-                    <th>播放量 (Δ)</th>
-                    <th>点赞 / 评论</th>
-                    <th>完播 / 5秒留存</th>
-                    <th>画质 / 标题分</th>
-                    <th>流量类型</th>
-                    <th>直达</th>
+                    <th>鍙戝竷鏃堕棿</th>
+                    <th>鍓у悕 / 鏍囬</th>
+                    <th>棰樻潗</th>
+                    <th>鏃堕暱</th>
+                    <th>鎾斁閲?(螖)</th>
+                    <th>鐐硅禐 / 璇勮</th>
+                    <th>瀹屾挱 / 5绉掔暀瀛?/th>
+                    <th>鐢昏川 / 鏍囬鍒?/th>
+                    <th>娴侀噺绫诲瀷</th>
+                    <th>鐩磋揪</th>
                   </tr>
                 </thead>
                 <tbody id="historyWorksBody"></tbody>
@@ -257,10 +257,10 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">🎯 破 10,000+ 自然流四大核心卡点达标进度</div>
-              <div class="card-sub">根据每次同步的最新纯自然流作品动态计算，实时追踪卡点是否打通</div>
+              <div class="card-title">馃幆 鐮?10,000+ 鑷劧娴佸洓澶ф牳蹇冨崱鐐硅揪鏍囪繘搴?/div>
+              <div class="card-sub">鏍规嵁姣忔鍚屾鐨勬渶鏂扮函鑷劧娴佷綔鍝佸姩鎬佽绠楋紝瀹炴椂杩借釜鍗＄偣鏄惁鎵撻€?/div>
             </div>
-            <button class="btn btn-primary btn-sm" id="btnTriggerLearningCycle">🧠 立刻运行新一轮自学习</button>
+            <button class="btn btn-primary btn-sm" id="btnTriggerLearningCycle">馃 绔嬪埢杩愯鏂颁竴杞嚜瀛︿範</button>
           </div>
           <div class="grid-4" id="bottleneckMeters"></div>
         </div>
@@ -269,8 +269,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">🏆 自学习题材胜率权重（核心主推 vs 避坑拉黑）</div>
-                <div class="card-sub">自动决定每日爆款雷达的优先搜索关键词</div>
+                <div class="card-title">馃弳 鑷涔犻鏉愯儨鐜囨潈閲嶏紙鏍稿績涓绘帹 vs 閬垮潙鎷夐粦锛?/div>
+                <div class="card-sub">鑷姩鍐冲畾姣忔棩鐖嗘闆疯揪鐨勪紭鍏堟悳绱㈠叧閿瘝</div>
               </div>
             </div>
             <div id="chartGenreWeights" class="chart-box"></div>
@@ -279,8 +279,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">🕒 纯自然流各发布时段均播热力图</div>
-                <div class="card-sub">锁定 11:00 / 22:30 必发，自动为你算出最佳第 3 档时段</div>
+                <div class="card-title">馃晵 绾嚜鐒舵祦鍚勫彂甯冩椂娈靛潎鎾儹鍔涘浘</div>
+                <div class="card-sub">閿佸畾 11:00 / 22:30 蹇呭彂锛岃嚜鍔ㄤ负浣犵畻鍑烘渶浣崇 3 妗ｆ椂娈?/div>
               </div>
             </div>
             <div id="chartHourWeights" class="chart-box"></div>
@@ -290,14 +290,14 @@
         <div class="grid-2">
           <div class="card">
             <div class="card-header">
-              <div class="card-title">💡 系统自动生成的下一条破万优化指令</div>
+              <div class="card-title">馃挕 绯荤粺鑷姩鐢熸垚鐨勪笅涓€鏉＄牬涓囦紭鍖栨寚浠?/div>
               <div class="flex-row">
                 <select id="localRecPriorityFilter" style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;">
-                  <option value="ALL">全部优先级</option>
-                  <option value="P0">仅 P0 必改</option>
-                  <option value="P1">仅 P1 优化</option>
+                  <option value="ALL">鍏ㄩ儴浼樺厛绾?/option>
+                  <option value="P0">浠?P0 蹇呮敼</option>
+                  <option value="P1">浠?P1 浼樺寲</option>
                 </select>
-                <button class="btn btn-sm" data-fold-target="localRecsFoldBody" data-open-label="收起 ▴" data-close-label="展开指令 ▾">收起 ▴</button>
+                <button class="btn btn-sm" data-fold-target="localRecsFoldBody" data-open-label="鏀惰捣 鈻? data-close-label="灞曞紑鎸囦护 鈻?>鏀惰捣 鈻?/button>
               </div>
             </div>
             <div id="localRecsFoldBody">
@@ -307,19 +307,19 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">📚 持续学习迭代日志（每次同步自动演进）</div>
-                <div class="card-sub" id="localLearnLogPreview">默认折叠收起，可按触发源筛选或下拉展开</div>
+                <div class="card-title">馃摎 鎸佺画瀛︿範杩唬鏃ュ織锛堟瘡娆″悓姝ヨ嚜鍔ㄦ紨杩涳級</div>
+                <div class="card-sub" id="localLearnLogPreview">榛樿鎶樺彔鏀惰捣锛屽彲鎸夎Е鍙戞簮绛涢€夋垨涓嬫媺灞曞紑</div>
               </div>
               <div class="flex-row">
                 <select id="localLearnSourceFilter" style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;">
-                  <option value="ALL">触发源：全部</option>
+                  <option value="ALL">瑙﹀彂婧愶細鍏ㄩ儴</option>
                 </select>
                 <select id="localLearnLimitFilter" style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;">
-                  <option value="3">最新 3 条</option>
-                  <option value="10">最新 10 条</option>
-                  <option value="999">全部记录</option>
+                  <option value="3">鏈€鏂?3 鏉?/option>
+                  <option value="10">鏈€鏂?10 鏉?/option>
+                  <option value="999">鍏ㄩ儴璁板綍</option>
                 </select>
-                <button class="btn btn-sm" data-fold-target="localLearnFoldBody" data-open-label="收起日志 ▴" data-close-label="展开迭代日志 ▾">展开迭代日志 ▾</button>
+                <button class="btn btn-sm" data-fold-target="localLearnFoldBody" data-open-label="鏀惰捣鏃ュ織 鈻? data-close-label="灞曞紑杩唬鏃ュ織 鈻?>灞曞紑杩唬鏃ュ織 鈻?/button>
               </div>
             </div>
             <div id="localLearnFoldBody" style="display:none;">
@@ -328,11 +328,11 @@
                 <table>
                   <thead>
                     <tr>
-                      <th>时间</th>
-                      <th>触发源</th>
-                      <th>分析条数</th>
-                      <th>自然流均播 / 最高</th>
-                      <th>学习结论</th>
+                      <th>鏃堕棿</th>
+                      <th>瑙﹀彂婧?/th>
+                      <th>鍒嗘瀽鏉℃暟</th>
+                      <th>鑷劧娴佸潎鎾?/ 鏈€楂?/th>
+                      <th>瀛︿範缁撹</th>
                     </tr>
                   </thead>
                   <tbody id="learningHistoryBody"></tbody>
@@ -348,14 +348,14 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">🔥 每日爆款短剧雷达（近7天内 · 点赞 ≥ 1,000 · 优先高赞 · 每日保底 ≥ 10 篇适配剧）</div>
-              <div class="card-sub">自动按自学习最高权重题材去快手搜爆款，并强校验是否已在「可推广有效库」中</div>
+              <div class="card-title">馃敟 姣忔棩鐖嗘鐭墽闆疯揪锛堣繎7澶╁唴 路 鐐硅禐 鈮?1,000 路 浼樺厛楂樿禐 路 姣忔棩淇濆簳 鈮?10 绡囬€傞厤鍓э級</div>
+              <div class="card-sub">鑷姩鎸夎嚜瀛︿範鏈€楂樻潈閲嶉鏉愬幓蹇墜鎼滅垎娆撅紝骞跺己鏍￠獙鏄惁宸插湪銆屽彲鎺ㄥ箍鏈夋晥搴撱€嶄腑</div>
             </div>
             <div class="flex-row" style="flex-wrap:wrap;gap:6px;">
-              <input id="radarCustomKeywords" type="text" placeholder="自定义关键词(逗号分隔，留空自动用自学习词)" style="width:210px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
-              <button class="btn btn-sm btn-blue" id="btnVerifyApprovedDramas">🔍 1.审后查可挂载</button>
-              <button class="btn btn-sm btn-amber" id="btnVerifyFavoritesAndPrune">⭐ 2.收藏后查挂载·删不可挂</button>
-              <button class="btn btn-primary btn-sm" id="btnRunChromeRadar">🔥 搜快手爆款</button>
+              <input id="radarCustomKeywords" type="text" placeholder="鑷畾涔夊叧閿瘝(閫楀彿鍒嗛殧锛岀暀绌鸿嚜鍔ㄧ敤鑷涔犺瘝)" style="width:210px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+              <button class="btn btn-sm btn-blue" id="btnVerifyApprovedDramas">馃攳 1.瀹″悗鏌ュ彲鎸傝浇</button>
+              <button class="btn btn-sm btn-amber" id="btnVerifyFavoritesAndPrune">猸?2.鏀惰棌鍚庢煡鎸傝浇路鍒犱笉鍙寕</button>
+              <button class="btn btn-primary btn-sm" id="btnRunChromeRadar">馃敟 鎼滃揩鎵嬬垎娆?/button>
             </div>
           </div>
 
@@ -363,53 +363,53 @@
           <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <div>
-                <div style="font-weight:700;font-size:13.5px;color:#0f172a;">📱 手机 / 电脑上传自选短剧（粘贴链接 + 剧名 → AI 自动筛选适合哪个账号）</div>
-                <div style="font-size:12px;color:#64748b;margin-top:2px;">支持直接粘贴快手App复制的分享口令/短链接，手机外网提交后电脑30秒内自动解析入库并评分</div>
+                <div style="font-weight:700;font-size:13.5px;color:#0f172a;">馃摫 鎵嬫満 / 鐢佃剳涓婁紶鑷€夌煭鍓э紙绮樿创閾炬帴 + 鍓у悕 鈫?AI 鑷姩绛涢€夐€傚悎鍝釜璐﹀彿锛?/div>
+                <div style="font-size:12px;color:#64748b;margin-top:2px;">鏀寔鐩存帴绮樿创蹇墜App澶嶅埗鐨勫垎浜彛浠?鐭摼鎺ワ紝鎵嬫満澶栫綉鎻愪氦鍚庣數鑴?0绉掑唴鑷姩瑙ｆ瀽鍏ュ簱骞惰瘎鍒?/div>
               </div>
-              <button class="btn btn-sm" data-fold-target="localManualRadarForm" data-open-label="收起上传 ▴" data-close-label="展开手动上传 ▾">收起上传 ▴</button>
+              <button class="btn btn-sm" data-fold-target="localManualRadarForm" data-open-label="鏀惰捣涓婁紶 鈻? data-close-label="灞曞紑鎵嬪姩涓婁紶 鈻?>鏀惰捣涓婁紶 鈻?/button>
             </div>
             <div id="localManualRadarForm" style="margin-top:10px;">
               <div class="form-grid">
                 <div class="field" style="grid-column:span 2;">
-                  <label>快手视频链接 / 分享口令 *</label>
-                  <input id="radUrl" placeholder="直接粘贴快手分享口令或 https://v.kuaishou.com/... / short-video/..." />
+                  <label>蹇墜瑙嗛閾炬帴 / 鍒嗕韩鍙ｄ护 *</label>
+                  <input id="radUrl" placeholder="鐩存帴绮樿创蹇墜鍒嗕韩鍙ｄ护鎴?https://v.kuaishou.com/... / short-video/..." />
                 </div>
                 <div class="field">
-                  <label>短剧名称 *（自动去书名号）</label>
-                  <input id="radTitle" placeholder="例：白纱谜局（确保与挂载剧名一致）" />
+                  <label>鐭墽鍚嶇О *锛堣嚜鍔ㄥ幓涔﹀悕鍙凤級</label>
+                  <input id="radTitle" placeholder="渚嬶細鐧界罕璋滃眬锛堢‘淇濅笌鎸傝浇鍓у悕涓€鑷达級" />
                 </div>
                 <div class="field">
-                  <label>题材分类</label>
+                  <label>棰樻潗鍒嗙被</label>
                   <select id="radGenre">
-                    <option value="自动识别">自动识别（推荐）</option>
-                    <option value="年代农村亲情">年代农村亲情（主推）</option>
-                    <option value="现实底层逆袭">现实底层逆袭（主推）</option>
-                    <option value="现实家庭伦理">现实家庭伦理（主推）</option>
-                    <option value="婆媳家庭矛盾">婆媳家庭矛盾（主推）</option>
-                    <option value="古装玄幻">古装玄幻（避坑）</option>
-                    <option value="霸总玛丽苏">霸总玛丽苏（避坑）</option>
+                    <option value="鑷姩璇嗗埆">鑷姩璇嗗埆锛堟帹鑽愶級</option>
+                    <option value="骞翠唬鍐滄潙浜叉儏">骞翠唬鍐滄潙浜叉儏锛堜富鎺級</option>
+                    <option value="鐜板疄搴曞眰閫嗚">鐜板疄搴曞眰閫嗚锛堜富鎺級</option>
+                    <option value="鐜板疄瀹跺涵浼︾悊">鐜板疄瀹跺涵浼︾悊锛堜富鎺級</option>
+                    <option value="濠嗗瀹跺涵鐭涚浘">濠嗗瀹跺涵鐭涚浘锛堜富鎺級</option>
+                    <option value="鍙よ鐜勫够">鍙よ鐜勫够锛堥伩鍧戯級</option>
+                    <option value="闇告€荤帥涓借嫃">闇告€荤帥涓借嫃锛堥伩鍧戯級</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label>目标账号</label>
+                  <label>鐩爣璐﹀彿</label>
                   <select id="radTargetAccount">
-                    <option value="auto">🤖 AI自动评估最适合的账号</option>
-                    <option value="1">账号1 · 予安星辰（变现挂载）</option>
-                    <option value="2">账号2 · 拾光琥珀（起号冲千粉）</option>
+                    <option value="auto">馃 AI鑷姩璇勪及鏈€閫傚悎鐨勮处鍙?/option>
+                    <option value="1">璐﹀彿1 路 浜堝畨鏄熻景锛堝彉鐜版寕杞斤級</option>
+                    <option value="2">璐﹀彿2 路 鎷惧厜鐞ョ弨锛堣捣鍙峰啿鍗冪矇锛?/option>
                   </select>
                 </div>
                 <div class="field">
-                  <label>当前点赞量参考</label>
+                  <label>褰撳墠鐐硅禐閲忓弬鑰?/label>
                   <input id="radLikes" type="number" value="2000" />
                 </div>
                 <div class="field" style="grid-column:span 2;">
-                  <label>亮点 / 备注（选填）</label>
-                  <input id="radNotes" placeholder="例：手机实测星火计划可挂载、开头3秒冲突很强..." />
+                  <label>浜偣 / 澶囨敞锛堥€夊～锛?/label>
+                  <input id="radNotes" placeholder="渚嬶細鎵嬫満瀹炴祴鏄熺伀璁″垝鍙寕杞姐€佸紑澶?绉掑啿绐佸緢寮?.." />
                 </div>
               </div>
               <div class="flex-row" style="margin-top:10px;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                <span style="font-size:11.5px;color:#64748b;">🛡️ 每日防限流硬上限：每号每天最多发 5 条 · 两条严格间隔 ≥ 2 小时</span>
-                <button class="btn btn-primary btn-sm" id="btnAddManualRadar">📤 上传入库并 AI 筛选适配账号</button>
+                <span style="font-size:11.5px;color:#64748b;">馃洝锔?姣忔棩闃查檺娴佺‖涓婇檺锛氭瘡鍙锋瘡澶╂渶澶氬彂 5 鏉?路 涓ゆ潯涓ユ牸闂撮殧 鈮?2 灏忔椂</span>
+                <button class="btn btn-primary btn-sm" id="btnAddManualRadar">馃摛 涓婁紶鍏ュ簱骞?AI 绛涢€夐€傞厤璐﹀彿</button>
               </div>
               <div id="manualRadarResult" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:#ffffff;border:1px solid #cbd5e1;font-size:12.5px;line-height:1.6;"></div>
             </div>
@@ -417,22 +417,22 @@
 
           <div id="localRadDateBar"></div>
           <div class="form-grid" style="margin-bottom:10px;">
-            <div class="field"><input id="localRadSearch" type="text" placeholder="🔍 搜剧名 / 标题 / 作者..." /></div>
+            <div class="field"><input id="localRadSearch" type="text" placeholder="馃攳 鎼滃墽鍚?/ 鏍囬 / 浣滆€?.." /></div>
             <div class="field">
               <select id="localRadVerifyFilter">
-                <option value="ALL">审核/检测信号：全部</option>
-                <option value="green">🟢 已审通过 · 剧名检测通过</option>
-                <option value="missing">🟠 未检测到 · 待手机收藏</option>
-                <option value="verified">✅ 已审通过（含待检）</option>
-                <option value="pending">⏳ 待审核核验</option>
-                <option value="rejected">❌ 已淘汰</option>
+                <option value="ALL">瀹℃牳/妫€娴嬩俊鍙凤細鍏ㄩ儴</option>
+                <option value="green">馃煝 宸插閫氳繃 路 鍓у悕妫€娴嬮€氳繃</option>
+                <option value="missing">馃煚 鏈娴嬪埌 路 寰呮墜鏈烘敹钘?/option>
+                <option value="verified">鉁?宸插閫氳繃锛堝惈寰呮锛?/option>
+                <option value="pending">鈴?寰呭鏍告牳楠?/option>
+                <option value="rejected">鉂?宸叉窐姹?/option>
               </select>
             </div>
             <div class="field">
-              <select id="localRadGenreFilter"><option value="ALL">题材：全部</option></select>
+              <select id="localRadGenreFilter"><option value="ALL">棰樻潗锛氬叏閮?/option></select>
             </div>
             <div class="field" style="justify-content:flex-end;">
-              <button class="btn btn-sm" data-fold-target="localRadarTableFold" data-open-label="收起列表 ▴" data-close-label="展开爆款列表 ▾">收起列表 ▴</button>
+              <button class="btn btn-sm" data-fold-target="localRadarTableFold" data-open-label="鏀惰捣鍒楄〃 鈻? data-close-label="灞曞紑鐖嗘鍒楄〃 鈻?>鏀惰捣鍒楄〃 鈻?/button>
             </div>
           </div>
 
@@ -440,12 +440,12 @@
             <table>
               <thead>
                 <tr>
-                  <th>识别剧名 &amp; 对标标题</th>
-                  <th>题材</th>
-                  <th>点赞 / 天数</th>
-                  <th>账号1匹配分</th>
-                  <th>可推广挂载校验</th>
-                  <th>操作</th>
+                  <th>璇嗗埆鍓у悕 &amp; 瀵规爣鏍囬</th>
+                  <th>棰樻潗</th>
+                  <th>鐐硅禐 / 澶╂暟</th>
+                  <th>璐﹀彿1鍖归厤鍒?/th>
+                  <th>鍙帹骞挎寕杞芥牎楠?/th>
+                  <th>鎿嶄綔</th>
                 </tr>
               </thead>
               <tbody id="radarTableBody"></tbody>
@@ -457,47 +457,47 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">✅ 可推广短剧有效库（仅在架可挂载「添加通栏 → 短剧推广」的剧才允许发布）</div>
-              <div class="card-sub">把你在快手「添加通栏 → 短剧推广」确认可搜到挂载的剧名录在这里，系统会自动校验所有爆款与发布任务</div>
+              <div class="card-title">鉁?鍙帹骞跨煭鍓ф湁鏁堝簱锛堜粎鍦ㄦ灦鍙寕杞姐€屾坊鍔犻€氭爮 鈫?鐭墽鎺ㄥ箍銆嶇殑鍓ф墠鍏佽鍙戝竷锛?/div>
+              <div class="card-sub">鎶婁綘鍦ㄥ揩鎵嬨€屾坊鍔犻€氭爮 鈫?鐭墽鎺ㄥ箍銆嶇‘璁ゅ彲鎼滃埌鎸傝浇鐨勫墽鍚嶅綍鍦ㄨ繖閲岋紝绯荤粺浼氳嚜鍔ㄦ牎楠屾墍鏈夌垎娆句笌鍙戝竷浠诲姟</div>
             </div>
             <div class="flex-row">
               <select id="localCatStatusFilter" style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;">
-                <option value="ALL">状态：全部</option>
-                <option value="active">在架可推广</option>
-                <option value="expired">已下架</option>
+                <option value="ALL">鐘舵€侊細鍏ㄩ儴</option>
+                <option value="active">鍦ㄦ灦鍙帹骞?/option>
+                <option value="expired">宸蹭笅鏋?/option>
               </select>
-              <button class="btn btn-sm" data-fold-target="localCatalogFoldBody" data-open-label="收起 ▴" data-close-label="展开有效库 ▾">收起 ▴</button>
+              <button class="btn btn-sm" data-fold-target="localCatalogFoldBody" data-open-label="鏀惰捣 鈻? data-close-label="灞曞紑鏈夋晥搴?鈻?>鏀惰捣 鈻?/button>
             </div>
           </div>
           <div id="localCatalogFoldBody">
           <div id="localCatDateBar"></div>
           <div class="form-grid" style="margin-bottom:14px;">
-            <div class="field"><label>标准短剧名（与通栏一致）*</label><input id="catDramaName" placeholder="例：娘亲别哭" /></div>
-            <div class="field"><label>别名（逗号分隔，可选）</label><input id="catAliases" placeholder="例：寒冬亲情, 母亲的眼泪" /></div>
-            <div class="field"><label>题材</label>
+            <div class="field"><label>鏍囧噯鐭墽鍚嶏紙涓庨€氭爮涓€鑷达級*</label><input id="catDramaName" placeholder="渚嬶細濞樹翰鍒摥" /></div>
+            <div class="field"><label>鍒悕锛堥€楀彿鍒嗛殧锛屽彲閫夛級</label><input id="catAliases" placeholder="渚嬶細瀵掑啲浜叉儏, 姣嶄翰鐨勭溂娉? /></div>
+            <div class="field"><label>棰樻潗</label>
               <select id="catGenre">
-                <option value="年代农村亲情">年代农村亲情</option>
-                <option value="婆媳家庭矛盾">婆媳家庭矛盾</option>
-                <option value="现实家庭伦理">现实家庭伦理</option>
-                <option value="现实底层逆袭">现实底层逆袭</option>
+                <option value="骞翠唬鍐滄潙浜叉儏">骞翠唬鍐滄潙浜叉儏</option>
+                <option value="濠嗗瀹跺涵鐭涚浘">濠嗗瀹跺涵鐭涚浘</option>
+                <option value="鐜板疄瀹跺涵浼︾悊">鐜板疄瀹跺涵浼︾悊</option>
+                <option value="鐜板疄搴曞眰閫嗚">鐜板疄搴曞眰閫嗚</option>
               </select>
             </div>
-            <div class="field"><label>推广平台/通栏备注</label><input id="catChannel" value="快手手机端-添加通栏-短剧推广" /></div>
-            <div class="field"><label>推广ID或链接（可选）</label><input id="catPromoLink" placeholder="短剧通栏ID/分销链接" /></div>
+            <div class="field"><label>鎺ㄥ箍骞冲彴/閫氭爮澶囨敞</label><input id="catChannel" value="蹇墜鎵嬫満绔?娣诲姞閫氭爮-鐭墽鎺ㄥ箍" /></div>
+            <div class="field"><label>鎺ㄥ箍ID鎴栭摼鎺ワ紙鍙€夛級</label><input id="catPromoLink" placeholder="鐭墽閫氭爮ID/鍒嗛攢閾炬帴" /></div>
             <div class="field" style="justify-content:flex-end;">
-              <button class="btn btn-green" id="btnAddCatalog">+ 加入可推广有效库</button>
+              <button class="btn btn-green" id="btnAddCatalog">+ 鍔犲叆鍙帹骞挎湁鏁堝簱</button>
             </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>标准短剧名称</th>
-                  <th>题材</th>
-                  <th>别名</th>
-                  <th>挂载通道</th>
-                  <th>上架状态</th>
-                  <th>操作</th>
+                  <th>鏍囧噯鐭墽鍚嶇О</th>
+                  <th>棰樻潗</th>
+                  <th>鍒悕</th>
+                  <th>鎸傝浇閫氶亾</th>
+                  <th>涓婃灦鐘舵€?/th>
+                  <th>鎿嶄綔</th>
                 </tr>
               </thead>
               <tbody id="catalogTableBody"></tbody>
@@ -514,68 +514,68 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">🎬 高画质去重切片工坊（稳保 85+ 清晰度 · 防过度锐化）</div>
-                <div class="card-sub">自动将 8~10 分钟长片裁成 2.5~4.5 分钟高潮断尾片 + 写入剧名元数据防挂错</div>
+                <div class="card-title">馃幀 楂樼敾璐ㄥ幓閲嶅垏鐗囧伐鍧婏紙绋充繚 85+ 娓呮櫚搴?路 闃茶繃搴﹂攼鍖栵級</div>
+                <div class="card-sub">鑷姩灏?8~10 鍒嗛挓闀跨墖瑁佹垚 2.5~4.5 鍒嗛挓楂樻疆鏂熬鐗?+ 鍐欏叆鍓у悕鍏冩暟鎹槻鎸傞敊</div>
               </div>
             </div>
 
             <div class="form-grid-2" style="margin-bottom:12px;">
               <div class="field">
-                <label>1. 选择已核验可推广短剧 *</label>
+                <label>1. 閫夋嫨宸叉牳楠屽彲鎺ㄥ箍鐭墽 *</label>
                 <select id="studioDramaSelect"></select>
               </div>
               <div class="field">
-                <label>题材（决定标题与评论模板）</label>
+                <label>棰樻潗锛堝喅瀹氭爣棰樹笌璇勮妯℃澘锛?/label>
                 <select id="studioGenre">
-                  <option value="年代农村亲情">年代农村亲情</option>
-                  <option value="婆媳家庭矛盾">婆媳家庭矛盾</option>
-                  <option value="现实家庭伦理">现实家庭伦理</option>
-                  <option value="现实底层逆袭">现实底层逆袭</option>
+                  <option value="骞翠唬鍐滄潙浜叉儏">骞翠唬鍐滄潙浜叉儏</option>
+                  <option value="濠嗗瀹跺涵鐭涚浘">濠嗗瀹跺涵鐭涚浘</option>
+                  <option value="鐜板疄瀹跺涵浼︾悊">鐜板疄瀹跺涵浼︾悊</option>
+                  <option value="鐜板疄搴曞眰閫嗚">鐜板疄搴曞眰閫嗚</option>
                 </select>
               </div>
             </div>
 
             <div class="form-grid-2" style="margin-bottom:12px;">
               <div class="field">
-                <label>2. 选择授权原片（workspace_media/raw_dramas）</label>
+                <label>2. 閫夋嫨鎺堟潈鍘熺墖锛坵orkspace_media/raw_dramas锛?/label>
                 <select id="studioRawSelect"></select>
               </div>
               <div class="field">
-                <label>或直接上传授权原片 MP4</label>
+                <label>鎴栫洿鎺ヤ笂浼犳巿鏉冨師鐗?MP4</label>
                 <div class="flex-row">
                   <input type="file" id="studioUploadInput" accept="video/*" style="flex:1;" />
-                  <button class="btn btn-sm" id="btnUploadRaw">上传</button>
+                  <button class="btn btn-sm" id="btnUploadRaw">涓婁紶</button>
                 </div>
               </div>
             </div>
 
             <div class="form-grid" style="margin-bottom:12px;">
-              <div class="field"><label>起始跳过秒数(砍慢片头)</label><input id="studioStartSec" type="number" value="2" min="0" /></div>
-              <div class="field"><label>黄金时长秒(推荐150-270)</label><input id="studioDurationSec" type="number" value="210" min="10" max="360" /></div>
-              <div class="field"><label>清晰度 CRF (18最优)</label><input id="studioCrf" type="number" value="18" min="16" max="21" /></div>
-              <div class="field"><label>微变速防查重(1.015x)</label><input id="studioSpeed" type="number" step="0.005" value="1.015" /></div>
-              <div class="field"><label>画面镜像(无字幕再开)</label>
+              <div class="field"><label>璧峰璺宠繃绉掓暟(鐮嶆參鐗囧ご)</label><input id="studioStartSec" type="number" value="2" min="0" /></div>
+              <div class="field"><label>榛勯噾鏃堕暱绉?鎺ㄨ崘150-270)</label><input id="studioDurationSec" type="number" value="210" min="10" max="360" /></div>
+              <div class="field"><label>娓呮櫚搴?CRF (18鏈€浼?</label><input id="studioCrf" type="number" value="18" min="16" max="21" /></div>
+              <div class="field"><label>寰彉閫熼槻鏌ラ噸(1.015x)</label><input id="studioSpeed" type="number" step="0.005" value="1.015" /></div>
+              <div class="field"><label>鐢婚潰闀滃儚(鏃犲瓧骞曞啀寮€)</label>
                 <select id="studioMirror">
-                  <option value="false">关闭（保护原片中文字幕）</option>
-                  <option value="true">开启水平镜像</option>
+                  <option value="false">鍏抽棴锛堜繚鎶ゅ師鐗囦腑鏂囧瓧骞曪級</option>
+                  <option value="true">寮€鍚按骞抽暅鍍?/option>
                 </select>
               </div>
-              <div class="field"><label>视频顶部加钩子条</label>
+              <div class="field"><label>瑙嗛椤堕儴鍔犻挬瀛愭潯</label>
                 <select id="studioTopBanner">
-                  <option value="false">仅封面加双行大字（推荐）</option>
-                  <option value="true">视频顶部+封面均加大字</option>
+                  <option value="false">浠呭皝闈㈠姞鍙岃澶у瓧锛堟帹鑽愶級</option>
+                  <option value="true">瑙嗛椤堕儴+灏侀潰鍧囧姞澶у瓧</option>
                 </select>
               </div>
             </div>
 
             <div class="form-grid-2" style="margin-bottom:12px;">
-              <div class="field"><label>封面大字第 1 行（强情绪钩子）</label><input id="studioCoverL1" placeholder="例：寒冬赶走亲妈，全家跪哭！" /></div>
-              <div class="field"><label>封面大字第 2 行（剧名悬念）</label><input id="studioCoverL2" placeholder="例：剧名高能反转" /></div>
+              <div class="field"><label>灏侀潰澶у瓧绗?1 琛岋紙寮烘儏缁挬瀛愶級</label><input id="studioCoverL1" placeholder="渚嬶細瀵掑啲璧惰蛋浜插锛屽叏瀹惰藩鍝紒" /></div>
+              <div class="field"><label>灏侀潰澶у瓧绗?2 琛岋紙鍓у悕鎮康锛?/label><input id="studioCoverL2" placeholder="渚嬶細鍓у悕楂樿兘鍙嶈浆" /></div>
             </div>
 
             <div class="flex-row">
-              <button class="btn btn-blue" id="btnGenCopy">✨ 一键生成破万标题 &amp; 置顶评论</button>
-              <button class="btn btn-primary" id="btnProcessVideo">⚡ 执行 FFmpeg 高画质去重切片</button>
+              <button class="btn btn-blue" id="btnGenCopy">鉁?涓€閿敓鎴愮牬涓囨爣棰?&amp; 缃《璇勮</button>
+              <button class="btn btn-primary" id="btnProcessVideo">鈿?鎵ц FFmpeg 楂樼敾璐ㄥ幓閲嶅垏鐗?/button>
             </div>
 
             <div id="studioOutputBox" style="margin-top:14px;display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px;"></div>
@@ -585,29 +585,29 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">✍️ 破万标题文案、置顶评论 &amp; 一键排期入库</div>
-                <div class="card-sub">彻底告别 36 分裸奔标题与 0 评论断流，排期时自动校验 ≥2 小时硬间隔 + 三重一致性</div>
+                <div class="card-title">鉁嶏笍 鐮翠竾鏍囬鏂囨銆佺疆椤惰瘎璁?&amp; 涓€閿帓鏈熷叆搴?/div>
+                <div class="card-sub">褰诲簳鍛婂埆 36 鍒嗚８濂旀爣棰樹笌 0 璇勮鏂祦锛屾帓鏈熸椂鑷姩鏍￠獙 鈮? 灏忔椂纭棿闅?+ 涓夐噸涓€鑷存€?/div>
               </div>
             </div>
 
             <div id="generatedCopyOptions" style="margin-bottom:10px;"></div>
 
             <div class="field" style="margin-bottom:10px;">
-              <label>最终发布标题（含剧名 + 争议提问 + 精准标签）*</label>
-              <textarea id="taskTitleInput" rows="3" placeholder="点击左侧「一键生成破万标题」或自定义填写..."></textarea>
+              <label>鏈€缁堝彂甯冩爣棰橈紙鍚墽鍚?+ 浜夎鎻愰棶 + 绮惧噯鏍囩锛?</label>
+              <textarea id="taskTitleInput" rows="3" placeholder="鐐瑰嚮宸︿晶銆屼竴閿敓鎴愮牬涓囨爣棰樸€嶆垨鑷畾涔夊～鍐?.."></textarea>
             </div>
             <div class="field" style="margin-bottom:10px;">
-              <label>开播置顶互动评论（解决 0 评论导致第2小时断流）*</label>
-              <textarea id="taskPinnedCommentInput" rows="2" placeholder="例：换做是你，你会原谅吗？评论区说说👇"></textarea>
+              <label>寮€鎾疆椤朵簰鍔ㄨ瘎璁猴紙瑙ｅ喅 0 璇勮瀵艰嚧绗?灏忔椂鏂祦锛?</label>
+              <textarea id="taskPinnedCommentInput" rows="2" placeholder="渚嬶細鎹㈠仛鏄綘锛屼綘浼氬師璋呭悧锛熻瘎璁哄尯璇磋馃憞"></textarea>
             </div>
 
             <div class="form-grid-2" style="margin-bottom:12px;">
               <div class="field">
-                <label>选择排期档位（含 11:00 / 22:30 必发）</label>
+                <label>閫夋嫨鎺掓湡妗ｄ綅锛堝惈 11:00 / 22:30 蹇呭彂锛?/label>
                 <select id="taskSlotSelect"></select>
               </div>
               <div class="field">
-                <label>计划发布时间 (YYYY-MM-DD HH:mm:ss)</label>
+                <label>璁″垝鍙戝竷鏃堕棿 (YYYY-MM-DD HH:mm:ss)</label>
                 <input id="taskScheduledTime" />
               </div>
             </div>
@@ -619,7 +619,7 @@
             <input type="hidden" id="taskFingerprint" />
 
             <button class="btn btn-green" id="btnCreateScheduledTask" style="width:100%;padding:11px;">
-              ✅ 锁定唯一剧名并创建排期任务（自动执行三重一致性校验）
+              鉁?閿佸畾鍞竴鍓у悕骞跺垱寤烘帓鏈熶换鍔★紙鑷姩鎵ц涓夐噸涓€鑷存€ф牎楠岋級
             </button>
           </div>
         </div>
@@ -630,10 +630,10 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">📅 今日黄金排期槽位（硬间隔 ≥ 2 小时 · 11:00 与 22:30 必发）</div>
-              <div class="card-sub">第 3 档由自学习优化引擎根据账号历史纯自然流数据自动动态推荐</div>
+              <div class="card-title">馃搮 浠婃棩榛勯噾鎺掓湡妲戒綅锛堢‖闂撮殧 鈮?2 灏忔椂 路 11:00 涓?22:30 蹇呭彂锛?/div>
+              <div class="card-sub">绗?3 妗ｇ敱鑷涔犱紭鍖栧紩鎿庢牴鎹处鍙峰巻鍙茬函鑷劧娴佹暟鎹嚜鍔ㄥ姩鎬佹帹鑽?/div>
             </div>
-            <button class="btn btn-primary btn-sm" id="btnRunGateCheckNow">⚡ 立即执行全部到期任务门禁检查</button>
+            <button class="btn btn-primary btn-sm" id="btnRunGateCheckNow">鈿?绔嬪嵆鎵ц鍏ㄩ儴鍒版湡浠诲姟闂ㄧ妫€鏌?/button>
           </div>
           <div class="grid-3" id="todaySlotsGrid"></div>
         </div>
@@ -643,27 +643,27 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">📡 流量增速监测 &amp; 自动避让暂停测试</div>
-                <div class="card-sub">支持自动同步创作者平台，或手动录入最新播放量，系统实时计算播放/小时并自动暂停或放行下条排期</div>
+                <div class="card-title">馃摗 娴侀噺澧為€熺洃娴?&amp; 鑷姩閬胯鏆傚仠娴嬭瘯</div>
+                <div class="card-sub">鏀寔鑷姩鍚屾鍒涗綔鑰呭钩鍙帮紝鎴栨墜鍔ㄥ綍鍏ユ渶鏂版挱鏀鹃噺锛岀郴缁熷疄鏃惰绠楁挱鏀?灏忔椂骞惰嚜鍔ㄦ殏鍋滄垨鏀捐涓嬫潯鎺掓湡</div>
               </div>
             </div>
             <div class="form-grid-2" style="margin-bottom:10px;">
-              <div class="field"><label>最新作品当前总播放量</label><input id="velViewsInput" type="number" placeholder="例：4500" /></div>
-              <div class="field"><label>当前点赞数</label><input id="velLikesInput" type="number" value="15" /></div>
+              <div class="field"><label>鏈€鏂颁綔鍝佸綋鍓嶆€绘挱鏀鹃噺</label><input id="velViewsInput" type="number" placeholder="渚嬶細4500" /></div>
+              <div class="field"><label>褰撳墠鐐硅禐鏁?/label><input id="velLikesInput" type="number" value="15" /></div>
             </div>
             <div class="flex-row" style="margin-bottom:10px;justify-content:space-between;">
               <div class="flex-row">
-                <button class="btn btn-blue" id="btnSubmitVelocitySample">📊 录入流速采样</button>
-                <button class="btn" id="btnSimulateSurge">🧪 模拟爆流暂停</button>
-                <button class="btn btn-green" id="btnSimulateCalm">🧪 模拟平稳放行</button>
+                <button class="btn btn-blue" id="btnSubmitVelocitySample">馃搳 褰曞叆娴侀€熼噰鏍?/button>
+                <button class="btn" id="btnSimulateSurge">馃И 妯℃嫙鐖嗘祦鏆傚仠</button>
+                <button class="btn btn-green" id="btnSimulateCalm">馃И 妯℃嫙骞崇ǔ鏀捐</button>
               </div>
               <div class="flex-row">
                 <select id="localVelDecisionFilter" style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;">
-                  <option value="ALL">决策：全部</option>
-                  <option value="SURGING_PAUSE">🟠 爬坡避让</option>
-                  <option value="CALM_ALLOW">🟢 平稳放行</option>
+                  <option value="ALL">鍐崇瓥锛氬叏閮?/option>
+                  <option value="SURGING_PAUSE">馃煚 鐖潯閬胯</option>
+                  <option value="CALM_ALLOW">馃煝 骞崇ǔ鏀捐</option>
                 </select>
-                <button class="btn btn-sm" data-fold-target="localVelTableFold" data-open-label="收起采样表 ▴" data-close-label="展开采样表 ▾">展开采样表 ▾</button>
+                <button class="btn btn-sm" data-fold-target="localVelTableFold" data-open-label="鏀惰捣閲囨牱琛?鈻? data-close-label="灞曞紑閲囨牱琛?鈻?>灞曞紑閲囨牱琛?鈻?/button>
               </div>
             </div>
             <div id="localVelTableFold" style="display:none;">
@@ -671,7 +671,7 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>采样时间</th><th>作品</th><th>总播放</th><th>增量</th><th>折合流速(/小时)</th><th>门禁决策</th></tr>
+                    <tr><th>閲囨牱鏃堕棿</th><th>浣滃搧</th><th>鎬绘挱鏀?/th><th>澧為噺</th><th>鎶樺悎娴侀€?/灏忔椂)</th><th>闂ㄧ鍐崇瓥</th></tr>
                   </thead>
                   <tbody id="velocitySnapshotsBody"></tbody>
                 </table>
@@ -683,21 +683,21 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">🎛️ 排期与流速避让参数配置（即时生效）</div>
-                <div class="card-sub">当前已根据「予安星辰」前 2 小时爆流规律精准预校准</div>
+                <div class="card-title">馃帥锔?鎺掓湡涓庢祦閫熼伩璁╁弬鏁伴厤缃紙鍗虫椂鐢熸晥锛?/div>
+                <div class="card-sub">褰撳墠宸叉牴鎹€屼簣瀹夋槦杈般€嶅墠 2 灏忔椂鐖嗘祦瑙勫緥绮惧噯棰勬牎鍑?/div>
               </div>
             </div>
             <div class="form-grid-2" style="margin-bottom:12px;">
-              <div class="field"><label>每日发布条数 (2~3条)</label><input id="cfgDailyCount" type="number" min="1" max="4" /></div>
-              <div class="field"><label>同号最小发布间隔(分钟，≥120)</label><input id="cfgMinInterval" type="number" min="120" /></div>
-              <div class="field"><label>必发档位1 (如 11:00)</label><input id="cfgMand1" /></div>
-              <div class="field"><label>必发档位2 (如 22:30)</label><input id="cfgMand2" /></div>
-              <div class="field"><label>第3档次优时段 (如 19:00)</label><input id="cfgOptSlot" /></div>
-              <div class="field"><label>连续平稳确认次数 (防误放行)</label><input id="cfgCalmChecks" type="number" min="1" max="5" /></div>
-              <div class="field"><label>暂停阈值：30分钟新增播放 &gt;</label><input id="cfgPauseGain" type="number" /></div>
-              <div class="field"><label>恢复阈值：30分钟新增播放 ≤</label><input id="cfgResumeGain" type="number" /></div>
+              <div class="field"><label>姣忔棩鍙戝竷鏉℃暟 (2~3鏉?</label><input id="cfgDailyCount" type="number" min="1" max="4" /></div>
+              <div class="field"><label>鍚屽彿鏈€灏忓彂甯冮棿闅?鍒嗛挓锛屸墺120)</label><input id="cfgMinInterval" type="number" min="120" /></div>
+              <div class="field"><label>蹇呭彂妗ｄ綅1 (濡?11:00)</label><input id="cfgMand1" /></div>
+              <div class="field"><label>蹇呭彂妗ｄ綅2 (濡?22:30)</label><input id="cfgMand2" /></div>
+              <div class="field"><label>绗?妗ｆ浼樻椂娈?(濡?19:00)</label><input id="cfgOptSlot" /></div>
+              <div class="field"><label>杩炵画骞崇ǔ纭娆℃暟 (闃茶鏀捐)</label><input id="cfgCalmChecks" type="number" min="1" max="5" /></div>
+              <div class="field"><label>鏆傚仠闃堝€硷細30鍒嗛挓鏂板鎾斁 &gt;</label><input id="cfgPauseGain" type="number" /></div>
+              <div class="field"><label>鎭㈠闃堝€硷細30鍒嗛挓鏂板鎾斁 鈮?/label><input id="cfgResumeGain" type="number" /></div>
             </div>
-            <button class="btn btn-primary" id="btnSaveAccountConfig">💾 保存策略配置</button>
+            <button class="btn btn-primary" id="btnSaveAccountConfig">馃捑 淇濆瓨绛栫暐閰嶇疆</button>
           </div>
         </div>
       </section>
@@ -707,31 +707,31 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">👥 快手账号矩阵管理（随时接入第 2 个未满 1000 粉起号账号）</div>
-              <div class="card-sub">账号 2 涨粉破 1000 后可一键开启「可推广短剧」模式无缝切换变现</div>
+              <div class="card-title">馃懃 蹇墜璐﹀彿鐭╅樀绠＄悊锛堥殢鏃舵帴鍏ョ 2 涓湭婊?1000 绮夎捣鍙疯处鍙凤級</div>
+              <div class="card-sub">璐﹀彿 2 娑ㄧ矇鐮?1000 鍚庡彲涓€閿紑鍚€屽彲鎺ㄥ箍鐭墽銆嶆ā寮忔棤缂濆垏鎹㈠彉鐜?/div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-sm" id="btnCheckAllLoginStatus" title="并行检测所有账号独立Chrome沙箱的创作者登录态">🔍 全号并行测登录</button>
-              <button class="btn btn-sm btn-blue" id="btnLoginExpiredAccounts" title="对所有已绑定账号静默刷新持久化Cookie保活，绝不触发二次扫码">🔄 全号无感保活（免扫码）</button>
-              <button class="btn btn-sm btn-green" id="btnPublishAllDueAccounts" title="所有已登录账号在各自独立沙箱同时并行静默发布，免切号">⚡ 全号同时并行发布</button>
-              <button class="btn btn-primary btn-sm" id="btnOpenAddAccModal2">+ 新增快手账号</button>
+              <button class="btn btn-sm" id="btnCheckAllLoginStatus" title="骞惰妫€娴嬫墍鏈夎处鍙风嫭绔婥hrome娌欑鐨勫垱浣滆€呯櫥褰曟€?>馃攳 鍏ㄥ彿骞惰娴嬬櫥褰?/button>
+              <button class="btn btn-sm btn-blue" id="btnLoginExpiredAccounts" title="瀵规墍鏈夊凡缁戝畾璐﹀彿闈欓粯鍒锋柊鎸佷箙鍖朇ookie淇濇椿锛岀粷涓嶈Е鍙戜簩娆℃壂鐮?>馃攧 鍏ㄥ彿鏃犳劅淇濇椿锛堝厤鎵爜锛?/button>
+              <button class="btn btn-sm btn-green" id="btnPublishAllDueAccounts" title="鎵€鏈夊凡鐧诲綍璐﹀彿鍦ㄥ悇鑷嫭绔嬫矙绠卞悓鏃跺苟琛岄潤榛樺彂甯冿紝鍏嶅垏鍙?>鈿?鍏ㄥ彿鍚屾椂骞惰鍙戝竷</button>
+              <button class="btn btn-primary btn-sm" id="btnOpenAddAccModal2">+ 鏂板蹇墜璐﹀彿</button>
             </div>
           </div>
           <div class="muted" style="font-size:12px;margin:-4px 0 10px 0;">
-            💡 <b>免切号并行架构</b>：每个快手账号拥有完全独立的 Chrome 沙箱目录（<code>account_1</code>、<code>account_2</code>…），Cookie 与创作者平台会话 100% 物理隔离、互不顶号，支持多账号同时后台静默上传与发布。
+            馃挕 <b>鍏嶅垏鍙峰苟琛屾灦鏋?/b>锛氭瘡涓揩鎵嬭处鍙锋嫢鏈夊畬鍏ㄧ嫭绔嬬殑 Chrome 娌欑鐩綍锛?code>account_1</code>銆?code>account_2</code>鈥︼級锛孋ookie 涓庡垱浣滆€呭钩鍙颁細璇?100% 鐗╃悊闅旂銆佷簰涓嶉《鍙凤紝鏀寔澶氳处鍙峰悓鏃跺悗鍙伴潤榛樹笂浼犱笌鍙戝竷銆?
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>昵称 / 独立沙箱</th>
-                  <th>UID / 主页直达</th>
-                  <th>粉丝数</th>
-                  <th>短剧推广权限</th>
-                  <th>创作者沙箱登录态</th>
-                  <th>必发时段 + 次优档</th>
-                  <th>最近同步</th>
-                  <th>独立操作（免切号）</th>
+                  <th>鏄电О / 鐙珛娌欑</th>
+                  <th>UID / 涓婚〉鐩磋揪</th>
+                  <th>绮変笣鏁?/th>
+                  <th>鐭墽鎺ㄥ箍鏉冮檺</th>
+                  <th>鍒涗綔鑰呮矙绠辩櫥褰曟€?/th>
+                  <th>蹇呭彂鏃舵 + 娆′紭妗?/th>
+                  <th>鏈€杩戝悓姝?/th>
+                  <th>鐙珛鎿嶄綔锛堝厤鍒囧彿锛?/th>
                 </tr>
               </thead>
               <tbody id="accountsListBody"></tbody>
@@ -742,25 +742,25 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">📜 系统运行与风控审计日志</div>
-              <div class="card-sub" id="localSysLogsPreview">默认折叠收起，支持按模块、级别与条数下拉筛选</div>
+              <div class="card-title">馃摐 绯荤粺杩愯涓庨鎺у璁℃棩蹇?/div>
+              <div class="card-sub" id="localSysLogsPreview">榛樿鎶樺彔鏀惰捣锛屾敮鎸佹寜妯″潡銆佺骇鍒笌鏉℃暟涓嬫媺绛涢€?/div>
             </div>
             <div class="flex-row">
               <select id="localLogCatFilter" style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;">
-                <option value="ALL">模块：全部</option>
+                <option value="ALL">妯″潡锛氬叏閮?/option>
               </select>
               <select id="localLogLvlFilter" style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;">
-                <option value="ALL">级别：全部</option>
+                <option value="ALL">绾у埆锛氬叏閮?/option>
                 <option value="info">info</option>
                 <option value="warn">warn</option>
                 <option value="error">error</option>
               </select>
               <select id="localLogLimitFilter" style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;">
-                <option value="5">最新 5 条</option>
-                <option value="20">最新 20 条</option>
-                <option value="999">全部日志</option>
+                <option value="5">鏈€鏂?5 鏉?/option>
+                <option value="20">鏈€鏂?20 鏉?/option>
+                <option value="999">鍏ㄩ儴鏃ュ織</option>
               </select>
-              <button class="btn btn-sm" data-fold-target="localSysLogsFold" data-open-label="收起日志 ▴" data-close-label="展开运行日志 ▾">展开运行日志 ▾</button>
+              <button class="btn btn-sm" data-fold-target="localSysLogsFold" data-open-label="鏀惰捣鏃ュ織 鈻? data-close-label="灞曞紑杩愯鏃ュ織 鈻?>灞曞紑杩愯鏃ュ織 鈻?/button>
             </div>
           </div>
           <div id="localSysLogsFold" style="display:none;">
@@ -768,7 +768,7 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>时间</th><th>模块</th><th>级别</th><th>事件详情</th></tr>
+                  <tr><th>鏃堕棿</th><th>妯″潡</th><th>绾у埆</th><th>浜嬩欢璇︽儏</th></tr>
                 </thead>
                 <tbody id="logsTableBody"></tbody>
               </table>
@@ -784,8 +784,8 @@
 <div class="modal-backdrop" id="handoffModal">
   <div class="modal">
     <div class="modal-header">
-      <h3 style="font-size:16px;">📱 智能半自动发布包 · 手机扫码传片 &amp; 一致性最终核对</h3>
-      <button class="btn btn-sm" onclick="closeModal('handoffModal')">✕ 关闭</button>
+      <h3 style="font-size:16px;">馃摫 鏅鸿兘鍗婅嚜鍔ㄥ彂甯冨寘 路 鎵嬫満鎵爜浼犵墖 &amp; 涓€鑷存€ф渶缁堟牳瀵?/h3>
+      <button class="btn btn-sm" onclick="closeModal('handoffModal')">鉁?鍏抽棴</button>
     </div>
     <div id="handoffModalBody"></div>
   </div>
@@ -795,21 +795,21 @@
 <div class="modal-backdrop" id="addAccountModal">
   <div class="modal" style="max-width:500px;">
     <div class="modal-header">
-      <h3 style="font-size:16px;">+ 添加新的快手账号</h3>
-      <button class="btn btn-sm" onclick="closeModal('addAccountModal')">✕</button>
+      <h3 style="font-size:16px;">+ 娣诲姞鏂扮殑蹇墜璐﹀彿</h3>
+      <button class="btn btn-sm" onclick="closeModal('addAccountModal')">鉁?/button>
     </div>
-    <div class="field" style="margin-bottom:10px;"><label>账号昵称 *</label><input id="newAccNickname" placeholder="例：我的第二个短剧起号" /></div>
-    <div class="field" style="margin-bottom:10px;"><label>快手主页链接（方便查阅台一键跳转）</label><input id="newAccUrl" placeholder="https://www.kuaishou.com/profile/..." /></div>
+    <div class="field" style="margin-bottom:10px;"><label>璐﹀彿鏄电О *</label><input id="newAccNickname" placeholder="渚嬶細鎴戠殑绗簩涓煭鍓ц捣鍙? /></div>
+    <div class="field" style="margin-bottom:10px;"><label>蹇墜涓婚〉閾炬帴锛堟柟渚挎煡闃呭彴涓€閿烦杞級</label><input id="newAccUrl" placeholder="https://www.kuaishou.com/profile/..." /></div>
     <div class="form-grid-2" style="margin-bottom:12px;">
-      <div class="field"><label>当前粉丝数</label><input id="newAccFans" type="number" value="0" /></div>
-      <div class="field"><label>是否已开通短剧推广</label>
+      <div class="field"><label>褰撳墠绮変笣鏁?/label><input id="newAccFans" type="number" value="0" /></div>
+      <div class="field"><label>鏄惁宸插紑閫氱煭鍓ф帹骞?/label>
         <select id="newAccCanPromo">
-          <option value="0">否（未满1000粉 · 起号冲粉模式）</option>
-          <option value="1">是（已达标 · 挂载变现模式）</option>
+          <option value="0">鍚︼紙鏈弧1000绮?路 璧峰彿鍐茬矇妯″紡锛?/option>
+          <option value="1">鏄紙宸茶揪鏍?路 鎸傝浇鍙樼幇妯″紡锛?/option>
         </select>
       </div>
     </div>
-    <button class="btn btn-primary" id="btnSubmitNewAccount" style="width:100%;">保存并切换到该账号</button>
+    <button class="btn btn-primary" id="btnSubmitNewAccount" style="width:100%;">淇濆瓨骞跺垏鎹㈠埌璇ヨ处鍙?/button>
   </div>
 </div>
 
@@ -817,41 +817,41 @@
 <div class="modal-backdrop" id="addWorkModal">
   <div class="modal" style="max-width:560px;">
     <div class="modal-header">
-      <h3 style="font-size:16px;">+ 录入作品播放数据（自动触发新一轮自学习）</h3>
-      <button class="btn btn-sm" onclick="closeModal('addWorkModal')">✕</button>
+      <h3 style="font-size:16px;">+ 褰曞叆浣滃搧鎾斁鏁版嵁锛堣嚜鍔ㄨЕ鍙戞柊涓€杞嚜瀛︿範锛?/h3>
+      <button class="btn btn-sm" onclick="closeModal('addWorkModal')">鉁?/button>
     </div>
     <div class="form-grid-2" style="margin-bottom:10px;">
-      <div class="field"><label>短剧名称 *</label><input id="wkDramaName" placeholder="例：娘亲别哭" /></div>
-      <div class="field"><label>题材</label>
+      <div class="field"><label>鐭墽鍚嶇О *</label><input id="wkDramaName" placeholder="渚嬶細濞樹翰鍒摥" /></div>
+      <div class="field"><label>棰樻潗</label>
         <select id="wkGenre">
-          <option value="年代农村亲情">年代农村亲情</option>
-          <option value="婆媳家庭矛盾">婆媳家庭矛盾</option>
-          <option value="现实家庭伦理">现实家庭伦理</option>
-          <option value="现实底层逆袭">现实底层逆袭</option>
-          <option value="古装玄幻">古装玄幻</option>
-          <option value="霸总玛丽苏">霸总玛丽苏</option>
+          <option value="骞翠唬鍐滄潙浜叉儏">骞翠唬鍐滄潙浜叉儏</option>
+          <option value="濠嗗瀹跺涵鐭涚浘">濠嗗瀹跺涵鐭涚浘</option>
+          <option value="鐜板疄瀹跺涵浼︾悊">鐜板疄瀹跺涵浼︾悊</option>
+          <option value="鐜板疄搴曞眰閫嗚">鐜板疄搴曞眰閫嗚</option>
+          <option value="鍙よ鐜勫够">鍙よ鐜勫够</option>
+          <option value="闇告€荤帥涓借嫃">闇告€荤帥涓借嫃</option>
         </select>
       </div>
     </div>
-    <div class="field" style="margin-bottom:10px;"><label>作品完整标题</label><input id="wkTitle" placeholder="作品标题..." /></div>
+    <div class="field" style="margin-bottom:10px;"><label>浣滃搧瀹屾暣鏍囬</label><input id="wkTitle" placeholder="浣滃搧鏍囬..." /></div>
     <div class="form-grid" style="margin-bottom:10px;">
-      <div class="field"><label>播放量 *</label><input id="wkViews" type="number" value="12500" /></div>
-      <div class="field"><label>点赞数</label><input id="wkLikes" type="number" value="180" /></div>
-      <div class="field"><label>评论数</label><input id="wkComments" type="number" value="12" /></div>
-      <div class="field"><label>视频时长(秒)</label><input id="wkDuration" type="number" value="210" /></div>
-      <div class="field"><label>完播率(%)</label><input id="wkCompletion" type="number" step="0.1" placeholder="如 11.5" /></div>
-      <div class="field"><label>画质分 / 标题分</label><input id="wkClarity" type="number" placeholder="如 86" /></div>
+      <div class="field"><label>鎾斁閲?*</label><input id="wkViews" type="number" value="12500" /></div>
+      <div class="field"><label>鐐硅禐鏁?/label><input id="wkLikes" type="number" value="180" /></div>
+      <div class="field"><label>璇勮鏁?/label><input id="wkComments" type="number" value="12" /></div>
+      <div class="field"><label>瑙嗛鏃堕暱(绉?</label><input id="wkDuration" type="number" value="210" /></div>
+      <div class="field"><label>瀹屾挱鐜?%)</label><input id="wkCompletion" type="number" step="0.1" placeholder="濡?11.5" /></div>
+      <div class="field"><label>鐢昏川鍒?/ 鏍囬鍒?/label><input id="wkClarity" type="number" placeholder="濡?86" /></div>
     </div>
     <div class="form-grid-2" style="margin-bottom:12px;">
-      <div class="field"><label>作品直达链接</label><input id="wkUrl" placeholder="https://www.kuaishou.com/short-video/..." /></div>
-      <div class="field"><label>是否投流作品</label>
+      <div class="field"><label>浣滃搧鐩磋揪閾炬帴</label><input id="wkUrl" placeholder="https://www.kuaishou.com/short-video/..." /></div>
+      <div class="field"><label>鏄惁鎶曟祦浣滃搧</label>
         <select id="wkIsPaid">
-          <option value="0">纯自然流（计入自学习模型）</option>
-          <option value="1">投流作品（自动剔除）</option>
+          <option value="0">绾嚜鐒舵祦锛堣鍏ヨ嚜瀛︿範妯″瀷锛?/option>
+          <option value="1">鎶曟祦浣滃搧锛堣嚜鍔ㄥ墧闄わ級</option>
         </select>
       </div>
     </div>
-    <button class="btn btn-blue" id="btnSubmitNewWork" style="width:100%;">保存作品并重新学习优化</button>
+    <button class="btn btn-blue" id="btnSubmitNewWork" style="width:100%;">淇濆瓨浣滃搧骞堕噸鏂板涔犱紭鍖?/button>
   </div>
 </div>
 
@@ -860,12 +860,12 @@
   <div class="modal" style="max-width:860px;">
     <div class="modal-header">
       <div>
-        <h3 style="font-size:16px;" id="coverPickerTitle">🎨 正能量主体凸显 · 3张备选封面审核选图</h3>
-        <div class="muted" style="font-size:12px;margin-top:2px;">自动优选高清明亮人物关键帧 · 主角居中 100% 无遮挡 · 零违禁正能量文案（过 AI 审推入流量池）</div>
+        <h3 style="font-size:16px;" id="coverPickerTitle">馃帹 姝ｈ兘閲忎富浣撳嚫鏄?路 3寮犲閫夊皝闈㈠鏍搁€夊浘</h3>
+        <div class="muted" style="font-size:12px;margin-top:2px;">鑷姩浼橀€夐珮娓呮槑浜汉鐗╁叧閿抚 路 涓昏灞呬腑 100% 鏃犻伄鎸?路 闆惰繚绂佹鑳介噺鏂囨锛堣繃 AI 瀹℃帹鍏ユ祦閲忔睜锛?/div>
       </div>
       <div class="flex-row">
-        <button class="btn btn-sm btn-blue" id="btnRegenThreeCovers">🔄 重新生成3张封面</button>
-        <button class="btn btn-sm" onclick="closeModal('coverPickerModal')">✕</button>
+        <button class="btn btn-sm btn-blue" id="btnRegenThreeCovers">馃攧 閲嶆柊鐢熸垚3寮犲皝闈?/button>
+        <button class="btn btn-sm" onclick="closeModal('coverPickerModal')">鉁?/button>
       </div>
     </div>
     <div id="coverPickerGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px;"></div>
@@ -874,6 +874,6 @@
 </div>
 
 <div class="toast-container" id="toastContainer"></div>
-<script src="./kuaishou-studio/app.js?v=202612171120"></script>
+<script src="./kuaishou-studio/app.js?v=202612171128"></script>
 </body>
 </html>

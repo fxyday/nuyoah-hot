@@ -2047,8 +2047,9 @@
             </div>
             <div class="btn-row">
               <button id="btnDmManualSubmit" type="button" class="btn btn-primary">📤 上传自选短剧并 AI 筛选</button>
-              <button id="btnDmSyncFavorites" type="button" class="btn btn-navy">⭐ 同步我的快手收藏列表</button>
-              <button id="btnDmVerifyApproved" type="button" class="btn btn-soft">🔍 检测已审剧名(绿灯标志)</button>
+              <button id="btnDmVerifyApproved" type="button" class="btn btn-navy">🔍 1.审后查可挂载</button>
+              <button id="btnDmVerifyFavAndPrune" type="button" class="btn btn-soft" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;">⭐ 2.收藏后查挂载·删不可挂</button>
+              <button id="btnDmSyncFavorites" type="button" class="btn btn-soft">⭐ 仅同步收藏</button>
             </div>
             <div id="dmManualSubmitResult" class="card-hint hidden" style="margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.55;"></div>
           </div>
@@ -6744,6 +6745,8 @@
               requestVerifyApproved: Boolean(extraCmd && extraCmd.requestVerifyApproved),
               verifyApprovedRequestedAt: (extraCmd && extraCmd.verifyApprovedRequestedAt) ? extraCmd.verifyApprovedRequestedAt : '',
               verifyApprovedAccountId: (extraCmd && extraCmd.verifyApprovedAccountId) ? Number(extraCmd.verifyApprovedAccountId) : 1,
+              verifySyncFavorites: Boolean(extraCmd && extraCmd.verifySyncFavorites),
+              verifyPruneMissing: Boolean(extraCmd && extraCmd.verifyPruneMissing),
               handledManualIds: existingHandledIds,
               manualSubmissions: existingManualSubs,
               reviews: merged
@@ -7325,6 +7328,57 @@
           }
           dramaHistoryExpanded = true;
           renderDramaHistoryTable(lastHistCache);
+        };
+      }
+      if ($('btnDmVerifyFavAndPrune')) {
+        $('btnDmVerifyFavAndPrune').onclick = function () {
+          var btn = $('btnDmVerifyFavAndPrune');
+          btn.disabled = true;
+          btn.textContent = '⏳ 查收藏挂载并清理...';
+          showDramaStatusBox('dmManualSubmitResult', '⏳ 正在从收藏夹与 PC 任务库逐一核验挂载状态，可挂自动转绿灯、最终仍不可挂的将直接删除...');
+          if (pcBackendOnline && pcBackendBase) {
+            fetch(pcBackendBase + '/api/accounts/1/radar/verify-favorites-and-prune', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ pushWeb: true, pruneMissing: true })
+            })
+              .then(function (r) { return r.json(); })
+              .then(function (res) {
+                var okNames = (res && res.verifiedList ? res.verifiedList : []).map(function (x) { return x.dramaName; }).join('、') || '暂无';
+                var delNames = (res && res.deletedList ? res.deletedList : []).map(function (x) { return x.dramaName; }).join('、') || '无';
+                var msg = '⭐ 收藏复查完成！🟢 可直接挂载（' + ((res && res.verifiedCount) || 0) + '部）：' + okNames
+                  + ' ｜ 🗑️ 已自动删除不可挂载短剧（' + ((res && res.deletedCount) || 0) + '部）：' + delNames;
+                showDramaStatusBox('dmManualSubmitResult', msg);
+                showToast('⭐ 完成：🟢 ' + ((res && res.verifiedCount) || 0) + ' 部可挂，🗑️ 删除 ' + ((res && res.deletedCount) || 0) + ' 部');
+                fetchDramaDashboard(false, true);
+              })
+              .catch(function (err) {
+                showDramaStatusBox('dmManualSubmitResult', '⚠️ 复查失败：' + (err.message || err));
+              })
+              .finally(function () {
+                btn.disabled = false;
+                btn.textContent = '⭐ 2.收藏后查挂载·删不可挂';
+              });
+            return;
+          }
+          if (getSavedGhToken()) {
+            pushReviewsToGitHubCloud(false, function (ok, msg) {
+              btn.disabled = false;
+              btn.textContent = '⭐ 2.收藏后查挂载·删不可挂';
+              showDramaStatusBox('dmManualSubmitResult', ok ? '☁️ 已下发「收藏后查挂载·删不可挂」指令！电脑 30 秒内完成收藏核验、转绿灯并自动清理不可挂短剧。' : ('⚠️ 失败：' + msg));
+              if (ok) setTimeout(function () { fetchDramaDashboard(false, true); }, 35000);
+            }, {
+              requestVerifyApproved: true,
+              verifyApprovedRequestedAt: new Date().toISOString(),
+              verifyApprovedAccountId: 1,
+              verifySyncFavorites: true,
+              verifyPruneMissing: true
+            });
+            return;
+          }
+          btn.disabled = false;
+          btn.textContent = '⭐ 2.收藏后查挂载·删不可挂';
+          showDramaStatusBox('dmManualSubmitResult', '⚠️ 手机 4G 远程触发请先点上方「☁️ 手机↔电脑同步」配置一次 GitHub Token。');
         };
       }
       if ($('btnDmVerifyApproved')) {

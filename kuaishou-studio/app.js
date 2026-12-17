@@ -2086,19 +2086,24 @@ function bindEvents() {
     btnVerifyApp.addEventListener('click', async () => {
       const orig = btnVerifyApp.textContent;
       btnVerifyApp.disabled = true;
-      btnVerifyApp.textContent = '⏳ 检测中...';
+      btnVerifyApp.textContent = '⏳ 正在查可挂载...';
       try {
         if (state.isCloudHosted && !state.pcBackendOnline) {
           await sendMobileCloudCommand({
             requestVerifyApproved: true,
             verifyApprovedRequestedAt: new Date().toISOString(),
             verifyApprovedAccountId: 1,
+            verifySyncFavorites: false,
+            verifyPruneMissing: false,
           });
-          toast('☁️ 已下发「检测已审剧名」指令！30秒内更新绿灯/待收藏信号标志', 'success');
+          toast('☁️ 已下发「审后查可挂载」指令！30秒内更新绿灯/待手机收藏清单', 'success');
           setTimeout(() => loadDashboard().catch(() => {}), 35000);
         } else {
-          const res = await api('/api/accounts/1/radar/verify-approved', { method: 'POST', body: { pushWeb: true } });
-          toast(`检测完成：🟢 绿灯通过 ${res.verifiedCount || 0} 部 ｜ 🟠 未检测到（待手机收藏）${res.missingCount || 0} 部`, 'success');
+          const res = await api('/api/accounts/1/radar/verify-approved', {
+            method: 'POST',
+            body: { pushWeb: true, syncFavorites: false, pruneMissing: false },
+          });
+          toast(`审后检测完成：🟢 可直接挂载 ${res.verifiedCount || 0} 部 ｜ 🟠 暂不可挂(请去手机收藏) ${res.missingCount || 0} 部`, 'success');
           await loadDashboard();
         }
       } catch (e) {
@@ -2106,6 +2111,40 @@ function bindEvents() {
       } finally {
         btnVerifyApp.disabled = false;
         btnVerifyApp.textContent = orig;
+      }
+    });
+  }
+
+  const btnVerifyPrune = document.getElementById('btnVerifyFavoritesAndPrune');
+  if (btnVerifyPrune) {
+    btnVerifyPrune.addEventListener('click', async () => {
+      const orig = btnVerifyPrune.textContent;
+      btnVerifyPrune.disabled = true;
+      btnVerifyPrune.textContent = '⏳ 查收藏挂载并清理中...';
+      try {
+        if (state.isCloudHosted && !state.pcBackendOnline) {
+          await sendMobileCloudCommand({
+            requestVerifyApproved: true,
+            verifyApprovedRequestedAt: new Date().toISOString(),
+            verifyApprovedAccountId: 1,
+            verifySyncFavorites: true,
+            verifyPruneMissing: true,
+          });
+          toast('☁️ 已下发「收藏后查挂载·删不可挂」指令！30秒内把可挂剧亮绿灯并清理不可挂短剧', 'success');
+          setTimeout(() => loadDashboard().catch(() => {}), 35000);
+        } else {
+          const res = await api('/api/accounts/1/radar/verify-favorites-and-prune', {
+            method: 'POST',
+            body: { pushWeb: true, pruneMissing: true },
+          });
+          toast(`收藏复查完成：🟢 可直接挂载 ${res.verifiedCount || 0} 部 ｜ 🗑️ 已自动删除不可挂短剧 ${res.deletedCount || 0} 部`, 'success');
+          await loadDashboard();
+        }
+      } catch (e) {
+        toast(`收藏复查失败：${e.message}`, 'error');
+      } finally {
+        btnVerifyPrune.disabled = false;
+        btnVerifyPrune.textContent = orig;
       }
     });
   }

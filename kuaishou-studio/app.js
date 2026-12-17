@@ -53,15 +53,24 @@ async function fetchWithTimeout(url, opts = {}, timeoutMs = 2000) {
   }
 }
 
+function isMobileBrowser() {
+  try { return /Android|iPhone|iPad|iPod|Mobile|HarmonyOS|MicroMessenger/i.test(navigator.userAgent || ''); } catch { return false; }
+}
+
 async function probeLocalPcBackend() {
   if (!state.isCloudHosted) {
     state.pcBackendOnline = true;
     return true;
   }
+  // On a mobile phone visiting GitHub Pages over 4G/Wi-Fi, localhost:3789 will ALWAYS fail — skip the 4.4s hang!
+  if (isMobileBrowser()) {
+    state.pcBackendOnline = false;
+    return false;
+  }
   const bases = ['http://127.0.0.1:3789', 'http://localhost:3789'];
   for (const base of bases) {
     try {
-      const r = await fetchWithTimeout(`${base}/api/accounts?t=${Date.now()}`, { cache: 'no-store' }, 2200);
+      const r = await fetchWithTimeout(`${base}/api/accounts?t=${Date.now()}`, { cache: 'no-store' }, 1800);
       if (r.ok) {
         state.localApiBase = base;
         state.pcBackendOnline = true;
@@ -107,9 +116,15 @@ async function sendMobileCloudCommand(extraCmd) {
   };
   let meta = null;
   try {
-    const r = await fetch(`${apiUrl}?ref=main&t=${Date.now()}`, { cache: 'no-store', headers });
+    const r = await fetchWithTimeout(`${apiUrl}?ref=main&t=${Date.now()}`, { cache: 'no-store', headers }, 15000);
+    if (r.status === 401 || r.status === 403) {
+      throw new Error(`Token 无效或无写入权限 (HTTP ${r.status})，请重新粘贴新仓库 Token`);
+    }
     if (r.ok) meta = await r.json();
-  } catch {}
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new Error('连接 GitHub 云端超时（15秒），请检查手机网络后重试');
+    if (e && /Token|401|403/.test(String(e.message || ''))) throw e;
+  }
   let existing = { reviews: {} };
   if (meta && meta.content) {
     try { existing = JSON.parse(decodeURIComponent(escape(atob(String(meta.content).replace(/\s+/g, ''))))); } catch {}
@@ -136,8 +151,14 @@ async function sendMobileCloudCommand(extraCmd) {
     branch: 'main',
   };
   if (meta && meta.sha) payload.sha = meta.sha;
-  const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(payload) });
-  if (!putRes.ok) throw new Error(`云端指令下发失败 (${putRes.status})`);
+  let putRes;
+  try {
+    putRes = await fetchWithTimeout(apiUrl, { method: 'PUT', headers, body: JSON.stringify(payload) }, 15000);
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new Error('云端指令写入超时（15秒），请检查手机网络后重试');
+    throw e;
+  }
+  if (!putRes.ok) throw new Error(`云端指令下发失败 (HTTP ${putRes.status})`);
   return { ok: true, cloudDispatched: true };
 }
 
@@ -179,6 +200,8 @@ function buildDashboardFromCloudSnapshot(snap, accountId) {
     learningHistory: bundle.learningHistory || [],
     nightlyReviews: bundle.nightlyReviews || [],
     logs: bundle.logs || [],
+    forcePublishJob: bundle.forcePublishJob || null,
+    topReadyCandidate: bundle.topReadyCandidate || null,
     rawMediaFiles: [],
   };
 }
@@ -2276,35 +2299,191 @@ function bindEvents() {
   document.getElementById('btnGoRadarFromBanner').addEventListener('click', () => switchView('radar'));
 
   let forcePubPollTimer = null;
-  const renderForcePublishJobBox = (job) => {
+  let cloudForcePubPollTimer = null;
+
+  const getKsTopCandidateText = () => {
+    const dash = state.dashboard || {};
+    if (dash.topReadyCandidate && dash.topReadyCandidate.drama_name) {
+      const tc = dash.topReadyCandidate;
+      return `「${tc.drama_name}」(${tc.match_score || '-'}分 · ${tc.genre || '短剧'}${tc.promo_verified ? ' · 🟢可挂载' : ''})`;
+    }
+    const acc = state.accounts.find((a) => a.id === state.currentAccountId);
+    const cands = (dash.radarCandidates || []).filter((c) => {
+      if (c.status !== 'approved') return false;
+      const dn = String(c.extracted_drama_name || '').replace(/[《》]/g, '').trim();
+      if (!dn || dn.startsWith('待手机核对')) return false;
+      if (acc && acc.can_promote_drama && !c.promo_verified) return false;
+      return true;
+    }).sort((a, b) => Number(b.match_score || 0) - Number(a.match_score || 0));
+    if (!cands.length) return '暂无已绿灯可发候选（请先审片或同步可挂载链接）';
+    const b = cands[0];
+    return `「${String(b.extracted_drama_name || '').replace(/[《》]/g, '').trim()}」(${b.match_score || '-'}分 · ${b.genre || '短剧'})`;
+  };
+
+  const getKsLastTaskText = () => {
+    const tasks = (state.dashboard && state.dashboard.tasks) || [];
+    if (!tasks.length) return '暂无历史排期记录';
+    const t = tasks[0];
+    const stMap = { PUBLISHED: '✅ 已发布', PUBLISHING: '🎬 发布中', SCHEDULED: '⏳ 已排期', READY_TO_PUBLISH: '🚀 就绪待发', PAUSED_VELOCITY: '🟠 门禁暂停', FAILED: '❌ 上次失败(已回流)', CANCELLED: '已取消' };
+    const dn = String(t.drama_name || '').replace(/[《》]/g, '');
+    const when = t.actual_publish_time || t.scheduled_time || t.updated_at || '';
+    return `${stMap[t.status] || t.status} · 「${dn}」${when ? ` (${String(when).slice(5, 16)})` : ''}${t.live_views != null ? ` · ${fmtNum(t.live_views)}播` : ''}`;
+  };
+
+  const openKsPublishStatusModal = ({ stageText, badgeClass, message, showTokenInput } = {}) => {
+    const acc = state.accounts.find((a) => a.id === state.currentAccountId);
+    const accName = acc ? acc.nickname : `账号 #${state.currentAccountId}`;
+    const gate = (state.dashboard && state.dashboard.trafficGate) || {};
+    const todayPub = gate.todayPublishedCount != null ? gate.todayPublishedCount : 0;
+    const maxDaily = gate.maxDailyPosts || 5;
+    const lastViews = gate.latestWorkViews != null ? `${fmtNum(gate.latestWorkViews)}播` : '暂无';
+
+    const titleEl = document.getElementById('ksPubModalTitle');
+    const subEl = document.getElementById('ksPubModalSub');
+    const stageEl = document.getElementById('ksPubModalStageBadge');
+    const capEl = document.getElementById('ksPubModalCapBadge');
+    const chEl = document.getElementById('ksPubModalChannelBadge');
+    const msgEl = document.getElementById('ksPubModalMsg');
+    const topEl = document.getElementById('ksPubModalTopDrama');
+    const lastEl = document.getElementById('ksPubModalLastTask');
+    const updEl = document.getElementById('ksPubModalUpdatedAt');
+    const tokBox = document.getElementById('ksPubModalTokenBox');
+
+    if (titleEl) titleEl.textContent = `🚀 ${accName} · 实时发布状态`;
+    if (subEl) subEl.textContent = `上条作品播放：${lastViews} · 当前账号：${accName}`;
+    if (capEl) capEl.textContent = `今日已发 ${todayPub}/${maxDaily} 条`;
+    if (chEl) {
+      chEl.textContent = (!state.isCloudHosted || state.pcBackendOnline)
+        ? '🟢 电脑直连通道'
+        : (getSavedCloudToken() ? '☁️ 手机4G云控通道' : '⚠️ 未配4G Token');
+    }
+    if (stageEl && stageText) {
+      stageEl.textContent = stageText;
+      stageEl.className = `badge ${badgeClass || 'badge-blue'}`;
+    }
+    if (msgEl && message) msgEl.textContent = message;
+    if (topEl) topEl.textContent = `🎯 排名第1高分候选：${getKsTopCandidateText()}`;
+    if (lastEl) lastEl.textContent = `📋 最近任务状态：${getKsLastTaskText()}`;
+    if (updEl) {
+      const snapTime = (state.dashboard && state.dashboard.serverInfo && state.dashboard.serverInfo.updatedAt) || new Date().toLocaleTimeString();
+      updEl.textContent = `状态同步时间：${snapTime}（操作时间：${new Date().toLocaleTimeString()}）`;
+    }
+    if (tokBox) tokBox.style.display = showTokenInput ? 'block' : 'none';
+    openModal('ksPublishStatusModal');
+  };
+
+  const renderKsCurrentStatusIntoModal = (overrideJob) => {
+    const job = overrideJob || (state.dashboard && state.dashboard.forcePublishJob) || null;
+    const gate = (state.dashboard && state.dashboard.trafficGate) || {};
+    let stageText = '🛡️ 当前空闲 · 可随时手动放行';
+    let badgeClass = 'badge-green';
+    let message = gate.reason || '当前无正在进行的发布任务，点击「🚀 立即发排名第1视频」即可按高分适配顺序发片！';
+    if (job && job.status === 'COUNTDOWN') {
+      stageText = `⏳ 倒计时中 (${job.remainingSec}s)`;
+      badgeClass = 'badge-amber';
+      message = job.message || `⏳ 后台已接管（${job.remainingSec} 秒后开始自动发布，误触点「↩️ 退回撤销」可立即取消）`;
+    } else if (job && job.status === 'RUNNING') {
+      stageText = '🎬 后台正在剪辑上传中';
+      badgeClass = 'badge-blue';
+      message = job.message || '🎬 电脑后台正在静默选片、切片生成封面并上传快手，请稍候...';
+    } else if (job && job.status === 'DONE') {
+      stageText = '✅ 最近一次发布成功';
+      badgeClass = 'badge-green';
+      message = job.message || '✅ 刚刚已成功发布排名第1高分短剧！';
+    } else if (job && job.status === 'FAILED') {
+      stageText = '⚠️ 上次发布被拦截/失败';
+      badgeClass = 'badge-red';
+      message = job.message || '⚠️ 上次发布未成功，已自动回流候选池。';
+    } else if (job && job.status === 'CANCELLED') {
+      stageText = '↩️ 已退回撤销';
+      badgeClass = 'badge-gray';
+      message = job.message || '↩️ 上次发布指令已安全撤销。';
+    } else if ((gate.todayPublishedCount || 0) >= (gate.maxDailyPosts || 5)) {
+      stageText = '🛑 今日已满 5/5 条上限';
+      badgeClass = 'badge-red';
+    } else if (!gate.allow) {
+      stageText = '🟠 动态门禁等待中';
+      badgeClass = 'badge-amber';
+    }
+    const needTok = state.isCloudHosted && !state.pcBackendOnline && !getSavedCloudToken();
+    openKsPublishStatusModal({ stageText, badgeClass, message, showTokenInput: needTok });
+  };
+
+  const renderForcePublishJobBox = (job, syncModal = false) => {
     const statusBox = document.getElementById('forcePublishTopStatus');
     const c1 = document.getElementById('btnCancelForcePublishTopNow');
     const c2 = document.getElementById('btnCancelForcePublishTopInGate');
+    const c3 = document.getElementById('btnKsPubModalUndo');
     const active = Boolean(job && job.active);
-    [c1, c2].forEach((cb) => {
+    [c1, c2, c3].forEach((cb) => {
       if (!cb) return;
       cb.style.fontWeight = active ? '800' : '600';
       cb.style.background = active ? '#fee2e2' : '#fef2f2';
-      cb.textContent = job && job.status === 'COUNTDOWN' ? `↩️ 退回(${job.remainingSec}s)` : '↩️ 退回';
+      cb.textContent = job && job.status === 'COUNTDOWN' ? `↩️ 退回(${job.remainingSec}s)` : (cb === c3 ? '↩️ 退回撤销' : '↩️ 退回');
     });
-    if (!statusBox) return;
-    if (!job || job.status === 'IDLE') return;
-    statusBox.style.display = 'block';
-    if (job.status === 'COUNTDOWN') {
-      statusBox.textContent = `⏳ 后台已接管（${job.remainingSec} 秒后开始自动发布，现在关闭页面或切去干别的都会继续执行！如误触点右侧「↩️ 退回」立即撤销）`;
-    } else {
-      statusBox.textContent = job.message || '';
+    if (statusBox && job && job.status !== 'IDLE') {
+      statusBox.style.display = 'block';
+      if (job.status === 'COUNTDOWN') {
+        statusBox.textContent = `⏳ 后台已接管（${job.remainingSec} 秒后开始自动发布，现在关闭页面或切去干别的都会继续执行！如误触点右侧「↩️ 退回」立即撤销）`;
+      } else {
+        statusBox.textContent = job.message || '';
+      }
+    }
+    const modalEl = document.getElementById('ksPublishStatusModal');
+    if (syncModal || (modalEl && modalEl.classList.contains('show'))) {
+      if (job && job.status && job.status !== 'IDLE') renderKsCurrentStatusIntoModal(job);
     }
   };
 
-  const startForcePublishPolling = (accId) => {
+  const pollCloudKsForcePublish = (prevUpdatedAt, attemptsLeft) => {
+    if (cloudForcePubPollTimer) clearTimeout(cloudForcePubPollTimer);
+    if (attemptsLeft <= 0) {
+      openKsPublishStatusModal({
+        stageText: '☁️ 电脑后台持续处理中',
+        badgeClass: 'badge-blue',
+        message: '☁️ 指令已成功送达！电脑后台正在完成剪辑与上传，稍后点「🔄 刷新状态」即可看到最终成片。',
+      });
+      return;
+    }
+    cloudForcePubPollTimer = setTimeout(async () => {
+      try {
+        const snap = await fetchCloudSnapshotJson();
+        if (snap && snap.accounts) {
+          state.cloudSnapshot = snap;
+          state.dashboard = buildDashboardFromCloudSnapshot(snap, state.currentAccountId);
+          renderDashboard();
+          const job = state.dashboard.forcePublishJob;
+          const changed = snap.updatedAt && snap.updatedAt !== prevUpdatedAt;
+          if (changed || (job && job.status && job.status !== 'IDLE')) {
+            renderKsCurrentStatusIntoModal(job);
+            if (job && (job.status === 'DONE' || job.status === 'FAILED' || job.status === 'CANCELLED')) {
+              toast(job.message || '后台发布状态已更新', job.status === 'DONE' ? 'success' : 'warn');
+              return;
+            }
+          } else {
+            const modalEl = document.getElementById('ksPublishStatusModal');
+            if (modalEl && modalEl.classList.contains('show')) {
+              openKsPublishStatusModal({
+                stageText: '☁️ 等待电脑端接管回传',
+                badgeClass: 'badge-blue',
+                message: `☁️ 发布指令已送达云端！家里电脑 30 秒内接管并静默切片上传（自动追踪中，剩余 ${attemptsLeft - 1} 次；可随时点下方关闭，后台照常发布）。`,
+              });
+            }
+          }
+        }
+      } catch {}
+      pollCloudKsForcePublish(prevUpdatedAt, attemptsLeft - 1);
+    }, 10000);
+  };
+
+  const startForcePublishPolling = (accId, forceShowModal = false) => {
     if (forcePubPollTimer) clearInterval(forcePubPollTimer);
     const tick = async () => {
       if (state.isCloudHosted && !state.pcBackendOnline) return;
       try {
         const st = await api(`/api/accounts/${accId}/publish-top-status`);
         const job = st && st.job;
-        if (accId === state.currentAccountId) renderForcePublishJobBox(job);
+        if (accId === state.currentAccountId) renderForcePublishJobBox(job, forceShowModal);
         if (!job || !job.active) {
           clearInterval(forcePubPollTimer);
           forcePubPollTimer = null;
@@ -2323,41 +2502,69 @@ function bindEvents() {
     const acc = state.accounts.find((a) => a.id === state.currentAccountId);
     const accName = acc ? acc.nickname : `账号 #${state.currentAccountId}`;
     const targetAccId = state.currentAccountId;
+    const prevUpdatedAt = (state.cloudSnapshot && state.cloudSnapshot.updatedAt) || '';
     const origText = btnEl.textContent;
     btnEl.disabled = true;
-    btnEl.textContent = '⏳ 正在提交后台队列...';
+    btnEl.textContent = '⏳ 提交中...';
     const statusBox = document.getElementById('forcePublishTopStatus');
+    const startMsg = `📡 正在为「${accName}」提交高分适配短剧立即发布指令...`;
     if (statusBox) {
       statusBox.style.display = 'block';
-      statusBox.textContent = `⏳ 正在将「${accName}」提交至后台异步发布队列...`;
+      statusBox.textContent = startMsg;
     }
+    // 0ms instant prominent status popup so phone NEVER feels unresponsive!
+    openKsPublishStatusModal({ stageText: '📡 正在提交发布指令...', badgeClass: 'badge-blue', message: startMsg });
+
     try {
       if (state.isCloudHosted && !state.pcBackendOnline) {
         await probeLocalPcBackend();
       }
       const useMobileCloud = state.isCloudHosted && !state.pcBackendOnline;
       if (useMobileCloud) {
+        if (!getSavedCloudToken()) {
+          const nt = `⚠️ 手机 4G 远程发片尚未绑定 GitHub Token！请在下方粘贴一次 Token 点「💾 保存并发片」，以后手机随时一键触发无需重复填。`;
+          if (statusBox) statusBox.textContent = nt;
+          openKsPublishStatusModal({ stageText: '🔑 需先粘贴一次4G Token', badgeClass: 'badge-amber', message: nt, showTokenInput: true });
+          return;
+        }
+        openKsPublishStatusModal({
+          stageText: '☁️ 手机4G下发中...',
+          badgeClass: 'badge-blue',
+          message: `☁️ 正在通过 4G 云端向家里电脑下发「${accName}」高分短剧立即发布指令（最长等待15秒）...`,
+        });
         await sendMobileCloudCommand({
           requestForcePublishTop: true,
           forcePublishTopRequestedAt: new Date().toISOString(),
           forcePublishTopAccountId: targetAccId,
         });
-        const msg = `☁️ 已下发手机异步发布指令！可立即退出页面干别的事，家里电脑 30 秒内接管执行（误触可点右侧「↩️ 退回」撤销）`;
+        const msg = `☁️ 指令已成功送达云端！家里电脑 30 秒内自动接管为「${accName}」发布排名第1高分短剧（可关闭页面干别的事，误触点下方「↩️ 退回撤销」）。`;
         if (statusBox) statusBox.textContent = msg;
+        openKsPublishStatusModal({ stageText: '☁️ 已下发 · 等待电脑接管', badgeClass: 'badge-green', message: msg });
         toast(msg, 'success');
+        pollCloudKsForcePublish(prevUpdatedAt, 16);
       } else {
         const res = await api(`/api/accounts/${targetAccId}/publish-top-now`, {
           method: 'POST',
           body: { manualForceOverride: true, pushWeb: true, graceSeconds: 15 },
         });
         const msg = res.message || '⏳ 已提交后台异步发布队列，关闭页面也会继续执行！';
-        if (res.job) renderForcePublishJobBox(res.job);
-        else if (statusBox) statusBox.textContent = msg;
+        if (res.job) renderForcePublishJobBox(res.job, true);
+        else {
+          if (statusBox) statusBox.textContent = msg;
+          openKsPublishStatusModal({ stageText: '⏳ 已提交后台队列', badgeClass: 'badge-amber', message: msg });
+        }
         toast(msg, 'success');
-        startForcePublishPolling(targetAccId);
+        startForcePublishPolling(targetAccId, true);
       }
     } catch (e) {
-      if (statusBox) statusBox.textContent = `⚠️ 触发失败：${e.message}`;
+      const em = `⚠️ 触发失败：${e.message}`;
+      if (statusBox) statusBox.textContent = em;
+      openKsPublishStatusModal({
+        stageText: '⚠️ 触发失败',
+        badgeClass: 'badge-red',
+        message: em,
+        showTokenInput: /Token|401|403/i.test(String(e.message || '')),
+      });
       toast(e.message, 'error');
     } finally {
       btnEl.disabled = false;
@@ -2366,15 +2573,22 @@ function bindEvents() {
   };
 
   const handleCancelForcePublishTop = async (btnEl) => {
+    const acc = state.accounts.find((a) => a.id === state.currentAccountId);
+    const accName = acc ? acc.nickname : `账号 #${state.currentAccountId}`;
     const targetAccId = state.currentAccountId;
     const statusBox = document.getElementById('forcePublishTopStatus');
     btnEl.disabled = true;
+    openKsPublishStatusModal({ stageText: '↩️ 正在发送退回撤销...', badgeClass: 'badge-amber', message: `⏳ 正在撤回「${accName}」的本次发布指令...` });
     try {
       if (state.isCloudHosted && !state.pcBackendOnline) {
         await probeLocalPcBackend();
       }
       const useMobileCloud = state.isCloudHosted && !state.pcBackendOnline;
       if (useMobileCloud) {
+        if (!getSavedCloudToken()) {
+          openKsPublishStatusModal({ stageText: '🔑 需先粘贴4G Token', badgeClass: 'badge-amber', message: '⚠️ 手机 4G 退回需先在下方粘贴一次 GitHub Token。', showTokenInput: true });
+          return;
+        }
         await sendMobileCloudCommand({
           requestCancelForcePublishTop: true,
           cancelForcePublishRequestedAt: new Date().toISOString(),
@@ -2382,12 +2596,14 @@ function bindEvents() {
         });
         const msg = '↩️ 已下发云端退回指令，电脑端将立即中止本次发布！';
         if (statusBox) { statusBox.style.display = 'block'; statusBox.textContent = msg; }
+        openKsPublishStatusModal({ stageText: '↩️ 云端退回已下发', badgeClass: 'badge-gray', message: msg });
         toast(msg, 'warn');
       } else {
         const res = await api(`/api/accounts/${targetAccId}/publish-top-cancel`, { method: 'POST', body: {} });
-        if (res.job) renderForcePublishJobBox(res.job);
+        if (res.job) renderForcePublishJobBox(res.job, true);
         const msg = res.message || '↩️ 已退回撤销本次发布！';
         if (statusBox) { statusBox.style.display = 'block'; statusBox.textContent = msg; }
+        openKsPublishStatusModal({ stageText: '↩️ 已安全退回', badgeClass: 'badge-gray', message: msg });
         toast(msg, res.cancelled ? 'success' : 'warn');
         if (forcePubPollTimer && (!res.job || !res.job.active)) {
           clearInterval(forcePubPollTimer);
@@ -2395,6 +2611,7 @@ function bindEvents() {
         }
       }
     } catch (e) {
+      openKsPublishStatusModal({ stageText: '⚠️ 退回失败', badgeClass: 'badge-red', message: `退回失败：${e.message}` });
       toast(`退回失败：${e.message}`, 'error');
     } finally {
       btnEl.disabled = false;
@@ -2405,12 +2622,60 @@ function bindEvents() {
   const btnForceTop2 = document.getElementById('btnForcePublishTopInGate');
   const btnCancelTop1 = document.getElementById('btnCancelForcePublishTopNow');
   const btnCancelTop2 = document.getElementById('btnCancelForcePublishTopInGate');
+  const btnShowSt1 = document.getElementById('btnShowPublishStatusModal');
+  const btnShowSt2 = document.getElementById('btnShowPublishStatusInGate');
+  const btnModalUndo = document.getElementById('btnKsPubModalUndo');
+  const btnModalRefresh = document.getElementById('btnKsPubModalRefresh');
+  const btnModalSaveTok = document.getElementById('btnKsPubModalSaveToken');
   if (btnForceTop1) btnForceTop1.addEventListener('click', () => handleForcePublishTop(btnForceTop1));
   if (btnForceTop2) btnForceTop2.addEventListener('click', () => handleForcePublishTop(btnForceTop2));
   if (btnCancelTop1) btnCancelTop1.addEventListener('click', () => handleCancelForcePublishTop(btnCancelTop1));
   if (btnCancelTop2) btnCancelTop2.addEventListener('click', () => handleCancelForcePublishTop(btnCancelTop2));
+  if (btnModalUndo) btnModalUndo.addEventListener('click', () => handleCancelForcePublishTop(btnModalUndo));
+  const showStatusHandler = async () => {
+    renderKsCurrentStatusIntoModal();
+    if (!state.isCloudHosted || state.pcBackendOnline) {
+      startForcePublishPolling(state.currentAccountId, true);
+    }
+  };
+  if (btnShowSt1) btnShowSt1.addEventListener('click', showStatusHandler);
+  if (btnShowSt2) btnShowSt2.addEventListener('click', showStatusHandler);
+  if (btnModalRefresh) {
+    btnModalRefresh.addEventListener('click', async () => {
+      openKsPublishStatusModal({ stageText: '🔄 正在拉取最新状态...', badgeClass: 'badge-blue', message: '正在同步最新实时发布状态...' });
+      try {
+        if (!state.isCloudHosted || state.pcBackendOnline) {
+          const st = await api(`/api/accounts/${state.currentAccountId}/publish-top-status`);
+          await loadDashboard();
+          renderKsCurrentStatusIntoModal(st && st.job);
+        } else {
+          const snap = await fetchCloudSnapshotJson();
+          state.cloudSnapshot = snap;
+          state.dashboard = buildDashboardFromCloudSnapshot(snap, state.currentAccountId);
+          renderDashboard();
+          renderKsCurrentStatusIntoModal();
+        }
+        toast('✅ 已刷新最新实时发布状态', 'success');
+      } catch (e) {
+        openKsPublishStatusModal({ stageText: '⚠️ 刷新失败', badgeClass: 'badge-red', message: `刷新失败：${e.message}` });
+      }
+    });
+  }
+  if (btnModalSaveTok) {
+    btnModalSaveTok.addEventListener('click', () => {
+      const inp = document.getElementById('ksPubModalTokenInput');
+      const v = (inp ? inp.value : '').trim();
+      if (!v || v.length < 15) {
+        toast('请粘贴完整的 GitHub Token', 'warn');
+        return;
+      }
+      try { localStorage.setItem(GH_TOKEN_STORAGE_KEY, v); } catch {}
+      toast('✅ Token 已保存！正在立即触发发布...', 'success');
+      handleForcePublishTop(btnForceTop1 || btnForceTop2 || btnModalSaveTok);
+    });
+  }
   // Restore active background job banner if user left & came back
-  setTimeout(() => { if (!state.isCloudHosted || state.pcBackendOnline) startForcePublishPolling(state.currentAccountId); }, 1200);
+  setTimeout(() => { if (!state.isCloudHosted || state.pcBackendOnline) startForcePublishPolling(state.currentAccountId, false); }, 1200);
 
   const btnRegenCov = document.getElementById('btnRegenThreeCovers');
   if (btnRegenCov) btnRegenCov.addEventListener('click', () => regenCoversForCurrentTask());

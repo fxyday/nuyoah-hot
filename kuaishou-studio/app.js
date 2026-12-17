@@ -1882,30 +1882,38 @@ function bindEvents() {
   const handleForcePublishTop = async (btnEl) => {
     const acc = state.accounts.find((a) => a.id === state.currentAccountId);
     const accName = acc ? acc.nickname : `账号 #${state.currentAccountId}`;
-    if (!confirm(`确认为账号「${accName}」手动放行，立刻将候选池中排名第 1 的适配视频发出吗？（单日上限仍严格保护为 5 条）`)) {
-      return;
-    }
     const origText = btnEl.textContent;
     btnEl.disabled = true;
     btnEl.textContent = '⏳ 正在挑选排名第1视频并静默发布...';
+    const statusBox = document.getElementById('forcePublishTopStatus');
+    if (statusBox) {
+      statusBox.style.display = 'block';
+      statusBox.textContent = `⏳ 正在为「${accName}」触发手动放行，请稍候...`;
+    }
     try {
-      if (IS_STATIC_CLOUD) {
+      const useMobileCloud = state.isCloudHosted && !state.pcBackendOnline;
+      if (useMobileCloud) {
         await sendMobileCloudCommand({
           requestForcePublishTop: true,
           forcePublishTopRequestedAt: new Date().toISOString(),
           forcePublishTopAccountId: state.currentAccountId,
         });
-        toast(`☁️ 已下发手机手动放行指令！家里电脑 30 秒内将为「${accName}」静默发出排名第1视频`, 'success');
+        const msg = `☁️ 已下发手机手动放行指令！家里电脑 30 秒内将为「${accName}」静默发出排名第 1 视频`;
+        if (statusBox) statusBox.textContent = msg;
+        toast(msg, 'success');
         setTimeout(() => loadDashboard().catch(() => {}), 40000);
       } else {
         const res = await api(`/api/accounts/${state.currentAccountId}/publish-top-now`, {
           method: 'POST',
           body: { manualForceOverride: true, pushWeb: true },
         });
-        toast(res.message || (res.published ? '✅ 已发出排名第1视频' : '⚠️ 未发出'), res.published ? 'success' : 'warn');
+        const msg = res.message || (res.published ? '✅ 已发出排名第1视频' : '⚠️ 未发出');
+        if (statusBox) statusBox.textContent = msg;
+        toast(msg, res.published ? 'success' : 'warn');
         await loadDashboard();
       }
     } catch (e) {
+      if (statusBox) statusBox.textContent = `⚠️ 触发失败：${e.message}`;
       toast(e.message, 'error');
     } finally {
       btnEl.disabled = false;
@@ -2151,7 +2159,8 @@ function bindEvents() {
       resBox.innerHTML = '⏳ 正在解析短剧链接并评估双账号适配度...';
     }
     try {
-      if (IS_STATIC_CLOUD) {
+      const useMobileCloud = state.isCloudHosted && !state.pcBackendOnline;
+      if (useMobileCloud) {
         const subId = `msub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         await sendMobileCloudCommand({
           appendManualSubmission: {

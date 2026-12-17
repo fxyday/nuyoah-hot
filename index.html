@@ -7316,7 +7316,6 @@
           var accObj = getActiveDramaAccount();
           var accId = accObj && accObj.account ? Number(accObj.account.id) : 1;
           var accName = accObj && accObj.account ? accObj.account.nickname : ('账号 #' + accId);
-          if (!confirm('确认为账号「' + accName + '」手动放行，立刻将候选池中排名第 1 的视频静默发出吗？（每日上限仍保护为 5 条）')) return;
           var btn = $('btnDmForcePublishTop');
           btn.disabled = true;
           btn.textContent = '⏳ 正在挑选排名第1视频并发布...';

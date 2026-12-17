@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-17 22:12:31",
+  "updatedAt": "2026-12-17 22:13:00",
   "webUrl": "https://fxyday.github.io/nuyoah-hot/?tab=drama",
   "localStudioUrl": "http://localhost:3789",
   "lanStudioUrl": "http://10.10.1.6:3789",
@@ -7255,6 +7255,13 @@
       ],
       "logs": [
         {
+          "id": 6242,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-17 22:12:48"
+        },
+        {
           "id": 6235,
           "category": "web_sync",
           "level": "info",
@@ -7456,13 +7463,6 @@
           "level": "info",
           "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
           "created_at": "2026-12-17 21:49:24"
-        },
-        {
-          "id": 6068,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-17 21:48:21"
         }
       ]
     },
@@ -10395,6 +10395,79 @@
           "manual_mount_confirmed": false,
           "created_at": "2026-12-17 16:39:14",
           "updated_at": "2026-12-17 21:36:03"
+        },
+        {
+          "id": 189,
+          "account_id": 2,
+          "account_nickname": "拾光琥珀",
+          "account_profile_url": "https://www.kuaishou.com/profile/3xgsi29ii2c22h2",
+          "drama_name": "新生八零岁岁荣光",
+          "work_title": "看到最后太解气了！反手打脸全场鸦雀无声！怕错过下集点个关注新生八零岁岁荣光 #快来看短剧 #逆袭爽剧 #高能反转 #好剧推荐",
+          "pinned_comment": "下集更解气！怕刷不到后续的老铁点个红心➕关注，今晚准时更新大结局👇 换做是你你会怎么反击？评论区聊聊！",
+          "cover_hook_line1": "彻底摊牌！全家当场傻眼",
+          "cover_hook_line2": "点关注看下集·新生八零岁岁",
+          "cover_image_name": "新生八零岁岁荣光_coverA_584075_r0.jpg",
+          "cover_image_web_url": "./kuaishou-studio/covers/新生八零岁岁荣光_coverA_584075_r0.jpg",
+          "cover_candidates": [],
+          "selected_cover_index": 0,
+          "cover_approved": false,
+          "genre": "现实家庭伦理",
+          "processed_video_name": "新生八零岁岁荣光_ks1080p_584075_r0.mp4",
+          "video_duration_sec": 147,
+          "video_clarity_preset": "1080p_crf18_remix1_posCover3",
+          "promo_drama_name": "新生八零岁岁荣光",
+          "promo_link": "起号冲千粉阶段（暂不挂通栏 · 破1000粉自动开启变现）",
+          "consistency_status": "PASSED",
+          "consistency_checks": [
+            {
+              "key": "drama_promo_name_match",
+              "label": "视频剧名与挂载通栏剧名一致",
+              "ok": true,
+              "detail": "双方剧名完全匹配：新生八零岁岁荣光 === 新生八零岁岁荣光"
+            },
+            {
+              "key": "promo_catalog_active",
+              "label": "起号期账号豁免挂载（未满1000粉）",
+              "ok": true,
+              "detail": "当前账号处于起号阶段，暂不强制挂载推广通栏"
+            },
+            {
+              "key": "video_file_integrity",
+              "label": "成片文件与封装剧名核对",
+              "ok": true,
+              "detail": "成片 新生八零岁岁荣光_ks1080p_584075_r0.mp4 已校验绑定新生八零岁岁荣光｜1080x1920 4686kbps｜时长 147s（命中2~5分钟黄金完播区间）"
+            },
+            {
+              "key": "anti_duplicate_guard",
+              "label": "同账号防搬运/防重复校验",
+              "ok": true,
+              "detail": "未检测到重复指纹或同剧过度复发，安全放行"
+            },
+            {
+              "key": "breakthrough_title_interaction",
+              "label": "破万质量门禁（非裸奔标题 + 置顶互动话术）",
+              "ok": true,
+              "detail": "标题含强冲突文案且已配置开播置顶站队评论，符合破万互动标准"
+            }
+          ],
+          "slot_type": "OPTIMAL_EXTRA",
+          "scheduled_time": "2026-12-18 09:00:00",
+          "original_scheduled_time": "2026-12-18 09:00:00",
+          "actual_publish_time": null,
+          "status": "SCHEDULED",
+          "pause_reason": "",
+          "pause_count": 0,
+          "published_photo_id": "",
+          "published_work_url": "",
+          "live_views": null,
+          "live_likes": null,
+          "live_comments": null,
+          "live_views_delta": 0,
+          "live_completion_rate_pct": null,
+          "failure_reason": "",
+          "manual_mount_confirmed": false,
+          "created_at": "2026-12-17 22:12:57",
+          "updated_at": "2026-12-17 22:12:57"
         },
         {
           "id": 65,
@@ -14159,6 +14232,27 @@
       ],
       "logs": [
         {
+          "id": 6244,
+          "category": "auto_schedule",
+          "level": "info",
+          "message": "已为账号「拾光琥珀」自动排入 2026-12-18 09:00:00 冲粉短剧「新生八零岁岁荣光」（2.5分钟高节奏去重切片，7天跨号零撞剧）",
+          "created_at": "2026-12-17 22:12:57"
+        },
+        {
+          "id": 6243,
+          "category": "consistency",
+          "level": "info",
+          "message": "任务 #189新生八零岁岁荣光三重一致性校验通过",
+          "created_at": "2026-12-17 22:12:57"
+        },
+        {
+          "id": 6242,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-17 22:12:48"
+        },
+        {
           "id": 6235,
           "category": "web_sync",
           "level": "info",
@@ -14346,27 +14440,6 @@
           "level": "info",
           "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
           "created_at": "2026-12-17 21:54:40"
-        },
-        {
-          "id": 6112,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-17 21:53:37"
-        },
-        {
-          "id": 6105,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-17 21:52:29"
-        },
-        {
-          "id": 6098,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-17 21:51:56"
         }
       ]
     },
@@ -28527,6 +28600,13 @@
       ],
       "logs": [
         {
+          "id": 6242,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-17 22:12:48"
+        },
+        {
           "id": 6241,
           "category": "scheduler",
           "level": "warn",
@@ -28728,13 +28808,6 @@
           "level": "info",
           "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
           "created_at": "2026-12-17 22:04:04"
-        },
-        {
-          "id": 6195,
-          "category": "scheduler",
-          "level": "warn",
-          "message": "任务 #184「辣媳进门，我给公婆帮助」因发布页瞬时响应慢/保活中已自动顺延至 +15分钟后（不记失败，保活恢复后自动继续发）",
-          "created_at": "2026-12-17 22:03:47"
         }
       ]
     },
@@ -31543,6 +31616,13 @@
       ],
       "logs": [
         {
+          "id": 6242,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-17 22:12:48"
+        },
+        {
           "id": 6235,
           "category": "web_sync",
           "level": "info",
@@ -31743,13 +31823,6 @@
           "category": "sync",
           "level": "info",
           "message": "静默同步快手作品数据完成（创作者中心+主页双通道）：抓取自有作品 0 条，变化更新 0 条、新增 0 条（播放新增 +0）",
-          "created_at": "2026-12-17 21:46:00"
-        },
-        {
-          "id": 6052,
-          "category": "learning",
-          "level": "info",
-          "message": "自学习优化完成 (live_creator_sync)：纯自然流分析 7 条（已剥离 0 条投流与 0 条重复样本）：近5条均播 349，最高 1229（距破万差 8771）；核心主攻【年代农村亲情、现实家庭伦理】，建议第3档排在 16:00（配合11:00/22:30必发）。",
           "created_at": "2026-12-17 21:46:00"
         }
       ]

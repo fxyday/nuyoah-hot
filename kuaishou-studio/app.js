@@ -58,13 +58,17 @@ async function probeLocalPcBackend() {
     state.pcBackendOnline = true;
     return true;
   }
-  try {
-    const r = await fetchWithTimeout(`${state.localApiBase}/api/accounts?t=${Date.now()}`, { cache: 'no-store' }, 1600);
-    if (r.ok) {
-      state.pcBackendOnline = true;
-      return true;
-    }
-  } catch {}
+  const bases = ['http://127.0.0.1:3789', 'http://localhost:3789'];
+  for (const base of bases) {
+    try {
+      const r = await fetchWithTimeout(`${base}/api/accounts?t=${Date.now()}`, { cache: 'no-store' }, 2200);
+      if (r.ok) {
+        state.localApiBase = base;
+        state.pcBackendOnline = true;
+        return true;
+      }
+    } catch {}
+  }
   state.pcBackendOnline = false;
   return false;
 }
@@ -2266,6 +2270,9 @@ function bindEvents() {
       statusBox.textContent = `⏳ 正在为「${accName}」触发手动放行，请稍候...`;
     }
     try {
+      if (state.isCloudHosted && !state.pcBackendOnline) {
+        await probeLocalPcBackend();
+      }
       const useMobileCloud = state.isCloudHosted && !state.pcBackendOnline;
       if (useMobileCloud) {
         await sendMobileCloudCommand({
@@ -2718,6 +2725,9 @@ function bindEvents() {
       resBox.innerHTML = '⏳ 正在解析短剧链接并评估双账号适配度...';
     }
     try {
+      if (state.isCloudHosted && !state.pcBackendOnline) {
+        await probeLocalPcBackend();
+      }
       const useMobileCloud = state.isCloudHosted && !state.pcBackendOnline;
       if (useMobileCloud) {
         const subId = `msub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;

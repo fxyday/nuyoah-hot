@@ -2047,6 +2047,7 @@
             </div>
             <div class="btn-row">
               <button id="btnDmManualSubmit" type="button" class="btn btn-primary">📤 上传自选短剧并 AI 筛选</button>
+              <button id="btnDmSyncFavorites" type="button" class="btn btn-navy">⭐ 同步我的快手收藏列表</button>
             </div>
             <div id="dmManualSubmitResult" class="card-hint hidden" style="margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.55;"></div>
           </div>
@@ -6736,6 +6737,9 @@
               requestForcePublishTop: Boolean(extraCmd && extraCmd.requestForcePublishTop),
               forcePublishTopRequestedAt: (extraCmd && extraCmd.forcePublishTopRequestedAt) ? extraCmd.forcePublishTopRequestedAt : '',
               forcePublishTopAccountId: (extraCmd && extraCmd.forcePublishTopAccountId) ? Number(extraCmd.forcePublishTopAccountId) : 1,
+              requestSyncFavorites: Boolean(extraCmd && extraCmd.requestSyncFavorites),
+              syncFavoritesRequestedAt: (extraCmd && extraCmd.syncFavoritesRequestedAt) ? extraCmd.syncFavoritesRequestedAt : '',
+              syncFavoritesAccountId: (extraCmd && extraCmd.syncFavoritesAccountId) ? Number(extraCmd.syncFavoritesAccountId) : 1,
               handledManualIds: existingHandledIds,
               manualSubmissions: existingManualSubs,
               reviews: merged
@@ -7309,6 +7313,54 @@
           }
           dramaHistoryExpanded = true;
           renderDramaHistoryTable(lastHistCache);
+        };
+      }
+      if ($('btnDmSyncFavorites')) {
+        $('btnDmSyncFavorites').onclick = function () {
+          var accObj = getActiveDramaAccount();
+          var accId = accObj && accObj.account ? Number(accObj.account.id) : 1;
+          var btn = $('btnDmSyncFavorites');
+          btn.disabled = true;
+          btn.textContent = '⏳ 正在同步收藏...';
+          showDramaStatusBox('dmManualSubmitResult', '⏳ 正在读取你的快手收藏列表，自动提取视频链接与短剧名...');
+          if (pcBackendOnline && pcBackendBase) {
+            fetch(pcBackendBase + '/api/accounts/' + accId + '/favorites/sync', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ pushWeb: true })
+            })
+              .then(function (r) { return r.json(); })
+              .then(function (res) {
+                var msg = '⭐ 已同步快手收藏列表：共抓取 ' + ((res && res.savedCount) || 0) + ' 条视频并加入高优已审片库！';
+                showDramaStatusBox('dmManualSubmitResult', msg);
+                showToast(msg);
+                fetchDramaDashboard(false, true);
+              })
+              .catch(function (err) {
+                showDramaStatusBox('dmManualSubmitResult', '⚠️ 同步收藏失败：' + (err.message || err));
+              })
+              .finally(function () {
+                btn.disabled = false;
+                btn.textContent = '⭐ 同步我的快手收藏列表';
+              });
+            return;
+          }
+          if (getSavedGhToken()) {
+            pushReviewsToGitHubCloud(false, function (ok, msg) {
+              btn.disabled = false;
+              btn.textContent = '⭐ 同步我的快手收藏列表';
+              showDramaStatusBox('dmManualSubmitResult', ok ? '☁️ 已通知电脑抓取你的快手收藏列表，30 秒内同步回手机！' : ('⚠️ 失败：' + msg));
+              if (ok) setTimeout(function () { fetchDramaDashboard(false, true); }, 35000);
+            }, {
+              requestSyncFavorites: true,
+              syncFavoritesRequestedAt: new Date().toISOString(),
+              syncFavoritesAccountId: accId
+            });
+            return;
+          }
+          btn.disabled = false;
+          btn.textContent = '⭐ 同步我的快手收藏列表';
+          showDramaStatusBox('dmManualSubmitResult', '⚠️ 手机 4G 远程同步请先点上方「☁️ 手机↔电脑同步」配置一次 GitHub Token。');
         };
       }
       if ($('btnDmForcePublishTop')) {

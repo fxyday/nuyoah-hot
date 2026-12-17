@@ -1924,6 +1924,38 @@ function bindEvents() {
   const btnForceTop2 = document.getElementById('btnForcePublishTopInGate');
   if (btnForceTop1) btnForceTop1.addEventListener('click', () => handleForcePublishTop(btnForceTop1));
   if (btnForceTop2) btnForceTop2.addEventListener('click', () => handleForcePublishTop(btnForceTop2));
+
+  const btnSyncFav = document.getElementById('btnSyncMyFavorites');
+  if (btnSyncFav) {
+    btnSyncFav.addEventListener('click', async () => {
+      const orig = btnSyncFav.textContent;
+      btnSyncFav.disabled = true;
+      btnSyncFav.textContent = '⏳ 正在同步快手收藏...';
+      try {
+        if (state.isCloudHosted && !state.pcBackendOnline) {
+          await sendMobileCloudCommand({
+            requestSyncFavorites: true,
+            syncFavoritesRequestedAt: new Date().toISOString(),
+            syncFavoritesAccountId: state.currentAccountId,
+          });
+          toast('☁️ 已下发同步快手收藏指令！电脑 30 秒内自动拉取你的收藏短剧并入库', 'success');
+          setTimeout(() => loadDashboard().catch(() => {}), 35000);
+        } else {
+          const res = await api(`/api/accounts/${state.currentAccountId}/favorites/sync`, {
+            method: 'POST',
+            body: { pushWeb: true },
+          });
+          toast(`⭐ 已从快手收藏同步 ${res.savedCount || 0} 条视频入高优已审片库！`, 'success');
+          await loadDashboard();
+        }
+      } catch (e) {
+        toast(`同步收藏失败：${e.message}`, 'error');
+      } finally {
+        btnSyncFav.disabled = false;
+        btnSyncFav.textContent = orig;
+      }
+    });
+  }
   const btnQuickUp = document.getElementById('btnQuickManualUpload');
   if (btnQuickUp) {
     btnQuickUp.addEventListener('click', () => {

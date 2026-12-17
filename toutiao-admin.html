@@ -417,22 +417,35 @@
 
         <!-- Inline Collapsible Edit Selected Account Form -->
         <div id="editAccBox" class="sub-box hidden">
-          <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">✏️ 修改当前选中账号设置</div>
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">✏️ 修改当前选中账号设置（改完即同步）</div>
           <label class="label">展示昵称</label>
           <input id="editAccName" class="input" />
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div>
-              <label class="label">每日 3 档排期（每档最多10篇，日上限30篇）</label>
-              <input id="editAccSlots" class="input" placeholder="07:30,13:00,18:30" />
+              <label class="label">每日 3 档发布时间（支持逗号/中文逗号，如 07:00,11:00,15:00）</label>
+              <input id="editAccSlots" class="input" placeholder="07:00,11:00,15:00" />
             </div>
             <div>
               <label class="label">发文审核模式</label>
               <select id="editAccPubMode" class="select">
-                <option value="auto">全自动静默直发</option>
-                <option value="review_first">先出草稿审标题再发</option>
+                <option value="morning_auto_rest_review">早档直发 · 午/晚档必须我审核后发</option>
+                <option value="review_first">全天所有档都必须我审核后发</option>
+                <option value="auto">全天全自动直发</option>
               </select>
             </div>
           </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label class="label">最晚发文截止时间（不得晚于此时）</label>
+              <input id="editAccCutoff" class="input" placeholder="16:30" />
+            </div>
+            <div>
+              <label class="label">抓完延后分钟数（弈思录填 0，二号填 30）</label>
+              <input id="editAccDelayMin" class="input" type="number" min="0" max="180" placeholder="0" />
+            </div>
+          </div>
+          <label class="label">适配/主力省份（逗号分隔，用于双号内容错开）</label>
+          <input id="editAccProvs" class="input" placeholder="江苏,河北,湖北,安徽,重庆,四川,广东,陕西..." />
           <label class="label">账号简介</label>
           <input id="editAccBio" class="input" />
           <label class="label">账号人设风格备注</label>
@@ -459,7 +472,7 @@
       <div class="fold-head" data-fold="modSchedule">
         <div class="fold-left">
           <span class="fold-title">② 每日爆款自动抓取 & 排期发稿总控台</span>
-          <span id="mod2Hint" class="fold-sub">每日 06:00 / 12:00 / 15:00 各抓 10 篇真实爆款入库 · 双号去重错峰 3 档自动发</span>
+          <span id="mod2Hint" class="fold-sub">每日 07:00 / 11:00 / 15:00 每号抓 10 篇（30篇/号/天）· 弈思录即发 · 二号延后 30 分钟 · 截止 16:30</span>
         </div>
         <div class="fold-right">
           <button type="button" class="pill-btn" data-fold-btn="modSchedule">收起 ▴</button>
@@ -476,7 +489,7 @@
       <div class="fold-head" data-fold="modDrafts">
         <div class="fold-left">
           <span class="fold-title">③ 爆款入库审核、改标题与正文精修台（12h新鲜稿）</span>
-          <span id="mod3Hint" class="fold-sub">抓入库后直接审标题/改正文/切归属号 · 保存即自动更新，到 3 个时间点自动发布</span>
+          <span id="mod3Hint" class="fold-sub">早档（07:00/07:30）直接发 · 中午/下午档必须你点「审核通过」才会发 · 改标题/正文直接原地更新</span>
         </div>
         <div class="fold-right">
           <span id="draftCountBadge" class="badge blue">0 篇</span>
@@ -697,8 +710,13 @@
           });
       }
 
-      // Send remote mobile command via dedicated toutiao-admin-cmd.json (ZERO overlap with Kuaishou!)
-      function dispatchCloudCommand(action, payload, waitLabel) {
+      // Send remote mobile command via FIFO queue in toutiao-admin-cmd.json (NEVER overwrites rapid edits!)
+      function base64ToUtf8(b64) {
+        return decodeURIComponent(escape(atob(String(b64 || '').replace(/\s+/g, ''))));
+      }
+
+      function dispatchCloudCommand(action, payload, waitLabel, retryLeft) {
+        var left = (typeof retryLeft === 'number') ? retryLeft : 1;
         var tok = getToken();
         if (!tok) {
           showToast('当前不在电脑旁：请先点「☁️ 外网遥控」粘贴 GitHub Token 后即可远程控制');
@@ -712,32 +730,54 @@
           'Accept': 'application/vnd.github+json',
           'Content-Type': 'application/json'
         };
-        var cmdObj = {
-          cmdId: 'ttcmd_' + Date.now(),
+        var newCmd = {
+          cmdId: 'ttcmd_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
           action: action,
           payload: payload || {},
           requestedAt: new Date().toISOString(),
           handledByPc: false
         };
-        showToast('☁️ 正在下发指令至家里电脑...');
+        showToast('☁️ 正在下发指令至家里电脑（排队保序，不丢改稿）...');
         return fetch(apiUrl + '?t=' + Date.now(), { headers: headers, cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : {}; })
           .then(function (meta) {
+            var existingQueue = [];
+            try {
+              if (meta && meta.content) {
+                var parsed = JSON.parse(base64ToUtf8(meta.content));
+                var rawArr = Array.isArray(parsed.queue) ? parsed.queue : (parsed.cmdId ? [parsed] : []);
+                var nowMs = Date.now();
+                existingQueue = rawArr.filter(function (c) {
+                  if (!c || !c.cmdId || c.handledByPc) return false;
+                  var t = Date.parse(c.requestedAt || '');
+                  return !Number.isFinite(t) || (nowMs - t) <= 15 * 60 * 1000;
+                }).slice(-15);
+              }
+            } catch (e) {}
+            existingQueue.push(newCmd);
+            var doc = {
+              queue: existingQueue,
+              updatedAt: new Date().toISOString()
+            };
             var putBody = {
               message: 'chore(toutiao-admin-cmd): ' + action,
-              content: utf8ToBase64(JSON.stringify(cmdObj, null, 2)),
+              content: utf8ToBase64(JSON.stringify(doc, null, 2)),
               branch: 'main'
             };
             if (meta && meta.sha) putBody.sha = meta.sha;
             return fetch(apiUrl, { method: 'PUT', headers: headers, body: JSON.stringify(putBody) });
           })
           .then(function (res) {
+            if (res.status === 409 && left > 0) {
+              return dispatchCloudCommand(action, payload, waitLabel, left - 1);
+            }
             if (!res.ok) throw new Error('HTTP ' + res.status);
-            showToast(waitLabel || '☁️ 指令已发出！家里电脑 30 秒内自动执行并回传');
+            showToast(waitLabel || '☁️ 指令已排队发出！家里电脑 20 秒内按顺序执行并回传');
             pollCloudStateUntilChanged(prevUpdatedAt, 24);
           })
           .catch(function (err) {
             showToast('外网指令发送失败：' + (err && err.message ? err.message : ''));
+            throw err;
           });
       }
 
@@ -789,6 +829,15 @@
           });
       }
 
+      function isUserEditingIn(containerId) {
+        var box = $(containerId);
+        if (!box) return false;
+        if (box.classList && box.classList.contains('hidden')) return false;
+        var ae = document.activeElement;
+        if (ae && box.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/i.test(ae.tagName)) return true;
+        return false;
+      }
+
       function applyState(st) {
         if (!st) return;
         adminState = st;
@@ -801,8 +850,8 @@
         if ($('statsUpdatedAt')) $('statsUpdatedAt').textContent = st.statsUpdatedAt || '--';
         renderPublishJobBanner();
         renderModule1Accounts();
-        renderModule2Schedule();
-        renderModule3Drafts();
+        if (!isUserEditingIn('editHarvestBox')) renderModule2Schedule();
+        if (!isUserEditingIn('draftList')) renderModule3Drafts();
         renderModule4Health();
         renderModule5Reviews();
 
@@ -896,18 +945,25 @@
             selectedAccId = el.getAttribute('data-pick-acc');
             renderModule1Accounts();
             renderModule3Drafts();
-            fillEditAccForm();
+            fillEditAccForm(true);
           };
         });
-        fillEditAccForm();
+        // Never overwrite #editAccBox inputs while user has the edit form open!
+        if ($('editAccBox') && $('editAccBox').classList.contains('hidden')) {
+          fillEditAccForm(false);
+        }
       }
 
-      function fillEditAccForm() {
+      function fillEditAccForm(force) {
         var acc = getSelectedAcc();
         if (!acc) return;
+        if (!force && isUserEditingIn('editAccBox')) return;
         $('editAccName').value = acc.name.replace(/（待登录绑定）/, '');
         $('editAccSlots').value = (acc.slots || []).join(',');
-        $('editAccPubMode').value = acc.publishMode || 'auto';
+        $('editAccPubMode').value = acc.publishMode || 'morning_auto_rest_review';
+        if ($('editAccCutoff')) $('editAccCutoff').value = acc.latestPublishTime || '16:30';
+        if ($('editAccDelayMin')) $('editAccDelayMin').value = String(acc.publishDelayAfterHarvestMin || 0);
+        if ($('editAccProvs')) $('editAccProvs').value = (acc.preferredProvinces || []).join(',');
         $('editAccBio').value = acc.bio || '';
         $('editAccPersona').value = acc.persona || '';
       }
@@ -916,12 +972,14 @@
       function renderModule2Schedule() {
         var hsBox = $('harvestScheduleBox');
         if (hsBox) {
-          var hs = (adminState && adminState.harvestSchedule) || { slots: ['06:00', '12:00', '15:00'], countPerSlot: 10, timeline: [] };
+          var hs = (adminState && adminState.harvestSchedule) || { slots: ['07:00', '11:00', '15:00'], perAccountPerSlot: 10, countPerSlot: 20, latestPublishTime: '16:30', timeline: [] };
           var hJob = adminState && adminState.activeHarvestJob;
           var isHarvesting = !!(hJob && hJob.status === 'RUNNING');
-          var hChips = (hs.timeline || []).map(function (sl) {
+          var perAccN = hs.perAccountPerSlot || 10;
+          var hChips = (hs.timeline || []).map(function (sl, idx) {
             var cls = sl.state === 'DONE' ? 'done' : (sl.state === 'RUNNING' ? 'partial' : (sl.state === 'MISSED' ? 'missed' : ''));
-            var lbl = sl.state === 'DONE' ? ('✅ 已抓 ' + sl.count + '篇') : (sl.state === 'RUNNING' ? '🔥 抓取中...' : (sl.state === 'MISSED' ? '⏳ 已过档' : '🕒 待到点抓10篇'));
+            var gateLbl = idx === 0 ? '早档直发' : '需审核后发';
+            var lbl = sl.state === 'DONE' ? ('✅ 已抓 ' + sl.count + '篇') : (sl.state === 'RUNNING' ? '🔥 抓取中...' : (sl.state === 'MISSED' ? '⏳ 已过档' : ('🕒 每号抓' + perAccN + '篇 · ' + gateLbl)));
             return '<div class="slot-chip ' + cls + '"><div style="font-weight:800;">' + escapeHtml(sl.slot) + ' 抓爆款</div><div>' + lbl + '</div></div>';
           }).join('');
           var hStatusLine = hJob && hJob.message
@@ -929,24 +987,59 @@
             : '';
           hsBox.innerHTML = '<div class="draft-card" style="background:#f6fafc;border-color:#d4e4f2;">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-              '<div><strong>🔥 每日定时爆款抓取（06:00 / 12:00 / 15:00 各 10 篇）</strong> <span style="font-size:11px;color:var(--muted);">纯抓头条真实爆文 · 绝不自编 · 双号自动去重分流</span></div>' +
-              '<button id="btnHarvestNow" type="button" class="pill-btn primary"' + (isHarvesting ? ' disabled' : '') + '>' + (isHarvesting ? '⏳ 抓取中...' : '🔥 立即抓 10 篇爆款入库') + '</button>' +
+              '<div><strong>🔥 每日爆款定时抓取（' + escapeHtml((hs.slots || []).join(' / ')) + ' · 每号每次 ' + perAccN + ' 篇 / 共 ' + (perAccN * 3) + ' 篇/号/天）</strong> <span style="font-size:11px;color:var(--muted);">最晚发文截止 ' + escapeHtml(hs.latestPublishTime || '16:30') + ' · 早档直发 · 午/晚档审核后发</span></div>' +
+              '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                '<button id="btnToggleHarvestCfg" type="button" class="pill-btn">⚙️ 改抓取时间</button>' +
+                '<button id="btnHarvestNow" type="button" class="pill-btn primary"' + (isHarvesting ? ' disabled' : '') + '>' + (isHarvesting ? '⏳ 抓取中...' : ('🔥 立即每号抓 ' + perAccN + ' 篇')) + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div id="editHarvestBox" class="sub-box hidden" style="margin-top:8px;">' +
+              '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">' +
+                '<div><label class="label">每日抓取时间（3档）</label><input id="inpHarvestSlots" class="input" value="' + escapeHtml((hs.slots || []).join(',')) + '" placeholder="07:00,11:00,15:00" /></div>' +
+                '<div><label class="label">单号每档抓几篇</label><input id="inpHarvestPerAcc" class="input" type="number" min="1" max="15" value="' + perAccN + '" /></div>' +
+                '<div><label class="label">全局最晚发文截止</label><input id="inpGlobalCutoff" class="input" value="' + escapeHtml(hs.latestPublishTime || '16:30') + '" placeholder="16:30" /></div>' +
+              '</div>' +
+              '<div class="btn-row"><button id="btnSaveHarvestCfg" type="button" class="btn primary">💾 保存抓取排期</button><button id="btnCancelHarvestCfg" type="button" class="btn">取消</button></div>' +
             '</div>' +
             '<div class="timeline-row">' + hChips + '</div>' +
             hStatusLine +
           '</div>';
+          var btnCfg = $('btnToggleHarvestCfg');
+          if (btnCfg) {
+            btnCfg.onclick = function () { $('editHarvestBox').classList.toggle('hidden'); };
+          }
+          var btnCancelH = $('btnCancelHarvestCfg');
+          if (btnCancelH) {
+            btnCancelH.onclick = function () { $('editHarvestBox').classList.add('hidden'); };
+          }
+          var btnSaveH = $('btnSaveHarvestCfg');
+          if (btnSaveH) {
+            btnSaveH.onclick = function () {
+              var patch = {
+                harvestSlots: $('inpHarvestSlots').value.trim(),
+                harvestCountPerAccountPerSlot: parseInt($('inpHarvestPerAcc').value, 10) || 10,
+                latestPublishTime: $('inpGlobalCutoff').value.trim()
+              };
+              callAdminAction('PATCH', '/harvest-settings', patch, 'update_harvest_settings', { patch: patch }, '☁️ 抓取时间修改指令已发出')
+                .then(function (r) {
+                  $('editHarvestBox').classList.add('hidden');
+                  if (r && r.via === 'pc') showToast('✅ 每日抓取时间与最晚截止时间已保存并同步');
+                })
+                .catch(function () {});
+            };
+          }
           var btnH = $('btnHarvestNow');
           if (btnH) {
             btnH.onclick = function () {
               btnH.disabled = true; btnH.textContent = '⏳ 抓取中...';
-              callAdminAction('POST', '/harvest', { slot: 'manual', count: 10 }, 'harvest_viral', { slot: 'manual', count: 10 }, '☁️ 已下发即时爆款抓取指令，约 60~90 秒自动入库')
+              callAdminAction('POST', '/harvest', { slot: 'manual', perAccount: perAccN }, 'harvest_viral', { slot: 'manual', perAccount: perAccN }, '☁️ 已下发即时爆款抓取指令，约 60~120 秒自动入库')
                 .then(function (r) {
                   if (r && r.via === 'pc') {
-                    showToast('🔥 已启动实时爆款抓取（目标 10 篇，双号自动错开），完成后自动刷新草稿箱');
+                    showToast('🔥 已启动实时爆款抓取（每号 ' + perAccN + ' 篇，双号自动错开），完成后自动刷新草稿箱');
                     fetchAdminState(true);
                   }
                 })
-                .catch(function () { btnH.disabled = false; btnH.textContent = '🔥 立即抓 10 篇爆款入库'; });
+                .catch(function () { btnH.disabled = false; btnH.textContent = '🔥 立即每号抓 ' + perAccN + ' 篇'; });
             };
           }
         }
@@ -1369,8 +1462,9 @@
       };
       $('btnToggleEditAcc').onclick = function () {
         $('addAccBox').classList.add('hidden');
-        fillEditAccForm();
-        $('editAccBox').classList.toggle('hidden');
+        var willOpen = $('editAccBox').classList.contains('hidden');
+        if (willOpen) fillEditAccForm(true);
+        $('editAccBox').classList.toggle('hidden', !willOpen);
       };
       $('btnCancelEditAcc').onclick = function () { $('editAccBox').classList.add('hidden'); };
       $('btnSaveEditAcc').onclick = function () {
@@ -1380,15 +1474,37 @@
           name: $('editAccName').value.trim(),
           slots: $('editAccSlots').value.trim(),
           publishMode: $('editAccPubMode').value,
+          latestPublishTime: $('editAccCutoff') ? $('editAccCutoff').value.trim() : '16:30',
+          publishDelayAfterHarvestMin: $('editAccDelayMin') ? (parseInt($('editAccDelayMin').value, 10) || 0) : 0,
+          preferredProvinces: $('editAccProvs') ? $('editAccProvs').value.trim() : undefined,
           bio: $('editAccBio').value.trim(),
           persona: $('editAccPersona').value.trim()
         };
-        callAdminAction('PATCH', '/accounts/' + acc.id, patch, 'update_account', { accountId: acc.id, patch: patch }, '☁️ 账号资料修改指令已发出')
+        var saveBtn = $('btnSaveEditAcc');
+        saveBtn.disabled = true;
+        saveBtn.textContent = '⏳ 保存中...';
+        callAdminAction('PATCH', '/accounts/' + acc.id, patch, 'update_account', { accountId: acc.id, patch: patch }, '☁️ 修改指令已排队发出，20 秒内生效')
           .then(function (r) {
+            // Optimistic local UI update so user sees their edit immediately even over mobile cloud!
+            if (r && r.via === 'cloud') {
+              if (patch.name) acc.name = patch.name;
+              if (patch.slots) acc.slots = patch.slots.replace(/：/g, ':').split(/[,，、;；/\s]+/).filter(Boolean);
+              if (patch.publishMode) acc.publishMode = patch.publishMode;
+              if (patch.latestPublishTime) acc.latestPublishTime = patch.latestPublishTime;
+              acc.publishDelayAfterHarvestMin = patch.publishDelayAfterHarvestMin;
+              if (patch.bio !== undefined) acc.bio = patch.bio;
+              if (patch.persona !== undefined) acc.persona = patch.persona;
+              renderModule1Accounts();
+              renderModule2Schedule();
+            }
             $('editAccBox').classList.add('hidden');
-            if (r.via === 'pc') showToast('✅ 账号资料与排期已保存并同步');
+            if (r && r.via === 'pc') showToast('✅ 账号资料、发布时间与审核规则已保存并同步');
           })
-          .catch(function () {});
+          .catch(function () {})
+          .finally(function () {
+            saveBtn.disabled = false;
+            saveBtn.textContent = '💾 保存账号设置';
+          });
       };
       $('btnLoginSelected').onclick = function () {
         var acc = getSelectedAcc();

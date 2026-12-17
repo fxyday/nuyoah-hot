@@ -545,7 +545,6 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const now = getBeijingNow();
   const slotLabel = args.slot || now.hm;
-  const targetTotal = Math.max(2, Math.min(20, parseInt(args.count || '10', 10)));
   const maxFreshHours = parseFloat(args['max-hours'] || '12');
   const dryRun = args['dry-run'] === 'true';
 
@@ -555,6 +554,10 @@ async function main() {
     console.log(JSON.stringify({ ok: false, error: 'NO_ACTIVE_ACCOUNTS' }));
     process.exit(1);
   }
+  const perAccountTarget = Math.max(1, Math.min(15, parseInt(args['per-account'] || String(cfg.globalRules?.harvestCountPerAccountPerSlot || 10), 10)));
+  const targetTotal = args.count
+    ? Math.max(2, Math.min(30, parseInt(args.count, 10)))
+    : perAccountTarget * activeAccounts.length;
 
   const articlesData = readJsonSafe(ARTICLES_PATH, { updatedAt: '', articles: [] });
   const existingArticles = articlesData.articles || [];
@@ -709,13 +712,13 @@ async function main() {
         if (pr && pr !== '全国') hotBoardKeywords.add(pr);
       }
 
-      // 2. Multi-channel PC feeds (shallow + fast)
+      // 2. Multi-channel PC feeds (10 channels)
       const pcDump = await page.evaluate(async () => {
-        const chIds = ['0', '3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960'];
+        const chIds = ['0', '3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960', '3189398972', '3189398981'];
         const out = [];
         for (const ch of chIds) {
           let maxBehot = 0;
-          for (let p = 0; p < 5; p++) {
+          for (let p = 0; p < 6; p++) {
             try {
               const u = `https://www.toutiao.com/api/pc/list/feed?channel_id=${ch}&max_behot_time=${maxBehot}&category=pc_profile_channel&aid=24&app_name=toutiao_web`;
               const r = await fetch(u, { credentials: 'include' });
@@ -759,42 +762,42 @@ async function main() {
         for (const tk of seedToks) if (!tokenMap.has(tk)) tokenMap.set(tk, 'seed_hist');
       }
 
-      // 4. Parallel wave scan across up to 140 weather/news author feeds
-      const scanTokens = [...tokenMap.keys()].slice(0, 140);
+      // 4. Parallel wave scan across up to 180 weather/news author feeds (15 posts/author)
+      const scanTokens = [...tokenMap.keys()].slice(0, 180);
       const authorPosts = await page.evaluate(async (toks) => {
         const out = [];
-        for (let i = 0; i < toks.length; i += 8) {
-          const batch = toks.slice(i, i + 8);
+        for (let i = 0; i < toks.length; i += 10) {
+          const batch = toks.slice(i, i + 10);
           await Promise.all(batch.map(async (token) => {
             try {
               const u = `https://www.toutiao.com/api/pc/list/user/feed?category=profile_all&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`;
               const r = await fetch(u, { credentials: 'include' });
               const j = await r.json().catch(() => null);
               const list = (j && Array.isArray(j.data)) ? j.data : [];
-              for (const it of list.slice(0, 12)) out.push(it);
+              for (const it of list.slice(0, 15)) out.push(it);
             } catch {}
           }));
-          await new Promise(res => setTimeout(res, 110));
+          await new Promise(res => setTimeout(res, 100));
         }
         return out;
       }, scanTokens);
       for (const it of authorPosts) ingest(it, 'author_feed');
 
-      // 5. Snowball top 5 viral pages to catch breaking related hits
+      // 5. Snowball top 7 viral pages to catch breaking related hits
       const prelimTop = [...byId.values()]
         .filter(x => x.ageHours <= 18)
         .sort((a, b) => (b.readCount + b.showCount * 0.15) - (a.readCount + a.showCount * 0.15))
-        .slice(0, 5);
+        .slice(0, 7);
       for (const sa of prelimTop) {
         await page.goto(sa.url, { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(850);
         await page.evaluate(() => window.scrollBy(0, 1400)).catch(() => {});
-        await page.waitForTimeout(700);
+        await page.waitForTimeout(600);
       }
 
-      // Persist expanded seed token bank (capped at 180 freshest tokens)
+      // Persist expanded seed token bank (capped at 220 freshest tokens)
       const saveToks = {};
-      for (const [k, v] of [...tokenMap.entries()].slice(-180)) saveToks[k] = v;
+      for (const [k, v] of [...tokenMap.entries()].slice(-220)) saveToks[k] = v;
       writeJsonSafe(SEED_TOKENS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveToks).length, tokens: saveToks });
 
       // Score & filter REAL viral candidates (NEVER fabricate!)
@@ -831,12 +834,12 @@ async function main() {
         })
         .sort((a, b) => viralScore(b) - viralScore(a));
 
-      // Enrich top 36 candidates with real fullText & article images
+      // Enrich top 52 candidates with real fullText & article images so 20-article slots fill cleanly!
       const enriched = [];
-      for (const cand of pool.slice(0, 36)) {
+      for (const cand of pool.slice(0, 52)) {
         try {
           await page.goto(cand.url, { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
-          await page.waitForTimeout(850);
+          await page.waitForTimeout(750);
           const detail = await page.evaluate(() => {
             const box = document.querySelector('.article-content, article, .syl-article-base');
             const text = box ? (box.innerText || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 4500) : '';
@@ -864,11 +867,11 @@ async function main() {
             allImgUrls,
             viralScore: Math.round(viralScore(cand)),
           });
-          if (enriched.length >= targetTotal + 12) break;
+          if (enriched.length >= targetTotal + 16) break;
         } catch {}
       }
 
-      // Allocate strictly non-overlapping, persona-matched articles across active accounts (e.g. 5 + 5 = 10)
+      // Allocate strictly non-overlapping, persona-matched articles across active accounts (e.g. 10 + 10 = 20)
       const perAccQuota = {};
       const baseQ = Math.floor(targetTotal / activeAccounts.length);
       let remQ = targetTotal - baseQ * activeAccounts.length;
@@ -881,21 +884,22 @@ async function main() {
         const pref = acc.preferredProvinces || acc.trialRegionPool || [];
         if (pref.includes(cand.province)) sc += 25;
         if (acc.id === 'acc_yisilu') {
-          if (['暴雪破纪录', '交通停运停课', '气候反差', '强冷大风'].includes(cand.topicTag)) sc += 8;
+          if (['暴雪破纪录', '交通停运停课', '气候反差', '强冷大风'].includes(cand.topicTag)) sc += 10;
         } else {
-          if (['阴雨湿冷', '追雪热潮', '冻雨暗冰', '雨雪降温'].includes(cand.topicTag)) sc += 8;
+          if (['阴雨湿冷', '追雪热潮', '冻雨暗冰', '雨雪降温'].includes(cand.topicTag)) sc += 10;
         }
         return sc;
       }
 
       const selected = [];
       const usedProvBatchGlobal = new Set();
+      const usedProvInBatchByAcc = Object.fromEntries(activeAccounts.map(a => [a.id, new Set()]));
       const usedTopicProvPair = new Set();
       const selectedTitles = [];
       const accAssignedCount = Object.fromEntries(activeAccounts.map(a => [a.id, 0]));
       const pickedIds = new Set();
 
-      // Round-robin pick so both accounts get balanced high-viral quality with ZERO overlap!
+      // Pass 1: Strict distinct province across BOTH accounts & within each account + persona match
       for (let round = 0; round < targetTotal; round++) {
         let madeProgress = false;
         for (const acc of activeAccounts) {
@@ -903,16 +907,14 @@ async function main() {
           if (accAssignedCount[acc.id] >= perAccQuota[acc.id]) continue;
 
           const accTodayProvs = todayPendingProvByAcc[acc.id] || new Set();
+          const accBatchProvs = usedProvInBatchByAcc[acc.id];
           const best = enriched
             .filter(c => {
               if (pickedIds.has(c.id)) return false;
-              // Never assign same province already published/pending today for this account
-              if (c.province !== '全国' && accTodayProvs.has(c.province)) return false;
-              // Strongly avoid same province across the two accounts in the same harvest batch
+              if (c.province !== '全国' && (accBatchProvs.has(c.province) || accTodayProvs.has(c.province))) return false;
               if (c.province !== '全国' && usedProvBatchGlobal.has(c.province)) return false;
-              // Never pick similar titles across accounts or within batch
               for (const st of selectedTitles) {
-                if (titleSimilarity(c.title, st) >= 0.32) return false;
+                if (titleSimilarity(c.title, st) >= 0.30) return false;
               }
               return true;
             })
@@ -922,6 +924,7 @@ async function main() {
             pickedIds.add(best.id);
             if (best.province !== '全国') {
               usedProvBatchGlobal.add(best.province);
+              accBatchProvs.add(best.province);
               accTodayProvs.add(best.province);
             }
             usedTopicProvPair.add(`${best.province}:${best.topicTag}`);
@@ -936,15 +939,18 @@ async function main() {
         if (!madeProgress) break;
       }
 
-      // Secondary pass if strict province separation left < targetTotal (still enforces zero duplicate source, zero duplicate province per account, and title similarity < 0.28!)
+      // Pass 2: Allow up to 2nd article in a province today (still max 1 per province in this batch, ZERO duplicate source, ZERO similar title across accounts!)
       if (selected.length < targetTotal) {
-        for (const acc of activeAccounts) {
-          while (selected.length < targetTotal && accAssignedCount[acc.id] < perAccQuota[acc.id]) {
-            const accTodayProvs = todayPendingProvByAcc[acc.id] || new Set();
+        for (let round = 0; round < targetTotal; round++) {
+          let madeProgress = false;
+          for (const acc of activeAccounts) {
+            if (selected.length >= targetTotal) break;
+            if (accAssignedCount[acc.id] >= perAccQuota[acc.id]) continue;
+            const accBatchProvs = usedProvInBatchByAcc[acc.id];
             const best = enriched
               .filter(c => {
                 if (pickedIds.has(c.id)) return false;
-                if (c.province !== '全国' && accTodayProvs.has(c.province)) return false;
+                if (c.province !== '全国' && accBatchProvs.has(c.province)) return false;
                 if (usedTopicProvPair.has(`${c.province}:${c.topicTag}`)) return false;
                 for (const st of selectedTitles) {
                   if (titleSimilarity(c.title, st) >= 0.28) return false;
@@ -952,16 +958,19 @@ async function main() {
                 return true;
               })
               .sort((a, b) => accountAffinity(b, acc) - accountAffinity(a, acc))[0];
-            if (!best) break;
-            pickedIds.add(best.id);
-            if (best.province !== '全国') accTodayProvs.add(best.province);
-            usedTopicProvPair.add(`${best.province}:${best.topicTag}`);
-            selectedTitles.push(best.title);
-            best._targetAcc = acc.id;
-            best._targetAccName = acc.name;
-            selected.push(best);
-            accAssignedCount[acc.id] += 1;
+            if (best) {
+              pickedIds.add(best.id);
+              if (best.province !== '全国') accBatchProvs.add(best.province);
+              usedTopicProvPair.add(`${best.province}:${best.topicTag}`);
+              selectedTitles.push(best.title);
+              best._targetAcc = acc.id;
+              best._targetAccName = acc.name;
+              selected.push(best);
+              accAssignedCount[acc.id] += 1;
+              madeProgress = true;
+            }
           }
+          if (!madeProgress) break;
         }
       }
 
@@ -986,6 +995,7 @@ async function main() {
         const wordCount = item.body.replace(/\s+/g, '').length;
         const paraCount = item.body.split(/\n+/).filter(s => s.trim()).length;
 
+        const slotPhase = /^0[0-9]:/.test(slotLabel) ? 'morning' : (/^1[0-3]:/.test(slotLabel) ? 'noon' : 'afternoon');
         const artObj = {
           id: aid,
           category: `${item.province}天气 · ${item.topicTag}`,
@@ -994,6 +1004,8 @@ async function main() {
           reviewStatus: 'pending',
           autoGenerated: false,
           harvestSlot: slotLabel,
+          slotPhase,
+          requiresReview: slotPhase !== 'morning',
           originId: item.id,
           originUrl: item.url,
           sourceName: item.source,

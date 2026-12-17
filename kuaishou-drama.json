@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-17 15:31:56",
+  "updatedAt": "2026-12-17 15:33:58",
   "webUrl": "https://fxyday.github.io/nuyoah-hot/?tab=drama",
   "localStudioUrl": "http://localhost:3789",
   "lanStudioUrl": "http://10.10.1.6:3789",
@@ -6894,6 +6894,20 @@
       ],
       "logs": [
         {
+          "id": 4263,
+          "category": "media",
+          "level": "info",
+          "message": "已自动拉取审核通过视频随礼八十大闹喜宴至本地素材库 (57.3 MB)",
+          "created_at": "2026-12-17 15:32:32"
+        },
+        {
+          "id": 4262,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-17 15:32:08"
+        },
+        {
           "id": 4255,
           "category": "web_sync",
           "level": "info",
@@ -7088,20 +7102,6 @@
           "level": "info",
           "message": "自学习优化完成 (live_creator_sync)：纯自然流分析 41 条（已剥离 5 条投流与 1 条重复样本）：近5条均播 591，最高 7232（距破万差 2768）；核心主攻【现实底层逆袭、年代农村亲情】，建议第3档排在 19:00（配合11:00/22:30必发）。",
           "created_at": "2026-12-17 15:13:17"
-        },
-        {
-          "id": 4178,
-          "category": "velocity",
-          "level": "info",
-          "message": "流速采样「三年假死局1」：播放 2437（+3 / 7.3分钟，折合 24.7 播放/小时）→ 【流速平稳，允许放行】",
-          "created_at": "2026-12-17 15:13:17"
-        },
-        {
-          "id": 4177,
-          "category": "velocity",
-          "level": "info",
-          "message": "流速采样「装傻三年，归来拯救全家」：播放 0（+0 / 0分钟，折合 0 播放/小时）→ 【流速平稳，允许放行】",
-          "created_at": "2026-12-17 15:13:07"
         }
       ]
     },
@@ -12702,6 +12702,13 @@
       ],
       "logs": [
         {
+          "id": 4262,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-17 15:32:08"
+        },
+        {
           "id": 4261,
           "category": "scheduler",
           "level": "info",
@@ -12903,13 +12910,6 @@
           "level": "info",
           "message": "用户手动点击「立即发排名第1视频」，已跳过「动态暂停 · 等上条破100播 (39/100)」等待门禁，立即放行任务 #45「月子汤」",
           "created_at": "2026-12-17 15:20:52"
-        },
-        {
-          "id": 4203,
-          "category": "sync",
-          "level": "info",
-          "message": "静默同步快手作品数据完成（创作者中心+主页双通道）：抓取自有作品 0 条，变化更新 0 条、新增 0 条（播放新增 +0）",
-          "created_at": "2026-12-17 15:20:51"
         }
       ]
     },
@@ -14479,6 +14479,13 @@
       ],
       "logs": [
         {
+          "id": 4262,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-17 15:32:08"
+        },
+        {
           "id": 4255,
           "category": "web_sync",
           "level": "info",
@@ -14680,13 +14687,6 @@
           "level": "info",
           "message": "自学习优化完成 (daily_0800_prereview)：纯自然流分析 0 条（已剥离 0 条投流与 0 条重复样本）：近5条均播 0，最高 0（距破万差 10000）；核心主攻【年代农村亲情、现实家庭伦理】，建议第3档排在 19:00（配合11:00/22:30必发）。",
           "created_at": "2026-12-17 15:06:24"
-        },
-        {
-          "id": 4143,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-17 15:05:45"
         }
       ]
     },
@@ -15320,7 +15320,7 @@
           "occupiedBy": {
             "id": 50,
             "drama_name": "天降小少年，福家又旺财",
-            "status": "SCHEDULED"
+            "status": "PAUSED_VELOCITY"
           }
         },
         {
@@ -15328,11 +15328,88 @@
           "label": "22:30 必发黄金档",
           "time": "2026-12-17 22:30:00",
           "mandatory": true,
-          "occupied": false,
-          "occupiedBy": null
+          "occupied": true,
+          "occupiedBy": {
+            "id": 51,
+            "drama_name": "救狼得报雪中恩",
+            "status": "SCHEDULED"
+          }
         }
       ],
       "tasks": [
+        {
+          "id": 51,
+          "account_id": 4,
+          "account_nickname": "知屿短剧",
+          "account_profile_url": "https://cp.kuaishou.com/profile",
+          "drama_name": "救狼得报雪中恩",
+          "work_title": "看到最后太解气了！反手打脸全场鸦雀无声！怕错过下集点个关注救狼得报雪中恩 #快来看短剧 #逆袭爽剧 #高能反转 #好剧推荐",
+          "pinned_comment": "下集更解气！怕刷不到后续的老铁点个红心➕关注，今晚准时更新大结局👇 换做是你你会怎么反击？评论区聊聊！",
+          "cover_hook_line1": "彻底摊牌！全家当场傻眼",
+          "cover_hook_line2": "点关注看下集·救狼得报雪中",
+          "cover_image_name": "救狼得报雪中恩_coverA_694036_r0.jpg",
+          "cover_image_web_url": "./kuaishou-studio/covers/救狼得报雪中恩_coverA_694036_r0.jpg",
+          "cover_candidates": [],
+          "selected_cover_index": 0,
+          "cover_approved": false,
+          "genre": "现实家庭伦理",
+          "processed_video_name": "救狼得报雪中恩_ks1080p_694036_r0.mp4",
+          "video_duration_sec": 147,
+          "video_clarity_preset": "1080p_crf18_remix1_posCover3",
+          "promo_drama_name": "救狼得报雪中恩",
+          "promo_link": "起号冲千粉阶段（暂不挂通栏 · 破1000粉自动开启变现）",
+          "consistency_status": "PASSED",
+          "consistency_checks": [
+            {
+              "key": "drama_promo_name_match",
+              "label": "视频剧名与挂载通栏剧名一致",
+              "ok": true,
+              "detail": "双方剧名完全匹配：救狼得报雪中恩 === 救狼得报雪中恩"
+            },
+            {
+              "key": "promo_catalog_active",
+              "label": "起号期账号豁免挂载（未满1000粉）",
+              "ok": true,
+              "detail": "当前账号处于起号阶段，暂不强制挂载推广通栏"
+            },
+            {
+              "key": "video_file_integrity",
+              "label": "成片文件与封装剧名核对",
+              "ok": true,
+              "detail": "成片 救狼得报雪中恩_ks1080p_694036_r0.mp4 已校验绑定救狼得报雪中恩｜1080x1920 4276kbps｜时长 147s（命中2~5分钟黄金完播区间）"
+            },
+            {
+              "key": "anti_duplicate_guard",
+              "label": "同账号防搬运/防重复校验",
+              "ok": true,
+              "detail": "未检测到重复指纹或同剧过度复发，安全放行"
+            },
+            {
+              "key": "breakthrough_title_interaction",
+              "label": "破万质量门禁（非裸奔标题 + 置顶互动话术）",
+              "ok": true,
+              "detail": "标题含强冲突文案且已配置开播置顶站队评论，符合破万互动标准"
+            }
+          ],
+          "slot_type": "MANDATORY_2230",
+          "scheduled_time": "2026-12-17 22:30:00",
+          "original_scheduled_time": "2026-12-17 22:30:00",
+          "actual_publish_time": null,
+          "status": "SCHEDULED",
+          "pause_reason": "",
+          "pause_count": 0,
+          "published_photo_id": "",
+          "published_work_url": "",
+          "live_views": null,
+          "live_likes": null,
+          "live_comments": null,
+          "live_views_delta": 0,
+          "live_completion_rate_pct": null,
+          "failure_reason": "",
+          "manual_mount_confirmed": false,
+          "created_at": "2026-12-17 15:33:52",
+          "updated_at": "2026-12-17 15:33:53"
+        },
         {
           "id": 50,
           "account_id": 4,
@@ -15391,8 +15468,8 @@
           "scheduled_time": "2026-12-17 19:00:00",
           "original_scheduled_time": "2026-12-17 19:00:00",
           "actual_publish_time": null,
-          "status": "SCHEDULED",
-          "pause_reason": "",
+          "status": "PAUSED_VELOCITY",
+          "pause_reason": "上一条作品「错嫁情缘 我去」已破百（358 播放），正在连续监测近 30 分钟增量（已观测 4 分钟，还需约 26 分钟确认增速降至个位数 ≤ 9 播/半小时）",
           "pause_count": 0,
           "published_photo_id": "",
           "published_work_url": "",
@@ -15404,7 +15481,7 @@
           "failure_reason": "",
           "manual_mount_confirmed": false,
           "created_at": "2026-12-17 15:31:33",
-          "updated_at": "2026-12-17 15:31:33"
+          "updated_at": "2026-12-17 15:32:12"
         }
       ],
       "radarCandidates": [
@@ -16722,6 +16799,27 @@
       ],
       "logs": [
         {
+          "id": 4265,
+          "category": "auto_schedule",
+          "level": "info",
+          "message": "已为账号「知屿短剧」自动排入 2026-12-17 22:30:00 冲粉短剧「救狼得报雪中恩」（2.5分钟高节奏去重切片，7天跨号零撞剧）",
+          "created_at": "2026-12-17 15:33:53"
+        },
+        {
+          "id": 4264,
+          "category": "consistency",
+          "level": "info",
+          "message": "任务 #51救狼得报雪中恩三重一致性校验通过",
+          "created_at": "2026-12-17 15:33:53"
+        },
+        {
+          "id": 4262,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-17 15:32:08"
+        },
+        {
           "id": 4257,
           "category": "auto_schedule",
           "level": "info",
@@ -16909,27 +17007,6 @@
           "level": "info",
           "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
           "created_at": "2026-12-17 14:55:19"
-        },
-        {
-          "id": 4114,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-17 14:50:19"
-        },
-        {
-          "id": 4108,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-17 14:46:45"
-        },
-        {
-          "id": 4107,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-17 14:45:22"
         }
       ]
     }

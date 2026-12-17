@@ -207,23 +207,24 @@ function buildFaithfulBodyFromSource(rawText, sourceTitle, sourceName, province)
   }
   if (sentences.length < 3) return null;
 
-  // Pick high-value factual sentences preserving original order up to ~510 chars
+  // Natural human-like length & paragraph variation (3~5 paragraphs, ~340~580 chars based on story depth, never robotic fixed length!)
+  const naturalTargetLen = sentences.length <= 5 ? 390 : (sentences.length >= 10 ? 545 : 465);
   const scored = sentences.map((s, idx) => ({ s, idx, sc: factScore(s, idx) }));
   // Always keep lead sentence + highest-value factual sentences in original reading order
   const selectedIdx = new Set([0]);
   let totalLen = sentences[0].length;
   const sortedByVal = scored.slice(1).sort((a, b) => b.sc - a.sc || a.idx - b.idx);
   for (const item of sortedByVal) {
-    if (totalLen >= 490) break;
-    if (totalLen + item.s.length > 560 && totalLen >= 380) continue;
+    if (totalLen >= naturalTargetLen) break;
+    if (totalLen + item.s.length > naturalTargetLen + 80 && totalLen >= 340) continue;
     selectedIdx.add(item.idx);
     totalLen += item.s.length;
   }
   const ordered = [...selectedIdx].sort((a, b) => a - b).map(i => sentences[i]);
 
-  // Pack ordered sentences into 4 clean paragraphs (or 3 if short)
-  const targetParas = ordered.length >= 4 ? 4 : Math.max(3, ordered.length);
-  const perParaTarget = Math.max(85, Math.ceil(totalLen / targetParas));
+  // Pack ordered sentences naturally into 3, 4, or 5 paragraphs depending on story richness
+  const targetParas = totalLen < 400 ? 3 : (totalLen > 520 && ordered.length >= 6 ? 5 : 4);
+  const perParaTarget = Math.max(78, Math.ceil(totalLen / targetParas));
   const paras = [];
   let buf = '';
   for (let i = 0; i < ordered.length; i++) {
@@ -239,8 +240,7 @@ function buildFaithfulBodyFromSource(rawText, sourceTitle, sourceName, province)
   }
   if (buf.trim()) paras.push(buf.trim());
 
-  // Normalize to strictly 3~4 clean paragraphs
-  while (paras.length > 4) {
+  while (paras.length > 5) {
     const last = paras.pop();
     paras[paras.length - 1] += last;
   }

@@ -369,6 +369,8 @@
 
     <!-- Live Publish Job Banner (Shown when silent batch publish is running or just finished) -->
     <div id="publishJobBanner" class="job-banner hidden"></div>
+    <!-- Automatic Homogenization / Identical-Impression Anomaly Banner (only visible when anomalies detected!) -->
+    <div id="anomalyBanner" class="job-banner hidden" style="background:#fff6f5;border-color:#efc8c4;"></div>
 
     <!-- MODULE 1: Multi-Account Sandbox & One-Click QR Login Center -->
     <section id="modAccounts" class="card">
@@ -808,6 +810,7 @@
         if ($('stateUpdatedAt')) $('stateUpdatedAt').textContent = st.updatedAt || '--';
         if ($('statsUpdatedAt')) $('statsUpdatedAt').textContent = st.statsUpdatedAt || '--';
         renderPublishJobBanner();
+        renderAnomalyBanner();
         renderModule1Accounts();
         if (!isUserEditingIn('editHarvestBox')) renderModule2Schedule();
         if (!isUserEditingIn('draftList') && Object.keys(pendingEdits).length === 0) renderModule3Drafts();
@@ -831,6 +834,29 @@
       function getSelectedAcc() {
         if (!adminState || !Array.isArray(adminState.accounts)) return null;
         return adminState.accounts.find(function (a) { return a.id === selectedAccId; }) || adminState.accounts[0] || null;
+      }
+
+      function renderAnomalyBanner() {
+        var box = $('anomalyBanner');
+        if (!box) return;
+        var rev = adminState && adminState.latestReview;
+        var alerts = [];
+        if (rev && Array.isArray(rev.accounts)) {
+          rev.accounts.forEach(function (a) {
+            (a.anomalies || []).forEach(function (al) {
+              alerts.push({ accName: a.accountName, summary: al.summary, remedy: al.remedy });
+            });
+          });
+        }
+        if (!alerts.length) { box.classList.add('hidden'); return; }
+        box.classList.remove('hidden');
+        box.innerHTML = '<div style="font-size:12.5px;font-weight:800;color:#b42318;margin-bottom:4px;">🚨 夜间复盘检测到展现异常 / 同质化风险（' + escapeHtml(rev.date || '') + '）</div>' +
+          alerts.slice(0, 4).map(function (it) {
+            return '<div style="font-size:11.5px;color:#7a271a;margin-top:4px;line-height:1.5;">' +
+              '<strong>[' + escapeHtml(it.accName) + ']</strong> ' + escapeHtml(it.summary) +
+              (it.remedy ? ('<div style="color:#475569;margin-top:1px;">💡 对策：' + escapeHtml(it.remedy) + '</div>') : '') +
+            '</div>';
+          }).join('');
       }
 
       function renderPublishJobBanner() {

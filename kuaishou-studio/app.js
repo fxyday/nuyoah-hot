@@ -2558,37 +2558,44 @@ function bindEvents() {
     });
   }
 
-  const btnSyncFav = document.getElementById('btnSyncMyFavorites');
-  if (btnSyncFav) {
-    btnSyncFav.addEventListener('click', async () => {
-      const orig = btnSyncFav.textContent;
-      btnSyncFav.disabled = true;
-      btnSyncFav.textContent = '⏳ 正在同步快手收藏...';
-      try {
-        if (state.isCloudHosted && !state.pcBackendOnline) {
-          await sendMobileCloudCommand({
-            requestSyncFavorites: true,
-            syncFavoritesRequestedAt: new Date().toISOString(),
-            syncFavoritesAccountId: state.currentAccountId,
-          });
-          toast('☁️ 已下发同步快手收藏指令！电脑 30 秒内自动拉取你的收藏短剧并入库', 'success');
-          setTimeout(() => loadDashboard().catch(() => {}), 35000);
-        } else {
-          const res = await api(`/api/accounts/${state.currentAccountId}/favorites/sync`, {
-            method: 'POST',
-            body: { pushWeb: true },
-          });
-          toast(`⭐ 已从快手收藏同步 ${res.savedCount || 0} 条视频入高优已审片库！`, 'success');
-          await loadDashboard();
-        }
-      } catch (e) {
-        toast(`同步收藏失败：${e.message}`, 'error');
-      } finally {
-        btnSyncFav.disabled = false;
-        btnSyncFav.textContent = orig;
+  const runDoneCollectingSyncAll = async (btnEl) => {
+    const orig = btnEl.textContent;
+    btnEl.disabled = true;
+    btnEl.textContent = '⏳ 正在同步收藏与全量挂载链接...';
+    try {
+      if (state.isCloudHosted && !state.pcBackendOnline) {
+        await probeLocalPcBackend();
       }
-    });
-  }
+      if (state.isCloudHosted && !state.pcBackendOnline) {
+        await sendMobileCloudCommand({
+          requestVerifyApproved: true,
+          verifyApprovedRequestedAt: new Date().toISOString(),
+          verifyApprovedAccountId: 1,
+          verifySyncFavorites: true,
+          verifyPruneMissing: false,
+        });
+        toast('☁️ 已下发「已完成收藏 · 同步可挂载链接」指令！电脑 30 秒内完成收藏与 PC 通栏全量挂载匹配并刷新绿灯', 'success');
+        setTimeout(() => loadDashboard().catch(() => {}), 35000);
+      } else {
+        const res = await api('/api/accounts/1/favorites/sync-and-verify', {
+          method: 'POST',
+          body: { pushWeb: true },
+        });
+        const msg = res.message || `✅ 已完成收藏同步！PC通栏可挂 ${res.pcMountableCount || 0} 部 ｜ 绿灯直挂 ${res.verifiedCount || 0} 部（新转绿灯 +${res.newlyVerifiedCount || 0} 部）`;
+        toast(msg, 'success');
+        await loadDashboard();
+      }
+    } catch (e) {
+      toast(`同步可挂载链接失败：${e.message}`, 'error');
+    } finally {
+      btnEl.disabled = false;
+      btnEl.textContent = orig;
+    }
+  };
+  const btnSyncFav = document.getElementById('btnSyncMyFavorites');
+  const btnDoneColRadar = document.getElementById('btnDoneCollectingSyncAll');
+  if (btnSyncFav) btnSyncFav.addEventListener('click', () => runDoneCollectingSyncAll(btnSyncFav));
+  if (btnDoneColRadar) btnDoneColRadar.addEventListener('click', () => runDoneCollectingSyncAll(btnDoneColRadar));
   const btnQuickUp = document.getElementById('btnQuickManualUpload');
   if (btnQuickUp) {
     btnQuickUp.addEventListener('click', () => {

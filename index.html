@@ -2137,11 +2137,11 @@
               <input id="dmSubNotes" type="text" class="input" placeholder="选填备注（例：开头很炸 / 手机实测可挂）" />
             </div>
             <div class="btn-row">
+              <button id="btnDmSyncFavorites" type="button" class="btn btn-primary" style="background:#15803d;border-color:#15803d;font-weight:700;">✅ 我已完成收藏 · 一键同步可挂载链接</button>
               <button id="btnDmManualSubmit" type="button" class="btn btn-primary">📤 上传自选短剧并 AI 筛选</button>
               <button id="btnDmVerifyApproved" type="button" class="btn btn-navy">🔍 1.审后查可挂载</button>
               <button id="btnDmExportUncollected" type="button" class="btn btn-soft" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:700;">📋 导出未收藏剧名</button>
               <button id="btnDmVerifyFavAndPrune" type="button" class="btn btn-soft" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;">⭐ 2.收藏后查挂载·删不可挂</button>
-              <button id="btnDmSyncFavorites" type="button" class="btn btn-soft">⭐ 仅同步收藏</button>
             </div>
             <div id="dmManualSubmitResult" class="card-hint hidden" style="margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.55;"></div>
           </div>
@@ -7909,50 +7909,52 @@
       }
       if ($('btnDmSyncFavorites')) {
         $('btnDmSyncFavorites').onclick = function () {
-          var accObj = getActiveDramaAccount();
-          var accId = accObj && accObj.account ? Number(accObj.account.id) : 1;
           var btn = $('btnDmSyncFavorites');
           btn.disabled = true;
-          btn.textContent = '⏳ 正在同步收藏...';
-          showDramaStatusBox('dmManualSubmitResult', '⏳ 正在读取你的快手收藏列表，自动提取视频链接与短剧名...');
+          btn.textContent = '⏳ 正在同步予安收藏与挂载链接...';
+          showDramaStatusBox('dmManualSubmitResult', '⏳ 正在同步「予安星辰」全部快手收藏并全量扫描 PC 短剧通栏（不删剧，自动点亮所有可挂载绿灯）...');
           if (pcBackendOnline && pcBackendBase) {
-            fetch(pcBackendBase + '/api/accounts/' + accId + '/favorites/sync', {
+            fetch(pcBackendBase + '/api/accounts/1/favorites/sync-and-verify', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ pushWeb: true })
             })
               .then(function (r) { return r.json(); })
               .then(function (res) {
-                var msg = '⭐ 已同步快手收藏列表：共抓取 ' + ((res && res.savedCount) || 0) + ' 条视频并加入高优已审片库！';
+                var newNames = (res && res.newlyVerifiedList ? res.newlyVerifiedList : []).map(function (x) { return x.dramaName; }).join('、');
+                var msg = (res && res.message) || ('✅ 已完成收藏同步！PC通栏共 ' + ((res && res.pcMountableCount) || 0) + ' 部可挂载，已审绿灯 ' + ((res && res.verifiedCount) || 0) + ' 部！');
+                if (newNames) msg += ' ｜ 本次新点亮绿灯：' + newNames;
                 showDramaStatusBox('dmManualSubmitResult', msg);
-                showToast(msg);
+                showToast('✅ 同步完成：PC可挂 ' + ((res && res.pcMountableCount) || 0) + ' 部，绿灯 ' + ((res && res.verifiedCount) || 0) + ' 部');
                 fetchDramaDashboard(false, true);
               })
               .catch(function (err) {
-                showDramaStatusBox('dmManualSubmitResult', '⚠️ 同步收藏失败：' + (err.message || err));
+                showDramaStatusBox('dmManualSubmitResult', '⚠️ 同步可挂载链接失败：' + (err.message || err));
               })
               .finally(function () {
                 btn.disabled = false;
-                btn.textContent = '⭐ 同步我的快手收藏列表';
+                btn.textContent = '✅ 我已完成收藏 · 一键同步可挂载链接';
               });
             return;
           }
           if (getSavedGhToken()) {
             pushReviewsToGitHubCloud(false, function (ok, msg) {
               btn.disabled = false;
-              btn.textContent = '⭐ 同步我的快手收藏列表';
-              showDramaStatusBox('dmManualSubmitResult', ok ? '☁️ 已通知电脑抓取你的快手收藏列表，30 秒内同步回手机！' : ('⚠️ 失败：' + msg));
+              btn.textContent = '✅ 我已完成收藏 · 一键同步可挂载链接';
+              showDramaStatusBox('dmManualSubmitResult', ok ? '☁️ 已下发「已完成收藏 · 一键同步可挂载链接」云端指令！电脑 30 秒内自动同步予安星辰全部收藏与 PC 可挂载链接并点亮绿灯。' : ('⚠️ 失败：' + msg));
               if (ok) setTimeout(function () { fetchDramaDashboard(false, true); }, 35000);
             }, {
-              requestSyncFavorites: true,
-              syncFavoritesRequestedAt: new Date().toISOString(),
-              syncFavoritesAccountId: accId
+              requestVerifyApproved: true,
+              verifyApprovedRequestedAt: new Date().toISOString(),
+              verifyApprovedAccountId: 1,
+              verifySyncFavorites: true,
+              verifyPruneMissing: false
             });
             return;
           }
           btn.disabled = false;
-          btn.textContent = '⭐ 同步我的快手收藏列表';
-          showDramaStatusBox('dmManualSubmitResult', '⚠️ 手机 4G 远程同步请先点上方「☁️ 手机↔电脑同步」配置一次 GitHub Token。');
+          btn.textContent = '✅ 我已完成收藏 · 一键同步可挂载链接';
+          showDramaStatusBox('dmManualSubmitResult', '⚠️ 手机 4G 远程同步请先点上方「☁️ 手机↔电脑同步」配置一次 GitHub Token；电脑端访问 http://localhost:3789 免 Token 直连。');
         };
       }
       var dmForcePollTimer = null;

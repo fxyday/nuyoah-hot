@@ -1900,7 +1900,7 @@
               </div>
               <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
                 <button id="btnDramaParallelPublishAll" type="button" class="d-collapse-btn" style="background:var(--dm-accent);color:#fff;border-color:var(--dm-accent);white-space:nowrap;">⚡ 并行发布</button>
-                <button id="btnDramaLoginExpired" type="button" class="d-collapse-btn" style="white-space:nowrap;" title="仅电脑端生效：为未登录账号弹出独立扫码窗，不顶掉其他已登录账号">🔑 仅扫过期号</button>
+                <button id="btnDramaLoginExpired" type="button" class="d-collapse-btn" style="white-space:nowrap;" title="对所有已绑定账号静默刷新持久化Cookie保活，绝不触发二次扫码">🔄 全号无感保活</button>
                 <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaMultiAccFoldBody" data-open="收起矩阵 ▴" data-close="展开矩阵 ▾" style="white-space:nowrap;">展开矩阵 ▾</button>
               </div>
             </div>
@@ -5918,13 +5918,11 @@
               }
             }
             var isCur = ma.id === dramaSelectedAccountId;
-            var lState = ma.creator_login_state || 'UNKNOWN';
-            if (lState === 'OK') dOnlineCnt++; else dExpireCnt++;
-            var lBadge = lState === 'OK'
-              ? '<span class="d-badge d-badge-green">✅ 沙箱在线</span>'
-              : (lState === 'MISMATCH'
-                ? '<span class="d-badge d-badge-red">🚫 串号待重扫</span>'
-                : '<span class="d-badge d-badge-red">⚠️ 待独立扫码</span>');
+            var isMaBound = Boolean(ma.uid && String(ma.uid).trim());
+            if (isMaBound) dOnlineCnt++; else dExpireCnt++;
+            var lBadge = isMaBound
+              ? '<span class="d-badge d-badge-green">🟢 已永久绑定</span>'
+              : '<span class="d-badge d-badge-amber">⏳ 待首次绑定</span>';
             var latestV = (mb.allWorks && mb.allWorks.length) ? dFmtNum(mb.allWorks[0].views) : '0';
             mgHtml += '<div data-switch-acc="' + ma.id + '" style="cursor:pointer;padding:8px 10px;border-radius:8px;border:1.5px solid '
               + (isCur ? 'var(--dm-accent)' : 'var(--dm-border-s)')
@@ -5941,7 +5939,7 @@
           }
           multiGrid.innerHTML = mgHtml;
           if ($('dramaMultiAccSummary')) {
-            $('dramaMultiAccSummary').textContent = '共 ' + dramaData.accounts.length + ' 号 · 在线 ' + dOnlineCnt + (dExpireCnt ? (' · 待扫 ' + dExpireCnt) : ' · 全在线');
+            $('dramaMultiAccSummary').textContent = '共 ' + dramaData.accounts.length + ' 号 · 已绑定 ' + dOnlineCnt + (dExpireCnt ? (' · 新号待首绑 ' + dExpireCnt) : ' · 全部永久在线');
           }
           var mCards = multiGrid.querySelectorAll('[data-switch-acc]');
           for (var mci = 0; mci < mCards.length; mci++) {
@@ -5964,16 +5962,18 @@
         var promoHtml = acc.can_promote_drama
           ? '<span class="d-badge d-badge-green">已开通短剧推广</span>'
           : '<span class="d-badge d-badge-amber">未满1000粉 · 冲粉期</span>';
-        if (acc.creator_login_state === 'EXPIRED') {
-          promoHtml += ' <span class="d-badge d-badge-red" title="播放量已通过公开主页自动兜底同步，但自动发布挂载需回本地工作台重新扫码">⚠️ 创作者登录过期（播放兜底正常 · 自动发需重扫）</span>';
+        if (!acc.uid && String(acc.status || '').indexOf('待扫码') !== -1) {
+          promoHtml += ' <span class="d-badge d-badge-amber">⏳ 新号待首次扫码绑定</span>';
+        } else {
+          promoHtml += ' <span class="d-badge d-badge-green">🟢 已永久绑定 · 自动保活</span>';
         }
         $('dramaAccPromoBadge').innerHTML = promoHtml;
         if ($('dramaSyncTxt')) {
           var syncNote = '✓ ' + acc.nickname + ' 最近同步：' + (acc.last_synced_at || '--');
-          if (acc.creator_login_state === 'EXPIRED') {
-            syncNote += ' ｜ ⚠️ 创作者登录过期（活跃期每5分钟兜底测速 · 前台60秒自动刷新，自动发需电脑重扫）';
+          if (!acc.uid && String(acc.status || '').indexOf('待扫码') !== -1) {
+            syncNote += ' ｜ ⏳ 新号待首次扫码绑定（绑定一次后永久自动保活，无需二次扫码）';
           } else {
-            syncNote += '（活跃期每5分钟自动测速 · 前台60秒自动刷新 · 点顶部刷新秒拉）';
+            syncNote += '（🟢 已永久绑定 · 持久化 Cookie 全域保活 · 活跃期每5分钟自动测速）';
           }
           $('dramaSyncTxt').textContent = syncNote;
         }

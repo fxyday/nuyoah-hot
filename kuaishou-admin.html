@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>快手短剧智能选品与择机发布查阅台</title>
-  <link rel="stylesheet" href="./kuaishou-studio/styles.css?v=202612171055" />
+  <link rel="stylesheet" href="./kuaishou-studio/styles.css?v=202612171120" />
   <script src="/vendor/echarts.min.js"></script>
 </head>
 <body>
@@ -51,7 +51,7 @@
           <button type="button" class="theme-dot" data-set-theme="mauve" style="background:#7B6D8E;" title="浅烟紫灰"></button>
           <button type="button" class="theme-dot" data-set-theme="graphite" style="background:#535D68;" title="静谧炭灰"></button>
         </div>
-        <button class="btn btn-sm" id="btnOpenChromeLogin">🔐 登录快手浏览器</button>
+        <button class="btn btn-sm" id="btnOpenChromeLogin">🔄 无感续期保活</button>
         <button class="btn btn-blue btn-sm" id="btnSyncLive">🔄 同步播放量 &amp; 学习</button>
         <button class="btn btn-green btn-sm" id="btnPushToutiaoWeb">☁️ 同步到头条网站</button>
         <button class="btn btn-primary btn-sm" id="btnQuickNewAccount">+ 账号2</button>
@@ -712,7 +712,7 @@
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-sm" id="btnCheckAllLoginStatus" title="并行检测所有账号独立Chrome沙箱的创作者登录态">🔍 全号并行测登录</button>
-              <button class="btn btn-sm btn-amber" id="btnLoginExpiredAccounts" title="仅为登录过期的账号弹出独立扫码窗，不影响已登录账号">🔑 仅扫未登录号</button>
+              <button class="btn btn-sm btn-blue" id="btnLoginExpiredAccounts" title="对所有已绑定账号静默刷新持久化Cookie保活，绝不触发二次扫码">🔄 全号无感保活（免扫码）</button>
               <button class="btn btn-sm btn-green" id="btnPublishAllDueAccounts" title="所有已登录账号在各自独立沙箱同时并行静默发布，免切号">⚡ 全号同时并行发布</button>
               <button class="btn btn-primary btn-sm" id="btnOpenAddAccModal2">+ 新增快手账号</button>
             </div>
@@ -874,6 +874,6 @@
 </div>
 
 <div class="toast-container" id="toastContainer"></div>
-<script src="./kuaishou-studio/app.js?v=202612171055"></script>
+<script src="./kuaishou-studio/app.js?v=202612171120"></script>
 </body>
 </html>

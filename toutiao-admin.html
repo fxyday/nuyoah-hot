@@ -458,24 +458,25 @@
     <section id="modSchedule" class="card">
       <div class="fold-head" data-fold="modSchedule">
         <div class="fold-left">
-          <span class="fold-title">② 自动排期总控与一键静默发稿台</span>
-          <span id="mod2Hint" class="fold-sub">每日上限 30 篇 · 单批最多 10 篇 · 同省去重 · 已禁用模板灌水以保阅读权重</span>
+          <span class="fold-title">② 每日爆款自动抓取 & 排期发稿总控台</span>
+          <span id="mod2Hint" class="fold-sub">每日 06:00 / 12:00 / 15:00 各抓 10 篇真实爆款入库 · 双号去重错峰 3 档自动发</span>
         </div>
         <div class="fold-right">
           <button type="button" class="pill-btn" data-fold-btn="modSchedule">收起 ▴</button>
         </div>
       </div>
       <div class="fold-body">
+        <div id="harvestScheduleBox" style="margin-bottom:10px;"></div>
         <div id="scheduleList"></div>
       </div>
     </section>
 
-    <!-- MODULE 3: Pre-Publish Draft Review & Quick Title Editor (Default Open for Title Screening!) -->
+    <!-- MODULE 3: Pre-Publish Draft Review & Quick Title/Body Editor (Default Open for Review!) -->
     <section id="modDrafts" class="card">
       <div class="fold-head" data-fold="modDrafts">
         <div class="fold-left">
-          <span class="fold-title">③ 发前草稿筛选与标题微调台（严格 12 小时内新鲜稿）</span>
-          <span id="mod3Hint" class="fold-sub">提前放后台等你筛标题 · 超 12 小时或旧图自动拦截禁发 · 到点优先发已通过稿</span>
+          <span class="fold-title">③ 爆款入库审核、改标题与正文精修台（12h新鲜稿）</span>
+          <span id="mod3Hint" class="fold-sub">抓入库后直接审标题/改正文/切归属号 · 保存即自动更新，到 3 个时间点自动发布</span>
         </div>
         <div class="fold-right">
           <span id="draftCountBadge" class="badge blue">0 篇</span>
@@ -484,12 +485,15 @@
       </div>
       <div class="fold-body">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;align-items:center;">
-          <select id="draftFilterMode" class="select" style="flex:1;min-width:170px;">
+          <select id="draftAccFilter" class="select" style="width:auto;min-width:128px;">
+            <option value="ALL">全部账号草稿</option>
+          </select>
+          <select id="draftFilterMode" class="select" style="flex:1;min-width:160px;">
             <option value="fresh_unpub">仅看 12 小时内新鲜未发草稿</option>
-            <option value="fresh_approved">仅看我已筛好待到点发（12h内）</option>
+            <option value="fresh_approved">仅看我已审核通过待发（12h内）</option>
             <option value="all">显示全部最新 60 篇（含超12h拦截项）</option>
           </select>
-          <input id="draftSearchInput" class="input" style="flex:1;min-width:130px;" placeholder="🔍 搜省份或标题..." />
+          <input id="draftSearchInput" class="input" style="flex:1;min-width:120px;" placeholder="🔍 搜省份、来源或标题..." />
         </div>
         <div id="draftList"></div>
       </div>
@@ -802,11 +806,12 @@
         renderModule4Health();
         renderModule5Reviews();
 
-        // Auto-poll while ANY silent publish batch is actively running across accounts
+        // Auto-poll while ANY silent publish batch OR viral harvest job is actively running
         var allJobs = (Array.isArray(st.activePublishJobs) && st.activePublishJobs.length)
           ? st.activePublishJobs
           : (st.activePublishJob ? [st.activePublishJob] : []);
-        var anyRunning = allJobs.some(function (j) { return j && j.status === 'RUNNING'; });
+        var anyRunning = allJobs.some(function (j) { return j && j.status === 'RUNNING'; })
+          || (st.activeHarvestJob && st.activeHarvestJob.status === 'RUNNING');
         if (anyRunning) {
           if (!jobPollTimer) {
             jobPollTimer = setInterval(function () { fetchAdminState(true); }, 4000);
@@ -907,8 +912,45 @@
         $('editAccPersona').value = acc.persona || '';
       }
 
-      // MODULE 2: Schedule Control & Instant Publisher
+      // MODULE 2: Daily Viral Harvest Timeline + Schedule Control & Instant Publisher
       function renderModule2Schedule() {
+        var hsBox = $('harvestScheduleBox');
+        if (hsBox) {
+          var hs = (adminState && adminState.harvestSchedule) || { slots: ['06:00', '12:00', '15:00'], countPerSlot: 10, timeline: [] };
+          var hJob = adminState && adminState.activeHarvestJob;
+          var isHarvesting = !!(hJob && hJob.status === 'RUNNING');
+          var hChips = (hs.timeline || []).map(function (sl) {
+            var cls = sl.state === 'DONE' ? 'done' : (sl.state === 'RUNNING' ? 'partial' : (sl.state === 'MISSED' ? 'missed' : ''));
+            var lbl = sl.state === 'DONE' ? ('✅ 已抓 ' + sl.count + '篇') : (sl.state === 'RUNNING' ? '🔥 抓取中...' : (sl.state === 'MISSED' ? '⏳ 已过档' : '🕒 待到点抓10篇'));
+            return '<div class="slot-chip ' + cls + '"><div style="font-weight:800;">' + escapeHtml(sl.slot) + ' 抓爆款</div><div>' + lbl + '</div></div>';
+          }).join('');
+          var hStatusLine = hJob && hJob.message
+            ? '<div style="font-size:11.5px;color:' + (hJob.status === 'ERROR' ? 'var(--rose)' : 'var(--primary-deep)') + ';margin-top:6px;">' + escapeHtml(hJob.message) + '</div>'
+            : '';
+          hsBox.innerHTML = '<div class="draft-card" style="background:#f6fafc;border-color:#d4e4f2;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+              '<div><strong>🔥 每日定时爆款抓取（06:00 / 12:00 / 15:00 各 10 篇）</strong> <span style="font-size:11px;color:var(--muted);">纯抓头条真实爆文 · 绝不自编 · 双号自动去重分流</span></div>' +
+              '<button id="btnHarvestNow" type="button" class="pill-btn primary"' + (isHarvesting ? ' disabled' : '') + '>' + (isHarvesting ? '⏳ 抓取中...' : '🔥 立即抓 10 篇爆款入库') + '</button>' +
+            '</div>' +
+            '<div class="timeline-row">' + hChips + '</div>' +
+            hStatusLine +
+          '</div>';
+          var btnH = $('btnHarvestNow');
+          if (btnH) {
+            btnH.onclick = function () {
+              btnH.disabled = true; btnH.textContent = '⏳ 抓取中...';
+              callAdminAction('POST', '/harvest', { slot: 'manual', count: 10 }, 'harvest_viral', { slot: 'manual', count: 10 }, '☁️ 已下发即时爆款抓取指令，约 60~90 秒自动入库')
+                .then(function (r) {
+                  if (r && r.via === 'pc') {
+                    showToast('🔥 已启动实时爆款抓取（目标 10 篇，双号自动错开），完成后自动刷新草稿箱');
+                    fetchAdminState(true);
+                  }
+                })
+                .catch(function () { btnH.disabled = false; btnH.textContent = '🔥 立即抓 10 篇爆款入库'; });
+            };
+          }
+        }
+
         var accs = (adminState && adminState.accounts) || [];
         var list = $('scheduleList');
         list.innerHTML = accs.map(function (a) {
@@ -974,53 +1016,98 @@
         });
       }
 
-      // MODULE 3: Pre-Publish Draft Review & Quick Title微调 (Strict 12h Freshness Guard!)
+      // MODULE 3: Pre-Publish Draft Review, Title & Body Editor (Strict 12h Freshness Guard!)
       function renderModule3Drafts() {
-        var acc = getSelectedAcc();
-        var pubSet = {};
-        if (acc && Array.isArray(acc.publishedIds)) {
-          acc.publishedIds.forEach(function (id) { pubSet[id] = true; });
+        var accs = (adminState && adminState.accounts) || [];
+        var accNameMap = {};
+        accs.forEach(function (a) { accNameMap[a.id] = a.name.replace(/（待登录绑定）/, ''); });
+
+        // Populate account filter dropdown once/safely preserving selection
+        var accFilterEl = $('draftAccFilter');
+        if (accFilterEl) {
+          var prevVal = accFilterEl.value || 'ALL';
+          var optsHtml = '<option value="ALL">全部账号草稿</option>' + accs.map(function (a) {
+            return '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(accNameMap[a.id]) + '</option>';
+          }).join('');
+          if (accFilterEl.innerHTML !== optsHtml) {
+            accFilterEl.innerHTML = optsHtml;
+            accFilterEl.value = prevVal;
+          }
         }
+        var filterAccId = accFilterEl ? accFilterEl.value : 'ALL';
+
+        var acc = getSelectedAcc();
+        var globalPubSet = {};
+        accs.forEach(function (a) {
+          if (Array.isArray(a.publishedIds)) {
+            a.publishedIds.forEach(function (id) { globalPubSet[id] = true; });
+          }
+        });
         var mode = $('draftFilterMode') ? $('draftFilterMode').value : 'fresh_unpub';
         var kw = ($('draftSearchInput') ? $('draftSearchInput').value.trim().toLowerCase() : '');
         var allDrafts = (adminState && adminState.drafts) || [];
         var filtered = allDrafts.filter(function (d) {
+          if (filterAccId !== 'ALL' && d.targetAccountId && d.targetAccountId !== 'ALL' && d.targetAccountId !== filterAccId) {
+            return false;
+          }
           if (mode === 'fresh_unpub') {
-            if (pubSet[d.id] || !d.isFresh12h || d.reviewStatus === 'rejected') return false;
+            if (globalPubSet[d.id] || !d.isFresh12h || d.reviewStatus === 'rejected') return false;
           } else if (mode === 'fresh_approved') {
-            if (pubSet[d.id] || !d.isFresh12h || d.reviewStatus !== 'approved') return false;
+            if (globalPubSet[d.id] || !d.isFresh12h || d.reviewStatus !== 'approved') return false;
           }
           if (kw) {
-            var hay = ((d.category || '') + ' ' + (d.titles || []).join(' ')).toLowerCase();
+            var hay = ((d.category || '') + ' ' + (d.sourceName || '') + ' ' + (d.titles || []).join(' ')).toLowerCase();
             if (hay.indexOf(kw) === -1) return false;
           }
           return true;
         });
 
-        var freshUnpubCnt = allDrafts.filter(function (d) { return !pubSet[d.id] && d.isFresh12h && d.reviewStatus !== 'rejected'; }).length;
+        var freshUnpubCnt = allDrafts.filter(function (d) { return !globalPubSet[d.id] && d.isFresh12h && d.reviewStatus !== 'rejected'; }).length;
         if ($('draftCountBadge')) $('draftCountBadge').textContent = freshUnpubCnt + ' 篇新鲜';
         var wrap = $('draftList');
         if (!filtered.length) {
-          wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;font-size:12px;">当前筛选下暂无 12 小时内未发新鲜草稿（超 12 小时旧稿已自动拦截）</div>';
+          wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;font-size:12px;">当前筛选下暂无 12 小时内未发新鲜草稿（可点上方「🔥 立即抓 10 篇爆款入库」）</div>';
           return;
         }
 
+        function fmtHotNum(n) {
+          n = Number(n || 0);
+          if (n >= 10000) return (n / 10000).toFixed(1) + '万';
+          return n > 0 ? String(n) : '';
+        }
+
         var posLabels = ['首段下方(图1)', '中段下方(图2)', '末段下方(图3)'];
-        wrap.innerHTML = filtered.slice(0, 20).map(function (d) {
+        wrap.innerHTML = filtered.slice(0, 25).map(function (d) {
           var t0 = (d.titles && d.titles[0]) || '';
-          var hasNum = /\d/.test(t0);
-          var isPub = !!pubSet[d.id];
+          var isPub = !!globalPubSet[d.id];
+          var assignedAccId = (d.targetAccountId && d.targetAccountId !== 'ALL') ? d.targetAccountId : (acc ? acc.id : 'acc_yisilu');
+          var assignedName = accNameMap[assignedAccId] || assignedAccId;
           var freshBadge = d.isFresh12h
             ? '<span class="badge ok">🟢 新鲜 ' + (d.ageHours != null ? d.ageHours + 'h' : '12h内') + '</span>'
             : '<span class="badge warn">🔴 超12h过期禁发</span>';
           var revBadge = isPub
             ? '<span class="badge ok">已发布</span>'
             : (d.reviewStatus === 'approved'
-              ? '<span class="badge ok">✅ 已筛好待发</span>'
-              : (d.reviewStatus === 'rejected' ? '<span class="badge warn">❌ 已淘汰</span>' : '<span class="badge blue">待筛标题</span>'));
+              ? '<span class="badge ok">✅ 已审核待到点发</span>'
+              : (d.reviewStatus === 'rejected' ? '<span class="badge warn">❌ 已淘汰</span>' : '<span class="badge blue">待审核</span>'));
+          var editBadge = d.userEditedAt ? '<span class="badge wait">✏️ 已改稿</span>' : '';
+          var accBadge = '<span class="badge blue">归属：' + escapeHtml(assignedName) + '</span>';
+
+          var srcBits = [];
+          if (d.sourceReadCount > 0) srcBits.push('原爆文 ' + fmtHotNum(d.sourceReadCount) + '读');
+          else if (d.sourceShowCount > 0) srcBits.push('原爆文 ' + fmtHotNum(d.sourceShowCount) + '展');
+          if (d.sourceName) srcBits.push(d.sourceName);
+          if (d.harvestSlot) srcBits.push(d.harvestSlot + '抓');
+          var srcLine = srcBits.length
+            ? '<div style="font-size:11px;color:#475569;margin-bottom:5px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">' +
+                '<span>🔥 ' + escapeHtml(srcBits.join(' · ')) + (d.sourceTitle ? (' | 原题：' + escapeHtml(d.sourceTitle.slice(0, 28))) : '') + '</span>' +
+                (d.originUrl ? ('<a href="' + escapeHtml(d.originUrl) + '" target="_blank" rel="noopener" style="color:var(--primary-deep);text-decoration:none;font-weight:700;">核对原文 ↗</a>') : '') +
+              '</div>'
+            : '';
+
           var chips = (d.titles || []).map(function (t, ti) {
             return '<button type="button" class="title-chip' + (ti === 0 ? ' active' : '') + '" data-pick-title="' + escapeHtml(d.id) + '" data-tidx="' + ti + '">' +
-              (ti === 0 ? '★ 主标题：' : ('备选' + (ti + 1) + '：')) + escapeHtml(t) + ' (' + t.length + '字)' +
+              (ti === 0 ? '★ 主标题：' : ('风格' + (ti + 1) + '：')) + escapeHtml(t) + ' (' + t.length + '字)' +
             '</button>';
           }).join('');
           var imgsHtml = (d.images || []).slice(0, 3).map(function (src, ii) {
@@ -1028,21 +1115,35 @@
             return '<div class="draft-img-item"><img src="' + escapeHtml(imgUrl) + '" loading="lazy" /><div class="draft-img-cap">' + (posLabels[ii] || ('图' + (ii + 1))) + '</div></div>';
           }).join('');
 
+          var accSelectOpts = accs.map(function (a) {
+            return '<option value="' + escapeHtml(a.id) + '"' + (a.id === assignedAccId ? ' selected' : '') + '>' + escapeHtml(accNameMap[a.id]) + '</option>';
+          }).join('');
+
+          var fullBody = d.body || d.bodyPreview || '';
+          var bodyLen = fullBody.replace(/\s+/g, '').length;
+
           return '<div class="draft-card" style="' + (!d.isFresh12h ? 'opacity:0.68;background:#fcfafa;' : '') + '">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px;">' +
-              '<span style="font-size:11.5px;font-weight:700;color:var(--primary-deep);">' + escapeHtml(d.category) + ' · ' + escapeHtml(String(d.createdAt || '').slice(5)) + ' · ' + (d.images.length >= 3 ? '三图✅' : (d.images.length + '图')) + '</span>' +
-              '<div style="display:flex;gap:4px;align-items:center;">' + freshBadge + revBadge + '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px;">' +
+              '<span style="font-size:11.5px;font-weight:700;color:var(--primary-deep);">' + escapeHtml(d.category) + ' · ' + escapeHtml(String(d.createdAt || '').slice(5)) + ' · ' + d.wordCount + '字/' + d.paraCount + '段 · ' + d.images.length + '图</span>' +
+              '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">' + accBadge + freshBadge + revBadge + editBadge + '</div>' +
             '</div>' +
+            srcLine +
             chips +
-            '<div style="display:flex;gap:6px;align-items:center;margin-top:6px;">' +
-              '<input id="dtInput_' + escapeHtml(d.id) + '" class="input" style="flex:1;padding:6px 8px;font-size:12px;" value="' + escapeHtml(t0) + '" maxlength="30" />' +
-              '<span id="dtMeta_' + escapeHtml(d.id) + '" class="badge ' + (hasNum ? 'ok' : 'wait') + '">' + t0.length + '/30' + (hasNum ? ' 含数字' : ' 缺数字') + '</span>' +
+            '<div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap;">' +
+              '<input id="dtInput_' + escapeHtml(d.id) + '" class="input" style="flex:1;min-width:180px;padding:6px 8px;font-size:12px;" value="' + escapeHtml(t0) + '" maxlength="30" />' +
+              '<span id="dtMeta_' + escapeHtml(d.id) + '" class="badge ' + (t0.length <= 30 ? 'ok' : 'warn') + '">' + t0.length + '/30字</span>' +
+              '<select id="dtAcc_' + escapeHtml(d.id) + '" class="select" style="width:auto;padding:5px 7px;font-size:11.5px;">' + accSelectOpts + '</select>' +
             '</div>' +
+            '<details style="margin-top:7px;">' +
+              '<summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:var(--primary-deep);user-select:none;">📝 展开审核 / 修改正文内容（当前 <span id="dtBodyLen_' + escapeHtml(d.id) + '">' + bodyLen + '</span> 字）</summary>' +
+              '<textarea id="dtBody_' + escapeHtml(d.id) + '" class="input" rows="7" style="margin-top:6px;font-size:12px;line-height:1.65;resize:vertical;">' + escapeHtml(fullBody) + '</textarea>' +
+            '</details>' +
             '<div class="draft-imgs">' + imgsHtml + '</div>' +
             '<div class="btn-row" style="margin-top:6px;">' +
-              '<button type="button" class="btn sage" data-approve-draft="' + escapeHtml(d.id) + '"' + (!d.isFresh12h || isPub ? ' disabled' : '') + '>✅ 筛好待到点发</button>' +
+              '<button type="button" class="btn soft" data-save-draft="' + escapeHtml(d.id) + '"' + (isPub ? ' disabled' : '') + '>💾 保存修改</button>' +
+              '<button type="button" class="btn sage" data-approve-draft="' + escapeHtml(d.id) + '"' + (!d.isFresh12h || isPub ? ' disabled' : '') + '>✅ 审核通过（待到点发）</button>' +
               '<button type="button" class="btn" data-reject-draft="' + escapeHtml(d.id) + '"' + (isPub ? ' disabled' : '') + '>❌ 淘汰</button>' +
-              '<button type="button" class="btn primary" data-pub-one="' + escapeHtml(d.id) + '"' + (!d.isFresh12h || isPub || !acc || acc.status !== 'active' ? ' disabled' : '') + '>🚀 立刻发这篇</button>' +
+              '<button type="button" class="btn primary" data-pub-one="' + escapeHtml(d.id) + '"' + (!d.isFresh12h || isPub ? ' disabled' : '') + '>🚀 立刻发这篇</button>' +
             '</div>' +
           '</div>';
         }).join('');
@@ -1064,24 +1165,52 @@
           inp.oninput = function () {
             var aid = inp.id.replace('dtInput_', '');
             var v = inp.value.trim();
-            var hasN = /\d/.test(v);
             var m = $('dtMeta_' + aid);
             if (m) {
-              m.className = 'badge ' + (v.length <= 30 && hasN ? 'ok' : (v.length > 30 ? 'warn' : 'wait'));
-              m.textContent = v.length + '/30' + (hasN ? ' 含数字' : ' 缺数字');
+              m.className = 'badge ' + (v.length <= 30 && v.length >= 10 ? 'ok' : (v.length > 30 ? 'warn' : 'wait'));
+              m.textContent = v.length + '/30字';
             }
           };
         });
+        wrap.querySelectorAll('textarea[id^="dtBody_"]').forEach(function (ta) {
+          ta.oninput = function () {
+            var aid = ta.id.replace('dtBody_', '');
+            var el = $('dtBodyLen_' + aid);
+            if (el) el.textContent = String(ta.value.replace(/\s+/g, '').length);
+          };
+        });
+
+        function collectDraftEdits(aid, nextReviewStatus) {
+          var inp = $('dtInput_' + aid);
+          var ta = $('dtBody_' + aid);
+          var accSel = $('dtAcc_' + aid);
+          var title = inp ? inp.value.trim() : '';
+          var body = ta ? ta.value.trim() : '';
+          var targetAccId = accSel ? accSel.value : (getSelectedAcc() ? getSelectedAcc().id : 'acc_yisilu');
+          var payload = { title: title, targetAccountId: targetAccId };
+          if (body && body.length >= 80) payload.body = body;
+          if (nextReviewStatus) payload.reviewStatus = nextReviewStatus;
+          return payload;
+        }
+
+        wrap.querySelectorAll('[data-save-draft]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-save-draft');
+            var payload = collectDraftEdits(aid, null);
+            if (!payload.title || payload.title.length > 30) { showToast('主标题须在 1~30 字以内'); return; }
+            callAdminAction('PATCH', '/drafts/' + aid, payload, 'update_draft', Object.assign({ articleId: aid }, payload), '☁️ 修改已下发，后台将自动更新该篇标题与正文')
+              .then(function (r) { if (r.via === 'pc') showToast('💾 标题、正文与归属账号已自动更新并同步云端'); })
+              .catch(function () {});
+          };
+        });
+
         wrap.querySelectorAll('[data-approve-draft]').forEach(function (btn) {
           btn.onclick = function () {
             var aid = btn.getAttribute('data-approve-draft');
-            var inp = $('dtInput_' + aid);
-            var title = inp ? inp.value.trim() : '';
-            if (!title || title.length > 30) { showToast('主标题须在 1~30 字以内'); return; }
-            var targetAcc = getSelectedAcc();
-            var payload = { title: title, reviewStatus: 'approved', targetAccountId: targetAcc ? targetAcc.id : 'ALL' };
-            callAdminAction('PATCH', '/drafts/' + aid, payload, 'update_draft', Object.assign({ articleId: aid }, payload), '☁️ 已筛好标题并加入待发队列')
-              .then(function (r) { if (r.via === 'pc') showToast('✅ 标题已保存并标记「筛好待到点发」，下档优先发出'); })
+            var payload = collectDraftEdits(aid, 'approved');
+            if (!payload.title || payload.title.length > 30) { showToast('主标题须在 1~30 字以内'); return; }
+            callAdminAction('PATCH', '/drafts/' + aid, payload, 'update_draft', Object.assign({ articleId: aid }, payload), '☁️ 审核通过指令已下发，到点自动按改后版本发布')
+              .then(function (r) { if (r.via === 'pc') showToast('✅ 已保存审核修改并标记待发，到点将优先发出您的修改稿'); })
               .catch(function () {});
           };
         });
@@ -1096,19 +1225,16 @@
         wrap.querySelectorAll('[data-pub-one]').forEach(function (btn) {
           btn.onclick = function () {
             var artId = btn.getAttribute('data-pub-one');
-            var targetAcc = getSelectedAcc();
-            if (!targetAcc) return;
-            var inp = $('dtInput_' + artId);
-            var title = inp ? inp.value.trim() : '';
-            // Save tweaked title first if edited, then publish immediately
-            var prep = (title && title.length <= 30)
-              ? callAdminAction('PATCH', '/drafts/' + artId, { title: title, reviewStatus: 'approved' }, 'update_draft', { articleId: artId, title: title, reviewStatus: 'approved' }, null).catch(function () {})
+            var payload = collectDraftEdits(artId, 'approved');
+            var targetAccId = payload.targetAccountId || (getSelectedAcc() ? getSelectedAcc().id : 'acc_yisilu');
+            var prep = (payload.title && payload.title.length <= 30)
+              ? callAdminAction('PATCH', '/drafts/' + artId, payload, 'update_draft', Object.assign({ articleId: artId }, payload), null).catch(function () {})
               : Promise.resolve();
             prep.then(function () {
-              return callAdminAction('POST', '/publish', { accountId: targetAcc.id, articleIds: [artId] }, 'publish_batch', { accountId: targetAcc.id, articleIds: [artId] }, '☁️ 单篇静默发布指令已发出');
+              return callAdminAction('POST', '/publish', { accountId: targetAccId, articleIds: [artId] }, 'publish_batch', { accountId: targetAccId, articleIds: [artId] }, '☁️ 单篇静默发布指令已发出');
             }).then(function (r) {
               if (r && r.via === 'pc') {
-                showToast('🚀 已启动单篇静默发布（12h内新鲜稿 · 3图+三图封面+首发）');
+                showToast('🚀 已按最新审核稿启动单篇静默发布');
                 fetchAdminState(true);
               }
             }).catch(function () {});
@@ -1271,6 +1397,7 @@
           .then(function (r) { showToast((r.data && r.data.message) || '已弹出独立扫码窗口'); })
           .catch(function () {});
       };
+      if ($('draftAccFilter')) $('draftAccFilter').onchange = renderModule3Drafts;
       $('draftFilterMode').onchange = renderModule3Drafts;
       $('draftSearchInput').oninput = renderModule3Drafts;
 

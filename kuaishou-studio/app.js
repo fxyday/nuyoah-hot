@@ -1526,16 +1526,10 @@ function renderAccountsAndLogs(accounts, logs) {
         ms = JSON.parse(a.mandatory_slots_json || '["11:00","22:30"]');
       } catch {}
       const loginState = a.creator_login_state || 'UNKNOWN';
-      const loginBadge =
-        loginState === 'OK'
-          ? '<span class="badge badge-green">🟢 已永久绑定 · 在线</span>'
-          : loginState === 'PENDING_BIND' || String(a.status || '').startsWith('待扫码')
-          ? '<span class="badge badge-amber">⏳ 待下午扫码绑定</span>'
-          : loginState === 'MISMATCH'
-          ? '<span class="badge badge-red">🚫 串号拦截 · 需重扫</span>'
-          : loginState === 'EXPIRED'
-          ? '<span class="badge badge-red">⚠️ 已过期 · 需独立扫码</span>'
-          : '<span class="badge badge-gray">待检测</span>';
+      const isBound = Boolean(a.uid && String(a.uid).trim());
+      const loginBadge = isBound
+        ? '<span class="badge badge-green">🟢 已永久绑定 · 自动保活</span>'
+        : '<span class="badge badge-amber">⏳ 待首次扫码绑定</span>';
       return `
         <tr>
           <td>
@@ -1553,9 +1547,13 @@ function renderAccountsAndLogs(accounts, logs) {
           <td>${ms.join(' / ')} + ${esc(a.optional_slot)}</td>
           <td class="muted">${esc(a.last_synced_at || '未同步')}</td>
           <td style="white-space:nowrap;">
-            <button class="btn btn-sm" onclick="loginAccountSandbox(${a.id})">🔑 1.独立扫码</button>
-            <button class="btn btn-sm btn-primary" onclick="bindAccountPermanent(${a.id})">🔗 2.永久绑定</button>
-            <button class="btn btn-sm btn-green" onclick="publishSingleAccountDue(${a.id})">⚡ 静默发</button>
+            ${
+              isBound
+                ? `<button class="btn btn-sm" onclick="keepAliveAccountNow(${a.id})">🔄 无感保活</button>
+                   <button class="btn btn-sm btn-green" onclick="publishSingleAccountDue(${a.id})">⚡ 静默发</button>`
+                : `<button class="btn btn-sm" onclick="loginAccountSandbox(${a.id})">🔑 1.首次扫码</button>
+                   <button class="btn btn-sm btn-primary" onclick="bindAccountPermanent(${a.id})">🔗 2.永久绑定</button>`
+            }
             <button class="btn btn-sm btn-blue" onclick="switchToAccount(${a.id})">查看</button>
           </td>
         </tr>
@@ -1577,6 +1575,17 @@ function renderAccountsAndLogs(accounts, logs) {
 // ==========================================
 // Interactive Actions
 // ==========================================
+window.keepAliveAccountNow = async function keepAliveAccountNow(accId) {
+  try {
+    toast(`正在为账号 #${accId} 执行全域无感保活与 Cookie 续期（无需扫码）...`, 'info');
+    const res = await api(`/api/accounts/${accId}/browser/keepalive`, { method: 'POST' });
+    toast(res.message || '✅ 保活完成', 'success');
+    await loadDashboard();
+  } catch (e) {
+    toast(`保活提醒：${e.message}`, 'warn');
+  }
+};
+
 window.bindAccountPermanent = async function bindAccountPermanent(accId) {
   try {
     toast(`正在为账号 #${accId} 执行一次性永久绑定并备份持久化 Cookie（约 8 秒）...`, 'info');
@@ -2258,8 +2267,14 @@ function bindEvents() {
 
   document.getElementById('btnOpenChromeLogin').addEventListener('click', async () => {
     try {
-      const res = await api(`/api/accounts/${state.currentAccountId}/browser/login`, { method: 'POST' });
-      toast(res.message, 'success');
+      const curAcc = (state.accounts || []).find((a) => Number(a.id) === Number(state.currentAccountId));
+      const isAlreadyBound = Boolean(curAcc && curAcc.uid && String(curAcc.uid).trim());
+      if (isAlreadyBound) {
+        await window.keepAliveAccountNow(state.currentAccountId);
+      } else {
+        const res = await api(`/api/accounts/${state.currentAccountId}/browser/login`, { method: 'POST' });
+        toast(res.message, 'success');
+      }
     } catch (e) {
       toast(e.message, 'error');
     }

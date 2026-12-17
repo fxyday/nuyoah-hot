@@ -17,7 +17,10 @@ const SEED_TOKENS_PATH = path.join(__dirname, 'viral-author-seeds.json');
 const HARVEST_LEDGER_PATH = path.join(__dirname, 'harvest-ledger.json');
 
 const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|寒冬|暖冬|低温|零下|℃|预警|气象|霜冻|湿冷|回暖|入冬|积雪|停课|停运|高速封闭|大雾|暴风雪|冰雪|严寒|供暖|防冻|台风|高温|干旱|沙尘|强对流|雷暴|冰雹|追雪|看雪|初雪/;
-const NOISE_RE = /股市|A股|涨停|跌停|明星|娱乐|离婚|出轨|电视剧|电影票房|NBA|CBA|国足|游戏|手游|穿搭推荐|星座|运势|算命|彩票|基金|黄金价格/;
+const LIVELIHOOD_RE = /民生|社保|医保|养老金|退休|延迟退休|工资|补贴|消费券|以旧换新|油价|电价|水费|燃气|供暖|菜价|肉价|物价|房贷|利率|公积金|高速免费|高速|高铁|铁路|火车票|春运|放假|调休|寒假|开学|快递|外卖|停水|停电|收费|新规|正式实施|通告|地铁|通车|大桥|航班|客运|公交|交警|违章|驾照|年检|车险|停售|召回|下架|涨价|降价|免费开放|惠民/;
+const HEALTH_LIFE_RE = /流感|甲流|呼吸道|支原体|感冒|发烧|咳嗽|养生|体检|医院|医生提醒|急诊|急救|食品安全|一氧化碳|取暖|电热毯|羽绒服|保暖|用电安全|消防|起火|防诈骗|反诈|骗局|避坑|景区|免门票|旅游|滑雪|古镇|年货|菜市场|超市|胖东来|山姆|救援|暖心|环卫|食堂|校园|校车|供水|供电|采暖/;
+const QUALIFIED_TOPIC_RE = new RegExp(`(${WEATHER_RE.source}|${LIVELIHOOD_RE.source}|${HEALTH_LIFE_RE.source})`);
+const NOISE_RE = /股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|NBA|CBA|国足|英超|欧冠|游戏|手游|王者荣耀|原神|电竞|穿搭推荐|星座|运势|算命|彩票|双色球|特朗普|拜登|美军|以军|航母|导弹|俄乌|乌克兰|以色列|巴以|伊朗|霍尔木兹|联合国|巴基斯坦|美俄|北约|欧盟|战机|台海|冷链|产业园|招商引资|签约仪式|入驻/;
 const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究)[:：]?/;
 
 const KNOWN_PROVINCES = [
@@ -108,13 +111,27 @@ function inferProvince(text, fallbackText = '') {
 function inferTopicTag(text) {
   const hay = String(text || '');
   if (/停课|停运|停航|高速封闭|列车停运|客运/.test(hay)) return '交通停运停课';
-  if (/追雪|看雪|高铁售罄|赏雪|旅游/.test(hay)) return '追雪热潮';
+  if (/追雪|看雪|高铁售罄|赏雪|景区|免门票|旅游|滑雪/.test(hay)) return '文旅出行';
   if (/冻雨|暗冰|道路结冰/.test(hay)) return '冻雨暗冰';
-  if (/特大暴雪|暴雪|积雪|破纪录|极值/.test(hay)) return '暴雪破纪录';
+  if (/特大暴雪|暴雪|积雪|破纪录|极值/.test(hay)) return '暴雪极值';
   if (/暖冬|为什么这么冷|气候|厄尔尼诺|拉尼娜/.test(hay)) return '气候反差';
   if (/暴雨|连阴雨|湿冷|放晴|阳光/.test(hay)) return '阴雨湿冷';
-  if (/大风|阵风|寒潮|暴跌|零下|极寒/.test(hay)) return '强冷大风';
-  return '雨雪降温';
+  if (/大风|阵风|寒潮|暴跌|零下|极寒|降温|冷空气/.test(hay)) return '强冷大风';
+  if (/社保|医保|养老金|退休|工资|补贴|油价|电价|房贷|公积金|放假|调休|寒假|新规/.test(hay)) return '民生新政';
+  if (/流感|甲流|呼吸道|感冒|发烧|医生提醒|医院|急救|养生|体检/.test(hay)) return '健康科普';
+  if (/一氧化碳|取暖|消防|食品安全|防诈骗|反诈|骗局|避坑|用电安全/.test(hay)) return '安全提醒';
+  if (/高铁|铁路|高速|地铁|通车|春运|快递|菜价|超市|胖东来|山姆|物价/.test(hay)) return '生活出行';
+  return WEATHER_RE.test(hay) ? '天气预警' : '民生热点';
+}
+
+function inferDomainLabel(text) {
+  const hay = String(text || '');
+  if (WEATHER_RE.test(hay)) return '天气';
+  if (/社保|医保|养老金|退休|工资|补贴|油价|房贷|公积金|放假|调休|寒假|新规/.test(hay)) return '民生';
+  if (/流感|甲流|医院|医生|健康|养生|体检|急救/.test(hay)) return '健康';
+  if (/高铁|铁路|高速|地铁|通车|春运|景区|旅游|滑雪|免门票/.test(hay)) return '出行';
+  if (/一氧化碳|消防|安全|防诈骗|反诈|食品安全/.test(hay)) return '安全';
+  return '生活';
 }
 
 function cnBigrams(str) {
@@ -192,8 +209,8 @@ function buildFaithfulBodyFromSource(rawText, sourceTitle, sourceName, province)
     let sc = 0;
     if (/\d/.test(s)) sc += 3;
     if (/℃|度|毫米|厘米|级|小时|日|明天|今夜|夜间|下周/.test(s)) sc += 4;
-    if (WEATHER_RE.test(s)) sc += 3;
-    if (/提醒|建议|注意|出行|防滑|保暖|供暖|停运|停课|高速|高铁|农/.test(s)) sc += 2;
+    if (WEATHER_RE.test(s) || LIVELIHOOD_RE.test(s) || HEALTH_LIFE_RE.test(s)) sc += 3;
+    if (/提醒|建议|注意|出行|防滑|保暖|供暖|停运|停课|高速|高铁|农|通知|实施|免费|安全/.test(s)) sc += 2;
     if (s.length >= 40 && s.length <= 180) sc += 2;
     if (idx === 0) sc += 2; // lead paragraph bonus
     return sc;
@@ -260,6 +277,7 @@ function trimToTitleLen(raw, maxLen = 29) {
   let s = String(raw || '')
     .replace(/【[^】]*】/g, '')
     .replace(/\|.*$/g, '')
+    .replace(/[→➜➔➤▶►]+/g, '')
     .replace(/\s+/g, ' ')
     .replace(/[“”"]/g, '')
     .replace(/^[,，、。：:；;！？!+＋\-\s]+/, '')
@@ -269,7 +287,7 @@ function trimToTitleLen(raw, maxLen = 29) {
   // Cut cleanly at last natural punctuation or space before maxLen
   const cut = s.slice(0, maxLen);
   const lastP = Math.max(cut.lastIndexOf('，'), cut.lastIndexOf('？'), cut.lastIndexOf('！'), cut.lastIndexOf('：'), cut.lastIndexOf('、'), cut.lastIndexOf(' '));
-  if (lastP >= 13) return cut.slice(0, lastP).replace(/[,，、：:；;+＋\/\-\s]+$/, '');
+  if (lastP >= 12) return cut.slice(0, lastP).replace(/[,，、：:；;+＋\/\-\s]+$/, '');
   return cut.replace(/[,，、：:；;+＋\/\-\s]+$/, '');
 }
 
@@ -321,26 +339,32 @@ function generateDiverseTitles(cand, body, province, topicTag, styleState) {
   // Style 2: question_hook (natural curiosity question ending in ？)
   {
     let t = '';
-    if (/还要|多久|何时|怎么|为何|为什么|哪里/.test(srcTitle)) {
+    if (/还要|多久|何时|怎么|为何|为什么|哪里|到底|真的/.test(srcTitle)) {
       t = srcTitle.replace(/[!！]/g, '，').replace(/[。]+$/, '');
       if (!t.endsWith('？')) t = trimToTitleLen(t, 27) + '？';
     } else if (topicTag === '气候反差') {
       t = `${trimToTitleLen(mainFact, 16)}，最新气象解读来了`;
     } else if (snowHit && timeHit) {
-      t = `${provPrefix}${timeHit[0]}${snowHit[0]}还要下多久？实况与降温节奏看清`;
+      t = `${provPrefix}${timeHit[0]}${snowHit[0]}还要下多久？实况与节奏看清`;
     } else if (tempHit) {
       t = `${provPrefix}气温探底${tempHit[0]}，这轮冷空气何时才到头？`;
+    } else if (secondFact && secondFact.length >= 6) {
+      t = `${trimToTitleLen(mainFact, 14)}，${trimToTitleLen(secondFact, 11)}怎么看？`;
     } else {
-      t = `${trimToTitleLen(mainFact, 15)}，接下来天气怎么走？`;
+      t = `${trimToTitleLen(mainFact, 16)}，背后有哪些关键变化？`;
     }
     candidatesByStyle.push({ style: 'question_hook', title: trimToTitleLen(t, 28) });
   }
 
   // Style 3: colon_brief (authoritative news-desk colon format)
   {
+    const domain = inferDomainLabel(srcTitle + ' ' + body);
     const leadTag = eventHit
       ? `${provPrefix}最新动态`
-      : (topicTag === '暴雪破纪录' ? `${provPrefix}实况速报` : (topicTag === '冻雨暗冰' ? `${provPrefix}出行预警` : `${provPrefix}最新天气`));
+      : (topicTag === '暴雪极值' ? `${provPrefix}实况速报`
+        : (topicTag === '民生新政' ? `${provPrefix}民生新规`
+          : (topicTag === '健康科普' ? `健康提醒`
+            : (topicTag === '安全提醒' ? `安全提醒` : `${provPrefix}最新${domain}`))));
     const core = clauses.length >= 2
       ? `${clauses[0]}，${clauses[1]}`
       : (secondFact ? `${mainFact}，${secondFact}` : mainFact);
@@ -355,10 +379,10 @@ function generateDiverseTitles(cand, body, province, topicTag, styleState) {
       t = `${provPrefix}人出行多留意，${timeHit[0]}${snowHit[0]}叠加降温防路滑`;
     } else if (provPrefix && tempHit) {
       t = `${provPrefix}早晚冻手冻脚，实况已到${tempHit[0]}，穿衣别大意`;
-    } else if (secondFact) {
-      t = `${hasProvInMain ? '' : provPrefix}${trimToTitleLen(mainFact, 13)}，出门防风保暖别松懈`;
+    } else if (clauses.length >= 2) {
+      t = `${trimToTitleLen(clauses[0], 14)}，${trimToTitleLen(clauses[1], 13)}`;
     } else {
-      t = `${provPrefix}天气变化快，${trimToTitleLen(mainFact, 16)}`;
+      t = `${provPrefix}${trimToTitleLen(mainFact, 18)}，这些细节别忽视`;
     }
     candidatesByStyle.push({ style: 'livelihood_guide', title: trimToTitleLen(t, 28) });
   }
@@ -560,6 +584,8 @@ async function main() {
   const now = getBeijingNow();
   const slotLabel = args.slot || now.hm;
   const maxFreshHours = parseFloat(args['max-hours'] || '12');
+  const minReadCount = Math.max(5000, parseInt(args['min-reads'] || String(readJsonSafe(ACCOUNTS_CFG_PATH, {}).globalRules?.minHarvestReadCount || 5000), 10));
+  const priorityReadCount = Math.max(10000, parseInt(args['priority-reads'] || String(readJsonSafe(ACCOUNTS_CFG_PATH, {}).globalRules?.priorityHarvestReadCount || 10000), 10));
   const dryRun = args['dry-run'] === 'true';
 
   const cfg = readJsonSafe(ACCOUNTS_CFG_PATH, { accounts: [], globalRules: {} });
@@ -635,8 +661,8 @@ async function main() {
       if (it.has_video && !it.article_type && Number(it.video_duration || 0) > 0 && !it.abstract) return;
       const source = String(it.source || it.media_name || it.user_info?.name || '').trim();
       if (source === '弈思录' || source === '晴雨观象记') return;
-      const isWeather = WEATHER_RE.test(title) || WEATHER_RE.test(String(it.abstract || ''));
-      if (!isWeather) return;
+      const isQualified = QUALIFIED_TOPIC_RE.test(title) || QUALIFIED_TOPIC_RE.test(String(it.abstract || ''));
+      if (!isQualified) return;
 
       const pubTs = Number(it.publish_time || it.create_time || it.behot_time || 0);
       const readCount = Number(it.read_count || it.go_detail_count || 0);
@@ -674,7 +700,8 @@ async function main() {
         });
       }
       const uTok = it.user_info?.token || '';
-      if (uTok && (readCount >= 1000 || showCount >= 5000 || !tokenMap.has(uTok))) {
+      // Prioritize remembering authors who consistently achieve >= 5,000 real reads!
+      if (uTok && (readCount >= 5000 || !tokenMap.has(uTok))) {
         tokenMap.set(uTok, source || tokenMap.get(uTok) || '');
       }
     }
@@ -700,16 +727,16 @@ async function main() {
       await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 22000 }).catch(() => {});
       await page.waitForTimeout(1400);
 
-      // 1. Live Hot-Board Weather & Livelihood Topics
+      // 1. Live Hot-Board ALL Qualified Weather/Livelihood/Health/Travel Topics (top 25)
       const hotInfo = await page.evaluate(async () => {
-        const weatherRe = /天气|降温|寒潮|冷空气|暴雪|大雪|冻雨|结冰|冰冻|暖冬|积雪|降雨|降雪|预警|大风|停课|停运|追雪|暴雨|台风|高温|沙尘/;
+        const noiseRe = /明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|NBA|CBA|国足|游戏|手游|特朗普|美军|航母|导弹|俄乌|以色列|战机|台海/;
         const tokens = [];
         const titles = [];
         try {
           const r = await fetch('https://www.toutiao.com/hot-event/hot-board/?origin=toutiao_pc', { credentials: 'include' });
           const j = await r.json();
-          const hots = (j.data || []).filter(x => weatherRe.test(x.Title || '') && x.Url);
-          for (const h of hots.slice(0, 10)) {
+          const hots = (j.data || []).filter(x => x.Title && x.Url && !noiseRe.test(x.Title));
+          for (const h of hots.slice(0, 18)) {
             titles.push(h.Title);
             try {
               const hr = await fetch(h.Url, { credentials: 'include' });
@@ -726,15 +753,14 @@ async function main() {
         if (pr && pr !== '全国') hotBoardKeywords.add(pr);
       }
 
-      // 2. Multi-channel PC feeds (10 channels)
+      // 2. Parallelized Multi-channel PC feeds: pc_profile_recommend (16p) + 12 pc_profile_channel numeric channels (6p each, waves of 5!)
       const pcDump = await page.evaluate(async () => {
-        const chIds = ['0', '3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960', '3189398972', '3189398981'];
         const out = [];
-        for (const ch of chIds) {
+        async function pullChannel(ch, category, maxPages) {
           let maxBehot = 0;
-          for (let p = 0; p < 6; p++) {
+          for (let p = 0; p < maxPages; p++) {
             try {
-              const u = `https://www.toutiao.com/api/pc/list/feed?channel_id=${ch}&max_behot_time=${maxBehot}&category=pc_profile_channel&aid=24&app_name=toutiao_web`;
+              const u = `https://www.toutiao.com/api/pc/list/feed?channel_id=${ch}&max_behot_time=${maxBehot}&category=${category}&aid=24&app_name=toutiao_web`;
               const r = await fetch(u, { credentials: 'include' });
               const j = await r.json().catch(() => null);
               const list = (j && Array.isArray(j.data)) ? j.data : [];
@@ -744,15 +770,22 @@ async function main() {
               if (!nextB || nextB === maxBehot) break;
               maxBehot = nextB;
             } catch { break; }
-            await new Promise(res => setTimeout(res, 100));
+            await new Promise(res => setTimeout(res, 60));
           }
+        }
+        const jobs = [
+          { ch: '0', cat: 'pc_profile_recommend', pages: 16 },
+          ...['3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960', '3189398972', '3189398981', '3189398983', '3189398984', '3189398957'].map(ch => ({ ch, cat: 'pc_profile_channel', pages: 6 })),
+        ];
+        for (let i = 0; i < jobs.length; i += 5) {
+          await Promise.all(jobs.slice(i, i + 5).map(jb => pullChannel(jb.ch, jb.cat, jb.pages)));
         }
         return out;
       });
       for (const r of pcDump) ingest(r.it, `pc:${r.ch}`);
 
       // 3. Bootstrap seed author tokens from historical winning articles if seed bank is small
-      if (tokenMap.size < 45) {
+      if (tokenMap.size < 60) {
         const histUrls = [...new Set(
           existingArticles
             .filter(a => String(a.originUrl || '').includes('toutiao.com/article/'))
@@ -776,12 +809,12 @@ async function main() {
         for (const tk of seedToks) if (!tokenMap.has(tk)) tokenMap.set(tk, 'seed_hist');
       }
 
-      // 4. Parallel wave scan across up to 180 weather/news author feeds (15 posts/author)
-      const scanTokens = [...tokenMap.keys()].slice(0, 180);
+      // 4. Parallel wave scan across up to 220 proven high-read authors (15 posts/author)
+      const scanTokens = [...tokenMap.keys()].slice(-220);
       const authorPosts = await page.evaluate(async (toks) => {
         const out = [];
-        for (let i = 0; i < toks.length; i += 10) {
-          const batch = toks.slice(i, i + 10);
+        for (let i = 0; i < toks.length; i += 12) {
+          const batch = toks.slice(i, i + 12);
           await Promise.all(batch.map(async (token) => {
             try {
               const u = `https://www.toutiao.com/api/pc/list/user/feed?category=profile_all&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`;
@@ -791,55 +824,46 @@ async function main() {
               for (const it of list.slice(0, 15)) out.push(it);
             } catch {}
           }));
-          await new Promise(res => setTimeout(res, 100));
+          await new Promise(res => setTimeout(res, 90));
         }
         return out;
       }, scanTokens);
       for (const it of authorPosts) ingest(it, 'author_feed');
 
-      // 5. Snowball top 7 viral pages to catch breaking related hits
+      // 5. Snowball top 6 >=5,000-read (preferring >=10,000-read) pages to pull more 10k+ sibling viral hits!
       const prelimTop = [...byId.values()]
-        .filter(x => x.ageHours <= 18)
-        .sort((a, b) => (b.readCount + b.showCount * 0.15) - (a.readCount + a.showCount * 0.15))
-        .slice(0, 7);
+        .filter(x => x.pubTs && x.ageHours <= maxFreshHours && x.readCount >= minReadCount)
+        .sort((a, b) => b.readCount - a.readCount)
+        .slice(0, 6);
       for (const sa of prelimTop) {
-        await page.goto(sa.url, { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
-        await page.waitForTimeout(850);
-        await page.evaluate(() => window.scrollBy(0, 1400)).catch(() => {});
-        await page.waitForTimeout(600);
+        await page.goto(sa.url, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => {});
+        await page.waitForTimeout(650);
+        await page.evaluate(() => window.scrollBy(0, 1500)).catch(() => {});
+        await page.waitForTimeout(450);
       }
 
-      // Persist expanded seed token bank (capped at 220 freshest tokens)
+      // Persist expanded seed token bank (capped at 260 freshest high-read tokens)
       const saveToks = {};
-      for (const [k, v] of [...tokenMap.entries()].slice(-220)) saveToks[k] = v;
+      for (const [k, v] of [...tokenMap.entries()].slice(-260)) saveToks[k] = v;
       writeJsonSafe(SEED_TOKENS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveToks).length, tokens: saveToks });
 
-      // Score & filter REAL viral candidates (NEVER fabricate!)
+      // STRICT REAL-READ RANKING:
+      // 1) HARD FLOOR: real readCount >= 5,000 AND strictly <= 12 hours (NEVER uses impressions as fallback!)
+      // 2) TIER 1 PRIORITY: readCount >= 10,000 ALWAYS ranked strictly above 5,000~9,999!
       function viralScore(x) {
-        const rph = x.readCount / Math.max(0.5, x.ageHours);
-        let sc = 0;
-        if (x.readCount >= 5000) sc += 50000 + x.readCount * 2;
-        else if (x.readCount >= 2000) sc += 15000 + x.readCount * 1.8;
-        else sc += x.readCount * 1.5;
-        sc += x.showCount * 0.22;
-        sc += rph * 18;
-        sc += x.diggCount * 25 + x.commentCount * 40;
-        const pr = inferProvince(x.title);
-        if (hotBoardKeywords.has(pr)) sc += 3500;
-        if (x.ageHours <= maxFreshHours) sc += 4000;
-        else if (x.ageHours <= 18) sc += 1000;
-        if ((x.images || []).length >= 2) sc += 1500;
-        return sc;
+        if (x.readCount >= priorityReadCount) {
+          return 10000000 + x.readCount * 3 + (WEATHER_RE.test(x.title) ? 2000 : 0);
+        }
+        return 1000000 + x.readCount * 2 + (WEATHER_RE.test(x.title) ? 1500 : 0);
       }
 
       const pool = [...byId.values()]
         .filter(x => {
-          if (x.ageHours > 18) return false;
+          // STRICT 12h freshness window (no 18h relaxation!)
+          if (!x.pubTs || x.ageHours > maxFreshHours || x.ageHours < 0) return false;
+          // STRICT >= 5,000 REAL READS (NOT impressions/showCount!)
+          if (x.readCount < minReadCount) return false;
           if (usedOriginIds.has(x.id) || usedOriginUrls.has(x.url)) return false;
-          // Must have real viral traction (high reads, high impressions, or hot-board velocity)
-          const rph = x.readCount / Math.max(0.5, x.ageHours);
-          const hasTraction = x.readCount >= 300 || x.showCount >= 2200 || rph >= 180 || hotBoardKeywords.has(inferProvince(x.title, x.source));
-          if (!hasTraction) return false;
           // Exclude titles too similar to last 24h drafts
           for (const prevT of recentTitles24h) {
             if (titleSimilarity(x.title, prevT) >= 0.48) return false;
@@ -848,12 +872,12 @@ async function main() {
         })
         .sort((a, b) => viralScore(b) - viralScore(a));
 
-      // Enrich top 52 candidates with real fullText & article images so 20-article slots fill cleanly!
+      // Enrich top 38 >=5,000-read candidates with real fullText & article images
       const enriched = [];
-      for (const cand of pool.slice(0, 52)) {
+      for (const cand of pool.slice(0, 38)) {
         try {
-          await page.goto(cand.url, { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
-          await page.waitForTimeout(750);
+          await page.goto(cand.url, { waitUntil: 'domcontentloaded', timeout: 11000 }).catch(() => {});
+          await page.waitForTimeout(600);
           const detail = await page.evaluate(() => {
             const box = document.querySelector('.article-content, article, .syl-article-base');
             const text = box ? (box.innerText || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 4500) : '';
@@ -894,13 +918,14 @@ async function main() {
       }
 
       function accountAffinity(cand, acc) {
-        let sc = cand.viralScore / 10000;
+        // Keep >=10,000-read articles strictly prioritized over 5,000~9,999!
+        let sc = cand.readCount >= priorityReadCount ? (1000 + cand.readCount / 2000) : (cand.readCount / 2000);
         const pref = acc.preferredProvinces || acc.trialRegionPool || [];
-        if (pref.includes(cand.province)) sc += 25;
+        if (pref.includes(cand.province)) sc += 20;
         if (acc.id === 'acc_yisilu') {
-          if (['暴雪破纪录', '交通停运停课', '气候反差', '强冷大风'].includes(cand.topicTag)) sc += 10;
+          if (['暴雪极值', '交通停运停课', '气候反差', '强冷大风', '民生新政', '民生热点'].includes(cand.topicTag)) sc += 12;
         } else {
-          if (['阴雨湿冷', '追雪热潮', '冻雨暗冰', '雨雪降温'].includes(cand.topicTag)) sc += 10;
+          if (['阴雨湿冷', '文旅出行', '冻雨暗冰', '健康科普', '安全提醒', '生活出行'].includes(cand.topicTag)) sc += 12;
         }
         return sc;
       }
@@ -1040,9 +1065,10 @@ async function main() {
         const paraCount = item.body.split(/\n+/).filter(s => s.trim()).length;
 
         const slotPhase = /^0[0-9]:/.test(slotLabel) ? 'morning' : (/^1[0-3]:/.test(slotLabel) ? 'noon' : 'afternoon');
+        const domLbl = inferDomainLabel(`${item.title} ${item.body}`);
         const artObj = {
           id: aid,
-          category: `${item.province}天气 · ${item.topicTag}`,
+          category: `${item.province}${domLbl} · ${item.topicTag}`,
           createdAt: now.fullStr.slice(0, 16),
           targetAccountId: item._targetAcc,
           reviewStatus: 'pending',

@@ -964,7 +964,7 @@
             : '';
           hsBox.innerHTML = '<div class="draft-card" style="background:#f6fafc;border-color:#d4e4f2;">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-              '<div><strong>🔥 每日爆款定时抓取（' + escapeHtml((hs.slots || []).join(' / ')) + ' · 每号每次 ' + perAccN + ' 篇 / 共 ' + (perAccN * 3) + ' 篇/号/天）</strong> <span style="font-size:11px;color:var(--muted);">最晚截止 ' + escapeHtml(hs.latestPublishTime || '16:30') + ' · 有空审核就发改后稿，没空到点直接发</span></div>' +
+              '<div><strong>🔥 每日爆款定时抓取（' + escapeHtml((hs.slots || []).join(' / ')) + ' · 仅抓 12h 内真实阅读 ≥5000，优先 ≥1万）</strong> <span style="font-size:11px;color:var(--muted);">含天气/民生/出行/健康同类爆文 · 截止 ' + escapeHtml(hs.latestPublishTime || '16:30') + ' · 没改稿到点自动发</span></div>' +
               '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
                 '<button id="btnToggleHarvestCfg" type="button" class="pill-btn">⚙️ 改抓取时间</button>' +
                 '<button id="btnHarvestNow" type="button" class="pill-btn primary"' + (isHarvesting ? ' disabled' : '') + '>' + (isHarvesting ? '⏳ 抓取中...' : ('🔥 立即每号抓 ' + perAccN + ' 篇')) + '</button>' +

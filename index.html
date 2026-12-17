@@ -2048,6 +2048,7 @@
             <div class="btn-row">
               <button id="btnDmManualSubmit" type="button" class="btn btn-primary">📤 上传自选短剧并 AI 筛选</button>
               <button id="btnDmVerifyApproved" type="button" class="btn btn-navy">🔍 1.审后查可挂载</button>
+              <button id="btnDmExportUncollected" type="button" class="btn btn-soft" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:700;">📋 导出未收藏剧名</button>
               <button id="btnDmVerifyFavAndPrune" type="button" class="btn btn-soft" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;">⭐ 2.收藏后查挂载·删不可挂</button>
               <button id="btnDmSyncFavorites" type="button" class="btn btn-soft">⭐ 仅同步收藏</button>
             </div>
@@ -2065,12 +2066,17 @@
             </div>
           </div>
           <div id="dramaOverviewRadarBody">
+            <div id="dOvRadStatusPills" class="d-date-bar" style="margin-bottom:8px;"></div>
             <div class="d-filter-row">
               <input id="dOvRadSearch" type="text" class="input" placeholder="🔍 搜作者 / 剧名 / 标题..." />
               <select id="dOvRadAudit" class="select">
-                <option value="ALL">审核状态：全部</option>
-                <option value="pending">⏳ 待审核</option>
-                <option value="approved">✅ 已通过可发布</option>
+                <option value="ALL">审核/挂载状态：全部</option>
+                <option value="unnamed">✏️ 未填剧名（待核对填名）</option>
+                <option value="unchecked">⏳ 已填名 · 未检查挂载</option>
+                <option value="uncollected">🟠 未收藏（待手机收藏添加）</option>
+                <option value="green">🟢 已审通过 · 可直接挂载</option>
+                <option value="pending">🆕 未审核（待审片）</option>
+                <option value="approved">✅ 全部已审核通过</option>
                 <option value="rejected">❌ 已淘汰</option>
               </select>
               <select id="dOvRadLikes" class="select">
@@ -2087,6 +2093,7 @@
             <div id="dramaOverviewRadarList"></div>
             <div class="btn-row" style="margin-top:8px;">
               <button id="btnSubmitReviewsAndPublish" type="button" class="btn btn-primary">🚀 更新审片 · 看账号择优静默发布</button>
+              <button id="btnDmExportUncollectedOv" type="button" class="btn btn-soft" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:700;">📋 导出未收藏剧名</button>
               <button id="btnCopyApprovedDramas" type="button" class="btn btn-navy">📋 复制已通过剧单</button>
             </div>
             <div id="dramaReviewPublishResult" class="card-hint hidden" style="margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.5;"></div>
@@ -2291,12 +2298,17 @@
               <input id="dRadCustomDate" type="date" class="input" title="选择任意单天查看当天爆款视频" />
             </div>
             <div id="dRadSummaryStrip" class="d-hist-kpi-strip"></div>
+            <div id="dRadStatusPills" class="d-date-bar" style="margin-bottom:8px;"></div>
             <div class="d-filter-row">
               <input id="dRadSearch" type="text" class="input" placeholder="🔍 搜作者 / 剧名..." />
               <select id="dRadAudit" class="select">
-                <option value="ALL">审核状态：全部</option>
-                <option value="pending">⏳ 待审核</option>
-                <option value="approved">✅ 已通过可发布</option>
+                <option value="ALL">审核/挂载状态：全部</option>
+                <option value="unnamed">✏️ 未填剧名（待核对填名）</option>
+                <option value="unchecked">⏳ 已填名 · 未检查挂载</option>
+                <option value="uncollected">🟠 未收藏（待手机收藏添加）</option>
+                <option value="green">🟢 已审通过 · 可直接挂载</option>
+                <option value="pending">🆕 未审核（待审片）</option>
+                <option value="approved">✅ 全部已审核通过</option>
                 <option value="rejected">❌ 已淘汰</option>
               </select>
               <select id="dRadLikes" class="select">
@@ -2313,9 +2325,38 @@
             <div id="dramaRadarList"></div>
             <div class="btn-row" style="margin-top:8px;">
               <button id="btnSubmitReviewsAndPublish2" type="button" class="btn btn-primary">🚀 更新审片 · 看账号择优静默发布</button>
+              <button id="btnDmExportUncollectedRad" type="button" class="btn btn-soft" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:700;">📋 导出未收藏剧名</button>
               <button id="btnCopyApprovedDramas2" type="button" class="btn btn-navy">📋 复制已通过剧单</button>
             </div>
             <div id="dramaReviewPublishResult2" class="card-hint hidden" style="margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.5;"></div>
+          </div>
+        </div>
+
+        <!-- Mobile + PC Export Uncollected Dramas Modal -->
+        <div id="dmExportUncollectedModal" class="hidden" style="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.52);display:flex;align-items:center;justify-content:center;padding:14px;">
+          <div style="width:100%;max-width:560px;background:#fff;border-radius:14px;padding:16px;box-shadow:0 20px 45px rgba(15,23,42,.25);max-height:88vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">
+              <div>
+                <div style="font-size:15px;font-weight:800;color:#0f172a;">📋 未收藏待添加短剧名称清单（已去重）</div>
+                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">复制或导出后去快手App逐个搜索收藏，收完点「⭐ 2.收藏后查挂载·删不可挂」即可转绿灯</div>
+              </div>
+              <button id="btnDmCloseExportModal" type="button" class="d-collapse-btn">✕</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="btnDmExpModePure" type="button" class="d-date-pill active">纯剧名（一行一部）</button>
+                <button id="btnDmExpModeUrl" type="button" class="d-date-pill">含序号 + 原视频链接</button>
+              </div>
+              <span id="dmExpUncollectedBadge" class="d-badge d-badge-amber">共 0 部</span>
+            </div>
+            <textarea id="dmExpUncollectedText" readonly style="width:100%;min-height:200px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13.5px;line-height:1.75;color:#0f172a;background:#f8fafc;box-sizing:border-box;resize:vertical;"></textarea>
+            <div class="btn-row" style="margin-top:10px;justify-content:space-between;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="btnDmCopyUncollected" type="button" class="btn btn-primary">📋 一键复制全部剧名</button>
+                <button id="btnDmDownloadUncollected" type="button" class="btn btn-navy">⬇️ 导出 .txt 文件</button>
+              </div>
+              <button id="btnDmExpVerifyAfter" type="button" class="btn btn-soft" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;">⭐ 已收藏完 · 立即复查</button>
+            </div>
           </div>
         </div>
 
@@ -7064,23 +7105,125 @@
           syncDatePillsUI('dRadDatePills', 'data-rdate', dramaRadDateMode);
         }
 
+        var isDramaPlaceholder = function (nm) {
+          var s = String(nm || '').replace(/[《》]/g, '').trim();
+          if (!s) return true;
+          return /^(待手机核对剧名|待核对|未识别|未知|未命名|待补充)/i.test(s);
+        };
+        var classifyRadItem = function (item, revObj) {
+          var cleanNm = String((revObj && revObj.dramaName) || item.extracted_drama_name || '').replace(/[《》]/g, '').trim();
+          var hasRealName = !isDramaPlaceholder(cleanNm);
+          var pvNum = Number(item.promo_verified || 0);
+          var isRejected = (revObj && revObj.decision === 'rejected') || item.status === 'rejected';
+          var isApproved = !isRejected && ((revObj && revObj.decision === 'approved') || item.status === 'approved' || item.status === 'scheduled' || pvNum === 2 || pvNum === -1);
+          var isGreen = !isRejected && hasRealName && pvNum === 2;
+          var isUncollected = !isRejected && hasRealName && pvNum === -1;
+          var isUnchecked = !isRejected && hasRealName && pvNum !== 2 && pvNum !== -1;
+          var isUnnamed = !isRejected && !hasRealName;
+          var isPending = !isRejected && !isApproved;
+          var auditSt = isRejected ? 'rejected' : (isApproved ? 'approved' : 'pending');
+          return {
+            cleanName: hasRealName ? cleanNm : '',
+            hasRealName: hasRealName,
+            pv: pvNum,
+            isRejected: isRejected,
+            isApproved: isApproved,
+            isGreen: isGreen,
+            isUncollected: isUncollected,
+            isUnchecked: isUnchecked,
+            isUnnamed: isUnnamed,
+            isPending: isPending,
+            auditSt: auditSt
+          };
+        };
+
+        var dateScoped = [];
+        var cnts = { ALL: 0, unnamed: 0, unchecked: 0, uncollected: 0, green: 0, pending: 0, rejected: 0 };
+        for (var si = 0; si < rads.length; si++) {
+          var sc = rads[si];
+          var sDay = String(sc.published_at || sc.discovered_at || '').slice(0, 10);
+          if (useDateGrouping && !dramaMatchesDateRange(sDay, dramaRadDateMode, dramaRadExactDateVal)) continue;
+          var sRev = dramaReviewMap[sc.source_photo_id] || {};
+          var sInfo = classifyRadItem(sc, sRev);
+          dateScoped.push({ c: sc, rev: sRev, info: sInfo, day: sDay || '未知日期' });
+          cnts.ALL++;
+          if (sInfo.isUnnamed) cnts.unnamed++;
+          if (sInfo.isUnchecked) cnts.unchecked++;
+          if (sInfo.isUncollected) cnts.uncollected++;
+          if (sInfo.isGreen) cnts.green++;
+          if (sInfo.isPending) cnts.pending++;
+          if (sInfo.isRejected) cnts.rejected++;
+        }
+
+        // Render clickable quick-filter pill bar for this section
+        var pillContainerId = useDateGrouping ? 'dRadStatusPills' : 'dOvRadStatusPills';
+        if ($(pillContainerId)) {
+          var pDefs = [
+            { v: 'ALL', lbl: '全部 (' + cnts.ALL + ')' },
+            { v: 'unnamed', lbl: '✏️ 未填剧名 (' + cnts.unnamed + ')' },
+            { v: 'unchecked', lbl: '⏳ 未查挂载 (' + cnts.unchecked + ')' },
+            { v: 'uncollected', lbl: '🟠 未收藏待添加 (' + cnts.uncollected + ')' },
+            { v: 'green', lbl: '🟢 可直接挂载 (' + cnts.green + ')' },
+            { v: 'pending', lbl: '🆕 未审核 (' + cnts.pending + ')' },
+            { v: 'rejected', lbl: '❌ 已淘汰 (' + cnts.rejected + ')' }
+          ];
+          var pHtml = '';
+          for (var pi = 0; pi < pDefs.length; pi++) {
+            var pd = pDefs[pi];
+            var isAct = fAudit === pd.v;
+            var extraStyle = !isAct && pd.v === 'uncollected' && cnts.uncollected > 0
+              ? 'background:#fff7ed;color:#c2410c;border-color:#fdba74;font-weight:700;'
+              : (!isAct && pd.v === 'unnamed' && cnts.unnamed > 0 ? 'background:#fefce8;color:#a16207;border-color:#fde047;font-weight:700;' : '');
+            pHtml += '<button type="button" class="d-date-pill d-rad-quick-pill' + (isAct ? ' active' : '') + '" data-audit-target="' + auditId + '" data-audit-val="' + pd.v + '" style="' + extraStyle + '">' + pd.lbl + '</button>';
+          }
+          $(pillContainerId).innerHTML = pHtml;
+          var qBtns = $(pillContainerId).querySelectorAll('.d-rad-quick-pill');
+          for (var qi = 0; qi < qBtns.length; qi++) {
+            (function (qb) {
+              qb.onclick = function () {
+                var targetSel = $(qb.getAttribute('data-audit-target'));
+                var val = qb.getAttribute('data-audit-val') || 'ALL';
+                if (targetSel) targetSel.value = val;
+                if (!useDateGrouping && $('dOvRadLimit') && val !== 'ALL' && Number($('dOvRadLimit').value) < 999) {
+                  $('dOvRadLimit').value = '999';
+                }
+                renderDramaRadarBoxes(lastRadarCache);
+              };
+            })(qBtns[qi]);
+          }
+        }
+
+        // Update all "Export Uncollected Dramas" button counts (across ALL rads, deduplicated)
+        var uncolTotal = getDramaUncollectedList(rads).length;
+        var expBtnIds = ['btnDmExportUncollected', 'btnDmExportUncollectedOv', 'btnDmExportUncollectedRad'];
+        for (var ebi = 0; ebi < expBtnIds.length; ebi++) {
+          if ($(expBtnIds[ebi])) $(expBtnIds[ebi]).textContent = '📋 导出未收藏剧名 (' + uncolTotal + ')';
+        }
+
         var filtered = [];
-        var appCnt = 0, pendCnt = 0, maxLikes = 0, scoreSum = 0;
-        for (var i = 0; i < rads.length; i++) {
-          var c = rads[i];
-          var cDay = String(c.published_at || c.discovered_at || '').slice(0, 10);
-          if (useDateGrouping && !dramaMatchesDateRange(cDay, dramaRadDateMode, dramaRadExactDateVal)) continue;
-          var rev = dramaReviewMap[c.source_photo_id] || {};
-          var auditSt = rev.decision || (c.status === 'approved' || c.status === 'scheduled' || c.promo_verified ? 'approved' : (c.status === 'rejected' ? 'rejected' : 'pending'));
-          if (fAudit !== 'ALL' && auditSt !== fAudit) continue;
+        var appCnt = 0, pendCnt = 0, uncolCnt = 0, unnamedCnt = 0, maxLikes = 0, scoreSum = 0;
+        for (var i = 0; i < dateScoped.length; i++) {
+          var row = dateScoped[i];
+          var c = row.c;
+          var rev = row.rev;
+          var info = row.info;
+          if (fAudit === 'unnamed' && !info.isUnnamed) continue;
+          if (fAudit === 'unchecked' && !info.isUnchecked) continue;
+          if (fAudit === 'uncollected' && !info.isUncollected) continue;
+          if (fAudit === 'green' && !info.isGreen) continue;
+          if (fAudit === 'pending' && !info.isPending) continue;
+          if (fAudit === 'approved' && !info.isApproved) continue;
+          if (fAudit === 'rejected' && !info.isRejected) continue;
           if (Number(c.likes || 0) < minL) continue;
           if (kw) {
             var hay = ((c.source_author || '') + ' ' + (rev.dramaName || c.extracted_drama_name || '') + ' ' + (c.raw_title || '')).toLowerCase();
             if (hay.indexOf(kw) === -1) continue;
           }
-          filtered.push({ c: c, rev: rev, auditSt: auditSt, day: cDay || '未知日期' });
-          if (auditSt === 'approved') appCnt++;
-          if (auditSt === 'pending') pendCnt++;
+          filtered.push({ c: c, rev: rev, info: info, auditSt: info.auditSt, day: row.day });
+          if (info.isApproved) appCnt++;
+          if (info.isPending) pendCnt++;
+          if (info.isUncollected) uncolCnt++;
+          if (info.isUnnamed) unnamedCnt++;
           if (Number(c.likes || 0) > maxLikes) maxLikes = Number(c.likes || 0);
           scoreSum += Number(c.match_score || 0);
         }
@@ -7095,8 +7238,8 @@
           var avgSc = filtered.length ? Math.round(scoreSum / filtered.length) : 0;
           $('dRadSummaryStrip').innerHTML =
             '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">查询时段</div><div class="d-hist-kpi-val" style="font-size:12.5px;">' + escapeHtml(rModeLbl) + '</div></div>'
-            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">命中爆款</div><div class="d-hist-kpi-val" style="color:var(--dm-accent,#5C7C99);">' + filtered.length + ' 条</div></div>'
-            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">已通过 / 待审</div><div class="d-hist-kpi-val">' + appCnt + ' / ' + pendCnt + '</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">当前命中</div><div class="d-hist-kpi-val" style="color:var(--dm-accent,#5C7C99);">' + filtered.length + ' 条</div></div>'
+            + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">未填名 / 未收藏</div><div class="d-hist-kpi-val"><span style="color:#a16207;">' + unnamedCnt + '</span> / <span style="color:#c2410c;">' + uncolCnt + '</span></div></div>'
             + '<div class="d-hist-kpi-box"><div class="d-hist-kpi-lbl">最高赞 / 均契合</div><div class="d-hist-kpi-val">' + dFmtNum(maxLikes) + '<span style="font-size:10.5px;font-weight:600;color:#64748b;"> · ' + avgSc + '分</span></div></div>';
         }
 
@@ -7112,17 +7255,25 @@
         var renderOneCard = function (entry) {
           var item = entry.c;
           var rev2 = entry.rev;
-          var st = entry.auditSt;
+          var info2 = entry.info;
           var pid = item.source_photo_id || String(item.id);
-          var dispName = String(rev2.dramaName || (String(item.extracted_drama_name || '').indexOf('待手机核对剧名') === -1 ? item.extracted_drama_name : '')).replace(/[《》]/g, '');
-          var pvNum = Number(item.promo_verified || 0);
-          var stBadge = st === 'approved'
-            ? (pvNum === 2
-                ? '<span class="d-badge d-badge-green" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;font-weight:800;">🟢 已审通过 · 剧名检测通过</span>'
-                : (pvNum === -1
-                    ? '<span class="d-badge d-badge-amber" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;font-weight:700;">🟠 未检测到 · 待手机收藏</span>'
-                    : '<span class="d-badge d-badge-green">✅ 审核通过（待检测剧名）</span>'))
-            : (st === 'rejected' ? '<span class="d-badge d-badge-gray">❌ 已淘汰</span>' : '<span class="d-badge d-badge-amber">⏳ 待你审片</span>');
+          var dispName = info2.cleanName;
+          var stBadge = '';
+          if (info2.isRejected) {
+            stBadge = '<span class="d-badge d-badge-gray">❌ 已淘汰</span>';
+          } else if (info2.isUnnamed) {
+            stBadge = '<span class="d-badge d-badge-amber" style="background:#fefce8;color:#a16207;border:1px solid #fde047;font-weight:700;">✏️ 未填剧名 · 待核对</span>'
+              + (info2.isPending ? ' <span class="d-badge d-badge-gray">🆕 未审核</span>' : '');
+          } else if (info2.isGreen) {
+            stBadge = '<span class="d-badge d-badge-green" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;font-weight:800;">🟢 已审通过 · 可直接挂载</span>';
+          } else if (info2.isUncollected) {
+            stBadge = '<span class="d-badge d-badge-amber" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:700;">🟠 未收藏 · 待手机收藏</span>';
+          } else if (info2.isUnchecked) {
+            stBadge = '<span class="d-badge d-badge-blue">⏳ 已填名 · 未查挂载</span>'
+              + (info2.isPending ? ' <span class="d-badge d-badge-gray">🆕 未审核</span>' : '');
+          } else {
+            stBadge = '<span class="d-badge d-badge-amber">🆕 待你审片</span>';
+          }
           if (item.source_author === '我的快手收藏') {
             stBadge += ' <span class="d-badge d-badge-blue">⭐ 收藏夹</span>';
           }
@@ -7255,6 +7406,108 @@
             };
           })(rejBtns[rj]);
         }
+      }
+
+      var dmExportMode = 'pure';
+      function getDramaUncollectedList(rads) {
+        var list = rads || lastRadarCache || [];
+        var seen = {};
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var c = list[i];
+          var rev = dramaReviewMap[c.source_photo_id] || {};
+          var isRej = (rev && rev.decision === 'rejected') || c.status === 'rejected';
+          if (isRej) continue;
+          if (Number(c.promo_verified || 0) !== -1) continue;
+          var nm = String((rev && rev.dramaName) || c.extracted_drama_name || '').replace(/[《》]/g, '').trim();
+          if (!nm || /^(待手机核对剧名|待核对|未识别|未知|未命名|待补充)/i.test(nm)) continue;
+          var k = nm.toLowerCase();
+          if (seen[k]) continue;
+          seen[k] = true;
+          out.push({ dramaName: nm, likes: Number(c.likes || 0), sourceUrl: c.source_url || '' });
+        }
+        return out;
+      }
+
+      function renderDramaUncollectedModalContent() {
+        var items = getDramaUncollectedList(lastRadarCache);
+        if ($('dmExpUncollectedBadge')) $('dmExpUncollectedBadge').textContent = '共 ' + items.length + ' 部待收藏';
+        if ($('btnDmExpModePure')) $('btnDmExpModePure').className = 'd-date-pill' + (dmExportMode === 'pure' ? ' active' : '');
+        if ($('btnDmExpModeUrl')) $('btnDmExpModeUrl').className = 'd-date-pill' + (dmExportMode === 'with_url' ? ' active' : '');
+        var ta = $('dmExpUncollectedText');
+        if (!ta) return;
+        if (!items.length) {
+          ta.value = '🎉 当前没有未收藏的短剧！请先填好剧名并点「🔍 1.审后查可挂载」检测最新已审短剧。';
+          return;
+        }
+        if (dmExportMode === 'with_url') {
+          var lines = [];
+          for (var i = 0; i < items.length; i++) {
+            lines.push((i + 1) + '. ' + items[i].dramaName + (items[i].likes ? ('（' + dFmtNum(items[i].likes) + '赞）') : '') + '\n   ' + (items[i].sourceUrl || '（在快手App直接搜剧名收藏）'));
+          }
+          ta.value = lines.join('\n');
+        } else {
+          var pure = [];
+          for (var j = 0; j < items.length; j++) pure.push(items[j].dramaName);
+          ta.value = pure.join('\n');
+        }
+      }
+
+      function openDramaUncollectedExportModal() {
+        renderDramaUncollectedModalContent();
+        if ($('dmExportUncollectedModal')) $('dmExportUncollectedModal').classList.remove('hidden');
+      }
+
+      if ($('btnDmExportUncollected')) $('btnDmExportUncollected').onclick = openDramaUncollectedExportModal;
+      if ($('btnDmExportUncollectedOv')) $('btnDmExportUncollectedOv').onclick = openDramaUncollectedExportModal;
+      if ($('btnDmExportUncollectedRad')) $('btnDmExportUncollectedRad').onclick = openDramaUncollectedExportModal;
+      if ($('btnDmCloseExportModal')) {
+        $('btnDmCloseExportModal').onclick = function () {
+          if ($('dmExportUncollectedModal')) $('dmExportUncollectedModal').classList.add('hidden');
+        };
+      }
+      if ($('dmExportUncollectedModal')) {
+        $('dmExportUncollectedModal').onclick = function (ev) {
+          if (ev.target === $('dmExportUncollectedModal')) $('dmExportUncollectedModal').classList.add('hidden');
+        };
+      }
+      if ($('btnDmExpModePure')) {
+        $('btnDmExpModePure').onclick = function () { dmExportMode = 'pure'; renderDramaUncollectedModalContent(); };
+      }
+      if ($('btnDmExpModeUrl')) {
+        $('btnDmExpModeUrl').onclick = function () { dmExportMode = 'with_url'; renderDramaUncollectedModalContent(); };
+      }
+      if ($('btnDmCopyUncollected')) {
+        $('btnDmCopyUncollected').onclick = function () {
+          var items = getDramaUncollectedList(lastRadarCache);
+          if (!items.length) { showToast('当前没有未收藏的剧名可复制'); return; }
+          var txt = $('dmExpUncollectedText') ? $('dmExpUncollectedText').value : '';
+          copyText(txt, '📋 已复制 ' + items.length + ' 部未收藏剧名！去快手App逐个搜索收藏即可');
+        };
+      }
+      if ($('btnDmDownloadUncollected')) {
+        $('btnDmDownloadUncollected').onclick = function () {
+          var items = getDramaUncollectedList(lastRadarCache);
+          if (!items.length) { showToast('当前没有未收藏的剧名可导出'); return; }
+          var txt = $('dmExpUncollectedText') ? $('dmExpUncollectedText').value : '';
+          var ymd = new Date().toISOString().slice(0, 10);
+          var blob = new Blob(['\uFEFF' + txt], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = '未收藏待添加短剧名_' + ymd + '_' + items.length + '部.txt';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+          showToast('⬇️ 已导出 ' + items.length + ' 部未收藏剧名（.txt 文件）');
+        };
+      }
+      if ($('btnDmExpVerifyAfter')) {
+        $('btnDmExpVerifyAfter').onclick = function () {
+          if ($('dmExportUncollectedModal')) $('dmExportUncollectedModal').classList.add('hidden');
+          if ($('btnDmVerifyFavAndPrune')) $('btnDmVerifyFavAndPrune').click();
+        };
       }
 
       function renderDramaRadarBoxes(rads) {

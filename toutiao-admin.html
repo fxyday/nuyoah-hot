@@ -646,8 +646,8 @@
     <section id="modDrafts" class="card">
       <div class="fold-head" data-fold="modDrafts">
         <div class="fold-left">
-          <span class="fold-title">③ 全量图文审核与改图台（100%首发 · 清晰看右下角 · 改图即发）</span>
-          <span id="mod3Hint" class="fold-sub">AI已先一审去噪 · 每张图自带「右下角放大特写」直观查水印 · 点图可直接裁剪/糊水印/换滤镜保存，发布严格用您保存后的图</span>
+          <span class="fold-title">③ 图文审核与点一篇发一篇控制台（30篇/天 · 立即发布 · 防误触退回）</span>
+          <span id="mod3Hint" class="fold-sub">每日三档各抓10篇（天气优先/少体育）· 审好一篇直接点「🚀 立即发布」立刻发 · 右侧「↩️ 退回」防误触随时撤销</span>
         </div>
         <div class="fold-right">
           <span id="draftCountBadge" class="badge blue">0 篇</span>
@@ -662,10 +662,13 @@
           <select id="draftAccFilter" class="select" style="width:auto;min-width:124px;">
             <option value="ALL">全部账号</option>
           </select>
-          <select id="draftFilterMode" class="select" style="width:auto;min-width:136px;">
-            <option value="unpub">待发未发布</option>
-            <option value="approved">已通过待发</option>
-            <option value="all">全部（含已发）</option>
+          <select id="draftFilterMode" class="select" style="width:auto;min-width:144px;">
+            <option value="pending">📝 待审核</option>
+            <option value="approved">☑️ 已审核</option>
+            <option value="queued">🚀 排队/发布中</option>
+            <option value="published">✅ 已发布</option>
+            <option value="rejected">❌ 已淘汰</option>
+            <option value="all">📋 全部状态</option>
           </select>
           <input id="draftSearchInput" class="input" style="flex:1;min-width:120px;" placeholder="🔍 搜省份、来源或标题..." />
         </div>
@@ -782,6 +785,10 @@
       var pendingEdits = {}; // articleId -> { title, body, targetAccountId, reviewStatus } (zero-lag local staging for 1-click batch sync!)
       var lastRenderedDraftIds = [];
       var localImageOverrides = {}; // "articleId_slotIndex" -> dataUrl (instant local preview after mobile save!)
+      var instantGraceTimers = {}; // articleId -> { secLeft, timerId, payload } (4s anti-misclick grace countdown before dispatch!)
+      var localQueueOverlay = {}; // articleId -> 'queued' | 'publishing' (instant optimistic badge before next state poll!)
+      var activeQueuePollTimer = null;
+      var accFilterInitialized = false;
 
       function $(id) { return document.getElementById(id); }
       function escapeHtml(s) {
@@ -1382,17 +1389,20 @@
         }
         var filterDate = dateFilterEl ? dateFilterEl.value : todayStr;
 
-        // Populate account filter dropdown preserving selection
+        // Populate account filter dropdown (default to first active account on initial load!)
         var accFilterEl = $('draftAccFilter');
         if (accFilterEl) {
-          var prevVal = accFilterEl.value || 'ALL';
+          var firstActive = accs.find(function (a) { return a.status === 'active'; });
+          var prevVal = accFilterInitialized ? (accFilterEl.value || 'ALL') : (firstActive ? firstActive.id : 'ALL');
           var optsHtml = '<option value="ALL">👤 全部账号</option>' + accs.map(function (a) {
-            return '<option value="' + escapeHtml(a.id) + '">👤 ' + escapeHtml(accNameMap[a.id]) + '</option>';
+            var stTag = a.status === 'paused' ? ' (已暂停)' : '';
+            return '<option value="' + escapeHtml(a.id) + '">👤 ' + escapeHtml(accNameMap[a.id] + stTag) + '</option>';
           }).join('');
           if (accFilterEl.innerHTML !== optsHtml) {
             accFilterEl.innerHTML = optsHtml;
             accFilterEl.value = prevVal;
           }
+          accFilterInitialized = true;
         }
         var filterAccId = accFilterEl ? accFilterEl.value : 'ALL';
 
@@ -1403,19 +1413,76 @@
             a.publishedIds.forEach(function (id) { globalPubSet[id] = true; });
           }
         });
-        var mode = $('draftFilterMode') ? $('draftFilterMode').value : 'unpub';
-        var kw = ($('draftSearchInput') ? $('draftSearchInput').value.trim().toLowerCase() : '');
 
-        var filtered = allDrafts.filter(function (d) {
+        function resolveEffectiveState(d) {
+          if (globalPubSet[d.id] || d.publishState === 'published') return 'published';
+          if (instantGraceTimers[d.id]) return 'grace';
+          if (d.publishState === 'publishing') return 'publishing';
+          if (d.publishState === 'queued' || localQueueOverlay[d.id] === 'queued') return 'queued';
+          var locRev = pendingEdits[d.id] && pendingEdits[d.id].reviewStatus;
+          var rev = locRev || d.reviewStatus || 'pending';
+          if (rev === 'rejected') return 'rejected';
+          if (rev === 'approved') return 'approved';
+          return 'pending';
+        }
+
+        // Compute status counts within current Date + Account slice for clear filter dropdown labels
+        var sliceDrafts = allDrafts.filter(function (d) {
           var ds = d.dateStr || String(d.createdAt || '').slice(0, 10);
           if (filterDate !== 'ALL' && ds !== filterDate) return false;
           var curAcc = (pendingEdits[d.id] && pendingEdits[d.id].targetAccountId) || d.targetAccountId;
           if (filterAccId !== 'ALL' && curAcc && curAcc !== 'ALL' && curAcc !== filterAccId) return false;
-          var curRev = (pendingEdits[d.id] && pendingEdits[d.id].reviewStatus) || d.reviewStatus;
-          if (mode === 'unpub') {
-            if (globalPubSet[d.id] || curRev === 'rejected') return false;
+          return true;
+        });
+        var stCounts = { pending: 0, approved: 0, queued: 0, published: 0, rejected: 0, all: sliceDrafts.length };
+        var hasActivePub = false;
+        sliceDrafts.forEach(function (d) {
+          var eff = resolveEffectiveState(d);
+          if (eff === 'published') stCounts.published++;
+          else if (eff === 'rejected') stCounts.rejected++;
+          else if (eff === 'approved') stCounts.approved++;
+          else if (eff === 'queued' || eff === 'publishing' || eff === 'grace') { stCounts.queued++; hasActivePub = true; }
+          else stCounts.pending++;
+        });
+        var modeEl = $('draftFilterMode');
+        if (modeEl) {
+          var curModeVal = modeEl.value || 'pending';
+          var modeOptsHtml =
+            '<option value="pending">📝 待审核 (' + stCounts.pending + ')</option>' +
+            '<option value="approved">☑️ 已审核 (' + stCounts.approved + ')</option>' +
+            '<option value="queued">🚀 排队/发布中 (' + stCounts.queued + ')</option>' +
+            '<option value="published">✅ 已发布 (' + stCounts.published + ')</option>' +
+            '<option value="rejected">❌ 已淘汰 (' + stCounts.rejected + ')</option>' +
+            '<option value="all">📋 全部状态 (' + stCounts.all + ')</option>';
+          if (modeEl.innerHTML !== modeOptsHtml) {
+            modeEl.innerHTML = modeOptsHtml;
+            modeEl.value = curModeVal;
+          }
+        }
+        var mode = modeEl ? modeEl.value : 'pending';
+        var kw = ($('draftSearchInput') ? $('draftSearchInput').value.trim().toLowerCase() : '');
+
+        // Auto-poll every 5s while any article is actively queued/publishing so user sees instant flip to "已发布"!
+        if (hasActivePub && !activeQueuePollTimer) {
+          activeQueuePollTimer = setInterval(function () { fetchAdminState(true); }, 5000);
+        } else if (!hasActivePub && activeQueuePollTimer) {
+          clearInterval(activeQueuePollTimer);
+          activeQueuePollTimer = null;
+        }
+
+        var filtered = sliceDrafts.filter(function (d) {
+          var eff = resolveEffectiveState(d);
+          if (mode === 'pending') {
+            // Keep grace/queued/publishing visible right in front of user so card never vanishes while undoing!
+            if (eff !== 'pending' && eff !== 'grace' && eff !== 'queued' && eff !== 'publishing') return false;
           } else if (mode === 'approved') {
-            if (globalPubSet[d.id] || curRev !== 'approved') return false;
+            if (eff !== 'approved' && eff !== 'grace' && eff !== 'queued' && eff !== 'publishing') return false;
+          } else if (mode === 'queued') {
+            if (eff !== 'grace' && eff !== 'queued' && eff !== 'publishing') return false;
+          } else if (mode === 'published') {
+            if (eff !== 'published') return false;
+          } else if (mode === 'rejected') {
+            if (eff !== 'rejected') return false;
           }
           if (kw) {
             var hay = ((d.category || '') + ' ' + (d.sourceName || '') + ' ' + (d.titles || []).join(' ')).toLowerCase();
@@ -1424,13 +1491,13 @@
           return true;
         });
 
-        lastRenderedDraftIds = filtered.filter(function (d) { return !globalPubSet[d.id]; }).map(function (d) { return d.id; });
+        lastRenderedDraftIds = filtered.filter(function (d) { return resolveEffectiveState(d) !== 'published'; }).map(function (d) { return d.id; });
         if ($('draftCountBadge')) $('draftCountBadge').textContent = filtered.length + ' 篇';
         updateBatchBarCounters();
 
         var wrap = $('draftList');
         if (!filtered.length) {
-          wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:12.5px;">该日期/账号筛选下暂无未发文章（可切换日期或点上方「🔥 立即每号抓 10 篇」）</div>';
+          wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:12.5px;">该筛选条件下暂无文章（可切换顶部状态筛选或日期查看）</div>';
           return;
         }
 
@@ -1440,21 +1507,31 @@
           return n > 0 ? String(n) : '';
         }
 
-        var posLabels = ['图1', '图2', '图3'];
         wrap.innerHTML = filtered.slice(0, 40).map(function (d) {
           var local = pendingEdits[d.id] || null;
           var t0 = (local && local.title !== undefined) ? local.title : ((d.titles && d.titles[0]) || '');
-          var isPub = !!globalPubSet[d.id];
+          var effState = resolveEffectiveState(d);
+          var isPub = effState === 'published';
+          var isBusy = effState === 'publishing' || effState === 'queued' || effState === 'grace';
+          var graceObj = instantGraceTimers[d.id] || null;
           var curStatus = (local && local.reviewStatus) || d.reviewStatus || 'pending';
-          var assignedAccId = (local && local.targetAccountId) || ((d.targetAccountId && d.targetAccountId !== 'ALL') ? d.targetAccountId : (acc ? acc.id : 'acc_yisilu'));
+          var firstActAcc = accs.find(function (a) { return a.status === 'active'; });
+          var assignedAccId = (local && local.targetAccountId) || ((d.targetAccountId && d.targetAccountId !== 'ALL') ? d.targetAccountId : (firstActAcc ? firstActAcc.id : (acc ? acc.id : 'acc_3')));
           var assignedName = accNameMap[assignedAccId] || assignedAccId;
 
+          var pubHm = d.publishedAt ? String(d.publishedAt).slice(11, 16) : '';
           var revBadge = isPub
-            ? '<span class="badge ok">已发布</span>'
-            : (curStatus === 'approved'
-              ? '<span class="badge ok">✅ 已审核通过</span>'
-              : (curStatus === 'rejected' ? '<span class="badge warn">❌ 标记淘汰</span>' : '<span class="badge blue">待审核</span>'));
-          var dirtyBadge = local ? '<span class="badge wait">✏️ 待同步</span>' : (d.userEditedAt ? '<span class="badge ok">已同步改稿</span>' : '');
+            ? ('<span class="badge ok">✅ 已发布' + (pubHm ? (' ' + pubHm) : '') + '</span>')
+            : (effState === 'publishing'
+              ? '<span class="badge blue">🚀 正在发布...</span>'
+              : (effState === 'grace'
+                ? ('<span class="badge wait">⏳ ' + (graceObj ? graceObj.secLeft : 4) + '秒后发布</span>')
+                : (effState === 'queued'
+                  ? ('<span class="badge wait">⏳ 排队待发' + (d.queuePosition > 0 ? ('(第' + d.queuePosition + '位)') : '') + '</span>')
+                  : (effState === 'approved'
+                    ? '<span class="badge ok">☑️ 已审核</span>'
+                    : (effState === 'rejected' ? '<span class="badge warn">❌ 已淘汰</span>' : '<span class="badge blue">📝 待审核</span>')))));
+          var dirtyBadge = local ? '<span class="badge wait">✏️ 已改待发</span>' : (d.userEditedAt ? '<span class="badge ok">已存改稿</span>' : '');
           var accBadge = '<span class="badge blue">' + escapeHtml(assignedName) + '</span>';
 
           var srcBits = [];
@@ -1536,12 +1613,26 @@
               '<textarea id="dtBody_' + escapeHtml(d.id) + '" class="input" rows="6" style="margin-top:6px;font-size:12px;line-height:1.65;resize:vertical;"' + (isPub ? ' disabled' : '') + '>' + escapeHtml(fullBody) + '</textarea>' +
             '</details>' +
             '<div class="draft-imgs">' + imgsHtml + '</div>' +
-            (isPub ? '' : (
-              '<div class="btn-row" style="margin-top:6px;">' +
-                '<button type="button" class="btn ' + (curStatus === 'approved' ? 'sage' : 'soft') + '" data-local-approve="' + escapeHtml(d.id) + '">✅ 标记通过（待一键同步）</button>' +
-                '<button type="button" class="btn" data-local-reject="' + escapeHtml(d.id) + '">' + (curStatus === 'rejected' ? '↩️ 撤销淘汰' : '❌ 标记淘汰') + '</button>' +
-              '</div>'
-            )) +
+            (isPub
+              ? ('<div style="margin-top:7px;padding:7px 10px;border-radius:8px;background:#eef9f4;border:1px solid #b7e4d0;color:#1e5f4d;font-size:11.5px;font-weight:700;">✅ 已发布' + (d.publishedAt ? ('（' + escapeHtml(d.publishedAt) + '）') : '') + (d.publishedAccountName ? (' · ' + escapeHtml(d.publishedAccountName)) : '') + ' · 100% 头条首发</div>')
+              : (effState === 'publishing'
+                ? '<div style="margin-top:7px;padding:8px 10px;border-radius:8px;background:#eaf3fc;border:1px solid #9dc2e6;color:var(--primary-deep);font-size:12px;font-weight:700;">🚀 后台正在极速发布至头条，预计 20~30 秒完成...</div>'
+                : (effState === 'grace'
+                  ? ('<div class="btn-row" style="margin-top:7px;">' +
+                      '<button type="button" class="btn primary" style="flex:1.4;" data-publish-skip="' + escapeHtml(d.id) + '">⚡ 立刻发（' + (graceObj ? graceObj.secLeft : 4) + '秒后自动提交）</button>' +
+                      '<button type="button" class="btn" style="flex:1;background:#fff1f2;border-color:#fda4af;color:#be123c;font-weight:800;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 退回撤销</button>' +
+                    '</div>')
+                  : (effState === 'queued'
+                    ? ('<div class="btn-row" style="margin-top:7px;">' +
+                        '<button type="button" class="btn soft" style="flex:1.3;" disabled>⏳ 已进入极速发布队列</button>' +
+                        '<button type="button" class="btn" style="flex:1;background:#fff1f2;border-color:#fda4af;color:#be123c;font-weight:800;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 退回撤出队列</button>' +
+                      '</div>')
+                    : ('<div class="btn-row" style="margin-top:7px;">' +
+                        '<button type="button" class="btn primary" style="flex:1.4;font-weight:800;" data-publish-now="' + escapeHtml(d.id) + '">🚀 立即发布</button>' +
+                        (effState !== 'approved' ? ('<button type="button" class="btn sage" data-local-approve="' + escapeHtml(d.id) + '">☑️ 标为已审核</button>') : '') +
+                        (effState !== 'rejected' ? ('<button type="button" class="btn" data-local-reject="' + escapeHtml(d.id) + '">❌ 淘汰</button>') : '') +
+                        ((effState === 'approved' || effState === 'rejected') ? ('<button type="button" class="btn" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;font-weight:700;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 退回待审</button>') : '') +
+                      '</div>'))))) +
           '</div>';
         }).join('');
 
@@ -1608,23 +1699,161 @@
             var inp = $('dtInput_' + aid);
             var ta = $('dtBody_' + aid);
             var sel = $('dtAcc_' + aid);
-            stageLocalEdit(aid, {
-              title: inp ? inp.value.trim() : undefined,
+            var tVal = inp ? inp.value.trim() : '';
+            if (tVal && tVal.length > 30) {
+              showToast('⚠️ 标题超过30字，请缩短后再标记');
+              return;
+            }
+            var payload = {
+              articleId: aid,
+              title: tVal || undefined,
               body: ta ? ta.value.trim() : undefined,
               targetAccountId: sel ? sel.value : undefined,
               reviewStatus: 'approved'
-            });
-            btn.className = 'btn sage';
-            btn.textContent = '✅ 已标通过（待一键同步）';
+            };
+            callAdminAction('PATCH', '/drafts/' + aid, payload, 'update_draft', payload, '☁️ 已标为「已审核」')
+              .then(function () {
+                var dr = allDrafts.find(function (x) { return x.id === aid; });
+                if (dr) dr.reviewStatus = 'approved';
+                delete pendingEdits[aid];
+                renderModule3Drafts();
+                showToast('☑️ 已标为「已审核」（可随时点立即发布或退回）');
+              })
+              .catch(function () {});
           };
         });
         wrap.querySelectorAll('[data-local-reject]').forEach(function (btn) {
           btn.onclick = function () {
             var aid = btn.getAttribute('data-local-reject');
-            var cur = pendingEdits[aid] && pendingEdits[aid].reviewStatus;
-            var nextSt = cur === 'rejected' ? 'pending' : 'rejected';
-            stageLocalEdit(aid, { reviewStatus: nextSt });
-            btn.textContent = nextSt === 'rejected' ? '↩️ 撤销淘汰' : '❌ 标记淘汰';
+            var inp = $('dtInput_' + aid);
+            var ta = $('dtBody_' + aid);
+            var sel = $('dtAcc_' + aid);
+            var payload = {
+              articleId: aid,
+              title: inp ? inp.value.trim() : undefined,
+              body: ta ? ta.value.trim() : undefined,
+              targetAccountId: sel ? sel.value : undefined,
+              reviewStatus: 'rejected'
+            };
+            callAdminAction('PATCH', '/drafts/' + aid, payload, 'update_draft', payload, '☁️ 已标记淘汰')
+              .then(function () {
+                var dr = allDrafts.find(function (x) { return x.id === aid; });
+                if (dr) dr.reviewStatus = 'rejected';
+                delete pendingEdits[aid];
+                renderModule3Drafts();
+                showToast('❌ 已标记为「已淘汰」（可在已淘汰中点退回）');
+              })
+              .catch(function () {});
+          };
+        });
+
+        // Instant Click-to-Publish with 4-second anti-misclick grace countdown + immediate ↩️ 退回撤销!
+        function firePublishNow(aid, payload) {
+          if (instantGraceTimers[aid]) {
+            clearInterval(instantGraceTimers[aid].timerId);
+            delete instantGraceTimers[aid];
+          }
+          localQueueOverlay[aid] = 'queued';
+          renderModule3Drafts();
+          callAdminAction(
+            'POST',
+            '/drafts/' + encodeURIComponent(aid) + '/publish-now',
+            payload,
+            'publish_now',
+            payload,
+            '🚀 已发送「立即发布」指令，家里电脑 6 秒内极速响应发布！'
+          )
+            .then(function (r) {
+              delete pendingEdits[aid];
+              if (r && r.via === 'pc') {
+                showToast('🚀 已启动立即发布！约 20~30 秒完成，状态实时刷新');
+                fetchAdminState(true);
+              }
+            })
+            .catch(function (err) {
+              delete localQueueOverlay[aid];
+              renderModule3Drafts();
+              if (err && err.message) showToast('⚠️ ' + err.message);
+            });
+        }
+
+        wrap.querySelectorAll('[data-publish-now]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-publish-now');
+            var inp = $('dtInput_' + aid);
+            var ta = $('dtBody_' + aid);
+            var sel = $('dtAcc_' + aid);
+            var tVal = inp ? inp.value.trim() : '';
+            if (!tVal || tVal.length > 30) {
+              showToast('⚠️ 标题为空或超过30字（当前 ' + tVal.length + ' 字），请修改后再发布');
+              return;
+            }
+            var payload = {
+              articleId: aid,
+              accountId: sel ? sel.value : '',
+              title: tVal,
+              body: ta ? ta.value.trim() : ''
+            };
+            var g = { secLeft: 4, payload: payload, timerId: null };
+            instantGraceTimers[aid] = g;
+            g.timerId = setInterval(function () {
+              g.secLeft -= 1;
+              if (g.secLeft <= 0) {
+                firePublishNow(aid, g.payload);
+              } else {
+                renderModule3Drafts();
+              }
+            }, 1000);
+            renderModule3Drafts();
+            showToast('⏳ 4秒后立即发布，误触请立刻点右侧「↩️ 退回撤销」');
+          };
+        });
+
+        wrap.querySelectorAll('[data-publish-skip]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-publish-skip');
+            var g = instantGraceTimers[aid];
+            if (g) firePublishNow(aid, g.payload);
+          };
+        });
+
+        wrap.querySelectorAll('[data-revert-draft]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-revert-draft');
+            // 1) If still inside 4s local grace window, cancel in 0ms with zero network call!
+            if (instantGraceTimers[aid]) {
+              clearInterval(instantGraceTimers[aid].timerId);
+              delete instantGraceTimers[aid];
+              delete localQueueOverlay[aid];
+              renderModule3Drafts();
+              showToast('↩️ 已秒速退回撤销，未发送发布！');
+              return;
+            }
+            // 2) Otherwise cancel from PC queue or revert approved/rejected back to pending
+            btn.disabled = true;
+            callAdminAction(
+              'POST',
+              '/drafts/' + encodeURIComponent(aid) + '/revert',
+              { articleId: aid },
+              'revert_draft',
+              { articleId: aid },
+              '↩️ 已下发退回指令，正在撤出队列并恢复待审核'
+            )
+              .then(function (r) {
+                delete localQueueOverlay[aid];
+                delete pendingEdits[aid];
+                var dr = allDrafts.find(function (x) { return x.id === aid; });
+                if (dr) { dr.reviewStatus = 'pending'; dr.publishState = 'pending'; }
+                renderModule3Drafts();
+                if (r && r.via === 'pc') {
+                  showToast('↩️ 已退回「待审核」状态');
+                  fetchAdminState(true);
+                }
+              })
+              .catch(function (err) {
+                if (err && err.message) showToast('⚠️ ' + err.message);
+              })
+              .finally(function () { btn.disabled = false; });
           };
         });
 

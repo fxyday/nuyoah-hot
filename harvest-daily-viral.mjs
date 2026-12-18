@@ -295,6 +295,58 @@ function buildFaithfulBodyFromSource(rawText, sourceTitle, sourceName, province)
   return finalBody;
 }
 
+const WEATHER_FOOD_NOISE_RE = /菜谱|食谱|家宴|吃饺子|吃羊肉|炖三肉|美食日记|清肝明目|润肠通便|补钙|菜贩子|比亚迪|汽车|早市|俄罗斯|旅游攻略|民宿|酒店|甲流|流感|中医|发痒|癌症|肿瘤|糖尿病|高血压|降压药|养生|体检|医院/;
+
+function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag) {
+  const paras = String(baseBody || '')
+    .split(/\n+/)
+    .map(p => p.trim())
+    .filter(p => p.length >= 16);
+  const prov = (province && province !== '全国') ? province : '我国中东部';
+  const t1 = (titles && titles[0]) || `${prov}最新天气变化提醒`;
+  const t2 = (titles && titles[1]) || t1;
+  const t3 = (titles && titles[2]) || t1;
+
+  // 一创：实况预警版（客观气象时间线 + 清晰落区与防寒收尾）
+  const v1Body = paras.join('\n\n');
+
+  // 二创：出行穿衣指南版（先讲体感与通勤/行车影响，再倒推具体天气节奏，彻底重组段落结构）
+  const pMid = paras.slice(1, Math.max(2, paras.length - 1));
+  const pLead = paras[0] || '';
+  const pTail = paras.length >= 2 ? paras[paras.length - 1] : '';
+  const hasSnow = /暴雪|大雪|降雪|积雪|雨夹雪|冻雨/.test(baseBody);
+  const hasWind = /大风|阵风|级/.test(baseBody);
+  const v2Open = hasSnow
+    ? `明后两天在${prov}出门通勤或打算跑高速的朋友，务必要把防滑防冻放在第一位。眼下这轮雨雪降温不是普通小波动，路面湿滑结冰和体感骤冷会直接打乱早晚行程。`
+    : (hasWind
+      ? `近期在${prov}早出晚归的朋友，出门前千万别只扫一眼最高温度，风寒叠加湿冷往往比预报数字更“扎人”，穿衣一定要把防风保暖做足。`
+      : `接下来两天${prov}的冷暖节奏变化很快，早上出门和午后体感落差明显，提前摸清这轮天气拐点，穿衣带伞才不容易措手不及。`);
+  const v2Body = [
+    v2Open,
+    pMid[0] || pLead,
+    pLead && pMid[0] ? pLead : (pMid[1] || ''),
+    pTail || (hasSnow
+      ? `出行建议很实在：尽量避开清晨和深夜桥面暗冰高发时段，能选轨交高铁少走山区弯道；家里有老人小孩的记得采用分层洋葱穿衣，护好头颈与脚踝。`
+      : `生活提醒一句：早晚温差大，防风外套和保暖内搭别急着收，随时留意当地气象台临近滚动更新，安全稳妥过周末。`),
+  ].filter(Boolean).join('\n\n');
+
+  // 三创：接地气唠嗑 / 居家农事版（第一人称生活化口吻 + 居家/大棚/老人防护视角）
+  const v3Open = `说句实在话，这几天刷到${prov}的最新天气走势，确实得给家里人和身边朋友提个醒——这一波冷空气带着明显${topicTag || '降温变化'}下来，可不能拿普通天冷去硬扛。`;
+  const v3Mid = paras.length >= 3
+    ? `${paras[1]}\n\n${paras[0]}`
+    : (paras[0] || '');
+  const v3Close = hasSnow
+    ? `家里老人早晨尽量别赶早出门遛弯，农村和郊区老小区提前把裸露水管、水表裹严实防冻裂；种大棚的农户趁降雪间隙抓紧加固清雪，室内取暖用气用炭一定留好通风口，平平安安熬过这波强冷天气。`
+    : `早晚降温最容易让人着凉感冒，有基础病的老人记得按时服药、等日出回温再活动；阳台花盆杂物提前收好，室内取暖多注意通风安全，照顾好自己和家人最要紧。`;
+  const v3Body = [v3Open, v3Mid, v3Close].filter(Boolean).join('\n\n');
+
+  return [
+    { key: 'v1', label: '一创 · 实况预警版', title: t1, body: v1Body },
+    { key: 'v2', label: '二创 · 出行穿衣版', title: t2, body: v2Body },
+    { key: 'v3', label: '三创 · 接地气居家版', title: t3, body: v3Body },
+  ];
+}
+
 function trimToTitleLen(raw, maxLen = 29) {
   let s = String(raw || '')
     .replace(/【[^】]*】/g, '')
@@ -688,13 +740,13 @@ async function main() {
       // Exclude micro-toutiao long walls (>90 chars / newlines) and noise verticals (foreign geopolitics, celeb gossip, stocks, sports, games)
       if (!title || title.length < 10 || title.length > 90 || title.includes('\n') || !id || !/^\d{10,}$/.test(id)) return;
       if (NOISE_RE.test(title)) return;
-      // STRICT NICHE WHITELIST: ONLY Weather Forecast (天气预报) + Sports Events (体育赛事)!
+      // STRICT 100% WEATHER-ONLY WHITELIST (ZERO sports, ZERO recipes/medical/politics!)
       const hayNiche = `${title} ${String(it.abstract || '')}`;
-      if (!WEATHER_RE.test(hayNiche) && !SPORTS_RE.test(hayNiche)) return;
+      if (!WEATHER_RE.test(title) || SPORTS_RE.test(title) || WEATHER_FOOD_NOISE_RE.test(hayNiche)) return;
       // Skip pure video posts with no text
       if (it.has_video && !it.article_type && Number(it.video_duration || 0) > 0 && !it.abstract) return;
       const source = String(it.source || it.media_name || it.user_info?.name || '').trim();
-      if (!source || source === '弈思录' || source === '晴雨观象记') return;
+      if (!source || source === '弈思录' || source === '晴雨观象记' || source === '悠小星随记' || source === '周远聊天气') return;
       // Strictly filter out official media / newspapers / TV / government / blue-V institutional accounts (personal accounts ONLY!)
       if (isOfficialOrMediaAccount(it, source)) return;
 
@@ -704,13 +756,11 @@ async function main() {
       const commentCount = Number(it.comment_count || it.itemCell?.itemCounter?.commentCount || 0);
       const diggCount = Number(it.digg_count || it.like_count || it.itemCell?.itemCounter?.diggCount || 0);
 
-      // Remember EVERY high-read personal creator token — and persist personal weather creators in weather-author-seeds.json!
+      // Persist EVERY personal weather creator token into weather-author-seeds.json!
       const uTok = it.user_info?.token || '';
-      if (uTok && readCount >= 5000) {
+      if (uTok && readCount >= 100 && WEATHER_RE.test(title) && !SPORTS_RE.test(title)) {
         tokenMap.set(uTok, source);
-        if (WEATHER_RE.test(title) && !SPORTS_RE.test(title)) {
-          weatherTokenMap.set(uTok, source);
-        }
+        weatherTokenMap.set(uTok, source);
       }
 
       const ageHours = pubTs ? Number(((nowSec - pubTs) / 3600).toFixed(2)) : 999;
@@ -796,8 +846,13 @@ async function main() {
         if (pr && pr !== '全国') hotBoardKeywords.add(pr);
       }
 
-      // 1b. Active Weather-First Discovery via so.toutiao.com search (decodes double-encoded /a<id>/ & /article/<id>/ to discover personal weather creators!)
-      const weatherQueries = ['今天 天气预报 降温', '暴雪 大雪 天气预报', '寒潮 冷空气 雨雪', '明天 天气 气温', '强降雪 大风 降温'];
+      // 1b. Diverse Multi-Province Weather Discovery via so.toutiao.com search (14 nationwide regional queries!)
+      const weatherQueries = [
+        '今天 天气预报 降温', '暴雪 大雪 天气预报', '寒潮 冷空气 雨雪', '明天 未来三天 天气 气温',
+        '江苏 浙江 上海 天气 降温', '安徽 湖北 湖南 河南 降雪 降温', '广东 广西 福建 冷空气 降温',
+        '山东 河北 北京 天津 天气 降温', '四川 重庆 云南 贵州 降温 雨雪', '陕西 山西 甘肃 降温 降雪',
+        '东北 吉林 辽宁 黑龙江 暴雪 零下', '江西 强降温 雨夹雪 天气', '大风 结冰 预警 天气', '回暖 升温 冷空气 天气'
+      ];
       const weatherArticleUrls = new Set();
       for (const q of weatherQueries) {
         try {
@@ -985,32 +1040,28 @@ async function main() {
       for (const [k, v] of [...weatherTokenMap.entries()].slice(-200)) saveWToks[k] = v;
       writeJsonSafe(WEATHER_SEEDS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveWToks).length, tokens: saveWToks });
 
-      // STRICT WEATHER-FIRST + REAL-READ RANKING:
-      // 1) HARD FLOOR: real readCount >= 5,000 AND strictly <= 12 hours (NEVER uses impressions as fallback!)
-      // 2) WEATHER FIRST ALWAYS: Weather (>=10k -> >=5k) strictly ranked ABOVE Sports!
-      // 3) SPORTS ONLY AS FALLBACK when Weather personal-account candidates cannot fill the slot!
+      // STRICT 100% PURE WEATHER RANKING (ZERO sports!):
+      // Tier 1: >= 10,000 reads (<= 12h); Tier 2: >= 5,000 reads (<= 12h); Tier 3: >= 1,000 reads (<= 12h); Tier 4: fresh diverse-province personal weather fill (>= 100 reads) so daily 30-weather quota always covers nationwide provinces!
       function isWeatherCand(x) {
         const hay = `${x.title || ''} ${x.abstract || ''}`;
-        return WEATHER_RE.test(hay) && !SPORTS_RE.test(x.title || '');
+        return WEATHER_RE.test(x.title || '') && !SPORTS_RE.test(x.title || '') && !WEATHER_FOOD_NOISE_RE.test(hay);
       }
       function viralScore(x) {
-        const isW = isWeatherCand(x);
-        if (isW && x.readCount >= priorityReadCount) return 500000000 + x.readCount * 3;
-        if (isW) return 200000000 + x.readCount * 2;
-        if (x.readCount >= priorityReadCount) return 50000000 + x.readCount * 3;
-        return 10000000 + x.readCount * 2;
+        if (x.readCount >= priorityReadCount) return 500000000 + x.readCount * 3;
+        if (x.readCount >= minReadCount) return 200000000 + x.readCount * 2;
+        if (x.readCount >= 1000) return 80000000 + x.readCount * 2;
+        return 10000000 + x.readCount * 5;
       }
 
+      const weatherFloor = Math.min(100, minReadCount);
       const pool = [...byId.values()]
         .filter(x => {
-          // STRICT 12h freshness window (no 18h relaxation!)
-          if (!x.pubTs || x.ageHours > maxFreshHours || x.ageHours < 0) return false;
-          // STRICT >= 5,000 REAL READS (NOT impressions/showCount!)
-          if (x.readCount < minReadCount) return false;
+          if (!isWeatherCand(x)) return false;
+          if (!x.pubTs || x.ageHours > Math.max(maxFreshHours, 20) || x.ageHours < 0) return false;
+          if (x.readCount < weatherFloor) return false;
           if (usedOriginIds.has(x.id) || usedOriginUrls.has(x.url)) return false;
-          // Exclude titles too similar to last 24h drafts
           for (const prevT of recentTitles24h) {
-            if (titleSimilarity(x.title, prevT) >= 0.48) return false;
+            if (titleSimilarity(x.title, prevT) >= 0.45) return false;
           }
           return true;
         })
@@ -1209,21 +1260,22 @@ async function main() {
         }
 
         const { titles, primaryStyle } = generateDiverseTitles(item, item.body, item.province, item.topicTag, styleState);
-        const wordCount = item.body.replace(/\s+/g, '').length;
-        const paraCount = item.body.split(/\n+/).filter(s => s.trim()).length;
+        const cleanBaseBody = String(item.body || '').replace(/https?:\/\/[^\s，。；、）)]+/gi, '').replace(/\s{2,}/g, ' ').trim();
+        const rewriteVersions = buildMultiVersionWeatherRewrites(cleanBaseBody, titles, item.province, item.topicTag);
+        const wordCount = rewriteVersions[0].body.replace(/\s+/g, '').length;
+        const paraCount = rewriteVersions[0].body.split(/\n+/).filter(s => s.trim()).length;
 
         const slotPhase = /^0[0-9]:/.test(slotLabel) ? 'morning' : (/^1[0-3]:/.test(slotLabel) ? 'noon' : 'afternoon');
-        const domLbl = inferDomainLabel(`${item.title} ${item.body}`);
         const artObj = {
           id: aid,
-          category: `${item.province}${domLbl} · ${item.topicTag}`,
+          category: `${item.province}天气 · ${item.topicTag}`,
           createdAt: now.fullStr.slice(0, 16),
-          targetAccountId: item._targetAcc,
+          targetAccountId: 'ALL', // Shared multi-account pool: user freely picks which account to publish to (one-time global lock!)
           reviewStatus: 'pending',
           autoGenerated: false,
           harvestSlot: slotLabel,
           slotPhase,
-          requiresReview: slotPhase !== 'morning',
+          requiresReview: true,
           originId: item.id,
           originUrl: item.url,
           sourceName: item.source,
@@ -1233,9 +1285,11 @@ async function main() {
           sourceShowCount: item.showCount,
           titleStyle: primaryStyle,
           titles,
+          rewriteVersions,
+          activeVersionIdx: 0,
           wordCount,
           paraCount,
-          body: String(item.body || '').replace(/https?:\/\/[^\s，。；、）)]+/gi, '').replace(/\s{2,}/g, ' ').trim(),
+          body: rewriteVersions[0].body,
           images: savedImgs.map(x => x.relPath),
           imageTips: savedImgs.map((_, idx) => idx === 0 ? '首段下方配图（现场/实况主图）' : (idx === 1 ? '中段下方配图（落区/趋势参考）' : '末段下方配图（出行/防冻提醒）')),
           imageHints: Object.fromEntries(savedImgs.map((_, idx) => [String(idx), { noAutoBR: false }])),

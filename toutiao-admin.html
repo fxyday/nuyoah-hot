@@ -630,7 +630,7 @@
       <div class="fold-head" data-fold="modSchedule">
         <div class="fold-left">
           <span class="fold-title">② 每日爆款自动抓取 & 排期发稿总控台</span>
-          <span id="mod2Hint" class="fold-sub">每日 07:00 / 11:00 / 15:00 按号抓 10 篇（天气优先·纯个人号·跨号零重）· 审核后手动点发 · 上限 30 篇/天</span>
+          <span id="mod2Hint" class="fold-sub">每日 07:00 / 11:00 / 15:00 共抓 30 篇多省纯天气（一创/二创/三创多版原创）· 仅开广告收益关首发0扣分 · 1~3分不重复随机发</span>
         </div>
         <div class="fold-right">
           <button type="button" class="pill-btn" data-fold-btn="modSchedule">收起 ▴</button>
@@ -1267,7 +1267,7 @@
           }).join('') + (activeAccsForH.length > 1 ? '<option value="">👥 全部活跃号</option>' : '');
           hsBox.innerHTML = '<div class="draft-card" style="background:#f6fafc;border-color:#d4e4f2;">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-              '<div><strong>🔥 每日爆款按账号抓取（' + escapeHtml((hs.slots || []).join(' / ')) + ' · 仅抓个人号天气优先/少体育）</strong> <span style="font-size:11px;color:var(--muted);">近12h真实阅读 ≥5000（优先≥1万）· 多号零重复 · 审好逐篇点发 · 30篇/号/天</span></div>' +
+              '<div><strong>🔥 每日纯天气多省抓取（' + escapeHtml((hs.slots || []).join(' / ')) + ' · 每天 30 篇 · 不再抓体育）</strong> <span style="font-size:11px;color:var(--muted);">多省错开 · 一创/二创/三创多版改写 · 关首发开广告0扣分 · 发后全局锁死</span></div>' +
               '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
                 '<select id="selHarvestAcc" class="select" style="width:auto;padding:5px 8px;font-size:11.5px;">' + (hAccOpts || '<option value="">暂无活跃号</option>') + '</select>' +
                 '<select id="selHarvestCnt" class="select" style="width:auto;padding:5px 8px;font-size:11.5px;">' +
@@ -1679,6 +1679,19 @@
 
           var fullBody = (local && local.body !== undefined) ? local.body : (d.body || d.bodyPreview || '');
           var bodyLen = fullBody.replace(/\s+/g, '').length;
+          var rvs = Array.isArray(d.rewriteVersions) ? d.rewriteVersions : [];
+          var activeVIdx = (local && local.activeVersionIdx !== undefined) ? local.activeVersionIdx : (Number(d.activeVersionIdx) || 0);
+          var rewriteBarHtml = (!isPub && rvs.length > 1)
+            ? ('<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:6px;padding:5px 8px;border-radius:8px;background:#f5f3ff;border:1px solid #ddd6fe;">' +
+                '<span style="font-size:11px;font-weight:800;color:#5b21b6;">✨ 原创版本：</span>' +
+                rvs.map(function (rv, vi) {
+                  var isOn = vi === activeVIdx;
+                  return '<button type="button" class="pill-btn' + (isOn ? ' primary' : '') + '" data-pick-ver="' + escapeHtml(d.id) + '" data-vidx="' + vi + '">' +
+                    (isOn ? '✅ ' : '') + escapeHtml(rv.label || ('第' + (vi + 1) + '创')) +
+                  '</button>';
+                }).join('') +
+              '</div>')
+            : '';
           var cardStyle = curStatus === 'rejected'
             ? 'opacity:0.55;border-color:#e8c5c5;background:#fdf7f7;'
             : (local ? 'border-color:#78a8cf;background:#f7fbff;' : '');
@@ -1691,19 +1704,20 @@
             aiAuditLine +
             srcLine +
             chips +
+            rewriteBarHtml +
             '<div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap;">' +
               '<input id="dtInput_' + escapeHtml(d.id) + '" class="input" style="flex:1;min-width:180px;padding:6px 8px;font-size:12px;" value="' + escapeHtml(t0) + '" maxlength="30"' + (isPub ? ' disabled' : '') + ' />' +
               '<span id="dtMeta_' + escapeHtml(d.id) + '" class="badge ' + (t0.length <= 30 ? 'ok' : 'warn') + '">' + t0.length + '/30字</span>' +
               '<select id="dtAcc_' + escapeHtml(d.id) + '" class="select" style="width:auto;padding:5px 7px;font-size:11.5px;"' + (isPub ? ' disabled' : '') + '>' + accSelectOpts + '</select>' +
             '</div>' +
             '<details style="margin-top:6px;">' +
-              '<summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:var(--primary-deep);user-select:none;">📝 展开修改正文（<span id="dtBodyLen_' + escapeHtml(d.id) + '">' + bodyLen + '</span> 字）</summary>' +
+              '<summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:var(--primary-deep);user-select:none;">📝 展开查看/修改正文（<span id="dtBodyLen_' + escapeHtml(d.id) + '">' + bodyLen + '</span> 字）</summary>' +
               '<textarea id="dtBody_' + escapeHtml(d.id) + '" class="input" rows="6" style="margin-top:6px;font-size:12px;line-height:1.65;resize:vertical;"' + (isPub ? ' disabled' : '') + '>' + escapeHtml(fullBody) + '</textarea>' +
             '</details>' +
             '<div class="draft-imgs">' + imgsHtml + '</div>' +
             targetAccPills +
             (isPub
-              ? ('<div style="margin-top:7px;padding:7px 10px;border-radius:8px;background:#eef9f4;border:1px solid #b7e4d0;color:#1e5f4d;font-size:11.5px;font-weight:700;">✅ 已发布' + (d.publishedAt ? ('（' + escapeHtml(d.publishedAt) + '）') : '') + (d.publishedAccountName ? (' · ' + escapeHtml(d.publishedAccountName)) : '') + ' · 100% 头条首发 · 🔒 全站已锁不可复发</div>')
+              ? ('<div style="margin-top:7px;padding:7px 10px;border-radius:8px;background:#eef9f4;border:1px solid #b7e4d0;color:#1e5f4d;font-size:11.5px;font-weight:700;">✅ 已发布' + (d.publishedAt ? ('（' + escapeHtml(d.publishedAt) + '）') : '') + (d.publishedAccountName ? (' · ' + escapeHtml(d.publishedAccountName)) : '') + ' · 💰 广告分成（已关首发0扣分） · 🔒 全站已锁不可复发</div>')
               : (effState === 'publishing'
                 ? '<div style="margin-top:7px;padding:8px 10px;border-radius:8px;background:#eaf3fc;border:1px solid #9dc2e6;color:var(--primary-deep);font-size:12px;font-weight:700;">🚀 后台正在极速发布至「' + escapeHtml(effectiveTargetName) + '」，预计 20~30 秒完成...</div>'
                 : (effState === 'grace'
@@ -1754,6 +1768,20 @@
               inp.value = dr.titles[tidx];
               inp.dispatchEvent(new Event('input'));
             }
+          };
+        });
+        wrap.querySelectorAll('[data-pick-ver]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-pick-ver');
+            var vidx = Number(btn.getAttribute('data-vidx') || 0);
+            var dr = allDrafts.find(function (x) { return x.id === aid; });
+            if (!dr || !Array.isArray(dr.rewriteVersions) || !dr.rewriteVersions[vidx]) return;
+            var rv = dr.rewriteVersions[vidx];
+            var nextTitle = (rv.title || (dr.titles && dr.titles[0]) || '').trim();
+            var nextBody = (rv.body || dr.body || '').trim();
+            stageLocalEdit(aid, { title: nextTitle, body: nextBody, activeVersionIdx: vidx });
+            renderModule3Drafts();
+            showToast('✨ 已切换至「' + (rv.label || ('第' + (vidx + 1) + '创')) + '」，点立即发布即按此版发稿');
           };
         });
         wrap.querySelectorAll('input[id^="dtInput_"]').forEach(function (inp) {

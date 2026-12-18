@@ -503,10 +503,236 @@
       font-size: 11px;
     }
     .health-kpi b { display: block; font-size: 13px; color: var(--text); margin-bottom: 1px; }
+    /* Compact 8-per-page list cards (saves huge vertical space!) */
+    .pager-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      margin: 8px 0;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-deep);
+    }
+    .compact-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .compact-row:active { background: var(--primary-soft); border-color: var(--primary); }
+    .compact-row.is-rejected { opacity: 0.52; background: #fdf7f7; border-color: #e8c5c5; }
+    .compact-row.is-dirty { border-color: #78a8cf; background: #f7fbff; }
+    .compact-row.is-approved { border-color: #b7e4d0; background: #f6fcf9; }
+    .compact-thumb-wrap {
+      position: relative;
+      flex: 0 0 94px;
+      width: 94px;
+      height: 70px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .compact-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .compact-thumb-cnt {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+    .compact-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .compact-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .compact-meta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .compact-chevron {
+      flex: 0 0 auto;
+      align-self: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #94a3b8;
+      padding-left: 2px;
+    }
+    /* Dedicated Full-Screen Detail Review Page */
+    .detail-page {
+      min-height: 100vh;
+      background: #f8fafc;
+      padding-bottom: 84px;
+    }
+    .detail-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .detail-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 10px 12px 24px;
+    }
+    .detail-bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 55;
+      background: rgba(255, 255, 255, 0.98);
+      border-top: 1px solid var(--border-strong);
+      padding: 9px 12px;
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
+    }
+    .detail-bottom-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    /* Fullscreen Zoom + Swipe Watermark Lightbox */
+    .lb-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      background: #05070c;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.88);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 3;
+    }
+    .lb-stage {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      background: #000;
+    }
+    .lb-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+      will-change: transform;
+      pointer-events: none;
+      transition: transform 0.08s ease-out;
+    }
+    .lb-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 54px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-arrow.left { left: 8px; }
+    .lb-arrow.right { right: 8px; }
+    .lb-arrow:disabled { opacity: 0.25; }
+    .lb-tools {
+      background: rgba(15, 23, 42, 0.94);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding: 8px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 3;
+    }
+    .lb-chip-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .lb-chip {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.1);
+      color: #f1f5f9;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lb-chip.active { background: #5b7fa6; border-color: #93c5fd; color: #fff; }
   </style>
 </head>
 <body>
-  <header class="topbar">
+  <header id="mainTopbar" class="topbar">
     <div class="top-left">
       <a href="./index.html?tab=analytics" class="top-back">← 返回工坊</a>
       <span class="top-title">头条专属可视化后台</span>
@@ -517,7 +743,7 @@
     </div>
   </header>
 
-  <main class="shell">
+  <main id="mainShell" class="shell">
     <div class="eyebrow">TOUTIAO MULTI-ACCOUNT ADMIN WORKBENCH</div>
     <h1 class="page-h1">头条多账号矩阵与发稿后台</h1>
     <div class="page-sub">完全独立于快手短剧 · 沙箱隔离扫码 · 全号排期总控 · 发前草稿微调 · 收益风控体检 · 每日复盘进化</div>
@@ -679,7 +905,9 @@
             <button id="btnBatchApproveAllTop" type="button" class="btn primary" style="padding:7px 13px;">🚀 一键更新放入待发布列表</button>
           </div>
         </div>
+        <div id="pagerBarTop" class="pager-bar hidden"></div>
         <div id="draftList"></div>
+        <div id="pagerBarBottom" class="pager-bar hidden"></div>
         <div id="batchBarBottom" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;margin-top:10px;border-radius:10px;background:#eef5fb;border:1px solid #cde0f1;">
           <span id="batchPendingHintBottom" style="font-size:12px;font-weight:700;color:var(--primary-deep);">审完改好图/标题后，点右侧一键更新放入待发布列表</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -690,6 +918,53 @@
       </div>
     </section>
   </main>
+
+  <!-- Dedicated Full-Screen Article Review Page (Returns to EXACT list page & scroll position!) -->
+  <div id="detailReviewPage" class="detail-page hidden">
+    <div class="detail-topbar">
+      <button id="btnBackToList" type="button" class="pill-btn primary" style="padding:6px 12px;">← 返回列表</button>
+      <span id="detailPosLabel" style="font-size:12px;font-weight:800;color:var(--text);">审核详情</span>
+      <div style="display:flex;gap:5px;">
+        <button id="btnDetailPrev" type="button" class="pill-btn">‹ 上一篇</button>
+        <button id="btnDetailNext" type="button" class="pill-btn">下一篇 ›</button>
+      </div>
+    </div>
+    <div class="detail-shell">
+      <div id="detailReviewBody"></div>
+    </div>
+    <div class="detail-bottom-bar">
+      <div id="detailBottomActions" class="detail-bottom-inner"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Zoom + Horizontal Swipe Watermark Lightbox -->
+  <div id="imgLightboxModal" class="lb-modal hidden">
+    <div class="lb-top">
+      <span id="lbCounter">图 1 / 3</span>
+      <span id="lbZoomHint" style="font-size:11.5px;color:#93c5fd;">双指/双击放大 · 左右滑动切图</span>
+      <button id="btnCloseLb" type="button" class="lb-chip">✕ 关闭</button>
+    </div>
+    <div id="lbStage" class="lb-stage">
+      <button id="btnLbPrev" type="button" class="lb-arrow left">‹</button>
+      <img id="lbImg" alt="放大查水印" />
+      <button id="btnLbNext" type="button" class="lb-arrow right">›</button>
+    </div>
+    <div class="lb-tools">
+      <div class="lb-chip-row">
+        <button type="button" class="lb-chip" data-lb-preset="fit">1× 适配</button>
+        <button type="button" class="lb-chip" data-lb-preset="z25">2.5× 放大</button>
+        <button type="button" class="lb-chip" data-lb-preset="br">🔍 右下角</button>
+        <button type="button" class="lb-chip" data-lb-preset="bl">左下角</button>
+        <button type="button" class="lb-chip" data-lb-preset="tr">右上角</button>
+        <button type="button" class="lb-chip" data-lb-preset="tl">左上角</button>
+      </div>
+      <div class="lb-chip-row">
+        <button id="btnLbEdit" type="button" class="lb-chip active" style="padding:6px 14px;">✂️ 裁剪 / 糊水印 / 滤镜</button>
+        <button id="btnLbCover" type="button" class="lb-chip">⭐ 设封面</button>
+        <button id="btnLbDel" type="button" class="lb-chip" style="border-color:#fda4af;color:#fecdd3;">🗑️ 删图</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Full-Screen Mobile Image Editor Modal (Crop / Watermark Blur / Filter / Flip) -->
   <div id="imgEditorModal" class="img-modal-mask hidden">
@@ -773,7 +1048,11 @@
       var STATE_CACHE_KEY = 'toutiao_admin_state_cache_v1';
       var IS_LOCAL_HOST = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || String(location.port) === '3789');
       var LOCAL_BASE = IS_LOCAL_HOST ? location.origin : 'http://127.0.0.1:3789';
-      var draftPageLimit = 8; // Render 8 cards per page on mobile so images load 5x faster!
+      var PAGE_SIZE = 8; // Strictly 8 compact cards per page -> zero lag & zero blank images!
+      var currentPage = 1;
+      var activeDetailArticleId = '';
+      var savedListScrollY = 0;
+      var lastFilteredDrafts = [];
 
       var adminState = null;
       var selectedAccId = '';
@@ -1161,6 +1440,7 @@
         renderModule1Accounts();
         if (!isUserEditingIn('editHarvestBox')) renderModule2Schedule();
         if (!isUserEditingIn('draftList') && Object.keys(pendingEdits).length === 0) renderModule3Drafts();
+        if (activeDetailArticleId && !isUserEditingIn('detailReviewBody')) renderDetailReviewPage();
 
         // Auto-poll while ANY silent publish batch OR viral harvest job is actively running
         var allJobs = (Array.isArray(st.activePublishJobs) && st.activePublishJobs.length)
@@ -1658,12 +1938,17 @@
           return true;
         });
 
+        lastFilteredDrafts = filtered;
         lastRenderedDraftIds = filtered.filter(function (d) { return resolveEffectiveState(d) !== 'published'; }).map(function (d) { return d.id; });
         if ($('draftCountBadge')) $('draftCountBadge').textContent = filtered.length + ' 篇';
         updateBatchBarCounters();
 
         var wrap = $('draftList');
+        var pagerTop = $('pagerBarTop');
+        var pagerBot = $('pagerBarBottom');
         if (!filtered.length) {
+          if (pagerTop) pagerTop.classList.add('hidden');
+          if (pagerBot) pagerBot.classList.add('hidden');
           wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:12.5px;">该筛选条件下暂无文章（可切换顶部状态筛选或日期查看）</div>';
           return;
         }
@@ -1674,575 +1959,885 @@
           return n > 0 ? String(n) : '';
         }
 
-        var visibleSlice = filtered.slice(0, draftPageLimit);
-        var remainMore = Math.max(0, filtered.length - visibleSlice.length);
-        var loadMoreHtml = remainMore > 0
-          ? ('<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin:12px 0 4px;flex-wrap:wrap;">' +
-              '<button id="btnLoadMoreDrafts" type="button" class="btn primary" style="padding:9px 18px;">⬇️ 再加载 8 篇（已显示 ' + visibleSlice.length + ' / ' + filtered.length + ' 篇）</button>' +
-              '<button id="btnLoadAllDrafts" type="button" class="btn soft" style="padding:9px 14px;">展开全部 ' + filtered.length + ' 篇</button>' +
-            '</div>')
-          : '';
+        var totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+        var startIdx = (currentPage - 1) * PAGE_SIZE;
+        var pageSlice = filtered.slice(startIdx, startIdx + PAGE_SIZE);
 
-        wrap.innerHTML = visibleSlice.map(function (d) {
+        function buildPagerHtml() {
+          return '<button type="button" class="pill-btn" data-go-page="' + (currentPage - 1) + '"' + (currentPage <= 1 ? ' disabled' : '') + '>◀ 上一页</button>' +
+            '<span>第 ' + currentPage + ' / ' + totalPages + ' 页（共 ' + filtered.length + ' 篇 · 每页 ' + PAGE_SIZE + ' 篇）</span>' +
+            '<button type="button" class="pill-btn primary" data-go-page="' + (currentPage + 1) + '"' + (currentPage >= totalPages ? ' disabled' : '') + '>下一页 ▶</button>';
+        }
+        if (pagerTop) {
+          pagerTop.innerHTML = buildPagerHtml();
+          pagerTop.classList.toggle('hidden', totalPages <= 1 && filtered.length <= PAGE_SIZE);
+        }
+        if (pagerBot) {
+          pagerBot.innerHTML = buildPagerHtml();
+          pagerBot.classList.remove('hidden');
+        }
+        [pagerTop, pagerBot].forEach(function (bar) {
+          if (!bar) return;
+          bar.querySelectorAll('[data-go-page]').forEach(function (b) {
+            b.onclick = function () {
+              var np = Number(b.getAttribute('data-go-page') || 1);
+              if (np < 1 || np > totalPages || np === currentPage) return;
+              currentPage = np;
+              renderModule3Drafts();
+              var sec = $('modDrafts');
+              if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+          });
+        });
+
+        // Ultra-compact 8-per-page list cards (tap any card -> opens dedicated Detail Review Page!)
+        wrap.innerHTML = pageSlice.map(function (d, pageIdx) {
           var local = pendingEdits[d.id] || null;
           var t0 = (local && local.title !== undefined) ? local.title : ((d.titles && d.titles[0]) || '');
           var effState = resolveEffectiveState(d);
           var isPub = effState === 'published';
-          var isBusy = effState === 'publishing' || effState === 'queued' || effState === 'grace';
           var graceObj = instantGraceTimers[d.id] || null;
-          var curStatus = (local && local.reviewStatus) || d.reviewStatus || 'pending';
           var firstActAcc = accs.find(function (a) { return a.status === 'active'; });
           var assignedAccId = (local && local.targetAccountId) || ((d.targetAccountId && d.targetAccountId !== 'ALL') ? d.targetAccountId : (firstActAcc ? firstActAcc.id : (acc ? acc.id : 'acc_3')));
           var assignedName = accNameMap[assignedAccId] || assignedAccId;
 
           var pubHm = d.publishedAt ? String(d.publishedAt).slice(11, 16) : '';
           var revBadge = isPub
-            ? ('<span class="badge ok">✅ 已发布' + (pubHm ? (' ' + pubHm) : '') + '</span>')
+            ? ('<span class="badge ok">✅ 已发' + (pubHm ? (' ' + pubHm) : '') + '</span>')
             : (effState === 'publishing'
-              ? '<span class="badge blue">🚀 正在发布...</span>'
+              ? '<span class="badge blue">🚀 发布中</span>'
               : (effState === 'grace'
-                ? ('<span class="badge wait">⏳ ' + (graceObj ? graceObj.secLeft : 4) + '秒后发布</span>')
+                ? ('<span class="badge wait">⏳ ' + (graceObj ? graceObj.secLeft : 4) + 's</span>')
                 : (effState === 'queued'
-                  ? ('<span class="badge wait">⏳ 排队待发' + (d.queuePosition > 0 ? ('(第' + d.queuePosition + '位)') : '') + '</span>')
+                  ? '<span class="badge wait">⏳ 排队</span>'
                   : (effState === 'approved'
-                    ? '<span class="badge ok">📋 待发布列表</span>'
-                    : (effState === 'rejected' ? '<span class="badge warn">❌ 已淘汰</span>' : '<span class="badge blue">📝 待审核</span>')))));
-          var dirtyBadge = local ? '<span class="badge wait">✏️ 已改待同步</span>' : (d.userEditedAt ? '<span class="badge ok">已存改稿</span>' : '');
-          var editionBadge = d.creativeEdition ? ('<span class="badge" style="background:#f5f3ff;color:#5b21b6;border-color:#ddd6fe;">✨ ' + escapeHtml(d.creativeEdition) + '</span>') : '';
-          var accBadge = '<span class="badge blue">' + escapeHtml(assignedName) + '</span>';
+                    ? '<span class="badge ok">📋 待发布</span>'
+                    : (effState === 'rejected' ? '<span class="badge warn">❌ 淘汰</span>' : '<span class="badge blue">📝 待审</span>')))));
+          var edShort = d.creativeEdition ? d.creativeEdition.split('·')[0].trim() : '';
+          var edBadge = edShort ? ('<span class="badge" style="background:#f5f3ff;color:#5b21b6;border-color:#ddd6fe;">' + escapeHtml(edShort) + '</span>') : '';
+          var dirtyTag = local ? '<span class="badge wait">✏️ 已改</span>' : (d.userEditedImages ? '<span class="badge ok">🎨 改图</span>' : '');
 
-          var srcBits = [];
-          if (d.sourceReadCount > 0) srcBits.push('原爆文 ' + fmtHotNum(d.sourceReadCount) + '读');
-          else if (d.sourceShowCount > 0) srcBits.push('原爆文 ' + fmtHotNum(d.sourceShowCount) + '展');
-          if (d.sourceName) srcBits.push(d.sourceName);
-          if (d.harvestSlot) srcBits.push(d.harvestSlot + '档抓');
-          var srcLine = srcBits.length
-            ? '<div style="font-size:11px;color:#475569;margin-bottom:5px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">' +
-                '<span>🔥 ' + escapeHtml(srcBits.join(' · ')) + (d.sourceTitle ? (' | 原题：' + escapeHtml(d.sourceTitle.slice(0, 26))) : '') + '</span>' +
-                (d.originUrl ? ('<a href="' + escapeHtml(d.originUrl) + '" target="_blank" rel="noopener" style="color:var(--primary-deep);text-decoration:none;font-weight:700;">核对原文 ↗</a>') : '') +
-              '</div>'
-            : '';
-
-          var chips = (d.titles || []).map(function (t, ti) {
-            return '<button type="button" class="title-chip' + (t === t0 ? ' active' : '') + '" data-pick-title="' + escapeHtml(d.id) + '" data-tidx="' + ti + '">' +
-              (ti === 0 ? '★ 主标题：' : ('备选' + (ti + 1) + '：')) + escapeHtml(t) + ' (' + t.length + '字)' +
-            '</button>';
-          }).join('');
-          var posLabels = ['图1 (封面)', '图2', '图3'];
           var imgVer = d.imageVersion ? ('?v=' + encodeURIComponent(d.imageVersion)) : '';
-          var imgsHtml = (d.images || []).slice(0, 3).map(function (src, ii) {
-            var ovKey = d.id + '_' + ii;
-            var imgUrl = localImageOverrides[ovKey] || ((pcOnline ? (LOCAL_BASE + '/toutiao/' + src) : ('./' + src)) + imgVer);
-            var canDel = (d.images || []).length > 1 && !isPub;
-            var canCover = ii > 0 && !isPub;
-            return '<div class="draft-img-item">' +
-              '<div class="draft-img-stage" data-edit-img="' + escapeHtml(d.id) + '" data-slot="' + ii + '">' +
-                '<span class="draft-img-badge">' + (posLabels[ii] || ('图' + (ii + 1))) + '</span>' +
-                '<img id="dimg_' + escapeHtml(d.id) + '_' + ii + '" crossorigin="anonymous" decoding="async" data-rel-src="' + escapeHtml(src) + '" data-img-ver="' + escapeHtml(imgVer) + '" data-fb-step="0" src="' + escapeHtml(imgUrl) + '" loading="lazy" />' +
-              '</div>' +
-              '<div class="draft-img-br-box">' +
-                '<canvas id="dbr_' + escapeHtml(d.id) + '_' + ii + '" width="224" height="108"></canvas>' +
-                '<div class="draft-img-br-meta">' +
-                  '<strong style="color:#b45309;">🔍 右下角放大检查</strong><br/>' +
-                  '<span id="dres_' + escapeHtml(d.id) + '_' + ii + '">加载原图尺寸...</span>' +
-                '</div>' +
-              '</div>' +
-              (isPub ? '' : (
-                '<div class="draft-img-actions">' +
-                  '<button type="button" class="btn primary" data-edit-img="' + escapeHtml(d.id) + '" data-slot="' + ii + '">✂️ 裁剪/滤镜</button>' +
-                  (canCover ? ('<button type="button" class="btn soft" data-cover-img="' + escapeHtml(d.id) + '" data-slot="' + ii + '">⭐ 设封面</button>') : '') +
-                  (canDel ? ('<button type="button" class="btn" data-del-img="' + escapeHtml(d.id) + '" data-slot="' + ii + '">🗑️ 删图</button>') : '') +
-                '</div>'
-              )) +
-            '</div>';
-          }).join('');
+          var coverRel = (d.images && d.images[0]) ? d.images[0] : '';
+          var coverUrl = localImageOverrides[d.id + '_0'] || (coverRel ? ((pcOnline ? (LOCAL_BASE + '/toutiao/' + coverRel) : ('./' + coverRel)) + imgVer) : '');
+          var imgCount = (d.images || []).length;
+          var rowCls = 'compact-row' +
+            (effState === 'rejected' ? ' is-rejected' : (local ? ' is-dirty' : (effState === 'approved' ? ' is-approved' : '')));
+          var hotTxt = d.sourceReadCount > 0 ? (fmtHotNum(d.sourceReadCount) + '读') : '';
+          var globalNum = startIdx + pageIdx + 1;
 
-          var aiAuditLine = d.aiAudited
-            ? '<div style="font-size:11px;color:#1e5f4d;background:#eef9f4;border:1px solid #b7e4d0;border-radius:7px;padding:4px 8px;margin-bottom:5px;">🤖 AI一审已检：' + escapeHtml(d.aiAuditNote || '已核查去重与基础去水印，请重点目检下方配图右下角') + '</div>'
-            : '';
-          var imgEditedBadge = d.userEditedImages ? '<span class="badge ok">🎨 已存改图</span>' : '';
-
-          var blockedAccSet = {};
-          (d.blockedAccountIds || []).forEach(function (bid) { blockedAccSet[bid] = true; });
-          var pickableAccs = activeAccList.length ? activeAccList : accs;
-          var isAssignedActive = pickableAccs.some(function (a) { return a.id === assignedAccId && !blockedAccSet[a.id]; });
-          var firstUnblockedAcc = pickableAccs.find(function (a) { return !blockedAccSet[a.id]; });
-          var effectiveTargetAccId = isAssignedActive
-            ? assignedAccId
-            : (firstUnblockedAcc ? firstUnblockedAcc.id : (defaultActiveAccId || assignedAccId));
-          var effectiveTargetName = accNameMap[effectiveTargetAccId] || effectiveTargetAccId;
-          var targetBlocked = !!blockedAccSet[effectiveTargetAccId];
-          var accSelectOpts = pickableAccs.map(function (a) {
-            var isBlk = !!blockedAccSet[a.id];
-            return '<option value="' + escapeHtml(a.id) + '"' + (a.id === effectiveTargetAccId ? ' selected' : '') + (isBlk ? ' disabled' : '') + '>' +
-              escapeHtml(accNameMap[a.id] + (isBlk ? ' (🚫已发同源版)' : '')) +
-            '</option>';
-          }).join('');
-          var targetAccPills = (!isPub && pickableAccs.length > 1)
-            ? ('<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:6px 8px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">' +
-                '<span style="font-size:11px;font-weight:700;color:#475569;">发到哪个号（同源限发1版）：</span>' +
-                pickableAccs.map(function (a) {
-                  var isBlk = !!blockedAccSet[a.id];
-                  var selThis = !isBlk && (a.id === effectiveTargetAccId);
-                  if (isBlk) {
-                    return '<button type="button" class="pill-btn" disabled style="opacity:0.45;text-decoration:line-through;cursor:not-allowed;" title="该号已发布或排队同一条新闻的其他创作版本，严禁再发剩余版本">🚫 ' + escapeHtml(accNameMap[a.id]) + '(已发同源)</button>';
-                  }
-                  return '<button type="button" class="pill-btn' + (selThis ? ' primary' : '') + '" data-pick-acc="' + escapeHtml(d.id) + '" data-acc-id="' + escapeHtml(a.id) + '">' +
-                    (selThis ? '✅ ' : '👤 ') + escapeHtml(accNameMap[a.id]) +
-                  '</button>';
-                }).join('') +
-              '</div>')
-            : '';
-
-          var fullBody = (local && local.body !== undefined) ? local.body : (d.body || d.bodyPreview || '');
-          var bodyLen = fullBody.replace(/\s+/g, '').length;
-          var rvs = Array.isArray(d.rewriteVersions) ? d.rewriteVersions : [];
-          var activeVIdx = (local && local.activeVersionIdx !== undefined) ? local.activeVersionIdx : (Number(d.activeVersionIdx) || 0);
-          var rewriteBarHtml = (!isPub && rvs.length > 1)
-            ? ('<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:6px;padding:5px 8px;border-radius:8px;background:#f5f3ff;border:1px solid #ddd6fe;">' +
-                '<span style="font-size:11px;font-weight:800;color:#5b21b6;">✨ 原创版本：</span>' +
-                rvs.map(function (rv, vi) {
-                  var isOn = vi === activeVIdx;
-                  return '<button type="button" class="pill-btn' + (isOn ? ' primary' : '') + '" data-pick-ver="' + escapeHtml(d.id) + '" data-vidx="' + vi + '">' +
-                    (isOn ? '✅ ' : '') + escapeHtml(rv.label || ('第' + (vi + 1) + '创')) +
-                  '</button>';
-                }).join('') +
-              '</div>')
-            : '';
-          var cardStyle = curStatus === 'rejected'
-            ? 'opacity:0.55;border-color:#e8c5c5;background:#fdf7f7;'
-            : (local ? 'border-color:#78a8cf;background:#f7fbff;' : '');
-
-          return '<div class="draft-card" id="card_' + escapeHtml(d.id) + '" style="' + cardStyle + '">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px;">' +
-              '<span style="font-size:11.5px;font-weight:700;color:var(--primary-deep);">' + escapeHtml(d.category) + ' · ' + escapeHtml(String(d.createdAt || '').slice(5)) + ' · ' + bodyLen + '字 · ' + d.images.length + '图</span>' +
-              '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">' + editionBadge + accBadge + revBadge + imgEditedBadge + dirtyBadge + '</div>' +
+          return '<div class="' + rowCls + '" id="card_' + escapeHtml(d.id) + '" data-open-detail="' + escapeHtml(d.id) + '">' +
+            '<div class="compact-thumb-wrap">' +
+              (coverUrl
+                ? '<img class="smart-thumb" decoding="async" data-rel-src="' + escapeHtml(coverRel) + '" data-img-ver="' + escapeHtml(imgVer) + '" data-fb-step="0" src="' + escapeHtml(coverUrl) + '" alt="封面" />'
+                : '<span style="font-size:11px;color:#64748b;">无图</span>') +
+              '<span class="compact-thumb-cnt">' + imgCount + '图</span>' +
             '</div>' +
-            aiAuditLine +
-            srcLine +
-            chips +
-            rewriteBarHtml +
-            '<div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap;">' +
-              '<input id="dtInput_' + escapeHtml(d.id) + '" class="input" style="flex:1;min-width:180px;padding:6px 8px;font-size:12px;" value="' + escapeHtml(t0) + '" maxlength="30"' + (isPub ? ' disabled' : '') + ' />' +
-              '<span id="dtMeta_' + escapeHtml(d.id) + '" class="badge ' + (t0.length <= 30 ? 'ok' : 'warn') + '">' + t0.length + '/30字</span>' +
-              '<select id="dtAcc_' + escapeHtml(d.id) + '" class="select" style="width:auto;padding:5px 7px;font-size:11.5px;"' + (isPub ? ' disabled' : '') + '>' + accSelectOpts + '</select>' +
+            '<div class="compact-info">' +
+              '<div class="compact-title">' + globalNum + '. ' + escapeHtml(t0) + '</div>' +
+              '<div class="compact-meta">' +
+                edBadge +
+                '<span class="badge blue">' + escapeHtml(assignedName) + '</span>' +
+                revBadge +
+                dirtyTag +
+                (hotTxt ? ('<span>🔥' + escapeHtml(hotTxt) + '</span>') : '') +
+              '</div>' +
             '</div>' +
-            '<details style="margin-top:6px;">' +
-              '<summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:var(--primary-deep);user-select:none;">📝 展开查看/修改正文（<span id="dtBodyLen_' + escapeHtml(d.id) + '">' + bodyLen + '</span> 字）</summary>' +
-              '<textarea id="dtBody_' + escapeHtml(d.id) + '" class="input" rows="6" style="margin-top:6px;font-size:12px;line-height:1.65;resize:vertical;"' + (isPub ? ' disabled' : '') + '>' + escapeHtml(fullBody) + '</textarea>' +
-            '</details>' +
-            '<div class="draft-imgs">' + imgsHtml + '</div>' +
-            targetAccPills +
-            (isPub
-              ? ('<div style="margin-top:7px;padding:7px 10px;border-radius:8px;background:#eef9f4;border:1px solid #b7e4d0;color:#1e5f4d;font-size:11.5px;font-weight:700;">✅ 已发布' + (d.publishedAt ? ('（' + escapeHtml(d.publishedAt) + '）') : '') + (d.publishedAccountName ? (' · ' + escapeHtml(d.publishedAccountName)) : '') + ' · 💰 广告分成（已关首发0扣分） · 🔒 全站已锁不可复发</div>')
-              : (effState === 'publishing'
-                ? '<div style="margin-top:7px;padding:8px 10px;border-radius:8px;background:#eaf3fc;border:1px solid #9dc2e6;color:var(--primary-deep);font-size:12px;font-weight:700;">🚀 后台正在极速发布至「' + escapeHtml(effectiveTargetName) + '」，预计 20~30 秒完成...</div>'
-                : (effState === 'grace'
-                  ? ('<div class="btn-row" style="margin-top:7px;">' +
-                      '<button type="button" class="btn primary" style="flex:1.5;" data-publish-skip="' + escapeHtml(d.id) + '">⚡ 立刻发到「' + escapeHtml(accNameMap[(graceObj && graceObj.payload && graceObj.payload.accountId) || effectiveTargetAccId] || effectiveTargetName) + '」（' + (graceObj ? graceObj.secLeft : 4) + '秒）</button>' +
-                      '<button type="button" class="btn" style="flex:1;background:#fff1f2;border-color:#fda4af;color:#be123c;font-weight:800;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 退回撤销</button>' +
-                    '</div>')
-                  : (effState === 'queued'
-                    ? ('<div class="btn-row" style="margin-top:7px;">' +
-                        '<button type="button" class="btn soft" style="flex:1.3;" disabled>⏳ 已排队待发至「' + escapeHtml(effectiveTargetName) + '」</button>' +
-                        '<button type="button" class="btn" style="flex:1;background:#fff1f2;border-color:#fda4af;color:#be123c;font-weight:800;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 退回撤出队列</button>' +
-                      '</div>')
-                    : ('<div class="btn-row" style="margin-top:7px;">' +
-                        '<button type="button" class="btn primary" id="dtPubBtn_' + escapeHtml(d.id) + '" style="flex:1.5;font-weight:800;" data-publish-now="' + escapeHtml(d.id) + '"' + (targetBlocked ? ' disabled title="所有账号均已发过该新闻的创作版本"' : '') + '>' + (targetBlocked ? '🚫 本号已发同源版' : ('🚀 立即发布到「' + escapeHtml(effectiveTargetName) + '」')) + '</button>' +
-                        (effState !== 'approved' ? ('<button type="button" class="btn sage" data-local-approve="' + escapeHtml(d.id) + '"' + (targetBlocked ? ' disabled' : '') + '>📋 入待发列表</button>') : '') +
-                        (effState !== 'rejected' ? ('<button type="button" class="btn" data-local-reject="' + escapeHtml(d.id) + '">❌ 淘汰</button>') : '') +
-                        ((effState === 'approved' || effState === 'rejected') ? ('<button type="button" class="btn" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;font-weight:700;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 退回待审</button>') : '') +
-                      '</div>'))))) +
+            '<div class="compact-chevron">›</div>' +
           '</div>';
-        }).join('') + loadMoreHtml;
+        }).join('');
 
-        if ($('btnLoadMoreDrafts')) {
-          $('btnLoadMoreDrafts').onclick = function () {
-            draftPageLimit += 8;
-            renderModule3Drafts();
+        // Attach zero-blank smart CDN fallback to all 8 thumbnails (NO CORS restriction -> never blank!)
+        wrap.querySelectorAll('img.smart-thumb').forEach(function (im) {
+          attachSmartImgFallback(im, null);
+        });
+        wrap.querySelectorAll('[data-open-detail]').forEach(function (row) {
+          row.onclick = function () {
+            openDetailReviewPage(row.getAttribute('data-open-detail'));
           };
-        }
-        if ($('btnLoadAllDrafts')) {
-          $('btnLoadAllDrafts').onclick = function () {
-            draftPageLimit = filtered.length;
-            renderModule3Drafts();
-          };
-        }
+        });
+      }
 
-        function stageLocalEdit(aid, patch) {
-          var dr = allDrafts.find(function (x) { return x.id === aid; });
-          var cur = pendingEdits[aid] || {
-            title: (dr && dr.titles && dr.titles[0]) || '',
-            body: (dr && dr.body) || '',
-            targetAccountId: (dr && dr.targetAccountId) || 'acc_yisilu',
-            reviewStatus: (dr && dr.reviewStatus) || 'pending'
-          };
-          pendingEdits[aid] = Object.assign({}, cur, patch);
-          var card = $('card_' + aid);
-          if (card) {
-            card.style.borderColor = pendingEdits[aid].reviewStatus === 'rejected' ? '#e8c5c5' : '#78a8cf';
-            card.style.background = pendingEdits[aid].reviewStatus === 'rejected' ? '#fdf7f7' : '#f7fbff';
-            card.style.opacity = pendingEdits[aid].reviewStatus === 'rejected' ? '0.55' : '1';
+      // ===== SMART ZERO-BLANK MULTI-CDN IMAGE LOADER =====
+      function attachSmartImgFallback(im, onStatusText) {
+        if (!im) return;
+        var rel = im.getAttribute('data-rel-src') || '';
+        var ver = im.getAttribute('data-img-ver') || '';
+        function tryNextFallback() {
+          var step = Number(im.getAttribute('data-fb-step') || '0');
+          if (!rel) return;
+          if (step === 0 && !pcOnline) {
+            im.setAttribute('data-fb-step', '1');
+            if (onStatusText) onStatusText('切换国内加速节点...');
+            im.src = 'https://cdn.jsdelivr.net/gh/' + GH_REPO + '@main/' + rel + ver;
+          } else if (step === 1 && !pcOnline) {
+            im.setAttribute('data-fb-step', '2');
+            if (onStatusText) onStatusText('切换备用节点...');
+            im.src = 'https://raw.githubusercontent.com/' + GH_REPO + '/main/' + rel + ver;
+          } else {
+            if (onStatusText) onStatusText('RETRY');
           }
-          updateBatchBarCounters();
         }
+        im.onerror = tryNextFallback;
+        // Safety guard: if mobile image stalls >7s with 0 width, auto-kick CDN fallback!
+        if (!pcOnline && rel) {
+          setTimeout(function () {
+            if (document.body.contains(im) && (!im.complete || im.naturalWidth === 0) && Number(im.getAttribute('data-fb-step') || '0') === 0) {
+              tryNextFallback();
+            }
+          }, 6500);
+        }
+      }
 
-        wrap.querySelectorAll('[data-pick-title]').forEach(function (btn) {
-          btn.onclick = function () {
-            var aid = btn.getAttribute('data-pick-title');
-            var tidx = Number(btn.getAttribute('data-tidx'));
-            var dr = allDrafts.find(function (x) { return x.id === aid; });
-            if (!dr || !dr.titles[tidx]) return;
-            var inp = $('dtInput_' + aid);
-            if (inp) {
-              inp.value = dr.titles[tidx];
-              inp.dispatchEvent(new Event('input'));
-            }
-          };
-        });
-        wrap.querySelectorAll('[data-pick-ver]').forEach(function (btn) {
-          btn.onclick = function () {
-            var aid = btn.getAttribute('data-pick-ver');
-            var vidx = Number(btn.getAttribute('data-vidx') || 0);
-            var dr = allDrafts.find(function (x) { return x.id === aid; });
-            if (!dr || !Array.isArray(dr.rewriteVersions) || !dr.rewriteVersions[vidx]) return;
-            var rv = dr.rewriteVersions[vidx];
-            var nextTitle = (rv.title || (dr.titles && dr.titles[0]) || '').trim();
-            var nextBody = (rv.body || dr.body || '').trim();
-            stageLocalEdit(aid, { title: nextTitle, body: nextBody, activeVersionIdx: vidx });
-            renderModule3Drafts();
-            showToast('✨ 已切换至「' + (rv.label || ('第' + (vidx + 1) + '创')) + '」，点立即发布即按此版发稿');
-          };
-        });
-        wrap.querySelectorAll('input[id^="dtInput_"]').forEach(function (inp) {
-          inp.oninput = function () {
-            var aid = inp.id.replace('dtInput_', '');
-            var v = inp.value.trim();
-            var m = $('dtMeta_' + aid);
-            if (m) {
-              m.className = 'badge ' + (v.length <= 30 && v.length >= 8 ? 'ok' : (v.length > 30 ? 'warn' : 'wait'));
-              m.textContent = v.length + '/30字';
-            }
-            stageLocalEdit(aid, { title: v });
-          };
-        });
-        wrap.querySelectorAll('textarea[id^="dtBody_"]').forEach(function (ta) {
-          ta.oninput = function () {
-            var aid = ta.id.replace('dtBody_', '');
-            var el = $('dtBodyLen_' + aid);
-            if (el) el.textContent = String(ta.value.replace(/\s+/g, '').length);
-            stageLocalEdit(aid, { body: ta.value.trim() });
-          };
-        });
-        wrap.querySelectorAll('select[id^="dtAcc_"]').forEach(function (sel) {
-          sel.onchange = function () {
-            var aid = sel.id.replace('dtAcc_', '');
-            stageLocalEdit(aid, { targetAccountId: sel.value });
-            renderModule3Drafts();
-          };
-        });
-        wrap.querySelectorAll('[data-pick-acc]').forEach(function (btn) {
-          btn.onclick = function () {
-            var aid = btn.getAttribute('data-pick-acc');
-            var accId = btn.getAttribute('data-acc-id');
-            var sel = $('dtAcc_' + aid);
-            if (sel) sel.value = accId;
-            stageLocalEdit(aid, { targetAccountId: accId });
-            renderModule3Drafts();
-          };
-        });
-        wrap.querySelectorAll('[data-local-approve]').forEach(function (btn) {
-          btn.onclick = function () {
-            var aid = btn.getAttribute('data-local-approve');
-            var inp = $('dtInput_' + aid);
-            var ta = $('dtBody_' + aid);
-            var sel = $('dtAcc_' + aid);
-            var tVal = inp ? inp.value.trim() : '';
-            if (tVal && tVal.length > 30) {
-              showToast('⚠️ 标题超过30字，请缩短后再标记');
-              return;
-            }
-            var payload = {
-              articleId: aid,
-              title: tVal || undefined,
-              body: ta ? ta.value.trim() : undefined,
-              targetAccountId: sel ? sel.value : undefined,
-              reviewStatus: 'approved'
-            };
-            callAdminAction('PATCH', '/drafts/' + aid, payload, 'update_draft', payload, '☁️ 已标为「已审核」')
-              .then(function () {
-                var dr = allDrafts.find(function (x) { return x.id === aid; });
-                if (dr) dr.reviewStatus = 'approved';
-                delete pendingEdits[aid];
-                renderModule3Drafts();
-                showToast('☑️ 已标为「已审核」（可随时点立即发布或退回）');
-              })
-              .catch(function () {});
-          };
-        });
-        wrap.querySelectorAll('[data-local-reject]').forEach(function (btn) {
-          btn.onclick = function () {
-            var aid = btn.getAttribute('data-local-reject');
-            var inp = $('dtInput_' + aid);
-            var ta = $('dtBody_' + aid);
-            var sel = $('dtAcc_' + aid);
-            var payload = {
-              articleId: aid,
-              title: inp ? inp.value.trim() : undefined,
-              body: ta ? ta.value.trim() : undefined,
-              targetAccountId: sel ? sel.value : undefined,
-              reviewStatus: 'rejected'
-            };
-            callAdminAction('PATCH', '/drafts/' + aid, payload, 'update_draft', payload, '☁️ 已标记淘汰')
-              .then(function () {
-                var dr = allDrafts.find(function (x) { return x.id === aid; });
-                if (dr) dr.reviewStatus = 'rejected';
-                delete pendingEdits[aid];
-                renderModule3Drafts();
-                showToast('❌ 已标记为「已淘汰」（可在已淘汰中点退回）');
-              })
-              .catch(function () {});
-          };
-        });
+      function resolveImageUrlForDisplay(aid, slotIdx, rel, imgVer) {
+        var ovKey = aid + '_' + slotIdx;
+        if (localImageOverrides[ovKey]) return localImageOverrides[ovKey];
+        if (!rel) return '';
+        return (pcOnline ? (LOCAL_BASE + '/toutiao/' + rel) : ('./' + rel)) + (imgVer || '');
+      }
 
-        // Instant Click-to-Publish with 4-second anti-misclick grace countdown + immediate ↩️ 退回撤销!
-        function firePublishNow(aid, payload) {
-          if (instantGraceTimers[aid]) {
-            clearInterval(instantGraceTimers[aid].timerId);
-            delete instantGraceTimers[aid];
-          }
-          localQueueOverlay[aid] = 'queued';
-          renderModule3Drafts();
-          waitPendingImagesForArticle(aid).then(function () {
-            return callAdminAction(
-              'POST',
-              '/drafts/' + encodeURIComponent(aid) + '/publish-now',
-              payload,
-              'publish_now',
-              payload,
-              '🚀 已发送「立即发布」指令，家里电脑 6 秒内响应（多篇按随机拟人间隔发布）！'
-            );
+      function resolveDraftEffectiveStateGlobal(d) {
+        var accs = (adminState && adminState.accounts) || [];
+        var isPubAcc = accs.some(function (a) { return Array.isArray(a.publishedIds) && a.publishedIds.indexOf(d.id) !== -1; });
+        if (isPubAcc || d.publishState === 'published') return 'published';
+        if (instantGraceTimers[d.id]) return 'grace';
+        if (d.publishState === 'publishing') return 'publishing';
+        if (d.publishState === 'queued' || localQueueOverlay[d.id] === 'queued') return 'queued';
+        var locRev = pendingEdits[d.id] && pendingEdits[d.id].reviewStatus;
+        var rev = locRev || d.reviewStatus || 'pending';
+        if (rev === 'rejected') return 'rejected';
+        if (rev === 'approved') return 'approved';
+        return 'pending';
+      }
+
+      function stageLocalEditGlobal(aid, patch) {
+        var allDrafts = (adminState && adminState.drafts) || [];
+        var dr = allDrafts.find(function (x) { return x.id === aid; });
+        var cur = pendingEdits[aid] || {
+          title: (dr && dr.titles && dr.titles[0]) || '',
+          body: (dr && dr.body) || '',
+          targetAccountId: (dr && dr.targetAccountId) || 'acc_yisilu',
+          reviewStatus: (dr && dr.reviewStatus) || 'pending'
+        };
+        pendingEdits[aid] = Object.assign({}, cur, patch);
+        updateBatchBarCounters();
+      }
+
+      function performSetCoverImage(aid, slot) {
+        var allDrafts = (adminState && adminState.drafts) || [];
+        var dr = allDrafts.find(function (x) { return x.id === aid; });
+        if (!dr || !Array.isArray(dr.images) || slot <= 0 || slot >= dr.images.length) return;
+        var ver = String(Date.now());
+        var img0El = $('dimg_' + aid + '_0');
+        var imgSEl = $('dimg_' + aid + '_' + slot);
+        var ov0 = localImageOverrides[aid + '_0'] || (img0El ? img0El.src : '');
+        var ovS = localImageOverrides[aid + '_' + slot] || (imgSEl ? imgSEl.src : '');
+        if (ovS) localImageOverrides[aid + '_0'] = ovS; else delete localImageOverrides[aid + '_0'];
+        if (ov0) localImageOverrides[aid + '_' + slot] = ov0; else delete localImageOverrides[aid + '_' + slot];
+        var tmpPath = dr.images[0];
+        dr.images[0] = dr.images[slot];
+        dr.images[slot] = tmpPath;
+        dr.userEditedImages = true;
+        dr.imageVersion = ver;
+        localImageListOverrides[aid] = dr.images.slice();
+        renderModule3Drafts();
+        if (activeDetailArticleId === aid) renderDetailReviewPage();
+        showToast('⭐ 已即时设为封面，正在后台同步...');
+        enqueueImageCloudTask(aid, '设封面', function () {
+          return callAdminAction('POST', '/drafts/' + aid + '/image', { slotIndex: slot, action: 'set_cover', imageVersion: ver }, 'sync_edited_image', { articleId: aid, slotIndex: slot, action: 'set_cover', imageVersion: ver }, '☁️ 设封面指令已排队同步');
+        });
+      }
+
+      function performDeleteImage(aid, slot) {
+        var allDrafts = (adminState && adminState.drafts) || [];
+        var dr = allDrafts.find(function (x) { return x.id === aid; });
+        if (!dr || !Array.isArray(dr.images) || dr.images.length <= 1 || slot >= dr.images.length) return false;
+        if (!confirm('确认删除第 ' + (slot + 1) + ' 张配图？发布时将不再使用此图。')) return false;
+        var ver = String(Date.now());
+        var oldLen = dr.images.length;
+        var keptOvs = [];
+        for (var k = 0; k < oldLen; k++) {
+          if (k === slot) continue;
+          var curEl = $('dimg_' + aid + '_' + k);
+          keptOvs.push(localImageOverrides[aid + '_' + k] || (curEl ? curEl.src : ''));
+        }
+        for (var k2 = 0; k2 < 3; k2++) delete localImageOverrides[aid + '_' + k2];
+        keptOvs.forEach(function (u, newIdx) {
+          if (u) localImageOverrides[aid + '_' + newIdx] = u;
+        });
+        dr.images.splice(slot, 1);
+        dr.userEditedImages = true;
+        dr.imageVersion = ver;
+        localImageListOverrides[aid] = dr.images.slice();
+        renderModule3Drafts();
+        if (activeDetailArticleId === aid) renderDetailReviewPage();
+        showToast('🗑️ 已即时删除第 ' + (slot + 1) + ' 张，前面改好的图完全保留，后台同步中...');
+        enqueueImageCloudTask(aid, '删图', function () {
+          return callAdminAction('POST', '/drafts/' + aid + '/image', { slotIndex: slot, action: 'delete', imageVersion: ver }, 'sync_edited_image', { articleId: aid, slotIndex: slot, action: 'delete', imageVersion: ver }, '☁️ 删图指令已排队同步');
+        });
+        return true;
+      }
+
+      function firePublishNowGlobal(aid, payload) {
+        if (instantGraceTimers[aid]) {
+          clearInterval(instantGraceTimers[aid].timerId);
+          delete instantGraceTimers[aid];
+        }
+        localQueueOverlay[aid] = 'queued';
+        renderModule3Drafts();
+        if (activeDetailArticleId === aid) renderDetailReviewPage();
+        waitPendingImagesForArticle(aid).then(function () {
+          return callAdminAction(
+            'POST',
+            '/drafts/' + encodeURIComponent(aid) + '/publish-now',
+            payload,
+            'publish_now',
+            payload,
+            '🚀 已发送「立即发布」指令，家里电脑 6 秒内响应！'
+          );
+        })
+          .then(function (r) {
+            delete pendingEdits[aid];
+            if (r && r.via === 'pc') {
+              showToast('🚀 已启动发布！多号将按全局互斥随机错峰发布');
+              fetchAdminState(true);
+            }
           })
-            .then(function (r) {
-              delete pendingEdits[aid];
-              if (r && r.via === 'pc') {
-                showToast('🚀 已启动发布！多篇连点将按随机拟人间隔错峰发布');
-                fetchAdminState(true);
-              }
-            })
-            .catch(function (err) {
-              delete localQueueOverlay[aid];
-              renderModule3Drafts();
-              if (err && err.message) showToast('⚠️ ' + err.message);
-            });
-        }
-
-        wrap.querySelectorAll('[data-publish-now]').forEach(function (btn) {
-          btn.onclick = function () {
-            var aid = btn.getAttribute('data-publish-now');
-            var inp = $('dtInput_' + aid);
-            var ta = $('dtBody_' + aid);
-            var sel = $('dtAcc_' + aid);
-            var tVal = inp ? inp.value.trim() : '';
-            if (!tVal || tVal.length > 30) {
-              showToast('⚠️ 标题为空或超过30字（当前 ' + tVal.length + ' 字），请修改后再发布');
-              return;
-            }
-            var payload = {
-              articleId: aid,
-              accountId: sel ? sel.value : '',
-              title: tVal,
-              body: ta ? ta.value.trim() : ''
-            };
-            var g = { secLeft: 4, payload: payload, timerId: null };
-            instantGraceTimers[aid] = g;
-            g.timerId = setInterval(function () {
-              g.secLeft -= 1;
-              if (g.secLeft <= 0) {
-                firePublishNow(aid, g.payload);
-              } else {
-                renderModule3Drafts();
-              }
-            }, 1000);
+          .catch(function (err) {
+            delete localQueueOverlay[aid];
             renderModule3Drafts();
-            showToast('⏳ 4秒后立即发布，误触请立刻点右侧「↩️ 退回撤销」');
-          };
-        });
+            if (activeDetailArticleId === aid) renderDetailReviewPage();
+            if (err && err.message) showToast('⚠️ ' + err.message);
+          });
+      }
 
-        wrap.querySelectorAll('[data-publish-skip]').forEach(function (btn) {
-          btn.onclick = function () {
-            var aid = btn.getAttribute('data-publish-skip');
-            var g = instantGraceTimers[aid];
-            if (g) firePublishNow(aid, g.payload);
-          };
-        });
-
-        wrap.querySelectorAll('[data-revert-draft]').forEach(function (btn) {
-          btn.onclick = function () {
-            var aid = btn.getAttribute('data-revert-draft');
-            // 1) If still inside 4s local grace window, cancel in 0ms with zero network call!
-            if (instantGraceTimers[aid]) {
-              clearInterval(instantGraceTimers[aid].timerId);
-              delete instantGraceTimers[aid];
-              delete localQueueOverlay[aid];
-              renderModule3Drafts();
-              showToast('↩️ 已秒速退回撤销，未发送发布！');
-              return;
-            }
-            // 2) Otherwise cancel from PC queue or revert approved/rejected back to pending
-            btn.disabled = true;
-            callAdminAction(
-              'POST',
-              '/drafts/' + encodeURIComponent(aid) + '/revert',
-              { articleId: aid },
-              'revert_draft',
-              { articleId: aid },
-              '↩️ 已下发退回指令，正在撤出队列并恢复待审核'
-            )
-              .then(function (r) {
-                delete localQueueOverlay[aid];
-                delete pendingEdits[aid];
-                var dr = allDrafts.find(function (x) { return x.id === aid; });
-                if (dr) { dr.reviewStatus = 'pending'; dr.publishState = 'pending'; }
-                renderModule3Drafts();
-                if (r && r.via === 'pc') {
-                  showToast('↩️ 已退回「待审核」状态');
-                  fetchAdminState(true);
-                }
-              })
-              .catch(function (err) {
-                if (err && err.message) showToast('⚠️ ' + err.message);
-              })
-              .finally(function () { btn.disabled = false; });
-          };
-        });
-
-        // Render live bottom-right zoom inspection strip for every draft image!
-        function drawBottomRightPreview(imgEl) {
-          var idParts = imgEl.id.replace(/^dimg_/, '');
-          var lastUs = idParts.lastIndexOf('_');
-          var aid = idParts.slice(0, lastUs);
-          var ii = idParts.slice(lastUs + 1);
-          var cv = $('dbr_' + aid + '_' + ii);
-          var resEl = $('dres_' + aid + '_' + ii);
-          var w = imgEl.naturalWidth || 0;
-          var h = imgEl.naturalHeight || 0;
-          if (resEl && w > 0) resEl.textContent = w + ' × ' + h + ' px（点击图片可裁剪/滤镜）';
-          if (!cv || w < 20 || h < 20) return;
-          try {
-            var ctx = cv.getContext('2d');
-            var sw = Math.max(40, Math.round(w * 0.34));
-            var sh = Math.max(30, Math.round(h * 0.26));
-            var sx = w - sw;
-            var sy = h - sh;
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(0, 0, cv.width, cv.height);
-            ctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
-          } catch (e) {}
+      // ===== DEDICATED FULL-SCREEN DETAIL REVIEW PAGE =====
+      function openDetailReviewPage(aid, fromStep) {
+        if (!aid) return;
+        if (!fromStep) {
+          savedListScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+          try { history.pushState({ toutiaoDetail: aid }, '', '#review=' + encodeURIComponent(aid)); } catch (e) {}
         }
-        wrap.querySelectorAll('img[id^="dimg_"]').forEach(function (im) {
-          im.onerror = function () {
-            var step = Number(im.getAttribute('data-fb-step') || '0');
-            var rel = im.getAttribute('data-rel-src') || '';
-            var ver = im.getAttribute('data-img-ver') || '';
-            var idParts = im.id.replace(/^dimg_/, '');
-            var lastUs = idParts.lastIndexOf('_');
-            var aid = idParts.slice(0, lastUs);
-            var ii = idParts.slice(lastUs + 1);
-            var resEl = $('dres_' + aid + '_' + ii);
-            if (!rel) return;
-            if (step === 0 && !pcOnline) {
-              im.setAttribute('data-fb-step', '1');
-              if (resEl) resEl.textContent = '切换加速节点加载中...';
-              im.src = 'https://cdn.jsdelivr.net/gh/' + GH_REPO + '@main/' + rel + ver;
-            } else if (step === 1 && !pcOnline) {
-              im.setAttribute('data-fb-step', '2');
-              if (resEl) resEl.textContent = '切换备用节点加载中...';
-              im.src = 'https://raw.githubusercontent.com/' + GH_REPO + '/main/' + rel + ver;
-            } else {
-              if (resEl) {
-                resEl.innerHTML = '<span style="color:#b42318;cursor:pointer;text-decoration:underline;" data-retry-img="' + escapeHtml(im.id) + '">⚠️ 加载超时，点此重试</span>';
-                var retrySpan = resEl.querySelector('[data-retry-img]');
-                if (retrySpan) {
-                  retrySpan.onclick = function (ev) {
-                    ev.stopPropagation();
-                    im.setAttribute('data-fb-step', '0');
-                    resEl.textContent = '重新加载中...';
-                    im.src = (pcOnline ? (LOCAL_BASE + '/toutiao/' + rel) : ('./' + rel)) + '?r=' + Date.now();
-                  };
+        activeDetailArticleId = aid;
+        if ($('mainTopbar')) $('mainTopbar').classList.add('hidden');
+        if ($('mainShell')) $('mainShell').classList.add('hidden');
+        if ($('detailReviewPage')) $('detailReviewPage').classList.remove('hidden');
+        renderDetailReviewPage();
+        window.scrollTo(0, 0);
+      }
+
+      function closeDetailReviewPage(fromPopState) {
+        if (!activeDetailArticleId) return;
+        activeDetailArticleId = '';
+        if ($('detailReviewPage')) $('detailReviewPage').classList.add('hidden');
+        if ($('mainTopbar')) $('mainTopbar').classList.remove('hidden');
+        if ($('mainShell')) $('mainShell').classList.remove('hidden');
+        renderModule3Drafts();
+        setTimeout(function () { window.scrollTo(0, savedListScrollY || 0); }, 20);
+        if (!fromPopState && location.hash && location.hash.indexOf('#review=') === 0) {
+          try { history.back(); } catch (e) {}
+        }
+      }
+
+      window.addEventListener('popstate', function () {
+        if (!$('imgLightboxModal').classList.contains('hidden')) {
+          closeImageLightbox();
+          return;
+        }
+        if (activeDetailArticleId) {
+          closeDetailReviewPage(true);
+        }
+      });
+
+      if ($('btnBackToList')) $('btnBackToList').onclick = function () { closeDetailReviewPage(false); };
+      if ($('btnDetailPrev')) $('btnDetailPrev').onclick = function () { stepDetailArticle(-1); };
+      if ($('btnDetailNext')) $('btnDetailNext').onclick = function () { stepDetailArticle(1); };
+
+      function stepDetailArticle(delta) {
+        if (!activeDetailArticleId || !lastFilteredDrafts.length) return;
+        var idx = lastFilteredDrafts.findIndex(function (x) { return x.id === activeDetailArticleId; });
+        var nextIdx = idx + delta;
+        if (nextIdx < 0 || nextIdx >= lastFilteredDrafts.length) {
+          showToast(delta < 0 ? '已经是第 1 篇了' : '已经是最后一篇了');
+          return;
+        }
+        currentPage = Math.floor(nextIdx / PAGE_SIZE) + 1;
+        openDetailReviewPage(lastFilteredDrafts[nextIdx].id, true);
+      }
+
+      function renderDetailReviewPage() {
+        var aid = activeDetailArticleId;
+        if (!aid) return;
+        var allDrafts = (adminState && adminState.drafts) || [];
+        var d = allDrafts.find(function (x) { return x.id === aid; });
+        if (!d) {
+          closeDetailReviewPage(true);
+          return;
+        }
+        var accs = (adminState && adminState.accounts) || [];
+        var accNameMap = {};
+        accs.forEach(function (a) { accNameMap[a.id] = a.name.replace(/（待登录绑定）/, ''); });
+        var activeAccList = accs.filter(function (a) { return a.status === 'active'; });
+        var defaultActiveAccId = activeAccList.length ? activeAccList[0].id : (accs[0] ? accs[0].id : '');
+
+        var fIdx = lastFilteredDrafts.findIndex(function (x) { return x.id === aid; });
+        if ($('detailPosLabel')) {
+          $('detailPosLabel').textContent = (fIdx >= 0 ? ('第 ' + (fIdx + 1) + ' / ' + lastFilteredDrafts.length + ' 篇') : '文章审核详情');
+        }
+        if ($('btnDetailPrev')) $('btnDetailPrev').disabled = (fIdx <= 0);
+        if ($('btnDetailNext')) $('btnDetailNext').disabled = (fIdx < 0 || fIdx >= lastFilteredDrafts.length - 1);
+
+        var local = pendingEdits[d.id] || null;
+        var t0 = (local && local.title !== undefined) ? local.title : ((d.titles && d.titles[0]) || '');
+        var effState = resolveDraftEffectiveStateGlobal(d);
+        var isPub = effState === 'published';
+        var graceObj = instantGraceTimers[d.id] || null;
+        var firstActAcc = activeAccList[0] || accs[0];
+        var assignedAccId = (local && local.targetAccountId) || ((d.targetAccountId && d.targetAccountId !== 'ALL') ? d.targetAccountId : (firstActAcc ? firstActAcc.id : 'acc_3'));
+
+        var blockedAccSet = {};
+        (d.blockedAccountIds || []).forEach(function (bid) { blockedAccSet[bid] = true; });
+        var pickableAccs = activeAccList.length ? activeAccList : accs;
+        var isAssignedOk = pickableAccs.some(function (a) { return a.id === assignedAccId && !blockedAccSet[a.id]; });
+        var firstUnblocked = pickableAccs.find(function (a) { return !blockedAccSet[a.id]; });
+        var effectiveTargetAccId = isAssignedOk ? assignedAccId : (firstUnblocked ? firstUnblocked.id : (defaultActiveAccId || assignedAccId));
+        var effectiveTargetName = accNameMap[effectiveTargetAccId] || effectiveTargetAccId;
+        var targetBlocked = !!blockedAccSet[effectiveTargetAccId];
+
+        var pubHm = d.publishedAt ? String(d.publishedAt).slice(11, 16) : '';
+        var revBadge = isPub
+          ? ('<span class="badge ok">✅ 已发布' + (pubHm ? (' ' + pubHm) : '') + '</span>')
+          : (effState === 'publishing'
+            ? '<span class="badge blue">🚀 正在发布...</span>'
+            : (effState === 'grace'
+              ? ('<span class="badge wait">⏳ ' + (graceObj ? graceObj.secLeft : 4) + '秒后发</span>')
+              : (effState === 'queued'
+                ? '<span class="badge wait">⏳ 排队待发</span>'
+                : (effState === 'approved'
+                  ? '<span class="badge ok">📋 待发布列表</span>'
+                  : (effState === 'rejected' ? '<span class="badge warn">❌ 已淘汰</span>' : '<span class="badge blue">📝 待审核</span>')))));
+        var editionBadge = d.creativeEdition ? ('<span class="badge" style="background:#f5f3ff;color:#5b21b6;border-color:#ddd6fe;">✨ ' + escapeHtml(d.creativeEdition) + '</span>') : '';
+        var imgEditedBadge = d.userEditedImages ? '<span class="badge ok">🎨 已改图</span>' : '';
+
+        var fmtHot = function (n) { n = Number(n || 0); return n >= 10000 ? ((n / 10000).toFixed(1) + '万') : (n > 0 ? String(n) : ''); };
+        var srcBits = [];
+        if (d.sourceReadCount > 0) srcBits.push('原爆文 ' + fmtHot(d.sourceReadCount) + '读');
+        if (d.sourceName) srcBits.push(d.sourceName);
+        if (d.harvestSlot) srcBits.push(d.harvestSlot + '档抓');
+        var srcLine = srcBits.length
+          ? '<div style="font-size:11.5px;color:#475569;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">' +
+              '<span>🔥 ' + escapeHtml(srcBits.join(' · ')) + '</span>' +
+              (d.originUrl ? ('<a href="' + escapeHtml(d.originUrl) + '" target="_blank" rel="noopener" style="color:var(--primary-deep);text-decoration:none;font-weight:700;">核对原文 ↗</a>') : '') +
+            '</div>'
+          : '';
+
+        var chips = (d.titles || []).map(function (t, ti) {
+          return '<button type="button" class="title-chip' + (t === t0 ? ' active' : '') + '" data-pick-title="' + escapeHtml(d.id) + '" data-tidx="' + ti + '">' +
+            (ti === 0 ? '★ 主标题：' : ('备选' + (ti + 1) + '：')) + escapeHtml(t) + ' (' + t.length + '字)' +
+          '</button>';
+        }).join('');
+
+        var rvs = Array.isArray(d.rewriteVersions) ? d.rewriteVersions : [];
+        var activeVIdx = (local && local.activeVersionIdx !== undefined) ? local.activeVersionIdx : (Number(d.activeVersionIdx) || 0);
+        var rewriteBarHtml = (!isPub && rvs.length > 1)
+          ? ('<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:6px 0;padding:6px 8px;border-radius:8px;background:#f5f3ff;border:1px solid #ddd6fe;">' +
+              '<span style="font-size:11px;font-weight:800;color:#5b21b6;">✨ 切换视角：</span>' +
+              rvs.map(function (rv, vi) {
+                var isOn = vi === activeVIdx;
+                return '<button type="button" class="pill-btn' + (isOn ? ' primary' : '') + '" data-pick-ver="' + escapeHtml(d.id) + '" data-vidx="' + vi + '">' +
+                  (isOn ? '✅ ' : '') + escapeHtml(rv.label || ('第' + (vi + 1) + '创')) +
+                '</button>';
+              }).join('') +
+            '</div>')
+          : '';
+
+        var targetAccPills = (!isPub && pickableAccs.length > 1)
+          ? ('<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:7px 9px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">' +
+              '<span style="font-size:11px;font-weight:700;color:#475569;">发到哪个号（同源限发1版）：</span>' +
+              pickableAccs.map(function (a) {
+                var isBlk = !!blockedAccSet[a.id];
+                var selThis = !isBlk && (a.id === effectiveTargetAccId);
+                if (isBlk) {
+                  return '<button type="button" class="pill-btn" disabled style="opacity:0.45;text-decoration:line-through;cursor:not-allowed;">🚫 ' + escapeHtml(accNameMap[a.id]) + '(已发同源)</button>';
                 }
-              }
+                return '<button type="button" class="pill-btn' + (selThis ? ' primary' : '') + '" data-pick-acc="' + escapeHtml(d.id) + '" data-acc-id="' + escapeHtml(a.id) + '">' +
+                  (selThis ? '✅ ' : '👤 ') + escapeHtml(accNameMap[a.id]) +
+                '</button>';
+              }).join('') +
+            '</div>')
+          : '';
+
+        var posLabels = ['图1 (封面)', '图2', '图3'];
+        var imgVer = d.imageVersion ? ('?v=' + encodeURIComponent(d.imageVersion)) : '';
+        var imgsHtml = (d.images || []).slice(0, 3).map(function (src, ii) {
+          var imgUrl = resolveImageUrlForDisplay(d.id, ii, src, imgVer);
+          var canDel = (d.images || []).length > 1 && !isPub;
+          var canCover = ii > 0 && !isPub;
+          return '<div class="draft-img-item">' +
+            '<div class="draft-img-stage" data-open-lb="' + escapeHtml(d.id) + '" data-slot="' + ii + '">' +
+              '<span class="draft-img-badge">' + (posLabels[ii] || ('图' + (ii + 1))) + ' · 点图放大滑看水印</span>' +
+              '<img id="dimg_' + escapeHtml(d.id) + '_' + ii + '" decoding="async" data-rel-src="' + escapeHtml(src) + '" data-img-ver="' + escapeHtml(imgVer) + '" data-fb-step="0" src="' + escapeHtml(imgUrl) + '" />' +
+            '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fffbeb;border-top:1px dashed #f59e0b;font-size:11px;color:#92400e;">' +
+              '<span id="dres_' + escapeHtml(d.id) + '_' + ii + '">加载高清图中...</span>' +
+              '<button type="button" class="pill-btn soft" data-open-lb="' + escapeHtml(d.id) + '" data-slot="' + ii + '">🔍 全屏放大滑看</button>' +
+            '</div>' +
+            (isPub ? '' : (
+              '<div class="draft-img-actions">' +
+                '<button type="button" class="btn primary" data-edit-img="' + escapeHtml(d.id) + '" data-slot="' + ii + '">✂️ 裁剪/去水印/滤镜</button>' +
+                (canCover ? ('<button type="button" class="btn soft" data-cover-img="' + escapeHtml(d.id) + '" data-slot="' + ii + '">⭐ 设封面</button>') : '') +
+                (canDel ? ('<button type="button" class="btn" data-del-img="' + escapeHtml(d.id) + '" data-slot="' + ii + '">🗑️ 删图</button>') : '') +
+              '</div>'
+            )) +
+          '</div>';
+        }).join('');
+
+        var fullBody = (local && local.body !== undefined) ? local.body : (d.body || d.bodyPreview || '');
+        var bodyLen = fullBody.replace(/\s+/g, '').length;
+
+        var bodyBox = $('detailReviewBody');
+        bodyBox.innerHTML = '<div class="card" style="padding:12px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px;">' +
+            '<span style="font-size:11.5px;font-weight:700;color:var(--primary-deep);">' + escapeHtml(d.category) + ' · ' + escapeHtml(String(d.createdAt || '').slice(5)) + ' · ' + bodyLen + '字</span>' +
+            '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">' + editionBadge + '<span class="badge blue">' + escapeHtml(effectiveTargetName) + '</span>' + revBadge + imgEditedBadge + '</div>' +
+          '</div>' +
+          srcLine +
+          '<div style="font-size:12px;font-weight:800;color:var(--text);margin:4px 0;">🖼️ 配图审验（点任意图全屏放大、左右滑动查四季水印）</div>' +
+          '<div class="draft-imgs">' + imgsHtml + '</div>' +
+          targetAccPills +
+          rewriteBarHtml +
+          '<div style="display:flex;gap:6px;align-items:center;margin-top:8px;">' +
+            '<input id="dtInput_' + escapeHtml(d.id) + '" class="input" style="flex:1;padding:7px 9px;font-size:13px;font-weight:700;" value="' + escapeHtml(t0) + '" maxlength="30"' + (isPub ? ' disabled' : '') + ' />' +
+            '<span id="dtMeta_' + escapeHtml(d.id) + '" class="badge ' + (t0.length <= 30 ? 'ok' : 'warn') + '">' + t0.length + '/30字</span>' +
+          '</div>' +
+          '<div style="margin-top:6px;">' + chips + '</div>' +
+          '<details style="margin-top:8px;">' +
+            '<summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--primary-deep);user-select:none;">📝 展开查看/修改正文（<span id="dtBodyLen_' + escapeHtml(d.id) + '">' + bodyLen + '</span> 字）</summary>' +
+            '<textarea id="dtBody_' + escapeHtml(d.id) + '" class="input" rows="7" style="margin-top:6px;font-size:12.5px;line-height:1.68;resize:vertical;"' + (isPub ? ' disabled' : '') + '>' + escapeHtml(fullBody) + '</textarea>' +
+          '</details>' +
+        '</div>';
+
+        // Sticky bottom action bar inside Detail Review Page
+        var actBox = $('detailBottomActions');
+        if (isPub) {
+          actBox.innerHTML = '<div style="flex:1;text-align:center;color:#1e5f4d;font-size:12px;font-weight:800;">✅ 已发布' + (d.publishedAt ? ('（' + escapeHtml(d.publishedAt) + '）') : '') + ' · 🔒 全站已锁</div>';
+        } else if (effState === 'publishing') {
+          actBox.innerHTML = '<div style="flex:1;text-align:center;color:var(--primary-deep);font-size:12px;font-weight:800;">🚀 后台正在发布至「' + escapeHtml(effectiveTargetName) + '」...</div>';
+        } else if (effState === 'grace') {
+          actBox.innerHTML =
+            '<button type="button" class="btn primary" style="flex:1.4;" data-publish-skip="' + escapeHtml(d.id) + '">⚡ 立刻发（' + (graceObj ? graceObj.secLeft : 4) + 's）</button>' +
+            '<button type="button" class="btn" style="flex:1;background:#fff1f2;border-color:#fda4af;color:#be123c;font-weight:800;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 退回撤销</button>';
+        } else if (effState === 'queued') {
+          actBox.innerHTML =
+            '<button type="button" class="btn soft" style="flex:1.3;" disabled>⏳ 已排队待发至「' + escapeHtml(effectiveTargetName) + '」</button>' +
+            '<button type="button" class="btn" style="flex:1;background:#fff1f2;border-color:#fda4af;color:#be123c;font-weight:800;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 撤出队列</button>';
+        } else {
+          actBox.innerHTML =
+            '<button type="button" class="btn primary" style="flex:1.4;font-weight:800;" data-publish-now="' + escapeHtml(d.id) + '" data-target-acc="' + escapeHtml(effectiveTargetAccId) + '"' + (targetBlocked ? ' disabled' : '') + '>' + (targetBlocked ? '🚫 已发同源' : ('🚀 立即发「' + escapeHtml(effectiveTargetName) + '」')) + '</button>' +
+            (effState !== 'approved' ? ('<button type="button" class="btn sage" style="flex:1;" data-local-approve="' + escapeHtml(d.id) + '" data-target-acc="' + escapeHtml(effectiveTargetAccId) + '"' + (targetBlocked ? ' disabled' : '') + '>📋 入待发</button>') : '') +
+            (effState !== 'rejected' ? ('<button type="button" class="btn" data-local-reject="' + escapeHtml(d.id) + '">❌ 淘汰</button>') : '') +
+            ((effState === 'approved' || effState === 'rejected') ? ('<button type="button" class="btn" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 退回</button>') : '');
+        }
+
+        // Bind detail page image loaders & lightbox triggers
+        bodyBox.querySelectorAll('img[id^="dimg_"]').forEach(function (im) {
+          var idParts = im.id.replace(/^dimg_/, '');
+          var lastUs = idParts.lastIndexOf('_');
+          var ii = idParts.slice(lastUs + 1);
+          var resEl = $('dres_' + d.id + '_' + ii);
+          attachSmartImgFallback(im, function (msg) {
+            if (!resEl) return;
+            if (msg === 'RETRY') {
+              resEl.innerHTML = '<span style="color:#b42318;cursor:pointer;text-decoration:underline;">⚠️ 点此重试加载</span>';
+              resEl.onclick = function () {
+                im.setAttribute('data-fb-step', '0');
+                resEl.textContent = '重新加载中...';
+                im.src = resolveImageUrlForDisplay(d.id, Number(ii), im.getAttribute('data-rel-src'), '?r=' + Date.now());
+              };
+            } else {
+              resEl.textContent = msg;
             }
-          };
-          if (im.complete && im.naturalWidth > 0) drawBottomRightPreview(im);
-          else im.onload = function () { drawBottomRightPreview(im); };
+          });
+          function markRes() {
+            if (resEl && im.naturalWidth > 0) resEl.textContent = '📐 ' + im.naturalWidth + ' × ' + im.naturalHeight + ' px（点图放大查水印）';
+          }
+          if (im.complete && im.naturalWidth > 0) markRes();
+          else im.onload = markRes;
         });
 
-        // Bind Mobile Image Editor / Set Cover / Delete Image buttons
-        wrap.querySelectorAll('[data-edit-img]').forEach(function (el) {
+        bodyBox.querySelectorAll('[data-open-lb]').forEach(function (el) {
+          el.onclick = function () {
+            openImageLightbox(el.getAttribute('data-open-lb'), Number(el.getAttribute('data-slot') || 0));
+          };
+        });
+        bodyBox.querySelectorAll('[data-edit-img]').forEach(function (el) {
           el.onclick = function () {
             openImageEditor(el.getAttribute('data-edit-img'), Number(el.getAttribute('data-slot') || 0));
           };
         });
-        wrap.querySelectorAll('[data-cover-img]').forEach(function (btn) {
+        bodyBox.querySelectorAll('[data-cover-img]').forEach(function (btn) {
+          btn.onclick = function () { performSetCoverImage(btn.getAttribute('data-cover-img'), Number(btn.getAttribute('data-slot') || 0)); };
+        });
+        bodyBox.querySelectorAll('[data-del-img]').forEach(function (btn) {
+          btn.onclick = function () { performDeleteImage(btn.getAttribute('data-del-img'), Number(btn.getAttribute('data-slot') || 0)); };
+        });
+        bodyBox.querySelectorAll('[data-pick-title]').forEach(function (btn) {
           btn.onclick = function () {
-            var aid = btn.getAttribute('data-cover-img');
-            var slot = Number(btn.getAttribute('data-slot') || 0);
-            var dr = allDrafts.find(function (x) { return x.id === aid; });
-            if (!dr || !Array.isArray(dr.images) || slot <= 0 || slot >= dr.images.length) return;
-            var ver = String(Date.now());
-            // Swap localImageOverrides cleanly so previously edited images NEVER revert!
-            var img0El = $('dimg_' + aid + '_0');
-            var imgSEl = $('dimg_' + aid + '_' + slot);
-            var ov0 = localImageOverrides[aid + '_0'] || (img0El ? img0El.src : '');
-            var ovS = localImageOverrides[aid + '_' + slot] || (imgSEl ? imgSEl.src : '');
-            if (ovS) localImageOverrides[aid + '_0'] = ovS; else delete localImageOverrides[aid + '_0'];
-            if (ov0) localImageOverrides[aid + '_' + slot] = ov0; else delete localImageOverrides[aid + '_' + slot];
-            var tmpPath = dr.images[0];
-            dr.images[0] = dr.images[slot];
-            dr.images[slot] = tmpPath;
-            dr.userEditedImages = true;
-            dr.imageVersion = ver;
-            localImageListOverrides[aid] = dr.images.slice();
-            renderModule3Drafts();
-            showToast('⭐ 已即时设为封面，正在后台同步...');
-            enqueueImageCloudTask(aid, '设封面', function () {
-              return callAdminAction('POST', '/drafts/' + aid + '/image', { slotIndex: slot, action: 'set_cover', imageVersion: ver }, 'sync_edited_image', { articleId: aid, slotIndex: slot, action: 'set_cover', imageVersion: ver }, '☁️ 设封面指令已排队同步');
-            });
+            var tidx = Number(btn.getAttribute('data-tidx'));
+            if (!d.titles || !d.titles[tidx]) return;
+            var inp = $('dtInput_' + d.id);
+            if (inp) { inp.value = d.titles[tidx]; inp.dispatchEvent(new Event('input')); }
+            renderDetailReviewPage();
           };
         });
-        wrap.querySelectorAll('[data-del-img]').forEach(function (btn) {
+        bodyBox.querySelectorAll('[data-pick-ver]').forEach(function (btn) {
           btn.onclick = function () {
-            var aid = btn.getAttribute('data-del-img');
-            var slot = Number(btn.getAttribute('data-slot') || 0);
-            var dr = allDrafts.find(function (x) { return x.id === aid; });
-            if (!dr || !Array.isArray(dr.images) || dr.images.length <= 1 || slot >= dr.images.length) return;
-            if (!confirm('确认删除第 ' + (slot + 1) + ' 张配图？发布时将不再使用此图。')) return;
-            var ver = String(Date.now());
-            // Shift localImageOverrides cleanly (NEVER wipe untouched edited images!)
-            var oldLen = dr.images.length;
-            var keptOvs = [];
-            for (var k = 0; k < oldLen; k++) {
-              if (k === slot) continue;
-              var curEl = $('dimg_' + aid + '_' + k);
-              keptOvs.push(localImageOverrides[aid + '_' + k] || (curEl ? curEl.src : ''));
+            var vidx = Number(btn.getAttribute('data-vidx') || 0);
+            if (!Array.isArray(d.rewriteVersions) || !d.rewriteVersions[vidx]) return;
+            var rv = d.rewriteVersions[vidx];
+            stageLocalEditGlobal(d.id, {
+              title: (rv.title || (d.titles && d.titles[0]) || '').trim(),
+              body: (rv.body || d.body || '').trim(),
+              activeVersionIdx: vidx
+            });
+            renderDetailReviewPage();
+            showToast('✨ 已切换至「' + (rv.label || ('第' + (vidx + 1) + '创')) + '」');
+          };
+        });
+        bodyBox.querySelectorAll('[data-pick-acc]').forEach(function (btn) {
+          btn.onclick = function () {
+            var accId = btn.getAttribute('data-acc-id');
+            stageLocalEditGlobal(d.id, { targetAccountId: accId });
+            renderDetailReviewPage();
+          };
+        });
+        var tInp = $('dtInput_' + d.id);
+        if (tInp) {
+          tInp.oninput = function () {
+            var v = tInp.value.trim();
+            var m = $('dtMeta_' + d.id);
+            if (m) {
+              m.className = 'badge ' + (v.length <= 30 && v.length >= 8 ? 'ok' : (v.length > 30 ? 'warn' : 'wait'));
+              m.textContent = v.length + '/30字';
             }
-            for (var k2 = 0; k2 < 3; k2++) delete localImageOverrides[aid + '_' + k2];
-            keptOvs.forEach(function (u, newIdx) {
-              if (u) localImageOverrides[aid + '_' + newIdx] = u;
-            });
-            dr.images.splice(slot, 1);
-            dr.userEditedImages = true;
-            dr.imageVersion = ver;
-            localImageListOverrides[aid] = dr.images.slice();
-            renderModule3Drafts();
-            showToast('🗑️ 已即时删除第 ' + (slot + 1) + ' 张，前面改好的图完全保留，后台同步中...');
-            enqueueImageCloudTask(aid, '删图', function () {
-              return callAdminAction('POST', '/drafts/' + aid + '/image', { slotIndex: slot, action: 'delete', imageVersion: ver }, 'sync_edited_image', { articleId: aid, slotIndex: slot, action: 'delete', imageVersion: ver }, '☁️ 删图指令已排队同步');
-            });
+            stageLocalEditGlobal(d.id, { title: v });
+          };
+        }
+        var bTa = $('dtBody_' + d.id);
+        if (bTa) {
+          bTa.oninput = function () {
+            var el = $('dtBodyLen_' + d.id);
+            if (el) el.textContent = String(bTa.value.replace(/\s+/g, '').length);
+            stageLocalEditGlobal(d.id, { body: bTa.value.trim() });
+          };
+        }
+
+        // Bind sticky bottom actions
+        actBox.querySelectorAll('[data-local-approve]').forEach(function (btn) {
+          btn.onclick = function () {
+            var inp = $('dtInput_' + d.id);
+            var ta = $('dtBody_' + d.id);
+            var tVal = inp ? inp.value.trim() : '';
+            if (tVal && tVal.length > 30) { showToast('⚠️ 标题超过30字，请缩短后再入待发'); return; }
+            var payload = {
+              articleId: d.id,
+              title: tVal || undefined,
+              body: ta ? ta.value.trim() : undefined,
+              targetAccountId: btn.getAttribute('data-target-acc') || effectiveTargetAccId,
+              reviewStatus: 'approved'
+            };
+            callAdminAction('PATCH', '/drafts/' + d.id, payload, 'update_draft', payload, '☁️ 已放入「待发布列表」')
+              .then(function () {
+                d.reviewStatus = 'approved';
+                d.targetAccountId = payload.targetAccountId;
+                delete pendingEdits[d.id];
+                renderModule3Drafts();
+                renderDetailReviewPage();
+                showToast('📋 已放入「待发布列表」（点左上角返回继续往下看）');
+              })
+              .catch(function () {});
+          };
+        });
+        actBox.querySelectorAll('[data-local-reject]').forEach(function (btn) {
+          btn.onclick = function () {
+            var payload = { articleId: d.id, reviewStatus: 'rejected' };
+            callAdminAction('PATCH', '/drafts/' + d.id, payload, 'update_draft', payload, '☁️ 已标记淘汰')
+              .then(function () {
+                d.reviewStatus = 'rejected';
+                delete pendingEdits[d.id];
+                renderModule3Drafts();
+                renderDetailReviewPage();
+                showToast('❌ 已标记淘汰');
+              })
+              .catch(function () {});
+          };
+        });
+        actBox.querySelectorAll('[data-publish-now]').forEach(function (btn) {
+          btn.onclick = function () {
+            var inp = $('dtInput_' + d.id);
+            var ta = $('dtBody_' + d.id);
+            var tVal = inp ? inp.value.trim() : '';
+            if (!tVal || tVal.length > 30) { showToast('⚠️ 标题为空或超过30字，请修改后再发'); return; }
+            var payload = {
+              articleId: d.id,
+              accountId: btn.getAttribute('data-target-acc') || effectiveTargetAccId,
+              title: tVal,
+              body: ta ? ta.value.trim() : ''
+            };
+            var g = { secLeft: 4, payload: payload, timerId: null };
+            instantGraceTimers[d.id] = g;
+            g.timerId = setInterval(function () {
+              g.secLeft -= 1;
+              if (g.secLeft <= 0) firePublishNowGlobal(d.id, g.payload);
+              else if (activeDetailArticleId === d.id) renderDetailReviewPage();
+            }, 1000);
+            renderDetailReviewPage();
+            showToast('⏳ 4秒后发布，误触请立刻点「↩️ 退回撤销」');
+          };
+        });
+        actBox.querySelectorAll('[data-publish-skip]').forEach(function (btn) {
+          btn.onclick = function () {
+            var g = instantGraceTimers[d.id];
+            if (g) firePublishNowGlobal(d.id, g.payload);
+          };
+        });
+        actBox.querySelectorAll('[data-revert-draft]').forEach(function (btn) {
+          btn.onclick = function () {
+            if (instantGraceTimers[d.id]) {
+              clearInterval(instantGraceTimers[d.id].timerId);
+              delete instantGraceTimers[d.id];
+              delete localQueueOverlay[d.id];
+              renderDetailReviewPage();
+              showToast('↩️ 已秒速退回撤销！');
+              return;
+            }
+            btn.disabled = true;
+            callAdminAction('POST', '/drafts/' + encodeURIComponent(d.id) + '/revert', { articleId: d.id }, 'revert_draft', { articleId: d.id }, '↩️ 已退回待审')
+              .then(function () {
+                delete localQueueOverlay[d.id];
+                delete pendingEdits[d.id];
+                d.reviewStatus = 'pending';
+                d.publishState = 'pending';
+                renderModule3Drafts();
+                renderDetailReviewPage();
+                showToast('↩️ 已退回「待审核」');
+              })
+              .catch(function (err) { if (err && err.message) showToast('⚠️ ' + err.message); })
+              .finally(function () { btn.disabled = false; });
           };
         });
       }
+
+      // ===== FULLSCREEN PINCH-ZOOM & HORIZONTAL SWIPE WATERMARK LIGHTBOX =====
+      var lbState = {
+        articleId: '',
+        slotIndex: 0,
+        scale: 1,
+        tx: 0,
+        ty: 0,
+        lastTapMs: 0,
+        dragging: false,
+        pinching: false,
+        startX: 0,
+        startY: 0,
+        baseTx: 0,
+        baseTy: 0,
+        pinchStartDist: 0,
+        pinchStartScale: 1
+      };
+
+      function applyLbTransform(animate) {
+        var img = $('lbImg');
+        if (!img) return;
+        img.style.transition = animate ? 'transform 0.18s ease-out' : 'none';
+        img.style.transform = 'translate3d(' + lbState.tx.toFixed(1) + 'px,' + lbState.ty.toFixed(1) + 'px,0) scale(' + lbState.scale.toFixed(3) + ')';
+        if ($('lbZoomHint')) {
+          $('lbZoomHint').textContent = lbState.scale > 1.05
+            ? ('放大 ' + lbState.scale.toFixed(1) + '× · 单指拖动查四角水印')
+            : '左右滑动切图 · 双指/双击放大查水印';
+        }
+      }
+
+      function clampLbPan() {
+        var stage = $('lbStage');
+        if (!stage) return;
+        if (lbState.scale <= 1.02) { lbState.scale = 1; lbState.tx = 0; lbState.ty = 0; return; }
+        var maxX = stage.clientWidth * (lbState.scale - 1) * 0.58;
+        var maxY = stage.clientHeight * (lbState.scale - 1) * 0.58;
+        lbState.tx = Math.max(-maxX, Math.min(maxX, lbState.tx));
+        lbState.ty = Math.max(-maxY, Math.min(maxY, lbState.ty));
+      }
+
+      function setLbCornerPreset(preset) {
+        var stage = $('lbStage');
+        var sw = stage ? stage.clientWidth : 360;
+        var sh = stage ? stage.clientHeight : 500;
+        if (preset === 'fit') {
+          lbState.scale = 1; lbState.tx = 0; lbState.ty = 0;
+        } else if (preset === 'z25') {
+          lbState.scale = 2.5; lbState.tx = 0; lbState.ty = 0;
+        } else {
+          lbState.scale = 2.8;
+          var dx = sw * 0.65;
+          var dy = sh * 0.42;
+          if (preset === 'br') { lbState.tx = -dx; lbState.ty = -dy; }
+          else if (preset === 'bl') { lbState.tx = dx; lbState.ty = -dy; }
+          else if (preset === 'tr') { lbState.tx = -dx; lbState.ty = dy; }
+          else if (preset === 'tl') { lbState.tx = dx; lbState.ty = dy; }
+          clampLbPan();
+        }
+        applyLbTransform(true);
+      }
+
+      function renderLightboxImage() {
+        var allDrafts = (adminState && adminState.drafts) || [];
+        var d = allDrafts.find(function (x) { return x.id === lbState.articleId; });
+        if (!d || !Array.isArray(d.images) || !d.images.length) { closeImageLightbox(); return; }
+        if (lbState.slotIndex >= d.images.length) lbState.slotIndex = d.images.length - 1;
+        if (lbState.slotIndex < 0) lbState.slotIndex = 0;
+
+        var rel = d.images[lbState.slotIndex];
+        var imgVer = d.imageVersion ? ('?v=' + encodeURIComponent(d.imageVersion)) : '';
+        var url = resolveImageUrlForDisplay(d.id, lbState.slotIndex, rel, imgVer);
+        var img = $('lbImg');
+        img.setAttribute('data-rel-src', rel);
+        img.setAttribute('data-img-ver', imgVer);
+        img.setAttribute('data-fb-step', '0');
+        attachSmartImgFallback(img, null);
+        img.src = url;
+
+        lbState.scale = 1; lbState.tx = 0; lbState.ty = 0;
+        applyLbTransform(false);
+
+        if ($('lbCounter')) $('lbCounter').textContent = '图 ' + (lbState.slotIndex + 1) + ' / ' + d.images.length;
+        if ($('btnLbPrev')) $('btnLbPrev').disabled = (lbState.slotIndex <= 0);
+        if ($('btnLbNext')) $('btnLbNext').disabled = (lbState.slotIndex >= d.images.length - 1);
+        var isPub = resolveDraftEffectiveStateGlobal(d) === 'published';
+        if ($('btnLbEdit')) $('btnLbEdit').classList.toggle('hidden', isPub);
+        if ($('btnLbCover')) $('btnLbCover').classList.toggle('hidden', isPub || lbState.slotIndex === 0);
+        if ($('btnLbDel')) $('btnLbDel').classList.toggle('hidden', isPub || d.images.length <= 1);
+      }
+
+      function openImageLightbox(aid, slotIdx) {
+        lbState.articleId = aid;
+        lbState.slotIndex = Number(slotIdx || 0);
+        $('imgLightboxModal').classList.remove('hidden');
+        renderLightboxImage();
+      }
+
+      function closeImageLightbox() {
+        $('imgLightboxModal').classList.add('hidden');
+      }
+
+      if ($('btnCloseLb')) $('btnCloseLb').onclick = closeImageLightbox;
+      if ($('btnLbPrev')) $('btnLbPrev').onclick = function () { lbState.slotIndex -= 1; renderLightboxImage(); };
+      if ($('btnLbNext')) $('btnLbNext').onclick = function () { lbState.slotIndex += 1; renderLightboxImage(); };
+      document.querySelectorAll('[data-lb-preset]').forEach(function (b) {
+        b.onclick = function () { setLbCornerPreset(b.getAttribute('data-lb-preset')); };
+      });
+      if ($('btnLbEdit')) $('btnLbEdit').onclick = function () {
+        var aid = lbState.articleId, slot = lbState.slotIndex;
+        closeImageLightbox();
+        openImageEditor(aid, slot);
+      };
+      if ($('btnLbCover')) $('btnLbCover').onclick = function () {
+        performSetCoverImage(lbState.articleId, lbState.slotIndex);
+        lbState.slotIndex = 0;
+        renderLightboxImage();
+      };
+      if ($('btnLbDel')) $('btnLbDel').onclick = function () {
+        if (performDeleteImage(lbState.articleId, lbState.slotIndex)) {
+          renderLightboxImage();
+        }
+      };
+
+      // Touch + Mouse gestures for Lightbox (Pinch-Zoom + Double-Tap + Pan + Left/Right Swipe!)
+      (function bindLbGestures() {
+        var stage = $('lbStage');
+        if (!stage) return;
+        function dist(t1, t2) {
+          var dx = t1.clientX - t2.clientX, dy = t1.clientY - t2.clientY;
+          return Math.sqrt(dx * dx + dy * dy);
+        }
+        stage.addEventListener('touchstart', function (e) {
+          if (e.target && e.target.tagName === 'BUTTON') return;
+          if (e.touches.length === 2) {
+            lbState.pinching = true;
+            lbState.dragging = false;
+            lbState.pinchStartDist = dist(e.touches[0], e.touches[1]);
+            lbState.pinchStartScale = lbState.scale;
+          } else if (e.touches.length === 1) {
+            var nowMs = Date.now();
+            if (nowMs - lbState.lastTapMs < 280) {
+              lbState.lastTapMs = 0;
+              if (lbState.scale > 1.2) setLbCornerPreset('fit');
+              else setLbCornerPreset('z25');
+              return;
+            }
+            lbState.lastTapMs = nowMs;
+            lbState.dragging = true;
+            lbState.pinching = false;
+            lbState.startX = e.touches[0].clientX;
+            lbState.startY = e.touches[0].clientY;
+            lbState.baseTx = lbState.tx;
+            lbState.baseTy = lbState.ty;
+          }
+        }, { passive: true });
+
+        stage.addEventListener('touchmove', function (e) {
+          if (lbState.pinching && e.touches.length === 2) {
+            e.preventDefault();
+            var curD = dist(e.touches[0], e.touches[1]);
+            if (lbState.pinchStartDist > 10) {
+              lbState.scale = Math.max(1, Math.min(4.5, lbState.pinchStartScale * (curD / lbState.pinchStartDist)));
+              clampLbPan();
+              applyLbTransform(false);
+            }
+          } else if (lbState.dragging && e.touches.length === 1) {
+            var dx = e.touches[0].clientX - lbState.startX;
+            var dy = e.touches[0].clientY - lbState.startY;
+            if (lbState.scale > 1.05) {
+              e.preventDefault();
+              lbState.tx = lbState.baseTx + dx;
+              lbState.ty = lbState.baseTy + dy;
+              clampLbPan();
+              applyLbTransform(false);
+            } else if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+              e.preventDefault();
+              lbState.tx = dx * 0.45;
+              applyLbTransform(false);
+            }
+          }
+        }, { passive: false });
+
+        stage.addEventListener('touchend', function (e) {
+          if (lbState.pinching && e.touches.length < 2) {
+            lbState.pinching = false;
+            clampLbPan();
+            applyLbTransform(true);
+            return;
+          }
+          if (lbState.dragging && e.touches.length === 0) {
+            lbState.dragging = false;
+            if (lbState.scale <= 1.05) {
+              if (lbState.tx < -36) { lbState.slotIndex += 1; renderLightboxImage(); return; }
+              if (lbState.tx > 36) { lbState.slotIndex -= 1; renderLightboxImage(); return; }
+              lbState.tx = 0; lbState.ty = 0;
+              applyLbTransform(true);
+            }
+          }
+        }, { passive: true });
+
+        stage.addEventListener('wheel', function (e) {
+          e.preventDefault();
+          var factor = e.deltaY < 0 ? 1.18 : 0.85;
+          lbState.scale = Math.max(1, Math.min(4.5, lbState.scale * factor));
+          clampLbPan();
+          applyLbTransform(false);
+        }, { passive: false });
+      })();
 
       // ===== MOBILE IMAGE CROP / WATERMARK BLUR / FILTER EDITOR =====
       var imgEdState = {
@@ -2517,6 +3112,7 @@
         if (d) { d.userEditedImages = true; d.imageVersion = ver; }
         $('imgEditorModal').classList.add('hidden');
         renderModule3Drafts();
+        if (activeDetailArticleId === aid) renderDetailReviewPage();
         showToast('⚡ 第 ' + (slot + 1) + ' 张已秒存预览，后台极速上传中（可直接继续改下一张）');
 
         enqueueImageCloudTask(aid, '第' + (slot + 1) + '张改图上传', function () {
@@ -2811,7 +3407,7 @@
           .catch(function () {});
       };
       function resetPageAndRender() {
-        draftPageLimit = 8;
+        currentPage = 1;
         renderModule3Drafts();
       }
       if ($('draftDateFilter')) $('draftDateFilter').onchange = resetPageAndRender;

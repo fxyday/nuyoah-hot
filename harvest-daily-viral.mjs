@@ -340,10 +340,27 @@ function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag) 
     : `早晚降温最容易让人着凉感冒，有基础病的老人记得按时服药、等日出回温再活动；阳台花盆杂物提前收好，室内取暖多注意通风安全，照顾好自己和家人最要紧。`;
   const v3Body = [v3Open, v3Mid, v3Close].filter(Boolean).join('\n\n');
 
+  // 四创：趋势对比 / 问答视角版（先抛出体感反差或南北/前后对比，再给出节奏与建议）
+  const t4Raw = hasSnow
+    ? `${prov}这轮雪有多猛？核心时段与积雪变化一文看清`
+    : `${prov}先冷后晴还是连阴？未来三天天气拐点拆解`;
+  const t4 = trimToTitleLen(t4Raw, 28);
+  const v4Open = hasSnow
+    ? `不少${prov}朋友都在问：这轮降雪降温到底会不会比前几天更难熬？把最新气象节奏拆开看，核心其实集中在接下来48小时的降水转换和夜间低温上。`
+    : `这两天${prov}天气起伏让人捉摸不透，到底该加厚衣服还是等回暖？对照未来几天的气温和风雨走势，几个关键时间节点非常明确。`;
+  const v4Mid = paras.length >= 2
+    ? `${paras[0]}\n\n${paras[paras.length - 1]}`
+    : (paras[0] || '');
+  const v4Tail = paras.length >= 3
+    ? paras[1]
+    : `总的来看，这轮冷空气节奏快、早晚寒意实，周末安排出行和日常穿衣提前留出余量最稳妥。`;
+  const v4Body = [v4Open, v4Mid, v4Tail].filter(Boolean).join('\n\n');
+
   return [
     { key: 'v1', label: '一创 · 实况预警版', title: t1, body: v1Body },
     { key: 'v2', label: '二创 · 出行穿衣版', title: t2, body: v2Body },
     { key: 'v3', label: '三创 · 接地气居家版', title: t3, body: v3Body },
+    { key: 'v4', label: '四创 · 趋势对比版', title: t4, body: v4Body },
   ];
 }
 
@@ -1106,195 +1123,124 @@ async function main() {
         } catch {}
       }
 
-      // Allocate strictly non-overlapping, persona-matched articles across active accounts (e.g. 10 + 10 = 20)
-      const perAccQuota = {};
-      const baseQ = Math.floor(targetTotal / activeAccounts.length);
-      let remQ = targetTotal - baseQ * activeAccounts.length;
-      for (const acc of activeAccounts) {
-        perAccQuota[acc.id] = baseQ + (remQ-- > 0 ? 1 : 0);
-      }
-
-      function accountAffinity(cand, acc) {
-        // STRICT WEATHER-FIRST PRIORITY: Weather ALWAYS ranks ahead of Sports; within each tier >=10k ranks ahead of 5k~9.9k!
-        const isW = isWeatherCand(cand);
-        let sc = (isW ? 100000 : 0) + (cand.readCount >= priorityReadCount ? (1000 + cand.readCount / 2000) : (cand.readCount / 2000));
-        const pref = acc.preferredProvinces || acc.trialRegionPool || [];
-        if (pref.includes(cand.province)) sc += 20;
-        return sc;
-      }
-
-      const selected = [];
-      const usedProvBatchGlobal = new Set();
-      const usedProvInBatchByAcc = Object.fromEntries(activeAccounts.map(a => [a.id, new Set()]));
-      const usedTopicProvPair = new Set();
+      // Multi-Creation Story Selection:
+      // Pick 10 distinct-province, highest-read personal weather stories per slot (>=10k -> >=5k -> fallback personal weather),
+      // then spawn 1 distinct creative edition per active account (一创/二创/三创/四创 -> 10 stories x 4 accounts = 40 drafts/slot = 30/day/account!).
+      const storiesTarget = Math.max(
+        1,
+        Math.min(20, parseInt(args['stories-per-slot'] || String(cfg.globalRules?.harvestStoriesPerSlot || perAccountTarget || 10), 10))
+      );
+      const selectedStories = [];
+      const usedProvStory = new Set();
       const selectedTitles = [];
-      const accAssignedCount = Object.fromEntries(activeAccounts.map(a => [a.id, 0]));
-      const accSportsCount = Object.fromEntries(activeAccounts.map(a => [a.id, 0]));
-      const maxSportsPerAccount = args['allow-more-sports'] === 'true'
-        ? perAccountTarget
-        : Math.max(2, Math.min(5, Math.floor(perAccountTarget / 2))); // Weather stays primary; allow full fallback when explicitly topping up!
       const pickedIds = new Set();
 
-      // Pass 1: Strict distinct province across BOTH accounts & within each account + WEATHER FIRST (sports capped!)
-      for (let round = 0; round < targetTotal; round++) {
-        let madeProgress = false;
-        for (const acc of activeAccounts) {
-          if (selected.length >= targetTotal) break;
-          if (accAssignedCount[acc.id] >= perAccQuota[acc.id]) continue;
-
-          const accTodayProvs = todayPendingProvByAcc[acc.id] || new Set();
-          const accBatchProvs = usedProvInBatchByAcc[acc.id];
-          const best = enriched
-            .filter(c => {
-              if (pickedIds.has(c.id)) return false;
-              if (!isWeatherCand(c) && accSportsCount[acc.id] >= maxSportsPerAccount) return false;
-              if (c.province !== '全国' && (accBatchProvs.has(c.province) || accTodayProvs.has(c.province))) return false;
-              if (c.province !== '全国' && usedProvBatchGlobal.has(c.province)) return false;
-              for (const st of selectedTitles) {
-                if (titleSimilarity(c.title, st) >= 0.30) return false;
-              }
-              return true;
-            })
-            .sort((a, b) => accountAffinity(b, acc) - accountAffinity(a, acc))[0];
-
-          if (best) {
-            pickedIds.add(best.id);
-            if (!isWeatherCand(best)) accSportsCount[acc.id] += 1;
-            if (best.province !== '全国') {
-              usedProvBatchGlobal.add(best.province);
-              accBatchProvs.add(best.province);
-              accTodayProvs.add(best.province);
-            }
-            usedTopicProvPair.add(`${best.province}:${best.topicTag}`);
-            selectedTitles.push(best.title);
-            best._targetAcc = acc.id;
-            best._targetAccName = acc.name;
-            selected.push(best);
-            accAssignedCount[acc.id] += 1;
-            madeProgress = true;
-          }
-        }
-        if (!madeProgress) break;
+      // Pass 1: Strict distinct provinces across the 10 stories
+      for (const c of enriched) {
+        if (selectedStories.length >= storiesTarget) break;
+        if (pickedIds.has(c.id)) continue;
+        if (c.province !== '全国' && usedProvStory.has(c.province)) continue;
+        if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.34)) continue;
+        pickedIds.add(c.id);
+        if (c.province !== '全国') usedProvStory.add(c.province);
+        selectedTitles.push(c.title);
+        selectedStories.push(c);
+      }
+      // Pass 2: Fill remaining slots up to storiesTarget with distinct non-similar weather stories
+      for (const c of enriched) {
+        if (selectedStories.length >= storiesTarget) break;
+        if (pickedIds.has(c.id)) continue;
+        if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.38)) continue;
+        pickedIds.add(c.id);
+        selectedTitles.push(c.title);
+        selectedStories.push(c);
       }
 
-      // Pass 2: Allow up to 2nd article in a province today (still max 1 per province in this batch, ZERO duplicate source, ZERO similar title across accounts!)
-      if (selected.length < targetTotal) {
-        for (let round = 0; round < targetTotal; round++) {
-          let madeProgress = false;
-          for (const acc of activeAccounts) {
-            if (selected.length >= targetTotal) break;
-            if (accAssignedCount[acc.id] >= perAccQuota[acc.id]) continue;
-            const accBatchProvs = usedProvInBatchByAcc[acc.id];
-            const best = enriched
-              .filter(c => {
-                if (pickedIds.has(c.id)) return false;
-                if (c.province !== '全国' && accBatchProvs.has(c.province)) return false;
-                if (usedTopicProvPair.has(`${c.province}:${c.topicTag}`)) return false;
-                for (const st of selectedTitles) {
-                  if (titleSimilarity(c.title, st) >= 0.28) return false;
-                }
-                return true;
-              })
-              .sort((a, b) => accountAffinity(b, acc) - accountAffinity(a, acc))[0];
-            if (best) {
-              pickedIds.add(best.id);
-              if (best.province !== '全国') accBatchProvs.add(best.province);
-              usedTopicProvPair.add(`${best.province}:${best.topicTag}`);
-              selectedTitles.push(best.title);
-              best._targetAcc = acc.id;
-              best._targetAccName = acc.name;
-              selected.push(best);
-              accAssignedCount[acc.id] += 1;
-              madeProgress = true;
-            }
-          }
-          if (!madeProgress) break;
-        }
-      }
-
-      // Pass 3: Ensure both accounts fill cleanly if still short (strictly ZERO duplicate originId & title similarity < 0.34)
-      if (selected.length < targetTotal) {
-        for (let round = 0; round < targetTotal; round++) {
-          let madeProgress = false;
-          for (const acc of activeAccounts) {
-            if (selected.length >= targetTotal) break;
-            if (accAssignedCount[acc.id] >= perAccQuota[acc.id]) continue;
-            const best = enriched
-              .filter(c => {
-                if (pickedIds.has(c.id)) return false;
-                for (const st of selectedTitles) {
-                  if (titleSimilarity(c.title, st) >= 0.34) return false;
-                }
-                return true;
-              })
-              .sort((a, b) => accountAffinity(b, acc) - accountAffinity(a, acc))[0];
-            if (best) {
-              pickedIds.add(best.id);
-              selectedTitles.push(best.title);
-              best._targetAcc = acc.id;
-              best._targetAccName = acc.name;
-              selected.push(best);
-              accAssignedCount[acc.id] += 1;
-              madeProgress = true;
-            }
-          }
-          if (!madeProgress) break;
-        }
-      }
-
-      // Download clean unique images & build final articles.json entries
+      // Download images ONCE per source story, then fan out N distinct original creative editions (1 per active account!)
       const styleState = { lastStyle: '', usedCounts: {}, exclaimCount: 0, digitStartCount: 0 };
       const usedImgHashes = new Set();
       const createdArticles = [];
+      const multiCreation = cfg.globalRules?.multiCreationPerStory !== false;
 
-      for (let i = 0; i < selected.length; i++) {
-        const item = selected[i];
+      for (let i = 0; i < selectedStories.length; i++) {
+        const item = selectedStories[i];
         const safeTag = item.id.slice(-6);
-        const aid = `art_${now.compactTs}_${item._targetAcc}_v${i + 1}_${safeTag}`;
-        const imgDir = path.join(__dirname, 'images', aid);
+        const baseImgDir = path.join(__dirname, 'images', `src_${now.compactTs}_${safeTag}`);
 
-        let savedImgs = [];
+        let baseImgs = [];
         if (!dryRun) {
-          savedImgs = await downloadValidImages(ctx, page, item.allImgUrls, imgDir, usedImgHashes);
-          if (!savedImgs.length) continue;
+          baseImgs = await downloadValidImages(ctx, page, item.allImgUrls, baseImgDir, usedImgHashes);
+          if (!baseImgs.length) continue;
         }
 
         const { titles, primaryStyle } = generateDiverseTitles(item, item.body, item.province, item.topicTag, styleState);
         const cleanBaseBody = String(item.body || '').replace(/https?:\/\/[^\s，。；、）)]+/gi, '').replace(/\s{2,}/g, ' ').trim();
         const rewriteVersions = buildMultiVersionWeatherRewrites(cleanBaseBody, titles, item.province, item.topicTag);
-        const wordCount = rewriteVersions[0].body.replace(/\s+/g, '').length;
-        const paraCount = rewriteVersions[0].body.split(/\n+/).filter(s => s.trim()).length;
-
         const slotPhase = /^0[0-9]:/.test(slotLabel) ? 'morning' : (/^1[0-3]:/.test(slotLabel) ? 'noon' : 'afternoon');
-        const artObj = {
-          id: aid,
-          category: `${item.province}天气 · ${item.topicTag}`,
-          createdAt: now.fullStr.slice(0, 16),
-          targetAccountId: 'ALL', // Shared multi-account pool: user freely picks which account to publish to (one-time global lock!)
-          reviewStatus: 'pending',
-          autoGenerated: false,
-          harvestSlot: slotLabel,
-          slotPhase,
-          requiresReview: true,
-          originId: item.id,
-          originUrl: item.url,
-          sourceName: item.source,
-          sourceTitle: item.title,
-          sourcePubTime: item.pubTimeBj,
-          sourceReadCount: item.readCount,
-          sourceShowCount: item.showCount,
-          titleStyle: primaryStyle,
-          titles,
-          rewriteVersions,
-          activeVersionIdx: 0,
-          wordCount,
-          paraCount,
-          body: rewriteVersions[0].body,
-          images: savedImgs.map(x => x.relPath),
-          imageTips: savedImgs.map((_, idx) => idx === 0 ? '首段下方配图（现场/实况主图）' : (idx === 1 ? '中段下方配图（落区/趋势参考）' : '末段下方配图（出行/防冻提醒）')),
-          imageHints: Object.fromEntries(savedImgs.map((_, idx) => [String(idx), { noAutoBR: false }])),
-        };
-        createdArticles.push(artObj);
+
+        const targetAccsForStory = multiCreation ? activeAccounts : [activeAccounts[i % activeAccounts.length]];
+        for (let ai = 0; ai < targetAccsForStory.length; ai++) {
+          const acc = targetAccsForStory[ai];
+          const edIdx = (typeof acc.creativeEditionIndex === 'number' ? acc.creativeEditionIndex : ai) % rewriteVersions.length;
+          const ed = rewriteVersions[edIdx];
+          const aid = `art_${now.compactTs}_${acc.id}_s${i + 1}_c${edIdx + 1}_${safeTag}`;
+          const accImgDir = path.join(__dirname, 'images', aid);
+          const relImgs = [];
+          if (!dryRun) {
+            fs.mkdirSync(accImgDir, { recursive: true });
+            for (let k = 0; k < baseImgs.length; k++) {
+              const srcAbs = path.join(__dirname, baseImgs[k].relPath);
+              const dstName = `img_${k + 1}.jpg`;
+              if (fs.existsSync(srcAbs)) {
+                fs.copyFileSync(srcAbs, path.join(accImgDir, dstName));
+                relImgs.push(`images/${aid}/${dstName}`);
+              }
+            }
+            if (!relImgs.length) continue;
+          }
+
+          // Put this edition's primary title first, followed by other editions' titles as alternatives
+          const edTitles = [ed.title, ...rewriteVersions.filter((_, idx) => idx !== edIdx).map(v => v.title)].slice(0, 3);
+          const wordCount = ed.body.replace(/\s+/g, '').length;
+          const paraCount = ed.body.split(/\n+/).filter(s => s.trim()).length;
+
+          createdArticles.push({
+            id: aid,
+            storyGroupId: item.id,
+            creativeEdition: ed.label,
+            creativeEditionIndex: edIdx,
+            category: `${item.province}天气 · ${item.topicTag}`,
+            createdAt: now.fullStr.slice(0, 16),
+            targetAccountId: acc.id,
+            reviewStatus: 'pending',
+            autoGenerated: false,
+            harvestSlot: slotLabel,
+            slotPhase,
+            requiresReview: true,
+            originId: item.id,
+            originUrl: item.url,
+            sourceName: item.source,
+            sourceTitle: item.title,
+            sourcePubTime: item.pubTimeBj,
+            sourceReadCount: item.readCount,
+            sourceShowCount: item.showCount,
+            titleStyle: primaryStyle,
+            titles: edTitles,
+            rewriteVersions,
+            activeVersionIdx: edIdx,
+            wordCount,
+            paraCount,
+            body: ed.body,
+            images: relImgs,
+            imageTips: relImgs.map((_, idx) => idx === 0 ? '首段下方配图（现场/实况主图）' : (idx === 1 ? '中段下方配图（落区/趋势参考）' : '末段下方配图（出行/防冻提醒）')),
+            imageHints: Object.fromEntries(relImgs.map((_, idx) => [String(idx), { noAutoBR: false }])),
+          });
+        }
+
+        // Remove temp baseImgDir after fanning out into per-edition folders
+        if (!dryRun && fs.existsSync(baseImgDir)) {
+          try { fs.rmSync(baseImgDir, { recursive: true, force: true }); } catch {}
+        }
       }
 
       return {

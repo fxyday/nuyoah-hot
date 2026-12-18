@@ -257,20 +257,196 @@
       gap: 6px;
       margin: 8px 0;
     }
-    .draft-img-item {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--surface);
-      text-align: center;
+    .draft-imgs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
     }
-    .draft-img-item img {
+    .draft-img-item {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+    .draft-img-stage {
+      position: relative;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 150px;
+      cursor: pointer;
+    }
+    .draft-img-stage img {
       width: 100%;
-      height: 68px;
-      object-fit: cover;
+      max-height: 240px;
+      object-fit: contain;
       display: block;
     }
-    .draft-img-cap { font-size: 10px; color: var(--muted); padding: 2px 4px; }
+    .draft-img-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .draft-img-br-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: #fffbeb;
+      border-top: 1px dashed #f59e0b;
+    }
+    .draft-img-br-box canvas {
+      width: 112px;
+      height: 54px;
+      border: 1.5px solid #f59e0b;
+      border-radius: 6px;
+      background: #ffffff;
+      flex-shrink: 0;
+      object-fit: contain;
+    }
+    .draft-img-br-meta {
+      flex: 1;
+      min-width: 0;
+      font-size: 10.5px;
+      color: #92400e;
+      line-height: 1.4;
+    }
+    .draft-img-actions {
+      display: flex;
+      gap: 5px;
+      padding: 6px 8px 8px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .draft-img-actions .btn {
+      flex: 1;
+      min-width: 64px;
+      padding: 6px 7px;
+      font-size: 11px;
+    }
+    /* Full-Screen Mobile Image Crop / Watermark / Filter Editor Modal */
+    .img-modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(15, 23, 42, 0.78);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 680px) {
+      .img-modal-mask { align-items: center; padding: 16px; }
+    }
+    .img-modal-sheet {
+      width: 100%;
+      max-width: 620px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 16px 16px 0 0;
+      padding: 12px 14px 18px;
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.3);
+    }
+    @media (min-width: 680px) {
+      .img-modal-sheet { border-radius: 16px; }
+    }
+    .img-ed-preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 122px;
+      gap: 8px;
+      align-items: stretch;
+      margin: 8px 0 10px;
+    }
+    .img-ed-canvas-wrap {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 185px;
+    }
+    .img-ed-canvas-wrap canvas {
+      max-width: 100%;
+      max-height: 230px;
+      border-radius: 6px;
+      display: block;
+    }
+    .img-ed-zoom-wrap {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+    }
+    .img-ed-zoom-wrap canvas {
+      width: 100%;
+      height: 82px;
+      border-radius: 6px;
+      background: #111827;
+      display: block;
+    }
+    .img-ed-sec {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+    }
+    .img-ed-sec-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary-deep);
+      margin-bottom: 6px;
+    }
+    .img-ed-chips {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .img-ed-chip {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .img-ed-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .img-ed-slider-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 38px;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text);
+      margin: 4px 0;
+    }
+    .img-ed-slider-row input[type="range"] { width: 100%; accent-color: var(--primary); }
     .title-chip {
       display: block;
       width: 100%;
@@ -470,8 +646,8 @@
     <section id="modDrafts" class="card">
       <div class="fold-head" data-fold="modDrafts">
         <div class="fold-left">
-          <span class="fold-title">③ 每日爆款批量审核与改稿台（一键全部通过同步）</span>
-          <span id="mod3Hint" class="fold-sub">按日期查看每天抓取的文章 · 本地改完标题/正文零等待 · 最后点一次按钮全部更新后台，到点自动发</span>
+          <span class="fold-title">③ 全量图文审核与改图台（100%首发 · 清晰看右下角 · 改图即发）</span>
+          <span id="mod3Hint" class="fold-sub">AI已先一审去噪 · 每张图自带「右下角放大特写」直观查水印 · 点图可直接裁剪/糊水印/换滤镜保存，发布严格用您保存后的图</span>
         </div>
         <div class="fold-right">
           <span id="draftCountBadge" class="badge blue">0 篇</span>
@@ -512,6 +688,79 @@
     </section>
   </main>
 
+  <!-- Full-Screen Mobile Image Editor Modal (Crop / Watermark Blur / Filter / Flip) -->
+  <div id="imgEditorModal" class="img-modal-mask hidden">
+    <div class="img-modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div id="imgEdTitle" style="font-size:14px;font-weight:800;color:var(--text);">✂️ 手机端图片精修</div>
+          <div id="imgEdMeta" style="font-size:11px;color:var(--muted);">加载中...</div>
+        </div>
+        <button id="btnCloseImgEd" type="button" class="pill-btn">✕ 关闭</button>
+      </div>
+
+      <div class="img-ed-preview-grid">
+        <div class="img-ed-canvas-wrap">
+          <canvas id="imgEdMainCanvas"></canvas>
+          <div id="imgEdDimBadge" style="font-size:10px;color:#cbd5e1;margin-top:4px;">输出尺寸：--</div>
+        </div>
+        <div class="img-ed-zoom-wrap">
+          <div style="font-size:10.5px;font-weight:800;color:#b45309;">🔍 右下角放大</div>
+          <canvas id="imgEdZoomCanvas"></canvas>
+          <div style="font-size:10px;color:#92400e;line-height:1.3;">实时核查右下角<br/>确保0水印再保存</div>
+        </div>
+      </div>
+
+      <div class="img-ed-sec">
+        <div class="img-ed-sec-title">① 快捷裁边（一步裁掉底部/右下角水印）</div>
+        <div class="img-ed-chips" id="imgEdCropPresets">
+          <button type="button" class="img-ed-chip" data-crop="0,0,0,0">还原不裁</button>
+          <button type="button" class="img-ed-chip" data-crop="0,8,0,0">裁底 8%</button>
+          <button type="button" class="img-ed-chip" data-crop="0,14,0,0">裁底 14%</button>
+          <button type="button" class="img-ed-chip" data-crop="0,0,0,10">裁右 10%</button>
+          <button type="button" class="img-ed-chip" data-crop="0,10,0,10">裁底+右 10%</button>
+          <button type="button" class="img-ed-chip" data-crop="6,6,6,6">四边各 6%</button>
+          <button type="button" class="img-ed-chip" data-crop="16:9">16:9 居中</button>
+        </div>
+        <div class="img-ed-slider-row"><span>底边裁剪</span><input id="slCropBottom" type="range" min="0" max="35" value="0" /><span id="valCropBottom">0%</span></div>
+        <div class="img-ed-slider-row"><span>右边裁剪</span><input id="slCropRight" type="range" min="0" max="35" value="0" /><span id="valCropRight">0%</span></div>
+        <div class="img-ed-slider-row"><span>顶边裁剪</span><input id="slCropTop" type="range" min="0" max="30" value="0" /><span id="valCropTop">0%</span></div>
+        <div class="img-ed-slider-row"><span>左边裁剪</span><input id="slCropLeft" type="range" min="0" max="30" value="0" /><span id="valCropLeft">0%</span></div>
+      </div>
+
+      <div class="img-ed-sec">
+        <div class="img-ed-sec-title">② 水印局部模糊遮盖（不想裁画面时一键糊掉角标）</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:700;margin-bottom:4px;">
+          <label style="display:flex;align-items:center;gap:4px;"><input id="chkBlurBR" type="checkbox" /> 模糊右下角</label>
+          <label style="display:flex;align-items:center;gap:4px;"><input id="chkBlurBC" type="checkbox" /> 模糊底部居中</label>
+          <label style="display:flex;align-items:center;gap:4px;"><input id="chkFlipH" type="checkbox" /> 🔄 水平翻转防重</label>
+        </div>
+        <div class="img-ed-slider-row"><span>遮盖范围</span><input id="slBlurSize" type="range" min="10" max="42" value="24" /><span id="valBlurSize">24%</span></div>
+      </div>
+
+      <div class="img-ed-sec">
+        <div class="img-ed-sec-title">③ 换滤镜与色调微调（增强原创指纹通过首发）</div>
+        <div class="img-ed-chips" id="imgEdFilterPresets">
+          <button type="button" class="img-ed-chip active" data-flt="none">原色</button>
+          <button type="button" class="img-ed-chip" data-flt="bright">清亮通透</button>
+          <button type="button" class="img-ed-chip" data-flt="warm">暖阳生活</button>
+          <button type="button" class="img-ed-chip" data-flt="cool">冷调新闻</button>
+          <button type="button" class="img-ed-chip" data-flt="crisp">高对比锐利</button>
+          <button type="button" class="img-ed-chip" data-flt="film">胶片质感</button>
+        </div>
+        <div class="img-ed-slider-row"><span>亮度</span><input id="slBright" type="range" min="80" max="125" value="100" /><span id="valBright">100%</span></div>
+        <div class="img-ed-slider-row"><span>对比度</span><input id="slContrast" type="range" min="80" max="135" value="100" /><span id="valContrast">100%</span></div>
+        <div class="img-ed-slider-row"><span>饱和度</span><input id="slSaturate" type="range" min="70" max="145" value="100" /><span id="valSaturate">100%</span></div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button id="btnResetImgEd" type="button" class="btn" style="flex:0 0 auto;">↺ 重置</button>
+        <button id="btnUseRawImgEd" type="button" class="btn soft" style="flex:0 0 auto;">🖼️ 加载原始未洗图</button>
+        <button id="btnSaveImgEd" type="button" class="btn primary" style="flex:1;">💾 保存此图（发布严格用这张）</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastEl" class="toast hidden"></div>
 
   <script>
@@ -532,6 +781,7 @@
       var MODULE_IDS = ['modAccounts', 'modSchedule', 'modDrafts'];
       var pendingEdits = {}; // articleId -> { title, body, targetAccountId, reviewStatus } (zero-lag local staging for 1-click batch sync!)
       var lastRenderedDraftIds = [];
+      var localImageOverrides = {}; // "articleId_slotIndex" -> dataUrl (instant local preview after mobile save!)
 
       function $(id) { return document.getElementById(id); }
       function escapeHtml(s) {
@@ -1224,10 +1474,39 @@
               (ti === 0 ? '★ 主标题：' : ('备选' + (ti + 1) + '：')) + escapeHtml(t) + ' (' + t.length + '字)' +
             '</button>';
           }).join('');
+          var posLabels = ['图1 (封面)', '图2', '图3'];
+          var imgVer = d.imageVersion ? ('?v=' + encodeURIComponent(d.imageVersion)) : '';
           var imgsHtml = (d.images || []).slice(0, 3).map(function (src, ii) {
-            var imgUrl = pcOnline ? (LOCAL_BASE + '/toutiao/' + src) : ('./' + src);
-            return '<div class="draft-img-item"><img src="' + escapeHtml(imgUrl) + '" loading="lazy" /><div class="draft-img-cap">' + (posLabels[ii] || ('图' + (ii + 1))) + '</div></div>';
+            var ovKey = d.id + '_' + ii;
+            var imgUrl = localImageOverrides[ovKey] || ((pcOnline ? (LOCAL_BASE + '/toutiao/' + src) : ('./' + src)) + imgVer);
+            var canDel = (d.images || []).length > 1 && !isPub;
+            var canCover = ii > 0 && !isPub;
+            return '<div class="draft-img-item">' +
+              '<div class="draft-img-stage" data-edit-img="' + escapeHtml(d.id) + '" data-slot="' + ii + '">' +
+                '<span class="draft-img-badge">' + (posLabels[ii] || ('图' + (ii + 1))) + '</span>' +
+                '<img id="dimg_' + escapeHtml(d.id) + '_' + ii + '" crossorigin="anonymous" src="' + escapeHtml(imgUrl) + '" loading="lazy" />' +
+              '</div>' +
+              '<div class="draft-img-br-box">' +
+                '<canvas id="dbr_' + escapeHtml(d.id) + '_' + ii + '" width="224" height="108"></canvas>' +
+                '<div class="draft-img-br-meta">' +
+                  '<strong style="color:#b45309;">🔍 右下角放大检查</strong><br/>' +
+                  '<span id="dres_' + escapeHtml(d.id) + '_' + ii + '">加载原图尺寸...</span>' +
+                '</div>' +
+              '</div>' +
+              (isPub ? '' : (
+                '<div class="draft-img-actions">' +
+                  '<button type="button" class="btn primary" data-edit-img="' + escapeHtml(d.id) + '" data-slot="' + ii + '">✂️ 裁剪/滤镜</button>' +
+                  (canCover ? ('<button type="button" class="btn soft" data-cover-img="' + escapeHtml(d.id) + '" data-slot="' + ii + '">⭐ 设封面</button>') : '') +
+                  (canDel ? ('<button type="button" class="btn" data-del-img="' + escapeHtml(d.id) + '" data-slot="' + ii + '">🗑️ 删图</button>') : '') +
+                '</div>'
+              )) +
+            '</div>';
           }).join('');
+
+          var aiAuditLine = d.aiAudited
+            ? '<div style="font-size:11px;color:#1e5f4d;background:#eef9f4;border:1px solid #b7e4d0;border-radius:7px;padding:4px 8px;margin-bottom:5px;">🤖 AI一审已检：' + escapeHtml(d.aiAuditNote || '已核查去重与基础去水印，请重点目检下方配图右下角') + '</div>'
+            : '';
+          var imgEditedBadge = d.userEditedImages ? '<span class="badge ok">🎨 已存改图</span>' : '';
 
           var accSelectOpts = accs.map(function (a) {
             return '<option value="' + escapeHtml(a.id) + '"' + (a.id === assignedAccId ? ' selected' : '') + '>' + escapeHtml(accNameMap[a.id]) + '</option>';
@@ -1242,8 +1521,9 @@
           return '<div class="draft-card" id="card_' + escapeHtml(d.id) + '" style="' + cardStyle + '">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px;">' +
               '<span style="font-size:11.5px;font-weight:700;color:var(--primary-deep);">' + escapeHtml(d.category) + ' · ' + escapeHtml(String(d.createdAt || '').slice(5)) + ' · ' + bodyLen + '字 · ' + d.images.length + '图</span>' +
-              '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">' + accBadge + revBadge + dirtyBadge + '</div>' +
+              '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">' + accBadge + revBadge + imgEditedBadge + dirtyBadge + '</div>' +
             '</div>' +
+            aiAuditLine +
             srcLine +
             chips +
             '<div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap;">' +
@@ -1347,7 +1627,374 @@
             btn.textContent = nextSt === 'rejected' ? '↩️ 撤销淘汰' : '❌ 标记淘汰';
           };
         });
+
+        // Render live bottom-right zoom inspection strip for every draft image!
+        function drawBottomRightPreview(imgEl) {
+          var idParts = imgEl.id.replace(/^dimg_/, '');
+          var lastUs = idParts.lastIndexOf('_');
+          var aid = idParts.slice(0, lastUs);
+          var ii = idParts.slice(lastUs + 1);
+          var cv = $('dbr_' + aid + '_' + ii);
+          var resEl = $('dres_' + aid + '_' + ii);
+          var w = imgEl.naturalWidth || 0;
+          var h = imgEl.naturalHeight || 0;
+          if (resEl && w > 0) resEl.textContent = w + ' × ' + h + ' px（点击图片可裁剪/滤镜）';
+          if (!cv || w < 20 || h < 20) return;
+          try {
+            var ctx = cv.getContext('2d');
+            var sw = Math.max(40, Math.round(w * 0.34));
+            var sh = Math.max(30, Math.round(h * 0.26));
+            var sx = w - sw;
+            var sy = h - sh;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+          } catch (e) {}
+        }
+        wrap.querySelectorAll('img[id^="dimg_"]').forEach(function (im) {
+          if (im.complete && im.naturalWidth > 0) drawBottomRightPreview(im);
+          else im.onload = function () { drawBottomRightPreview(im); };
+        });
+
+        // Bind Mobile Image Editor / Set Cover / Delete Image buttons
+        wrap.querySelectorAll('[data-edit-img]').forEach(function (el) {
+          el.onclick = function () {
+            openImageEditor(el.getAttribute('data-edit-img'), Number(el.getAttribute('data-slot') || 0));
+          };
+        });
+        wrap.querySelectorAll('[data-cover-img]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-cover-img');
+            var slot = Number(btn.getAttribute('data-slot') || 0);
+            btn.disabled = true;
+            var ver = String(Date.now());
+            callAdminAction('POST', '/drafts/' + aid + '/image', { slotIndex: slot, action: 'set_cover', imageVersion: ver }, 'sync_edited_image', { articleId: aid, slotIndex: slot, action: 'set_cover', imageVersion: ver }, '☁️ 已设为封面图，正在同步后台')
+              .then(function (r) {
+                delete localImageOverrides[aid + '_0'];
+                delete localImageOverrides[aid + '_' + slot];
+                showToast(r.via === 'pc' ? '⭐ 已设为图1封面并同步' : '☁️ 设封面指令已发送，约20秒生效');
+                if (r.via === 'pc') fetchAdminState(true);
+              })
+              .catch(function () {})
+              .finally(function () { btn.disabled = false; });
+          };
+        });
+        wrap.querySelectorAll('[data-del-img]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-del-img');
+            var slot = Number(btn.getAttribute('data-slot') || 0);
+            if (!confirm('确认删除第 ' + (slot + 1) + ' 张配图？发布时将不再使用此图。')) return;
+            btn.disabled = true;
+            var ver = String(Date.now());
+            callAdminAction('POST', '/drafts/' + aid + '/image', { slotIndex: slot, action: 'delete', imageVersion: ver }, 'sync_edited_image', { articleId: aid, slotIndex: slot, action: 'delete', imageVersion: ver }, '☁️ 删图指令已发送，正在同步后台')
+              .then(function (r) {
+                delete localImageOverrides[aid + '_0'];
+                delete localImageOverrides[aid + '_1'];
+                delete localImageOverrides[aid + '_2'];
+                showToast(r.via === 'pc' ? '🗑️ 已删除该配图并同步后台' : '☁️ 删图指令已发出，约20秒生效');
+                if (r.via === 'pc') fetchAdminState(true);
+              })
+              .catch(function () {})
+              .finally(function () { btn.disabled = false; });
+          };
+        });
       }
+
+      // ===== MOBILE IMAGE CROP / WATERMARK BLUR / FILTER EDITOR =====
+      var imgEdState = {
+        articleId: '',
+        slotIndex: 0,
+        srcImg: null,
+        cropTop: 0, cropBottom: 0, cropLeft: 0, cropRight: 0,
+        blurBR: false, blurBC: false, blurSize: 24,
+        flipH: false,
+        filterPreset: 'none',
+        bright: 100, contrast: 100, saturate: 100
+      };
+
+      var FILTER_PRESETS = {
+        none:   { bright: 100, contrast: 100, saturate: 100, extra: '' },
+        bright: { bright: 108, contrast: 106, saturate: 108, extra: '' },
+        warm:   { bright: 105, contrast: 104, saturate: 114, extra: 'sepia(14%)' },
+        cool:   { bright: 102, contrast: 108, saturate: 95,  extra: 'hue-rotate(-8deg)' },
+        crisp:  { bright: 103, contrast: 118, saturate: 115, extra: '' },
+        film:   { bright: 98,  contrast: 112, saturate: 92,  extra: 'sepia(22%)' }
+      };
+
+      function syncImgEdControlsFromState() {
+        $('slCropTop').value = imgEdState.cropTop; $('valCropTop').textContent = imgEdState.cropTop + '%';
+        $('slCropBottom').value = imgEdState.cropBottom; $('valCropBottom').textContent = imgEdState.cropBottom + '%';
+        $('slCropLeft').value = imgEdState.cropLeft; $('valCropLeft').textContent = imgEdState.cropLeft + '%';
+        $('slCropRight').value = imgEdState.cropRight; $('valCropRight').textContent = imgEdState.cropRight + '%';
+        $('chkBlurBR').checked = imgEdState.blurBR;
+        $('chkBlurBC').checked = imgEdState.blurBC;
+        $('chkFlipH').checked = imgEdState.flipH;
+        $('slBlurSize').value = imgEdState.blurSize; $('valBlurSize').textContent = imgEdState.blurSize + '%';
+        $('slBright').value = imgEdState.bright; $('valBright').textContent = imgEdState.bright + '%';
+        $('slContrast').value = imgEdState.contrast; $('valContrast').textContent = imgEdState.contrast + '%';
+        $('slSaturate').value = imgEdState.saturate; $('valSaturate').textContent = imgEdState.saturate + '%';
+        document.querySelectorAll('#imgEdFilterPresets .img-ed-chip').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-flt') === imgEdState.filterPreset);
+        });
+      }
+
+      function renderEditedCanvasTo(targetCanvas, maxSide) {
+        var img = imgEdState.srcImg;
+        if (!img || !img.naturalWidth) return null;
+        var nw = img.naturalWidth, nh = img.naturalHeight;
+        var sx = Math.round(nw * imgEdState.cropLeft / 100);
+        var sy = Math.round(nh * imgEdState.cropTop / 100);
+        var sw = Math.max(64, nw - sx - Math.round(nw * imgEdState.cropRight / 100));
+        var sh = Math.max(64, nh - sy - Math.round(nh * imgEdState.cropBottom / 100));
+
+        var scale = 1;
+        if (maxSide && Math.max(sw, sh) > maxSide) {
+          scale = maxSide / Math.max(sw, sh);
+        }
+        var dw = Math.max(64, Math.round(sw * scale));
+        var dh = Math.max(64, Math.round(sh * scale));
+
+        targetCanvas.width = dw;
+        targetCanvas.height = dh;
+        var ctx = targetCanvas.getContext('2d');
+        ctx.save();
+        var preset = FILTER_PRESETS[imgEdState.filterPreset] || FILTER_PRESETS.none;
+        ctx.filter = 'brightness(' + imgEdState.bright + '%) contrast(' + imgEdState.contrast + '%) saturate(' + imgEdState.saturate + '%)' + (preset.extra ? (' ' + preset.extra) : '');
+        if (imgEdState.flipH) {
+          ctx.translate(dw, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+        ctx.restore();
+
+        // Optional clean watermark blur patch over bottom-right or bottom-center
+        function applyCleanPatch(rx, ry, rw, rh) {
+          var tmp = document.createElement('canvas');
+          tmp.width = Math.max(12, Math.round(rw / 8));
+          tmp.height = Math.max(8, Math.round(rh / 8));
+          var tctx = tmp.getContext('2d');
+          // Sample slightly above the watermark strip for clean natural color blend!
+          var sampleY = Math.max(0, ry - Math.round(rh * 0.9));
+          tctx.drawImage(targetCanvas, rx, sampleY, rw, rh, 0, 0, tmp.width, tmp.height);
+          ctx.save();
+          ctx.filter = 'blur(7px)';
+          ctx.drawImage(tmp, 0, 0, tmp.width, tmp.height, rx - 3, ry - 3, rw + 6, rh + 6);
+          ctx.restore();
+        }
+        var bPct = imgEdState.blurSize / 100;
+        if (imgEdState.blurBR) {
+          var bw = Math.round(dw * Math.min(0.45, bPct * 1.25));
+          var bh = Math.round(dh * Math.min(0.24, bPct * 0.58));
+          applyCleanPatch(dw - bw, dh - bh, bw, bh);
+        }
+        if (imgEdState.blurBC) {
+          var bw2 = Math.round(dw * Math.min(0.55, bPct * 1.55));
+          var bh2 = Math.round(dh * Math.min(0.22, bPct * 0.52));
+          applyCleanPatch(Math.round((dw - bw2) / 2), dh - bh2, bw2, bh2);
+        }
+        return { width: dw, height: dh };
+      }
+
+      function refreshImgEdPreview() {
+        var mainCv = $('imgEdMainCanvas');
+        var zoomCv = $('imgEdZoomCanvas');
+        var dims = renderEditedCanvasTo(mainCv, 900);
+        if (!dims) return;
+        $('imgEdDimBadge').textContent = '预计输出：' + dims.width + ' × ' + dims.height + ' px';
+        // Draw live bottom-right zoom box from mainCv
+        var zw = Math.max(40, Math.round(mainCv.width * 0.34));
+        var zh = Math.max(30, Math.round(mainCv.height * 0.26));
+        zoomCv.width = 240;
+        zoomCv.height = 140;
+        var zctx = zoomCv.getContext('2d');
+        zctx.fillStyle = '#0f172a';
+        zctx.fillRect(0, 0, zoomCv.width, zoomCv.height);
+        zctx.drawImage(mainCv, mainCv.width - zw, mainCv.height - zh, zw, zh, 0, 0, zoomCv.width, zoomCv.height);
+      }
+
+      function loadImageIntoEditor(url) {
+        $('imgEdMeta').textContent = '⏳ 正在加载高清原图...';
+        var im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = function () {
+          imgEdState.srcImg = im;
+          $('imgEdMeta').textContent = '当前图：' + im.naturalWidth + ' × ' + im.naturalHeight + ' px · 改完点底部保存即锁定为发布图';
+          refreshImgEdPreview();
+        };
+        im.onerror = function () {
+          $('imgEdMeta').textContent = '⚠️ 图片加载失败，请点「加载原始未洗图」重试';
+        };
+        im.src = url;
+      }
+
+      function openImageEditor(articleId, slotIndex) {
+        var allDrafts = (adminState && adminState.drafts) || [];
+        var d = allDrafts.find(function (x) { return x.id === articleId; });
+        if (!d) return;
+        imgEdState.articleId = articleId;
+        imgEdState.slotIndex = slotIndex;
+        imgEdState.cropTop = 0; imgEdState.cropBottom = 0; imgEdState.cropLeft = 0; imgEdState.cropRight = 0;
+        imgEdState.blurBR = false; imgEdState.blurBC = false; imgEdState.blurSize = 24;
+        imgEdState.flipH = false;
+        imgEdState.filterPreset = 'none'; imgEdState.bright = 100; imgEdState.contrast = 100; imgEdState.saturate = 100;
+        syncImgEdControlsFromState();
+
+        $('imgEdTitle').textContent = '✂️ 精修第 ' + (slotIndex + 1) + ' 张配图' + (slotIndex === 0 ? '（封面）' : '');
+        $('imgEditorModal').classList.remove('hidden');
+
+        var ovKey = articleId + '_' + slotIndex;
+        var srcRel = (d.images && d.images[slotIndex]) || '';
+        var ver = d.imageVersion ? ('?v=' + encodeURIComponent(d.imageVersion)) : ('?t=' + Date.now());
+        var url = localImageOverrides[ovKey] || ((pcOnline ? (LOCAL_BASE + '/toutiao/' + srcRel) : ('./' + srcRel)) + ver);
+        loadImageIntoEditor(url);
+      }
+
+      // Bind Image Editor Controls
+      if ($('btnCloseImgEd')) $('btnCloseImgEd').onclick = function () { $('imgEditorModal').classList.add('hidden'); };
+      if ($('btnResetImgEd')) $('btnResetImgEd').onclick = function () {
+        imgEdState.cropTop = 0; imgEdState.cropBottom = 0; imgEdState.cropLeft = 0; imgEdState.cropRight = 0;
+        imgEdState.blurBR = false; imgEdState.blurBC = false; imgEdState.flipH = false;
+        imgEdState.filterPreset = 'none'; imgEdState.bright = 100; imgEdState.contrast = 100; imgEdState.saturate = 100;
+        syncImgEdControlsFromState();
+        refreshImgEdPreview();
+      };
+      if ($('btnUseRawImgEd')) $('btnUseRawImgEd').onclick = function () {
+        var allDrafts = (adminState && adminState.drafts) || [];
+        var d = allDrafts.find(function (x) { return x.id === imgEdState.articleId; });
+        var rawRel = d && ((d.rawImages && d.rawImages[imgEdState.slotIndex]) || (d.images && d.images[imgEdState.slotIndex]));
+        if (!rawRel) return;
+        var url = (pcOnline ? (LOCAL_BASE + '/toutiao/' + rawRel) : ('./' + rawRel)) + '?t=' + Date.now();
+        loadImageIntoEditor(url);
+      };
+
+      document.querySelectorAll('#imgEdCropPresets .img-ed-chip').forEach(function (btn) {
+        btn.onclick = function () {
+          var v = btn.getAttribute('data-crop');
+          if (v === '16:9' && imgEdState.srcImg) {
+            var nw = imgEdState.srcImg.naturalWidth, nh = imgEdState.srcImg.naturalHeight;
+            var targetH = nw * 9 / 16;
+            if (targetH < nh) {
+              var trimPct = Math.min(30, Math.round(((nh - targetH) / 2 / nh) * 100));
+              imgEdState.cropTop = trimPct; imgEdState.cropBottom = trimPct; imgEdState.cropLeft = 0; imgEdState.cropRight = 0;
+            } else {
+              var targetW = nh * 16 / 9;
+              var trimX = Math.min(30, Math.round(((nw - targetW) / 2 / nw) * 100));
+              imgEdState.cropTop = 0; imgEdState.cropBottom = 0; imgEdState.cropLeft = trimX; imgEdState.cropRight = trimX;
+            }
+          } else {
+            var p = v.split(',').map(Number);
+            imgEdState.cropTop = p[0] || 0; imgEdState.cropBottom = p[1] || 0;
+            imgEdState.cropLeft = p[2] || 0; imgEdState.cropRight = p[3] || 0;
+          }
+          syncImgEdControlsFromState();
+          refreshImgEdPreview();
+        };
+      });
+
+      document.querySelectorAll('#imgEdFilterPresets .img-ed-chip').forEach(function (btn) {
+        btn.onclick = function () {
+          var flt = btn.getAttribute('data-flt') || 'none';
+          var p = FILTER_PRESETS[flt] || FILTER_PRESETS.none;
+          imgEdState.filterPreset = flt;
+          imgEdState.bright = p.bright;
+          imgEdState.contrast = p.contrast;
+          imgEdState.saturate = p.saturate;
+          syncImgEdControlsFromState();
+          refreshImgEdPreview();
+        };
+      });
+
+      [['slCropTop','cropTop'],['slCropBottom','cropBottom'],['slCropLeft','cropLeft'],['slCropRight','cropRight'],
+       ['slBlurSize','blurSize'],['slBright','bright'],['slContrast','contrast'],['slSaturate','saturate']].forEach(function (pair) {
+        var el = $(pair[0]);
+        if (!el) return;
+        el.oninput = function () {
+          imgEdState[pair[1]] = Number(el.value || 0);
+          syncImgEdControlsFromState();
+          refreshImgEdPreview();
+        };
+      });
+      if ($('chkBlurBR')) $('chkBlurBR').onchange = function () { imgEdState.blurBR = $('chkBlurBR').checked; refreshImgEdPreview(); };
+      if ($('chkBlurBC')) $('chkBlurBC').onchange = function () { imgEdState.blurBC = $('chkBlurBC').checked; refreshImgEdPreview(); };
+      if ($('chkFlipH')) $('chkFlipH').onchange = function () { imgEdState.flipH = $('chkFlipH').checked; refreshImgEdPreview(); };
+
+      function uploadEditedImageToGitHub(repoPath, base64Body, message) {
+        var tok = getToken();
+        if (!tok) {
+          showToast('当前不在电脑旁：请先点顶部「☁️ 外网遥控」填好 GitHub Token 后再保存改图');
+          $('tokenDrawer').classList.remove('hidden');
+          return Promise.reject(new Error('NO_TOKEN'));
+        }
+        var apiUrl = 'https://api.github.com/repos/' + GH_REPO + '/contents/' + repoPath;
+        var headers = {
+          'Authorization': 'Bearer ' + tok,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+        return fetch(apiUrl + '?ref=main&t=' + Date.now(), { cache: 'no-store', headers: headers })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; })
+          .then(function (cur) {
+            var body = { message: message, content: base64Body, branch: 'main' };
+            if (cur && cur.sha) body.sha = cur.sha;
+            return fetch(apiUrl, { method: 'PUT', headers: headers, body: JSON.stringify(body) });
+          })
+          .then(function (r) {
+            if (!r.ok) return r.text().then(function (t) { throw new Error('GitHub传图失败 ' + r.status + ': ' + t.slice(0, 90)); });
+            return r.json();
+          });
+      }
+
+      if ($('btnSaveImgEd')) $('btnSaveImgEd').onclick = function () {
+        if (!imgEdState.srcImg) { showToast('图片尚未加载完成'); return; }
+        var saveBtn = $('btnSaveImgEd');
+        saveBtn.disabled = true;
+        saveBtn.textContent = '⏳ 正在保存高清改图...';
+        var exportCv = document.createElement('canvas');
+        renderEditedCanvasTo(exportCv, 1280);
+        var dataUrl = '';
+        try {
+          dataUrl = exportCv.toDataURL('image/jpeg', 0.90);
+        } catch (e) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = '💾 保存此图（发布严格用这张）';
+          showToast('浏览器导出图片失败：' + e.message);
+          return;
+        }
+        var aid = imgEdState.articleId;
+        var slot = imgEdState.slotIndex;
+        var ver = String(Date.now());
+        var b64 = dataUrl.replace(/^data:image\/\w+;base64,/, '');
+
+        var savePromise = pcOnline
+          ? fetch(LOCAL_BASE + '/api/toutiao-admin/drafts/' + encodeURIComponent(aid) + '/image', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ slotIndex: slot, action: 'save', dataUrl: dataUrl, imageVersion: ver })
+            }).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error((j && j.error) || ('HTTP ' + r.status)); return { via: 'pc', data: j }; }); })
+          : uploadEditedImageToGitHub('images_review/' + aid + '/img_' + (slot + 1) + '.jpg', b64, 'chore(toutiao-img): mobile edit ' + aid + ' img_' + (slot + 1))
+              .then(function () {
+                return dispatchCloudCommand('sync_edited_image', { articleId: aid, slotIndex: slot, action: 'sync_from_cloud', imageVersion: ver }, '☁️ 改图已上传并通知电脑同步为最终发布图');
+              });
+
+        savePromise
+          .then(function (res) {
+            localImageOverrides[aid + '_' + slot] = dataUrl;
+            var allDrafts = (adminState && adminState.drafts) || [];
+            var d = allDrafts.find(function (x) { return x.id === aid; });
+            if (d) { d.userEditedImages = true; d.imageVersion = ver; }
+            $('imgEditorModal').classList.add('hidden');
+            renderModule3Drafts();
+            showToast(res && res.via === 'pc' ? '✅ 新图已保存并同步！发布将严格使用这张图' : '☁️ 新图已上传云端！家里电脑将在20秒内同步为最终发布图');
+          })
+          .catch(function (err) {
+            showToast('❌ 保存改图失败：' + (err && err.message ? err.message : err));
+          })
+          .finally(function () {
+            saveBtn.disabled = false;
+            saveBtn.textContent = '💾 保存此图（发布严格用这张）';
+          });
+      };
 
       function submitBatchDrafts(approveAllVisible) {
         var allDrafts = (adminState && adminState.drafts) || [];

@@ -1133,7 +1133,7 @@ async function main() {
           titles,
           wordCount,
           paraCount,
-          body: item.body,
+          body: String(item.body || '').replace(/https?:\/\/[^\s，。；、）)]+/gi, '').replace(/\s{2,}/g, ' ').trim(),
           images: savedImgs.map(x => x.relPath),
           imageTips: savedImgs.map((_, idx) => idx === 0 ? '首段下方配图（现场/实况主图）' : (idx === 1 ? '中段下方配图（落区/趋势参考）' : '末段下方配图（出行/防冻提醒）')),
           imageHints: Object.fromEntries(savedImgs.map((_, idx) => [String(idx), { noAutoBR: false }])),
@@ -1170,6 +1170,15 @@ async function main() {
           windowsHide: true,
           stdio: 'pipe',
         });
+        // Mirror V6-cleaned images to tracked images_review/<id>/ so mobile audit sees exact publish images!
+        const dDir = path.join(__dirname, 'images_dedup', a.id);
+        const rDir = path.join(__dirname, 'images_review', a.id);
+        if (fs.existsSync(dDir)) {
+          fs.mkdirSync(rDir, { recursive: true });
+          for (const f of fs.readdirSync(dDir).filter(x => /^img_\d+\.jpg$/i.test(x))) {
+            fs.copyFileSync(path.join(dDir, f), path.join(rDir, f));
+          }
+        }
       } catch (e) {
         console.warn(`[HarvestV6] export warning for ${a.id}:`, e.message);
       }

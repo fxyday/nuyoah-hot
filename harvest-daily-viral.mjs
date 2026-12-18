@@ -22,6 +22,28 @@ const HEALTH_LIFE_RE = /流感|甲流|呼吸道|支原体|感冒|发烧|咳嗽|�
 // Block off-niche noise (foreign geopolitics/military, celebrity gossip, stocks/crypto, sports scores, games, sensitive political/corruption cases)
 const NOISE_RE = /股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|NBA|CBA|国足|英超|欧冠|西甲|乒乓|王楚钦|孙颖莎|樊振东|斯诺克|羽毛球|网球|游戏|手游|王者荣耀|原神|电竞|穿搭推荐|星座|运势|算命|彩票|双色球|特朗普|拜登|普京|泽连斯基|美军|以军|航母|导弹|俄乌|乌克兰|以色列|巴以|伊朗|霍尔木兹|联合国|巴基斯坦|美俄|北约|欧盟|日本自卫队|高市|日官员|韩国总统|菲律宾|南海|战机|台海|台湾|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉弹劾|维和人员|冷链|产业园|招商引资|签约仪式|入驻|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪违法|中方：|外交部|使馆/;
 const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|作品声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究|\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})[:：]?/;
+// Strictly exclude official news agencies, state/local media, newspapers, TV/radio, government & institutional blue-V accounts
+// Only harvest from personal creator accounts (个人号) to avoid official media copyright/originality flags on 100% first-publish!
+const OFFICIAL_MEDIA_NAME_RE = /新华|人民日报|人民网|央视|中央广电|中新网|中国新闻|环球网|环球时报|澎湃|极目新闻|红星新闻|界面新闻|第一财经|每日经济新闻|每经|财联社|证券时报|证券日报|中国证券报|上海证券报|中国基金报|21世纪经济报道|经济观察报|时代周报|蓝鲸新闻|观察者网|新京报|北京日报|北京商报|解放日报|文汇报|南方都市报|南方日报|羊城晚报|广州日报|深圳特区报|扬子晚报|现代快报|齐鲁晚报|半岛都市报|潇湘晨报|楚天都市报|大河报|华商报|华西都市报|成都商报|上游新闻|大象新闻|封面新闻|九派新闻|纵览新闻|闪电新闻|正观新闻|海报新闻|潮新闻|荔枝新闻|红网|长城网|大众网|北青网|光明网|光明日报|经济日报|法治日报|科技日报|中国青年报|中青网|中国日报|参考消息|工人日报|农民日报|解放军报|央广网|国际在线|海外网|中国网|中国台湾网|中国经济网|中国气象|中央气象|新闻联播|新闻周刊|新闻晨报|新闻坊|看看新闻|融媒|广播电视台|电视台|卫视|广电|报业|报社|日报|晚报|晨报|商报|都市报|早报|快报|导报|时报|周报|周刊|杂志|通讯社|新闻网|新闻中心|官方账号|官方|发布$|政务|公安|交警|消防|检察|法院|司法|纪委|监委|文旅|教育局|卫健委|医保局|人社|民政|财政|税务|市场监管|应急管理|气象局|气象台|头条新闻|凤凰网|财经网|虎嗅|36氪|钛媒体|财新|三联生活周刊|南风窗|看天下|新周刊/i;
+const OFFICIAL_VERIFY_RE = /官方|媒体|报社|报纸|期刊|杂志|电视台|广播|电台|新闻|政务|机关|机构|政府|法院|检察|公安|交警|消防|气象|医院|高校|大学|学院|协会|学会|基金会|银行|证券|保险|企业|公司|集团|融媒|网信|宣传部|出版社|通讯社/;
+
+function isOfficialOrMediaAccount(it, source) {
+  const name = String(source || '').trim();
+  if (!name || OFFICIAL_MEDIA_NAME_RE.test(name)) return true;
+  const authPieces = [
+    it?.user_info?.verified_content,
+    it?.user_info?.user_auth_info,
+    it?.user_auth_info,
+    it?.media_info?.verified_content,
+    it?.verified_content,
+  ].filter(Boolean).map(v => typeof v === 'string' ? v : JSON.stringify(v)).join(' ');
+  if (authPieces && OFFICIAL_VERIFY_RE.test(authPieces)) return true;
+  // Toutiao auth_type: "2" = enterprise/org, "3" = government, "4" = media (blue-V / institutional)
+  if (/"auth_type"\s*:\s*"?[234]"?/.test(authPieces)) return true;
+  const uType = Number(it?.user_info?.auth_type || it?.media_info?.user_auth_type || 0);
+  if (uType === 2 || uType === 3 || uType === 4) return true;
+  return false;
+}
 
 const KNOWN_PROVINCES = [
   '江苏','河北','湖北','安徽','重庆','四川','广东','陕西','上海','广西',
@@ -667,6 +689,8 @@ async function main() {
       if (it.has_video && !it.article_type && Number(it.video_duration || 0) > 0 && !it.abstract) return;
       const source = String(it.source || it.media_name || it.user_info?.name || '').trim();
       if (!source || source === '弈思录' || source === '晴雨观象记') return;
+      // Strictly filter out official media / newspapers / TV / government / blue-V institutional accounts (personal accounts ONLY!)
+      if (isOfficialOrMediaAccount(it, source)) return;
 
       const pubTs = Number(it.publish_time || it.create_time || it.behot_time || 0);
       const readCount = Number(it.read_count || it.go_detail_count || 0);

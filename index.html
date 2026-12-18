@@ -2372,7 +2372,7 @@
                 <option value="rejected">❌ 已淘汰</option>
               </select>
               <select id="dOvRadLikes" class="select">
-                <option value="0">点赞：全部(≥1000)</option>
+                <option value="0">点赞：全部(含短期快涨准破千)</option>
                 <option value="1500">点赞 ≥ 1,500</option>
                 <option value="2000">点赞 ≥ 2,000</option>
               </select>
@@ -2605,7 +2605,7 @@
                 <option value="rejected">❌ 已淘汰</option>
               </select>
               <select id="dRadLikes" class="select">
-                <option value="0">点赞：全部(≥1000)</option>
+                <option value="0">点赞：全部(含短期快涨准破千)</option>
                 <option value="1500">点赞 ≥ 1,500</option>
                 <option value="2000">点赞 ≥ 2,000</option>
               </select>
@@ -7948,6 +7948,19 @@
           if (item.source_author === '我的快手收藏') {
             stBadge += ' <span class="d-badge d-badge-blue">⭐ 收藏夹</span>';
           }
+          var vTier = String(item.viral_tier || '').trim();
+          if (vTier) {
+            var vStyle = vTier.indexOf('小号') !== -1
+              ? 'background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:800;'
+              : (vTier.indexOf('快涨') !== -1 || vTier.indexOf('准破千') !== -1 || vTier.indexOf('高速') !== -1
+                ? 'background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:700;'
+                : (vTier.indexOf('大号') !== -1 ? 'background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1;' : ''));
+            stBadge += ' <span class="d-badge" style="' + vStyle + '">' + escapeHtml(vTier) + '</span>';
+          }
+          var afans = Number(item.source_author_followers || 0);
+          var afansTxt = afans > 0 ? ('（' + (afans >= 10000 ? ((afans / 10000).toFixed(1) + '万粉') : (dFmtNum(afans) + '粉')) + '）') : '';
+          var lph = Number(item.likes_per_hour || 0);
+          var lphTxt = lph > 0 ? (' · <b style="color:#c2410c;">' + lph + '赞/时</b>') : '';
 
           var ksPidAttr = escapeHtml(item.source_photo_id || '');
           var ksNameAttr = escapeHtml(dispName || '');
@@ -7963,7 +7976,7 @@
             + stBadge
             + '</div>'
             + '<div style="font-size:12px;margin-bottom:5px;">'
-            + '<b>' + dFmtNum(item.likes) + ' 赞</b> · 契合 <b>' + (item.match_score || 0) + '分</b> · 发布于 <b>' + escapeHtml(String(item.published_at || '').slice(5, 16)) + '</b>（' + item.age_days + '天前） · 作者：' + escapeHtml(item.source_author || '-')
+            + '<b>' + dFmtNum(item.likes) + ' 赞</b>' + lphTxt + ' · 契合 <b>' + (item.match_score || 0) + '分</b> · 发布于 <b>' + escapeHtml(String(item.published_at || '').slice(5, 16)) + '</b>（' + Number(item.age_days || 0).toFixed(1) + '天前） · 作者：' + escapeHtml(item.source_author || '-') + afansTxt
             + '</div>'
             + '<div class="card-hint" style="margin-bottom:6px;">' + escapeHtml(item.raw_title || '') + '</div>'
             + '<div class="btn-row" style="margin-top:0;margin-bottom:6px;">'

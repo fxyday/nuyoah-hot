@@ -1418,12 +1418,11 @@
         }
         var filterDate = dateFilterEl ? dateFilterEl.value : todayStr;
 
-        // Populate account filter dropdown (default to first active account on initial load!)
+        // Populate account filter dropdown (default to ALL shared pool so user can freely pick any active account per article!)
         var accFilterEl = $('draftAccFilter');
         if (accFilterEl) {
-          var firstActive = accs.find(function (a) { return a.status === 'active'; });
-          var prevVal = accFilterInitialized ? (accFilterEl.value || 'ALL') : (firstActive ? firstActive.id : 'ALL');
-          var optsHtml = '<option value="ALL">👤 全部账号</option>' + accs.map(function (a) {
+          var prevVal = accFilterInitialized ? (accFilterEl.value || 'ALL') : 'ALL';
+          var optsHtml = '<option value="ALL">🌐 全部稿件（自由选号发）</option>' + accs.map(function (a) {
             var stTag = a.status === 'paused' ? ' (已暂停)' : '';
             return '<option value="' + escapeHtml(a.id) + '">👤 ' + escapeHtml(accNameMap[a.id] + stTag) + '</option>';
           }).join('');
@@ -1434,6 +1433,8 @@
           accFilterInitialized = true;
         }
         var filterAccId = accFilterEl ? accFilterEl.value : 'ALL';
+        var activeAccList = accs.filter(function (a) { return a.status === 'active'; });
+        var defaultActiveAccId = activeAccList.length ? activeAccList[0].id : (accs[0] ? accs[0].id : '');
 
         var acc = getSelectedAcc();
         var globalPubSet = {};
@@ -1459,7 +1460,10 @@
         var sliceDrafts = allDrafts.filter(function (d) {
           var ds = d.dateStr || String(d.createdAt || '').slice(0, 10);
           if (filterDate !== 'ALL' && ds !== filterDate) return false;
-          var curAcc = (pendingEdits[d.id] && pendingEdits[d.id].targetAccountId) || d.targetAccountId;
+          var effTmp = resolveEffectiveState(d);
+          var curAcc = (effTmp === 'published' && d.publishedAccountId)
+            ? d.publishedAccountId
+            : ((pendingEdits[d.id] && pendingEdits[d.id].targetAccountId) || d.targetAccountId);
           if (filterAccId !== 'ALL' && curAcc && curAcc !== 'ALL' && curAcc !== filterAccId) return false;
           return true;
         });
@@ -1614,9 +1618,24 @@
             : '';
           var imgEditedBadge = d.userEditedImages ? '<span class="badge ok">🎨 已存改图</span>' : '';
 
-          var accSelectOpts = accs.map(function (a) {
-            return '<option value="' + escapeHtml(a.id) + '"' + (a.id === assignedAccId ? ' selected' : '') + '>' + escapeHtml(accNameMap[a.id]) + '</option>';
+          var pickableAccs = activeAccList.length ? activeAccList : accs;
+          var isAssignedActive = pickableAccs.some(function (a) { return a.id === assignedAccId; });
+          var effectiveTargetAccId = isAssignedActive ? assignedAccId : (defaultActiveAccId || assignedAccId);
+          var effectiveTargetName = accNameMap[effectiveTargetAccId] || effectiveTargetAccId;
+          var accSelectOpts = pickableAccs.map(function (a) {
+            return '<option value="' + escapeHtml(a.id) + '"' + (a.id === effectiveTargetAccId ? ' selected' : '') + '>' + escapeHtml(accNameMap[a.id]) + '</option>';
           }).join('');
+          var targetAccPills = (!isPub && pickableAccs.length > 1)
+            ? ('<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:6px 8px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">' +
+                '<span style="font-size:11px;font-weight:700;color:#475569;">发到哪个号：</span>' +
+                pickableAccs.map(function (a) {
+                  var selThis = a.id === effectiveTargetAccId;
+                  return '<button type="button" class="pill-btn' + (selThis ? ' primary' : '') + '" data-pick-acc="' + escapeHtml(d.id) + '" data-acc-id="' + escapeHtml(a.id) + '">' +
+                    (selThis ? '✅ ' : '👤 ') + escapeHtml(accNameMap[a.id]) +
+                  '</button>';
+                }).join('') +
+              '</div>')
+            : '';
 
           var fullBody = (local && local.body !== undefined) ? local.body : (d.body || d.bodyPreview || '');
           var bodyLen = fullBody.replace(/\s+/g, '').length;
@@ -1642,23 +1661,24 @@
               '<textarea id="dtBody_' + escapeHtml(d.id) + '" class="input" rows="6" style="margin-top:6px;font-size:12px;line-height:1.65;resize:vertical;"' + (isPub ? ' disabled' : '') + '>' + escapeHtml(fullBody) + '</textarea>' +
             '</details>' +
             '<div class="draft-imgs">' + imgsHtml + '</div>' +
+            targetAccPills +
             (isPub
-              ? ('<div style="margin-top:7px;padding:7px 10px;border-radius:8px;background:#eef9f4;border:1px solid #b7e4d0;color:#1e5f4d;font-size:11.5px;font-weight:700;">✅ 已发布' + (d.publishedAt ? ('（' + escapeHtml(d.publishedAt) + '）') : '') + (d.publishedAccountName ? (' · ' + escapeHtml(d.publishedAccountName)) : '') + ' · 100% 头条首发</div>')
+              ? ('<div style="margin-top:7px;padding:7px 10px;border-radius:8px;background:#eef9f4;border:1px solid #b7e4d0;color:#1e5f4d;font-size:11.5px;font-weight:700;">✅ 已发布' + (d.publishedAt ? ('（' + escapeHtml(d.publishedAt) + '）') : '') + (d.publishedAccountName ? (' · ' + escapeHtml(d.publishedAccountName)) : '') + ' · 100% 头条首发 · 🔒 全站已锁不可复发</div>')
               : (effState === 'publishing'
-                ? '<div style="margin-top:7px;padding:8px 10px;border-radius:8px;background:#eaf3fc;border:1px solid #9dc2e6;color:var(--primary-deep);font-size:12px;font-weight:700;">🚀 后台正在极速发布至头条，预计 20~30 秒完成...</div>'
+                ? '<div style="margin-top:7px;padding:8px 10px;border-radius:8px;background:#eaf3fc;border:1px solid #9dc2e6;color:var(--primary-deep);font-size:12px;font-weight:700;">🚀 后台正在极速发布至「' + escapeHtml(effectiveTargetName) + '」，预计 20~30 秒完成...</div>'
                 : (effState === 'grace'
                   ? ('<div class="btn-row" style="margin-top:7px;">' +
-                      '<button type="button" class="btn primary" style="flex:1.4;" data-publish-skip="' + escapeHtml(d.id) + '">⚡ 立刻发（' + (graceObj ? graceObj.secLeft : 4) + '秒后自动提交）</button>' +
+                      '<button type="button" class="btn primary" style="flex:1.5;" data-publish-skip="' + escapeHtml(d.id) + '">⚡ 立刻发到「' + escapeHtml(accNameMap[(graceObj && graceObj.payload && graceObj.payload.accountId) || effectiveTargetAccId] || effectiveTargetName) + '」（' + (graceObj ? graceObj.secLeft : 4) + '秒）</button>' +
                       '<button type="button" class="btn" style="flex:1;background:#fff1f2;border-color:#fda4af;color:#be123c;font-weight:800;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 退回撤销</button>' +
                     '</div>')
                   : (effState === 'queued'
                     ? ('<div class="btn-row" style="margin-top:7px;">' +
-                        '<button type="button" class="btn soft" style="flex:1.3;" disabled>⏳ 已进入极速发布队列</button>' +
+                        '<button type="button" class="btn soft" style="flex:1.3;" disabled>⏳ 已排队待发至「' + escapeHtml(effectiveTargetName) + '」</button>' +
                         '<button type="button" class="btn" style="flex:1;background:#fff1f2;border-color:#fda4af;color:#be123c;font-weight:800;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 退回撤出队列</button>' +
                       '</div>')
                     : ('<div class="btn-row" style="margin-top:7px;">' +
-                        '<button type="button" class="btn primary" style="flex:1.4;font-weight:800;" data-publish-now="' + escapeHtml(d.id) + '">🚀 立即发布</button>' +
-                        (effState !== 'approved' ? ('<button type="button" class="btn sage" data-local-approve="' + escapeHtml(d.id) + '">☑️ 标为已审核</button>') : '') +
+                        '<button type="button" class="btn primary" id="dtPubBtn_' + escapeHtml(d.id) + '" style="flex:1.5;font-weight:800;" data-publish-now="' + escapeHtml(d.id) + '">🚀 立即发布到「' + escapeHtml(effectiveTargetName) + '」</button>' +
+                        (effState !== 'approved' ? ('<button type="button" class="btn sage" data-local-approve="' + escapeHtml(d.id) + '">☑️ 已审</button>') : '') +
                         (effState !== 'rejected' ? ('<button type="button" class="btn" data-local-reject="' + escapeHtml(d.id) + '">❌ 淘汰</button>') : '') +
                         ((effState === 'approved' || effState === 'rejected') ? ('<button type="button" class="btn" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;font-weight:700;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 退回待审</button>') : '') +
                       '</div>'))))) +
@@ -1720,6 +1740,17 @@
           sel.onchange = function () {
             var aid = sel.id.replace('dtAcc_', '');
             stageLocalEdit(aid, { targetAccountId: sel.value });
+            renderModule3Drafts();
+          };
+        });
+        wrap.querySelectorAll('[data-pick-acc]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-pick-acc');
+            var accId = btn.getAttribute('data-acc-id');
+            var sel = $('dtAcc_' + aid);
+            if (sel) sel.value = accId;
+            stageLocalEdit(aid, { targetAccountId: accId });
+            renderModule3Drafts();
           };
         });
         wrap.querySelectorAll('[data-local-approve]').forEach(function (btn) {

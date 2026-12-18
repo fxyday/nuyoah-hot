@@ -2259,16 +2259,18 @@
             </div>
             <div id="dmPubModalMsg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:11px 12px;font-size:13px;line-height:1.6;color:#0f172a;font-weight:600;word-break:break-word;">正在读取当前发布状态...</div>
             <div id="dmPubModalDownloadBox" class="hidden" style="margin-top:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:12px;">
-              <div id="dmPubModalDlTitle" style="font-size:13.5px;font-weight:800;color:#14532d;margin-bottom:5px;">🎬 评分第1成片已推送 · 可立即下载</div>
-              <div id="dmPubModalDlCopyPreview" style="font-size:12px;color:#334155;background:#ffffff;border:1px solid #dcfce7;border-radius:8px;padding:7px 9px;line-height:1.5;margin-bottom:9px;word-break:break-word;"></div>
+              <div id="dmPubModalDlTitle" style="font-size:13.5px;font-weight:800;color:#14532d;margin-bottom:6px;">🎯 评分第1短剧推荐已出 · 复制链接自行下载发布</div>
+              <div id="dmPubModalDlCopyPreview" style="font-size:12px;color:#334155;background:#ffffff;border:1px solid #dcfce7;border-radius:8px;padding:8px 10px;line-height:1.65;margin-bottom:9px;word-break:break-all;"></div>
               <div style="display:flex;gap:7px;flex-wrap:wrap;">
-                <button id="dmPubModalDlVideo" type="button" class="btn btn-primary" style="flex:1;text-align:center;min-width:130px;padding:8px 10px;font-size:13px;font-weight:700;">⬇️ 后台下载成片 MP4</button>
-                <button id="dmPubModalDlCover" type="button" class="btn btn-soft" style="padding:8px 10px;font-size:12.5px;">🖼️ 封面</button>
+                <button id="dmPubModalCopySourceUrl" type="button" class="btn btn-primary" style="flex:1;text-align:center;min-width:130px;padding:8px 10px;font-size:13px;font-weight:700;">📋 复制原视频链接</button>
+                <button id="dmPubModalOpenKsApp" type="button" class="btn btn-soft" style="padding:8px 10px;font-size:12.5px;font-weight:700;">▶ 快手正式版打开</button>
               </div>
-              <div id="dmPubModalDlHint" style="font-size:11px;color:#166534;margin-top:6px;line-height:1.45;">💡 点下载后不跳页，由手机系统通知栏后台持续下载；你可以立刻关闭弹窗、退出页面或切号继续下其他视频！</div>
+              <div id="dmPubModalDlHint" style="font-size:11px;color:#166534;margin-top:6px;line-height:1.45;">💡 已跳过慢速改写与网页下载！直接复制原视频链接去自行下载，配合下方标题与短剧挂载名称发布即可。</div>
               <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px;">
-                <button id="btnDmPubModalCopyTitle" type="button" class="btn btn-soft" style="flex:1;padding:7px 9px;font-size:12px;">📋 复制标题</button>
-                <button id="btnDmPubModalCopyComment" type="button" class="btn btn-soft" style="flex:1;padding:7px 9px;font-size:12px;">💬 复制置顶评论</button>
+                <button id="btnDmPubModalCopyMount" type="button" class="btn btn-soft" style="flex:1;min-width:110px;padding:7px 9px;font-size:12px;">📌 复制挂载剧名</button>
+                <button id="btnDmPubModalCopyTitle" type="button" class="btn btn-soft" style="flex:1;min-width:110px;padding:7px 9px;font-size:12px;">📋 复制发布标题</button>
+                <button id="btnDmPubModalCopyComment" type="button" class="btn btn-soft" style="flex:1;min-width:110px;padding:7px 9px;font-size:12px;">💬 复制置顶评论</button>
+                <button id="btnDmPubModalCopyAll" type="button" class="btn btn-soft" style="width:100%;padding:7px 9px;font-size:12px;font-weight:700;background:#ecfdf5;color:#15803d;border:1px solid #86efac;">📦 一键复制全部（剧名 + 标题 + 链接）</button>
                 <button id="btnDmPubModalMarkDone" type="button" class="btn btn-navy" style="width:100%;padding:8px 10px;font-size:12.5px;font-weight:700;margin-top:2px;">✅ 我已手动发完（开启实时监测）</button>
               </div>
             </div>
@@ -6920,10 +6922,14 @@
               + (t2.pause_reason ? ('<div style="font-size:11.5px;color:#b45309;margin-top:4px;">⏸️ 避让原因：' + escapeHtml(t2.pause_reason) + '</div>') : '')
               + (t2.status === 'FAILED' ? '<div style="font-size:11.5px;color:#1e40af;margin-top:4px;">♻️ <b>已自动回流下轮候选池</b>（20分钟后自动重新参与最佳分竞争，不会丢弃）</div>' : '')
               + (t2.failure_reason ? ('<div style="font-size:11.5px;color:#b45309;margin-top:3px;">上次未发原因：' + escapeHtml(t2.failure_reason) + '</div>') : '')
+              + (t2.status === 'READY_FOR_MANUAL' && t2.source_url
+                  ? ('<div style="font-size:11.5px;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:7px;padding:6px 8px;margin-top:5px;word-break:break-all;">🔗 <b>原视频链接：</b>' + escapeHtml(t2.source_url) + '</div>')
+                  : '')
               + '<div class="btn-row" style="margin-top:8px;">'
               + (t2.status === 'READY_FOR_MANUAL'
-                  ? ('<button type="button" class="btn btn-primary drama-bg-dl-btn" data-cloud="' + escapeHtml(t2.cloud_video_url || '') + '" data-lan="' + escapeHtml(getManualMediaDownloadBase() + '/api/tasks/' + t2.id + '/download-video') + '" data-label="' + escapeHtml(String(t2.drama_name || ('任务' + t2.id)).replace(/[《》]/g, '')) + '成片MP4">⬇️ 后台下载成片MP4</button>'
-                    + '<button type="button" class="btn btn-soft drama-bg-dl-btn" data-cloud="' + escapeHtml(t2.cloud_cover_url || '') + '" data-lan="' + escapeHtml(getManualMediaDownloadBase() + '/api/tasks/' + t2.id + '/download-cover') + '" data-label="' + escapeHtml(String(t2.drama_name || ('任务' + t2.id)).replace(/[《》]/g, '')) + '封面">🖼️ 下载封面</button>'
+                  ? ((t2.source_url ? ('<button type="button" class="btn btn-primary drama-copy-btn" data-copy="' + escapeHtml(t2.source_url) + '">📋 复制原视频链接</button>') : '')
+                    + (t2.source_url ? ('<button type="button" class="btn btn-soft d-ks-app-link" data-ks-url="' + escapeHtml(t2.source_url) + '" data-ks-pid="' + escapeHtml(t2.source_photo_id || '') + '" data-ks-name="' + escapeHtml(String(t2.drama_name || '').replace(/[《》]/g, '')) + '">▶ 快手正式版打开</button>') : '')
+                    + '<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(String(t2.promo_drama_name || t2.drama_name || '').replace(/[《》]/g, '')) + '">📌 复制挂载剧名</button>'
                     + '<button type="button" class="btn btn-navy drama-mark-manual-btn" data-tid="' + t2.id + '" data-dname="' + escapeHtml(String(t2.drama_name || '').replace(/[《》]/g, '')) + '">✅ 我已手动发完</button>')
                   : '')
               + '<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.work_title) + '">📋 复制标题</button>'
@@ -6949,16 +6955,8 @@
         var copyBtns = $('dramaTasksList').querySelectorAll('.drama-copy-btn');
         for (var cb = 0; cb < copyBtns.length; cb++) {
           (function (b) {
-            b.onclick = function () { copyText(b.getAttribute('data-copy'), '已复制文案'); };
+            b.onclick = function () { copyText(b.getAttribute('data-copy'), '已复制到剪贴板'); };
           })(copyBtns[cb]);
-        }
-        var bgDlBtns = $('dramaTasksList').querySelectorAll('.drama-bg-dl-btn');
-        for (var db = 0; db < bgDlBtns.length; db++) {
-          (function (b) {
-            b.onclick = function () {
-              triggerBackgroundDownload(b.getAttribute('data-cloud') || '', b.getAttribute('data-lan') || '', b.getAttribute('data-label') || '成片', b);
-            };
-          })(bgDlBtns[db]);
         }
         var mmBtns = $('dramaTasksList').querySelectorAll('.drama-mark-manual-btn');
         for (var mmb = 0; mmb < mmBtns.length; mmb++) {
@@ -8525,7 +8523,7 @@
         if ($('dmPubModalTokenBox')) {
           $('dmPubModalTokenBox').classList.toggle('hidden', !opts.showTokenInput);
         }
-        // Render prominent 1-click download card whenever a READY_FOR_MANUAL video is pushed!
+        // Render instant link + title + mount name card whenever a READY_FOR_MANUAL recommendation is pushed!
         var dlBox = $('dmPubModalDownloadBox');
         if (dlBox) {
           var jobNow = accObj && accObj.forcePublishJob;
@@ -8539,40 +8537,57 @@
           }
           var dlTaskId = (jobNow && jobNow.preparedForManual && jobNow.taskId) ? jobNow.taskId : (manualTask ? manualTask.id : null);
           var dlDrama = (jobNow && jobNow.preparedForManual && jobNow.dramaName) ? jobNow.dramaName : (manualTask ? String(manualTask.drama_name || '').replace(/[《》]/g, '') : '');
+          var dlMountName = (jobNow && jobNow.preparedForManual && jobNow.promoDramaName) ? jobNow.promoDramaName : (manualTask ? String(manualTask.promo_drama_name || manualTask.drama_name || '').replace(/[《》]/g, '') : dlDrama);
           var dlScore = (jobNow && jobNow.score != null) ? jobNow.score : null;
           var dlTitleText = (jobNow && jobNow.workTitle) ? jobNow.workTitle : (manualTask ? (manualTask.work_title || '') : '');
           var dlCommentText = (jobNow && jobNow.pinnedComment) ? jobNow.pinnedComment : (manualTask ? (manualTask.pinned_comment || '') : '');
-          var dlCloudVideo = (jobNow && jobNow.preparedForManual && jobNow.cloudVideoUrl) ? jobNow.cloudVideoUrl : (manualTask ? (manualTask.cloud_video_url || '') : '');
-          var dlCloudCover = (jobNow && jobNow.preparedForManual && jobNow.cloudCoverUrl) ? jobNow.cloudCoverUrl : (manualTask ? (manualTask.cloud_cover_url || '') : '');
+          var dlSourceUrl = (jobNow && jobNow.preparedForManual && jobNow.sourceUrl) ? jobNow.sourceUrl : (manualTask ? (manualTask.source_url || '') : '');
+          var dlSourcePid = (jobNow && jobNow.preparedForManual && jobNow.sourcePhotoId) ? jobNow.sourcePhotoId : (manualTask ? (manualTask.source_photo_id || '') : '');
+          if (!dlSourceUrl && dlDrama) {
+            dlSourceUrl = 'https://www.kuaishou.com/search/video?searchKey=' + encodeURIComponent(dlDrama);
+          }
           if (dlTaskId) {
             var baseDl = getManualMediaDownloadBase();
-            var lanVideoUrl = baseDl + '/api/tasks/' + dlTaskId + '/download-video';
-            var lanCoverUrl = baseDl + '/api/tasks/' + dlTaskId + '/download-cover';
+            var canPromo = Boolean(accObj && accObj.account && accObj.account.can_promote_drama);
             dlBox.classList.remove('hidden');
             if ($('dmPubModalDlTitle')) {
-              $('dmPubModalDlTitle').textContent = '🎬 评分第1成片已备好：「' + (dlDrama || ('任务#' + dlTaskId)) + '」' + (dlScore != null ? ('（' + dlScore + '分）') : '');
+              $('dmPubModalDlTitle').textContent = '🎯 评分第1短剧推荐：「' + (dlDrama || ('任务#' + dlTaskId)) + '」' + (dlScore != null ? ('（' + dlScore + '分）') : '');
             }
             if ($('dmPubModalDlCopyPreview')) {
-              $('dmPubModalDlCopyPreview').textContent = dlTitleText ? ('发布标题：' + dlTitleText) : '已生成 1080p 去重成片与高清封面，点击下方直接下载！';
+              $('dmPubModalDlCopyPreview').innerHTML =
+                '<div><b>📌 短剧挂载名称：</b>' + escapeHtml(dlMountName || dlDrama) + (canPromo ? ' <span class="d-badge d-badge-green">需挂短剧通栏</span>' : ' <span class="d-badge d-badge-gray">冲粉期暂不挂通栏</span>') + '</div>'
+                + '<div style="margin-top:4px;"><b>📝 对应发布标题：</b>' + escapeHtml(dlTitleText || dlDrama) + '</div>'
+                + (dlCommentText ? ('<div style="margin-top:4px;"><b>💬 推荐置顶评论：</b>' + escapeHtml(dlCommentText) + '</div>') : '')
+                + '<div style="margin-top:4px;"><b>🔗 原视频链接：</b><span style="color:#0369a1;">' + escapeHtml(dlSourceUrl) + '</span></div>';
             }
-            if ($('dmPubModalDlVideo')) {
-              $('dmPubModalDlVideo').textContent = '⬇️ 后台下载成片 MP4';
-              $('dmPubModalDlVideo').onclick = function () {
-                triggerBackgroundDownload(dlCloudVideo, lanVideoUrl, (dlDrama || ('任务' + dlTaskId)) + '成片MP4', $('dmPubModalDlVideo'));
+            if ($('dmPubModalCopySourceUrl')) {
+              $('dmPubModalCopySourceUrl').onclick = function () {
+                copyText(dlSourceUrl, '📋 已复制原视频链接！直接粘贴到下载工具或快手即可');
               };
             }
-            if ($('dmPubModalDlCover')) {
-              $('dmPubModalDlCover').textContent = '🖼️ 封面';
-              $('dmPubModalDlCover').onclick = function () {
-                triggerBackgroundDownload(dlCloudCover, lanCoverUrl, (dlDrama || ('任务' + dlTaskId)) + '封面', $('dmPubModalDlCover'));
+            if ($('dmPubModalOpenKsApp')) {
+              $('dmPubModalOpenKsApp').onclick = function () {
+                openKuaishouStandardApp({ url: dlSourceUrl, photoId: dlSourcePid, dramaName: dlDrama });
               };
+            }
+            if ($('btnDmPubModalCopyMount')) {
+              $('btnDmPubModalCopyMount').onclick = function () { copyText(dlMountName || dlDrama, '📌 已复制短剧挂载名称：' + (dlMountName || dlDrama)); };
             }
             if ($('btnDmPubModalCopyTitle')) {
-              $('btnDmPubModalCopyTitle').onclick = function () { copyText(dlTitleText || dlDrama, '已复制发布标题'); };
+              $('btnDmPubModalCopyTitle').onclick = function () { copyText(dlTitleText || dlDrama, '📋 已复制发布标题'); };
             }
             if ($('btnDmPubModalCopyComment')) {
               $('btnDmPubModalCopyComment').style.display = dlCommentText ? '' : 'none';
-              $('btnDmPubModalCopyComment').onclick = function () { copyText(dlCommentText, '已复制置顶评论'); };
+              $('btnDmPubModalCopyComment').onclick = function () { copyText(dlCommentText, '💬 已复制置顶评论'); };
+            }
+            if ($('btnDmPubModalCopyAll')) {
+              $('btnDmPubModalCopyAll').onclick = function () {
+                var allTxt = '短剧挂载名称：' + (dlMountName || dlDrama)
+                  + '\n发布标题：' + (dlTitleText || dlDrama)
+                  + (dlCommentText ? ('\n置顶评论：' + dlCommentText) : '')
+                  + '\n原视频链接：' + dlSourceUrl;
+                copyText(allTxt, '📦 已一键复制全套发片信息（挂载剧名 + 标题 + 原视频链接）！');
+              };
             }
             if ($('btnDmPubModalMarkDone')) {
               $('btnDmPubModalMarkDone').onclick = function () {
@@ -8633,13 +8648,13 @@
           badgeClass = 'd-badge-amber';
           msg = job.message || ('⏳ 后台已接管（' + job.remainingSec + ' 秒后开始发布，点「↩️ 退回撤销」可取消）');
         } else if (job && job.status === 'RUNNING') {
-          stageText = '🎬 后台正在剪辑上传中';
+          stageText = '🎯 正在核对播放量并挑选高分剧';
           badgeClass = 'd-badge-blue';
-          msg = job.message || '🎬 电脑后台正在静默选片、切片生成封面并上传快手，请稍候...';
+          msg = job.message || '🎯 后台正在核对上条播放量并匹配评分第1短剧（直接给出原视频链接、发布标题与挂载剧名）...';
         } else if (job && job.status === 'DONE') {
-          stageText = job.preparedForManual ? '🎬 评分第1成片已推送 · 可下载' : '✅ 最近一次发布成功';
+          stageText = job.preparedForManual ? '🎯 评分第1推荐已出 · 复制链接发布' : '✅ 最近一次发布成功';
           badgeClass = 'd-badge-green';
-          msg = job.message || (job.preparedForManual ? '🎬 已为你挑出当前评分最高视频并备好成片，点下方直接下载！' : '✅ 刚刚已成功发布排名第1高分短剧！');
+          msg = job.message || (job.preparedForManual ? '🎯 已挑出当前评分第1短剧，直接复制原视频链接、发布标题与挂载剧名自行下载发布即可！' : '✅ 刚刚已成功发布排名第1高分短剧！');
         } else if (job && job.status === 'FAILED') {
           stageText = '⚠️ 上次发布被拦截/失败';
           badgeClass = 'd-badge-red';
@@ -8876,12 +8891,12 @@
                 showDramaStatusBox('dmForcePublishResult', cmsg);
                 openDmPublishStatusModal({ stageText: '⏳ 倒计时中 (' + job.remainingSec + 's)', badgeClass: 'd-badge-amber', message: cmsg });
               } else if (job && job.status === 'RUNNING') {
-                var rmsg = job.message || '🎬 电脑后台正在静默选片、切片并上传快手...';
+                var rmsg = job.message || '🎯 后台正在核对播放量并匹配评分第1短剧（直接生成原视频链接与文案）...';
                 showDramaStatusBox('dmForcePublishResult', rmsg);
-                openDmPublishStatusModal({ stageText: '🎬 后台正在剪辑上传中', badgeClass: 'd-badge-blue', message: rmsg });
+                openDmPublishStatusModal({ stageText: '🎯 正在挑选高分剧与原视频链接', badgeClass: 'd-badge-blue', message: rmsg });
               } else if (job && job.message) {
                 showDramaStatusBox('dmForcePublishResult', job.message);
-                var stTxt = job.status === 'DONE' ? '✅ 发布成功' : (job.status === 'CANCELLED' ? '↩️ 已退回撤销' : '⚠️ 发布未完成/拦截');
+                var stTxt = job.status === 'DONE' ? (job.preparedForManual ? '🎯 评分第1推荐已出' : '✅ 发布成功') : (job.status === 'CANCELLED' ? '↩️ 已退回撤销' : '⚠️ 未完成/拦截');
                 var bCls = job.status === 'DONE' ? 'd-badge-green' : (job.status === 'CANCELLED' ? 'd-badge-gray' : 'd-badge-red');
                 openDmPublishStatusModal({ stageText: stTxt, badgeClass: bCls, message: job.message });
               }

@@ -630,7 +630,7 @@
       <div class="fold-head" data-fold="modSchedule">
         <div class="fold-left">
           <span class="fold-title">② 每日爆款自动抓取 & 4号矩阵排期总控台</span>
-          <span id="mod2Hint" class="fold-sub">早/午/晚（07:00/11:00/15:00）各抓10篇个人号≥5000读纯天气 × 4版创作 = 30篇/号/天 · 关首发0扣分 · 全局互斥严禁双号同发</span>
+          <span id="mod2Hint" class="fold-sub">07:00/11:00/15:00 各抓10条个人号≥5000读纯天气 × 4版 · 09:00起审完自动错峰连发完30篇/号 · 关首发0扣分 · 严禁双号同发</span>
         </div>
         <div class="fold-right">
           <button type="button" class="pill-btn" data-fold-btn="modSchedule">收起 ▴</button>
@@ -771,9 +771,9 @@
       var GH_REPO = 'fxyday/nuyoah-hot';
       var GH_TOKEN_KEY = 'ks_drama_gh_token_v1'; // Reuse saved browser token seamlessly; commands go ONLY to toutiao-admin-cmd.json!
       var STATE_CACHE_KEY = 'toutiao_admin_state_cache_v1';
-      var LOCAL_BASE = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || String(location.port) === '3789')
-        ? location.origin
-        : 'http://127.0.0.1:3789';
+      var IS_LOCAL_HOST = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || String(location.port) === '3789');
+      var LOCAL_BASE = IS_LOCAL_HOST ? location.origin : 'http://127.0.0.1:3789';
+      var draftPageLimit = 8; // Render 8 cards per page on mobile so images load 5x faster!
 
       var adminState = null;
       var selectedAccId = '';
@@ -914,48 +914,89 @@
         }
       }
 
-      // Fetch state: PC local API first -> zero-cache GitHub Contents API -> Raw -> Pages
+      function fetchJsonWithTimeout(url, opts, timeoutMs) {
+        var ms = timeoutMs || 7000;
+        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
+        var finalOpts = Object.assign({ cache: 'no-store' }, opts || {});
+        if (ctrl) finalOpts.signal = ctrl.signal;
+        return fetch(url, finalOpts)
+          .then(function (r) {
+            if (timer) clearTimeout(timer);
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          })
+          .catch(function (e) {
+            if (timer) clearTimeout(timer);
+            throw e;
+          });
+      }
+
+      // Fast multi-path state fetch:
+      // - On PC localhost: direct 3789 API (<20ms)
+      // - On Mobile HTTPS: NEVER hang on blocked 127.0.0.1! Immediately fetch same-origin GitHub Pages + jsDelivr fast path, and refresh zero-cache GitHub API in background!
       function fetchAdminState(silent) {
         var ts = Date.now();
-        return fetch(LOCAL_BASE + '/api/toutiao-admin/state?t=' + ts, { cache: 'no-store' })
-          .then(function (r) { if (!r.ok) throw new Error('local ' + r.status); return r.json(); })
-          .then(function (j) {
-            if (!j || !j.ok || !j.state) throw new Error('bad local state');
-            pcOnline = true;
-            applyState(j.state);
-            return j.state;
+        if (IS_LOCAL_HOST) {
+          return fetchJsonWithTimeout(LOCAL_BASE + '/api/toutiao-admin/state?t=' + ts, {}, 5000)
+            .then(function (j) {
+              if (!j || !j.ok || !j.state) throw new Error('bad local state');
+              pcOnline = true;
+              applyState(j.state);
+              return j.state;
+            })
+            .catch(function () {
+              pcOnline = false;
+              return fetchCloudAdminState(silent, ts);
+            });
+        }
+        pcOnline = false;
+        return fetchCloudAdminState(silent, ts);
+      }
+
+      function fetchCloudAdminState(silent, ts) {
+        var tok = getToken();
+        // Fast path 1: Same-origin GitHub Pages CDN (zero CORS preflight, fastest paint in China!)
+        var fastPages = fetchJsonWithTimeout('./toutiao-admin-state.json?t=' + ts, {}, 7000)
+          .catch(function () {
+            return fetchJsonWithTimeout('https://cdn.jsdelivr.net/gh/' + GH_REPO + '@main/toutiao-admin-state.json?t=' + ts, {}, 7000);
           })
           .catch(function () {
-            pcOnline = false;
-            var tok = getToken();
-            var p = tok
-              ? fetch('https://api.github.com/repos/' + GH_REPO + '/contents/toutiao-admin-state.json?ref=main&t=' + ts, {
-                  cache: 'no-store',
-                  headers: { 'Accept': 'application/vnd.github.raw+json', 'Authorization': 'Bearer ' + tok }
-                }).then(function (r) { if (!r.ok) throw new Error('gh ' + r.status); return r.json(); })
-              : Promise.reject(new Error('no token'));
+            return fetchJsonWithTimeout('https://raw.githubusercontent.com/' + GH_REPO + '/main/toutiao-admin-state.json?t=' + ts, {}, 8000);
+          });
 
-            return p
-              .catch(function () {
-                return fetch('https://raw.githubusercontent.com/' + GH_REPO + '/main/toutiao-admin-state.json?t=' + ts, { cache: 'no-store' })
-                  .then(function (r) { if (!r.ok) throw new Error('raw ' + r.status); return r.json(); });
-              })
-              .catch(function () {
-                return fetch('./toutiao-admin-state.json?t=' + ts, { cache: 'no-store' })
-                  .then(function (r) { if (!r.ok) throw new Error('localfile ' + r.status); return r.json(); });
-              })
-              .then(function (st) {
-                applyState(st);
-                return st;
-              })
-              .catch(function () {
-                try {
-                  var cached = localStorage.getItem(STATE_CACHE_KEY);
-                  if (cached) applyState(JSON.parse(cached));
-                } catch (e) {}
-                if (!silent) showToast('暂未读取到最新状态，展示缓存数据');
-                updateChannelBanner();
-              });
+        // If user has token, ALSO query GitHub Contents API in background for instant zero-cache updates
+        var ghFresh = tok
+          ? fetchJsonWithTimeout('https://api.github.com/repos/' + GH_REPO + '/contents/toutiao-admin-state.json?ref=main&t=' + ts, {
+              headers: { 'Accept': 'application/vnd.github.raw+json', 'Authorization': 'Bearer ' + tok }
+            }, 8000).catch(function () { return null; })
+          : Promise.resolve(null);
+
+        var appliedTs = (adminState && adminState.updatedAt) ? adminState.updatedAt : '';
+        return fastPages
+          .then(function (st) {
+            if (st && (!appliedTs || (st.updatedAt || '') >= appliedTs)) {
+              appliedTs = st.updatedAt || appliedTs;
+              applyState(st);
+            }
+            return ghFresh.then(function (freshSt) {
+              if (freshSt && freshSt.updatedAt && freshSt.updatedAt > appliedTs) {
+                applyState(freshSt);
+                return freshSt;
+              }
+              return st;
+            });
+          })
+          .catch(function () {
+            return ghFresh.then(function (freshSt) {
+              if (freshSt) { applyState(freshSt); return freshSt; }
+              try {
+                var cached = localStorage.getItem(STATE_CACHE_KEY);
+                if (cached) applyState(JSON.parse(cached));
+              } catch (e) {}
+              if (!silent) showToast('网络较慢，已展示本地缓存，点右上角「🔄 同步」可重试');
+              updateChannelBanner();
+            });
           });
       }
 
@@ -1044,8 +1085,17 @@
         }, 5000);
       }
 
-      // Unified action caller: try PC local API first, auto-fallback to mobile cloud command!
+      // Unified action caller: only hit localhost on PC; on mobile HTTPS go straight to fast cloud channel!
       function callAdminAction(method, apiPath, bodyObj, cloudAction, cloudPayload, cloudWaitLabel) {
+        if (!IS_LOCAL_HOST) {
+          if (!cloudAction) {
+            showToast('⚠️ 该操作需在电脑端直连后台执行');
+            return Promise.reject(new Error('PC_ONLY'));
+          }
+          return dispatchCloudCommand(cloudAction, cloudPayload, cloudWaitLabel).then(function () {
+            return { via: 'cloud' };
+          });
+        }
         return fetch(LOCAL_BASE + '/api/toutiao-admin' + apiPath, {
           method: method,
           headers: { 'Content-Type': 'application/json' },
@@ -1179,7 +1229,20 @@
             '<div style="font-size:11.5px;color:var(--primary-deep);margin-top:3px;">当前：' + escapeHtml(job.currentTitle || '') + '</div>' +
             logsHtml +
           '</div>';
-        }).join('');
+        }).join('') + loadMoreHtml;
+
+        if ($('btnLoadMoreDrafts')) {
+          $('btnLoadMoreDrafts').onclick = function () {
+            draftPageLimit += 8;
+            renderModule3Drafts();
+          };
+        }
+        if ($('btnLoadAllDrafts')) {
+          $('btnLoadAllDrafts').onclick = function () {
+            draftPageLimit = filtered.length;
+            renderModule3Drafts();
+          };
+        }
       }
 
       // MODULE 1: Multi-Account Sandbox & QR Login
@@ -1222,7 +1285,20 @@
               modePill +
             '</div>' +
           '</div>';
-        }).join('');
+        }).join('') + loadMoreHtml;
+
+        if ($('btnLoadMoreDrafts')) {
+          $('btnLoadMoreDrafts').onclick = function () {
+            draftPageLimit += 8;
+            renderModule3Drafts();
+          };
+        }
+        if ($('btnLoadAllDrafts')) {
+          $('btnLoadAllDrafts').onclick = function () {
+            draftPageLimit = filtered.length;
+            renderModule3Drafts();
+          };
+        }
 
         grid.querySelectorAll('[data-pick-acc]').forEach(function (el) {
           el.onclick = function () {
@@ -1365,7 +1441,20 @@
                 '</div>'
               : '<div style="font-size:11px;color:var(--ochre);margin-top:7px;">' + (a.status === 'paused' ? '⏸️ 该号已暂停养分恢复信用分，不会自动抓取或发稿。' : '该席位尚未扫码绑定，完成扫码后即可抓稿。') + '</div>') +
           '</div>';
-        }).join('');
+        }).join('') + loadMoreHtml;
+
+        if ($('btnLoadMoreDrafts')) {
+          $('btnLoadMoreDrafts').onclick = function () {
+            draftPageLimit += 8;
+            renderModule3Drafts();
+          };
+        }
+        if ($('btnLoadAllDrafts')) {
+          $('btnLoadAllDrafts').onclick = function () {
+            draftPageLimit = filtered.length;
+            renderModule3Drafts();
+          };
+        }
 
         list.querySelectorAll('[data-toggle-sched]').forEach(function (btn) {
           btn.onclick = function () {
@@ -1583,7 +1672,16 @@
           return n > 0 ? String(n) : '';
         }
 
-        wrap.innerHTML = filtered.slice(0, 40).map(function (d) {
+        var visibleSlice = filtered.slice(0, draftPageLimit);
+        var remainMore = Math.max(0, filtered.length - visibleSlice.length);
+        var loadMoreHtml = remainMore > 0
+          ? ('<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin:12px 0 4px;flex-wrap:wrap;">' +
+              '<button id="btnLoadMoreDrafts" type="button" class="btn primary" style="padding:9px 18px;">⬇️ 再加载 8 篇（已显示 ' + visibleSlice.length + ' / ' + filtered.length + ' 篇）</button>' +
+              '<button id="btnLoadAllDrafts" type="button" class="btn soft" style="padding:9px 14px;">展开全部 ' + filtered.length + ' 篇</button>' +
+            '</div>')
+          : '';
+
+        wrap.innerHTML = visibleSlice.map(function (d) {
           var local = pendingEdits[d.id] || null;
           var t0 = (local && local.title !== undefined) ? local.title : ((d.titles && d.titles[0]) || '');
           var effState = resolveEffectiveState(d);
@@ -1638,7 +1736,7 @@
             return '<div class="draft-img-item">' +
               '<div class="draft-img-stage" data-edit-img="' + escapeHtml(d.id) + '" data-slot="' + ii + '">' +
                 '<span class="draft-img-badge">' + (posLabels[ii] || ('图' + (ii + 1))) + '</span>' +
-                '<img id="dimg_' + escapeHtml(d.id) + '_' + ii + '" crossorigin="anonymous" src="' + escapeHtml(imgUrl) + '" loading="lazy" />' +
+                '<img id="dimg_' + escapeHtml(d.id) + '_' + ii + '" crossorigin="anonymous" decoding="async" data-rel-src="' + escapeHtml(src) + '" data-img-ver="' + escapeHtml(imgVer) + '" data-fb-step="0" src="' + escapeHtml(imgUrl) + '" loading="lazy" />' +
               '</div>' +
               '<div class="draft-img-br-box">' +
                 '<canvas id="dbr_' + escapeHtml(d.id) + '_' + ii + '" width="224" height="108"></canvas>' +
@@ -1754,7 +1852,20 @@
                         ((effState === 'approved' || effState === 'rejected') ? ('<button type="button" class="btn" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;font-weight:700;" data-revert-draft="' + escapeHtml(d.id) + '">↩️ 退回待审</button>') : '') +
                       '</div>'))))) +
           '</div>';
-        }).join('');
+        }).join('') + loadMoreHtml;
+
+        if ($('btnLoadMoreDrafts')) {
+          $('btnLoadMoreDrafts').onclick = function () {
+            draftPageLimit += 8;
+            renderModule3Drafts();
+          };
+        }
+        if ($('btnLoadAllDrafts')) {
+          $('btnLoadAllDrafts').onclick = function () {
+            draftPageLimit = filtered.length;
+            renderModule3Drafts();
+          };
+        }
 
         function stageLocalEdit(aid, patch) {
           var dr = allDrafts.find(function (x) { return x.id === aid; });
@@ -2028,6 +2139,39 @@
           } catch (e) {}
         }
         wrap.querySelectorAll('img[id^="dimg_"]').forEach(function (im) {
+          im.onerror = function () {
+            var step = Number(im.getAttribute('data-fb-step') || '0');
+            var rel = im.getAttribute('data-rel-src') || '';
+            var ver = im.getAttribute('data-img-ver') || '';
+            var idParts = im.id.replace(/^dimg_/, '');
+            var lastUs = idParts.lastIndexOf('_');
+            var aid = idParts.slice(0, lastUs);
+            var ii = idParts.slice(lastUs + 1);
+            var resEl = $('dres_' + aid + '_' + ii);
+            if (!rel) return;
+            if (step === 0 && !pcOnline) {
+              im.setAttribute('data-fb-step', '1');
+              if (resEl) resEl.textContent = '切换加速节点加载中...';
+              im.src = 'https://cdn.jsdelivr.net/gh/' + GH_REPO + '@main/' + rel + ver;
+            } else if (step === 1 && !pcOnline) {
+              im.setAttribute('data-fb-step', '2');
+              if (resEl) resEl.textContent = '切换备用节点加载中...';
+              im.src = 'https://raw.githubusercontent.com/' + GH_REPO + '/main/' + rel + ver;
+            } else {
+              if (resEl) {
+                resEl.innerHTML = '<span style="color:#b42318;cursor:pointer;text-decoration:underline;" data-retry-img="' + escapeHtml(im.id) + '">⚠️ 加载超时，点此重试</span>';
+                var retrySpan = resEl.querySelector('[data-retry-img]');
+                if (retrySpan) {
+                  retrySpan.onclick = function (ev) {
+                    ev.stopPropagation();
+                    im.setAttribute('data-fb-step', '0');
+                    resEl.textContent = '重新加载中...';
+                    im.src = (pcOnline ? (LOCAL_BASE + '/toutiao/' + rel) : ('./' + rel)) + '?r=' + Date.now();
+                  };
+                }
+              }
+            }
+          };
           if (im.complete && im.naturalWidth > 0) drawBottomRightPreview(im);
           else im.onload = function () { drawBottomRightPreview(im); };
         });
@@ -2510,7 +2654,20 @@
             '<div style="font-size:11.5px;color:#475569;">🎁 图文赞赏：' + escapeHtml(h.appreciationHint || '--') + '</div>' +
             alertsHtml +
           '</div>';
-        }).join('');
+        }).join('') + loadMoreHtml;
+
+        if ($('btnLoadMoreDrafts')) {
+          $('btnLoadMoreDrafts').onclick = function () {
+            draftPageLimit += 8;
+            renderModule3Drafts();
+          };
+        }
+        if ($('btnLoadAllDrafts')) {
+          $('btnLoadAllDrafts').onclick = function () {
+            draftPageLimit = filtered.length;
+            renderModule3Drafts();
+          };
+        }
       }
 
       // MODULE 5: Daily 23:30 Trend Review & One-Click Strategy Adoption
@@ -2550,7 +2707,20 @@
             (a.nextActions && a.nextActions.length ? '<div style="font-size:11.5px;color:var(--primary-deep);margin-bottom:7px;">🎯 ' + escapeHtml(a.nextActions[0]) + '</div>' : '') +
             (winProvs ? '<button type="button" class="btn soft" style="width:100%;padding:6px 10px;" data-adopt-prov="' + escapeHtml(a.accountId) + '">✅ 一键采纳胜出省权重（' + escapeHtml(winProvs) + '）</button>' : '') +
           '</div>';
-        }).join('');
+        }).join('') + loadMoreHtml;
+
+        if ($('btnLoadMoreDrafts')) {
+          $('btnLoadMoreDrafts').onclick = function () {
+            draftPageLimit += 8;
+            renderModule3Drafts();
+          };
+        }
+        if ($('btnLoadAllDrafts')) {
+          $('btnLoadAllDrafts').onclick = function () {
+            draftPageLimit = filtered.length;
+            renderModule3Drafts();
+          };
+        }
 
         wrap.querySelectorAll('[data-adopt-prov]').forEach(function (btn) {
           btn.onclick = function () {
@@ -2638,10 +2808,14 @@
           .then(function (r) { showToast((r.data && r.data.message) || '已弹出独立扫码窗口'); })
           .catch(function () {});
       };
-      if ($('draftDateFilter')) $('draftDateFilter').onchange = renderModule3Drafts;
-      if ($('draftAccFilter')) $('draftAccFilter').onchange = renderModule3Drafts;
-      $('draftFilterMode').onchange = renderModule3Drafts;
-      $('draftSearchInput').oninput = renderModule3Drafts;
+      function resetPageAndRender() {
+        draftPageLimit = 8;
+        renderModule3Drafts();
+      }
+      if ($('draftDateFilter')) $('draftDateFilter').onchange = resetPageAndRender;
+      if ($('draftAccFilter')) $('draftAccFilter').onchange = resetPageAndRender;
+      $('draftFilterMode').onchange = resetPageAndRender;
+      $('draftSearchInput').oninput = resetPageAndRender;
       if ($('btnBatchApproveAllTop')) $('btnBatchApproveAllTop').onclick = function () { submitBatchDrafts(true); };
       if ($('btnBatchApproveAllBottom')) $('btnBatchApproveAllBottom').onclick = function () { submitBatchDrafts(true); };
       if ($('btnBatchSaveOnlyTop')) $('btnBatchSaveOnlyTop').onclick = function () { submitBatchDrafts(false); };
@@ -2657,6 +2831,14 @@
       }
       $('btnTopSync').onclick = triggerSyncAll;
 
+      // 0ms instant startup from cache so mobile never stares at a blank screen!
+      try {
+        var initCached = localStorage.getItem(STATE_CACHE_KEY);
+        if (initCached) {
+          var parsedCached = JSON.parse(initCached);
+          if (parsedCached && parsedCached.accounts) applyState(parsedCached);
+        }
+      } catch (e) {}
       fetchAdminState(false);
     })();
   </script>

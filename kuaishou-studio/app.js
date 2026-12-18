@@ -539,6 +539,7 @@ function renderStatusBadge(status) {
     SCHEDULED: ['badge-blue', '⏳ 已排期等待'],
     PAUSED_VELOCITY: ['badge-amber', '🟠 流量避让/顺延'],
     READY_TO_PUBLISH: ['badge-accent', '🚀 就绪待发布'],
+    READY_FOR_MANUAL: ['badge-green', '🎬 成片已备好 · 待下载手发'],
     PUBLISHING: ['badge-blue', '⏫ 后台静默发布中'],
     PUBLISHED: ['badge-green', '✅ 发布成功'],
     FAILED: ['badge-amber', '♻️ 待下轮按分再发'],
@@ -547,6 +548,32 @@ function renderStatusBadge(status) {
   const [cls, label] = map[status] || ['badge-gray', status];
   return `<span class="badge ${cls}">${label}</span>`;
 }
+
+function getManualDownloadBase() {
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || String(location.port) === '3789') {
+    return location.origin;
+  }
+  const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth <= 900;
+  const lanUrl = (state.cloudSnapshot && state.cloudSnapshot.lanStudioUrl) || '';
+  if (isMobile && lanUrl) return lanUrl;
+  return state.localApiBase || 'http://127.0.0.1:3789';
+}
+
+window.quickMarkManualPublished = async function quickMarkManualPublished(taskId, dramaName) {
+  if (!confirm(`确认「${dramaName}」（任务 #${taskId}）已经在手机快手手动发布完成吗？\n\n确认后后台将立即标记为已发布，并按规律持续监测播放量与增速，达标后自动为你备好下一条高分成片！`)) {
+    return;
+  }
+  try {
+    await api(`/api/tasks/${taskId}/mark-published`, {
+      method: 'POST',
+      body: { manual_mount_confirmed: true },
+    });
+    toast(`✅ 已记录「${dramaName}」手动发布成功！后台已开始实时监测播放与增速`, 'success');
+    await loadDashboard();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+};
 
 function renderConsistencyBadge(status) {
   if (status === 'PASSED') return '<span class="badge badge-green">✅ 三重一致通过</span>';
@@ -642,7 +669,7 @@ function renderAll() {
 
   const pubCount = d.tasks.filter((t) => t.status === 'PUBLISHED').length;
   const pausedCount = d.tasks.filter((t) => t.status === 'PAUSED_VELOCITY').length;
-  const readyCount = d.tasks.filter((t) => t.status === 'READY_TO_PUBLISH').length;
+  const readyCount = d.tasks.filter((t) => t.status === 'READY_TO_PUBLISH' || t.status === 'READY_FOR_MANUAL').length;
   document.getElementById('kpiFollowersTag').textContent = `粉丝 ${fmtNum(acc.followers)}`;
   document.getElementById('kpiTaskCount').textContent = `${d.tasks.length} 条任务`;
   document.getElementById('kpiTaskBreakdown').textContent = `成功 ${pubCount} ｜ 就绪 ${readyCount} ｜ 避让暂停 ${pausedCount}`;
@@ -988,7 +1015,7 @@ function renderTasksTable(tasks) {
   });
 
   const pubCnt = filtered.filter((t) => t.status === 'PUBLISHED').length;
-  const pendCnt = filtered.filter((t) => ['SCHEDULED', 'READY_TO_PUBLISH', 'PAUSED_VELOCITY'].includes(t.status)).length;
+  const pendCnt = filtered.filter((t) => ['SCHEDULED', 'READY_TO_PUBLISH', 'READY_FOR_MANUAL', 'PAUSED_VELOCITY'].includes(t.status)).length;
   const liveRows = filtered.filter((t) => t.live_views != null);
   const sumViews = liveRows.reduce((s, t) => s + Number(t.live_views || 0), 0);
   const sumLikes = liveRows.reduce((s, t) => s + Number(t.live_likes || 0), 0);
@@ -1036,6 +1063,16 @@ function renderTasksTable(tasks) {
         extraNote = `<div class="muted" style="color:#b45309;margin-top:3px;"><span class="badge badge-blue" style="margin-right:4px;">♻️ 已自动回流下轮候选池 · 按最佳分竞争</span>${t.failure_reason ? `上次原因：${esc(t.failure_reason)}` : ''} <button class="btn btn-sm btn-green" style="margin-left:4px;padding:1px 7px;" onclick="recycleFailedTask(${t.id})">♻️ 立即重排</button> <button class="btn btn-sm btn-amber" style="margin-left:2px;padding:1px 6px;" onclick="correctAndRetryTask(${t.id}, '${esc(String(t.promo_drama_name || t.drama_name || '').replace(/[《》']/g, ''))}')">✏️ 纠错剧名</button></div>`;
       }
 
+      const dlBase = getManualDownloadBase();
+      const manualBtns =
+        t.status === 'READY_FOR_MANUAL'
+          ? `
+              <a class="btn btn-sm btn-green" href="${dlBase}/api/tasks/${t.id}/download-video" target="_blank" download>⬇️ 下载成片MP4</a>
+              <a class="btn btn-sm btn-amber" href="${dlBase}/api/tasks/${t.id}/download-cover" target="_blank" download>🖼️ 下载封面</a>
+              <button class="btn btn-sm btn-primary" onclick="quickMarkManualPublished(${t.id}, '${esc(String(t.drama_name || '').replace(/[《》']/g, ''))}')">✅ 我已手动发完</button>
+            `
+          : `<button class="btn btn-sm btn-primary" onclick="pcPublishTask(${t.id})">🖥️ 电脑挂载发</button>`;
+
       return `
         <tr>
           <td><b>#${t.id}</b></td>
@@ -1056,15 +1093,15 @@ function renderTasksTable(tasks) {
           <td>${workLinkHtml}</td>
           <td>
             <div class="flex-row">
+              ${manualBtns}
               <button class="btn btn-sm" onclick="auditTask(${t.id})">校验</button>
               ${
                 t.status !== 'PUBLISHED' && t.status !== 'CANCELLED'
                   ? `<button class="btn btn-sm btn-amber" onclick="openCoverPicker(${t.id})">🎨 ${t.cover_approved ? '已选封面' : '3选1封面'}</button>`
                   : ''
               }
-              <button class="btn btn-sm btn-primary" onclick="pcPublishTask(${t.id})">🖥️ 电脑挂载发</button>
               ${
-                t.status !== 'PUBLISHED' && t.status !== 'CANCELLED'
+                t.status !== 'PUBLISHED' && t.status !== 'CANCELLED' && t.status !== 'READY_FOR_MANUAL'
                   ? `<button class="btn btn-sm" onclick="correctAndRetryTask(${t.id}, '${esc(String(t.promo_drama_name || t.drama_name || '').replace(/[《》']/g, ''))}')">✏️ 纠错剧名</button>`
                   : ''
               }
@@ -2430,7 +2467,7 @@ function bindEvents() {
     const tasks = (state.dashboard && state.dashboard.tasks) || [];
     if (!tasks.length) return '暂无历史排期记录';
     const t = tasks[0];
-    const stMap = { PUBLISHED: '✅ 已发布', PUBLISHING: '🎬 发布中', SCHEDULED: '⏳ 已排期', READY_TO_PUBLISH: '🚀 就绪待发', PAUSED_VELOCITY: '🟠 门禁暂停', FAILED: '❌ 上次失败(已回流)', CANCELLED: '已取消' };
+    const stMap = { PUBLISHED: '✅ 已发布', PUBLISHING: '🎬 发布中', SCHEDULED: '⏳ 已排期', READY_TO_PUBLISH: '🚀 就绪待发', READY_FOR_MANUAL: '🎬 成片已备好待下载', PAUSED_VELOCITY: '🟠 门禁暂停', FAILED: '❌ 上次失败(已回流)', CANCELLED: '已取消' };
     const dn = String(t.drama_name || '').replace(/[《》]/g, '');
     const when = t.actual_publish_time || t.scheduled_time || t.updated_at || '';
     return `${stMap[t.status] || t.status} · 「${dn}」${when ? ` (${String(when).slice(5, 16)})` : ''}${t.live_views != null ? ` · ${fmtNum(t.live_views)}播` : ''}`;

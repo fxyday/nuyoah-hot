@@ -8566,7 +8566,7 @@
         attempt(1);
       }
 
-      function pollCloudForcePublishStatus(accId, prevUpdatedAt, attemptsLeft, targetCmdId) {
+      function pollCloudForcePublishStatus(accId, prevUpdatedAt, attemptsLeft, targetCmdId, prevJobId) {
         if (dmCloudPubPollTimer) clearTimeout(dmCloudPubPollTimer);
         if (attemptsLeft <= 0) {
           openDmPublishStatusModal({
@@ -8588,20 +8588,22 @@
                 renderDramaDashboard();
                 var curAcc = getActiveDramaAccount();
                 var job = curAcc && curAcc.forcePublishJob;
+                var isNewJob = Boolean(job && job.jobId && job.jobId !== (prevJobId || ''));
                 var rec = obj.lastMobileCmdReceipt;
                 var recMatched = rec && targetCmdId && rec.cmdId === targetCmdId;
-                if (job && (job.status === 'DONE' || job.status === 'FAILED' || job.status === 'CANCELLED')) {
+                // Only treat DONE/FAILED/CANCELLED as final for THIS new job (never mistake an old stale job!)
+                if (isNewJob && (job.status === 'DONE' || job.status === 'FAILED' || job.status === 'CANCELLED')) {
                   renderDmCurrentStatusIntoModal();
                   showToast(job.message || '发布状态已更新');
                   return;
                 }
-                if (recMatched) {
+                if (isNewJob && (job.status === 'COUNTDOWN' || job.status === 'RUNNING')) {
+                  renderDmCurrentStatusIntoModal();
+                } else if (recMatched) {
                   var stBadge = rec.status === 'BLOCKED' || rec.status === 'ERROR' ? '⚠️ 电脑拦截/提示' : (rec.status === 'CANCELLED' ? '↩️ 已退回撤销' : '✅ 电脑已接管执行中');
                   var bCls = rec.status === 'BLOCKED' || rec.status === 'ERROR' ? 'd-badge-red' : (rec.status === 'CANCELLED' ? 'd-badge-gray' : 'd-badge-green');
                   openDmPublishStatusModal({ stageText: stBadge, badgeClass: bCls, message: rec.message || '✅ 电脑已收到手机指令，正在后台静默发片...' });
                   if (rec.status === 'BLOCKED' || rec.status === 'ERROR' || rec.status === 'CANCELLED' || rec.status === 'DONE') return;
-                } else if (changed || (job && job.status && job.status !== 'IDLE')) {
-                  renderDmCurrentStatusIntoModal();
                 } else {
                   openDmPublishStatusModal({
                     stageText: '☁️ 专道已送达 · 等待电脑接管',
@@ -8610,10 +8612,10 @@
                   });
                 }
               }
-              pollCloudForcePublishStatus(accId, prevUpdatedAt, attemptsLeft - 1, targetCmdId);
+              pollCloudForcePublishStatus(accId, prevUpdatedAt, attemptsLeft - 1, targetCmdId, prevJobId);
             })
             .catch(function () {
-              pollCloudForcePublishStatus(accId, prevUpdatedAt, attemptsLeft - 1, targetCmdId);
+              pollCloudForcePublishStatus(accId, prevUpdatedAt, attemptsLeft - 1, targetCmdId, prevJobId);
             });
         }, 6000);
       }
@@ -8668,6 +8670,7 @@
           var accId = accObj && accObj.account ? Number(accObj.account.id) : 1;
           var accName = accObj && accObj.account ? accObj.account.nickname : ('账号 #' + accId);
           var prevUpdatedAt = (dramaData && dramaData.updatedAt) ? dramaData.updatedAt : '';
+          var prevJobId = (accObj && accObj.forcePublishJob && accObj.forcePublishJob.jobId) ? accObj.forcePublishJob.jobId : '';
           var btn = $('btnDmForcePublishTop');
           btn.disabled = true;
           btn.textContent = '⏳ 提交中...';
@@ -8722,7 +8725,7 @@
                 showDramaStatusBox('dmForcePublishResult', okMsg);
                 showToast('☁️ 已送达专道，电脑 10 秒内接管发布！');
                 openDmPublishStatusModal({ stageText: '☁️ 专道已送达 · 10秒内接管', badgeClass: 'd-badge-green', message: okMsg });
-                pollCloudForcePublishStatus(accId, prevUpdatedAt, 22, cmdId);
+                pollCloudForcePublishStatus(accId, prevUpdatedAt, 28, cmdId, prevJobId);
               } else {
                 var lanTip = (dramaData && dramaData.lanStudioUrl) ? ('（如果手机在家里同一Wi-Fi下，也可直接浏览器打开 ' + dramaData.lanStudioUrl + ' 零延迟直连）') : '';
                 var failMsg = '⚠️ 手机 4G 专道下发失败：' + msg + lanTip;

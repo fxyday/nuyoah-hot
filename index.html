@@ -2258,6 +2258,19 @@
               <span id="dmPubModalChannelBadge" class="d-badge d-badge-gray" style="font-size:11.5px;">检测通道</span>
             </div>
             <div id="dmPubModalMsg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:11px 12px;font-size:13px;line-height:1.6;color:#0f172a;font-weight:600;word-break:break-word;">正在读取当前发布状态...</div>
+            <div id="dmPubModalDownloadBox" class="hidden" style="margin-top:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:12px;">
+              <div id="dmPubModalDlTitle" style="font-size:13.5px;font-weight:800;color:#14532d;margin-bottom:5px;">🎬 评分第1成片已推送 · 可立即下载</div>
+              <div id="dmPubModalDlCopyPreview" style="font-size:12px;color:#334155;background:#ffffff;border:1px solid #dcfce7;border-radius:8px;padding:7px 9px;line-height:1.5;margin-bottom:9px;word-break:break-word;"></div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                <a id="dmPubModalDlVideo" class="btn btn-primary" href="#" target="_blank" download style="flex:1;text-align:center;min-width:130px;padding:8px 10px;font-size:13px;font-weight:700;">⬇️ 下载成片 MP4</a>
+                <a id="dmPubModalDlCover" class="btn btn-soft" href="#" target="_blank" download style="padding:8px 10px;font-size:12.5px;">🖼️ 封面</a>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px;">
+                <button id="btnDmPubModalCopyTitle" type="button" class="btn btn-soft" style="flex:1;padding:7px 9px;font-size:12px;">📋 复制标题</button>
+                <button id="btnDmPubModalCopyComment" type="button" class="btn btn-soft" style="flex:1;padding:7px 9px;font-size:12px;">💬 复制置顶评论</button>
+                <button id="btnDmPubModalMarkDone" type="button" class="btn btn-navy" style="width:100%;padding:8px 10px;font-size:12.5px;font-weight:700;margin-top:2px;">✅ 我已手动发完（开启实时监测）</button>
+              </div>
+            </div>
             <div style="margin-top:10px;display:grid;gap:6px;font-size:12px;color:#475569;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:9px 11px;">
               <div id="dmPubModalTopDrama">🎯 当前排名第1适配候选：检测中...</div>
               <div id="dmPubModalLastTask">📋 最近发布记录：检测中...</div>
@@ -6954,7 +6967,15 @@
                   fetchDramaDashboard(false, true);
                 })
                 .catch(function () {
-                  showToast('请在同 Wi-Fi 或电脑端打开点击确认（局域网地址：' + getManualMediaDownloadBase() + '）');
+                  if (getSavedGhToken()) {
+                    var accObjM = getActiveDramaAccount();
+                    var accIdM = accObjM && accObjM.account ? Number(accObjM.account.id) : 1;
+                    sendDedicatedMobileCmd('mark_manual_published', accIdM, { taskId: tid }, function (ok, msg) {
+                      showToast(ok ? ('☁️ 已通过 4G 记录「' + dn + '」手动发完，后台即将更新监测！') : ('⚠️ 标记失败：' + msg));
+                    });
+                  } else {
+                    showToast('请在同 Wi-Fi 或电脑端打开点击确认（局域网地址：' + getManualMediaDownloadBase() + '）');
+                  }
                 })
                 .finally(function () {
                   b.disabled = false;
@@ -8376,6 +8397,79 @@
         if ($('dmPubModalTokenBox')) {
           $('dmPubModalTokenBox').classList.toggle('hidden', !opts.showTokenInput);
         }
+        // Render prominent 1-click download card whenever a READY_FOR_MANUAL video is pushed!
+        var dlBox = $('dmPubModalDownloadBox');
+        if (dlBox) {
+          var jobNow = accObj && accObj.forcePublishJob;
+          var manualTask = null;
+          var allT = (accObj && accObj.tasks) ? accObj.tasks : [];
+          for (var mi = 0; mi < allT.length; mi++) {
+            if (allT[mi] && allT[mi].status === 'READY_FOR_MANUAL') {
+              manualTask = allT[mi];
+              break;
+            }
+          }
+          var dlTaskId = (jobNow && jobNow.preparedForManual && jobNow.taskId) ? jobNow.taskId : (manualTask ? manualTask.id : null);
+          var dlDrama = (jobNow && jobNow.preparedForManual && jobNow.dramaName) ? jobNow.dramaName : (manualTask ? String(manualTask.drama_name || '').replace(/[《》]/g, '') : '');
+          var dlScore = (jobNow && jobNow.score != null) ? jobNow.score : null;
+          var dlTitleText = (jobNow && jobNow.workTitle) ? jobNow.workTitle : (manualTask ? (manualTask.work_title || '') : '');
+          var dlCommentText = (jobNow && jobNow.pinnedComment) ? jobNow.pinnedComment : (manualTask ? (manualTask.pinned_comment || '') : '');
+          if (dlTaskId) {
+            var baseDl = getManualMediaDownloadBase();
+            dlBox.classList.remove('hidden');
+            if ($('dmPubModalDlTitle')) {
+              $('dmPubModalDlTitle').textContent = '🎬 评分第1成片已备好：「' + (dlDrama || ('任务#' + dlTaskId)) + '」' + (dlScore != null ? ('（' + dlScore + '分）') : '');
+            }
+            if ($('dmPubModalDlCopyPreview')) {
+              $('dmPubModalDlCopyPreview').textContent = dlTitleText ? ('发布标题：' + dlTitleText) : '已生成 1080p 去重成片与高清封面，点击下方直接下载！';
+            }
+            if ($('dmPubModalDlVideo')) $('dmPubModalDlVideo').setAttribute('href', baseDl + '/api/tasks/' + dlTaskId + '/download-video');
+            if ($('dmPubModalDlCover')) $('dmPubModalDlCover').setAttribute('href', baseDl + '/api/tasks/' + dlTaskId + '/download-cover');
+            if ($('btnDmPubModalCopyTitle')) {
+              $('btnDmPubModalCopyTitle').onclick = function () { copyText(dlTitleText || dlDrama, '已复制发布标题'); };
+            }
+            if ($('btnDmPubModalCopyComment')) {
+              $('btnDmPubModalCopyComment').style.display = dlCommentText ? '' : 'none';
+              $('btnDmPubModalCopyComment').onclick = function () { copyText(dlCommentText, '已复制置顶评论'); };
+            }
+            if ($('btnDmPubModalMarkDone')) {
+              $('btnDmPubModalMarkDone').onclick = function () {
+                var btnDone = $('btnDmPubModalMarkDone');
+                if (!window.confirm('确认「' + dlDrama + '」已经在手机快手手动发完了吗？确认后系统立刻开始监测播放与流速！')) return;
+                btnDone.disabled = true;
+                btnDone.textContent = '⏳ 记录中...';
+                fetch(baseDl + '/api/tasks/' + dlTaskId + '/mark-published', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ manual_mount_confirmed: true })
+                })
+                  .then(function (r) { if (!r.ok) throw new Error('local ' + r.status); return r.json(); })
+                  .then(function () {
+                    showToast('✅ 已记录「' + dlDrama + '」手动发完！后台已开始监测播放');
+                    dlBox.classList.add('hidden');
+                    fetchDramaDashboard(false, true);
+                  })
+                  .catch(function () {
+                    if (getSavedGhToken()) {
+                      var aId = accObj && accObj.account ? Number(accObj.account.id) : 1;
+                      sendDedicatedMobileCmd('mark_manual_published', aId, { taskId: dlTaskId }, function (ok, msg) {
+                        showToast(ok ? ('☁️ 已通过 4G 记录「' + dlDrama + '」发完！') : ('⚠️ 标记失败：' + msg));
+                        if (ok) dlBox.classList.add('hidden');
+                      });
+                    } else {
+                      showToast('请在同 Wi-Fi 下点击或先绑定 4G Token');
+                    }
+                  })
+                  .finally(function () {
+                    btnDone.disabled = false;
+                    btnDone.textContent = '✅ 我已手动发完（开启实时监测）';
+                  });
+              };
+            }
+          } else {
+            dlBox.classList.add('hidden');
+          }
+        }
       }
 
       function closeDmPublishStatusModal() {
@@ -8401,9 +8495,9 @@
           badgeClass = 'd-badge-blue';
           msg = job.message || '🎬 电脑后台正在静默选片、切片生成封面并上传快手，请稍候...';
         } else if (job && job.status === 'DONE') {
-          stageText = '✅ 最近一次发布成功';
+          stageText = job.preparedForManual ? '🎬 评分第1成片已推送 · 可下载' : '✅ 最近一次发布成功';
           badgeClass = 'd-badge-green';
-          msg = job.message || '✅ 刚刚已成功发布排名第1高分短剧！';
+          msg = job.message || (job.preparedForManual ? '🎬 已为你挑出当前评分最高视频并备好成片，点下方直接下载！' : '✅ 刚刚已成功发布排名第1高分短剧！');
         } else if (job && job.status === 'FAILED') {
           stageText = '⚠️ 上次发布被拦截/失败';
           badgeClass = 'd-badge-red';

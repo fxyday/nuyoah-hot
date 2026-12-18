@@ -515,7 +515,7 @@ window.closeModal = function closeModal(id) {
 
 function getChart(id) {
   const dom = document.getElementById(id);
-  if (!dom) return null;
+  if (!dom || typeof echarts === 'undefined') return null;
   if (!state.charts[id]) {
     state.charts[id] = echarts.init(dom);
   }

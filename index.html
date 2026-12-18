@@ -2262,9 +2262,10 @@
               <div id="dmPubModalDlTitle" style="font-size:13.5px;font-weight:800;color:#14532d;margin-bottom:5px;">🎬 评分第1成片已推送 · 可立即下载</div>
               <div id="dmPubModalDlCopyPreview" style="font-size:12px;color:#334155;background:#ffffff;border:1px solid #dcfce7;border-radius:8px;padding:7px 9px;line-height:1.5;margin-bottom:9px;word-break:break-word;"></div>
               <div style="display:flex;gap:7px;flex-wrap:wrap;">
-                <a id="dmPubModalDlVideo" class="btn btn-primary" href="#" target="_blank" download style="flex:1;text-align:center;min-width:130px;padding:8px 10px;font-size:13px;font-weight:700;">⬇️ 下载成片 MP4</a>
-                <a id="dmPubModalDlCover" class="btn btn-soft" href="#" target="_blank" download style="padding:8px 10px;font-size:12.5px;">🖼️ 封面</a>
+                <button id="dmPubModalDlVideo" type="button" class="btn btn-primary" style="flex:1;text-align:center;min-width:130px;padding:8px 10px;font-size:13px;font-weight:700;">⬇️ 后台下载成片 MP4</button>
+                <button id="dmPubModalDlCover" type="button" class="btn btn-soft" style="padding:8px 10px;font-size:12.5px;">🖼️ 封面</button>
               </div>
+              <div id="dmPubModalDlHint" style="font-size:11px;color:#166534;margin-top:6px;line-height:1.45;">💡 点下载后不跳页，由手机系统通知栏后台持续下载；你可以立刻关闭弹窗、退出页面或切号继续下其他视频！</div>
               <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px;">
                 <button id="btnDmPubModalCopyTitle" type="button" class="btn btn-soft" style="flex:1;padding:7px 9px;font-size:12px;">📋 复制标题</button>
                 <button id="btnDmPubModalCopyComment" type="button" class="btn btn-soft" style="flex:1;padding:7px 9px;font-size:12px;">💬 复制置顶评论</button>
@@ -6917,8 +6918,8 @@
               + (t2.failure_reason ? ('<div style="font-size:11.5px;color:#b45309;margin-top:3px;">上次未发原因：' + escapeHtml(t2.failure_reason) + '</div>') : '')
               + '<div class="btn-row" style="margin-top:8px;">'
               + (t2.status === 'READY_FOR_MANUAL'
-                  ? ('<a class="btn btn-primary" href="' + escapeHtml(getManualMediaDownloadBase()) + '/api/tasks/' + t2.id + '/download-video" target="_blank" download>⬇️ 下载成片MP4</a>'
-                    + '<a class="btn btn-soft" href="' + escapeHtml(getManualMediaDownloadBase()) + '/api/tasks/' + t2.id + '/download-cover" target="_blank" download>🖼️ 下载封面</a>'
+                  ? ('<button type="button" class="btn btn-primary drama-bg-dl-btn" data-cloud="' + escapeHtml(t2.cloud_video_url || '') + '" data-lan="' + escapeHtml(getManualMediaDownloadBase() + '/api/tasks/' + t2.id + '/download-video') + '" data-label="' + escapeHtml(String(t2.drama_name || ('任务' + t2.id)).replace(/[《》]/g, '')) + '成片MP4">⬇️ 后台下载成片MP4</button>'
+                    + '<button type="button" class="btn btn-soft drama-bg-dl-btn" data-cloud="' + escapeHtml(t2.cloud_cover_url || '') + '" data-lan="' + escapeHtml(getManualMediaDownloadBase() + '/api/tasks/' + t2.id + '/download-cover') + '" data-label="' + escapeHtml(String(t2.drama_name || ('任务' + t2.id)).replace(/[《》]/g, '')) + '封面">🖼️ 下载封面</button>'
                     + '<button type="button" class="btn btn-navy drama-mark-manual-btn" data-tid="' + t2.id + '" data-dname="' + escapeHtml(String(t2.drama_name || '').replace(/[《》]/g, '')) + '">✅ 我已手动发完</button>')
                   : '')
               + '<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.work_title) + '">📋 复制标题</button>'
@@ -6946,6 +6947,14 @@
           (function (b) {
             b.onclick = function () { copyText(b.getAttribute('data-copy'), '已复制文案'); };
           })(copyBtns[cb]);
+        }
+        var bgDlBtns = $('dramaTasksList').querySelectorAll('.drama-bg-dl-btn');
+        for (var db = 0; db < bgDlBtns.length; db++) {
+          (function (b) {
+            b.onclick = function () {
+              triggerBackgroundDownload(b.getAttribute('data-cloud') || '', b.getAttribute('data-lan') || '', b.getAttribute('data-label') || '成片', b);
+            };
+          })(bgDlBtns[db]);
         }
         var mmBtns = $('dramaTasksList').querySelectorAll('.drama-mark-manual-btn');
         for (var mmb = 0; mmb < mmBtns.length; mmb++) {
@@ -8414,8 +8423,12 @@
           var dlScore = (jobNow && jobNow.score != null) ? jobNow.score : null;
           var dlTitleText = (jobNow && jobNow.workTitle) ? jobNow.workTitle : (manualTask ? (manualTask.work_title || '') : '');
           var dlCommentText = (jobNow && jobNow.pinnedComment) ? jobNow.pinnedComment : (manualTask ? (manualTask.pinned_comment || '') : '');
+          var dlCloudVideo = (jobNow && jobNow.preparedForManual && jobNow.cloudVideoUrl) ? jobNow.cloudVideoUrl : (manualTask ? (manualTask.cloud_video_url || '') : '');
+          var dlCloudCover = (jobNow && jobNow.preparedForManual && jobNow.cloudCoverUrl) ? jobNow.cloudCoverUrl : (manualTask ? (manualTask.cloud_cover_url || '') : '');
           if (dlTaskId) {
             var baseDl = getManualMediaDownloadBase();
+            var lanVideoUrl = baseDl + '/api/tasks/' + dlTaskId + '/download-video';
+            var lanCoverUrl = baseDl + '/api/tasks/' + dlTaskId + '/download-cover';
             dlBox.classList.remove('hidden');
             if ($('dmPubModalDlTitle')) {
               $('dmPubModalDlTitle').textContent = '🎬 评分第1成片已备好：「' + (dlDrama || ('任务#' + dlTaskId)) + '」' + (dlScore != null ? ('（' + dlScore + '分）') : '');
@@ -8423,8 +8436,18 @@
             if ($('dmPubModalDlCopyPreview')) {
               $('dmPubModalDlCopyPreview').textContent = dlTitleText ? ('发布标题：' + dlTitleText) : '已生成 1080p 去重成片与高清封面，点击下方直接下载！';
             }
-            if ($('dmPubModalDlVideo')) $('dmPubModalDlVideo').setAttribute('href', baseDl + '/api/tasks/' + dlTaskId + '/download-video');
-            if ($('dmPubModalDlCover')) $('dmPubModalDlCover').setAttribute('href', baseDl + '/api/tasks/' + dlTaskId + '/download-cover');
+            if ($('dmPubModalDlVideo')) {
+              $('dmPubModalDlVideo').textContent = '⬇️ 后台下载成片 MP4';
+              $('dmPubModalDlVideo').onclick = function () {
+                triggerBackgroundDownload(dlCloudVideo, lanVideoUrl, (dlDrama || ('任务' + dlTaskId)) + '成片MP4', $('dmPubModalDlVideo'));
+              };
+            }
+            if ($('dmPubModalDlCover')) {
+              $('dmPubModalDlCover').textContent = '🖼️ 封面';
+              $('dmPubModalDlCover').onclick = function () {
+                triggerBackgroundDownload(dlCloudCover, lanCoverUrl, (dlDrama || ('任务' + dlTaskId)) + '封面', $('dmPubModalDlCover'));
+              };
+            }
             if ($('btnDmPubModalCopyTitle')) {
               $('btnDmPubModalCopyTitle').onclick = function () { copyText(dlTitleText || dlDrama, '已复制发布标题'); };
             }
@@ -9228,6 +9251,43 @@
         var isMob = /Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth <= 900;
         if (isMob && dramaData && dramaData.lanStudioUrl) return dramaData.lanStudioUrl;
         return getLocalApiBase();
+      }
+
+      // Non-navigating native OS background downloader:
+      // Uses same-tab anchor click (NO target="_blank", NO blocked iframe!) against endpoints that return
+      // Content-Disposition: attachment + Content-Type: application/octet-stream + Accept-Ranges: bytes.
+      // Android browsers stay on the current page and immediately hand the download to the OS Background DownloadManager,
+      // so you can exit the page or switch accounts to queue more videos concurrently without disconnecting!
+      function triggerBackgroundDownload(cloudUrl, lanUrl, label, btnEl) {
+        var onLocalOrigin = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || String(location.port) === '3789');
+        var useLan = (onLocalOrigin || pcBackendOnline) && lanUrl;
+        var targetUrl = useLan ? lanUrl : (cloudUrl || '');
+        if (!targetUrl) {
+          showToast('⚠️ 该旧任务尚未生成 4G 云端直链，请先点一次「🚀 立即发第1」自动生成高速云端直链后再下载！');
+          return;
+        }
+        try {
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.setAttribute('download', '');
+          a.rel = 'noopener';
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () {
+            try { if (a && a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
+          }, 2000);
+          if (btnEl) {
+            var oldTxt = btnEl.textContent;
+            btnEl.textContent = '✅ 已转系统后台下载 · 可切号';
+            setTimeout(function () {
+              if (btnEl && btnEl.textContent === '✅ 已转系统后台下载 · 可切号') btnEl.textContent = oldTxt;
+            }, 4500);
+          }
+          showToast('⬇️ 已交由手机系统后台下载「' + (label || '成片') + '」（顶部通知栏可看进度，现在可退出页面或切号继续下别的视频）');
+        } catch (err) {
+          showToast('⚠️ 发起下载失败：' + (err && err.message ? err.message : err));
+        }
       }
 
       function showDramaStatusBox(elId, msg) {

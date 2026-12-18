@@ -8189,13 +8189,98 @@
         };
       }
 
-      function pollCloudForcePublishStatus(accId, prevUpdatedAt, attemptsLeft) {
+      function sendDedicatedMobileCmd(cmdType, accountId, extra, onDone) {
+        var tok = getSavedGhToken();
+        if (!tok) {
+          if (onDone) onDone(false, '未配置 GitHub 云同步 Token', null);
+          return;
+        }
+        var apiUrl = 'https://api.github.com/repos/fxyday/nuyoah-hot/contents/mobile-cmd.json';
+        var headers = {
+          'Authorization': 'Bearer ' + tok,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+        var cmdId = 'mc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        var cmdObj = {
+          cmdId: cmdId,
+          type: cmdType,
+          accountId: Number(accountId || 1),
+          requestedAt: new Date().toISOString(),
+          source: 'mobile_web'
+        };
+        if (extra) {
+          for (var ek in extra) { if (Object.prototype.hasOwnProperty.call(extra, ek)) cmdObj[ek] = extra[ek]; }
+        }
+
+        function attempt(tryNum) {
+          fetchWithAbort(apiUrl + '?ref=main&t=' + Date.now() + '_' + tryNum, { headers: headers, cache: 'no-store' }, 14000)
+            .then(function (r) {
+              if (r.status === 401 || r.status === 403) {
+                throw new Error('Token 无效或无新仓库 fxyday/nuyoah-hot 写入权限 (HTTP ' + r.status + ')，请重新粘贴新仓库 Token');
+              }
+              if (r.status === 404) return { __notFound: true };
+              if (!r.ok) throw new Error('读取指令专道失败 (HTTP ' + r.status + ')');
+              return r.json();
+            })
+            .then(function (meta) {
+              var existingCmds = [];
+              if (meta && !meta.__notFound && meta.content) {
+                try {
+                  var parsed = JSON.parse(base64ToUtf8(String(meta.content).replace(/\s+/g, '')));
+                  if (parsed && Array.isArray(parsed.commands)) existingCmds = parsed.commands.slice(-10);
+                } catch (e) {}
+              }
+              existingCmds.push(cmdObj);
+              var bodyObj = {
+                schemaVersion: 1,
+                updatedAt: new Date().toISOString(),
+                lastCmdId: cmdId,
+                commands: existingCmds.slice(-12)
+              };
+              var putPayload = {
+                message: 'chore(mobile-cmd): ' + cmdType + ' acc#' + cmdObj.accountId + ' (' + cmdId + ')',
+                content: utf8ToBase64(JSON.stringify(bodyObj, null, 2)),
+                branch: 'main'
+              };
+              if (meta && meta.sha) putPayload.sha = meta.sha;
+              return fetchWithAbort(apiUrl, {
+                method: 'PUT',
+                headers: headers,
+                body: JSON.stringify(putPayload)
+              }, 14000);
+            })
+            .then(function (putRes) {
+              if (putRes.status === 401 || putRes.status === 403 || putRes.status === 404) {
+                throw new Error('Token 无权写入新仓库 fxyday/nuyoah-hot (HTTP ' + putRes.status + ')，可能是旧账号 Token，请在下方粘贴新仓库 Token');
+              }
+              if ((putRes.status === 409 || putRes.status === 422 || putRes.status >= 500) && tryNum < 3) {
+                setTimeout(function () { attempt(tryNum + 1); }, 650 * tryNum);
+                return;
+              }
+              if (!putRes.ok) throw new Error('云端专道写入失败 (HTTP ' + putRes.status + ')');
+              if (onDone) onDone(true, '☁️ 已通过无冲突专道送达云端（电脑 10 秒内接管执行）', cmdId);
+            })
+            .catch(function (err) {
+              var em = (err && err.message) ? String(err.message) : String(err || '网络异常');
+              var isAuth = /Token|401|403|无权写入/.test(em);
+              if (!isAuth && tryNum < 3) {
+                setTimeout(function () { attempt(tryNum + 1); }, 800 * tryNum);
+                return;
+              }
+              if (onDone) onDone(false, em, cmdId);
+            });
+        }
+        attempt(1);
+      }
+
+      function pollCloudForcePublishStatus(accId, prevUpdatedAt, attemptsLeft, targetCmdId) {
         if (dmCloudPubPollTimer) clearTimeout(dmCloudPubPollTimer);
         if (attemptsLeft <= 0) {
           openDmPublishStatusModal({
             stageText: '☁️ 电脑后台持续处理中',
             badgeClass: 'd-badge-blue',
-            message: '☁️ 云端发布指令已送达！电脑后台正在完成切片/上传，稍后点击下方「🔄 刷新状态」即可看到最终成片与剧名。'
+            message: '☁️ 指令已成功送达专道！电脑后台正在完成切片/上传，稍后点击下方「🔄 刷新状态」即可看到最终成片与剧名。'
           });
           return;
         }
@@ -8211,26 +8296,34 @@
                 renderDramaDashboard();
                 var curAcc = getActiveDramaAccount();
                 var job = curAcc && curAcc.forcePublishJob;
-                if (changed || (job && job.status && job.status !== 'IDLE')) {
+                var rec = obj.lastMobileCmdReceipt;
+                var recMatched = rec && targetCmdId && rec.cmdId === targetCmdId;
+                if (job && (job.status === 'DONE' || job.status === 'FAILED' || job.status === 'CANCELLED')) {
                   renderDmCurrentStatusIntoModal();
-                  if (job && (job.status === 'DONE' || job.status === 'FAILED' || job.status === 'CANCELLED')) {
-                    showToast(job.message || '发布状态已更新');
-                    return;
-                  }
+                  showToast(job.message || '发布状态已更新');
+                  return;
+                }
+                if (recMatched) {
+                  var stBadge = rec.status === 'BLOCKED' || rec.status === 'ERROR' ? '⚠️ 电脑拦截/提示' : (rec.status === 'CANCELLED' ? '↩️ 已退回撤销' : '✅ 电脑已接管执行中');
+                  var bCls = rec.status === 'BLOCKED' || rec.status === 'ERROR' ? 'd-badge-red' : (rec.status === 'CANCELLED' ? 'd-badge-gray' : 'd-badge-green');
+                  openDmPublishStatusModal({ stageText: stBadge, badgeClass: bCls, message: rec.message || '✅ 电脑已收到手机指令，正在后台静默发片...' });
+                  if (rec.status === 'BLOCKED' || rec.status === 'ERROR' || rec.status === 'CANCELLED' || rec.status === 'DONE') return;
+                } else if (changed || (job && job.status && job.status !== 'IDLE')) {
+                  renderDmCurrentStatusIntoModal();
                 } else {
                   openDmPublishStatusModal({
-                    stageText: '☁️ 等待电脑端接管回传',
+                    stageText: '☁️ 专道已送达 · 等待电脑接管',
                     badgeClass: 'd-badge-blue',
-                    message: '☁️ 发布指令已成功下发到云端！家里电脑后台正在 30 秒内接管并静默切片上传（自动追踪中，剩余 ' + (attemptsLeft - 1) + ' 次；你随时可关闭此窗或退出页面）。'
+                    message: '☁️ 指令已无冲突送达专道（' + (targetCmdId || '') + '）！家里电脑每 10 秒自动检查一次，即将接管并静默切片上传（自动追踪中，剩余 ' + (attemptsLeft - 1) + ' 次；你随时可关闭页面去干别的事）。'
                   });
                 }
               }
-              pollCloudForcePublishStatus(accId, prevUpdatedAt, attemptsLeft - 1);
+              pollCloudForcePublishStatus(accId, prevUpdatedAt, attemptsLeft - 1, targetCmdId);
             })
             .catch(function () {
-              pollCloudForcePublishStatus(accId, prevUpdatedAt, attemptsLeft - 1);
+              pollCloudForcePublishStatus(accId, prevUpdatedAt, attemptsLeft - 1, targetCmdId);
             });
-        }, 10000);
+        }, 6000);
       }
 
       function pollDmForcePublishStatus(accId) {
@@ -8324,33 +8417,31 @@
 
           if (getSavedGhToken()) {
             openDmPublishStatusModal({
-              stageText: '☁️ 手机4G下发中...',
+              stageText: '☁️ 专道无冲突下发中...',
               badgeClass: 'd-badge-blue',
-              message: '☁️ 正在通过 4G 云端向家里电脑下发「' + accName + '」高分短剧立即发布指令（最长等待15秒）...'
+              message: '☁️ 正在通过无冲突指令专道向家里电脑下发「' + accName + '」高分短剧立即发布指令（失败自动重试3次）...'
             });
-            pushReviewsToGitHubCloud(false, function (ok, msg) {
+            sendDedicatedMobileCmd('force_publish_top', accId, { graceSeconds: 10 }, function (ok, msg, cmdId) {
               btn.disabled = false;
               btn.textContent = '🚀 立即发第1';
               if (ok) {
-                var okMsg = '☁️ 指令已成功送达云端！家里电脑 30 秒内自动接管为「' + accName + '」选第1高分剧并静默上传（可先关闭页面去干别的事，误触点下方「↩️ 退回撤销」）。';
+                var lanHint = (dramaData && dramaData.lanStudioUrl) ? (' ｜ 📶 如在家同一Wi-Fi也可直开 ' + dramaData.lanStudioUrl) : '';
+                var okMsg = '✅ 指令已送达无冲突专道（' + cmdId + '）！家里电脑 10 秒内自动接管为「' + accName + '」选第1高分剧并静默上传（可先关闭页面去干别的事，误触点下方「↩️ 退回撤销」）。' + lanHint;
                 showDramaStatusBox('dmForcePublishResult', okMsg);
-                showToast('☁️ 已提交后台异步发布指令！');
-                openDmPublishStatusModal({ stageText: '☁️ 已下发 · 等待电脑接管', badgeClass: 'd-badge-green', message: okMsg });
-                pollCloudForcePublishStatus(accId, prevUpdatedAt, 16);
+                showToast('☁️ 已送达专道，电脑 10 秒内接管发布！');
+                openDmPublishStatusModal({ stageText: '☁️ 专道已送达 · 10秒内接管', badgeClass: 'd-badge-green', message: okMsg });
+                pollCloudForcePublishStatus(accId, prevUpdatedAt, 22, cmdId);
               } else {
-                var failMsg = '⚠️ 手机 4G 云端下发失败：' + msg;
+                var lanTip = (dramaData && dramaData.lanStudioUrl) ? ('（如果手机在家里同一Wi-Fi下，也可直接浏览器打开 ' + dramaData.lanStudioUrl + ' 零延迟直连）') : '';
+                var failMsg = '⚠️ 手机 4G 专道下发失败：' + msg + lanTip;
                 showDramaStatusBox('dmForcePublishResult', failMsg);
                 openDmPublishStatusModal({
-                  stageText: '⚠️ 云端下发失败',
+                  stageText: '⚠️ 下发失败',
                   badgeClass: 'd-badge-red',
                   message: failMsg,
-                  showTokenInput: /Token|401|403/i.test(String(msg || ''))
+                  showTokenInput: /Token|401|403|404|无权写入/i.test(String(msg || ''))
                 });
               }
-            }, {
-              requestForcePublishTop: true,
-              forcePublishTopRequestedAt: new Date().toISOString(),
-              forcePublishTopAccountId: accId
             });
             return;
           }
@@ -8403,16 +8494,17 @@
             return;
           }
           if (getSavedGhToken()) {
-            pushReviewsToGitHubCloud(false, function (ok, msg) {
+            sendDedicatedMobileCmd('cancel_force_publish_top', accId, {}, function (ok, msg) {
               btn.disabled = false;
-              var m = ok ? '↩️ 已下发云端退回撤销指令，电脑端将立即中止本次发布！' : ('⚠️ 退回失败：' + msg);
+              var m = ok ? '↩️ 已通过专道下发退回撤销指令，电脑端 10 秒内立即中止本次发布！' : ('⚠️ 退回失败：' + msg);
               showDramaStatusBox('dmForcePublishResult', m);
               showToast(ok ? '↩️ 已下发退回撤销指令' : ('退回失败：' + msg));
-              openDmPublishStatusModal({ stageText: ok ? '↩️ 云端退回已下发' : '⚠️ 退回失败', badgeClass: ok ? 'd-badge-gray' : 'd-badge-red', message: m });
-            }, {
-              requestCancelForcePublishTop: true,
-              cancelForcePublishRequestedAt: new Date().toISOString(),
-              cancelForcePublishAccountId: accId
+              openDmPublishStatusModal({
+                stageText: ok ? '↩️ 云端退回已下发' : '⚠️ 退回失败',
+                badgeClass: ok ? 'd-badge-gray' : 'd-badge-red',
+                message: m,
+                showTokenInput: !ok && /Token|401|403|404|无权写入/i.test(String(msg || ''))
+              });
             });
             return;
           }

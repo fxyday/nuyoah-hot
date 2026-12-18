@@ -103,10 +103,83 @@ async function fetchCloudSnapshotJson() {
   return await r2.json();
 }
 
+async function sendDedicatedMobileCmd(cmdType, accountId, extra = {}) {
+  const tok = getSavedCloudToken();
+  if (!tok) {
+    throw new Error('手机 4G 外网远程操作需先在下方粘贴一次新仓库 fxyday/nuyoah-hot 的 GitHub Token');
+  }
+  const apiUrl = `${GH_API_BASE}mobile-cmd.json`;
+  const headers = {
+    Authorization: `Bearer ${tok}`,
+    Accept: 'application/vnd.github+json',
+    'Content-Type': 'application/json',
+  };
+  const cmdId = `mc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const cmdObj = {
+    cmdId,
+    type: cmdType,
+    accountId: Number(accountId || 1),
+    requestedAt: new Date().toISOString(),
+    source: 'mobile_workbench',
+    ...(extra || {}),
+  };
+
+  let lastErr = null;
+  for (let tryNum = 1; tryNum <= 3; tryNum++) {
+    try {
+      let meta = null;
+      const r = await fetchWithTimeout(`${apiUrl}?ref=main&t=${Date.now()}_${tryNum}`, { cache: 'no-store', headers }, 14000);
+      if (r.status === 401 || r.status === 403) {
+        throw new Error(`Token 无效或无新仓库 fxyday/nuyoah-hot 写入权限 (HTTP ${r.status})，请在下方重新粘贴新仓库 Token`);
+      }
+      if (r.ok) meta = await r.json();
+      else if (r.status !== 404) throw new Error(`读取指令专道失败 (HTTP ${r.status})`);
+
+      let existingCmds = [];
+      if (meta && meta.content) {
+        try {
+          const parsed = JSON.parse(decodeURIComponent(escape(atob(String(meta.content).replace(/\s+/g, '')))));
+          if (parsed && Array.isArray(parsed.commands)) existingCmds = parsed.commands.slice(-10);
+        } catch {}
+      }
+      existingCmds.push(cmdObj);
+      const bodyObj = {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        lastCmdId: cmdId,
+        commands: existingCmds.slice(-12),
+      };
+      const payload = {
+        message: `chore(mobile-cmd): ${cmdType} acc#${cmdObj.accountId} (${cmdId})`,
+        content: btoa(unescape(encodeURIComponent(JSON.stringify(bodyObj, null, 2)))),
+        branch: 'main',
+      };
+      if (meta && meta.sha) payload.sha = meta.sha;
+
+      const putRes = await fetchWithTimeout(apiUrl, { method: 'PUT', headers, body: JSON.stringify(payload) }, 14000);
+      if (putRes.status === 401 || putRes.status === 403 || putRes.status === 404) {
+        throw new Error(`Token 无权写入新仓库 fxyday/nuyoah-hot (HTTP ${putRes.status})，可能是旧账号 Token，请在下方粘贴新仓库 Token`);
+      }
+      if ((putRes.status === 409 || putRes.status === 422 || putRes.status >= 500) && tryNum < 3) {
+        await new Promise((res) => setTimeout(res, 650 * tryNum));
+        continue;
+      }
+      if (!putRes.ok) throw new Error(`云端专道写入失败 (HTTP ${putRes.status})`);
+      return { ok: true, cloudDispatched: true, cmdId };
+    } catch (e) {
+      const em = e && e.name === 'AbortError' ? '连接 GitHub 云端超时（14秒），请检查手机网络后重试' : String((e && e.message) || e);
+      lastErr = new Error(em);
+      if (/Token|401|403|404|无权写入/.test(em) || tryNum >= 3) throw lastErr;
+      await new Promise((res) => setTimeout(res, 800 * tryNum));
+    }
+  }
+  throw lastErr || new Error('手机云端专道下发失败');
+}
+
 async function sendMobileCloudCommand(extraCmd) {
   const tok = getSavedCloudToken();
   if (!tok) {
-    throw new Error('手机 4G 外网远程操作需先在头条短剧主站「☁️ 手机↔电脑同步设置」粘贴一次新仓库 GitHub Token（数据浏览完全免 Token）');
+    throw new Error('手机 4G 外网远程操作需先在下方或头条短剧主站粘贴一次新仓库 GitHub Token（数据浏览完全免 Token）');
   }
   const apiUrl = `${GH_API_BASE}drama-reviews.json`;
   const headers = {
@@ -114,52 +187,59 @@ async function sendMobileCloudCommand(extraCmd) {
     Accept: 'application/vnd.github+json',
     'Content-Type': 'application/json',
   };
-  let meta = null;
-  try {
-    const r = await fetchWithTimeout(`${apiUrl}?ref=main&t=${Date.now()}`, { cache: 'no-store', headers }, 15000);
-    if (r.status === 401 || r.status === 403) {
-      throw new Error(`Token 无效或无写入权限 (HTTP ${r.status})，请重新粘贴新仓库 Token`);
+  let lastErr = null;
+  for (let tryNum = 1; tryNum <= 3; tryNum++) {
+    try {
+      let meta = null;
+      const r = await fetchWithTimeout(`${apiUrl}?ref=main&t=${Date.now()}_${tryNum}`, { cache: 'no-store', headers }, 14000);
+      if (r.status === 401 || r.status === 403) {
+        throw new Error(`Token 无效或无写入权限 (HTTP ${r.status})，请重新粘贴新仓库 Token`);
+      }
+      if (r.ok) meta = await r.json();
+      let existing = { reviews: {} };
+      if (meta && meta.content) {
+        try { existing = JSON.parse(decodeURIComponent(escape(atob(String(meta.content).replace(/\s+/g, ''))))); } catch {}
+      }
+      const existingManuals = Array.isArray(existing.manualSubmissions) ? existing.manualSubmissions.slice() : [];
+      const existingHandled = Array.isArray(existing.handledManualIds) ? existing.handledManualIds.slice() : [];
+      const cleanExtra = { ...(extraCmd || {}) };
+      if (cleanExtra.appendManualSubmission) {
+        existingManuals.push(cleanExtra.appendManualSubmission);
+        delete cleanExtra.appendManualSubmission;
+      }
+      const bodyObj = {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        writtenBy: 'mobile_workbench',
+        reviews: existing.reviews || {},
+        handledManualIds: existingHandled,
+        manualSubmissions: existingManuals,
+        ...cleanExtra,
+      };
+      const payload = {
+        message: 'chore(mobile-workbench): remote command from responsive workbench',
+        content: btoa(unescape(encodeURIComponent(JSON.stringify(bodyObj, null, 2)))),
+        branch: 'main',
+      };
+      if (meta && meta.sha) payload.sha = meta.sha;
+      const putRes = await fetchWithTimeout(apiUrl, { method: 'PUT', headers, body: JSON.stringify(payload) }, 14000);
+      if (putRes.status === 401 || putRes.status === 403 || putRes.status === 404) {
+        throw new Error(`Token 无权写入新仓库 (HTTP ${putRes.status})，请粘贴新仓库 Token`);
+      }
+      if ((putRes.status === 409 || putRes.status === 422 || putRes.status >= 500) && tryNum < 3) {
+        await new Promise((res) => setTimeout(res, 700 * tryNum));
+        continue;
+      }
+      if (!putRes.ok) throw new Error(`云端指令下发失败 (HTTP ${putRes.status})`);
+      return { ok: true, cloudDispatched: true };
+    } catch (e) {
+      const em = e && e.name === 'AbortError' ? '云端指令写入超时（14秒），请检查手机网络后重试' : String((e && e.message) || e);
+      lastErr = new Error(em);
+      if (/Token|401|403|404|无权写入/.test(em) || tryNum >= 3) throw lastErr;
+      await new Promise((res) => setTimeout(res, 800 * tryNum));
     }
-    if (r.ok) meta = await r.json();
-  } catch (e) {
-    if (e && e.name === 'AbortError') throw new Error('连接 GitHub 云端超时（15秒），请检查手机网络后重试');
-    if (e && /Token|401|403/.test(String(e.message || ''))) throw e;
   }
-  let existing = { reviews: {} };
-  if (meta && meta.content) {
-    try { existing = JSON.parse(decodeURIComponent(escape(atob(String(meta.content).replace(/\s+/g, ''))))); } catch {}
-  }
-  const existingManuals = Array.isArray(existing.manualSubmissions) ? existing.manualSubmissions.slice() : [];
-  const existingHandled = Array.isArray(existing.handledManualIds) ? existing.handledManualIds.slice() : [];
-  const cleanExtra = { ...(extraCmd || {}) };
-  if (cleanExtra.appendManualSubmission) {
-    existingManuals.push(cleanExtra.appendManualSubmission);
-    delete cleanExtra.appendManualSubmission;
-  }
-  const bodyObj = {
-    schemaVersion: 1,
-    updatedAt: new Date().toISOString(),
-    writtenBy: 'mobile_workbench',
-    reviews: existing.reviews || {},
-    handledManualIds: existingHandled,
-    manualSubmissions: existingManuals,
-    ...cleanExtra,
-  };
-  const payload = {
-    message: 'chore(mobile-workbench): remote command from responsive workbench',
-    content: btoa(unescape(encodeURIComponent(JSON.stringify(bodyObj, null, 2)))),
-    branch: 'main',
-  };
-  if (meta && meta.sha) payload.sha = meta.sha;
-  let putRes;
-  try {
-    putRes = await fetchWithTimeout(apiUrl, { method: 'PUT', headers, body: JSON.stringify(payload) }, 15000);
-  } catch (e) {
-    if (e && e.name === 'AbortError') throw new Error('云端指令写入超时（15秒），请检查手机网络后重试');
-    throw e;
-  }
-  if (!putRes.ok) throw new Error(`云端指令下发失败 (HTTP ${putRes.status})`);
-  return { ok: true, cloudDispatched: true };
+  throw lastErr || new Error('云端指令下发失败');
 }
 
 function buildDashboardFromCloudSnapshot(snap, accountId) {
@@ -2435,13 +2515,13 @@ function bindEvents() {
     }
   };
 
-  const pollCloudKsForcePublish = (prevUpdatedAt, attemptsLeft) => {
+  const pollCloudKsForcePublish = (prevUpdatedAt, attemptsLeft, targetCmdId = '') => {
     if (cloudForcePubPollTimer) clearTimeout(cloudForcePubPollTimer);
     if (attemptsLeft <= 0) {
       openKsPublishStatusModal({
         stageText: '☁️ 电脑后台持续处理中',
         badgeClass: 'badge-blue',
-        message: '☁️ 指令已成功送达！电脑后台正在完成剪辑与上传，稍后点「🔄 刷新状态」即可看到最终成片。',
+        message: '☁️ 指令已成功送达专道！电脑后台正在完成剪辑与上传，稍后点「🔄 刷新状态」即可看到最终成片。',
       });
       return;
     }
@@ -2453,27 +2533,35 @@ function bindEvents() {
           state.dashboard = buildDashboardFromCloudSnapshot(snap, state.currentAccountId);
           renderDashboard();
           const job = state.dashboard.forcePublishJob;
+          const rec = snap.lastMobileCmdReceipt;
+          const recMatched = Boolean(rec && targetCmdId && rec.cmdId === targetCmdId);
           const changed = snap.updatedAt && snap.updatedAt !== prevUpdatedAt;
-          if (changed || (job && job.status && job.status !== 'IDLE')) {
+          if (job && (job.status === 'DONE' || job.status === 'FAILED' || job.status === 'CANCELLED')) {
             renderKsCurrentStatusIntoModal(job);
-            if (job && (job.status === 'DONE' || job.status === 'FAILED' || job.status === 'CANCELLED')) {
-              toast(job.message || '后台发布状态已更新', job.status === 'DONE' ? 'success' : 'warn');
-              return;
-            }
+            toast(job.message || '后台发布状态已更新', job.status === 'DONE' ? 'success' : 'warn');
+            return;
+          }
+          if (recMatched) {
+            const stBadge = rec.status === 'BLOCKED' || rec.status === 'ERROR' ? '⚠️ 电脑拦截/提示' : (rec.status === 'CANCELLED' ? '↩️ 已退回撤销' : '✅ 电脑已接管执行中');
+            const bCls = rec.status === 'BLOCKED' || rec.status === 'ERROR' ? 'badge-red' : (rec.status === 'CANCELLED' ? 'badge-gray' : 'badge-green');
+            openKsPublishStatusModal({ stageText: stBadge, badgeClass: bCls, message: rec.message || '✅ 电脑已收到指令，正在后台静默发片...' });
+            if (rec.status === 'BLOCKED' || rec.status === 'ERROR' || rec.status === 'CANCELLED' || rec.status === 'DONE') return;
+          } else if (changed || (job && job.status && job.status !== 'IDLE')) {
+            renderKsCurrentStatusIntoModal(job);
           } else {
             const modalEl = document.getElementById('ksPublishStatusModal');
             if (modalEl && modalEl.classList.contains('show')) {
               openKsPublishStatusModal({
-                stageText: '☁️ 等待电脑端接管回传',
+                stageText: '☁️ 专道已送达 · 等待电脑接管',
                 badgeClass: 'badge-blue',
-                message: `☁️ 发布指令已送达云端！家里电脑 30 秒内接管并静默切片上传（自动追踪中，剩余 ${attemptsLeft - 1} 次；可随时点下方关闭，后台照常发布）。`,
+                message: `☁️ 指令已无冲突送达专道（${targetCmdId || ''}）！家里电脑每 10 秒检查一次，即将接管并静默切片上传（自动追踪中，剩余 ${attemptsLeft - 1} 次；可随时点下方关闭，后台照常发布）。`,
               });
             }
           }
         }
       } catch {}
-      pollCloudKsForcePublish(prevUpdatedAt, attemptsLeft - 1);
-    }, 10000);
+      pollCloudKsForcePublish(prevUpdatedAt, attemptsLeft - 1, targetCmdId);
+    }, 6000);
   };
 
   const startForcePublishPolling = (accId, forceShowModal = false) => {
@@ -2528,20 +2616,18 @@ function bindEvents() {
           return;
         }
         openKsPublishStatusModal({
-          stageText: '☁️ 手机4G下发中...',
+          stageText: '☁️ 专道无冲突下发中...',
           badgeClass: 'badge-blue',
-          message: `☁️ 正在通过 4G 云端向家里电脑下发「${accName}」高分短剧立即发布指令（最长等待15秒）...`,
+          message: `☁️ 正在通过无冲突指令专道向家里电脑下发「${accName}」高分短剧立即发布指令（失败自动重试3次）...`,
         });
-        await sendMobileCloudCommand({
-          requestForcePublishTop: true,
-          forcePublishTopRequestedAt: new Date().toISOString(),
-          forcePublishTopAccountId: targetAccId,
-        });
-        const msg = `☁️ 指令已成功送达云端！家里电脑 30 秒内自动接管为「${accName}」发布排名第1高分短剧（可关闭页面干别的事，误触点下方「↩️ 退回撤销」）。`;
+        const cmdRes = await sendDedicatedMobileCmd('force_publish_top', targetAccId, { graceSeconds: 10 });
+        const lanUrl = state.cloudSnapshot && state.cloudSnapshot.lanStudioUrl;
+        const lanHint = lanUrl ? ` ｜ 📶 如在家同一Wi-Fi也可直开 ${lanUrl}` : '';
+        const msg = `✅ 指令已送达无冲突专道（${cmdRes.cmdId}）！家里电脑 10 秒内自动接管为「${accName}」发布排名第1高分短剧（可关闭页面干别的事，误触点下方「↩️ 退回撤销」）。${lanHint}`;
         if (statusBox) statusBox.textContent = msg;
-        openKsPublishStatusModal({ stageText: '☁️ 已下发 · 等待电脑接管', badgeClass: 'badge-green', message: msg });
+        openKsPublishStatusModal({ stageText: '☁️ 专道已送达 · 10秒内接管', badgeClass: 'badge-green', message: msg });
         toast(msg, 'success');
-        pollCloudKsForcePublish(prevUpdatedAt, 16);
+        pollCloudKsForcePublish(prevUpdatedAt, 22, cmdRes.cmdId);
       } else {
         const res = await api(`/api/accounts/${targetAccId}/publish-top-now`, {
           method: 'POST',
@@ -2563,7 +2649,7 @@ function bindEvents() {
         stageText: '⚠️ 触发失败',
         badgeClass: 'badge-red',
         message: em,
-        showTokenInput: /Token|401|403/i.test(String(e.message || '')),
+        showTokenInput: /Token|401|403|404|无权写入/i.test(String(e.message || '')),
       });
       toast(e.message, 'error');
     } finally {
@@ -2589,12 +2675,8 @@ function bindEvents() {
           openKsPublishStatusModal({ stageText: '🔑 需先粘贴4G Token', badgeClass: 'badge-amber', message: '⚠️ 手机 4G 退回需先在下方粘贴一次 GitHub Token。', showTokenInput: true });
           return;
         }
-        await sendMobileCloudCommand({
-          requestCancelForcePublishTop: true,
-          cancelForcePublishRequestedAt: new Date().toISOString(),
-          cancelForcePublishAccountId: targetAccId,
-        });
-        const msg = '↩️ 已下发云端退回指令，电脑端将立即中止本次发布！';
+        await sendDedicatedMobileCmd('cancel_force_publish_top', targetAccId, {});
+        const msg = '↩️ 已通过专道下发退回指令，电脑端 10 秒内立即中止本次发布！';
         if (statusBox) { statusBox.style.display = 'block'; statusBox.textContent = msg; }
         openKsPublishStatusModal({ stageText: '↩️ 云端退回已下发', badgeClass: 'badge-gray', message: msg });
         toast(msg, 'warn');

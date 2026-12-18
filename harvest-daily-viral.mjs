@@ -1272,10 +1272,10 @@ async function main() {
           windowsHide: true,
           stdio: 'pipe',
         });
-        // Mirror V6-cleaned images to tracked images_review/<id>/ so mobile audit sees exact publish images!
+        // V8 export-dedup-images.py already cleans all 4 corners + applies editorial filter + writes fast progressive images_review/<id>/!
         const dDir = path.join(__dirname, 'images_dedup', a.id);
         const rDir = path.join(__dirname, 'images_review', a.id);
-        if (fs.existsSync(dDir)) {
+        if (fs.existsSync(dDir) && !fs.existsSync(path.join(rDir, 'img_1.jpg'))) {
           fs.mkdirSync(rDir, { recursive: true });
           for (const f of fs.readdirSync(dDir).filter(x => /^img_\d+\.jpg$/i.test(x))) {
             fs.copyFileSync(path.join(dDir, f), path.join(rDir, f));

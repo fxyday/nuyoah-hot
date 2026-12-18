@@ -630,7 +630,7 @@
       <div class="fold-head" data-fold="modSchedule">
         <div class="fold-left">
           <span class="fold-title">② 每日爆款自动抓取 & 4号矩阵排期总控台</span>
-          <span id="mod2Hint" class="fold-sub">07:00/11:00/15:00 各抓10条个人号≥5000读纯天气 × 4版 · 09:00起审完自动错峰连发完30篇/号 · 关首发0扣分 · 严禁双号同发</span>
+          <span id="mod2Hint" class="fold-sub">07/11/15点抓纯天气×4创 · 09:00起优先发待发布列表、未审到点自动发（V8四角去水印+滤镜）· 关首发0扣分 · 严禁双号同发</span>
         </div>
         <div class="fold-right">
           <button type="button" class="pill-btn" data-fold-btn="modSchedule">收起 ▴</button>
@@ -1267,13 +1267,15 @@
           var stPill = a.status === 'active'
             ? '<span class="badge ok">✅ 沙箱在线</span>'
             : '<span class="badge wait">⏳ 待扫码</span>';
-          var modePill = a.publishMode === 'review_queue_auto'
-            ? '<span class="badge ok">📋 待发布列表错峰连发</span>'
-            : (a.publishMode === 'manual_click'
-              ? '<span class="badge ok">点一篇发一篇</span>'
-              : (a.publishMode === 'review_first'
-                ? '<span class="badge wait">审稿后发</span>'
-                : '<span class="badge blue">全自动</span>'));
+          var modePill = a.publishMode === 'review_priority_auto_fallback'
+            ? '<span class="badge ok">📋 审稿优先·到点自动发</span>'
+            : (a.publishMode === 'review_queue_auto'
+              ? '<span class="badge ok">📋 待发布列表错峰连发</span>'
+              : (a.publishMode === 'manual_click'
+                ? '<span class="badge ok">点一篇发一篇</span>'
+                : (a.publishMode === 'review_first'
+                  ? '<span class="badge wait">审稿后发</span>'
+                  : '<span class="badge blue">全自动</span>')));
           return '<div class="acc-card' + (isCur ? ' active' : '') + '" data-pick-acc="' + escapeHtml(a.id) + '">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px;">' +
               '<strong>' + escapeHtml(clean) + ' <span style="font-weight:500;color:var(--muted);font-size:10.5px;">(' + eng + ')</span></strong>' +

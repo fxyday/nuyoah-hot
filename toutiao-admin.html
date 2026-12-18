@@ -630,7 +630,7 @@
       <div class="fold-head" data-fold="modSchedule">
         <div class="fold-left">
           <span class="fold-title">② 每日爆款自动抓取 & 排期发稿总控台</span>
-          <span id="mod2Hint" class="fold-sub">每日 07:00 / 11:00 / 15:00 每号抓 10 篇（30篇/号/天）· 弈思录即发 · 二号延后 30 分钟 · 截止 16:30</span>
+          <span id="mod2Hint" class="fold-sub">每日 07:00 / 11:00 / 15:00 按号抓 10 篇（天气优先·纯个人号·跨号零重）· 审核后手动点发 · 上限 30 篇/天</span>
         </div>
         <div class="fold-right">
           <button type="button" class="pill-btn" data-fold-btn="modSchedule">收起 ▴</button>
@@ -1164,9 +1164,11 @@
           var stPill = a.status === 'active'
             ? '<span class="badge ok">✅ 沙箱在线</span>'
             : '<span class="badge wait">⏳ 待扫码</span>';
-          var modePill = a.publishMode === 'review_first'
-            ? '<span class="badge wait">审稿后发</span>'
-            : '<span class="badge blue">全自动</span>';
+          var modePill = a.publishMode === 'manual_click'
+            ? '<span class="badge ok">点一篇发一篇</span>'
+            : (a.publishMode === 'review_first'
+              ? '<span class="badge wait">审稿后发</span>'
+              : '<span class="badge blue">全自动</span>');
           return '<div class="acc-card' + (isCur ? ' active' : '') + '" data-pick-acc="' + escapeHtml(a.id) + '">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px;">' +
               '<strong>' + escapeHtml(clean) + ' <span style="font-weight:500;color:var(--muted);font-size:10.5px;">(' + eng + ')</span></strong>' +
@@ -1219,12 +1221,22 @@
           var hStatusLine = hJob && hJob.message
             ? '<div style="font-size:11.5px;color:' + (hJob.status === 'ERROR' ? 'var(--rose)' : 'var(--primary-deep)') + ';margin-top:6px;">' + escapeHtml(hJob.message) + '</div>'
             : '';
+          var activeAccsForH = ((adminState && adminState.accounts) || []).filter(function (a) { return a.status === 'active'; });
+          var hAccOpts = activeAccsForH.map(function (a) {
+            return '<option value="' + escapeHtml(a.id) + '">👤 ' + escapeHtml(a.name.replace(/（待登录绑定）/, '')) + '</option>';
+          }).join('') + (activeAccsForH.length > 1 ? '<option value="">👥 全部活跃号</option>' : '');
           hsBox.innerHTML = '<div class="draft-card" style="background:#f6fafc;border-color:#d4e4f2;">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-              '<div><strong>🔥 每日爆款定时抓取（' + escapeHtml((hs.slots || []).join(' / ')) + ' · 仅抓 12h 内真实阅读 ≥5000，优先 ≥1万）</strong> <span style="font-size:11px;color:var(--muted);">含天气/民生/出行/健康同类爆文 · 截止 ' + escapeHtml(hs.latestPublishTime || '16:30') + ' · 没改稿到点自动发</span></div>' +
-              '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+              '<div><strong>🔥 每日爆款按账号抓取（' + escapeHtml((hs.slots || []).join(' / ')) + ' · 仅抓个人号天气优先/少体育）</strong> <span style="font-size:11px;color:var(--muted);">近12h真实阅读 ≥5000（优先≥1万）· 多号零重复 · 审好逐篇点发 · 30篇/号/天</span></div>' +
+              '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
+                '<select id="selHarvestAcc" class="select" style="width:auto;padding:5px 8px;font-size:11.5px;">' + (hAccOpts || '<option value="">暂无活跃号</option>') + '</select>' +
+                '<select id="selHarvestCnt" class="select" style="width:auto;padding:5px 8px;font-size:11.5px;">' +
+                  '<option value="10" selected>抓 10 篇</option>' +
+                  '<option value="15">抓 15 篇</option>' +
+                  '<option value="20">抓 20 篇</option>' +
+                '</select>' +
                 '<button id="btnToggleHarvestCfg" type="button" class="pill-btn">⚙️ 改抓取时间</button>' +
-                '<button id="btnHarvestNow" type="button" class="pill-btn primary"' + (isHarvesting ? ' disabled' : '') + '>' + (isHarvesting ? '⏳ 抓取中...' : ('🔥 立即每号抓 ' + perAccN + ' 篇')) + '</button>' +
+                '<button id="btnHarvestNow" type="button" class="pill-btn primary"' + ((isHarvesting || !activeAccsForH.length) ? ' disabled' : '') + '>' + (isHarvesting ? '⏳ 抓取中...' : '🔥 立即按账号抓取') + '</button>' +
               '</div>' +
             '</div>' +
             '<div id="editHarvestBox" class="sub-box hidden" style="margin-top:8px;">' +
@@ -1265,15 +1277,18 @@
           var btnH = $('btnHarvestNow');
           if (btnH) {
             btnH.onclick = function () {
+              var targetAccId = $('selHarvestAcc') ? $('selHarvestAcc').value : '';
+              var pickCnt = $('selHarvestCnt') ? (parseInt($('selHarvestCnt').value, 10) || 10) : perAccN;
               btnH.disabled = true; btnH.textContent = '⏳ 抓取中...';
-              callAdminAction('POST', '/harvest', { slot: 'manual', perAccount: perAccN }, 'harvest_viral', { slot: 'manual', perAccount: perAccN }, '☁️ 已下发即时爆款抓取指令，约 60~120 秒自动入库')
+              var payload = { slot: 'manual', accountId: targetAccId, perAccount: pickCnt, allowMoreSports: pickCnt > 10 };
+              callAdminAction('POST', '/harvest', payload, 'harvest_viral', payload, '☁️ 已下发按账号抓取 ' + pickCnt + ' 篇指令，约 60~120 秒入库')
                 .then(function (r) {
                   if (r && r.via === 'pc') {
-                    showToast('🔥 已启动实时爆款抓取（每号 ' + perAccN + ' 篇，双号自动错开），完成后自动刷新草稿箱');
+                    showToast('🔥 已启动实时抓取（' + pickCnt + ' 篇，跨号绝对零重复），完成后自动刷新审核台');
                     fetchAdminState(true);
                   }
                 })
-                .catch(function () { btnH.disabled = false; btnH.textContent = '🔥 立即每号抓 ' + perAccN + ' 篇'; });
+                .catch(function () { btnH.disabled = false; btnH.textContent = '🔥 立即按账号抓取'; });
             };
           }
         }
@@ -1302,13 +1317,10 @@
             '<div class="timeline-row">' + tlHtml + '</div>' +
             (a.status === 'active'
               ? '<div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap;">' +
-                  '<select class="select" style="width:auto;min-width:118px;padding:6px 8px;font-size:12px;" id="pubCnt_' + escapeHtml(a.id) + '">' +
-                    '<option value="10" selected>本批最多发 ' + Math.min(10, Math.max(0, a.dailyLimit - a.todayPublished)) + ' 篇（单次上限10）</option>' +
-                    '<option value="5">发 5 篇</option><option value="3">发 3 篇</option><option value="1">发 1 篇</option>' +
-                  '</select>' +
-                  '<button type="button" class="btn primary" style="flex:1;padding:7px 10px;" data-pub-batch="' + escapeHtml(a.id) + '">⚡ 静默发12h内新鲜草稿（优先已筛好）</button>' +
+                  '<button type="button" class="btn soft" style="flex:1;padding:7px 10px;" data-harvest-acc="' + escapeHtml(a.id) + '">🔥 为「' + escapeHtml(clean) + '」补抓 10 篇</button>' +
+                  '<span style="font-size:11px;color:var(--muted);">人工审核后在下方逐篇点「🚀 立即发布」（上限 30 篇/天）</span>' +
                 '</div>'
-              : '<div style="font-size:11px;color:var(--ochre);margin-top:7px;">该席位尚未扫码绑定，完成扫码后即可开启自动排期与一键发稿。</div>') +
+              : '<div style="font-size:11px;color:var(--ochre);margin-top:7px;">' + (a.status === 'paused' ? '⏸️ 该号已暂停养分恢复信用分，不会自动抓取或发稿。' : '该席位尚未扫码绑定，完成扫码后即可抓稿。') + '</div>') +
           '</div>';
         }).join('');
 
@@ -1319,6 +1331,23 @@
             callAdminAction('PATCH', '/accounts/' + aid, { autoScheduleEnabled: nextVal }, 'update_account', { accountId: aid, patch: { autoScheduleEnabled: nextVal } }, '☁️ 已下发排期开关变更指令')
               .then(function (r) { if (r.via === 'pc') showToast('已切换自动排期开关并同步云端'); })
               .catch(function () {});
+          };
+        });
+
+        list.querySelectorAll('[data-harvest-acc]').forEach(function (btn) {
+          btn.onclick = function () {
+            var aid = btn.getAttribute('data-harvest-acc');
+            btn.disabled = true;
+            var payload = { slot: 'manual', accountId: aid, perAccount: 10 };
+            callAdminAction('POST', '/harvest', payload, 'harvest_viral', payload, '☁️ 已下发该账号补抓 10 篇指令，约 60~120 秒入库')
+              .then(function (r) {
+                if (r && r.via === 'pc') {
+                  showToast('🔥 已启动该账号专属抓取（10 篇，跨号零重复），完成后自动刷新审核台');
+                  fetchAdminState(true);
+                }
+              })
+              .catch(function () {})
+              .finally(function () { setTimeout(function () { btn.disabled = false; }, 4000); });
           };
         });
 

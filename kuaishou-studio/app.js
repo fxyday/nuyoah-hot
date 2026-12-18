@@ -3005,6 +3005,26 @@ function bindEvents() {
   const btnDoneColRadar = document.getElementById('btnDoneCollectingSyncAll');
   if (btnSyncFav) btnSyncFav.addEventListener('click', () => runDoneCollectingSyncAll(btnSyncFav));
   if (btnDoneColRadar) btnDoneColRadar.addEventListener('click', () => runDoneCollectingSyncAll(btnDoneColRadar));
+  const btnPhoneClaim = document.getElementById('btnPhoneClaimPromo');
+  if (btnPhoneClaim) {
+    btnPhoneClaim.addEventListener('click', async () => {
+      btnPhoneClaim.disabled = true;
+      const orig = btnPhoneClaim.textContent;
+      btnPhoneClaim.textContent = '📱 启动闲置机搜剧收藏中...';
+      try {
+        const res = await api('/api/phone-radar/claim-promo', {
+          method: 'POST',
+          body: { accountId: 1, limit: 35, verifyOnPc: true, pushWeb: true },
+        });
+        toast(res.message || '🌟 已启动闲置机「创作者中心→短剧推广」批量搜剧收藏！', 'success');
+      } catch (e) {
+        toast(`启动闲置机短剧推广收藏失败：${e.message}`, 'error');
+      } finally {
+        btnPhoneClaim.disabled = false;
+        btnPhoneClaim.textContent = orig;
+      }
+    });
+  }
   const btnQuickUp = document.getElementById('btnQuickManualUpload');
   if (btnQuickUp) {
     btnQuickUp.addEventListener('click', () => {

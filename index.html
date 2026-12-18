@@ -2430,6 +2430,7 @@
                 <option value="ALL">状态：全部</option>
                 <option value="SCHEDULED">⏳ 已排期等待</option>
                 <option value="PAUSED_VELOCITY">🟠 避让暂停</option>
+                <option value="READY_FOR_MANUAL">🎬 成片已备好 · 待下载手发</option>
                 <option value="READY_TO_PUBLISH">🚀 就绪待发</option>
                 <option value="PUBLISHED">✅ 已发布</option>
                 <option value="FAILED">❌ 失败/取消</option>
@@ -6279,6 +6280,7 @@
           SCHEDULED: ['d-badge-blue', '⏳ 已排期'],
           PAUSED_VELOCITY: ['d-badge-amber', '🟠 爬坡避让暂停'],
           READY_TO_PUBLISH: ['d-badge-red', '🚀 就绪待发'],
+          READY_FOR_MANUAL: ['d-badge-green', '🎬 成片已备好 · 待下载手发'],
           PUBLISHED: ['d-badge-green', '✅ 发布成功'],
           FAILED: ['d-badge-amber', '♻️ 待下轮按分再发'],
           CANCELLED: ['d-badge-gray', '已取消']
@@ -6316,7 +6318,7 @@
             var mTasks = mb.tasks || [];
             var nextTask = null;
             for (var mti = mTasks.length - 1; mti >= 0; mti--) {
-              if (mTasks[mti].status === 'SCHEDULED' || mTasks[mti].status === 'READY_TO_PUBLISH' || mTasks[mti].status === 'PAUSED_VELOCITY') {
+              if (mTasks[mti].status === 'SCHEDULED' || mTasks[mti].status === 'READY_TO_PUBLISH' || mTasks[mti].status === 'READY_FOR_MANUAL' || mTasks[mti].status === 'PAUSED_VELOCITY') {
                 nextTask = mTasks[mti];
                 break;
               }
@@ -6420,7 +6422,7 @@
         for (var ti = 0; ti < tasks.length; ti++) {
           if (tasks[ti].status === 'PUBLISHED') pubCnt++;
           if (tasks[ti].status === 'PAUSED_VELOCITY') pausedCnt++;
-          if (tasks[ti].status === 'READY_TO_PUBLISH') readyCnt++;
+          if (tasks[ti].status === 'READY_TO_PUBLISH' || tasks[ti].status === 'READY_FOR_MANUAL') readyCnt++;
         }
         $('dKpiFans').textContent = dFmtNum(acc.followers) + ' 粉';
         $('dKpiTaskTotal').textContent = tasks.length + ' 条排期';
@@ -6771,7 +6773,7 @@
         for (var s = 0; s < filtered.length; s++) {
           var tf = filtered[s];
           if (tf.status === 'PUBLISHED') pubCnt++;
-          if (tf.status === 'SCHEDULED' || tf.status === 'READY_TO_PUBLISH' || tf.status === 'PAUSED_VELOCITY') pendCnt++;
+          if (tf.status === 'SCHEDULED' || tf.status === 'READY_TO_PUBLISH' || tf.status === 'READY_FOR_MANUAL' || tf.status === 'PAUSED_VELOCITY') pendCnt++;
           if (tf.live_views != null) {
             liveCnt++;
             sumViews += Number(tf.live_views || 0);
@@ -6812,7 +6814,7 @@
           }
           gMap[dStr].items.push(tItem);
           if (tItem.status === 'PUBLISHED') gMap[dStr].pub += 1;
-          if (tItem.status === 'SCHEDULED' || tItem.status === 'READY_TO_PUBLISH' || tItem.status === 'PAUSED_VELOCITY') gMap[dStr].pend += 1;
+          if (tItem.status === 'SCHEDULED' || tItem.status === 'READY_TO_PUBLISH' || tItem.status === 'READY_FOR_MANUAL' || tItem.status === 'PAUSED_VELOCITY') gMap[dStr].pend += 1;
           if (tItem.live_views != null) gMap[dStr].views += Number(tItem.live_views || 0);
         }
         gDates.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
@@ -6855,10 +6857,15 @@
               + (t2.status === 'FAILED' ? '<div style="font-size:11.5px;color:#1e40af;margin-top:4px;">♻️ <b>已自动回流下轮候选池</b>（20分钟后自动重新参与最佳分竞争，不会丢弃）</div>' : '')
               + (t2.failure_reason ? ('<div style="font-size:11.5px;color:#b45309;margin-top:3px;">上次未发原因：' + escapeHtml(t2.failure_reason) + '</div>') : '')
               + '<div class="btn-row" style="margin-top:8px;">'
+              + (t2.status === 'READY_FOR_MANUAL'
+                  ? ('<a class="btn btn-primary" href="' + escapeHtml(getManualMediaDownloadBase()) + '/api/tasks/' + t2.id + '/download-video" target="_blank" download>⬇️ 下载成片MP4</a>'
+                    + '<a class="btn btn-soft" href="' + escapeHtml(getManualMediaDownloadBase()) + '/api/tasks/' + t2.id + '/download-cover" target="_blank" download>🖼️ 下载封面</a>'
+                    + '<button type="button" class="btn btn-navy drama-mark-manual-btn" data-tid="' + t2.id + '" data-dname="' + escapeHtml(String(t2.drama_name || '').replace(/[《》]/g, '')) + '">✅ 我已手动发完</button>')
+                  : '')
               + '<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.work_title) + '">📋 复制标题</button>'
               + (t2.pinned_comment ? ('<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.pinned_comment) + '">💬 复制置顶评论</button>') : '')
               + (t2.status === 'FAILED' ? ('<button type="button" class="btn btn-primary drama-recycle-btn" data-tid="' + t2.id + '">♻️ 立即回流重排</button>') : '')
-              + (t2.status !== 'PUBLISHED' && t2.status !== 'CANCELLED' ? ('<button type="button" class="btn btn-navy drama-correct-btn" data-tid="' + t2.id + '" data-accid="' + t2.account_id + '" data-dname="' + escapeHtml(String(t2.promo_drama_name || t2.drama_name || '').replace(/[《》]/g, '')) + '">✏️ 纠错剧名重发</button>') : '')
+              + (t2.status !== 'PUBLISHED' && t2.status !== 'CANCELLED' && t2.status !== 'READY_FOR_MANUAL' ? ('<button type="button" class="btn btn-navy drama-correct-btn" data-tid="' + t2.id + '" data-accid="' + t2.account_id + '" data-dname="' + escapeHtml(String(t2.promo_drama_name || t2.drama_name || '').replace(/[《》]/g, '')) + '">✏️ 纠错剧名重发</button>') : '')
               + (t2.published_work_url ? ('<a class="btn btn-soft" href="' + escapeHtml(t2.published_work_url) + '" target="_blank">↗ 直达发布作品</a>') : '')
               + '</div></div>';
           }
@@ -6880,6 +6887,35 @@
           (function (b) {
             b.onclick = function () { copyText(b.getAttribute('data-copy'), '已复制文案'); };
           })(copyBtns[cb]);
+        }
+        var mmBtns = $('dramaTasksList').querySelectorAll('.drama-mark-manual-btn');
+        for (var mmb = 0; mmb < mmBtns.length; mmb++) {
+          (function (b) {
+            b.onclick = function () {
+              var tid = Number(b.getAttribute('data-tid'));
+              var dn = b.getAttribute('data-dname') || ('任务#' + tid);
+              if (!window.confirm('确认「' + dn + '」已经在手机快手手动发布完成了吗？确认后系统将立刻开始监测播放量，达标后再自动为你备好下一条高分成片！')) return;
+              b.disabled = true;
+              b.textContent = '⏳ 记录中...';
+              fetch(getManualMediaDownloadBase() + '/api/tasks/' + tid + '/mark-published', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ manual_mount_confirmed: true })
+              })
+                .then(function (r) { if (!r.ok) throw new Error('local ' + r.status); return r.json(); })
+                .then(function () {
+                  showToast('✅ 已确认「' + dn + '」手动发布成功！后台已开始实时监测播放与流速');
+                  fetchDramaDashboard(false, true);
+                })
+                .catch(function () {
+                  showToast('请在同 Wi-Fi 或电脑端打开点击确认（局域网地址：' + getManualMediaDownloadBase() + '）');
+                })
+                .finally(function () {
+                  b.disabled = false;
+                  b.textContent = '✅ 我已手动发完';
+                });
+            };
+          })(mmBtns[mmb]);
         }
         var corrBtns = $('dramaTasksList').querySelectorAll('.drama-correct-btn');
         for (var crb = 0; crb < corrBtns.length; crb++) {
@@ -8255,7 +8291,7 @@
         var tasks = (accObj && accObj.tasks) ? accObj.tasks : [];
         if (!tasks.length) return '暂无历史排期记录';
         var t = tasks[0];
-        var stMap = { PUBLISHED: '✅ 已发布', PUBLISHING: '🎬 发布中', SCHEDULED: '⏳ 已排期', READY_TO_PUBLISH: '🚀 就绪待发', PAUSED_VELOCITY: '🟠 门禁暂停', FAILED: '❌ 上次失败(已回流)', CANCELLED: '已取消' };
+        var stMap = { PUBLISHED: '✅ 已发布', PUBLISHING: '🎬 发布中', SCHEDULED: '⏳ 已排期', READY_TO_PUBLISH: '🚀 就绪待发', READY_FOR_MANUAL: '🎬 成片已备好待下载', PAUSED_VELOCITY: '🟠 门禁暂停', FAILED: '❌ 上次失败(已回流)', CANCELLED: '已取消' };
         var dn = String(t.drama_name || '').replace(/[《》]/g, '');
         var when = t.actual_publish_time || t.scheduled_time || t.updated_at || '';
         return (stMap[t.status] || t.status) + ' · 「' + dn + '」' + (when ? (' (' + String(when).slice(5, 16) + ')') : '') + (t.live_views != null ? (' · ' + dFmtNum(t.live_views) + '播') : '');
@@ -9040,6 +9076,15 @@
           return location.origin;
         }
         return (dramaData && dramaData.localStudioUrl) ? dramaData.localStudioUrl : 'http://127.0.0.1:3789';
+      }
+
+      function getManualMediaDownloadBase() {
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || String(location.port) === '3789') {
+          return location.origin;
+        }
+        var isMob = /Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth <= 900;
+        if (isMob && dramaData && dramaData.lanStudioUrl) return dramaData.lanStudioUrl;
+        return getLocalApiBase();
       }
 
       function showDramaStatusBox(elId, msg) {

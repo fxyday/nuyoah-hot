@@ -47,12 +47,23 @@ function sanitizeCloudToken(raw) {
   return cleaned.length >= 15 ? cleaned : '';
 }
 
+function saveCloudToken(raw) {
+  const cleaned = sanitizeCloudToken(raw);
+  if (!cleaned) return '';
+  try {
+    localStorage.setItem(GH_TOKEN_STORAGE_KEY, cleaned);
+    localStorage.setItem('ks_drama_gh_token_v1', cleaned);
+  } catch {}
+  return cleaned;
+}
+
 function getSavedCloudToken() {
   try {
-    const raw = localStorage.getItem(GH_TOKEN_STORAGE_KEY) || '';
-    const cleaned = sanitizeCloudToken(raw);
-    if (cleaned && cleaned !== raw) {
-      try { localStorage.setItem(GH_TOKEN_STORAGE_KEY, cleaned); } catch {}
+    const raw1 = localStorage.getItem(GH_TOKEN_STORAGE_KEY) || '';
+    const raw2 = localStorage.getItem('ks_drama_gh_token_v1') || '';
+    const cleaned = sanitizeCloudToken(raw1) || sanitizeCloudToken(raw2);
+    if (cleaned && (cleaned !== raw1 || cleaned !== raw2)) {
+      saveCloudToken(cleaned);
     }
     return cleaned;
   } catch { return ''; }
@@ -2761,12 +2772,11 @@ function bindEvents() {
   if (btnModalSaveTok) {
     btnModalSaveTok.addEventListener('click', () => {
       const inp = document.getElementById('ksPubModalTokenInput');
-      const v = sanitizeCloudToken(inp ? inp.value : '');
+      const v = saveCloudToken(inp ? inp.value : '');
       if (!v) {
         toast('请粘贴完整的 GitHub Token（以 github_pat_ 或 ghp_ 开头）', 'warn');
         return;
       }
-      try { localStorage.setItem(GH_TOKEN_STORAGE_KEY, v); } catch {}
       toast('✅ Token 已保存！正在立即触发发布...', 'success');
       handleForcePublishTop(btnForceTop1 || btnForceTop2 || btnModalSaveTok);
     });

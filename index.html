@@ -6511,15 +6511,36 @@
         return cleaned.length >= 15 ? cleaned : '';
       }
 
+      function saveGhToken(raw) {
+        var cleaned = sanitizeGhToken(raw);
+        if (!cleaned) return '';
+        try {
+          localStorage.setItem(DRAMA_GH_TOKEN_KEY, cleaned);
+          localStorage.setItem('TOUTIAO_GH_SYNC_TOKEN_V1', cleaned);
+        } catch (e) {}
+        return cleaned;
+      }
+
       function getSavedGhToken() {
         try {
-          var raw = localStorage.getItem(DRAMA_GH_TOKEN_KEY) || '';
-          var cleaned = sanitizeGhToken(raw);
-          if (cleaned && cleaned !== raw) {
-            try { localStorage.setItem(DRAMA_GH_TOKEN_KEY, cleaned); } catch (e2) {}
+          var raw1 = localStorage.getItem(DRAMA_GH_TOKEN_KEY) || '';
+          var raw2 = localStorage.getItem('TOUTIAO_GH_SYNC_TOKEN_V1') || '';
+          var cleaned = sanitizeGhToken(raw2) || sanitizeGhToken(raw1);
+          if (cleaned && (cleaned !== raw1 || cleaned !== raw2)) {
+            saveGhToken(cleaned);
           }
           return cleaned;
         } catch (e) { return ''; }
+      }
+
+      function getActiveDramaAccount() {
+        if (!dramaData || !Array.isArray(dramaData.accounts) || !dramaData.accounts.length) return null;
+        var targetId = Number(dramaSelectedAccountId || dramaData.defaultAccountId || 0);
+        for (var i = 0; i < dramaData.accounts.length; i++) {
+          var b = dramaData.accounts[i];
+          if (b && b.account && Number(b.account.id) === targetId) return b;
+        }
+        return dramaData.accounts[0] || null;
       }
 
       function renderDramaTasksList() {

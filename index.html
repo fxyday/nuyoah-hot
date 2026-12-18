@@ -6503,8 +6503,23 @@
       var lastVelSnapsCache = [];
       var pcBackendOnline = false;
 
+      function sanitizeGhToken(raw) {
+        var s = String(raw || '').trim();
+        if (!s) return '';
+        var m = s.match(/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/);
+        var cleaned = m ? m[0] : s.replace(/[^\x21-\x7E]/g, '');
+        return cleaned.length >= 15 ? cleaned : '';
+      }
+
       function getSavedGhToken() {
-        try { return (localStorage.getItem(DRAMA_GH_TOKEN_KEY) || '').trim(); } catch (e) { return ''; }
+        try {
+          var raw = localStorage.getItem(DRAMA_GH_TOKEN_KEY) || '';
+          var cleaned = sanitizeGhToken(raw);
+          if (cleaned && cleaned !== raw) {
+            try { localStorage.setItem(DRAMA_GH_TOKEN_KEY, cleaned); } catch (e2) {}
+          }
+          return cleaned;
+        } catch (e) { return ''; }
       }
 
       function renderDramaTasksList() {
@@ -8177,9 +8192,9 @@
       }
       if ($('btnDmPubModalSaveToken')) {
         $('btnDmPubModalSaveToken').onclick = function () {
-          var v = ($('dmPubModalTokenInput') ? $('dmPubModalTokenInput').value : '').trim();
-          if (!v || v.length < 15) {
-            showToast('请粘贴完整的 GitHub Token');
+          var v = sanitizeGhToken($('dmPubModalTokenInput') ? $('dmPubModalTokenInput').value : '');
+          if (!v) {
+            showToast('请粘贴完整的 GitHub Token（以 github_pat_ 或 ghp_ 开头）');
             return;
           }
           saveGhToken(v);

@@ -39,8 +39,23 @@ const GH_RAW_BASE = `https://raw.githubusercontent.com/${GH_CLOUD_OWNER}/${GH_CL
 const GH_API_BASE = `https://api.github.com/repos/${GH_CLOUD_OWNER}/${GH_CLOUD_REPO}/contents/`;
 const GH_TOKEN_STORAGE_KEY = 'TOUTIAO_GH_SYNC_TOKEN_V1';
 
+function sanitizeCloudToken(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const m = s.match(/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/);
+  const cleaned = m ? m[0] : s.replace(/[^\x21-\x7E]/g, '');
+  return cleaned.length >= 15 ? cleaned : '';
+}
+
 function getSavedCloudToken() {
-  try { return (localStorage.getItem(GH_TOKEN_STORAGE_KEY) || '').trim(); } catch { return ''; }
+  try {
+    const raw = localStorage.getItem(GH_TOKEN_STORAGE_KEY) || '';
+    const cleaned = sanitizeCloudToken(raw);
+    if (cleaned && cleaned !== raw) {
+      try { localStorage.setItem(GH_TOKEN_STORAGE_KEY, cleaned); } catch {}
+    }
+    return cleaned;
+  } catch { return ''; }
 }
 
 async function fetchWithTimeout(url, opts = {}, timeoutMs = 2000) {
@@ -2531,7 +2546,7 @@ function bindEvents() {
         if (snap && snap.accounts) {
           state.cloudSnapshot = snap;
           state.dashboard = buildDashboardFromCloudSnapshot(snap, state.currentAccountId);
-          renderDashboard();
+          renderAll();
           const job = state.dashboard.forcePublishJob;
           const rec = snap.lastMobileCmdReceipt;
           const recMatched = Boolean(rec && targetCmdId && rec.cmdId === targetCmdId);
@@ -2734,7 +2749,7 @@ function bindEvents() {
           const snap = await fetchCloudSnapshotJson();
           state.cloudSnapshot = snap;
           state.dashboard = buildDashboardFromCloudSnapshot(snap, state.currentAccountId);
-          renderDashboard();
+          renderAll();
           renderKsCurrentStatusIntoModal();
         }
         toast('✅ 已刷新最新实时发布状态', 'success');
@@ -2746,9 +2761,9 @@ function bindEvents() {
   if (btnModalSaveTok) {
     btnModalSaveTok.addEventListener('click', () => {
       const inp = document.getElementById('ksPubModalTokenInput');
-      const v = (inp ? inp.value : '').trim();
-      if (!v || v.length < 15) {
-        toast('请粘贴完整的 GitHub Token', 'warn');
+      const v = sanitizeCloudToken(inp ? inp.value : '');
+      if (!v) {
+        toast('请粘贴完整的 GitHub Token（以 github_pat_ 或 ghp_ 开头）', 'warn');
         return;
       }
       try { localStorage.setItem(GH_TOKEN_STORAGE_KEY, v); } catch {}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18 19:40:57",
+  "updatedAt": "2026-12-18 19:41:14",
   "webUrl": "https://fxyday.github.io/nuyoah-hot/?tab=drama",
   "localStudioUrl": "http://localhost:3789",
   "lanStudioUrl": "http://10.10.1.6:3789",
@@ -12131,12 +12131,8 @@
           "label": "22:00 必发黄金档",
           "time": "2026-12-18 22:00:00",
           "mandatory": true,
-          "occupied": true,
-          "occupiedBy": {
-            "id": 217,
-            "drama_name": "黑龙卸甲，只护欣瑶",
-            "status": "SCHEDULED"
-          }
+          "occupied": false,
+          "occupiedBy": null
         }
       ],
       "tasks": [
@@ -12341,11 +12337,11 @@
             }
           ],
           "slot_type": "OPTIMAL_EXTRA",
-          "scheduled_time": "2026-12-18 21:40:49",
+          "scheduled_time": "2026-12-18 19:41:12",
           "original_scheduled_time": "2026-12-18 09:00:00",
           "actual_publish_time": null,
-          "status": "SCHEDULED",
-          "pause_reason": "account is not defined",
+          "status": "READY_FOR_MANUAL",
+          "pause_reason": "🎬 成片、3张封面与标题文案已按规律自动备好！请点击「⬇️ 下载成片MP4」到手机手动发布（🎵加流必做：选「更多音乐→热门第1首」并把「配乐」音量拉到0、保持「原声」100！），发完点「✅ 我已手动发完」开启监测",
           "pause_count": 0,
           "published_photo_id": "",
           "published_work_url": "",
@@ -12357,7 +12353,7 @@
           "failure_reason": "",
           "manual_mount_confirmed": false,
           "created_at": "2026-12-18 00:16:24",
-          "updated_at": "2026-12-18 19:25:49"
+          "updated_at": "2026-12-18 19:41:12"
         },
         {
           "id": 232,
@@ -16458,6 +16454,13 @@
       ],
       "logs": [
         {
+          "id": 14416,
+          "category": "scheduler",
+          "level": "info",
+          "message": "🎬 [自动备片完成] 已为「拾光琥珀」按流量规律备好高分成片「黑龙卸甲，只护欣瑶」（任务 #217 · 适配分 55 分），请直接下载 MP4 到手机手动发布",
+          "created_at": "2026-12-18 19:41:12"
+        },
+        {
           "id": 14415,
           "category": "mobile_cmd_ack",
           "level": "info",
@@ -16659,13 +16662,6 @@
           "level": "info",
           "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
           "created_at": "2026-12-18 19:16:55"
-        },
-        {
-          "id": 14320,
-          "category": "sync",
-          "level": "info",
-          "message": "静默同步快手作品数据完成（公开主页极速同步通道·已永久绑定）：抓取自有作品 20 条，变化更新 1 条、新增 0 条（播放新增 +1）",
-          "created_at": "2026-12-18 19:16:21"
         }
       ],
       "forcePublishJob": {
@@ -16673,7 +16669,7 @@
         "jobId": "fpub_2_1797594054301",
         "accountId": 2,
         "nickname": "拾光琥珀",
-        "status": "COUNTDOWN",
+        "status": "RUNNING",
         "canCancel": true,
         "remainingSec": 0,
         "dramaName": "",
@@ -16684,7 +16680,7 @@
         "pinnedComment": "",
         "downloadVideoUrl": "",
         "downloadCoverUrl": "",
-        "message": "🎬 正在为你挑选「拾光琥珀」当前评分第1短剧并打包成片，马上推送给你下载...",
+        "message": "🎬 正在为「拾光琥珀」筛选评分第1短剧、生成1080p去重成片与封面文案（绝不自动发片，完成后立刻弹出下载按钮）...",
         "published": false,
         "createdAt": "2026-12-18 19:40:54",
         "finishedAt": ""

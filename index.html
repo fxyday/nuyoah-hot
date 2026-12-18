@@ -2362,11 +2362,11 @@
               <select id="dOvRadAudit" class="select">
                 <option value="ALL">审核/挂载状态：全部</option>
                 <option value="unnamed">✏️ 未填剧名（待核对填名）</option>
-                <option value="unchecked">⏳ 已填名 · 未检查挂载</option>
+                <option value="unchecked">⏳ 待核验能否挂载（已填名）</option>
                 <option value="uncollected">🟠 未收藏（待手机收藏添加）</option>
-                <option value="green">🟢 已审通过 · 可直接挂载</option>
-                <option value="pending">🆕 未审核（待审片）</option>
-                <option value="approved">✅ 全部已审核通过</option>
+                <option value="green">🟢 可直接挂载</option>
+                <option value="pending">🆕 未检查视频内容</option>
+                <option value="approved">✅ 已检查视频内容</option>
                 <option value="rejected">❌ 已淘汰</option>
               </select>
               <select id="dOvRadLikes" class="select">
@@ -2572,7 +2572,7 @@
               <button id="btnToggleRadarList" type="button" class="d-collapse-btn">收起 ▴</button>
             </div>
           </div>
-          <div class="card-hint" style="margin-bottom:8px;">支持按天查看近7天多词检索到的高赞适配爆款（按点赞量与账号匹配度降序），点「↗ 打开原视频审片」核对剧名并点「✅ 通过可发」即可</div>
+          <div class="card-hint" style="margin-bottom:8px;">支持按天查看近7天多词检索到的高赞适配爆款（按点赞量与账号匹配度降序），点「▶ 快手正式版看原片」查看内容，确认没问题后点「✅ 已检查视频内容」即可</div>
           <div id="dramaRadarFoldBody">
             <div id="dRadDatePills" class="d-date-bar">
               <button type="button" class="d-date-pill" data-rdate="today">今天</button>
@@ -2595,11 +2595,11 @@
               <select id="dRadAudit" class="select">
                 <option value="ALL">审核/挂载状态：全部</option>
                 <option value="unnamed">✏️ 未填剧名（待核对填名）</option>
-                <option value="unchecked">⏳ 已填名 · 未检查挂载</option>
+                <option value="unchecked">⏳ 待核验能否挂载（已填名）</option>
                 <option value="uncollected">🟠 未收藏（待手机收藏添加）</option>
-                <option value="green">🟢 已审通过 · 可直接挂载</option>
-                <option value="pending">🆕 未审核（待审片）</option>
-                <option value="approved">✅ 全部已审核通过</option>
+                <option value="green">🟢 可直接挂载</option>
+                <option value="pending">🆕 未检查视频内容</option>
+                <option value="approved">✅ 已检查视频内容</option>
                 <option value="rejected">❌ 已淘汰</option>
               </select>
               <select id="dRadLikes" class="select">
@@ -6447,6 +6447,10 @@
         var pLink = $('dramaAccProfileLink');
         if (acc.profile_url) {
           pLink.href = acc.profile_url;
+          pLink.setAttribute('data-ks-url', acc.profile_url);
+          pLink.setAttribute('data-ks-eid', acc.eid || '');
+          pLink.setAttribute('data-ks-name', acc.nickname || '');
+          pLink.classList.add('d-ks-app-link');
           pLink.classList.remove('hidden');
         } else {
           pLink.classList.add('hidden');
@@ -6926,7 +6930,7 @@
               + (t2.pinned_comment ? ('<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(t2.pinned_comment) + '">💬 复制置顶评论</button>') : '')
               + (t2.status === 'FAILED' ? ('<button type="button" class="btn btn-primary drama-recycle-btn" data-tid="' + t2.id + '">♻️ 立即回流重排</button>') : '')
               + (t2.status !== 'PUBLISHED' && t2.status !== 'CANCELLED' && t2.status !== 'READY_FOR_MANUAL' ? ('<button type="button" class="btn btn-navy drama-correct-btn" data-tid="' + t2.id + '" data-accid="' + t2.account_id + '" data-dname="' + escapeHtml(String(t2.promo_drama_name || t2.drama_name || '').replace(/[《》]/g, '')) + '">✏️ 纠错剧名重发</button>') : '')
-              + (t2.published_work_url ? ('<a class="btn btn-soft" href="' + escapeHtml(t2.published_work_url) + '" target="_blank">↗ 直达发布作品</a>') : '')
+              + (t2.published_work_url ? ('<a class="btn btn-soft d-ks-app-link" href="' + escapeHtml(t2.published_work_url) + '" data-ks-url="' + escapeHtml(t2.published_work_url) + '" data-ks-name="' + escapeHtml(String(t2.drama_name || '').replace(/[《》]/g, '')) + '" target="_blank" rel="noopener">▶ 快手正式版查看</a>') : '')
               + '</div></div>';
           }
           tHtml += '<details class="d-day-fold"' + openAttr + '>'
@@ -7614,7 +7618,7 @@
               ? '<span class="d-badge d-badge-gray">投流</span>'
               : (w2.is_duplicate_flagged ? '<span class="d-badge d-badge-red">查重</span>' : '<span class="d-badge d-badge-green">自然流</span>');
             var deltaTxt = w2.last_views_delta > 0 ? (' <span style="color:#5C8372;font-weight:700;">+' + dFmtNum(w2.last_views_delta) + '</span>') : '';
-            var linkHtml = w2.work_url ? (' <a class="d-link" href="' + escapeHtml(w2.work_url) + '" target="_blank">↗</a>') : '';
+            var linkHtml = w2.work_url ? (' <a class="d-link d-ks-app-link" href="' + escapeHtml(w2.work_url) + '" data-ks-url="' + escapeHtml(w2.work_url) + '" data-ks-name="' + escapeHtml(String(w2.drama_name || w2.title || '').replace(/[《》]/g, '')) + '" target="_blank" rel="noopener">↗</a>') : '';
             rowsHtml += '<tr>'
               + '<td style="white-space:nowrap;">' + escapeHtml(String(w2.publish_time || '').slice(11, 16) || '--:--') + '</td>'
               + '<td><b>' + escapeHtml(String(w2.drama_name || w2.title || '未命名').replace(/[《》]/g, '')) + '</b>' + linkHtml + '<div class="card-hint">' + escapeHtml(w2.genre || '') + ' · ' + dFmtDur(w2.duration_sec) + '</div></td>'
@@ -7677,6 +7681,101 @@
           syncDatePillsUI('dRadDatePills', 'data-rdate', dramaRadDateMode);
         }
 
+      // Open Kuaishou links in Standard Kuaishou App (com.smile.gifmaker, kwai://) on Android instead of being hijacked to 极速版!
+      function openKuaishouStandardApp(opts) {
+        opts = opts || {};
+        var webUrl = String(opts.url || '').trim();
+        var pid = String(opts.photoId || '').trim();
+        var eid = String(opts.profileEid || '').trim();
+        var dramaName = String(opts.dramaName || '').replace(/[《》]/g, '').trim();
+        if (!pid && webUrl) {
+          var mPid = webUrl.match(/short-video\/([a-zA-Z0-9_-]+)/i);
+          if (mPid && mPid[1]) pid = mPid[1];
+        }
+        if (!eid && webUrl) {
+          var mEid = webUrl.match(/profile\/([a-zA-Z0-9_-]+)/i);
+          if (mEid && mEid[1]) eid = mEid[1];
+        }
+        var isRealPid = pid && !/^phone_/i.test(pid) && /^[a-zA-Z0-9_-]{8,}$/.test(pid);
+        var ua = navigator.userAgent || '';
+        var isAndroid = /Android/i.test(ua);
+        var isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+        // Desktop PC: open normal web URL in new tab
+        if (!isAndroid && !isIOS) {
+          if (webUrl) window.open(webUrl, '_blank', 'noopener');
+          return;
+        }
+
+        // Build kwai:// scheme (strictly targets 快手正式版, NEVER ksnebula:// 极速版!)
+        var kwaiScheme = '';
+        var intentPath = '';
+        if (isRealPid) {
+          kwaiScheme = 'kwai://work/' + encodeURIComponent(pid);
+          intentPath = 'work/' + encodeURIComponent(pid);
+        } else if (eid) {
+          kwaiScheme = 'kwai://profile/' + encodeURIComponent(eid);
+          intentPath = 'profile/' + encodeURIComponent(eid);
+        } else if (dramaName) {
+          kwaiScheme = 'kwai://search?keyword=' + encodeURIComponent(dramaName);
+          intentPath = 'search?keyword=' + encodeURIComponent(dramaName);
+        }
+
+        if (!kwaiScheme) {
+          if (webUrl) window.open(webUrl, '_blank', 'noopener');
+          return;
+        }
+
+        var leftPage = false;
+        var onVis = function () {
+          if (document.hidden) leftPage = true;
+        };
+        document.addEventListener('visibilitychange', onVis);
+        window.addEventListener('pagehide', onVis, { once: true });
+
+        showToast('▶ 正在唤起「快手正式版」打开' + (dramaName ? ('《' + dramaName + '》') : '原视频') + '...');
+        try {
+          window.location.href = kwaiScheme;
+        } catch (e) {}
+
+        // If the mobile browser blocks direct kwai:// scheme (stays visible after 1.5s), try Android package-pinned Intent or auto-copy name as foolproof fallback
+        setTimeout(function () {
+          document.removeEventListener('visibilitychange', onVis);
+          if (leftPage || document.hidden) return;
+          var isChromeLike = isAndroid && /Chrome\/|EdgA\//i.test(ua) && !/Quark|UCBrowser|VivoBrowser|HeyTapBrowser|HuaweiBrowser|MiuiBrowser|MQQBrowser/i.test(ua);
+          if (isChromeLike && intentPath) {
+            var fallbackPart = webUrl ? (';S.browser_fallback_url=' + encodeURIComponent(webUrl)) : '';
+            try {
+              window.location.href = 'intent://' + intentPath + '#Intent;scheme=kwai;package=com.smile.gifmaker' + fallbackPart + ';end';
+              return;
+            } catch (e2) {}
+          }
+          var copyVal = dramaName || webUrl;
+          if (copyVal) {
+            copyText(copyVal, dramaName
+              ? ('⚠️ 当前浏览器拦截直跳，已自动复制剧名「' + dramaName + '」！直接打开快手正式版粘贴搜索即可')
+              : '⚠️ 当前浏览器拦截直跳，已自动复制链接！切到快手正式版即可打开');
+          } else {
+            showToast('⚠️ 当前浏览器拦截了拉起快手，请点右侧「📋 复制剧名」去快手正式版搜索');
+          }
+        }, 1500);
+      }
+
+      if (!window.__ksAppLinkDelegated) {
+        window.__ksAppLinkDelegated = true;
+        document.addEventListener('click', function (ev) {
+          var el = ev.target && ev.target.closest ? ev.target.closest('.d-ks-app-link') : null;
+          if (!el) return;
+          ev.preventDefault();
+          openKuaishouStandardApp({
+            url: el.getAttribute('data-ks-url') || el.getAttribute('href') || '',
+            photoId: el.getAttribute('data-ks-pid') || '',
+            profileEid: el.getAttribute('data-ks-eid') || '',
+            dramaName: el.getAttribute('data-ks-name') || ''
+          });
+        });
+      }
+
         var isDramaPlaceholder = function (nm) {
           var s = String(nm || '').replace(/[《》]/g, '').trim();
           if (!s) return true;
@@ -7687,7 +7786,7 @@
           var hasRealName = !isDramaPlaceholder(cleanNm);
           var pvNum = Number(item.promo_verified || 0);
           var isRejected = (revObj && revObj.decision === 'rejected') || item.status === 'rejected';
-          var isApproved = !isRejected && ((revObj && revObj.decision === 'approved') || item.status === 'approved' || item.status === 'scheduled' || pvNum === 2 || pvNum === -1);
+          var isApproved = !isRejected && ((revObj && revObj.decision === 'approved') || item.status === 'approved' || item.status === 'scheduled');
           var isGreen = !isRejected && hasRealName && pvNum === 2;
           var isUncollected = !isRejected && hasRealName && pvNum === -1;
           var isUnchecked = !isRejected && hasRealName && pvNum !== 2 && pvNum !== -1;
@@ -7732,11 +7831,11 @@
         if ($(pillContainerId)) {
           var pDefs = [
             { v: 'ALL', lbl: '全部 (' + cnts.ALL + ')' },
+            { v: 'pending', lbl: '🆕 未检查内容 (' + cnts.pending + ')' },
             { v: 'unnamed', lbl: '✏️ 未填剧名 (' + cnts.unnamed + ')' },
-            { v: 'unchecked', lbl: '⏳ 未查挂载 (' + cnts.unchecked + ')' },
+            { v: 'unchecked', lbl: '⏳ 待查挂载 (' + cnts.unchecked + ')' },
             { v: 'uncollected', lbl: '🟠 未收藏待添加 (' + cnts.uncollected + ')' },
             { v: 'green', lbl: '🟢 可直接挂载 (' + cnts.green + ')' },
-            { v: 'pending', lbl: '🆕 未审核 (' + cnts.pending + ')' },
             { v: 'rejected', lbl: '❌ 已淘汰 (' + cnts.rejected + ')' }
           ];
           var pHtml = '';
@@ -7835,20 +7934,30 @@
             stBadge = '<span class="d-badge d-badge-gray">❌ 已淘汰</span>';
           } else if (info2.isUnnamed) {
             stBadge = '<span class="d-badge d-badge-amber" style="background:#fefce8;color:#a16207;border:1px solid #fde047;font-weight:700;">✏️ 未填剧名 · 待核对</span>'
-              + (info2.isPending ? ' <span class="d-badge d-badge-gray">🆕 未审核</span>' : '');
+              + (info2.isPending ? ' <span class="d-badge d-badge-gray">🆕 未检查内容</span>' : ' <span class="d-badge d-badge-green">✅ 已检查内容</span>');
           } else if (info2.isGreen) {
-            stBadge = '<span class="d-badge d-badge-green" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;font-weight:800;">🟢 已审通过 · 可直接挂载</span>';
+            stBadge = '<span class="d-badge d-badge-green" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;font-weight:800;">🟢 可直接挂载</span>'
+              + (info2.isPending ? ' <span class="d-badge d-badge-amber" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;font-weight:700;">🆕 待检查视频内容</span>' : ' <span class="d-badge d-badge-green">✅ 已检查内容</span>');
           } else if (info2.isUncollected) {
-            stBadge = '<span class="d-badge d-badge-amber" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:700;">🟠 未收藏 · 待手机收藏</span>';
+            stBadge = '<span class="d-badge d-badge-amber" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:700;">🟠 未收藏 · 待手机收藏</span>'
+              + (info2.isPending ? ' <span class="d-badge d-badge-gray">🆕 未检查内容</span>' : ' <span class="d-badge d-badge-green">✅ 已检查内容</span>');
           } else if (info2.isUnchecked) {
-            stBadge = '<span class="d-badge d-badge-blue">⏳ 已填名 · 未查挂载</span>'
-              + (info2.isPending ? ' <span class="d-badge d-badge-gray">🆕 未审核</span>' : '');
+            stBadge = '<span class="d-badge d-badge-blue">⏳ 待查能否挂载</span>'
+              + (info2.isPending ? ' <span class="d-badge d-badge-amber" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;font-weight:700;">🆕 待检查视频内容</span>' : ' <span class="d-badge d-badge-green">✅ 已检查内容</span>');
           } else {
-            stBadge = '<span class="d-badge d-badge-amber">🆕 待你审片</span>';
+            stBadge = '<span class="d-badge d-badge-amber">🆕 待检查视频内容</span>';
           }
           if (item.source_author === '我的快手收藏') {
             stBadge += ' <span class="d-badge d-badge-blue">⭐ 收藏夹</span>';
           }
+
+          var ksPidAttr = escapeHtml(item.source_photo_id || '');
+          var ksNameAttr = escapeHtml(dispName || '');
+          var ksUrlAttr = escapeHtml(item.source_url || '');
+          var approveBtnStyle = info2.isApproved
+            ? 'background:#dcfce7;color:#15803d;border:1px solid #86efac;font-weight:700;'
+            : 'background:var(--dm-ok-soft);color:var(--dm-ok);font-weight:700;';
+          var approveBtnLabel = info2.isApproved ? '✅ 已检查视频内容' : '✅ 已检查视频内容';
 
           return '<div class="d-item-card" style="margin:6px 4px;">'
             + '<div class="card-head" style="margin-bottom:5px;">'
@@ -7860,11 +7969,12 @@
             + '</div>'
             + '<div class="card-hint" style="margin-bottom:6px;">' + escapeHtml(item.raw_title || '') + '</div>'
             + '<div class="btn-row" style="margin-top:0;margin-bottom:6px;">'
-            + (item.source_url ? ('<a class="btn btn-primary" style="padding:7px 11px;font-size:12px;" href="' + escapeHtml(item.source_url) + '" target="_blank" rel="noopener">↗ 打开快手原视频审片</a>') : '')
-            + (item.source_url ? ('<button type="button" class="btn btn-soft d-rad-copy-url" data-url="' + escapeHtml(item.source_url) + '">📋 复制视频链接</button>') : '')
+            + (item.source_url || dispName ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:7px 11px;font-size:12px;" data-ks-url="' + ksUrlAttr + '" data-ks-pid="' + ksPidAttr + '" data-ks-name="' + ksNameAttr + '">▶ 快手正式版看原片</button>') : '')
+            + (dispName ? ('<button type="button" class="btn btn-soft d-rad-copy-name" data-name="' + ksNameAttr + '">📋 复制剧名去快手搜</button>') : '')
+            + (item.source_url ? ('<a class="btn btn-soft" style="padding:7px 10px;font-size:11.5px;" href="' + ksUrlAttr + '" target="_blank" rel="noopener">🌐 网页看</a>') : '')
             + '</div>'
             + '<div class="d-review-bar">'
-            + '<div style="width:100%;font-size:11px;font-weight:700;color:var(--dm-deep);">挂载短剧名称（填入精确剧名，后台自动按此挂通栏并填个人观点）：</div>'
+            + '<div style="width:100%;font-size:11px;font-weight:700;color:var(--dm-deep);">挂载短剧名称（确认视频内容没问题后，点「已检查视频内容」通过）：</div>'
             + '<input type="text" class="d-review-input d-rad-name-inp" data-pid="' + escapeHtml(pid) + '" value="' + escapeHtml(dispName) + '" placeholder="输入对应短剧名称（与通栏短剧变现任务一致）..." />'
             + '<select class="d-review-input d-rad-genre-sel" data-pid="' + escapeHtml(pid) + '" style="flex:0 0 auto;min-width:118px;">'
             + '<option value="现实底层逆袭"' + ((rev2.genre || item.genre) === '现实底层逆袭' ? ' selected' : '') + '>现实底层逆袭</option>'
@@ -7872,7 +7982,7 @@
             + '<option value="婆媳家庭矛盾"' + ((rev2.genre || item.genre) === '婆媳家庭矛盾' ? ' selected' : '') + '>婆媳家庭矛盾</option>'
             + '<option value="现实家庭伦理"' + ((rev2.genre || item.genre) === '现实家庭伦理' ? ' selected' : '') + '>现实家庭伦理</option>'
             + '</select>'
-            + '<button type="button" class="btn btn-soft d-rad-approve" data-pid="' + escapeHtml(pid) + '" style="background:var(--dm-ok-soft);color:var(--dm-ok);">✅ 通过可发</button>'
+            + '<button type="button" class="btn btn-soft d-rad-approve" data-pid="' + escapeHtml(pid) + '" style="' + approveBtnStyle + '">' + approveBtnLabel + '</button>'
             + '<button type="button" class="btn btn-soft d-rad-reject" data-pid="' + escapeHtml(pid) + '">❌ 淘汰</button>'
             + '</div>'
             + '</div>';
@@ -7915,6 +8025,15 @@
         }
         el.innerHTML = html;
 
+        var nameCopyBtns = el.querySelectorAll('.d-rad-copy-name');
+        for (var nc = 0; nc < nameCopyBtns.length; nc++) {
+          (function (b) {
+            b.onclick = function () {
+              var dnCopy = b.getAttribute('data-name') || '';
+              copyText(dnCopy, '📋 已复制剧名「' + dnCopy + '」！打开快手正式版粘贴搜索即可');
+            };
+          })(nameCopyBtns[nc]);
+        }
         var urlBtns = el.querySelectorAll('.d-rad-copy-url');
         for (var u = 0; u < urlBtns.length; u++) {
           (function (b) {

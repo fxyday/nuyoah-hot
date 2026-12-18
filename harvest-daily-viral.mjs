@@ -14,6 +14,7 @@ const ACCOUNTS_CFG_PATH = path.join(__dirname, 'accounts-config.json');
 const ARTICLES_PATH = path.join(__dirname, 'articles.json');
 const GLOBAL_DUP_PATH = path.join(__dirname, 'global-dedup-registry.json');
 const SEED_TOKENS_PATH = path.join(__dirname, 'viral-author-seeds.json');
+const WEATHER_SEEDS_PATH = path.join(__dirname, 'weather-author-seeds.json');
 const HARVEST_LEDGER_PATH = path.join(__dirname, 'harvest-ledger.json');
 
 const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|寒冬|暖冬|低温|零下|℃|预警|气象|霜冻|湿冷|回暖|入冬|积雪|停课|停运|高速封闭|大雾|暴风雪|冰雪|严寒|供暖|防冻|台风|高温|干旱|沙尘|强对流|雷暴|冰雹|追雪|看雪|初雪|气温|强降雨|晴朗/;
@@ -496,7 +497,9 @@ function generateDiverseTitles(cand, body, province, topicTag, styleState) {
     if (picks.length >= 3) break;
     if (!picks.includes(r.title)) picks.push(r.title);
   }
-  return { titles: picks.slice(0, 3), primaryStyle: primary.style };
+  // Hard-cap every single title (primary + alternatives) strictly <= 29 chars (NEVER > 30!)
+  const safePicks = picks.slice(0, 3).map(t => trimToTitleLen(String(t || '').trim(), 28)).filter(t => t.length >= 8 && t.length <= 29);
+  return { titles: safePicks.length ? safePicks : [trimToTitleLen(srcTitle.replace(/[!！]/g, '，'), 26)], primaryStyle: primary.style };
 }
 
 function getTodayLedgerProvinces(accountId, dateStr) {
@@ -652,9 +655,11 @@ async function main() {
     }
   }
 
-  // Load & merge seed author tokens
+  // Load & merge seed author tokens — ALWAYS prioritize verified personal weather creators FIRST!
+  const weatherSeedStore = readJsonSafe(WEATHER_SEEDS_PATH, { tokens: {}, updatedAt: '' });
+  const weatherTokenMap = new Map(Object.entries(weatherSeedStore.tokens || {}));
   const seedStore = readJsonSafe(SEED_TOKENS_PATH, { tokens: {}, updatedAt: '' });
-  const tokenMap = new Map(Object.entries(seedStore.tokens || {}));
+  const tokenMap = new Map([...Object.entries(seedStore.tokens || {}), ...Object.entries(weatherSeedStore.tokens || {})]);
 
   const harvestAcc = activeAccounts[0];
   const harvestProfileDir = path.join(__dirname, harvestAcc.profileDir || '.chrome-profile-toutiao');
@@ -698,10 +703,13 @@ async function main() {
       const commentCount = Number(it.comment_count || it.itemCell?.itemCounter?.commentCount || 0);
       const diggCount = Number(it.digg_count || it.like_count || it.itemCell?.itemCounter?.diggCount || 0);
 
-      // Remember EVERY high-read domestic author token (>=5,000 reads!) to continuously grow our viral author bank
+      // Remember EVERY high-read personal creator token — and persist personal weather creators in weather-author-seeds.json!
       const uTok = it.user_info?.token || '';
       if (uTok && readCount >= 5000) {
         tokenMap.set(uTok, source);
+        if (WEATHER_RE.test(title) && !SPORTS_RE.test(title)) {
+          weatherTokenMap.set(uTok, source);
+        }
       }
 
       const ageHours = pubTs ? Number(((nowSec - pubTs) / 3600).toFixed(2)) : 999;
@@ -787,6 +795,61 @@ async function main() {
         if (pr && pr !== '全国') hotBoardKeywords.add(pr);
       }
 
+      // 1b. Active Weather-First Discovery via so.toutiao.com search (decodes double-encoded /a<id>/ & /article/<id>/ to discover personal weather creators!)
+      const weatherQueries = ['今天 天气预报 降温', '暴雪 大雪 天气预报', '寒潮 冷空气 雨雪', '明天 天气 气温', '强降雪 大风 降温'];
+      const weatherArticleUrls = new Set();
+      for (const q of weatherQueries) {
+        try {
+          const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=information&action_type=search_subtab_switch&page_num=0`;
+          await page.goto(su, { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
+          await page.waitForTimeout(1300);
+          const found = await page.evaluate(() => {
+            const toks = [];
+            const gids = [];
+            const decodeDeep = (s) => {
+              let cur = String(s || '');
+              for (let k = 0; k < 5; k++) {
+                try {
+                  const nxt = decodeURIComponent(cur);
+                  if (nxt === cur) break;
+                  cur = nxt;
+                } catch { break; }
+              }
+              return cur;
+            };
+            for (const a of document.querySelectorAll('a[href]')) {
+              const raw = decodeDeep(a.href || '');
+              const mt = raw.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
+              if (mt) toks.push(mt[1]);
+              const mg = raw.match(/(?:group\/|article\/|item\/|\/a)(\d{15,22})/);
+              if (mg) gids.push(mg[1]);
+            }
+            return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 22) };
+          }).catch(() => ({ toks: [], gids: [] }));
+          for (const tk of found.toks) if (!tokenMap.has(tk)) tokenMap.set(tk, 'weather_search');
+          for (const gid of found.gids) weatherArticleUrls.add(`https://www.toutiao.com/article/${gid}/`);
+        } catch {}
+      }
+      await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(800);
+      if (weatherArticleUrls.size > 0) {
+        const wUrls = [...weatherArticleUrls].slice(0, 60);
+        const wToks = await page.evaluate(async (urls) => {
+          const found = [];
+          for (let i = 0; i < urls.length; i += 10) {
+            await Promise.all(urls.slice(i, i + 10).map(async (u) => {
+              try {
+                const r = await fetch(u, { credentials: 'include' });
+                const html = await r.text();
+                for (const m of html.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) found.push(m[1]);
+              } catch {}
+            }));
+          }
+          return [...new Set(found)];
+        }, wUrls).catch(() => []);
+        for (const tk of wToks) if (!tokenMap.has(tk)) tokenMap.set(tk, 'weather_search');
+      }
+
       // 2. Parallelized Firehose PC feeds: pc_profile_recommend (30p) + 14 pc_profile_channel numeric channels (8p each, waves of 5!)
       const pcDump = await page.evaluate(async () => {
         const out = [];
@@ -843,8 +906,10 @@ async function main() {
         for (const tk of seedToks) if (!tokenMap.has(tk)) tokenMap.set(tk, 'seed_hist');
       }
 
-      // 4. Parallel wave scan across up to 260 proven high-read authors (15 posts/author)
-      const scanTokens = [...tokenMap.keys()].slice(-260);
+      // 4. Parallel wave scan across up to 260 proven high-read authors — ALWAYS include ALL personal weather creators FIRST!
+      const weatherKeys = [...weatherTokenMap.keys()];
+      const otherKeys = [...tokenMap.keys()].filter(k => !weatherTokenMap.has(k));
+      const scanTokens = [...weatherKeys, ...otherKeys.slice(-Math.max(60, 260 - weatherKeys.length))];
       const scannedTokenSet = new Set(scanTokens);
       const authorPosts = await page.evaluate(async (toks) => {
         const out = [];
@@ -910,19 +975,28 @@ async function main() {
         for (const it of sibPosts) ingest(it, 'sibling_snowball');
       }
 
-      // Persist expanded seed token bank (capped at 320 freshest high-read tokens)
+      // Persist expanded seed token banks (capped at 320 general + 200 dedicated personal weather creators!)
       const saveToks = {};
       for (const [k, v] of [...tokenMap.entries()].slice(-320)) saveToks[k] = v;
       writeJsonSafe(SEED_TOKENS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveToks).length, tokens: saveToks });
+      const saveWToks = {};
+      for (const [k, v] of [...weatherTokenMap.entries()].slice(-200)) saveWToks[k] = v;
+      writeJsonSafe(WEATHER_SEEDS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveWToks).length, tokens: saveWToks });
 
-      // STRICT REAL-READ RANKING:
+      // STRICT WEATHER-FIRST + REAL-READ RANKING:
       // 1) HARD FLOOR: real readCount >= 5,000 AND strictly <= 12 hours (NEVER uses impressions as fallback!)
-      // 2) TIER 1 PRIORITY: readCount >= 10,000 ALWAYS ranked strictly above 5,000~9,999!
+      // 2) WEATHER FIRST ALWAYS: Weather (>=10k -> >=5k) strictly ranked ABOVE Sports!
+      // 3) SPORTS ONLY AS FALLBACK when Weather personal-account candidates cannot fill the slot!
+      function isWeatherCand(x) {
+        const hay = `${x.title || ''} ${x.abstract || ''}`;
+        return WEATHER_RE.test(hay) && !SPORTS_RE.test(x.title || '');
+      }
       function viralScore(x) {
-        if (x.readCount >= priorityReadCount) {
-          return 10000000 + x.readCount * 3 + (WEATHER_RE.test(x.title) ? 2000 : 0);
-        }
-        return 1000000 + x.readCount * 2 + (WEATHER_RE.test(x.title) ? 1500 : 0);
+        const isW = isWeatherCand(x);
+        if (isW && x.readCount >= priorityReadCount) return 500000000 + x.readCount * 3;
+        if (isW) return 200000000 + x.readCount * 2;
+        if (x.readCount >= priorityReadCount) return 50000000 + x.readCount * 3;
+        return 10000000 + x.readCount * 2;
       }
 
       const pool = [...byId.values()]
@@ -988,15 +1062,11 @@ async function main() {
       }
 
       function accountAffinity(cand, acc) {
-        // Keep >=10,000-read articles strictly prioritized over 5,000~9,999!
-        let sc = cand.readCount >= priorityReadCount ? (1000 + cand.readCount / 2000) : (cand.readCount / 2000);
+        // STRICT WEATHER-FIRST PRIORITY: Weather ALWAYS ranks ahead of Sports; within each tier >=10k ranks ahead of 5k~9.9k!
+        const isW = isWeatherCand(cand);
+        let sc = (isW ? 100000 : 0) + (cand.readCount >= priorityReadCount ? (1000 + cand.readCount / 2000) : (cand.readCount / 2000));
         const pref = acc.preferredProvinces || acc.trialRegionPool || [];
         if (pref.includes(cand.province)) sc += 20;
-        if (acc.id === 'acc_yisilu') {
-          if (['金融民生', '民生新政', '科技产业', '交通停运停课', '暴雪极值', '气候反差', '安全法治'].includes(cand.topicTag)) sc += 15;
-        } else {
-          if (['健康科普', '文旅出行', '生活出行', '阴雨湿冷', '冻雨暗冰', '天气预警', '社会热点'].includes(cand.topicTag)) sc += 15;
-        }
         return sc;
       }
 
@@ -1006,9 +1076,11 @@ async function main() {
       const usedTopicProvPair = new Set();
       const selectedTitles = [];
       const accAssignedCount = Object.fromEntries(activeAccounts.map(a => [a.id, 0]));
+      const accSportsCount = Object.fromEntries(activeAccounts.map(a => [a.id, 0]));
+      const maxSportsPerAccount = Math.max(2, Math.min(5, Math.floor(perAccountTarget / 2))); // Cap sports fallback so weather stays primary!
       const pickedIds = new Set();
 
-      // Pass 1: Strict distinct province across BOTH accounts & within each account + persona match
+      // Pass 1: Strict distinct province across BOTH accounts & within each account + WEATHER FIRST (sports capped!)
       for (let round = 0; round < targetTotal; round++) {
         let madeProgress = false;
         for (const acc of activeAccounts) {
@@ -1020,6 +1092,7 @@ async function main() {
           const best = enriched
             .filter(c => {
               if (pickedIds.has(c.id)) return false;
+              if (!isWeatherCand(c) && accSportsCount[acc.id] >= maxSportsPerAccount) return false;
               if (c.province !== '全国' && (accBatchProvs.has(c.province) || accTodayProvs.has(c.province))) return false;
               if (c.province !== '全国' && usedProvBatchGlobal.has(c.province)) return false;
               for (const st of selectedTitles) {
@@ -1031,6 +1104,7 @@ async function main() {
 
           if (best) {
             pickedIds.add(best.id);
+            if (!isWeatherCand(best)) accSportsCount[acc.id] += 1;
             if (best.province !== '全国') {
               usedProvBatchGlobal.add(best.province);
               accBatchProvs.add(best.province);

@@ -559,6 +559,29 @@ function getManualDownloadBase() {
   return state.localApiBase || 'http://127.0.0.1:3789';
 }
 
+window.setRadarCandidateStatus = async function setRadarCandidateStatus(candId, newStatus, dramaName) {
+  if (newStatus === 'rejected') {
+    if (!confirm(`确定淘汰「${dramaName || '#' + candId}」吗？\n\n淘汰后将永久拉黑该短剧，自动清除未发任务，以后绝不再选发！`)) {
+      return;
+    }
+  }
+  try {
+    await api(`/api/radar/${candId}/status`, {
+      method: 'PATCH',
+      body: { status: newStatus },
+    });
+    toast(
+      newStatus === 'rejected'
+        ? `🚫 已永久淘汰「${dramaName || '#' + candId}」，绝不再选发！`
+        : `✅ 「${dramaName || '#' + candId}」已审片通过，允许选发！`,
+      'success'
+    );
+    await loadDashboard();
+  } catch (err) {
+    toast(`更新审片状态失败：${err.message}`, 'error');
+  }
+};
+
 window.quickMarkManualPublished = async function quickMarkManualPublished(taskId, dramaName) {
   if (!confirm(`确认「${dramaName}」（任务 #${taskId}）已经在手机快手手动发布完成吗？\n\n确认后后台将立即标记为已发布，并按规律持续监测播放量与增速，达标后自动为你备好下一条高分成片！`)) {
     return;
@@ -1634,15 +1657,21 @@ function renderRadarAndCatalog(candidates, catalog) {
             <div class="muted" style="max-width:230px;margin-top:3px;">${esc(c.promo_verify_note)}</div>
           </td>
           <td>
-            <div class="flex-row">
+            <div class="flex-row" style="flex-wrap:wrap;gap:4px;">
               ${
-                st.isUnnamed
-                  ? (c.source_url ? `<a class="btn btn-sm btn-blue" href="${esc(c.source_url)}" target="_blank">↗ 去原视频看剧名</a>` : '')
-                  : st.isUncollected
-                  ? `<button class="btn btn-sm" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;" onclick="openUncollectedExportModal()">📋 导出清单去收藏</button>`
-                  : !st.isApproved
-                  ? `<button class="btn btn-sm btn-green" onclick="quickAddCatalog('${esc(st.cleanName)}','${esc(c.genre)}')">确认可推广并入库</button>`
-                  : `<button class="btn btn-sm btn-primary" onclick="sendCandidateToStudio('${esc(st.cleanName)}','${esc(c.genre)}')">送去剪辑排期 →</button>`
+                c.source_url
+                  ? `<a class="btn btn-sm btn-blue" href="${esc(c.source_url)}" target="_blank" rel="noopener">↗ 看原视频</a>`
+                  : ''
+              }
+              ${
+                c.status !== 'approved'
+                  ? `<button class="btn btn-sm btn-green" onclick="setRadarCandidateStatus(${c.id},'approved','${esc(st.cleanName || '')}')">✅ 通过可发</button>`
+                  : `<button class="btn btn-sm btn-primary" onclick="sendCandidateToStudio('${esc(st.cleanName)}','${esc(c.genre)}')">送去剪辑 →</button>`
+              }
+              ${
+                c.status !== 'rejected'
+                  ? `<button class="btn btn-sm btn-danger" onclick="setRadarCandidateStatus(${c.id},'rejected','${esc(st.cleanName || '')}')">❌ 淘汰不再发</button>`
+                  : ''
               }
             </div>
           </td>

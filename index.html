@@ -720,6 +720,28 @@
     .wx-save-row { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
     .wx-save-row .wx-in-note { flex: 1 1 180px; }
     .wx-save-row .wx-save-btn { flex: 0 0 auto; min-height: 36px; }
+    .wx-filter-bar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .wx-filter-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .wx-filter-input {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 12px;
+      color: #111827;
+      font-family: inherit;
+      flex: 1 1 130px;
+      min-width: 0;
+    }
+    .wx-badge-date { background: #1e293b; color: #ffffff; }
+    .wx-badge-theme { background: #f3e8ff; color: #7e22ce; }
     @media (max-width: 430px) {
       .wx-shell { padding: 10px 10px calc(92px + env(safe-area-inset-bottom)); }
       .wx-card { padding: 12px; }
@@ -2953,6 +2975,10 @@
           <button id="wxRefreshBtn" type="button" class="wx-date-chip active">🔄 刷新最新</button>
         </div>
         <div id="wxHeroSub" class="wx-hero-sub">正在加载今日 5 条不重复国风人生感悟视频、一键复制文案与每日播放复盘策略…</div>
+        <div id="wxLanBar" style="margin-top:8px;font-size:11px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.32);border-radius:10px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span>⚡ <strong>手机下视频极速贴士：</strong>同 Wi-Fi 点右侧切局域网直连（1秒下完，告别 GitHub 几十KB/s 限速）</span>
+          <a id="wxLanSwitchLink" href="http://10.10.1.6:3789/toutiao/?tab=wechat" style="background:#ffffff;color:#065f46;font-weight:800;padding:4px 10px;border-radius:999px;text-decoration:none;white-space:nowrap;">🚀 切局域网秒下版</a>
+        </div>
         <div id="wxDateRow" class="wx-date-row"></div>
       </div>
 
@@ -2975,6 +3001,26 @@
           • 字体：思源黑体 Noto Sans SC（SIL OFL 开源免费商用）<br />
           • 配乐：本地算法现算五声音阶纯音乐（100% 零第三方音乐版权侵权）<br />
           • <strong>手动发布必做一步</strong>：上传视频号后，务必在发布页主动勾选 <strong>「AI生成」声明</strong>！
+        </div>
+      </div>
+
+      <!-- Date Query & Color-Family / Status Filter Bar -->
+      <div class="wx-filter-bar">
+        <div style="font-size:12px;font-weight:800;color:#111827;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span>📅 按日期时间与背景色系查询视频</span>
+          <span id="wxFilterCount" style="font-size:11px;font-weight:700;color:#059669;">--</span>
+        </div>
+        <div class="wx-filter-row">
+          <input type="date" id="wxDatePicker" class="wx-filter-input" title="选择指定日期" />
+          <select id="wxFamilyFilter" class="wx-filter-input">
+            <option value="ALL">🎨 全部背景色系</option>
+          </select>
+          <select id="wxStatusFilter" class="wx-filter-input">
+            <option value="ALL">📋 全部状态</option>
+            <option value="UNPUB">待手动发布</option>
+            <option value="PUB">已发布</option>
+          </select>
+          <button type="button" id="wxShowAllDatesBtn" class="btn btn-soft" style="padding:6px 10px;">看全部日期</button>
         </div>
       </div>
 
@@ -10310,6 +10356,8 @@
       var wxFeedbackDoc = null;
       var wxFeedbackMap = {};
       var wxSelectedDate = '';
+      var wxSelectedFamily = 'ALL';
+      var wxSelectedStatus = 'ALL';
 
       function loadWxLocalFeedback() {
         try {
@@ -10431,9 +10479,10 @@
             '每日自动更新 <strong>5 条完全不重复</strong> 合规国风视频（累计已产出 ' + totalDone + ' 条 · 永久去重库保护 · 备选库存 ' + poolLeft + ' 条）<br />最近更新：' + escapeHtml(upd);
         }
 
-        // Date chips
+        // Date chips (+ "全部日期" quick toggle)
         if ($('wxDateRow')) {
           var chips = [];
+          chips.push('<button type="button" class="wx-date-chip' + (wxSelectedDate === 'ALL' ? ' active' : '') + '" data-wxdate="ALL">📚 全部日期</button>');
           for (var i = 0; i < Math.min(batches.length, 7); i++) {
             var dt = batches[i].date;
             chips.push('<button type="button" class="wx-date-chip' + (dt === wxSelectedDate ? ' active' : '') + '" data-wxdate="' + escapeHtml(dt) + '">' + escapeHtml(dt) + (i === 0 ? ' (最新)' : '') + '</button>');
@@ -10444,10 +10493,31 @@
             (function (b) {
               b.onclick = function () {
                 wxSelectedDate = b.getAttribute('data-wxdate');
+                if ($('wxDatePicker')) $('wxDatePicker').value = (wxSelectedDate && wxSelectedDate !== 'ALL') ? wxSelectedDate : '';
                 renderWechatChannels();
               };
             })(cBtns[ci]);
           }
+        }
+        if ($('wxDatePicker')) {
+          $('wxDatePicker').value = (wxSelectedDate && wxSelectedDate !== 'ALL') ? wxSelectedDate : '';
+        }
+        if ($('wxFamilyFilter')) {
+          var famSet = {};
+          for (var bi0 = 0; bi0 < batches.length; bi0++) {
+            var vs0 = batches[bi0].videos || [];
+            for (var vi0 = 0; vi0 < vs0.length; vi0++) {
+              var fm = vs0[vi0].visualColorFamily || vs0[vi0].visualTheme || '';
+              if (fm) famSet[fm] = true;
+            }
+          }
+          var famOpts = ['<option value="ALL">🎨 全部背景色系</option>'];
+          for (var fk in famSet) {
+            if (Object.prototype.hasOwnProperty.call(famSet, fk)) {
+              famOpts.push('<option value="' + escapeHtml(fk) + '"' + (wxSelectedFamily === fk ? ' selected' : '') + '>🎨 ' + escapeHtml(fk) + '</option>');
+            }
+          }
+          $('wxFamilyFilter').innerHTML = famOpts.join('');
         }
 
         // Review & next-day strategy card
@@ -10484,57 +10554,84 @@
           }).join('<br />');
         }
 
-        // Videos list for selected batch
-        var batch = null;
+        // Build flat filtered video list across selected date (or ALL dates)
+        var matchedRows = [];
         for (var bi = 0; bi < batches.length; bi++) {
-          if (batches[bi].date === wxSelectedDate) { batch = batches[bi]; break; }
+          var b = batches[bi];
+          if (wxSelectedDate && wxSelectedDate !== 'ALL' && b.date !== wxSelectedDate) continue;
+          var bVids = b.videos || [];
+          for (var vi = 0; vi < bVids.length; vi++) {
+            var v = bVids[vi];
+            var fb = wxFeedbackMap[v.videoId] || {};
+            var isPub = Boolean(fb.published || (fb.plays && Number(fb.plays) > 0));
+            var vFam = v.visualColorFamily || v.visualTheme || '';
+            if (wxSelectedFamily !== 'ALL' && vFam !== wxSelectedFamily) continue;
+            if (wxSelectedStatus === 'PUB' && !isPub) continue;
+            if (wxSelectedStatus === 'UNPUB' && isPub) continue;
+            matchedRows.push({ batch: b, video: v, fb: fb, isPub: isPub });
+          }
         }
-        if (!batch && batches.length) batch = batches[0];
+        if ($('wxFilterCount')) {
+          var dateHint = (wxSelectedDate && wxSelectedDate !== 'ALL') ? wxSelectedDate : '全部已存日期';
+          $('wxFilterCount').textContent = dateHint + ' · 共 ' + matchedRows.length + ' 条';
+        }
         if (!$('wxVideoList')) return;
-        if (!batch || !batch.videos || !batch.videos.length) {
-          $('wxVideoList').innerHTML = '<div class="card" style="text-align:center;color:#6b7280;font-size:13px;">所选日期暂无视频成品。</div>';
+        if (!matchedRows.length) {
+          var availDates = batches.map(function (x) { return x.date; }).join('、') || '暂无';
+          $('wxVideoList').innerHTML = '<div class="card" style="text-align:center;color:#6b7280;font-size:13px;line-height:1.7;">当前筛选条件下暂无视频。<br />已有成品的日期：<strong>' + escapeHtml(availDates) + '</strong></div>';
           return;
         }
 
+        var isWxLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost' || /^10\.|^192\.168\./.test(location.hostname));
+        if ($('wxLanBar') && isWxLocal) {
+          $('wxLanBar').innerHTML = '<span>🚀 <strong>当前已处于局域网极速直连模式</strong>（在线预览与下载 MP4 均走本地内网满速通道）</span>';
+        }
         var html = [];
-        for (var vi = 0; vi < batch.videos.length; vi++) {
-          var v = batch.videos[vi];
-          var fb = wxFeedbackMap[v.videoId] || {};
-          var isPub = Boolean(fb.published || (fb.plays && Number(fb.plays) > 0));
+        for (var ri = 0; ri < matchedRows.length; ri++) {
+          var row = matchedRows[ri];
+          var bItem = row.batch;
+          var v = row.video;
+          var fb = row.fb;
+          var isPub = row.isPub;
+          var vDate = v.date || bItem.date || '';
+          var vFamLabel = v.visualColorFamily || '国风系';
           var tagsStr = (v.hashtags || []).join(' ');
           var fullCopy = (v.publishDesc || '') + (tagsStr ? ('\n' + tagsStr) : '');
           var quoteLines = (v.quotes || []).map(function (q) {
             return '• ' + q.head + '：' + q.body;
           }).join('\n');
           var prods = (v.recommendedProducts || []).join(' / ');
-          var canPlayOnline = batch.videoFilesOnline !== false;
+          var canPlayOnline = bItem.videoFilesOnline !== false;
+          var lanMp4Url = 'http://10.10.1.6:3789/toutiao/' + v.videoUrl;
 
           html.push(
             '<div class="wx-card' + (isPub ? ' is-published' : '') + '" data-wxvid="' + escapeHtml(v.videoId) + '">' +
               '<div class="wx-card-top">' +
-                '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
+                  '<span class="wx-badge wx-badge-date">📅 ' + escapeHtml(vDate) + '</span>' +
                   '<span class="wx-badge wx-badge-slot">#' + v.slot + ' 建议 ' + escapeHtml(v.suggestedTime) + ' 发</span>' +
                   '<span class="wx-badge wx-badge-cat">' + escapeHtml(v.category) + '</span>' +
-                  '<span class="wx-badge wx-badge-ok">🛡️ 合规0侵权</span>' +
+                  '<span class="wx-badge wx-badge-theme">🎨 ' + escapeHtml(vFamLabel) + '</span>' +
                 '</div>' +
                 '<span class="wx-badge ' + (isPub ? 'wx-badge-ok' : 'wx-badge-wait') + '">' + (isPub ? '✅ 已发布' : '待手动发布') + '</span>' +
               '</div>' +
               '<div class="wx-card-title">' + escapeHtml(v.title) + '</div>' +
-              '<div class="wx-meta-line">画风：' + escapeHtml(v.visualTheme) + ' ｜ 配乐：' + escapeHtml(v.musicProfile) + ' ｜ ' + v.durationSec + '秒 · ' + v.sizeMb + 'MB</div>' +
+              '<div class="wx-meta-line">画风：' + escapeHtml(v.visualTheme) + ' ｜ 配乐：' + escapeHtml(v.musicProfile) + ' ｜ ' + v.durationSec + '秒 · ' + v.sizeMb + 'MB ｜ 生成：' + escapeHtml(v.createdAt || vDate) + '</div>' +
               '<div class="wx-stage">' +
                 (canPlayOnline
                   ? '<video class="wx-video" controls playsinline preload="metadata" poster="' + escapeHtml(v.coverUrl) + '" src="' + escapeHtml(v.videoUrl) + '"></video>'
                   : '<div style="font-size:12px;color:#6b7280;padding:18px 8px;text-align:center;">历史视频已归档至本机 studio/archive 目录，当前仅保留近期视频在线播放。</div>') +
                 '<div class="btn-row" style="width:100%;margin-top:10px;">' +
-                  (canPlayOnline ? '<a class="btn btn-emerald" href="' + escapeHtml(v.videoUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">📥 下载高清 MP4</a>' : '') +
-                  '<button type="button" class="btn btn-navy" data-wxcopy-desc="' + vi + '">📋 复制发布文案+话题</button>' +
+                  (canPlayOnline && !isWxLocal ? '<a class="btn btn-emerald" href="' + escapeHtml(lanMp4Url) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">🚀 局域网秒下</a>' : '') +
+                  (canPlayOnline ? '<a class="btn ' + (isWxLocal ? 'btn-emerald' : 'btn-outline') + '" style="flex:1;" href="' + escapeHtml(v.videoUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">' + (isWxLocal ? '🚀 极速下载 MP4' : '📥 外网下载 (' + v.sizeMb + 'MB)') + '</a>' : '') +
+                  '<button type="button" class="btn btn-navy" style="flex:1 1 100%;" data-wxcopy-desc="' + ri + '">📋 一键复制发布文案 + 话题</button>' +
                 '</div>' +
               '</div>' +
               '<div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px;">📝 视频号发布框描述 &amp; 话题（直接复制粘贴）：</div>' +
               '<div class="wx-copy-box">' + escapeHtml(fullCopy) + '</div>' +
               '<div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;">' +
                 '<span>💬 推荐置顶首评（发完顺手评一条带互动）：</span>' +
-                '<button type="button" class="btn btn-soft" style="padding:4px 9px;font-size:11px;" data-wxcopy-cmt="' + vi + '">复制首评</button>' +
+                '<button type="button" class="btn btn-soft" style="padding:4px 9px;font-size:11px;" data-wxcopy-cmt="' + ri + '">复制首评</button>' +
               '</div>' +
               '<div class="wx-copy-box" style="background:#fefce8;border-color:#fef08a;">' + escapeHtml(v.pinnedComment || '') + '</div>' +
               '<details style="font-size:12px;color:#4b5563;margin-top:6px;">' +
@@ -10571,7 +10668,7 @@
           (function (btn) {
             btn.onclick = function () {
               var idx = Number(btn.getAttribute('data-wxcopy-desc'));
-              var vv = batch.videos[idx];
+              var vv = matchedRows[idx] ? matchedRows[idx].video : null;
               if (!vv) return;
               var t = (vv.publishDesc || '') + '\n' + (vv.hashtags || []).join(' ');
               copyText(t, '✅ 已复制视频描述 + 话题标签，可直接粘贴发布');
@@ -10583,7 +10680,7 @@
           (function (btn) {
             btn.onclick = function () {
               var idx = Number(btn.getAttribute('data-wxcopy-cmt'));
-              var vv = batch.videos[idx];
+              var vv = matchedRows[idx] ? matchedRows[idx].video : null;
               if (!vv) return;
               copyText(vv.pinnedComment || '', '✅ 已复制推荐置顶首评');
             };
@@ -10626,6 +10723,26 @@
       }
 
       if ($('wxRefreshBtn')) $('wxRefreshBtn').onclick = function () { fetchWechatChannels(true); };
+      if ($('wxDatePicker')) $('wxDatePicker').onchange = function () {
+        wxSelectedDate = this.value || 'ALL';
+        renderWechatChannels();
+      };
+      if ($('wxFamilyFilter')) $('wxFamilyFilter').onchange = function () {
+        wxSelectedFamily = this.value || 'ALL';
+        renderWechatChannels();
+      };
+      if ($('wxStatusFilter')) $('wxStatusFilter').onchange = function () {
+        wxSelectedStatus = this.value || 'ALL';
+        renderWechatChannels();
+      };
+      if ($('wxShowAllDatesBtn')) $('wxShowAllDatesBtn').onclick = function () {
+        wxSelectedDate = 'ALL';
+        wxSelectedFamily = 'ALL';
+        wxSelectedStatus = 'ALL';
+        if ($('wxDatePicker')) $('wxDatePicker').value = '';
+        if ($('wxStatusFilter')) $('wxStatusFilter').value = 'ALL';
+        renderWechatChannels();
+      };
 
       loadCache();
       populateArticleSelect();

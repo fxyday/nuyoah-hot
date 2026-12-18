@@ -10239,6 +10239,7 @@
       var wxDataLoaded = false;
       var wxChannelsData = null;
       var wxReviewsData = null;
+      var wxFeedbackDoc = null;
       var wxFeedbackMap = {};
       var wxSelectedDate = '';
 
@@ -10326,6 +10327,7 @@
           wxChannelsData = res[0] || { batches: [] };
           wxReviewsData = res[1] || null;
           var cloudFb = res[2];
+          wxFeedbackDoc = cloudFb || null;
           if (cloudFb && cloudFb.metrics) {
             for (var k in cloudFb.metrics) {
               if (Object.prototype.hasOwnProperty.call(cloudFb.metrics, k)) {
@@ -10384,12 +10386,15 @@
         var strat = (wxReviewsData && wxReviewsData.nextDayStrategy) ? wxReviewsData.nextDayStrategy : null;
         var latestRev = (wxReviewsData && Array.isArray(wxReviewsData.reviews) && wxReviewsData.reviews.length > 0) ? wxReviewsData.reviews[0] : null;
         if ($('wxReviewUpdated')) {
-          $('wxReviewUpdated').textContent = (wxReviewsData && wxReviewsData.updatedAt) ? ('复盘于 ' + wxReviewsData.updatedAt) : '首轮测试基准';
+          var syncHint = (wxFeedbackDoc && wxFeedbackDoc.lastSyncAttemptAt) ? (' · 自动拉数 ' + wxFeedbackDoc.lastSyncAttemptAt.slice(5, 16)) : '';
+          $('wxReviewUpdated').textContent = ((wxReviewsData && wxReviewsData.updatedAt) ? ('复盘 ' + wxReviewsData.updatedAt.slice(5, 16)) : '首轮测试基准') + syncHint;
         }
         if ($('wxReviewSummary')) {
-          $('wxReviewSummary').textContent = (strat && strat.summary)
+          var syncMsgLine = (wxFeedbackDoc && wxFeedbackDoc.syncMessage) ? ('\n【自动同步状态】' + wxFeedbackDoc.syncMessage) : '';
+          $('wxReviewSummary').style.whiteSpace = 'pre-wrap';
+          $('wxReviewSummary').textContent = ((strat && strat.summary)
             ? strat.summary
-            : '首轮 5 条均分测试中：请在手动发布并跑出数据后，于下方卡片填入播放/点赞/转发，今晚 22:30 自动复盘并优化明日 5 条选题！';
+            : '首轮 5 条均分测试中：支持「后台自动拉取 + 发截图AI摘取 + 前台手动改错保存」三合一，每日 12:30 / 17:30 / 22:30 定时同步更新数据。') + syncMsgLine;
         }
         if ($('wxReviewKpi')) {
           var tp = latestRev ? (latestRev.totalPlays || 0) : 0;
@@ -10471,7 +10476,7 @@
               '</details>' +
               '<div class="wx-metrics-box">' +
                 '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
-                  '<span style="font-size:12px;font-weight:800;color:#111827;">📈 回填播放数据（供今晚自动复盘改进明日视频）</span>' +
+                  '<span style="font-size:12px;font-weight:800;color:#111827;">📈 播放数据' + (fb.source === 'auto_sync' ? ' <span class="wx-badge wx-badge-cat">🤖 自动拉取</span>' : (fb.source === 'screenshot_ai' ? ' <span class="wx-badge wx-badge-slot">📸 截图摘取</span>' : (fb.source === 'manual_web' ? ' <span class="wx-badge wx-badge-ok">✏️ 手动校准</span>' : ''))) + '</span>' +
                   '<label style="font-size:12px;font-weight:700;color:#047857;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">' +
                     '<input type="checkbox" class="wx-pub-chk" ' + (isPub ? 'checked' : '') + ' /> 已手动发布' +
                   '</label>' +
@@ -10535,6 +10540,7 @@
                 shares: shares,
                 comments: comments,
                 note: note,
+                source: 'manual_web',
                 updatedAt: new Date().toISOString()
               };
               saveWxLocalFeedback();

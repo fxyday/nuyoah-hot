@@ -23,7 +23,7 @@ const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人
 const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|作品声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究|\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})[:：]?/;
 // Strictly exclude official news agencies, state/local media, newspapers, TV/radio, government & institutional blue-V accounts
 // Only harvest from personal creator accounts (个人号) to avoid official media copyright/originality flags on 100% first-publish!
-const OFFICIAL_MEDIA_NAME_RE = /新华|人民日报|人民网|央视|中央广电|中新网|中国新闻|环球网|环球时报|澎湃|极目|红星|界面|第一财经|每日经济|每经|财联社|证券时报|证券日报|中国证券报|上海证券报|中国基金报|21世纪经济|经济观察|时代周报|蓝鲸|观察者网|新京报|北京日报|北京商报|解放日报|文汇报|南方都市报|南方日报|羊城晚报|广州日报|深圳特区报|扬子晚报|现代快报|齐鲁晚报|半岛都市报|潇湘晨报|楚天都市报|大河报|华商报|华西都市报|成都商报|上游新闻|大象新闻|封面新闻|九派|纵览|闪电|正观|海报|潮新闻|荔枝|领潮|红网|长城网|大众网|北青网|光明网|光明日报|经济日报|法治日报|科技日报|中国青年报|中青网|中国日报|参考消息|工人日报|农民日报|解放军报|央广网|国际在线|海外网|中国网|中国台湾网|中国经济网|中国气象|中央气象|新闻联播|新闻周刊|新闻晨报|新闻坊|看看新闻|融媒|传媒|广播|电视台|卫视|广电|报业|报社|日报|晚报|晨报|商报|都市报|早报|快报|导报|时报|周报|周刊|杂志|通讯社|新闻网|新闻中心|新闻$|官方账号|官方|发布$|政务|政法|公安|交警|消防|检察|法院|司法|纪委|监委|文旅|教育局|卫健委|医保局|人社|民政|财政|税务|市场监管|应急管理|气象局|气象台|头条新闻|凤凰网|财经网|虎嗅|36氪|钛媒体|财新|三联生活|南风窗|看天下|新周刊/i;
+const OFFICIAL_MEDIA_NAME_RE = /新华|人民日报|人民网|央视|中央广电|中新网|中国新闻|环球网|环球时报|澎湃|极目|红星|界面|第一财经|每日经济|每经|财联社|证券时报|证券日报|中国证券报|上海证券报|中国基金报|21世纪经济|经济观察|时代周报|蓝鲸|观察者网|新京报|北京日报|北京商报|解放日报|文汇报|南方都市报|南方日报|羊城晚报|广州日报|深圳特区报|扬子晚报|现代快报|齐鲁晚报|半岛都市报|潇湘晨报|楚天都市报|大河报|华商报|华西都市报|成都商报|上游新闻|大象新闻|封面新闻|九派|纵览|闪电|正观|海报|潮新闻|荔枝|领潮|红网|长城网|大众网|北青网|光明网|光明日报|经济日报|法治日报|科技日报|中国青年报|中青网|中国日报|参考消息|工人日报|农民日报|解放军报|央广网|国际在线|海外网|中国网|中国台湾网|中国经济网|中国气象|中央气象|新闻联播|新闻周刊|新闻晨报|新闻坊|看看新闻|融媒|传媒|广播|电视台|卫视|广电|报业|报社|日报|晚报|晨报|商报|都市报|早报|快报|导报|时报|周报|周刊|杂志|通讯社|新闻网|新闻中心|新闻$|官方账号|官方|发布$|政务|政法|公安|交警|消防|检察|法院|司法|纪委|监委|文旅|教育局|卫健委|医保局|人社|民政|财政|税务|市场监管|应急管理|气象局|气象台|头条新闻|凤凰网|财经网|虎嗅|36氪|钛媒体|财新|三联生活|南风窗|看天下|新周刊|直播吧|懂球帝|虎扑|体坛周报|新浪体育|腾讯体育|搜狐体育|网易体育|五星体育|央视体育|PP体育|雷速体育|球天下/i;
 const OFFICIAL_VERIFY_RE = /官方|媒体|报社|报纸|期刊|杂志|电视台|广播|电台|新闻|政务|机关|机构|政府|法院|检察|公安|交警|消防|气象|医院|高校|大学|学院|协会|学会|基金会|银行|证券|保险|企业|公司|集团|融媒|网信|宣传部|出版社|通讯社/;
 
 function isOfficialOrMediaAccount(it, source) {
@@ -656,9 +656,12 @@ async function main() {
   const seedStore = readJsonSafe(SEED_TOKENS_PATH, { tokens: {}, updatedAt: '' });
   const tokenMap = new Map(Object.entries(seedStore.tokens || {}));
 
-  const harvestResult = await withProfileLock('acc_yisilu', 'harvest-daily-viral', async () => {
-    const ctx = await chromium.launchPersistentContext(path.join(__dirname, '.chrome-profile-toutiao'), {
-      channel: 'chrome',
+  const harvestAcc = activeAccounts[0];
+  const harvestProfileDir = path.join(__dirname, harvestAcc.profileDir || '.chrome-profile-toutiao');
+  const harvestChannel = harvestAcc.channel || 'chrome';
+  const harvestResult = await withProfileLock(harvestAcc.id, 'harvest-daily-viral', async () => {
+    const ctx = await chromium.launchPersistentContext(harvestProfileDir, {
+      channel: harvestChannel,
       headless: true,
       viewport: { width: 1440, height: 960 },
       ignoreDefaultArgs: ['--enable-automation'],

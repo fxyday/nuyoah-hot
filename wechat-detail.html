@@ -134,6 +134,13 @@
       display: block;
       object-fit: contain;
     }
+    .wx-video.is-landscape {
+      max-width: 100%;
+      max-height: 52vh;
+      aspect-ratio: 16 / 9;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; width: 100%; }
     .btn {
@@ -446,7 +453,7 @@
             '<div class="vid-meta">画风：' + escapeHtml(v.visualTheme) + ' ｜ 配乐：' + escapeHtml(v.musicProfile) + '<br />规格：' + v.durationSec + '秒 · ' + v.sizeMb + 'MB ｜ 生成于：' + escapeHtml(v.createdAt || vDate) + '</div>' +
             '<div class="stage">' +
               (canPlay
-                ? '<video class="wx-video" controls playsinline preload="metadata" poster="' + escapeHtml(v.coverUrl) + '" src="' + escapeHtml(v.videoUrl) + '"></video>'
+                ? '<video class="wx-video' + (v.aspectRatio === '16:9' ? ' is-landscape' : '') + '" controls playsinline preload="metadata" poster="' + escapeHtml(v.coverUrl) + '" src="' + escapeHtml(v.videoUrl) + '"></video>'
                 : '<div style="padding:26px 10px;color:#6b7280;font-size:13px;text-align:center;">历史视频已归档至电脑 studio/archive 目录，仅保留近期视频在线播放。</div>') +
               '<div class="btn-row">' +
                 (canPlay && !isLocal ? '<a class="btn btn-emerald" href="' + escapeHtml(lanUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">🚀 局域网秒下 (同Wi-Fi)</a>' : '') +

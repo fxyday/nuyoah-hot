@@ -823,6 +823,13 @@
       flex-shrink: 0;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
     }
+    .wx-thumb-wrap.is-landscape {
+      width: 122px;
+      height: 70px;
+      align-self: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
     .wx-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .wx-thumb-dur {
       position: absolute;
@@ -11810,10 +11817,11 @@
             var vFamLabel = v.visualColorFamily || '国风系';
             var playsTxt = (fb.plays !== undefined && Number(fb.plays) > 0) ? ('播放 ' + fb.plays + ' · 赞 ' + (fb.likes || 0)) : (v.sizeMb + 'MB · 点击预览下载');
             var detailHref = './wechat-detail.html?id=' + encodeURIComponent(v.videoId);
+            var isLand = v.aspectRatio === '16:9';
 
             cardsHtml.push(
               '<a class="wx-list-card' + (isPub ? ' is-published' : '') + '" href="' + escapeHtml(detailHref) + '">' +
-                '<div class="wx-thumb-wrap">' +
+                '<div class="wx-thumb-wrap' + (isLand ? ' is-landscape' : '') + '">' +
                   '<img src="' + escapeHtml(v.coverUrl) + '" alt="' + escapeHtml(v.title) + '" loading="lazy" />' +
                   '<span class="wx-thumb-dur">▶ ' + v.durationSec + 's</span>' +
                 '</div>' +

@@ -258,6 +258,7 @@
 
   <script>
     (function () {
+      var WX_CHANNELS_CACHE_KEY = 'wechat_channels_data_v1';
       var WX_FEEDBACK_CACHE_KEY = 'wechat_channels_feedback_v1';
       var GH_TOKEN_KEY = 'drama_gh_sync_token_v1';
       var allVideos = [];
@@ -325,18 +326,29 @@
         try { localStorage.setItem(WX_FEEDBACK_CACHE_KEY, JSON.stringify(feedbackMap)); } catch (e) {}
       }
 
+      function fetchJsonWithTimeout(url, ms) {
+        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms || 5000) : null;
+        return fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
+          if (tm) clearTimeout(tm);
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }, function (err) {
+          if (tm) clearTimeout(tm);
+          throw err;
+        });
+      }
+
       function fetchJson(filename) {
+        // Same-origin FIRST (fast on China 4G/5G without hanging on raw.githubusercontent.com!), strict 4.5s timeout per candidate
         var urls = isLocal
           ? ['/toutiao/' + filename + '?t=' + Date.now(), './' + filename + '?t=' + Date.now()]
-          : ['https://raw.githubusercontent.com/fxyday/nuyoah-hot/main/' + filename + '?t=' + Date.now(), './' + filename + '?t=' + Date.now()];
+          : ['./' + filename + '?t=' + Date.now(), 'https://raw.githubusercontent.com/fxyday/nuyoah-hot/main/' + filename + '?t=' + Date.now()];
         var idx = 0;
         function tryNext() {
           if (idx >= urls.length) return Promise.reject(new Error('load failed'));
           var u = urls[idx++];
-          return fetch(u, { cache: 'no-store' }).then(function (r) {
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.json();
-          }).catch(tryNext);
+          return fetchJsonWithTimeout(u, 4500).catch(tryNext);
         }
         return tryNext();
       }
@@ -537,25 +549,8 @@
         }
       };
 
-      loadLocalFeedback();
-      Promise.all([
-        fetchJson('wechat-channels.json'),
-        fetchJson('wechat-feedback.json').catch(function () { return null; })
-      ]).then(function (res) {
-        var doc = res[0] || { batches: [] };
-        var cloudFb = res[1];
-        if (cloudFb && cloudFb.metrics) {
-          for (var k in cloudFb.metrics) {
-            if (Object.prototype.hasOwnProperty.call(cloudFb.metrics, k)) {
-              var loc = feedbackMap[k];
-              var rem = cloudFb.metrics[k];
-              if (!loc || (rem.updatedAt && (!loc.updatedAt || rem.updatedAt > loc.updatedAt))) {
-                feedbackMap[k] = rem;
-              }
-            }
-          }
-          saveLocalFeedback();
-        }
+      function applyCatalogDoc(doc) {
+        if (!doc || !Array.isArray(doc.batches)) return false;
         allVideos = [];
         var batches = doc.batches || [];
         for (var bi = 0; bi < batches.length; bi++) {
@@ -572,9 +567,49 @@
           }
         }
         renderCurrent();
+        return allVideos.length > 0;
+      }
+
+      loadLocalFeedback();
+      // 1. Instant 0ms render from localStorage cache written by index.html!
+      var renderedFromCache = false;
+      try {
+        var cachedRaw = localStorage.getItem(WX_CHANNELS_CACHE_KEY);
+        if (cachedRaw) {
+          renderedFromCache = applyCatalogDoc(JSON.parse(cachedRaw));
+        }
+      } catch (e) {}
+
+      // 2. Refresh catalog from fast same-origin JSON (never blocked by feedback fetch!)
+      fetchJson('wechat-channels.json').then(function (doc) {
+        try { localStorage.setItem(WX_CHANNELS_CACHE_KEY, JSON.stringify(doc)); } catch (e) {}
+        applyCatalogDoc(doc);
       }).catch(function () {
-        $('detailRoot').innerHTML = '<div class="card" style="text-align:center;color:#6b7280;">加载失败，请检查网络或返回列表重试。</div>';
+        if (!renderedFromCache) {
+          $('detailRoot').innerHTML = '<div class="card" style="text-align:center;color:#6b7280;line-height:1.7;">网络较慢暂未拉取到数据，请点右上角刷新或返回列表重试。</div>';
+        }
       });
+
+      // 3. Background non-blocking refresh of cloud feedback metrics
+      fetchJson('wechat-feedback.json').then(function (cloudFb) {
+        if (cloudFb && cloudFb.metrics) {
+          var changed = false;
+          for (var k in cloudFb.metrics) {
+            if (Object.prototype.hasOwnProperty.call(cloudFb.metrics, k)) {
+              var loc = feedbackMap[k];
+              var rem = cloudFb.metrics[k];
+              if (!loc || (rem.updatedAt && (!loc.updatedAt || rem.updatedAt > loc.updatedAt))) {
+                feedbackMap[k] = rem;
+                changed = true;
+              }
+            }
+          }
+          if (changed) {
+            saveLocalFeedback();
+            if (allVideos.length > 0) renderCurrent();
+          }
+        }
+      }).catch(function () {});
     })();
   </script>
 </body>

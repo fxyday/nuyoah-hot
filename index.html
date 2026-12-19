@@ -10415,10 +10415,31 @@
         }
 
         var avgCtr = totals.impressions > 0 ? (totals.reads / totals.impressions * 100).toFixed(2) + '%' : '0.00%';
+        var incSum = (anStats && anStats.incomeSummary) || null;
+        var incKpiHtml = incSum
+          ? ('<div class="an-kpi"><div class="an-kpi-val" style="color:#15803d;">¥' + Number(incSum.totalAllAccounts || 0).toFixed(2) + '</div><div class="an-kpi-lbl">累计总收益</div></div>' +
+             '<div class="an-kpi"><div class="an-kpi-val" style="color:#1d4ed8;">¥' + Number(incSum.yesterdayAllAccounts || 0).toFixed(2) + '</div><div class="an-kpi-lbl">昨日收益(' + (incSum.yesterdayDate || '昨日').slice(5) + ')</div></div>')
+          : '';
+        var dailyIncStrip = '';
+        if (incSum && Array.isArray(incSum.dailyTotals) && incSum.dailyTotals.length) {
+          dailyIncStrip = '<div style="grid-column:1/-1;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;text-align:left;font-size:11.5px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-weight:800;color:#1e293b;">' +
+              '<span>💰 每日收益明细（昨日 ¥' + Number(incSum.yesterdayAllAccounts || 0).toFixed(2) + ' · 总计 ¥' + Number(incSum.totalAllAccounts || 0).toFixed(2) + '）</span>' +
+              '<span style="font-size:10.5px;color:#64748b;font-weight:600;">' + (incSum.byAccount || []).map(function(a){ return a.name.replace(/（待登录绑定）/,'') + ' ¥' + Number(a.total||0).toFixed(2); }).join(' · ') + '</span>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:5px;">' +
+              incSum.dailyTotals.slice(0, 14).map(function(d){
+                var hi = d.total > 0;
+                return '<span style="padding:3px 7px;border-radius:7px;border:1px solid ' + (hi ? '#bbf7d0' : '#e2e8f0') + ';background:' + (hi ? '#f0fdf4' : '#fff') + ';color:' + (hi ? '#15803d' : '#94a3b8') + ';font-weight:' + (hi ? '700' : '500') + ';">' + d.date.slice(5) + ' ¥' + Number(d.total||0).toFixed(2) + '</span>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+        }
         $('anKpiGrid').innerHTML =
           '<div class="an-kpi"><div class="an-kpi-val">' + totals.total + '</div><div class="an-kpi-lbl">发布总篇数</div></div>' +
           '<div class="an-kpi"><div class="an-kpi-val" style="color:#5b7fa6;">' + fmtNum(totals.reads) + '</div><div class="an-kpi-lbl">累计总阅读</div></div>' +
-          '<div class="an-kpi"><div class="an-kpi-val" style="color:#5e948c;">' + avgCtr + '</div><div class="an-kpi-lbl">平均点击率</div></div>';
+          '<div class="an-kpi"><div class="an-kpi-val" style="color:#5e948c;">' + avgCtr + '</div><div class="an-kpi-lbl">平均点击率</div></div>' +
+          incKpiHtml + dailyIncStrip;
 
         // 5 Mutually Exclusive Tier Cards
         var tierGrid = $('anTierGrid');
@@ -11004,6 +11025,7 @@
       };
 
       /* ========== WeChat Video Channels Studio & Daily Feedback Sync ========== */
+      var WX_CHANNELS_CACHE_KEY = 'wechat_channels_data_v1';
       var WX_FEEDBACK_CACHE_KEY = 'wechat_channels_feedback_v1';
       var wxDataLoaded = false;
       var wxChannelsData = null;
@@ -11082,20 +11104,33 @@
 
       function fetchWechatChannels(showMsg) {
         loadWxLocalFeedback();
+        if (!wxChannelsData) {
+          try {
+            var cachedWx = localStorage.getItem(WX_CHANNELS_CACHE_KEY);
+            if (cachedWx) {
+              wxChannelsData = JSON.parse(cachedWx);
+              if (!wxSelectedDate && wxChannelsData && wxChannelsData.batches && wxChannelsData.batches.length > 0) {
+                wxSelectedDate = wxChannelsData.batches[0].date;
+              }
+              renderWechatChannels();
+            }
+          } catch (e) {}
+        }
         var isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost' || /^10\.|^192\.168\./.test(location.hostname));
-        var pData = isLocal
-          ? fetchLocalJsonFast('/toutiao/wechat-channels.json', 2000).catch(function () { return fetchJsonRealtime('wechat-channels.json'); })
-          : fetchJsonRealtime('wechat-channels.json');
-        var pRev = isLocal
-          ? fetchLocalJsonFast('/toutiao/wechat-reviews.json', 2000).catch(function () { return fetchJsonRealtime('wechat-reviews.json').catch(function () { return null; }); })
-          : fetchJsonRealtime('wechat-reviews.json').catch(function () { return null; });
-        var pFb = isLocal
-          ? fetchLocalJsonFast('/toutiao/wechat-feedback.json', 2000).catch(function () { return fetchJsonRealtime('wechat-feedback.json').catch(function () { return null; }); })
-          : fetchJsonRealtime('wechat-feedback.json').catch(function () { return null; });
+        var fetchWxSameOriginFirst = function (fn) {
+          if (isLocal) {
+            return fetchLocalJsonFast('/toutiao/' + fn, 2000).catch(function () { return fetchLocalJsonFast('./' + fn, 3000); });
+          }
+          return fetchLocalJsonFast('./' + fn, 4500).catch(function () { return fetchJsonRealtime(fn); });
+        };
+        var pData = fetchWxSameOriginFirst('wechat-channels.json');
+        var pRev = fetchWxSameOriginFirst('wechat-reviews.json').catch(function () { return null; });
+        var pFb = fetchWxSameOriginFirst('wechat-feedback.json').catch(function () { return null; });
 
         Promise.all([pData, pRev, pFb]).then(function (res) {
           wxDataLoaded = true;
           wxChannelsData = res[0] || { batches: [] };
+          try { localStorage.setItem(WX_CHANNELS_CACHE_KEY, JSON.stringify(wxChannelsData)); } catch (e) {}
           wxReviewsData = res[1] || null;
           var cloudFb = res[2];
           wxFeedbackDoc = cloudFb || null;

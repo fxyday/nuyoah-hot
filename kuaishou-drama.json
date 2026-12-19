@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-19 23:27:12",
+  "updatedAt": "2026-12-19 23:27:44",
   "webUrl": "https://fxyday.github.io/nuyoah-hot/?tab=drama",
   "localStudioUrl": "http://localhost:3789",
   "lanStudioUrl": "http://10.10.1.6:3789",
@@ -41,7 +41,29 @@
     },
     "ruleSummary": "每日分时段自然开刷，单号保底 ≥60 分钟（可在手机前台随时自定义时间与时长），严格先从头完播再点赞评论",
     "pcWebLimitationNote": "快手电脑端网页版（www.kuaishou.com/short-video）默认不展示手机App左下角「观看全集」挂载条和独立收藏星标；已自动结合 PC 通栏已核验挂载库匹配挂载剧，并在完播后依次执行点赞、收藏(如页面可见)、自然评论。",
-    "activeRun": null,
+    "activeRun": {
+      "sessionId": "w_custom_2026-12-19_2_1_954",
+      "accountId": 2,
+      "nickname": "拾光琥珀",
+      "slotLabel": "下午场",
+      "startedAt": "2026-12-19 23:27:19",
+      "elapsedMin": 0.3,
+      "targetMinutes": 20,
+      "status": "RUNNING",
+      "currentVideo": null,
+      "stats": {
+        "scannedCount": 0,
+        "qualifiedCount": 0,
+        "watchedCount": 0,
+        "likedCount": 0,
+        "collectedCount": 0,
+        "collectUnavailableOnPcCount": 0,
+        "commentedCount": 0,
+        "skippedCount": 0,
+        "mountMatchedCount": 0,
+        "endReason": ""
+      }
+    },
     "remoteQr": null,
     "nextScheduled": {
       "accountId": 2,
@@ -128,11 +150,11 @@
         "accountId": 2,
         "accountKey": "account_2",
         "nickname": "拾光琥珀",
-        "statusCode": "PENDING",
-        "statusLabel": "⏳ 下场 18:15 (下午场)",
+        "statusCode": "RUNNING",
+        "statusLabel": "🟢 正在刷片 (下午场 · 已刷 0.3/20分)",
         "dailyMinGoalMinutes": 60,
         "targetMinutesToday": 99.5,
-        "elapsedMinutesToday": 47,
+        "elapsedMinutesToday": 47.3,
         "goalMet30m": false,
         "watchedToday": 3,
         "likedToday": 3,
@@ -227,12 +249,23 @@
             "startMinute": 1390,
             "startHm": "23:10",
             "targetMinutes": 20,
-            "elapsedMinutes": 0,
-            "status": "PENDING",
-            "startedAt": "2026-12-19 22:51:39",
+            "elapsedMinutes": 0.3,
+            "status": "RUNNING",
+            "startedAt": "2026-12-19 23:27:19",
             "finishedAt": "",
-            "stats": null,
-            "note": "服务重启自动恢复，已顺延至 23:10 重试"
+            "stats": {
+              "scannedCount": 0,
+              "qualifiedCount": 0,
+              "watchedCount": 0,
+              "likedCount": 0,
+              "collectedCount": 0,
+              "collectUnavailableOnPcCount": 0,
+              "commentedCount": 0,
+              "skippedCount": 0,
+              "mountMatchedCount": 0,
+              "endReason": ""
+            },
+            "note": "正在电脑端自然刷 #快来看短剧 ..."
           }
         ]
       },
@@ -414,11 +447,11 @@
         "startHm": "23:10",
         "targetMinutes": 20,
         "elapsedMinutes": 0,
-        "status": "PENDING",
-        "startedAt": "2026-12-19 22:51:39",
+        "status": "RUNNING",
+        "startedAt": "2026-12-19 23:27:19",
         "finishedAt": "",
         "stats": null,
-        "note": "服务重启自动恢复，已顺延至 23:10 重试"
+        "note": "正在电脑端自然刷 #快来看短剧 ..."
       },
       {
         "sessionId": "w_2026-12-19_1_2_877",
@@ -9630,6 +9663,13 @@
       ],
       "logs": [
         {
+          "id": 19147,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-19 23:27:19"
+        },
+        {
           "id": 19137,
           "category": "web_sync",
           "level": "info",
@@ -9831,13 +9871,6 @@
           "level": "info",
           "message": "流速采样「泼辣大力少女」：播放 1（+0 / 5.5分钟，折合 0 播放/小时）→ 【流速平稳，允许放行】",
           "created_at": "2026-12-19 22:55:35"
-        },
-        {
-          "id": 19042,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-19 22:54:09"
         }
       ],
       "forcePublishJob": {
@@ -16937,6 +16970,20 @@
       ],
       "logs": [
         {
+          "id": 19148,
+          "category": "warmup",
+          "level": "info",
+          "message": "🌱 [电脑端养号·下午场] 账号「拾光琥珀」开刷 #快来看短剧（本场约 20 分钟，严格先从头完播再点赞/收藏/评论）",
+          "created_at": "2026-12-19 23:27:19"
+        },
+        {
+          "id": 19147,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-19 23:27:19"
+        },
+        {
           "id": 19143,
           "category": "sync",
           "level": "info",
@@ -17131,20 +17178,6 @@
           "level": "info",
           "message": "流速采样「#快来看短剧」：播放 1（+0 / 8.2分钟，折合 0 播放/小时）→ 【流速平稳，允许放行】",
           "created_at": "2026-12-19 23:03:35"
-        },
-        {
-          "id": 19055,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-19 23:02:50"
-        },
-        {
-          "id": 19045,
-          "category": "sync",
-          "level": "info",
-          "message": "静默同步快手作品数据完成（创作者中心+主页双通道）：抓取自有作品 20 条，变化更新 0 条、新增 0 条（播放新增 +0）",
-          "created_at": "2026-12-19 22:55:25"
         }
       ],
       "forcePublishJob": {
@@ -17177,11 +17210,11 @@
         "accountId": 2,
         "accountKey": "account_2",
         "nickname": "拾光琥珀",
-        "statusCode": "PENDING",
-        "statusLabel": "⏳ 下场 18:15 (下午场)",
+        "statusCode": "RUNNING",
+        "statusLabel": "🟢 正在刷片 (下午场 · 已刷 0.3/20分)",
         "dailyMinGoalMinutes": 60,
         "targetMinutesToday": 99.5,
-        "elapsedMinutesToday": 47,
+        "elapsedMinutesToday": 47.3,
         "goalMet30m": false,
         "watchedToday": 3,
         "likedToday": 3,
@@ -17276,12 +17309,23 @@
             "startMinute": 1390,
             "startHm": "23:10",
             "targetMinutes": 20,
-            "elapsedMinutes": 0,
-            "status": "PENDING",
-            "startedAt": "2026-12-19 22:51:39",
+            "elapsedMinutes": 0.3,
+            "status": "RUNNING",
+            "startedAt": "2026-12-19 23:27:19",
             "finishedAt": "",
-            "stats": null,
-            "note": "服务重启自动恢复，已顺延至 23:10 重试"
+            "stats": {
+              "scannedCount": 0,
+              "qualifiedCount": 0,
+              "watchedCount": 0,
+              "likedCount": 0,
+              "collectedCount": 0,
+              "collectUnavailableOnPcCount": 0,
+              "commentedCount": 0,
+              "skippedCount": 0,
+              "mountMatchedCount": 0,
+              "endReason": ""
+            },
+            "note": "正在电脑端自然刷 #快来看短剧 ..."
           }
         ]
       }
@@ -21885,6 +21929,13 @@
       ],
       "logs": [
         {
+          "id": 19147,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-19 23:27:19"
+        },
+        {
           "id": 19146,
           "category": "sync",
           "level": "info",
@@ -22086,13 +22137,6 @@
           "level": "info",
           "message": "流速采样「妻子床底的秘密」：播放 211（+0 / 7.3分钟，折合 0 播放/小时）→ 【流速平稳，允许放行】",
           "created_at": "2026-12-19 23:10:40"
-        },
-        {
-          "id": 19084,
-          "category": "web_sync",
-          "level": "info",
-          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
-          "created_at": "2026-12-19 23:09:17"
         }
       ],
       "forcePublishJob": {
@@ -26096,6 +26140,13 @@
       ],
       "logs": [
         {
+          "id": 19147,
+          "category": "web_sync",
+          "level": "info",
+          "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
+          "created_at": "2026-12-19 23:27:19"
+        },
+        {
           "id": 19140,
           "category": "sync",
           "level": "info",
@@ -26297,13 +26348,6 @@
           "level": "info",
           "message": "已通过 http://127.0.0.1:7890 自动将最新短剧复盘与待审爆款视频同步推送至头条网站",
           "created_at": "2026-12-19 23:02:50"
-        },
-        {
-          "id": 19051,
-          "category": "sync",
-          "level": "info",
-          "message": "静默同步快手作品数据完成（公开主页极速同步通道·已永久绑定）：抓取自有作品 12 条，变化更新 0 条、新增 0 条（播放新增 +0）",
-          "created_at": "2026-12-19 22:55:49"
         }
       ],
       "forcePublishJob": {

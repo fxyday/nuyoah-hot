@@ -413,7 +413,7 @@ function extractStoryAnchors(srcTitle, body, province, topicTag) {
   const rawText = `${String(srcTitle || '')} ${String(body || '').slice(0, 750)}`;
   const tempHit = rawText.match(/(?:零下|-)\s*\d+(?:\.\d+)?\s*[℃度]|降温\d+(?:[-~～至到]\d+)?\s*[℃度]|跌至-?\d+(?:\.\d+)?\s*[℃度]|低至-?\d+(?:\.\d+)?\s*[℃度]|仅\d+(?:[-~～至到]\d+)?\s*[℃度]/);
   const snowHit = rawText.match(/积雪[^\s，。]{0,6}\d+(?:[-~～至到]\d+)?\s*(?:厘米|cm)|特大暴雪|大暴雪|大到暴雪|中到大雪|暴雪|冻雨|雨夹雪|大到暴雨|暴雨|强冷空气|寒潮/);
-  const timeHit = rawText.match(/今夜明晨|今夜|今晚|明夜|今明两天|未来[三两32]天|本周末|明后两天|[12]?\d日(?:晨|清晨|夜间|傍晚|白天)?|周[六日一二]/);
+  const timeHit = rawText.match(/今夜明晨|今夜|今晚|明夜|今明两天|未来[三两32]天|本周末|明后两天|(?<![0-9])[123]?\d日(?:晨|清晨|夜间|傍晚|白天)?|周[六日一二]/);
   const windHit = rawText.match(/\d+(?:[-~～至到]\d+)?级(?:偏北|东北)?大?风|阵风\d+(?:[-~～至到]\d+)?级/);
   const warnHit = rawText.match(/(?:暴雪|寒冷|寒潮|道路结冰|低温|大风)(?:红色|橙色|黄色|蓝色|红|橙|黄|蓝)预警/);
   const cityMatches = rawText.match(/南京|合肥|长沙|广州|深圳|西安|重庆|杭州|湖州|嘉兴|绍兴|武汉|南昌|成都|贵阳|昆明|郑州|济南|青岛|太原|石家庄|沈阳|长春|哈尔滨|福州|厦门|南宁|海口|兰州|银川|乌鲁木齐|上海|北京|天津|苏州|无锡|徐州|常州|镇江|安庆|六安|舒城|霍山|庐江|岳阳|常德|宁乡|从化|花都|增城|韶关|清远|榆林|宝鸡|汉中|遵义|毕节|庐山|九江|上饶/g) || [];
@@ -440,6 +440,7 @@ function buildEditionTitlePool(item, body, province, topicTag, batchUsedOpeners 
   const clauses = srcTitle
     .replace(/[|｜]/g, '，')
     .replace(/【[^】]*】/g, '')
+    .replace(/^爆[！!：:\s]*/g, '')
     .split(/[！!？?，,。：:；;\s]+/)
     .map(c => c.replace(/[+＋\/\-]+$/, '').trim())
     .filter(c => c.length >= 4 && c.length <= 24);
@@ -476,7 +477,7 @@ function buildEditionTitlePool(item, body, province, topicTag, batchUsedOpeners 
     ],
     // v4: 趋势对比/问答风（像周远聊天气：强反差、转折时间点、为什么更冷）
     [
-      `${anc.prov}这轮${anc.sAnchor}何时才松绑？${anc.loc}最冷节点锁定`,
+      `${anc.prov}这轮${anc.sAnchor}何时才松绑？${anc.loc !== anc.prov ? anc.loc : '当地'}最冷节点锁定`,
       `${anc.hasSnow ? `雪停后为何反倒更冷？` : `前暖后冻反差有多大？`}${anc.loc}${degPart}走势看清`,
       `${c0.replace(/[!！?？]/g, '')}，${anc.prov}接下来两天转折在哪？`,
       `${anc.loc}先${anc.hasSnow ? '雨雪' : '阴风'}后晴冷，${anc.tAnchor}冷暖切换节奏拆解`,

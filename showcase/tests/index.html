@@ -116,13 +116,7 @@
       animation: tSpin 20s linear infinite;
     }
     @keyframes tSpin { to { transform: rotate(360deg); } }
-    .morph-pill {
-      position: fixed; right: 16px; bottom: 16px; z-index: 60;
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border-s);
-      background: color-mix(in srgb, var(--card) 84%, transparent); backdrop-filter: blur(14px);
-      color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow);
-    }
+    .morph-pill { display: none !important; }
     .morph-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
   </style>
 </head>
@@ -264,6 +258,13 @@
         desc: '害怕说“不”、总替别人圆场、聊天怕显得太凶狂加表情包？一分钟测出你的情绪边界感。',
         quote: '越是懂事、从不发脾气、永远笑着说“没关系我可以”的人，越容易在关系里受最深的暗伤。',
         svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><path d="M24 11l12 5v9c0 7.4-5.1 12.6-12 15-6.9-2.4-12-7.6-12-15v-9l12-5Z" stroke="var(--accent)" stroke-width="2"/><path d="M19 24l3.5 3.5L29.5 20" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>'
+      },
+      {
+        no: 'NO.13', cat: 'love', file: './13-couple-match-test.html', meta: '双人互动 · 2D卡通形象',
+        title: '双人默契与雷区合盘 · 卡通形象版',
+        desc: '两人轮流答完 6 道日常细节题，生成专属双人 2D 卡通角色画像、契合度与温柔翻译错频指南。',
+        quote: '吵完架别急着冷战，花两分钟把双人合盘测完，才发现我俩根本不是不爱，只是翻译错频了。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><circle cx="18" cy="20" r="6" stroke="var(--accent)" stroke-width="2"/><circle cx="30" cy="20" r="6" stroke="var(--accent)" stroke-width="2"/><path d="M10 35c1-6 15-6 16 0M22 35c1-6 15-6 16 0" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>'
       }
     ];
 

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cream">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>双人默契与雷区合盘 · 卡通形象互动测评</title>
+  <style>
+    :root, [data-theme="cream"] {
+      --bg: #F6F2E9; --card: #FFFDF8; --soft: #EFE8DB; --line: #E2D7C5; --line-s: #CDBCA4;
+      --ink: #2E251E; --muted: #7C6E60; --accent: #1D4536; --gold: #B6884C; --rose: #C87482;
+      --btn: #1D4536; --btn-t: #FAF6EE; --shadow: 0 18px 46px rgba(72, 56, 38, 0.08);
+    }
+    [data-theme="ink"] {
+      --bg: #0F1726; --card: #162238; --soft: #1D2C47; --line: rgba(214,182,138,.22); --line-s: rgba(214,182,138,.42);
+      --ink: #F5F0E6; --muted: #A6B2C4; --accent: #DFBF8A; --gold: #DFBF8A; --rose: #E092A0;
+      --btn: #DFBF8A; --btn-t: #111928; --shadow: 0 22px 54px rgba(0,0,0,.42);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Songti SC", sans-serif;
+      background: var(--bg); color: var(--ink); min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; padding: 18px 16px 46px; line-height: 1.65;
+    }
+    .hidden { display: none !important; }
+    .serif { font-family: Georgia, "Songti SC", "PingFang SC", serif; font-weight: 700; }
+
+    .top-bar { width: 100%; max-width: 480px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .top-link, .theme-btn {
+      text-decoration: none; border: 1px solid var(--line-s); background: var(--card); color: var(--muted);
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    .shell {
+      width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 24px; padding: 28px 22px; box-shadow: var(--shadow);
+    }
+    .kicker { font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2.4px; color: var(--gold); font-weight: 700; text-align: center; }
+    .title { font-size: 25px; text-align: center; margin: 8px 0 10px; line-height: 1.35; }
+    .desc { font-size: 13.5px; color: var(--muted); text-align: center; margin-bottom: 20px; }
+
+    .name-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .field label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+    .field input {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line-s); border-radius: 12px;
+      background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 700; text-align: center; outline: none;
+    }
+    .btn-main {
+      width: 100%; border: none; background: var(--btn); color: var(--btn-t);
+      padding: 13px 18px; border-radius: 14px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-sub {
+      width: 100%; border: 1px solid var(--line-s); background: transparent; color: var(--ink);
+      padding: 11px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 600; cursor: pointer; margin-top: 9px;
+    }
+
+    .turn-badge {
+      display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--soft); color: var(--accent); border: 1px solid var(--line); margin-bottom: 12px;
+    }
+    .prog-track { width: 100%; height: 4px; background: var(--soft); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+    .prog-fill { height: 100%; background: var(--gold); transition: width .3s ease; }
+    .q-text { font-size: 18px; line-height: 1.5; margin-bottom: 16px; }
+    .opt-list { display: flex; flex-direction: column; gap: 9px; }
+    .opt-btn {
+      text-align: left; border: 1px solid var(--line); background: var(--soft); color: var(--ink);
+      padding: 13px 15px; border-radius: 14px; font-size: 13.5px; line-height: 1.55; cursor: pointer;
+      transition: all .18s ease;
+    }
+    .opt-btn:hover { border-color: var(--gold); background: var(--card); transform: translateY(-1px); }
+
+    /* 结果页双人 2D 卡通展区 */
+    .avatar-stage { display: flex; flex-direction: column; align-items: center; margin: 6px 0 12px; }
+    .score-line { text-align: center; font-family: Georgia, serif; font-size: 13px; color: var(--gold); font-weight: 700; letter-spacing: 1px; margin-bottom: 14px; }
+    .dims { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .dim-box { background: var(--soft); border: 1px solid var(--line); border-radius: 13px; padding: 10px 12px; }
+    .dim-top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+    .dim-bar { height: 5px; background: var(--line); border-radius: 99px; overflow: hidden; }
+    .dim-bar i { display: block; height: 100%; background: var(--gold); }
+
+    .sec-card { background: var(--soft); border: 1px solid var(--line); border-radius: 15px; padding: 14px 15px; margin-bottom: 10px; }
+    .sec-card h4 { font-size: 13px; color: var(--gold); margin-bottom: 5px; }
+    .sec-card p { font-size: 13px; color: var(--ink); line-height: 1.72; }
+    .bob { animation: bob 3.8s ease-in-out infinite; }
+    @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="./index.html" class="top-link">← 全部测评</a>
+    <button type="button" class="theme-btn" id="themeBtn">深墨蓝</button>
+  </div>
+
+  <main class="shell">
+    <!-- 封面 -->
+    <section id="coverView">
+      <div class="avatar-stage" id="coverAvatar"></div>
+      <div class="kicker">NO.13 · TWO-PERSON COMPATIBILITY</div>
+      <h1 class="serif title">双人默契与雷区合盘</h1>
+      <p class="desc">两个人轮流答完 6 道日常细节题，绘制专属双人 2D 卡通互动形象、契合度与温柔的「翻译错频指南」。</p>
+      <div class="name-grid">
+        <div class="field"><label>第一位昵称</label><input type="text" id="nameAInput" value="小满" maxlength="10" /></div>
+        <div class="field"><label>第二位昵称</label><input type="text" id="nameBInput" value="阿夏" maxlength="10" /></div>
+      </div>
+      <button type="button" class="btn-main" id="startBtn">开始双人合盘</button>
+    </section>
+
+    <!-- 交接缓冲页 -->
+    <section id="handoffView" class="hidden" style="text-align:center;padding:24px 6px;">
+      <div class="kicker">HANDOFF · 轮流作答</div>
+      <h2 class="serif title" id="handoffTitle">请把手机交给第二位</h2>
+      <p class="desc" id="handoffSub">第一位已经悄悄答完啦，接下来请回答同样的 6 道小题，答案将在最后同时揭晓。</p>
+      <button type="button" class="btn-main" id="startBBtn">我准备好了，开始作答</button>
+    </section>
+
+    <!-- 答题页 -->
+    <section id="quizView" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="turn-badge" id="turnBadge">小满 正在作答</span>
+        <span style="font-size:12px;color:var(--muted);font-family:Georgia,monospace;" id="qCounter">1 / 6</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      <h2 class="serif q-text" id="qText"></h2>
+      <div class="opt-list" id="optList"></div>
+    </section>
+
+    <!-- 结果页（纯净无“转发朋友圈”杂音 + 专属双人 2D 卡通插画） -->
+    <section id="resultView" class="hidden">
+      <div class="avatar-stage" id="resAvatar"></div>
+      <div class="kicker" id="resPairLabel">COUPLE ARCHETYPE</div>
+      <h2 class="serif title" id="resTitle"></h2>
+      <div class="score-line" id="resScore"></div>
+      <div class="dims" id="resDims"></div>
+      <div id="resSections"></div>
+      <button type="button" class="btn-main" id="savePngBtn" style="margin-top:8px;">保存高清双人角色档案图</button>
+      <button type="button" class="btn-sub" id="restartBtn">换一组昵称重新合盘</button>
+    </section>
+  </main>
+
+  <script>
+    const THEME_KEY = 'muse_test_theme';
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem(THEME_KEY, t);
+      document.getElementById('themeBtn').textContent = t === 'cream' ? '深墨蓝' : '奶油白';
+      renderCoverAvatar();
+      if (!document.getElementById('resultView').classList.contains('hidden')) renderResult();
+    }
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'cream' ? 'ink' : 'cream');
+    });
+
+    const QUESTIONS = [
+      { q: '周末难得两个人都空着，你最偏爱哪一种相处节奏？', opts: [
+        { t: '窝在家里各干各的，偶尔抬头笑一下就很安心', v: [2, 1, 3, 2] },
+        { t: '一起找一家没去过的咖啡馆散步、拍很多照片', v: [3, 3, 2, 2] },
+        { t: '早早列好小计划，把想吃想玩的打卡一遍', v: [2, 2, 1, 3] },
+        { t: '全凭当下心情，临时起意去吹吹海风或看晚场电影', v: [3, 2, 3, 1] }
+      ]},
+      { q: '当你们之间出现一点小委屈或小摩擦时，你通常会？', opts: [
+        { t: '先沉默冷静半小时，理顺情绪再好好说话', v: [1, 2, 3, 2] },
+        { t: '忍不住立刻说出来，不想把隔夜情绪带到明天', v: [3, 3, 1, 3] },
+        { t: '嘴上说没事，其实偷偷等对方先来抱一抱', v: [2, 1, 2, 1] },
+        { t: '发一条认真小长文，把委屈和需求温和写清楚', v: [2, 3, 2, 3] }
+      ]},
+      { q: '收到对方消息时，哪种瞬间最让你觉得被稳稳偏爱？', opts: [
+        { t: '记住我随口提过的小喜好，悄悄买来惊喜', v: [3, 2, 2, 3] },
+        { t: '哪怕在忙也会提前报备一句，不让我空等', v: [2, 3, 3, 3] },
+        { t: '我心情低落时，二话不说陪我吃顿热乎乎的饭', v: [3, 2, 3, 2] },
+        { t: '在我做决定拿不定主意时，坚定站在我这边', v: [2, 3, 2, 3] }
+      ]},
+      { q: '两个人一起去旅行，遇到突发下雨或排长队你会？', opts: [
+        { t: '笑一笑说正好改去附近书店避雨，计划打乱也有趣', v: [3, 2, 3, 1] },
+        { t: '马上查好备选方案，稳稳接住场面不让对方焦虑', v: [2, 3, 2, 3] },
+        { t: '有点小郁闷，需要对方先哄两句马上就能多云转晴', v: [2, 1, 2, 1] },
+        { t: '只要身边是对的人，淋着小雨吃烤肠也算回忆', v: [3, 3, 3, 2] }
+      ]},
+      { q: '在亲密关系里，你对“个人独处空间”的看法更接近？', opts: [
+        { t: '需要留出一点充电时间，充完电会更黏着对方', v: [2, 2, 3, 2] },
+        { t: '恨不得天天分享大小琐事，连晚霞都要第一时间拍给 TA', v: [3, 3, 2, 2] },
+        { t: '各自有热爱的事业和圈子，晚上回家彼此汇报战果', v: [2, 3, 2, 3] },
+        { t: '顺其自然，想靠近时就紧贴，想安静时就并肩看书', v: [3, 2, 3, 3] }
+      ]},
+      { q: '如果用一个画面形容你们最理想的关系状态，你选？', opts: [
+        { t: '两只并排晒太阳的小猫，安静却永远朝向彼此', v: [2, 2, 3, 2] },
+        { t: '一起撑一把伞走过夏夜细雨，一路说不完的废话', v: [3, 3, 2, 2] },
+        { t: '互为底气与战友，一边并肩升级一边偷偷偏爱', v: [2, 3, 2, 3] },
+        { t: '一个爱闹一个爱笑，把平凡日子过成喜剧片', v: [3, 2, 3, 1] }
+      ]}
+    ];
+
+    const ARCHETYPES = {
+      resonance: {
+        name: '灵魂共振 · 同频双星',
+        mode: 'sweet',
+        summary: '你们对陪伴密度与情绪回应的期待几乎踩在同一个节拍上，很多时候一个眼神就懂对方没说出口的小委屈。',
+        minefield: '因为太默契，偶尔容易默认“你应该直接懂我”，记得把想被拥抱的时刻大方说出来。',
+        advice: '继续保留你们每周一次的专属漫步或夜聊，这组高频同频的温柔会越处越稳。'
+      },
+      complement: {
+        name: '欢喜冤家 · 互补引力',
+        mode: 'playful',
+        summary: '一个更偏直觉浪漫，一个更稳重有条理——你们像两种恰好咬合的齿轮，吵归吵，回头依然忍不住先替对方着想。',
+        minefield: '遇到摩擦时容易一个想立刻聊透、一个想先冷静 20 分钟，这并非冷漠，只是情绪散热方式不同。',
+        advice: '约定一个可爱的「暂停暗号」：先抱一下再各自冷静 15 分钟，沟通效率立刻翻倍。'
+      },
+      cozy: {
+        name: '慢热治愈 · 炉火搭档',
+        mode: 'cozy',
+        summary: '不追求轰轰烈烈的戏剧感，你们最迷人的地方在于“松弛感”——就算什么都不干、各自看书刷手机也觉得很踏实。',
+        minefield: '生活太安稳久了容易省掉小仪式感，偶尔一句突如其来的夸奖或一束小花会让感情瞬间回温。',
+        advice: '每个纪念日给自己留一张小小的手写字条，把细腻偏爱具象化地留在彼此身边。'
+      },
+      orbit: {
+        name: '清醒并肩 · 独立星轨',
+        mode: 'orbit',
+        summary: '你们既有各自闪闪发光的边界，又在关键节点稳稳托住彼此，是非常健康、低内耗的成年人高质量伴侣组合。',
+        minefield: '两个人都太懂事体面，有时候反而不好意思撒娇示弱，容易把小疲惫自己默默消化掉。',
+        advice: '允许自己在对方面前偶尔当个“不那么坚强的小朋友”，被依赖其实会让 TA 很有安全感。'
+      }
+    };
+
+    function drawCoupleSvg(mode, nameA, nameB) {
+      const ink = document.documentElement.getAttribute('data-theme') === 'ink';
+      const bg = ink ? '#1D2C47' : '#EFE7D8';
+      const sh = ink ? '#26385A' : '#E2D6C2';
+      const rose = ink ? '#E092A0' : '#D27A8A';
+      const forest = ink ? '#7AA688' : '#35614F';
+      const gold = ink ? '#DFBF8A' : '#C29354';
+      const skin = '#FCE3D2';
+      const x1 = mode === 'sweet' ? 92 : (mode === 'orbit' ? 80 : 86);
+      const x2 = mode === 'sweet' ? 148 : (mode === 'orbit' ? 160 : 154);
+
+      const bridge = mode === 'sweet'
+        ? `<path d="M120 48 C120 40 109 38 109 45 C109 52 120 60 120 60 C120 60 131 52 131 45 C131 38 120 40 120 48 Z" fill="${rose}"/><path d="M${x1+14} 118 Q120 128 ${x2-14} 118" stroke="${gold}" stroke-width="2.4" fill="none"/>`
+        : (mode === 'playful'
+          ? `<path d="M114 52 L117 44 L120 52 L128 55 L120 58 L117 66 L114 58 L106 55 Z" fill="${gold}"/><path d="M${x1+16} 114 Q120 104 ${x2-16} 114" stroke="${rose}" stroke-width="2" stroke-dasharray="4 3" fill="none"/>`
+          : (mode === 'cozy'
+            ? `<rect x="111" y="106" width="18" height="15" rx="4" fill="#FFFDF8" stroke="${gold}" stroke-width="1.8"/><path d="M116 100 Q114 94 118 90 M123 100 Q121 94 125 90" stroke="${gold}" stroke-width="1.5" fill="none"/>`
+            : `<ellipse cx="120" cy="54" rx="22" ry="7" stroke="${gold}" stroke-width="1.6" fill="none"/><circle cx="120" cy="54" r="3.5" fill="${gold}"/>`));
+
+      return `<svg viewBox="0 0 240 176" width="232" height="170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="120" cy="92" r="70" fill="${bg}"/>
+        <ellipse cx="120" cy="154" rx="68" ry="8" fill="${sh}"/>
+        <g class="bob">
+          <path d="M${x1-21} 72 C${x1-23} 50 ${x1+23} 50 ${x1+21} 72 L${x1+23} 102 C${x1+10} 106 ${x1-10} 106 ${x1-23} 102 Z" fill="#4B362A"/>
+          <path d="M${x1-21} 145 C${x1-19} 110 ${x1-11} 100 ${x1} 100 C${x1+11} 100 ${x1+19} 110 ${x1+21} 145 Z" fill="${rose}"/>
+          <circle cx="${x1}" cy="75" r="19.5" fill="${skin}"/>
+          <path d="M${x1-20} 71 Q${x1-7} 54 ${x1+6} 60 Q${x1+15} 56 ${x1+20} 71 Q${x1} 62 ${x1-20} 71 Z" fill="#4B362A"/>
+          <circle cx="${x1-6}" cy="75" r="2.2" fill="#35271F"/><circle cx="${x1+7}" cy="75" r="2.2" fill="#35271F"/>
+          <ellipse cx="${x1-11}" cy="81" rx="3.8" ry="2.2" fill="#F29E9E" opacity=".55"/>
+          <ellipse cx="${x1+12}" cy="81" rx="3.8" ry="2.2" fill="#F29E9E" opacity=".55"/>
+          <path d="M${x1-4} 84 Q${x1} 88 ${x1+4} 84" stroke="#5A3D32" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+
+          <path d="M${x2-21} 145 C${x2-19} 110 ${x2-11} 100 ${x2} 100 C${x2+11} 100 ${x2+19} 110 ${x2+21} 145 Z" fill="${forest}"/>
+          <circle cx="${x2}" cy="73" r="19.5" fill="${skin}"/>
+          <path d="M${x2-20} 71 C${x2-19} 48 ${x2+19} 48 ${x2+20} 71 Q${x2+8} 58 ${x2-4} 60 Q${x2-14} 58 ${x2-20} 71 Z" fill="#2D2520"/>
+          <circle cx="${x2-7}" cy="73" r="2.2" fill="#35271F"/><circle cx="${x2+6}" cy="73" r="2.2" fill="#35271F"/>
+          <ellipse cx="${x2-12}" cy="79" rx="3.5" ry="2" fill="#F29E9E" opacity=".45"/>
+          <ellipse cx="${x2+11}" cy="79" rx="3.5" ry="2" fill="#F29E9E" opacity=".45"/>
+          <path d="M${x2-4} 82 Q${x2} 86 ${x2+4} 82" stroke="#5A3D32" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          ${bridge}
+        </g>
+        <text x="${x1}" y="169" text-anchor="middle" font-size="11" fill="${gold}" font-weight="700">${nameA}</text>
+        <text x="${x2}" y="169" text-anchor="middle" font-size="11" fill="${gold}" font-weight="700">${nameB}</text>
+      </svg>`;
+    }
+
+    let nameA = '小满', nameB = '阿夏', turn = 'A', qIdx = 0, ansA = [], ansB = [], lastResult = null;
+
+    function renderCoverAvatar() {
+      const a = document.getElementById('nameAInput').value.trim() || '小满';
+      const b = document.getElementById('nameBInput').value.trim() || '阿夏';
+      document.getElementById('coverAvatar').innerHTML = drawCoupleSvg('sweet', a, b);
+    }
+
+    function renderQuestion() {
+      const curName = turn === 'A' ? nameA : nameB;
+      document.getElementById('turnBadge').textContent = `${curName} 正在作答`;
+      document.getElementById('qCounter').textContent = `${qIdx + 1} / ${QUESTIONS.length}`;
+      document.getElementById('progFill').style.width = `${((qIdx + 1) / QUESTIONS.length) * 100}%`;
+      const item = QUESTIONS[qIdx];
+      document.getElementById('qText').textContent = item.q;
+      const list = document.getElementById('optList');
+      list.innerHTML = '';
+      item.opts.forEach((o, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'opt-btn'; btn.textContent = o.t;
+        btn.onclick = () => {
+          if (turn === 'A') ansA[qIdx] = i; else ansB[qIdx] = i;
+          qIdx++;
+          if (qIdx < QUESTIONS.length) { renderQuestion(); return; }
+          if (turn === 'A') {
+            turn = 'B'; qIdx = 0;
+            document.getElementById('quizView').classList.add('hidden');
+            document.getElementById('handoffTitle').textContent = `请把手机交给 ${nameB}`;
+            document.getElementById('handoffView').classList.remove('hidden');
+          } else {
+            document.getElementById('quizView').classList.add('hidden');
+            computeResult();
+            renderResult();
+            document.getElementById('resultView').classList.remove('hidden');
+          }
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    function computeResult() {
+      let same = 0, dimSum = [0, 0, 0, 0];
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        if (ansA[i] === ansB[i]) same++;
+        const va = QUESTIONS[i].opts[ansA[i] || 0].v;
+        const vb = QUESTIONS[i].opts[ansB[i] || 0].v;
+        for (let k = 0; k < 4; k++) dimSum[k] += Math.max(0, 3 - Math.abs(va[k] - vb[k]));
+      }
+      const dims = [
+        { k: '情绪同频度', v: Math.min(99, Math.round(58 + dimSum[0] * 2.2)) },
+        { k: '沟通顺畅度', v: Math.min(99, Math.round(56 + dimSum[1] * 2.3)) },
+        { k: '松弛安全感', v: Math.min(99, Math.round(60 + dimSum[2] * 2.1)) },
+        { k: '长期稳定值', v: Math.min(99, Math.round(58 + dimSum[3] * 2.2)) }
+      ];
+      const avg = Math.round(dims.reduce((s, d) => s + d.v, 0) / 4);
+      const key = same >= 4 ? 'resonance' : (dims[2].v >= 84 ? 'cozy' : (dims[3].v >= 84 ? 'orbit' : 'complement'));
+      lastResult = { arch: ARCHETYPES[key], avg, dims };
+    }
+
+    function renderResult() {
+      if (!lastResult) return;
+      const { arch, avg, dims } = lastResult;
+      document.getElementById('resAvatar').innerHTML = drawCoupleSvg(arch.mode, nameA, nameB);
+      document.getElementById('resPairLabel').textContent = `${nameA} & ${nameB} · COUPLE PROFILE`;
+      document.getElementById('resTitle').textContent = arch.name;
+      document.getElementById('resScore').textContent = `双人综合契合度 · ${avg}%`;
+      document.getElementById('resDims').innerHTML = dims.map(d =>
+        `<div class="dim-box"><div class="dim-top"><span>${d.k}</span><strong>${d.v}%</strong></div><div class="dim-bar"><i style="width:${d.v}%"></i></div></div>`
+      ).join('');
+      document.getElementById('resSections').innerHTML = `
+        <div class="sec-card"><h4>01 · 你们的关系底色</h4><p>${arch.summary}</p></div>
+        <div class="sec-card"><h4>02 · 容易翻译错频的小雷区</h4><p>${arch.minefield}</p></div>
+        <div class="sec-card"><h4>03 · 专属相处升温建议</h4><p>${arch.advice}</p></div>
+      `;
+    }
+
+    document.getElementById('nameAInput').addEventListener('input', renderCoverAvatar);
+    document.getElementById('nameBInput').addEventListener('input', renderCoverAvatar);
+    document.getElementById('startBtn').onclick = () => {
+      nameA = document.getElementById('nameAInput').value.trim() || '小满';
+      nameB = document.getElementById('nameBInput').value.trim() || '阿夏';
+      turn = 'A'; qIdx = 0; ansA = []; ansB = [];
+      document.getElementById('coverView').classList.add('hidden');
+      document.getElementById('quizView').classList.remove('hidden');
+      renderQuestion();
+    };
+    document.getElementById('startBBtn').onclick = () => {
+      document.getElementById('handoffView').classList.add('hidden');
+      document.getElementById('quizView').classList.remove('hidden');
+      renderQuestion();
+    };
+    document.getElementById('restartBtn').onclick = () => {
+      document.getElementById('resultView').classList.add('hidden');
+      document.getElementById('coverView').classList.remove('hidden');
+      renderCoverAvatar();
+    };
+    document.getElementById('savePngBtn').onclick = () => {
+      if (!lastResult) return;
+      const svgEl = document.querySelector('#resAvatar svg');
+      const xml = new XMLSerializer().serializeToString(svgEl);
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = 900; c.height = 1220;
+        const x = c.getContext('2d');
+        const ink = document.documentElement.getAttribute('data-theme') === 'ink';
+        x.fillStyle = ink ? '#0F1726' : '#F6F2E9'; x.fillRect(0, 0, 900, 1220);
+        x.strokeStyle = '#C29354'; x.lineWidth = 3; x.strokeRect(42, 42, 816, 1136);
+        x.drawImage(img, 240, 88, 420, 310);
+        x.textAlign = 'center';
+        x.fillStyle = '#C29354'; x.font = '700 22px Georgia, serif'; x.fillText(`${nameA}  &  ${nameB}  ·  COUPLE MATCH ${lastResult.avg}%`, 450, 444);
+        x.fillStyle = ink ? '#F5F0E6' : '#2E251E'; x.font = '700 46px Georgia, "Songti SC", serif'; x.fillText(lastResult.arch.name, 450, 512);
+        const drawPara = (label, text, y) => {
+          x.textAlign = 'left'; x.fillStyle = '#C29354'; x.font = '700 22px "PingFang SC", sans-serif'; x.fillText(label, 96, y);
+          x.fillStyle = ink ? '#DCE3EE' : '#4B3E34'; x.font = '400 24px "PingFang SC", sans-serif';
+          const chars = [...text]; let line = '', cy = y + 40;
+          for (const ch of chars) {
+            if (x.measureText(line + ch).width > 708) { x.fillText(line, 96, cy); line = ch; cy += 36; } else line += ch;
+          }
+          if (line) x.fillText(line, 96, cy);
+        };
+        drawPara('01 · 关系底色', lastResult.arch.summary, 600);
+        drawPara('02 · 翻译错频提醒', lastResult.arch.minefield, 790);
+        drawPara('03 · 温柔升温建议', lastResult.arch.advice, 970);
+        const a = document.createElement('a'); a.download = `双人默契合盘_${nameA}_${nameB}.png`; a.href = c.toDataURL('image/png'); a.click();
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    };
+
+    applyTheme(localStorage.getItem(THEME_KEY) || 'cream');
+  </script>
+</body>
+</html>

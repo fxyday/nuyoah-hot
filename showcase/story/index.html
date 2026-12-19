@@ -202,20 +202,17 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">🌿</div>
-      <div>
-        <h1 class="serif">纸上花园 · 3D 立体低多边形多语种记忆力绘本</h1>
-        <p>高细节风格化低多边形 3D 立体书 · 中/英/日/法 4 语种温暖朗读 · 儿童空间与顺序记忆力训练（可无限扩展系列）</p>
+      <div class="brand-mark" style="flex-shrink:0;">纸</div>
+      <div style="min-width:0;">
+        <h1 class="serif">纸上花园 · 3D 立体绘本</h1>
+        <p>THE LITTLE GARDEN · 四语种记忆力读本</p>
       </div>
     </div>
     <div class="nav-row">
-      <a href="../mobile.html" class="pill">📱 展厅</a>
-      <a href="../cards-foil/" class="pill">✨ 3D/压花贺卡</a>
-      <a href="../invite-pro/" class="pill">💍 双版请柬</a>
-      <a href="../game/" class="pill">🍮 果冻游戏</a>
-      <button type="button" class="pill active" id="modeBookBtn">📖 3D 立体绘本</button>
-      <button type="button" class="pill" id="modeGardenBtn">🌸 自律花园&amp;奖状</button>
-      <button type="button" class="pill gold" id="unlockBtn">🔑 解锁全系列 (KID888)</button>
+      <a href="../" class="pill">← 展厅</a>
+      <button type="button" class="pill active" id="modeBookBtn">立体绘本</button>
+      <button type="button" class="pill" id="modeGardenBtn">自律花园</button>
+      <button type="button" class="pill gold" id="unlockBtn">解锁 (KID888)</button>
     </div>
   </header>
 
@@ -246,10 +243,10 @@
           </div>
 
           <div class="stage-hud-pill">
-            <button type="button" class="hud-mini" id="hudOrbitBtn">🔄 环视</button>
-            <button type="button" class="hud-mini" id="hudResetBtn">⌖ 重置</button>
-            <button type="button" class="hud-mini" id="hudFoldBtn">📕 合上</button>
-            <button type="button" class="hud-mini" id="hudSnapBtn">📷 截图</button>
+            <button type="button" class="hud-mini" id="hudOrbitBtn">环视</button>
+            <button type="button" class="hud-mini" id="hudResetBtn">重置</button>
+            <button type="button" class="hud-mini" id="hudFoldBtn">合上</button>
+            <button type="button" class="hud-mini" id="hudSnapBtn">存图</button>
           </div>
         </div>
 
@@ -631,7 +628,7 @@
     document.getElementById('hudResetBtn').addEventListener('click', () => book3d.resetView());
     document.getElementById('hudFoldBtn').addEventListener('click', (e) => {
       const closed = book3d.toggleFold();
-      e.currentTarget.textContent = closed ? '📖 展开' : '📕 合上';
+      e.currentTarget.textContent = closed ? '展开' : '合上';
       playChime(closed ? 392 : 659);
     });
     document.getElementById('hudSnapBtn').addEventListener('click', () => {

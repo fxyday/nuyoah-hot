@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ATELIER FOIL · 法式烫金压花浮雕生日贺卡工坊 | 照片转压花卡 &amp; Q弹果冻许愿</title>
-  <link rel="stylesheet" href="../css/spatial3d.css" />
+  <title>纸上礼赠 · 3D 立体低多边形贺卡与压花工坊</title>
   <style>
     :root {
       --bg: #FAF6F0;
@@ -31,24 +30,23 @@
 
     .topbar {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(250, 246, 240, 0.88); backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--line); padding: 12px 22px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: rgba(246, 242, 233, 0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line); padding: 11px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-seal {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #F4DDA9, #C2965B 70%, #8C6432);
-      color: #FFFDF9; display: flex; align-items: center; justify-content: center;
-      font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 17px;
-      box-shadow: 0 8px 20px rgba(194, 150, 91, 0.35);
+      width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%;
+      border: 1px solid #1D4536; background: #FFFDF8; color: #1D4536;
+      display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 14px;
     }
-    .brand h1 { font-size: 16.5px; }
-    .brand p { font-size: 11.5px; color: var(--muted); }
-    .nav-row { display: flex; gap: 7px; flex-wrap: wrap; }
+    .brand h1 { font-size: 15px; letter-spacing: 0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-row { display: flex; gap: 6px; flex-shrink: 0; }
     .pill {
-      text-decoration: none; border: 1px solid var(--line-s); background: #FFFFFF; color: var(--ink);
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      text-decoration: none; border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
     .pill:hover { border-color: var(--gold); background: #FDF8F0; }
 
@@ -168,13 +166,15 @@
     }
     #popupCardHost { width: 100%; height: 100%; }
     .popup-hud {
-      position: absolute; right: 12px; bottom: 12px; z-index: 5; display: flex; gap: 4px;
-      background: rgba(255,253,248,.88); backdrop-filter: blur(10px);
-      border: 1px solid var(--line-s); border-radius: 999px; padding: 4px 7px;
+      position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px; z-index: 5;
+      display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+      background: rgba(255,253,248,.92); backdrop-filter: blur(10px);
+      border: 1px solid var(--line-s); border-radius: 999px; padding: 4px 6px;
+      box-shadow: 0 8px 20px rgba(60, 44, 28, 0.10);
     }
     .popup-hud button {
-      border: none; background: transparent; color: var(--ink); font-size: 11.5px; font-weight: 700;
-      padding: 5px 9px; border-radius: 999px; cursor: pointer;
+      border: none; background: transparent; color: var(--ink); font-size: 11.5px; font-weight: 600;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
     }
     .popup-hud button:hover { background: #1D4536; color: #FFFDF8; }
 
@@ -187,18 +187,14 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-seal">F</div>
+      <div class="brand-seal">P</div>
       <div>
-        <h1 class="serif">ATELIER FOIL · 法式烫金压花浮雕生日贺卡工坊</h1>
-        <p>灵感源自 X 博主 Ann Nguyen 压花浮雕卡 + Q弹果冻蛋糕 · 支持一键导出零后台纯净 `.html` 微信秒发</p>
+        <h1 class="serif">纸上礼赠 · 3D 立体贺卡</h1>
+        <p>PAPER DIORAMA &amp; HAND-EMBOSSED EDITION</p>
       </div>
     </div>
     <div class="nav-row">
-      <a href="../" class="pill">🎀 盲盒屋</a>
-      <a href="../game/" class="pill">🍮 果冻游戏</a>
-      <a href="../invite-pro/" class="pill">💍 双版请柬</a>
-      <a href="../story/" class="pill">📚 3D 绘本</a>
-      <a href="../memory/" class="pill">💝 双人回忆馆</a>
+      <a href="../" class="pill">← 返回展厅</a>
     </div>
   </header>
 
@@ -206,27 +202,28 @@
     <!-- 左侧双形态 3D 贺卡舞台（法式压花浮雕卡 + 风格化低多边形 3D 纸上立体贺卡） -->
     <section class="stage-box">
       <div class="card-mode-switch">
-        <button type="button" class="cm-btn active" id="modePopup3dBtn">🏡 3D 纸上立体低多边形贺卡（新！）</button>
-        <button type="button" class="cm-btn" id="modeFoilBtn">✨ 法式烫金压花浮雕卡</button>
+        <button type="button" class="cm-btn active" id="modePopup3dBtn">3D 纸上立体贺卡</button>
+        <button type="button" class="cm-btn" id="modeFoilBtn">手绘烫金压花卡</button>
       </div>
 
       <!-- 形态 A：纸上花园同款风格化低多边形 3D 立体贺卡 -->
       <div id="popupCardWrap" style="width:100%;display:flex;flex-direction:column;gap:10px;">
         <div class="chip-row" id="popupSceneRow" style="justify-content:center;">
-          <button type="button" class="chip active" data-scene="cottage">🏡 红瓦秘密花园</button>
-          <button type="button" class="chip" data-scene="bakery">🎂 月光蛋糕烘焙屋</button>
-          <button type="button" class="chip" data-scene="lighthouse">🗼 海风灯塔港湾</button>
+          <button type="button" class="chip active" data-scene="cottage">红瓦花园</button>
+          <button type="button" class="chip" data-scene="bakery">蛋糕烘焙屋</button>
+          <button type="button" class="chip" data-scene="glasshouse">玻璃花房</button>
+          <button type="button" class="chip" data-scene="lighthouse">海风灯塔</button>
         </div>
         <div class="popup3d-stage">
           <div id="popupCardHost"></div>
           <div class="popup-hud">
-            <button type="button" id="p3dOrbitBtn">🔄 环视</button>
-            <button type="button" id="p3dFoldBtn">📕 合卡/弹起</button>
-            <button type="button" id="p3dResetBtn">⌖ 重置</button>
-            <button type="button" id="p3dSnapBtn">📷 存3D高清图</button>
+            <button type="button" id="p3dOrbitBtn">环视</button>
+            <button type="button" id="p3dFoldBtn">合上</button>
+            <button type="button" id="p3dResetBtn">重置</button>
+            <button type="button" id="p3dSnapBtn">存图</button>
           </div>
         </div>
-        <p style="font-size:12px;color:var(--muted);text-align:center;">✨ 拖拽 360° 环视细节（红瓦片、木篱笆、发光窗、小青鸟与樱花蛋糕），右侧修改名字与英文标题会实时印在 3D 书页上！</p>
+        <p style="font-size:11.5px;color:var(--muted);text-align:center;">拖拽 360° 欣赏立体细节 · 右侧改字实时印于书页</p>
       </div>
 
       <div id="foilCardWrap" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
@@ -322,16 +319,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-    import { initSpatialBackdrop } from '../js/spatial3d.js';
     import { mountPopupBook3D } from '../story/js/popupBook3d.js';
-
-    initSpatialBackdrop({
-      palette: 'cream',
-      shapes: ['lotus', 'heart', 'torus', 'wave'],
-      particleCount: 115,
-      autoMorphMs: 9500,
-      showSwitcher: true
-    });
 
     const STYLES = {
       lily_gold: { bg: '#FBF7EE', stripe: 'rgba(206,164,96,0.28)', foil: '#C9984A', foilHi: '#F9E6B8', flowerA: '#F5A6B8', flowerB: '#E2718C', text: '#3B2B1E', dark: false },
@@ -778,7 +766,7 @@ document.getElementById('wishBtn').onclick=e=>{e.stopPropagation();lit=!lit;sx=1
     });
     document.getElementById('p3dFoldBtn').addEventListener('click', (e) => {
       const closed = popup3d.toggleFold();
-      e.currentTarget.textContent = closed ? '📖 立体弹起' : '📕 合卡/弹起';
+      e.currentTarget.textContent = closed ? '展开' : '合上';
     });
     document.getElementById('p3dResetBtn').addEventListener('click', () => popup3d.resetView());
     document.getElementById('p3dSnapBtn').addEventListener('click', () => {

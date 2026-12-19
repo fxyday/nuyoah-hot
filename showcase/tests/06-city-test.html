@@ -359,7 +359,7 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
     </section>
   </main>
 
-  <p class="foot">每座城市都有独特的气候与节奏 · 测完发给朋友看看你们的灵魂城市隔了多少公里</p>
+  <p class="foot">每座城市都有独特的气候与节奏 · 拾光性格档案 · 专属角色印记</p>
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -605,7 +605,7 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
       drawWrap('“' + outcome.share + '”', W / 2, 1150, W - 240, 38, 2);
 
       ctx.fillStyle = muted; ctx.font = '500 18px "PingFang SC", sans-serif';
-      ctx.fillText(TEST.title + ' · 测完发给朋友看看你们的默契对照', W / 2, 1272);
+      ctx.fillText(TEST.title + ' · 拾光性格档案 · 专属角色印记', W / 2, 1272);
 
       const a = document.createElement('a');
       a.download = TEST.filePrefix + '_' + outcome.name + '.png';
@@ -622,7 +622,7 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
     document.getElementById('prevBtn').addEventListener('click', () => { if (cur > 0) { cur--; renderQuestion(); } });
     document.getElementById('saveCardBtn').addEventListener('click', downloadShareCard);
     document.getElementById('copyBtn').addEventListener('click', () => {
-      if (currentRes) navigator.clipboard?.writeText(currentRes.outcome.share).then(() => showToast('📋 已复制发群分享文案！'));
+      if (currentRes) navigator.clipboard?.writeText(currentRes.outcome.share).then(() => showToast('📋 已复制结果档案文案！'));
     });
     document.getElementById('restartBtn').addEventListener('click', () => {
       cur = 0; picks = [];
@@ -630,219 +630,135 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   </script>
-<!-- LUMINA_3D_EMBED_START -->
+
+<!-- MBTI_AVATAR_EMBED_START -->
 <style>
-  #t3dCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
-  .top-bar,.top-strip,.shell,.card-shell{position:relative;z-index:2}
-  .shell{
-    background:color-mix(in srgb, var(--card) 82%, transparent);
-    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-    transform-style:preserve-3d;
-    transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,background .3s ease!important;
-  }
-  .shell::after{
-    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
-    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--press) 10%,transparent),transparent 49%,transparent 70%);
-    transition:opacity .28s ease;z-index:3;
-  }
-  .shell:hover::after{opacity:1}
-  .emblem-wrap{position:relative;animation:t3dFloat 5s ease-in-out infinite;box-shadow:0 10px 26px var(--accent-soft)}
-  .emblem-wrap::before{
-    content:"";position:absolute;inset:-6px;border-radius:50%;border:1px dashed var(--accent);opacity:.48;
-    animation:t3dSpin 20s linear infinite;
-  }
-  @keyframes t3dFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  @keyframes t3dSpin{to{transform:rotate(360deg)}}
-  .opt-btn,.scale-btn{transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,background .2s!important}
-  .opt-btn:hover,.scale-btn:hover{transform:translateY(-1px)}
-  .t3d-stage-pop{animation:t3dPop .48s cubic-bezier(.22,1,.36,1)}
-  @keyframes t3dPop{from{opacity:.15;transform:perspective(900px) rotateX(6deg) translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-  .t3d-morph-pill{
-    position:fixed;right:14px;bottom:14px;z-index:60;
-    display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
-    border:1px solid var(--border-strong, var(--border));
-    background:color-mix(in srgb, var(--paper) 93%, transparent);backdrop-filter:blur(8px);
-    color:var(--accent);font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);
-  }
-  .t3d-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  .mbti-stage{margin:4px auto 14px;width:100%;max-width:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:mbtiPop .55s cubic-bezier(.22,1,.36,1);}
+  @keyframes mbtiPop{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+  .mbti-svg-box{width:236px;height:178px;display:flex;align-items:center;justify-content:center;}
+  .mbti-caption{font-size:11px;letter-spacing:1.4px;color:var(--muted);margin-top:2px;font-family:Georgia,serif;}
+  .mbti-bob{animation:mbtiBob 3.8s ease-in-out infinite;transform-origin:center bottom}
+  @keyframes mbtiBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  #copyBtn,#copyQuoteBtn,.share-hint,.quote-tip{display:none!important}
 </style>
-<canvas id="t3dCanvas" aria-hidden="true"></canvas>
-<button type="button" class="t3d-morph-pill" id="t3dMorphBtn" title="点击变幻 3D 粒子星阵"><span class="t3d-dot"></span><span id="t3dMorphTxt">3D · ✦ 星环</span></button>
 <script>
 (function(){
-  const cvs=document.getElementById('t3dCanvas'), ctx=cvs.getContext('2d');
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let W=window.innerWidth, H=window.innerHeight, dpr=Math.min(1.75,window.devicePixelRatio||1);
-  function resize(){ W=window.innerWidth; H=window.innerHeight; dpr=Math.min(1.75,window.devicePixelRatio||1); cvs.width=Math.round(W*dpr); cvs.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
-  resize(); window.addEventListener('resize', resize);
-
-  const N = W < 560 ? 74 : 112;
-  const SHAPES = ['torus','lotus','helix','sphere','heart'];
-  const NAMES = {torus:'3D · ✦ 星环',lotus:'3D · ❀ 花冠',helix:'3D · 〰 螺旋',sphere:'3D · ◎ 星象',heart:'3D · ♡ 星心'};
-  let sIdx = 0, curShape = SHAPES[0];
-
-  function makeTargets(sh){
-    const sc = W < 560 ? 0.64 : 0.96, out=[];
-    for(let i=0;i<N;i++){
-      const u=i/N, phi=Math.acos(1-2*(i+0.5)/N), th=Math.PI*(1+Math.sqrt(5))*i;
-      let x=0,y=0,z=0;
-      if(sh==='torus'){ const a=u*31.4, b=(i%18)/18*6.28, R=192*sc, r=52*sc; x=(R+r*Math.cos(b))*Math.cos(a); y=(R+r*Math.cos(b))*Math.sin(a)*0.66; z=r*Math.sin(b)*1.38; }
-      else if(sh==='lotus'){ const ly=i%3, pt=ly===0?6:(ly===1?8:10), a=u*18.85, rad=(84+ly*56+44*Math.sin(pt*a))*sc; x=Math.cos(a)*rad; z=Math.sin(a)*rad; y=(Math.cos(pt*a)*38+(ly-1)*42)*sc; }
-      else if(sh==='helix'){ const st=i%2===0?1:-1, a=(u-0.5)*15.5, R=138*sc; x=Math.cos(a)*R*st; y=(u-0.5)*340*sc; z=Math.sin(a)*R*st; }
-      else if(sh==='heart'){ const a=u*6.28, ly=((i%7)-3)/3, sp=1-Math.abs(ly)*0.24; x=16*Math.pow(Math.sin(a),3)*10.5*sp*sc; y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*10.5*sp*sc; z=ly*78*sc; }
-      else { const R=(i%6===0?225:166)*sc; x=R*Math.sin(phi)*Math.cos(th); y=R*Math.cos(phi); z=R*Math.sin(phi)*Math.sin(th); }
-      if(i%6===0){ x*=1.4; y*=1.34; z*=1.3; }
-      out.push({x,y,z});
-    }
-    return out;
+  const PAL = {
+    cream: { halo:"#F3E7D3", halo2:"#EDE0CC", ink:"#2F2620", skin:"#FCE4D4", blush:"#F2A5A5", gold:"#C49456", green:"#587E62", rose:"#D47E8C", navy:"#364B6E", coat:"#E5D6C0", hair:"#3D2D24" },
+    ink:   { halo:"#1D2D49", halo2:"#263959", ink:"#F4EEE4", skin:"#F8DCC8", blush:"#EA9B9B", gold:"#DFBF8A", green:"#7EA888", rose:"#E095A2", navy:"#6E91C4", coat:"#2C4064", hair:"#1F1B18" }
+  };
+  function drawSinglePerson(cfg, p){
+    const hair = cfg.hair || p.hair, outfit = cfg.outfit || p.green, accent = cfg.accent || p.gold, prop = cfg.prop || "tea", hat = cfg.hat || "none", mood = cfg.mood || "gentle";
+    let hatSvg = "";
+    if(hat === "witch") hatSvg = "<path d=\"M90 54 L120 14 L150 54 Z\" fill=\""+outfit+"\"/><ellipse cx=\"120\" cy=\"54\" rx=\"40\" ry=\"9\" fill=\""+outfit+"\"/><path d=\"M100 48 Q120 53 140 48\" stroke=\""+accent+"\" stroke-width=\"3.5\" fill=\"none\"/>";
+    else if(hat === "crown") hatSvg = "<path d=\"M102 44 L108 26 L120 36 L132 26 L138 44 Z\" fill=\""+accent+"\" stroke=\""+p.ink+"\" stroke-width=\"1.2\"/>";
+    else if(hat === "beret") hatSvg = "<path d=\"M90 50 Q114 26 148 44 Q142 56 94 54 Z\" fill=\""+accent+"\"/><line x1=\"120\" y1=\"30\" x2=\"122\" y2=\"23\" stroke=\""+p.ink+"\" stroke-width=\"2\" stroke-linecap=\"round\"/>";
+    else if(hat === "hairpin") hatSvg = "<circle cx=\"120\" cy=\"36\" r=\"10\" fill=\""+hair+"\"/><line x1=\"98\" y1=\"34\" x2=\"144\" y2=\"30\" stroke=\""+accent+"\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"145\" cy=\"30\" r=\"3.5\" fill=\""+p.rose+"\"/>";
+    const eyesSvg = mood === "cool"
+      ? "<rect x=\"103\" y=\"68\" width=\"14\" height=\"8\" rx=\"4\" fill=\"#2A2420\"/><rect x=\"123\" y=\"68\" width=\"14\" height=\"8\" rx=\"4\" fill=\"#2A2420\"/><line x1=\"117\" y1=\"71\" x2=\"123\" y2=\"71\" stroke=\"#2A2420\" stroke-width=\"2\"/>"
+      : (mood === "shy"
+        ? "<path d=\"M106 72 Q110 68 114 72\" stroke=\"#362820\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M126 72 Q130 68 134 72\" stroke=\"#362820\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/>"
+        : "<circle cx=\"110\" cy=\"72\" r=\"2.6\" fill=\"#362820\"/><circle cx=\"130\" cy=\"72\" r=\"2.6\" fill=\"#362820\"/>");
+    const mouthSvg = mood === "cool"
+      ? "<path d=\"M116 83 Q121 85 126 82\" stroke=\"#5A3D32\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/>"
+      : "<path d=\"M115 82 Q120 87 125 82\" stroke=\"#5A3D32\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/>";
+    let propSvg = "";
+    if(prop === "tea") propSvg = "<rect x=\"148\" y=\"108\" width=\"22\" height=\"18\" rx=\"5\" fill=\"#FFFDF8\" stroke=\""+accent+"\" stroke-width=\"1.8\"/><path d=\"M170 112 Q177 112 177 117 Q177 122 170 122\" stroke=\""+accent+"\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M155 102 Q153 95 157 91 M163 102 Q161 95 165 91\" stroke=\""+accent+"\" stroke-width=\"1.5\" fill=\"none\" opacity=\".7\"/>";
+    else if(prop === "heart") propSvg = "<path d=\"M160 100 C160 94 151 92 151 98 C151 104 160 110 160 110 C160 110 169 104 169 98 C169 92 160 94 160 100 Z\" fill=\""+p.rose+"\"/>";
+    else if(prop === "staff") propSvg = "<line x1=\"164\" y1=\"60\" x2=\"156\" y2=\"148\" stroke=\""+accent+"\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M168 48 A11 11 0 1 0 168 68 A8 8 0 1 1 168 48 Z\" fill=\""+accent+"\"/>";
+    else if(prop === "compass") propSvg = "<circle cx=\"164\" cy=\"112\" r=\"14\" fill=\"#FFFDF8\" stroke=\""+accent+"\" stroke-width=\"2.2\"/><polygon points=\"164,102 168,112 164,122 160,112\" fill=\""+p.rose+"\"/>";
+    else if(prop === "book") propSvg = "<rect x=\"146\" y=\"102\" width=\"28\" height=\"22\" rx=\"3\" fill=\""+accent+"\"/><line x1=\"160\" y1=\"102\" x2=\"160\" y2=\"124\" stroke=\"#FFFDF8\" stroke-width=\"1.8\"/>";
+    else if(prop === "shield") propSvg = "<path d=\"M152 100 L164 95 L176 100 L174 118 L164 126 L154 118 Z\" fill=\""+p.green+"\" stroke=\""+accent+"\" stroke-width=\"1.8\"/><path d=\"M159 110 L163 114 L170 106\" stroke=\"#FFFDF8\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/>";
+    return "<svg viewBox=\"0 0 240 180\" width=\"236\" height=\"178\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">"
+      + "<circle cx=\"120\" cy=\"96\" r=\"68\" fill=\""+p.halo+"\" opacity=\"0.88\"/>"
+      + "<circle cx=\"120\" cy=\"96\" r=\"56\" stroke=\""+accent+"\" stroke-width=\"1\" stroke-dasharray=\"4 5\" opacity=\"0.55\"/>"
+      + "<ellipse cx=\"120\" cy=\"158\" rx=\"44\" ry=\"8\" fill=\""+p.halo2+"\"/>"
+      + "<g class=\"mbti-bob\">"
+      + "<path d=\"M88 68 C86 42 154 42 152 68 L155 102 C142 108 98 108 85 102 Z\" fill=\""+hair+"\"/>"
+      + "<path d=\"M90 148 C92 108 102 98 120 98 C138 98 148 108 150 148 Z\" fill=\""+outfit+"\"/>"
+      + "<path d=\"M111 98 L120 116 L129 98\" fill=\"#FFFDF8\" opacity=\"0.9\"/>"
+      + "<circle cx=\"120\" cy=\"72\" r=\"25\" fill=\""+p.skin+"\"/>"
+      + "<path d=\"M95 66 Q108 46 126 52 Q138 48 145 66 Q134 56 120 58 Q106 56 95 66 Z\" fill=\""+hair+"\"/>"
+      + eyesSvg
+      + "<ellipse cx=\"103\" cy=\"79\" rx=\"4.5\" ry=\"2.6\" fill=\""+p.blush+"\" opacity=\"0.55\"/>"
+      + "<ellipse cx=\"137\" cy=\"79\" rx=\"4.5\" ry=\"2.6\" fill=\""+p.blush+"\" opacity=\"0.55\"/>"
+      + mouthSvg + hatSvg
+      + "<path d=\"M64 56 L66 62 L72 64 L66 66 L64 72 L62 66 L56 64 L62 62 Z\" fill=\""+accent+"\" opacity=\"0.75\"/>"
+      + propSvg + "</g></svg>";
   }
-
-  let targets = makeTargets(curShape);
-  const pts = Array.from({length:N},(_,i)=>({x:(Math.random()-0.5)*460,y:(Math.random()-0.5)*420,z:(Math.random()-0.5)*320,vx:0,vy:0,vz:0,r:1.5+(i%4)*0.72,ci:i%5,ph:Math.random()*6.28,star:i%7===0}));
-  const bursts = [];
-  let mx=0,my=0,smx=0,smy=0,t=0;
-
-  function burstAt(x,y,cnt=18){
-    for(let i=0;i<cnt;i++){
-      const a=Math.random()*6.28, sp=1.4+Math.random()*4.4;
-      bursts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.5,life:1,r:2+Math.random()*2.6,star:i%3===0});
-    }
-    if(bursts.length>200) bursts.splice(0,bursts.length-200);
+  function drawCouple(mode, p){
+    const close = mode === "sweet", back = mode === "distance";
+    const x1 = close ? 94 : (back ? 82 : 88), x2 = close ? 146 : (back ? 158 : 152);
+    const midSvg = close
+      ? "<path d=\"M120 52 C120 44 109 42 109 49 C109 56 120 64 120 64 C120 64 131 56 131 49 C131 42 120 44 120 52 Z\" fill=\""+p.rose+"\"/><path d=\"M96 116 Q120 124 144 116\" stroke=\""+p.gold+"\" stroke-width=\"2.2\" fill=\"none\"/>"
+      : (back
+        ? "<path d=\"M98 118 Q120 106 142 118\" stroke=\""+p.gold+"\" stroke-width=\"1.6\" stroke-dasharray=\"4 4\" fill=\"none\"/><path d=\"M120 44 A9 9 0 1 0 120 62 A6.5 6.5 0 1 1 120 44 Z\" fill=\""+p.gold+"\" opacity=\".8\"/>"
+        : "<path d=\"M120 56 C120 50 112 48 112 54 C112 59 120 65 120 65 C120 65 128 59 128 54 C128 48 120 50 120 56 Z\" fill=\""+p.rose+"\" opacity=\".85\"/><path d=\"M100 116 Q120 130 140 116\" stroke=\""+p.rose+"\" stroke-width=\"1.8\" stroke-dasharray=\"3 3\" fill=\"none\"/>");
+    return "<svg viewBox=\"0 0 240 180\" width=\"236\" height=\"178\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">"
+      + "<circle cx=\"120\" cy=\"96\" r=\"70\" fill=\""+p.halo+"\" opacity=\"0.88\"/>"
+      + "<ellipse cx=\"120\" cy=\"158\" rx=\"64\" ry=\"8\" fill=\""+p.halo2+"\"/>"
+      + "<g class=\"mbti-bob\">"
+      + "<path d=\"M"+(x1-22)+" 72 C"+(x1-24)+" 50 "+(x1+24)+" 50 "+(x1+22)+" 72 L"+(x1+24)+" 102 C"+(x1+10)+" 106 "+(x1-10)+" 106 "+(x1-24)+" 102 Z\" fill=\"#4A352A\"/>"
+      + "<path d=\"M"+(x1-22)+" 148 C"+(x1-20)+" 112 "+(x1-12)+" 102 "+x1+" 102 C"+(x1+12)+" 102 "+(x1+20)+" 112 "+(x1+22)+" 148 Z\" fill=\""+p.rose+"\"/>"
+      + "<circle cx=\""+x1+"\" cy=\"76\" r=\"20\" fill=\""+p.skin+"\"/>"
+      + "<path d=\"M"+(x1-20)+" 72 Q"+(x1-8)+" 54 "+(x1+6)+" 60 Q"+(x1+16)+" 56 "+(x1+20)+" 72 Q"+x1+" 62 "+(x1-20)+" 72 Z\" fill=\"#4A352A\"/>"
+      + "<circle cx=\""+(x1-6)+"\" cy=\"76\" r=\"2.2\" fill=\"#362820\"/><circle cx=\""+(x1+7)+"\" cy=\"76\" r=\"2.2\" fill=\"#362820\"/>"
+      + "<ellipse cx=\""+(x1-11)+"\" cy=\"82\" rx=\"3.8\" ry=\"2.2\" fill=\""+p.blush+"\" opacity=\"0.58\"/><ellipse cx=\""+(x1+12)+"\" cy=\"82\" rx=\"3.8\" ry=\"2.2\" fill=\""+p.blush+"\" opacity=\"0.58\"/>"
+      + "<path d=\"M"+(x1-4)+" 85 Q"+x1+" 89 "+(x1+4)+" 85\" stroke=\"#5A3D32\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/>"
+      + "<path d=\"M"+(x2-22)+" 148 C"+(x2-20)+" 112 "+(x2-12)+" 102 "+x2+" 102 C"+(x2+12)+" 102 "+(x2+20)+" 112 "+(x2+22)+" 148 Z\" fill=\""+p.navy+"\"/>"
+      + "<circle cx=\""+x2+"\" cy=\"74\" r=\"20\" fill=\""+p.skin+"\"/>"
+      + "<path d=\"M"+(x2-21)+" 72 C"+(x2-20)+" 48 "+(x2+20)+" 48 "+(x2+21)+" 72 Q"+(x2+8)+" 58 "+(x2-4)+" 61 Q"+(x2-14)+" 58 "+(x2-21)+" 72 Z\" fill=\"#2E2622\"/>"
+      + "<circle cx=\""+(x2-7)+"\" cy=\"74\" r=\"2.2\" fill=\"#362820\"/><circle cx=\""+(x2+6)+"\" cy=\"74\" r=\"2.2\" fill=\"#362820\"/>"
+      + "<ellipse cx=\""+(x2-12)+"\" cy=\"80\" rx=\"3.5\" ry=\"2\" fill=\""+p.blush+"\" opacity=\"0.45\"/><ellipse cx=\""+(x2+11)+"\" cy=\"80\" rx=\"3.5\" ry=\"2\" fill=\""+p.blush+"\" opacity=\"0.45\"/>"
+      + "<path d=\"M"+(x2-4)+" 83 Q"+x2+" 87 "+(x2+4)+" 83\" stroke=\"#5A3D32\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/>"
+      + midSvg + "</g></svg>";
   }
-
-  function morphTo(name){
-    curShape = name; sIdx = Math.max(0, SHAPES.indexOf(name));
-    targets = makeTargets(name);
-    for(let i=0;i<N;i++){ const a=(i/N)*6.28; pts[i].vx+=Math.cos(a)*12; pts[i].vy+=(Math.random()-0.5)*10; pts[i].vz+=Math.sin(a)*12; }
-    const lb=document.getElementById('t3dMorphTxt'); if(lb) lb.textContent=NAMES[name]||name;
+  function renderMbtiCharacter(){
+    const rv = document.getElementById("resultView");
+    if(!rv || rv.classList.contains("hidden")) return;
+    const titleEl = rv.querySelector("#resName, #resTitle, .res-title, .result-title, h2");
+    const title = (titleEl && titleEl.textContent || "").trim();
+    const pageTitle = document.title || "";
+    const isInk = document.documentElement.getAttribute("data-theme") === "ink";
+    const p = isInk ? PAL.ink : PAL.cream;
+    let stage = document.getElementById("mbtiAvatarStage");
+    if(!stage){
+      stage = document.createElement("div");
+      stage.id = "mbtiAvatarStage";
+      stage.className = "mbti-stage";
+      if(titleEl && titleEl.parentNode) titleEl.parentNode.insertBefore(stage, titleEl);
+      else rv.prepend(stage);
+    }
+    const isCouplePage = /前任|暗恋|依恋|恋爱脑|后会友期|双人|合盘/.test(pageTitle);
+    let svgHtml = "";
+    if(isCouplePage && !/清醒|独美|大女主|放手/.test(title)){
+      const mode = /高|双向|安全|热恋|太阳|甜|回温/.test(title) ? "sweet" : (/冷|低|回避|独立|克制|放下/.test(title) ? "distance" : "blush");
+      svgHtml = drawCouple(mode, p);
+    } else if(/女巫/.test(pageTitle)){
+      const prop = /星|月|潮/.test(title) ? "staff" : (/书|秘|学者/.test(title) ? "book" : "tea");
+      svgHtml = drawSinglePerson({ hat:"witch", outfit:p.navy, prop:prop, mood:"gentle" }, p);
+    } else if(/历史/.test(pageTitle)){
+      svgHtml = drawSinglePerson({ hat:"hairpin", outfit:p.rose, prop:"book", mood:"cool" }, p);
+    } else if(/城市/.test(pageTitle)){
+      svgHtml = drawSinglePerson({ hat:"beret", outfit:p.green, prop:"compass", mood:"gentle" }, p);
+    } else if(/搞钱/.test(pageTitle)){
+      svgHtml = drawSinglePerson({ hat:"crown", outfit:p.navy, prop:"compass", mood:"cool" }, p);
+    } else if(/清醒|大女主|独美/.test(title)){
+      svgHtml = drawSinglePerson({ hat:"crown", outfit:p.navy, prop:"tea", mood:"cool" }, p);
+    } else if(/边界|内耗|SCL|自评|讨好/.test(pageTitle)){
+      svgHtml = drawSinglePerson({ hat:"none", outfit:p.green, prop:"shield", mood:"shy" }, p);
+    } else {
+      svgHtml = drawSinglePerson({ hat:"beret", outfit:p.rose, prop:"heart", mood:"gentle" }, p);
+    }
+    stage.innerHTML = "<div class=\"mbti-svg-box\">" + svgHtml + "</div><div class=\"mbti-caption\">CHARACTER · " + (title || "ARCHETYPE") + "</div>";
   }
-  function morphNext(){ sIdx=(sIdx+1)%SHAPES.length; morphTo(SHAPES[sIdx]); }
-
-  document.getElementById('t3dMorphBtn')?.addEventListener('click',e=>{ e.stopPropagation(); morphNext(); burstAt(e.clientX||W-60,e.clientY||H-40,22); });
-  setInterval(()=>{ if(!document.hidden && !motion.matches) morphNext(); }, 10500);
-
-  // 点击答题选项时触发星尘爆发 + 3D 星阵变幻 + 题目微动效
-  document.addEventListener('click', e=>{
-    const opt = e.target?.closest?.('.opt-btn, .scale-btn, #startBtn');
-    if (!opt || motion.matches) return;
-    if (opt.matches('.opt-btn, .scale-btn')) {
-      const bounds = opt.getBoundingClientRect();
-      opt.style.setProperty('--ripple-x', e.detail ? e.clientX - bounds.left + 'px' : '50%');
-      opt.style.setProperty('--ripple-y', e.detail ? e.clientY - bounds.top + 'px' : '50%');
-      opt.classList.remove('paper-ripple');
-      void opt.offsetWidth;
-      opt.classList.add('paper-ripple');
-    }
-    burstAt(e.clientX || W / 2, e.clientY || H / 2, 11);
-    morphNext();
-  }, {passive:true});
-
-  // 监测结果页揭晓，自动变幻为 3D 立体星心并触发庆祝粒子爆发
-  const rv = document.getElementById('resultView');
-  new MutationObserver(records=>{
-    const revealed = records.some(({oldValue})=>oldValue?.split(/\s+/).includes('hidden'));
-    if (!revealed || rv.classList.contains('hidden') || motion.matches) return;
-    morphTo('heart');
-    rv.classList.remove('t3d-stage-pop');
-    void rv.offsetWidth;
-    rv.classList.add('t3d-stage-pop');
-    burstAt(W * .26, H * .24, 16);
-    setTimeout(()=>burstAt(W * .74, H * .32, 16), 220);
-  }).observe(rv, {attributes:true, attributeFilter:['class'], attributeOldValue:true});
-
-  // 主卡片 3D 倾斜与镜面扫光（桌面端平滑响应）
-  const shell = document.querySelector('.shell, .card-shell');
-  window.addEventListener('mousemove', e=>{
-    mx=(e.clientX/W)*2-1; my=(e.clientY/H)*2-1;
-    if(W > 680 && !motion.matches){
-      const r=shell.getBoundingClientRect();
-      if(e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom){
-        const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
-        shell.style.setProperty('--mx',(px*100).toFixed(1)+'%');
-        shell.style.setProperty('--my',(py*100).toFixed(1)+'%');
-        shell.style.transform='perspective(1200px) rotateX('+((0.5-py)*2.1).toFixed(2)+'deg) rotateY('+((px-0.5)*2.1).toFixed(2)+'deg)';
-      } else {
-        shell.style.transform='';
-      }
-    }
-  },{passive:true});
-  window.addEventListener('touchmove', e=>{ if(e.touches[0]){ mx=(e.touches[0].clientX/W)*2-1; my=(e.touches[0].clientY/H)*2-1; } },{passive:true});
-
-  function tick(){
-    requestAnimationFrame(tick);
-    if(document.hidden || motion.matches) { ctx.clearRect(0,0,W,H); return; }
-    t+=0.011; smx+=(mx-smx)*0.045; smy+=(my-smy)*0.045;
-    ctx.clearRect(0,0,W,H);
-    const isInk = document.documentElement.getAttribute('data-theme')==='ink';
-    const cols = isInk ? [[218,186,138],[246,226,188],[188,197,209],[199,179,184],[255,250,240]] : [[171,127,79],[195,158,107],[207,157,147],[186,166,144],[248,233,203]];
-    const lineRgb = isInk ? 'rgba(214,182,138,' : 'rgba(190,150,96,';
-
-    const ox=W*(0.2+Math.sin(t*0.38)*0.09), oy=H*(0.15+Math.cos(t*0.34)*0.08);
-    const og=ctx.createRadialGradient(ox,oy,10,ox,oy,Math.max(W,H)*0.48);
-    og.addColorStop(0, isInk ? 'rgba(62,92,150,0.22)' : 'rgba(244,222,194,0.34)');
-    og.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle=og; ctx.fillRect(0,0,W,H);
-
-    const ry=t*0.38+smx*0.65, rx=Math.sin(t*0.25)*0.22-smy*0.45;
-    const cY=Math.cos(ry),sY=Math.sin(ry),cX=Math.cos(rx),sX=Math.sin(rx);
-    const cx=W*(W<580 ? .68 : .81)+smx*20, cy=H*(W<580 ? .81 : .57)+smy*16, fov=500;
-    const proj=new Array(N);
-
-    for(let i=0;i<N;i++){
-      const p=pts[i], tg=targets[i];
-      p.vx=(p.vx+(tg.x+Math.sin(t*1.3+p.ph)*7-p.x)*0.024)*0.86;
-      p.vy=(p.vy+(tg.y+Math.cos(t*1.1+p.ph)*7-p.y)*0.024)*0.86;
-      p.vz=(p.vz+(tg.z+Math.sin(t*0.9+p.ph)*7-p.z)*0.024)*0.86;
-      p.x+=p.vx; p.y+=p.vy; p.z+=p.vz;
-      const x1=p.x*cY-p.z*sY, z1=p.x*sY+p.z*cY;
-      const y2=p.y*cX-z1*sX, z2=p.y*sX+z1*cX;
-      const sc=Math.max(0.2, fov/Math.max(100,fov+z2+250));
-      proj[i]={sx:cx+x1*sc, sy:cy+y2*sc, z:z2, sc, p};
-    }
-
-    for (let i = 0; i < 3; i++) {
-      const phase = Math.sin(t * .32 + i * .55) * H * .027;
-      const p = i * H * .028;
-      ctx.strokeStyle = lineRgb + (isInk ? .2 : .28) + ')';
-      ctx.lineWidth = i === 1 ? 1 : .55;
-      ctx.beginPath();
-      ctx.moveTo(-W * .13, H * .92 + p);
-      ctx.bezierCurveTo(W * .26, H * .78 + phase + p, W * .52, H * 1.06 + phase, W * 1.08, H * .70 + p);
-      ctx.stroke();
-    }
-
-    proj.sort((a,b)=>b.z-a.z);
-    if(isInk) ctx.globalCompositeOperation='lighter';
-    for(let i=0;i<N;i++){
-      const it=proj[i], p=it.p, c=cols[p.ci];
-      const al=(.12 + .20 * Math.max(0, 1 - it.z / 280)) * (.64 + .36 * Math.sin(t * 1.2 + p.ph));
-      const rr=Math.max(.7,p.r*it.sc*.8);
-      const glow=ctx.createRadialGradient(it.sx,it.sy,0,it.sx,it.sy,rr*3);
-      glow.addColorStop(0,'rgba('+c.join(',')+','+al.toFixed(3)+')');
-      glow.addColorStop(.32,'rgba('+c.join(',')+','+(al*.36).toFixed(3)+')');
-      glow.addColorStop(1,'rgba('+c.join(',')+',0)');
-      ctx.fillStyle=glow;
-      ctx.fillRect(it.sx-rr*3,it.sy-rr*3,rr*6,rr*6);
-      if(p.star && it.sc>.55){
-        ctx.strokeStyle='rgba('+c.join(',')+','+(al*.72).toFixed(3)+')';
-        ctx.lineWidth=.55;
-        ctx.beginPath();
-        ctx.moveTo(it.sx-rr*2,it.sy); ctx.lineTo(it.sx+rr*2,it.sy);
-        ctx.moveTo(it.sx,it.sy-rr*3); ctx.lineTo(it.sx,it.sy+rr*3);
-        ctx.stroke();
-      }
-    }
-    for(let i=bursts.length-1;i>=0;i--){
-      const b=bursts[i]; b.x+=b.vx; b.y+=b.vy; b.vy+=0.05; b.life-=0.024;
-      if(b.life<=0){ bursts.splice(i,1); continue; }
-      ctx.fillStyle=lineRgb+(b.life*0.38).toFixed(3)+')';
-      ctx.beginPath(); ctx.arc(b.x,b.y,b.r*b.life,0,6.28); ctx.fill();
-    }
-    ctx.globalCompositeOperation='source-over';
+  const rv = document.getElementById("resultView");
+  if(rv && "MutationObserver" in window){
+    new MutationObserver(function(){ if(!rv.classList.contains("hidden")) setTimeout(renderMbtiCharacter, 30); }).observe(rv, { attributes:true, attributeFilter:["class"] });
   }
-  requestAnimationFrame(tick);
+  new MutationObserver(renderMbtiCharacter).observe(document.documentElement, { attributes:true, attributeFilter:["data-theme"] });
 })();
 </script>
-<!-- LUMINA_3D_EMBED_END -->
+<!-- MBTI_AVATAR_EMBED_END -->
 </body>
 </html>

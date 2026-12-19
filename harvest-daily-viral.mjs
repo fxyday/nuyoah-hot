@@ -305,7 +305,7 @@ function buildEditionTitlePool(item, body, province, topicTag) {
   // Extract concrete real local anchors (cities, temps, snow/rain, dates, wind)
   const tempHit = rawText.match(/(?:零下|-)\s*\d+(?:\.\d+)?\s*[℃度]|降温\d+(?:[-~～至]\d+)?\s*[℃度]|跌至-?\d+(?:\.\d+)?\s*[℃度]|低至-?\d+(?:\.\d+)?\s*[℃度]/);
   const snowHit = rawText.match(/积雪[^\s，。]{0,6}\d+(?:[-~～]\d+)?\s*厘米|特大暴雪|大暴雪|大到暴雪|中到大雪|暴雪|冻雨|雨夹雪|大到暴雨|暴雨|强冷空气/);
-  const timeHit = rawText.match(/今夜明晨|今夜|今晚|明夜|1[89]日|2[0-3]日|本周末|未来[三两32]天|今明两天/);
+  const timeHit = rawText.match(/今夜明晨|今夜|今晚|明夜|今明两天|未来[三两32]天|本周末|明后两天/);
   const windHit = rawText.match(/\d+(?:[-~～]\d+)?级(?:偏北)?大?风|阵风\d+(?:[-~～]\d+)?级/);
   const cityMatches = rawText.match(/南京|合肥|长沙|广州|深圳|西安|重庆|杭州|湖州|嘉兴|绍兴|武汉|南昌|成都|贵阳|昆明|郑州|济南|青岛|太原|石家庄|沈阳|长春|哈尔滨|福州|厦门|南宁|海口|兰州|银川|乌鲁木齐|上海|北京|天津|苏州|无锡|徐州|安庆|六安|岳阳|常德|宁乡|从化|花都|榆林|宝鸡|汉中/g) || [];
   const cities = [...new Set(cityMatches)].slice(0, 3);
@@ -316,7 +316,19 @@ function buildEditionTitlePool(item, body, province, topicTag) {
   const wAnchor = windHit ? windHit[0] : '北风明显加大';
   const hasSnow = /雪|冻雨|结冰/.test(rawText);
 
-  // 4 perspectives × 4 raw candidates each -> pick 3 strictly unique non-overlapping titles per edition (12 total!)
+  // Rotate v5 opening style deterministically by story ID hash so consecutive v5 articles NEVER repeat the same opening!
+  const v5Seed = [...String(item.id || srcTitle)].reduce((s, ch) => s + ch.charCodeAt(0), 0);
+  const v5All = [
+    `${loc}这波${sAnchor}看着不轻，${tAnchor}出门穿厚点少受罪`,
+    `随手记个${prov}天气备忘：${tAnchor}${sAnchor}叠加${wAnchor}`,
+    `${prov}接下来几天别穿少了，${loc}${degAnchor}早晚挺冻人`,
+    `翻完${prov}最新预报提个醒，${tAnchor}${loc}${degAnchor}早做准备`,
+    `${tAnchor}${loc}冷暖切换挺快，${sAnchor}加${wAnchor}注意防寒`,
+    `身边在${prov}的朋友留神，${loc}这轮${degAnchor}别大意`,
+  ];
+  const v5Rotated = v5All.map((_, idx) => v5All[(idx + v5Seed) % v5All.length]);
+
+  // 5 perspectives × 4 raw candidates each -> pick 3 strictly unique non-overlapping titles per edition (15 total!)
   const pools = [
     // v1: 实况预警版 (Factual alert / radar / intensity)
     [
@@ -346,11 +358,13 @@ function buildEditionTitlePool(item, body, province, topicTag) {
       `对比前两天反差有多大？${prov}${tAnchor}${degAnchor}走势拆解`,
       `${prov}冷空气到底还要熬几天？看完这几个时间节点心里有底`,
     ],
+    // v5: 邻家手记版 (Rotated human notebook / real-life reminder, zero monotonous opening!)
+    v5Rotated.slice(0, 4),
   ];
 
   const globalUsed = [];
   const result = [];
-  for (let ei = 0; ei < 4; ei++) {
+  for (let ei = 0; ei < 5; ei++) {
     const picked = [];
     for (const raw of pools[ei]) {
       if (picked.length >= 3) break;
@@ -369,72 +383,119 @@ function buildEditionTitlePool(item, body, province, topicTag) {
     }
     result.push(picked);
   }
-  return result; // Array[4] of Array[3] strictly non-overlapping titles!
+  return result; // Array[5] of Array[3] strictly non-overlapping titles!
+}
+
+function splitToAtLeastThreeParas(paras) {
+  const out = [...paras];
+  while (out.length < 3) {
+    let bestIdx = -1;
+    let bestLen = 0;
+    for (let i = 0; i < out.length; i++) {
+      if (out[i].length > bestLen) {
+        bestLen = out[i].length;
+        bestIdx = i;
+      }
+    }
+    if (bestIdx < 0 || bestLen < 60) break;
+    const p = out[bestIdx];
+    const mid = Math.floor(p.length / 2);
+    let splitPos = -1;
+    for (let d = 0; d < p.length / 2; d++) {
+      if (mid + d < p.length - 16 && /[。！；]/.test(p[mid + d])) { splitPos = mid + d + 1; break; }
+      if (mid - d > 16 && /[。！；]/.test(p[mid - d])) { splitPos = mid - d + 1; break; }
+    }
+    if (splitPos <= 16 || splitPos >= p.length - 16) break;
+    const left = p.slice(0, splitPos).trim();
+    const right = p.slice(splitPos).trim();
+    if (left.length < 14 || right.length < 14) break;
+    out.splice(bestIdx, 1, left, right);
+  }
+  return out;
+}
+
+function pickReorderedParas(coreParas, orderIndices) {
+  const used = new Set();
+  const res = [];
+  for (const idx of orderIndices) {
+    if (idx >= 0 && idx < coreParas.length && !used.has(idx)) {
+      res.push(coreParas[idx]);
+      used.add(idx);
+    }
+  }
+  for (let i = 0; i < coreParas.length; i++) {
+    if (!used.has(i)) res.push(coreParas[i]);
+  }
+  return res;
 }
 
 function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag, editionTitleSets = null) {
-  const paras = String(baseBody || '')
+  const rawParas = String(baseBody || '')
     .split(/\n+/)
     .map(p => p.trim())
     .filter(p => p.length >= 16);
+  const paras = splitToAtLeastThreeParas(rawParas);
   const prov = (province && province !== '全国') ? province : '我国中东部';
   const t1 = (editionTitleSets && editionTitleSets[0] && editionTitleSets[0][0]) || (titles && titles[0]) || `${prov}最新天气变化提醒`;
   const t2 = (editionTitleSets && editionTitleSets[1] && editionTitleSets[1][0]) || (titles && titles[1]) || t1;
   const t3 = (editionTitleSets && editionTitleSets[2] && editionTitleSets[2][0]) || (titles && titles[2]) || t1;
+  const t4Raw = (editionTitleSets && editionTitleSets[3] && editionTitleSets[3][0])
+    || `${prov}先阴冷后转晴，未来三天天气拐点拆解`;
+  const t4 = trimToTitleLen(t4Raw, 28);
+  const t5Raw = (editionTitleSets && editionTitleSets[4] && editionTitleSets[4][0])
+    || `随手记个${prov}天气备忘，接下来两天早晚挺冻人`;
+  const t5 = trimToTitleLen(t5Raw, 28);
 
-  // 一创：实况预警版（客观气象时间线 + 清晰落区与防寒收尾）
-  const v1Body = paras.join('\n\n');
-
-  // 二创：出行穿衣指南版（先讲体感与通勤/行车影响，再倒推具体天气节奏，彻底重组段落结构）
-  const pMid = paras.slice(1, Math.max(2, paras.length - 1));
-  const pLead = paras[0] || '';
-  const pTail = paras.length >= 2 ? paras[paras.length - 1] : '';
   const hasSnow = /暴雪|大雪|降雪|积雪|雨夹雪|冻雨/.test(baseBody);
   const hasWind = /大风|阵风|级/.test(baseBody);
+
+  // 5 strictly distinct paragraph orders + 5 strictly distinct human styles (ZERO duplicate orderings, declarative endings only!)
+  // 一创：实况预警版 — 顺序 [0, 1, 2, ...]（客观气象时间线 + 清晰落区与防寒收尾）
+  const v1Paras = pickReorderedParas(paras, [0, 1, 2]);
+  const v1Body = v1Paras.join('\n\n');
+
+  // 二创：出行穿衣指南版 — 顺序 [1, 2, 0, ...]（先抛通勤行车与穿衣体感，再讲中段过程与冷暖尾声，最后回溯成因）
   const v2Open = hasSnow
     ? `明后两天在${prov}出门通勤或打算跑高速的朋友，务必要把防滑防冻放在第一位。眼下这轮雨雪降温不是普通小波动，路面湿滑结冰和体感骤冷会直接打乱早晚行程。`
     : (hasWind
       ? `近期在${prov}早出晚归的朋友，出门前千万别只扫一眼最高温度，风寒叠加湿冷往往比预报数字更“扎人”，穿衣一定要把防风保暖做足。`
       : `接下来两天${prov}的冷暖节奏变化很快，早上出门和午后体感落差明显，提前摸清这轮天气拐点，穿衣带伞才不容易措手不及。`);
-  const v2Body = [
-    v2Open,
-    pMid[0] || pLead,
-    pLead && pMid[0] ? pLead : (pMid[1] || ''),
-    pTail || (hasSnow
-      ? `出行建议很实在：尽量避开清晨和深夜桥面暗冰高发时段，能选轨交高铁少走山区弯道；家里有老人小孩的记得采用分层洋葱穿衣，护好头颈与脚踝。`
-      : `生活提醒一句：早晚温差大，防风外套和保暖内搭别急着收，随时留意当地气象台临近滚动更新，安全稳妥过周末。`),
-  ].filter(Boolean).join('\n\n');
+  const v2Close = hasSnow
+    ? `出行建议很实在：尽量避开清晨和深夜桥面暗冰高发时段，能选轨交高铁少走山区弯道；家里有老人小孩的记得采用分层洋葱穿衣，护好头颈与脚踝。`
+    : `生活提醒一句：早晚温差大，防风外套和保暖内搭别急着收，随时留意当地气象台临近滚动更新，安全稳妥安排行程。`;
+  const v2Body = [v2Open, ...pickReorderedParas(paras, [1, 2, 0]), v2Close].filter(Boolean).join('\n\n');
 
-  // 三创：接地气唠嗑 / 居家农事版（第一人称生活化口吻 + 居家/大棚/老人防护视角）
+  // 三创：接地气居家版 — 顺序 [2, 0, 1, ...]（唠家常口吻，先说落地结果与影响，再补开头和过程，落脚老人与居家防寒）
   const v3Open = `说句实在话，这几天刷到${prov}的最新天气走势，确实得给家里人和身边朋友提个醒——这一波冷空气带着明显${topicTag || '降温变化'}下来，可不能拿普通天冷去硬扛。`;
-  const v3Mid = paras.length >= 3
-    ? `${paras[1]}\n\n${paras[0]}`
-    : (paras[0] || '');
   const v3Close = hasSnow
     ? `家里老人早晨尽量别赶早出门遛弯，农村和郊区老小区提前把裸露水管、水表裹严实防冻裂；种大棚的农户趁降雪间隙抓紧加固清雪，室内取暖用气用炭一定留好通风口，平平安安熬过这波强冷天气。`
     : `早晚降温最容易让人着凉感冒，有基础病的老人记得按时服药、等日出回温再活动；阳台花盆杂物提前收好，室内取暖多注意通风安全，照顾好自己和家人最要紧。`;
-  const v3Body = [v3Open, v3Mid, v3Close].filter(Boolean).join('\n\n');
+  const v3Body = [v3Open, ...pickReorderedParas(paras, [2, 0, 1]), v3Close].filter(Boolean).join('\n\n');
 
-  // 四创：趋势对比 / 问答视角版（先抛出体感反差或南北/前后对比，再给出节奏与建议）
-  const t4Raw = (editionTitleSets && editionTitleSets[3] && editionTitleSets[3][0])
-    || (hasSnow ? `${prov}这轮雪何时转晴？未来三天降温节奏梳理` : `${prov}先阴冷后转晴，未来三天天气拐点拆解`);
-  const t4 = trimToTitleLen(t4Raw, 28);
+  // 四创：趋势对比版 — 顺序 [2, 1, 0, ...]（彻底倒叙结构：先看拐点收尾与前后对比，再倒推过程与当前实况）
   const v4Open = hasSnow
-    ? `不少${prov}朋友都在问：这轮降雪降温到底会不会比前几天更难熬？把最新气象节奏拆开看，核心其实集中在接下来48小时的降水转换和夜间低温上。`
-    : `这两天${prov}天气起伏让人捉摸不透，到底该加厚衣服还是等回暖？对照未来几天的气温和风雨走势，几个关键时间节点非常明确。`;
-  const v4Mid = paras.length >= 2
-    ? `${paras[0]}\n\n${paras[paras.length - 1]}`
-    : (paras[0] || '');
-  const v4Tail = paras.length >= 3
-    ? paras[1]
-    : `总的来看，这轮冷空气节奏快、早晚寒意实，周末安排出行和日常穿衣提前留出余量最稳妥。`;
-  const v4Body = [v4Open, v4Mid, v4Tail].filter(Boolean).join('\n\n');
+    ? `不少${prov}朋友都在关心这轮降雪降温到底会不会比前几天更难熬，把最新气象节奏倒着拆开看，核心其实集中在接下来48小时的降水转换和夜间低温上。`
+    : `这两天${prov}天气起伏让人捉摸不透，对照前后几天的气温和风雨走势，几个关键降温与转折时间节点已经非常明确。`;
+  const v4Close = `把这几天的变化连起来看，这轮冷空气节奏快、早晚寒意实，安排出行和换衣提前留出余量最稳妥。`;
+  const v4Body = [v4Open, ...pickReorderedParas(paras, [2, 1, 0]), v4Close].filter(Boolean).join('\n\n');
+
+  // 五创：邻家手记版 — 顺序 [1, 0, 2, ...]（普通人翻笔记聊天口吻，先拎最直观的中段变化，再聊前因与后续提醒）
+  const v5Open = hasSnow
+    ? `刚翻完${prov}这几天的预报图，忍不住随手记几笔重点。这一轮雨雪和降温凑在一块，体感上比前两天会一下子沉下来，早晚出门真得提前备好厚衣服和防滑鞋。`
+    : (hasWind
+      ? `刚刷完${prov}最新的气温和大风预报，随手整理个小备忘。看着白天似乎还能扛，可北风一刮加上早晚降温，出门穿少了真容易冻得发抖。`
+      : `刚才仔细看了遍${prov}接下来几天的天气变化，随手记下来提醒身边人。这波冷暖切换挺利索，早上出门和下班回家的体感完全是两码事。`);
+  const v5Close = hasSnow
+    ? `顺手记个小提醒：早上赶路提前十分钟出门，电动车和开车都把车速放慢点，手套围巾随身带着，少冻着少滑倒比啥都强。`
+    : `顺手记个小提醒：厚外套和雨具放在玄关顺手的位置，早晚温差最容易勾起感冒，照顾好冷暖细节，日子过得才踏实。`;
+  const v5Body = [v5Open, ...pickReorderedParas(paras, [1, 0, 2]), v5Close].filter(Boolean).join('\n\n');
 
   return [
-    { key: 'v1', label: '一创 · 实况预警版', title: t1, titles: (editionTitleSets && editionTitleSets[0]) || [t1], body: v1Body },
-    { key: 'v2', label: '二创 · 出行穿衣版', title: t2, titles: (editionTitleSets && editionTitleSets[1]) || [t2], body: v2Body },
-    { key: 'v3', label: '三创 · 接地气居家版', title: t3, titles: (editionTitleSets && editionTitleSets[2]) || [t3], body: v3Body },
-    { key: 'v4', label: '四创 · 趋势对比版', title: t4, titles: (editionTitleSets && editionTitleSets[3]) || [t4], body: v4Body },
+    { key: 'v1', label: '一创 · 实况预警版', paraOrder: '0-1-2', title: t1, titles: (editionTitleSets && editionTitleSets[0]) || [t1], body: v1Body },
+    { key: 'v2', label: '二创 · 出行穿衣版', paraOrder: '1-2-0', title: t2, titles: (editionTitleSets && editionTitleSets[1]) || [t2], body: v2Body },
+    { key: 'v3', label: '三创 · 接地气居家版', paraOrder: '2-0-1', title: t3, titles: (editionTitleSets && editionTitleSets[2]) || [t3], body: v3Body },
+    { key: 'v4', label: '四创 · 趋势对比版', paraOrder: '2-1-0', title: t4, titles: (editionTitleSets && editionTitleSets[3]) || [t4], body: v4Body },
+    { key: 'v5', label: '五创 · 邻家手记版', paraOrder: '1-0-2', title: t5, titles: (editionTitleSets && editionTitleSets[4]) || [t5], body: v5Body },
   ];
 }
 
@@ -659,29 +720,56 @@ function getTodayLedgerProvinces(accountId, dateStr) {
   return provs;
 }
 
-async function downloadValidImages(ctx, page, urls, outDir, usedImgHashes) {
+async function fetchSameDayNmcFallbackUrls(ctx) {
+  const pages = [
+    'https://www.nmc.cn/publish/precipitation/1-day.html',
+    'https://www.nmc.cn/publish/temperature/low/24hour.html',
+    'https://www.nmc.cn/publish/temperature/hight/24hour.html',
+    'https://www.nmc.cn/publish/precipitation/2-day.html',
+  ];
+  const urls = [];
+  for (const pUrl of pages) {
+    try {
+      const resp = await ctx.request.get(pUrl, {
+        timeout: 9000,
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+      });
+      if (!resp.ok()) continue;
+      const html = await resp.text();
+      const hits = [...html.matchAll(/https?:\/\/image\.nmc\.cn\/product\/[^\s"'<>]+\.(?:png|jpg|PNG|JPG)/g)].map(m => m[0]);
+      for (const h of hits) {
+        if (!urls.includes(h)) {
+          urls.push(h);
+          break;
+        }
+      }
+    } catch {}
+  }
+  return urls;
+}
+
+async function downloadValidImages(ctx, page, urls, outDir, usedImgHashes, maxCount = 4, fallbackUrls = []) {
   fs.mkdirSync(outDir, { recursive: true });
   const saved = [];
-  for (const u of urls) {
-    if (saved.length >= 3) break;
-    if (!u || !u.startsWith('http')) continue;
-    if (/avatar|emoji|icon|logo|qrcode|erweima|gif(\?|$)/i.test(u)) continue;
+  const storyHashes = new Set();
+
+  async function tryOne(u, allowCrossStoryReuse = false) {
+    if (!u || !u.startsWith('http')) return;
+    if (/avatar|emoji|icon|logo|qrcode|erweima|gif(\?|$)/i.test(u)) return;
     try {
-      // Download via Playwright ctx.request (Node.js side — ZERO browser CORS blocks, inherits cookies!)
       const resp = await ctx.request.get(u, {
         timeout: 12000,
         headers: {
-          Referer: 'https://www.toutiao.com/',
+          Referer: u.includes('nmc.cn') ? 'https://www.nmc.cn/' : 'https://www.toutiao.com/',
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
         },
       });
-      if (!resp.ok()) continue;
+      if (!resp.ok()) return;
       const buf = await resp.body();
-      if (!buf || buf.length < 8000) continue;
+      if (!buf || buf.length < 8000) return;
       const ct = (resp.headers()['content-type'] || 'image/jpeg').split(';')[0].trim();
       const srcDataUrl = `data:${ct.startsWith('image/') ? ct : 'image/jpeg'};base64,${buf.toString('base64')}`;
 
-      // Decode & quality-check any format (JPEG/PNG/WebP/HEIC-supported) to crisp JPEG via local canvas (same-origin = ZERO CORS!)
       const b64 = await page.evaluate(async (dataUrlIn) => {
         try {
           const r = await fetch(dataUrlIn);
@@ -723,12 +811,14 @@ async function downloadValidImages(ctx, page, urls, outDir, usedImgHashes) {
           return null;
         }
       }, srcDataUrl);
-      if (!b64 || !b64.dataUrl) continue;
+      if (!b64 || !b64.dataUrl) return;
       const raw = Buffer.from(b64.dataUrl.replace(/^data:image\/jpeg;base64,/, ''), 'base64');
-      if (raw.length < 10000) continue;
+      if (raw.length < 10000) return;
       const hash = crypto.createHash('md5').update(raw).digest('hex');
-      if (usedImgHashes.has(hash)) continue;
-      usedImgHashes.add(hash);
+      if (storyHashes.has(hash)) return;
+      if (!allowCrossStoryReuse && usedImgHashes.has(hash)) return;
+      storyHashes.add(hash);
+      if (!allowCrossStoryReuse) usedImgHashes.add(hash);
 
       const idx = saved.length + 1;
       const filePath = path.join(outDir, `img_${idx}.jpg`);
@@ -742,6 +832,18 @@ async function downloadValidImages(ctx, page, urls, outDir, usedImgHashes) {
         hash,
       });
     } catch {}
+  }
+
+  for (const u of urls) {
+    if (saved.length >= maxCount) break;
+    await tryOne(u, false);
+  }
+  // If source article has fewer than 3 valid images, pad cleanly with live same-day NMC weather maps so every edition has >= 3 images!
+  if (saved.length < 3 && Array.isArray(fallbackUrls) && fallbackUrls.length > 0) {
+    for (const fu of fallbackUrls) {
+      if (saved.length >= 3) break;
+      await tryOne(fu, true);
+    }
   }
   return saved;
 }
@@ -837,7 +939,8 @@ async function main() {
       // Skip pure video posts with no text
       if (it.has_video && !it.article_type && Number(it.video_duration || 0) > 0 && !it.abstract) return;
       const source = String(it.source || it.media_name || it.user_info?.name || '').trim();
-      if (!source || source === '弈思录' || source === '晴雨观象记' || source === '悠小星随记' || source === '周远聊天气') return;
+      const ownNames = new Set((cfg.accounts || []).flatMap(a => [a.name, a.targetNickname]).filter(Boolean));
+      if (!source || ownNames.has(source)) return;
       // Strictly filter out official media / newspapers / TV / government / blue-V institutional accounts (personal accounts ONLY!)
       if (isOfficialOrMediaAccount(it, source)) return;
 
@@ -1231,10 +1334,15 @@ async function main() {
       }
 
       // Download images ONCE per source story, then fan out N distinct original creative editions (1 per active account!)
+      // Strictly enforce >= 3 images per article (auto-padding from same-day official NMC charts if a source has 1-2 images)
+      const minImgsRequired = Math.max(3, Number(cfg.globalRules?.minImagesPerArticle || 3));
+      const nmcFallbackUrls = dryRun ? [] : await fetchSameDayNmcFallbackUrls(ctx);
       const styleState = { lastStyle: '', usedCounts: {}, exclaimCount: 0, digitStartCount: 0 };
       const usedImgHashes = new Set();
       const createdArticles = [];
       const multiCreation = cfg.globalRules?.multiCreationPerStory !== false;
+      const IMG_ORDERS_3 = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [1, 0, 2], [2, 1, 0]];
+      const IMG_ORDERS_4 = [[0, 1, 2], [1, 2, 3], [2, 3, 0], [3, 0, 1], [1, 3, 2]];
 
       for (let i = 0; i < selectedStories.length; i++) {
         const item = selectedStories[i];
@@ -1243,8 +1351,11 @@ async function main() {
 
         let baseImgs = [];
         if (!dryRun) {
-          baseImgs = await downloadValidImages(ctx, page, item.allImgUrls, baseImgDir, usedImgHashes);
-          if (!baseImgs.length) continue;
+          baseImgs = await downloadValidImages(ctx, page, item.allImgUrls, baseImgDir, usedImgHashes, 4, nmcFallbackUrls);
+          if (baseImgs.length < minImgsRequired) {
+            try { fs.rmSync(baseImgDir, { recursive: true, force: true }); } catch {}
+            continue;
+          }
         }
 
         const { titles, primaryStyle } = generateDiverseTitles(item, item.body, item.province, item.topicTag, styleState);
@@ -1263,10 +1374,10 @@ async function main() {
           const relImgs = [];
           if (!dryRun) {
             fs.mkdirSync(accImgDir, { recursive: true });
-            // Rotate cover/image order per account edition so the 4 accounts don't even show the same cover photo!
-            const imgOrder = baseImgs.length >= 3
-              ? [[0, 1, 2], [1, 2, 0], [2, 0, 1], [1, 0, 2]][edIdx % 4]
-              : (baseImgs.length === 2 ? [[0, 1], [1, 0], [0, 1], [1, 0]][edIdx % 4] : [0]);
+            // Rotate cover/image order across 5 completely distinct sequences so 5 accounts NEVER share the same image order!
+            const imgOrder = baseImgs.length >= 4
+              ? IMG_ORDERS_4[edIdx % IMG_ORDERS_4.length]
+              : IMG_ORDERS_3[edIdx % IMG_ORDERS_3.length];
             for (let k = 0; k < imgOrder.length; k++) {
               const srcObj = baseImgs[imgOrder[k]];
               if (!srcObj) continue;
@@ -1277,7 +1388,7 @@ async function main() {
                 relImgs.push(`images/${aid}/${dstName}`);
               }
             }
-            if (!relImgs.length) continue;
+            if (relImgs.length < minImgsRequired) continue;
           }
 
           // Strictly 3 completely unique, non-overlapping titles owned ONLY by this edition (ZERO cross-account overlap!)

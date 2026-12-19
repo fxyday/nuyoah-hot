@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-19 09:46:26",
+  "updatedAt": "2026-12-19 10:16:28",
   "latestDate": "2026-12-19",
   "reviews": [
     {
       "date": "2026-12-19",
-      "generatedAt": "2026-12-19 09:46:26",
+      "generatedAt": "2026-12-19 10:16:28",
       "overallTrend": "DECLINING",
       "summary": {
         "activeAccounts": 4,
-        "totalArticles": 6,
+        "totalArticles": 16,
         "totalReads": 0,
         "totalImpressions": 0,
         "avgCtr": 0
@@ -24,7 +24,7 @@
           "vsPrevDayPct": null,
           "vsPrev3Pct": -100,
           "today": {
-            "total": 3,
+            "total": 6,
             "reads": 0,
             "impressions": 0,
             "avgReads": 0,
@@ -34,11 +34,11 @@
             "t5k": 0,
             "t1k": 0,
             "t100": 0,
-            "tLow": 3,
+            "tLow": 6,
             "ge1kRate": 0,
             "firstPubRate": 0,
             "pushedRate": 0,
-            "titleNumRate": 66.7,
+            "titleNumRate": 83.3,
             "tripleImgRate": 100
           },
           "baseline": {
@@ -102,15 +102,6 @@
           ],
           "lowArticles": [
             {
-              "title": "重庆高海拔山区跌至零下12℃，今夜明晨迎大到暴雪",
-              "province": "重庆",
-              "time": "09:43",
-              "reads": 0,
-              "impressions": 0,
-              "ctr": 0,
-              "firstPub": false
-            },
-            {
               "title": "南京合肥一早提前飘雪，上午短暂减弱后强雪再来",
               "province": "江苏",
               "time": "09:36",
@@ -123,6 +114,33 @@
               "title": "韶关清远高海拔山区跌至零下5℃，广东21日迎过程最冷晨",
               "province": "广东",
               "time": "09:30",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "陕西降雪19日渐歇，西安20至21日晨将跌至零下6℃",
+              "province": "陕西",
+              "time": "10:15",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "长沙初雪落定！19日白天中到大雪，宁乡望城北部防暴雪",
+              "province": "湖南",
+              "time": "10:02",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "浙江迎今冬首场大范围雨雪，浙西北山区积雪或达25厘米",
+              "province": "浙江",
+              "time": "09:53",
               "reads": 0,
               "impressions": 0,
               "ctr": 0,
@@ -156,21 +174,48 @@
               "ge1k": 0,
               "avgReads": 0,
               "ctr": 0
+            },
+            {
+              "province": "陕西",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            },
+            {
+              "province": "湖南",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
             }
           ],
-          "anomalies": [],
+          "anomalies": [
+            {
+              "type": "ZERO_READ_STREAK",
+              "severity": "HIGH",
+              "count": 6,
+              "timeSpan": "09:30~10:15",
+              "summary": "⚠️ 连续 6 篇文章 0 阅读（09:30~10:15），说明该批次冷启动几乎被完全冻结。",
+              "remedy": "检查该批次是否存在同质标题/密集连发/非爆款模板内容，次日优先采用头条真实高阅读爆文并拉长发稿间隔。"
+            }
+          ],
           "causes": [
+            "⚠️ 连续 6 篇文章 0 阅读（09:30~10:15），说明该批次冷启动几乎被完全冻结。",
             "头条首发率仅 0%（低于 100% 红线），未开首发的篇目在推荐池权重明显吃亏。",
-            "篇均展现 0 较前3日均值 2000 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
-            "标题含确定性数字比例仅 66.7%，缺少具体温度/天数/风力锚点会削弱点击欲望。"
+            "篇均展现 0 较前3日均值 2000 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。"
           ],
           "strengths": [
             "严格 3 图排版与三图封面执行率达 100%，有效提升信息流占位与点击率。"
           ],
           "nextActions": [
+            "检查该批次是否存在同质标题/密集连发/非爆款模板内容，次日优先采用头条真实高阅读爆文并拉长发稿间隔。",
             "严格保证明日 100% 勾选「头条首发」与「同时发布微头条」。",
-            "次日继续将 70% 名额锁死在历史高展现省份，避开连续两天阅读 <100 的冷门省；同时次日早间再复核今日傍晚稿的二次发酵数据。",
-            "每条主标题严格带 1~2 个真实有效的确定性数字（不虚构、不堆砌）。"
+            "次日继续将 70% 名额锁死在历史高展现省份，避开连续两天阅读 <100 的冷门省；同时次日早间再复核今日傍晚稿的二次发酵数据。"
           ]
         },
         {
@@ -183,7 +228,7 @@
           "vsPrevDayPct": -100,
           "vsPrev3Pct": -100,
           "today": {
-            "total": 3,
+            "total": 6,
             "reads": 0,
             "impressions": 0,
             "avgReads": 0,
@@ -193,12 +238,12 @@
             "t5k": 0,
             "t1k": 0,
             "t100": 0,
-            "tLow": 3,
+            "tLow": 6,
             "ge1kRate": 0,
             "firstPubRate": 0,
             "pushedRate": 0,
-            "titleNumRate": 33.3,
-            "tripleImgRate": 66.7
+            "titleNumRate": 66.7,
+            "tripleImgRate": 83.3
           },
           "baseline": {
             "prevDayDate": "2026-12-17",
@@ -262,15 +307,6 @@
           ],
           "lowArticles": [
             {
-              "title": "今早被窗外大雪叫醒，南京合肥今明通勤防暗冰打滑",
-              "province": "江苏",
-              "time": "09:40",
-              "reads": 0,
-              "impressions": 0,
-              "ctr": 0,
-              "firstPub": false
-            },
-            {
               "title": "往骨头里钻的湿冷来了！广州19日中午起大风降温7到9℃",
               "province": "广东",
               "time": "09:34",
@@ -283,6 +319,218 @@
               "title": "才晒三天太阳别急着收棉被！大暖后寒潮反扑落差更吓人",
               "province": "全国/其他",
               "time": "09:27",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "19日长沙早高峰注意！雨转冻雨加中到大雪桥面易结冰",
+              "province": "湖南",
+              "time": "10:11",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "19日傍晚起浙江路况复杂，山区高速谨防暴雪和冻雨",
+              "province": "浙江",
+              "time": "09:58",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "计划进重庆山区赏雪别冒进，海拔800米以上防暴雪封路",
+              "province": "重庆",
+              "time": "09:50",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            }
+          ],
+          "winningProvinces": [
+            {
+              "province": "江苏",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            },
+            {
+              "province": "广东",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            },
+            {
+              "province": "全国/其他",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            },
+            {
+              "province": "湖南",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            },
+            {
+              "province": "浙江",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            }
+          ],
+          "anomalies": [
+            {
+              "type": "ZERO_READ_STREAK",
+              "severity": "HIGH",
+              "count": 6,
+              "timeSpan": "09:27~10:11",
+              "summary": "⚠️ 连续 6 篇文章 0 阅读（09:27~10:11），说明该批次冷启动几乎被完全冻结。",
+              "remedy": "检查该批次是否存在同质标题/密集连发/非爆款模板内容，次日优先采用头条真实高阅读爆文并拉长发稿间隔。"
+            }
+          ],
+          "causes": [
+            "⚠️ 连续 6 篇文章 0 阅读（09:27~10:11），说明该批次冷启动几乎被完全冻结。",
+            "头条首发率仅 0%（低于 100% 红线），未开首发的篇目在推荐池权重明显吃亏。",
+            "篇均展现 0 较前2日均值 395 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
+            "标题含确定性数字比例仅 66.7%，缺少具体温度/天数/风力锚点会削弱点击欲望。"
+          ],
+          "strengths": [
+            "严格 3 图排版与三图封面执行率达 83.3%，有效提升信息流占位与点击率。"
+          ],
+          "nextActions": [
+            "检查该批次是否存在同质标题/密集连发/非爆款模板内容，次日优先采用头条真实高阅读爆文并拉长发稿间隔。",
+            "严格保证明日 100% 勾选「头条首发」与「同时发布微头条」。",
+            "次日继续将 70% 名额锁死在历史高展现省份，避开连续两天阅读 <100 的冷门省；同时次日早间再复核今日傍晚稿的二次发酵数据。",
+            "每条主标题严格带 1~2 个真实有效的确定性数字（不虚构、不堆砌）。"
+          ]
+        },
+        {
+          "accountId": "acc_3",
+          "accountName": "悠小星随记",
+          "trialMode": false,
+          "date": "2026-12-19",
+          "trend": "DECLINING",
+          "trendLabel": "下滑预警（需针对性整改）",
+          "vsPrevDayPct": -100,
+          "vsPrev3Pct": -100,
+          "today": {
+            "total": 3,
+            "reads": 0,
+            "impressions": 0,
+            "avgReads": 0,
+            "avgImpressions": 0,
+            "ctr": 0,
+            "t10k": 0,
+            "t5k": 0,
+            "t1k": 0,
+            "t100": 0,
+            "tLow": 3,
+            "ge1kRate": 0,
+            "firstPubRate": 0,
+            "pushedRate": 0,
+            "titleNumRate": 33.3,
+            "tripleImgRate": 66.7
+          },
+          "baseline": {
+            "prevDayDate": "2026-12-18",
+            "prevDayAvgReads": 65,
+            "prevDayReads": 1371,
+            "prev3Avg": {
+              "days": 1,
+              "dates": [
+                "2026-12-18"
+              ],
+              "avgDailyArts": 21,
+              "avgDailyReads": 1371,
+              "avgReadsPerArt": 65,
+              "avgImpressionsPerArt": 579,
+              "avgCtr": 11.28,
+              "avgGe1kRate": 4.8
+            }
+          },
+          "topHits": [
+            {
+              "title": "南京合肥直接落雪没下冷雨，今夜降温比早上更冻人",
+              "province": "江苏",
+              "time": "10:08",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false,
+              "pushed": false,
+              "features": []
+            },
+            {
+              "title": "广东5℃为何比北方零下还难熬？这波湿冷真要穿秋裤羽绒服",
+              "province": "广东",
+              "time": "09:56",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false,
+              "pushed": false,
+              "features": [
+                "具体温度℃"
+              ]
+            },
+            {
+              "title": "别被“暖冬”俩字骗了！底温越高冷空气一来越容易冻病",
+              "province": "全国/其他",
+              "time": "09:47",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false,
+              "pushed": false,
+              "features": [
+                "感叹号切分悬念"
+              ]
+            }
+          ],
+          "lowArticles": [
+            {
+              "title": "南京合肥直接落雪没下冷雨，今夜降温比早上更冻人",
+              "province": "江苏",
+              "time": "10:08",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "广东5℃为何比北方零下还难熬？这波湿冷真要穿秋裤羽绒服",
+              "province": "广东",
+              "time": "09:56",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "别被“暖冬”俩字骗了！底温越高冷空气一来越容易冻病",
+              "province": "全国/其他",
+              "time": "09:47",
               "reads": 0,
               "impressions": 0,
               "ctr": 0,
@@ -321,7 +569,7 @@
           "anomalies": [],
           "causes": [
             "头条首发率仅 0%（低于 100% 红线），未开首发的篇目在推荐池权重明显吃亏。",
-            "篇均展现 0 较前2日均值 395 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
+            "篇均展现 0 较前1日均值 579 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
             "今日正文严格 3 图率仅 66.7%，部分文章不足 3 图导致无法启用「三图封面」展示位。",
             "标题含确定性数字比例仅 33.3%，缺少具体温度/天数/风力锚点会削弱点击欲望。"
           ],
@@ -334,72 +582,16 @@
           ]
         },
         {
-          "accountId": "acc_3",
-          "accountName": "悠小星随记",
-          "trialMode": false,
-          "date": "2026-12-19",
-          "trend": "NO_DATA",
-          "trendLabel": "今日暂无发文",
-          "vsPrevDayPct": null,
-          "vsPrev3Pct": null,
-          "today": {
-            "total": 0,
-            "reads": 0,
-            "impressions": 0,
-            "avgReads": 0,
-            "avgImpressions": 0,
-            "ctr": 0,
-            "t10k": 0,
-            "t5k": 0,
-            "t1k": 0,
-            "t100": 0,
-            "tLow": 0,
-            "ge1kRate": 0,
-            "firstPubRate": 0,
-            "pushedRate": 0,
-            "titleNumRate": 0,
-            "tripleImgRate": null
-          },
-          "baseline": {
-            "prevDayDate": "2026-12-18",
-            "prevDayAvgReads": 60,
-            "prevDayReads": 1267,
-            "prev3Avg": {
-              "days": 1,
-              "dates": [
-                "2026-12-18"
-              ],
-              "avgDailyArts": 21,
-              "avgDailyReads": 1267,
-              "avgReadsPerArt": 60,
-              "avgImpressionsPerArt": 558,
-              "avgCtr": 10.81,
-              "avgGe1kRate": 4.8
-            }
-          },
-          "topHits": [],
-          "lowArticles": [],
-          "winningProvinces": [],
-          "anomalies": [],
-          "causes": [
-            "今日尚未监测到已发布的图文数据（请确认定时任务开关与账号登录状态）。"
-          ],
-          "strengths": [],
-          "nextActions": [
-            "检查自动化任务开关与浏览器登录态，确保明日按时发稿。"
-          ]
-        },
-        {
           "accountId": "acc_4",
           "accountName": "周远聊天气",
           "trialMode": false,
           "date": "2026-12-19",
-          "trend": "NO_DATA",
-          "trendLabel": "今日暂无发文",
-          "vsPrevDayPct": null,
-          "vsPrev3Pct": null,
+          "trend": "DECLINING",
+          "trendLabel": "下滑预警（需针对性整改）",
+          "vsPrevDayPct": -100,
+          "vsPrev3Pct": -100,
           "today": {
-            "total": 0,
+            "total": 1,
             "reads": 0,
             "impressions": 0,
             "avgReads": 0,
@@ -409,12 +601,12 @@
             "t5k": 0,
             "t1k": 0,
             "t100": 0,
-            "tLow": 0,
+            "tLow": 1,
             "ge1kRate": 0,
             "firstPubRate": 0,
             "pushedRate": 0,
             "titleNumRate": 0,
-            "tripleImgRate": null
+            "tripleImgRate": 0
           },
           "baseline": {
             "prevDayDate": "2026-12-18",
@@ -433,16 +625,56 @@
               "avgGe1kRate": 0
             }
           },
-          "topHits": [],
-          "lowArticles": [],
-          "winningProvinces": [],
+          "topHits": [
+            {
+              "title": "为什么暖冬年份寒潮次数反倒更多？气象专家讲透底层逻辑",
+              "province": "全国/其他",
+              "time": "10:05",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false,
+              "pushed": false,
+              "features": [
+                "强灾害相态词"
+              ]
+            }
+          ],
+          "lowArticles": [
+            {
+              "title": "为什么暖冬年份寒潮次数反倒更多？气象专家讲透底层逻辑",
+              "province": "全国/其他",
+              "time": "10:05",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            }
+          ],
+          "winningProvinces": [
+            {
+              "province": "全国/其他",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            }
+          ],
           "anomalies": [],
           "causes": [
-            "今日尚未监测到已发布的图文数据（请确认定时任务开关与账号登录状态）。"
+            "头条首发率仅 0%（低于 100% 红线），未开首发的篇目在推荐池权重明显吃亏。",
+            "篇均展现 0 较前1日均值 4543 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
+            "今日正文严格 3 图率仅 0%，部分文章不足 3 图导致无法启用「三图封面」展示位。",
+            "标题含确定性数字比例仅 0%，缺少具体温度/天数/风力锚点会削弱点击欲望。"
           ],
           "strengths": [],
           "nextActions": [
-            "检查自动化任务开关与浏览器登录态，确保明日按时发稿。"
+            "严格保证明日 100% 勾选「头条首发」与「同时发布微头条」。",
+            "次日继续将 70% 名额锁死在历史高展现省份，避开连续两天阅读 <100 的冷门省；同时次日早间再复核今日傍晚稿的二次发酵数据。",
+            "明日每篇强制配足正好 3 张高清无水印横图（绝不发 4 张、尽量不少于 3 张），全面启用「三图」封面展示。",
+            "每条主标题严格带 1~2 个真实有效的确定性数字（不虚构、不堆砌）。"
           ]
         }
       ]

@@ -297,15 +297,90 @@ function buildFaithfulBodyFromSource(rawText, sourceTitle, sourceName, province)
 
 const WEATHER_FOOD_NOISE_RE = /菜谱|食谱|家宴|吃饺子|吃羊肉|炖三肉|美食日记|清肝明目|润肠通便|补钙|菜贩子|比亚迪|汽车|早市|俄罗斯|旅游攻略|民宿|酒店|甲流|流感|中医|发痒|癌症|肿瘤|糖尿病|高血压|降压药|养生|体检|医院/;
 
-function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag) {
+function buildEditionTitlePool(item, body, province, topicTag) {
+  const srcTitle = String(item.title || '').trim();
+  const prov = (province && province !== '全国') ? province : '多地';
+  const rawText = `${srcTitle} ${String(body || '').slice(0, 600)}`;
+
+  // Extract concrete real local anchors (cities, temps, snow/rain, dates, wind)
+  const tempHit = rawText.match(/(?:零下|-)\s*\d+(?:\.\d+)?\s*[℃度]|降温\d+(?:[-~～至]\d+)?\s*[℃度]|跌至-?\d+(?:\.\d+)?\s*[℃度]|低至-?\d+(?:\.\d+)?\s*[℃度]/);
+  const snowHit = rawText.match(/积雪[^\s，。]{0,6}\d+(?:[-~～]\d+)?\s*厘米|特大暴雪|大暴雪|大到暴雪|中到大雪|暴雪|冻雨|雨夹雪|大到暴雨|暴雨|强冷空气/);
+  const timeHit = rawText.match(/今夜明晨|今夜|今晚|明夜|1[89]日|2[0-3]日|本周末|未来[三两32]天|今明两天/);
+  const windHit = rawText.match(/\d+(?:[-~～]\d+)?级(?:偏北)?大?风|阵风\d+(?:[-~～]\d+)?级/);
+  const cityMatches = rawText.match(/南京|合肥|长沙|广州|深圳|西安|重庆|杭州|湖州|嘉兴|绍兴|武汉|南昌|成都|贵阳|昆明|郑州|济南|青岛|太原|石家庄|沈阳|长春|哈尔滨|福州|厦门|南宁|海口|兰州|银川|乌鲁木齐|上海|北京|天津|苏州|无锡|徐州|安庆|六安|岳阳|常德|宁乡|从化|花都|榆林|宝鸡|汉中/g) || [];
+  const cities = [...new Set(cityMatches)].slice(0, 3);
+  const loc = cities.length >= 2 ? `${cities[0]}、${cities[1]}` : (cities[0] || prov);
+  const tAnchor = timeHit ? timeHit[0] : '今明两天';
+  const sAnchor = snowHit ? snowHit[0] : (topicTag || '强降温');
+  const degAnchor = tempHit ? tempHit[0] : '气温骤降';
+  const wAnchor = windHit ? windHit[0] : '北风明显加大';
+  const hasSnow = /雪|冻雨|结冰/.test(rawText);
+
+  // 4 perspectives × 4 raw candidates each -> pick 3 strictly unique non-overlapping titles per edition (12 total!)
+  const pools = [
+    // v1: 实况预警版 (Factual alert / radar / intensity)
+    [
+      `${loc}最新实况：${tAnchor}${sAnchor}来袭，${degAnchor}`,
+      `${prov}气象预警升级，${tAnchor}${sAnchor}覆盖这些区域`,
+      `${tAnchor}${prov}${sAnchor}进入主力时段，局部${degAnchor}`,
+      `${loc}迎明显${sAnchor}过程，${wAnchor}伴随${degAnchor}`,
+    ],
+    // v2: 出行穿衣版 (Commute / road / clothing)
+    [
+      `${tAnchor}在${loc}出门别大意，${sAnchor}叠加${wAnchor}`,
+      `${prov}早晚通勤提醒：${sAnchor}防路滑，穿衣备好防风衣`,
+      `打算走高速的${prov}朋友留神，${tAnchor}${loc}防湿滑结冰`,
+      `${loc}体感冷过预报数字！${tAnchor}${degAnchor}出行穿衣攻略`,
+    ],
+    // v3: 接地气居家版 (Family / home / elders / practical)
+    [
+      `提醒家里老人：${tAnchor}${prov}${degAnchor}，清晨少赶早出门`,
+      `${loc}这波${sAnchor}挺冻人，家里水管门窗提前检查稳妥`,
+      `给${prov}老乡提个醒：${tAnchor}${sAnchor}过后早晚最冻手`,
+      `${prov}居家防寒记牢三件事，${degAnchor}别拿普通天冷硬扛`,
+    ],
+    // v4: 趋势对比版 (Timeline / turning point / when it ends)
+    [
+      `${prov}这轮${sAnchor}何时收尾？${tAnchor}过后转折点明确`,
+      `${loc}先${hasSnow ? '雨雪' : '阴雨'}后晴冷，未来三天最冷清晨锁定在这天`,
+      `对比前两天反差有多大？${prov}${tAnchor}${degAnchor}走势拆解`,
+      `${prov}冷空气到底还要熬几天？看完这几个时间节点心里有底`,
+    ],
+  ];
+
+  const globalUsed = [];
+  const result = [];
+  for (let ei = 0; ei < 4; ei++) {
+    const picked = [];
+    for (const raw of pools[ei]) {
+      if (picked.length >= 3) break;
+      const t = trimToTitleLen(raw, 28);
+      if (t.length < 10 || t.length > 29) continue;
+      if (globalUsed.some(u => u === t || titleSimilarity(u, t) >= 0.62)) continue;
+      picked.push(t);
+      globalUsed.push(t);
+    }
+    // Fallback if any slot short
+    let fbIdx = 1;
+    while (picked.length < 3) {
+      const fb = trimToTitleLen(`${loc}${tAnchor}天气变化关注（角度${ei + 1}-${fbIdx++}）：${degAnchor}`, 28);
+      picked.push(fb);
+      globalUsed.push(fb);
+    }
+    result.push(picked);
+  }
+  return result; // Array[4] of Array[3] strictly non-overlapping titles!
+}
+
+function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag, editionTitleSets = null) {
   const paras = String(baseBody || '')
     .split(/\n+/)
     .map(p => p.trim())
     .filter(p => p.length >= 16);
   const prov = (province && province !== '全国') ? province : '我国中东部';
-  const t1 = (titles && titles[0]) || `${prov}最新天气变化提醒`;
-  const t2 = (titles && titles[1]) || t1;
-  const t3 = (titles && titles[2]) || t1;
+  const t1 = (editionTitleSets && editionTitleSets[0] && editionTitleSets[0][0]) || (titles && titles[0]) || `${prov}最新天气变化提醒`;
+  const t2 = (editionTitleSets && editionTitleSets[1] && editionTitleSets[1][0]) || (titles && titles[1]) || t1;
+  const t3 = (editionTitleSets && editionTitleSets[2] && editionTitleSets[2][0]) || (titles && titles[2]) || t1;
 
   // 一创：实况预警版（客观气象时间线 + 清晰落区与防寒收尾）
   const v1Body = paras.join('\n\n');
@@ -341,9 +416,8 @@ function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag) 
   const v3Body = [v3Open, v3Mid, v3Close].filter(Boolean).join('\n\n');
 
   // 四创：趋势对比 / 问答视角版（先抛出体感反差或南北/前后对比，再给出节奏与建议）
-  const t4Raw = hasSnow
-    ? `${prov}这轮雪有多猛？核心时段与积雪变化一文看清`
-    : `${prov}先冷后晴还是连阴？未来三天天气拐点拆解`;
+  const t4Raw = (editionTitleSets && editionTitleSets[3] && editionTitleSets[3][0])
+    || (hasSnow ? `${prov}这轮雪何时转晴？未来三天降温节奏梳理` : `${prov}先阴冷后转晴，未来三天天气拐点拆解`);
   const t4 = trimToTitleLen(t4Raw, 28);
   const v4Open = hasSnow
     ? `不少${prov}朋友都在问：这轮降雪降温到底会不会比前几天更难熬？把最新气象节奏拆开看，核心其实集中在接下来48小时的降水转换和夜间低温上。`
@@ -357,10 +431,10 @@ function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag) 
   const v4Body = [v4Open, v4Mid, v4Tail].filter(Boolean).join('\n\n');
 
   return [
-    { key: 'v1', label: '一创 · 实况预警版', title: t1, body: v1Body },
-    { key: 'v2', label: '二创 · 出行穿衣版', title: t2, body: v2Body },
-    { key: 'v3', label: '三创 · 接地气居家版', title: t3, body: v3Body },
-    { key: 'v4', label: '四创 · 趋势对比版', title: t4, body: v4Body },
+    { key: 'v1', label: '一创 · 实况预警版', title: t1, titles: (editionTitleSets && editionTitleSets[0]) || [t1], body: v1Body },
+    { key: 'v2', label: '二创 · 出行穿衣版', title: t2, titles: (editionTitleSets && editionTitleSets[1]) || [t2], body: v2Body },
+    { key: 'v3', label: '三创 · 接地气居家版', title: t3, titles: (editionTitleSets && editionTitleSets[2]) || [t3], body: v3Body },
+    { key: 'v4', label: '四创 · 趋势对比版', title: t4, titles: (editionTitleSets && editionTitleSets[3]) || [t4], body: v4Body },
   ];
 }
 
@@ -1175,7 +1249,8 @@ async function main() {
 
         const { titles, primaryStyle } = generateDiverseTitles(item, item.body, item.province, item.topicTag, styleState);
         const cleanBaseBody = String(item.body || '').replace(/https?:\/\/[^\s，。；、）)]+/gi, '').replace(/\s{2,}/g, ' ').trim();
-        const rewriteVersions = buildMultiVersionWeatherRewrites(cleanBaseBody, titles, item.province, item.topicTag);
+        const editionTitleSets = buildEditionTitlePool(item, cleanBaseBody, item.province, item.topicTag);
+        const rewriteVersions = buildMultiVersionWeatherRewrites(cleanBaseBody, titles, item.province, item.topicTag, editionTitleSets);
         const slotPhase = /^0[0-9]:/.test(slotLabel) ? 'morning' : (/^1[0-3]:/.test(slotLabel) ? 'noon' : 'afternoon');
 
         const targetAccsForStory = multiCreation ? activeAccounts : [activeAccounts[i % activeAccounts.length]];
@@ -1188,8 +1263,14 @@ async function main() {
           const relImgs = [];
           if (!dryRun) {
             fs.mkdirSync(accImgDir, { recursive: true });
-            for (let k = 0; k < baseImgs.length; k++) {
-              const srcAbs = path.join(__dirname, baseImgs[k].relPath);
+            // Rotate cover/image order per account edition so the 4 accounts don't even show the same cover photo!
+            const imgOrder = baseImgs.length >= 3
+              ? [[0, 1, 2], [1, 2, 0], [2, 0, 1], [1, 0, 2]][edIdx % 4]
+              : (baseImgs.length === 2 ? [[0, 1], [1, 0], [0, 1], [1, 0]][edIdx % 4] : [0]);
+            for (let k = 0; k < imgOrder.length; k++) {
+              const srcObj = baseImgs[imgOrder[k]];
+              if (!srcObj) continue;
+              const srcAbs = path.join(__dirname, srcObj.relPath);
               const dstName = `img_${k + 1}.jpg`;
               if (fs.existsSync(srcAbs)) {
                 fs.copyFileSync(srcAbs, path.join(accImgDir, dstName));
@@ -1199,8 +1280,8 @@ async function main() {
             if (!relImgs.length) continue;
           }
 
-          // Put this edition's primary title first, followed by other editions' titles as alternatives
-          const edTitles = [ed.title, ...rewriteVersions.filter((_, idx) => idx !== edIdx).map(v => v.title)].slice(0, 3);
+          // Strictly 3 completely unique, non-overlapping titles owned ONLY by this edition (ZERO cross-account overlap!)
+          const edTitles = (Array.isArray(ed.titles) && ed.titles.length >= 3) ? ed.titles.slice(0, 3) : [ed.title];
           const wordCount = ed.body.replace(/\s+/g, '').length;
           const paraCount = ed.body.split(/\n+/).filter(s => s.trim()).length;
 

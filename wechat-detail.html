@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="视频号成品详情" />
+  <title>视频号成品详情 · 预览下载与文案复制</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #f4f6fa;
+      color: #161c2d;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #eef0f5;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .top-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .top-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .top-btn-lan {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 650px;
+      margin: 0 auto;
+      padding: 14px 14px calc(44px + env(safe-area-inset-bottom));
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+      margin-bottom: 13px;
+      border: 1px solid #eef0f5;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 15px; font-weight: 800; color: #111827; }
+    .card-hint { font-size: 11px; color: #6b7280; }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .wx-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .wx-badge-date { background: #1e293b; color: #ffffff; }
+    .wx-badge-slot { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .wx-badge-cat { background: #eff6ff; color: #1d4ed8; }
+    .wx-badge-theme { background: #f3e8ff; color: #7e22ce; }
+    .wx-badge-ok { background: #dcfce7; color: #15803d; }
+    .wx-badge-wait { background: #fef3c7; color: #b45309; }
+
+    .vid-title { font-size: 19px; font-weight: 800; color: #111827; margin: 4px 0 6px; line-height: 1.38; }
+    .vid-meta { font-size: 12px; color: #6b7280; line-height: 1.55; margin-bottom: 12px; }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .wx-video {
+      width: 100%;
+      max-width: 260px;
+      max-height: 58vh;
+      aspect-ratio: 9 / 16;
+      border-radius: 12px;
+      background: #0f172a;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+      display: block;
+      object-fit: contain;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; width: 100%; }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+      flex: 1 1 130px;
+      min-height: 42px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; }
+    .btn-navy { background: #1a2744; color: #ffffff; }
+    .btn-primary { background: linear-gradient(135deg, #ff5b45 0%, #e63b2e 100%); color: #ffffff; }
+    .btn-outline { background: #ffffff; color: #374151; border: 1px solid #cbd5e1; }
+    .btn-soft { background: #f1f5f9; color: #1f2937; padding: 6px 10px; font-size: 12px; min-height: 30px; flex: 0 0 auto; border-radius: 9px; }
+
+    .copy-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #1f2937;
+      line-height: 1.68;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 10px;
+    }
+    .copy-box-warm { background: #fefce8; border-color: #fef08a; }
+
+    .fold-details {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fafafa;
+      margin-top: 8px;
+    }
+    .fold-details summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f766e;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .fold-details summary::-webkit-details-marker { display: none; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 10px 0; }
+    .m-lbl { display: block; font-size: 11px; color: #6b7280; font-weight: 700; margin-bottom: 4px; }
+    .m-input {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 8px 9px;
+      font-size: 14px;
+      color: #111827;
+      font-family: inherit;
+    }
+    .save-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .save-row .m-input { flex: 1 1 200px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      background: rgba(17, 24, 39, 0.92);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 999px;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 430px) {
+      .container { padding: 10px 10px calc(38px + env(safe-area-inset-bottom)); }
+      .card { padding: 13px; }
+      .wx-video { max-width: 225px; max-height: 54vh; }
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .save-row .btn { width: 100%; flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a class="back-btn" href="./index.html?tab=wechat">← 返回视频号列表</a>
+    <div class="top-actions">
+      <button id="prevBtn" type="button" class="top-btn" disabled>上一条</button>
+      <button id="nextBtn" type="button" class="top-btn" disabled>下一条</button>
+      <a id="lanTopBtn" class="top-btn top-btn-lan" href="#">🚀 秒下版</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="detailRoot">
+      <div class="card" style="text-align:center;color:#6b7280;font-size:13px;padding:30px 16px;">正在加载视频成品详情…</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      var WX_FEEDBACK_CACHE_KEY = 'wechat_channels_feedback_v1';
+      var GH_TOKEN_KEY = 'drama_gh_sync_token_v1';
+      var allVideos = [];
+      var currentIdx = -1;
+      var feedbackMap = {};
+      var isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost' || /^10\.|^192\.168\./.test(location.hostname));
+
+      function $(id) { return document.getElementById(id); }
+      function escapeHtml(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+      }
+      function copyText(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { showToast(okMsg || '已复制'); }).catch(function () { fallbackCopy(text, okMsg); });
+        } else {
+          fallbackCopy(text, okMsg);
+        }
+      }
+      function fallbackCopy(text, okMsg) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); showToast(okMsg || '已复制'); } catch (e) { showToast('复制失败，请长按手动选择'); }
+        document.body.removeChild(ta);
+      }
+      function utf8ToBase64(str) { return btoa(unescape(encodeURIComponent(str))); }
+      function base64ToUtf8(b64) { return decodeURIComponent(escape(atob(b64))); }
+
+      function getQueryParam(name) {
+        try {
+          var q = location.search.replace(/^\?/, '').split('&');
+          for (var i = 0; i < q.length; i++) {
+            var kv = q[i].split('=');
+            if (decodeURIComponent(kv[0] || '') === name) return decodeURIComponent(kv[1] || '');
+          }
+        } catch (e) {}
+        return '';
+      }
+
+      function loadLocalFeedback() {
+        try {
+          var raw = localStorage.getItem(WX_FEEDBACK_CACHE_KEY);
+          if (raw) {
+            var obj = JSON.parse(raw);
+            if (obj && typeof obj === 'object') feedbackMap = obj;
+          }
+        } catch (e) {}
+      }
+      function saveLocalFeedback() {
+        try { localStorage.setItem(WX_FEEDBACK_CACHE_KEY, JSON.stringify(feedbackMap)); } catch (e) {}
+      }
+
+      function fetchJson(filename) {
+        var urls = isLocal
+          ? ['/toutiao/' + filename + '?t=' + Date.now(), './' + filename + '?t=' + Date.now()]
+          : ['https://raw.githubusercontent.com/fxyday/nuyoah-hot/main/' + filename + '?t=' + Date.now(), './' + filename + '?t=' + Date.now()];
+        var idx = 0;
+        function tryNext() {
+          if (idx >= urls.length) return Promise.reject(new Error('load failed'));
+          var u = urls[idx++];
+          return fetch(u, { cache: 'no-store' }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          }).catch(tryNext);
+        }
+        return tryNext();
+      }
+
+      function pushFeedbackCloud(onDone) {
+        var tok = '';
+        try { tok = localStorage.getItem(GH_TOKEN_KEY) || ''; } catch (e) {}
+        if (!tok) {
+          if (onDone) onDone(false, '✅ 已保存到本机（如需云同步回电脑复盘，请在主页「我的」配置 GitHub Token）');
+          return;
+        }
+        var apiUrl = 'https://api.github.com/repos/fxyday/nuyoah-hot/contents/wechat-feedback.json';
+        var headers = {
+          'Authorization': 'Bearer ' + tok,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+        fetch(apiUrl + '?t=' + Date.now(), { headers: headers, cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : {}; })
+          .then(function (meta) {
+            var remoteMetrics = {};
+            if (meta && meta.content) {
+              try {
+                var parsed = JSON.parse(base64ToUtf8(String(meta.content).replace(/\s+/g, '')));
+                if (parsed && parsed.metrics) remoteMetrics = parsed.metrics;
+              } catch (e) {}
+            }
+            var merged = {};
+            for (var k in remoteMetrics) if (Object.prototype.hasOwnProperty.call(remoteMetrics, k)) merged[k] = remoteMetrics[k];
+            for (var k2 in feedbackMap) if (Object.prototype.hasOwnProperty.call(feedbackMap, k2)) merged[k2] = feedbackMap[k2];
+            var body = {
+              message: 'chore(wechat): sync playback feedback from detail page',
+              content: utf8ToBase64(JSON.stringify({ updatedAt: new Date().toISOString(), metrics: merged }, null, 2)),
+              branch: 'main'
+            };
+            if (meta && meta.sha) body.sha = meta.sha;
+            return fetch(apiUrl, { method: 'PUT', headers: headers, body: JSON.stringify(body) });
+          })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            if (onDone) onDone(true, '✅ 播放数据已保存并云同步，复盘任务将自动吸收');
+          })
+          .catch(function (err) {
+            if (onDone) onDone(false, '已保存到本机，云同步暂未成功：' + (err && err.message ? err.message : '网络异常'));
+          });
+      }
+
+      function renderCurrent() {
+        if (currentIdx < 0 || currentIdx >= allVideos.length) {
+          $('detailRoot').innerHTML = '<div class="card" style="text-align:center;color:#6b7280;">未找到该视频，请返回列表重新选择。</div>';
+          return;
+        }
+        var item = allVideos[currentIdx];
+        var v = item.video;
+        var b = item.batch;
+        var fb = feedbackMap[v.videoId] || {};
+        var isPub = Boolean(fb.published || (fb.plays && Number(fb.plays) > 0));
+        var vDate = v.date || b.date || '';
+        var vFam = v.visualColorFamily || '国风系';
+        var canPlay = b.videoFilesOnline !== false;
+        var lanUrl = 'http://10.10.1.6:3789/toutiao/' + v.videoUrl;
+        var fullCopy = (v.publishDesc || '') + ((v.hashtags && v.hashtags.length) ? ('\n' + v.hashtags.join(' ')) : '');
+        var quoteLines = (v.quotes || []).map(function (q) { return '• ' + q.head + '：' + q.body; }).join('\n');
+        var prods = (v.recommendedProducts || []).join(' / ');
+
+        document.title = (v.title || '视频详情') + ' · 视频号成品';
+        $('prevBtn').disabled = currentIdx <= 0;
+        $('nextBtn').disabled = currentIdx >= allVideos.length - 1;
+        if ($('lanTopBtn')) {
+          if (isLocal) {
+            $('lanTopBtn').textContent = '🚀 内网极速中';
+            $('lanTopBtn').href = 'javascript:void(0)';
+          } else {
+            $('lanTopBtn').textContent = '🚀 切内网秒下';
+            $('lanTopBtn').href = 'http://10.10.1.6:3789/toutiao/wechat-detail.html?id=' + encodeURIComponent(v.videoId);
+          }
+        }
+
+        var srcBadge = fb.source === 'auto_sync'
+          ? '<span class="wx-badge wx-badge-cat">🤖 自动拉取</span>'
+          : (fb.source === 'screenshot_ai'
+              ? '<span class="wx-badge wx-badge-slot">📸 截图摘取</span>'
+              : (fb.source === 'manual_web' ? '<span class="wx-badge wx-badge-ok">✏️ 手动校准</span>' : ''));
+
+        $('detailRoot').innerHTML =
+          '<div class="card">' +
+            '<div class="badge-row">' +
+              '<span class="wx-badge wx-badge-date">📅 ' + escapeHtml(vDate) + '</span>' +
+              '<span class="wx-badge wx-badge-slot">#' + v.slot + ' 建议 ' + escapeHtml(v.suggestedTime) + ' 发</span>' +
+              '<span class="wx-badge wx-badge-cat">' + escapeHtml(v.category) + '</span>' +
+              '<span class="wx-badge wx-badge-theme">🎨 ' + escapeHtml(vFam) + '</span>' +
+              '<span class="wx-badge ' + (isPub ? 'wx-badge-ok' : 'wx-badge-wait') + '">' + (isPub ? '✅ 已发布' : '待手动发布') + '</span>' +
+            '</div>' +
+            '<div class="vid-title">' + escapeHtml(v.title) + '</div>' +
+            '<div class="vid-meta">画风：' + escapeHtml(v.visualTheme) + ' ｜ 配乐：' + escapeHtml(v.musicProfile) + '<br />规格：' + v.durationSec + '秒 · ' + v.sizeMb + 'MB ｜ 生成于：' + escapeHtml(v.createdAt || vDate) + '</div>' +
+            '<div class="stage">' +
+              (canPlay
+                ? '<video class="wx-video" controls playsinline preload="metadata" poster="' + escapeHtml(v.coverUrl) + '" src="' + escapeHtml(v.videoUrl) + '"></video>'
+                : '<div style="padding:26px 10px;color:#6b7280;font-size:13px;text-align:center;">历史视频已归档至电脑 studio/archive 目录，仅保留近期视频在线播放。</div>') +
+              '<div class="btn-row">' +
+                (canPlay && !isLocal ? '<a class="btn btn-emerald" href="' + escapeHtml(lanUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">🚀 局域网秒下 (同Wi-Fi)</a>' : '') +
+                (canPlay ? '<a class="btn ' + (isLocal ? 'btn-emerald' : 'btn-outline') + '" href="' + escapeHtml(v.videoUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">' + (isLocal ? '🚀 极速下载高清 MP4 (' + v.sizeMb + 'MB)' : '📥 外网下载 (' + v.sizeMb + 'MB)') + '</a>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-head">' +
+              '<span class="card-title">📋 一键复制发布文案与首评</span>' +
+              '<span class="wx-badge wx-badge-ok">🛡️ 零违禁词 · 零版权侵权</span>' +
+            '</div>' +
+            '<div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;">' +
+              '<span>视频号发布框描述 &amp; 话题标签：</span>' +
+              '<button id="copyDescBtn" type="button" class="btn btn-navy" style="flex:0 0 auto;padding:6px 12px;min-height:32px;font-size:12px;">📋 复制文案+话题</button>' +
+            '</div>' +
+            '<div class="copy-box">' + escapeHtml(fullCopy) + '</div>' +
+            '<div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;">' +
+              '<span>推荐置顶首评（发完顺手评一条带互动）：</span>' +
+              '<button id="copyCmtBtn" type="button" class="btn btn-soft">💬 复制首评</button>' +
+            '</div>' +
+            '<div class="copy-box copy-box-warm">' + escapeHtml(v.pinnedComment || '') + '</div>' +
+            '<details class="fold-details">' +
+              '<summary><span>📝 展开查看完整画面文案、挂车选品与合规核对</span><span>▾</span></summary>' +
+              '<div class="copy-box" style="margin-top:8px;">' + escapeHtml(quoteLines + '\n结尾互动：' + (v.closing || '')) + '</div>' +
+              '<div style="font-size:12px;color:#065f46;line-height:1.7;">' +
+                '🛒 <strong>推荐挂车/橱窗选品：</strong>' + escapeHtml(prods || '正版人生智慧图书 / 口粮茶 / 怀旧U盘') + '<br />' +
+                '✅ <strong>版权证明：</strong>专属AI新图 + 开源思源黑体 + 本地算法原创五声纯音乐<br />' +
+                '⚠️ <strong>发布必做：</strong>上传视频号后务必在发布页主动勾选 <strong>「AI生成」声明</strong>！' +
+              '</div>' +
+            '</details>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-head" style="margin-bottom:6px;">' +
+              '<span class="card-title">📈 播放量复盘校准 ' + srcBadge + '</span>' +
+              '<label style="font-size:12px;font-weight:700;color:#047857;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">' +
+                '<input type="checkbox" id="pubChk" ' + (isPub ? 'checked' : '') + ' /> 已手动发布' +
+              '</label>' +
+            '</div>' +
+            '<div style="font-size:11px;color:#6b7280;line-height:1.5;">支持定时自动拉数、发截图给助手识别，也可在这里直接修改并保存（手动校准后自动拉数不会把你的数据拉低）。</div>' +
+            '<div class="metrics-grid">' +
+              '<div><span class="m-lbl">播放量</span><input type="number" min="0" id="inPlays" class="m-input" placeholder="0" value="' + escapeHtml(fb.plays !== undefined ? String(fb.plays) : '') + '" /></div>' +
+              '<div><span class="m-lbl">点赞</span><input type="number" min="0" id="inLikes" class="m-input" placeholder="0" value="' + escapeHtml(fb.likes !== undefined ? String(fb.likes) : '') + '" /></div>' +
+              '<div><span class="m-lbl">转发</span><input type="number" min="0" id="inShares" class="m-input" placeholder="0" value="' + escapeHtml(fb.shares !== undefined ? String(fb.shares) : '') + '" /></div>' +
+              '<div><span class="m-lbl">评论</span><input type="number" min="0" id="inComments" class="m-input" placeholder="0" value="' + escapeHtml(fb.comments !== undefined ? String(fb.comments) : '') + '" /></div>' +
+            '</div>' +
+            '<div class="save-row">' +
+              '<input type="text" id="inNote" class="m-input" placeholder="复盘备注：完播感受、哪句评论多、是否出单…" value="' + escapeHtml(fb.note || '') + '" />' +
+              '<button id="saveBtn" type="button" class="btn btn-primary" style="flex:0 0 auto;">💾 保存并同步复盘</button>' +
+            '</div>' +
+          '</div>';
+
+        $('copyDescBtn').onclick = function () { copyText(fullCopy, '✅ 已复制视频描述 + 话题标签'); };
+        $('copyCmtBtn').onclick = function () { copyText(v.pinnedComment || '', '✅ 已复制推荐置顶首评'); };
+        $('saveBtn').onclick = function () {
+          var plays = Number($('inPlays').value || 0);
+          var likes = Number($('inLikes').value || 0);
+          var shares = Number($('inShares').value || 0);
+          var comments = Number($('inComments').value || 0);
+          var note = String($('inNote').value || '').trim();
+          var pub = Boolean($('pubChk').checked || plays > 0);
+          feedbackMap[v.videoId] = {
+            published: pub,
+            plays: plays,
+            likes: likes,
+            shares: shares,
+            comments: comments,
+            note: note,
+            source: 'manual_web',
+            updatedAt: new Date().toISOString()
+          };
+          saveLocalFeedback();
+          $('saveBtn').disabled = true;
+          $('saveBtn').textContent = '同步中…';
+          pushFeedbackCloud(function (ok, msg) {
+            $('saveBtn').disabled = false;
+            $('saveBtn').textContent = '💾 保存并同步复盘';
+            showToast(msg);
+            renderCurrent();
+          });
+        };
+      }
+
+      $('prevBtn').onclick = function () {
+        if (currentIdx > 0) {
+          currentIdx--;
+          history.replaceState(null, '', '?id=' + encodeURIComponent(allVideos[currentIdx].video.videoId));
+          renderCurrent();
+          window.scrollTo(0, 0);
+        }
+      };
+      $('nextBtn').onclick = function () {
+        if (currentIdx < allVideos.length - 1) {
+          currentIdx++;
+          history.replaceState(null, '', '?id=' + encodeURIComponent(allVideos[currentIdx].video.videoId));
+          renderCurrent();
+          window.scrollTo(0, 0);
+        }
+      };
+
+      loadLocalFeedback();
+      Promise.all([
+        fetchJson('wechat-channels.json'),
+        fetchJson('wechat-feedback.json').catch(function () { return null; })
+      ]).then(function (res) {
+        var doc = res[0] || { batches: [] };
+        var cloudFb = res[1];
+        if (cloudFb && cloudFb.metrics) {
+          for (var k in cloudFb.metrics) {
+            if (Object.prototype.hasOwnProperty.call(cloudFb.metrics, k)) {
+              var loc = feedbackMap[k];
+              var rem = cloudFb.metrics[k];
+              if (!loc || (rem.updatedAt && (!loc.updatedAt || rem.updatedAt > loc.updatedAt))) {
+                feedbackMap[k] = rem;
+              }
+            }
+          }
+          saveLocalFeedback();
+        }
+        allVideos = [];
+        var batches = doc.batches || [];
+        for (var bi = 0; bi < batches.length; bi++) {
+          var vs = batches[bi].videos || [];
+          for (var vi = 0; vi < vs.length; vi++) {
+            allVideos.push({ batch: batches[bi], video: vs[vi] });
+          }
+        }
+        var targetId = getQueryParam('id');
+        currentIdx = 0;
+        if (targetId) {
+          for (var i = 0; i < allVideos.length; i++) {
+            if (allVideos[i].video.videoId === targetId) { currentIdx = i; break; }
+          }
+        }
+        renderCurrent();
+      }).catch(function () {
+        $('detailRoot').innerHTML = '<div class="card" style="text-align:center;color:#6b7280;">加载失败，请检查网络或返回列表重试。</div>';
+      });
+    })();
+  </script>
+</body>
+</html>

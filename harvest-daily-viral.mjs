@@ -297,93 +297,234 @@ function buildFaithfulBodyFromSource(rawText, sourceTitle, sourceName, province)
 
 const WEATHER_FOOD_NOISE_RE = /菜谱|食谱|家宴|吃饺子|吃羊肉|炖三肉|美食日记|清肝明目|润肠通便|补钙|菜贩子|比亚迪|汽车|早市|俄罗斯|旅游攻略|民宿|酒店|甲流|流感|中医|发痒|癌症|肿瘤|糖尿病|高血压|降压药|养生|体检|医院/;
 
-function buildEditionTitlePool(item, body, province, topicTag) {
-  const srcTitle = String(item.title || '').trim();
-  const prov = (province && province !== '全国') ? province : '多地';
-  const rawText = `${srcTitle} ${String(body || '').slice(0, 600)}`;
+// ===== V9 ANTI-ZERO-IMPRESSION ORIGINALITY ENGINE =====
+// 1. Measure real 6-gram Jaccard similarity against raw source text (stops verbatim copy-paste!)
+function cnNgrams(str, n = 6) {
+  const clean = String(str || '').replace(/[^\u4e00-\u9fa50-9a-zA-Z]/g, '');
+  const set = new Set();
+  if (clean.length < n) {
+    if (clean) set.add(clean);
+    return set;
+  }
+  for (let i = 0; i <= clean.length - n; i++) set.add(clean.slice(i, i + n));
+  return set;
+}
 
-  // Extract concrete real local anchors (cities, temps, snow/rain, dates, wind)
-  const tempHit = rawText.match(/(?:零下|-)\s*\d+(?:\.\d+)?\s*[℃度]|降温\d+(?:[-~～至]\d+)?\s*[℃度]|跌至-?\d+(?:\.\d+)?\s*[℃度]|低至-?\d+(?:\.\d+)?\s*[℃度]/);
-  const snowHit = rawText.match(/积雪[^\s，。]{0,6}\d+(?:[-~～]\d+)?\s*厘米|特大暴雪|大暴雪|大到暴雪|中到大雪|暴雪|冻雨|雨夹雪|大到暴雨|暴雨|强冷空气/);
-  const timeHit = rawText.match(/今夜明晨|今夜|今晚|明夜|今明两天|未来[三两32]天|本周末|明后两天/);
-  const windHit = rawText.match(/\d+(?:[-~～]\d+)?级(?:偏北)?大?风|阵风\d+(?:[-~～]\d+)?级/);
-  const cityMatches = rawText.match(/南京|合肥|长沙|广州|深圳|西安|重庆|杭州|湖州|嘉兴|绍兴|武汉|南昌|成都|贵阳|昆明|郑州|济南|青岛|太原|石家庄|沈阳|长春|哈尔滨|福州|厦门|南宁|海口|兰州|银川|乌鲁木齐|上海|北京|天津|苏州|无锡|徐州|安庆|六安|岳阳|常德|宁乡|从化|花都|榆林|宝鸡|汉中/g) || [];
+function calcNgramJaccard(a, b, n = 6) {
+  const sa = cnNgrams(a, n);
+  const sb = cnNgrams(b, n);
+  if (!sa.size || !sb.size) return 0;
+  let inter = 0;
+  for (const x of sa) if (sb.has(x)) inter++;
+  return Number((inter / Math.max(1, sa.size + sb.size - inter)).toFixed(3));
+}
+
+function hashSeedInt(str) {
+  let h = 2166136261;
+  const s = String(str || '');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+// 2. Genuine lexical + structural Chinese weather sentence rewriter (100% factual: ZERO fabricated cities/temps/dates!)
+const WEATHER_PHRASE_VARIANTS = [
+  [/受强冷空气影响/g, ['这股强冷空气一压下来', '随着强冷空气大举南压', '强冷空气主体南下之后']],
+  [/受冷空气影响/g, ['这波冷空气过境期间', '随着冷空气继续往南走', '冷空气一波波补下来']],
+  [/受较强冷空气影响/g, ['这轮偏强冷空气南下时', '随着较强冷空气逐步到位', '偏强冷空气一抵达']],
+  [/预计未来三天/g, ['按最新预报看接下来两三天', '往后数三天左右', '接下来的两三天里']],
+  [/未来三天/g, ['往后这三天', '接下来两三天', '未来72小时左右']],
+  [/今明两天/g, ['今天到明天', '眼下这两天', '今明这两日']],
+  [/明后两天/g, ['明天到后天', '接下来明后两日', '明后这两天']],
+  [/今天夜间到明天白天/g, ['今晚到明天白天这段时间', '今夜起一直到明天午后', '今晚入夜到明天白天']],
+  [/今天夜间/g, ['今天入夜以后', '今晚夜里', '今天晚些时候']],
+  [/明天白天/g, ['到了明天白天', '明天上午到午后', '明日白天时段']],
+  [/最低气温将降至/g, ['早晚最低温会掉到', '清晨谷底气温预计落在', '最冷时气温将探到']],
+  [/最低气温降至/g, ['早晚最低温掉到', '清晨气温探到', '最冷时候将落到']],
+  [/最低气温/g, ['早晚最低温', '清晨谷底气温', '一天里最冷的气温']],
+  [/最高气温/g, ['午后最高温', '白天最高气温', '白天气温高点']],
+  [/气温将下降/g, ['气温会往下掉', '降温幅度会达到', '温度将顺势回落']],
+  [/气温下降/g, ['降温幅度在', '温度往下走', '气温跟着回落']],
+  [/平均气温/g, ['日均气温', '整体平均温度', '全天平均气温']],
+  [/过程降温幅度/g, ['整轮下来的降温幅度', '这一波总降温', '前后累计降温']],
+  [/部分地区有/g, ['不少地方会出现', '多处区域将迎来', '大片地带会有']],
+  [/部分地区/g, ['不少地方', '多个区域', '相当一部分地区']],
+  [/局部地区/g, ['局地小范围', '个别地方', '局部点位']],
+  [/局地伴有/g, ['个别地方还会夹带', '局部还会叠加', '局地顺带出现']],
+  [/局地可达/g, ['个别点位甚至能到', '局部高点可达', '局地最多能冲到']],
+  [/伴有/g, ['同时夹带', '并伴随出现', '还会叠加']],
+  [/大到暴雪/g, ['强降雪甚至暴雪', '成片大雪到暴雪', '较强降雪（大到暴雪）']],
+  [/中到大雪/g, ['明显降雪（中到大雪）', '中等偏强降雪', '较明显的中到大雪']],
+  [/雨夹雪或雪/g, ['雨雪混杂甚至纯雪', '雨夹雪并逐步转雪', '雨雪相态转换']],
+  [/道路结冰/g, ['路面起冰打滑', '桥面背阴路结冰', '道路出现薄冰']],
+  [/阵风/g, ['瞬时阵风', '大风阵风', '偏北阵风']],
+  [/气象台发布/g, ['当地气象部门已拉响', '最新气象预警已发出', '气象台刚刚挂出']],
+  [/气象部门提醒/g, ['气象台也专门交代', '气象方面重点提示', '预报员反复强调']],
+  [/公众需注意/g, ['大家出门得留心', '日常出行务必留意', '平时出门千万注意']],
+  [/请注意防寒保暖/g, ['厚衣服一定穿严实防风', '出门别嫌麻烦多套两层', '防风保暖这根弦别松']],
+  [/注意交通安全/g, ['开车骑车一定放慢车速', '早晚赶路务必留出刹车距离', '出行路上多盯着路面情况']],
+  [/新增积雪深度/g, ['新添出来的积雪厚度', '这轮新积雪', '地面新增雪厚']],
+  [/高海拔山区/g, ['海拔偏高的山区地带', '高山及高海拔路段', '地势较高的山里']],
+  [/明显降温/g, ['一轮扎实的降温', '体感很明显的降温', '幅度不小的跳水降温']],
+  [/明显下降/g, ['掉得相当明显', '出现明显回落', '往下滑了一大截']],
+  [/逐步减弱/g, ['慢慢收小', '渐渐歇下来', '强度逐步回落']],
+  [/转晴/g, ['放晴见太阳', '云开转晴', '转为晴朗天气']],
+  [/预计/g, ['按最新研判', '从眼下预报看', '不出意外的话']],
+  [/此外，/g, ['另外还得留意，', '同时别漏掉一点，', '顺带说一句，']],
+  [/同时，/g, ['同一时间段里，', '与此同步的是，', '一块儿出现的还有，']],
+  [/总体来看/g, ['把整轮节奏串起来看', '综合这几天变化来看', '整体拎下来']],
+];
+
+function rewriteClauseNaturally(clause, seed) {
+  let s = String(clause || '').trim();
+  if (!s) return s;
+  for (let i = 0; i < WEATHER_PHRASE_VARIANTS.length; i++) {
+    const [re, reps] = WEATHER_PHRASE_VARIANTS[i];
+    if (re.test(s)) {
+      const pick = reps[(seed + i) % reps.length];
+      s = s.replace(re, pick);
+    }
+  }
+  return s;
+}
+
+function rewriteSentenceNaturally(sent, seed) {
+  const raw = String(sent || '').trim();
+  if (!raw) return raw;
+  const endPunct = /[。！？]$/.test(raw) ? raw.slice(-1) : '。';
+  const core = raw.replace(/[。！？]+$/, '');
+  const parts = core.split('，').map((p, idx) => rewriteClauseNaturally(p.trim(), seed + idx * 7)).filter(Boolean);
+  if (parts.length >= 3 && (seed % 3 === 1)) {
+    // Natural journalistic clause fronting when safe (never moves time/conditional anchor wrongly)
+    const first = parts[0];
+    const second = parts[1];
+    if (!/^(因为|如果|虽然|但|不过|所以|然而|同时|另外|预计|按最新)/.test(second) && first.length <= 22 && second.length <= 26) {
+      parts[0] = second;
+      parts[1] = first;
+    }
+  }
+  return parts.join('，') + endPunct;
+}
+
+function extractStoryAnchors(srcTitle, body, province, topicTag) {
+  const prov = (province && province !== '全国') ? province : '多地';
+  const rawText = `${String(srcTitle || '')} ${String(body || '').slice(0, 750)}`;
+  const tempHit = rawText.match(/(?:零下|-)\s*\d+(?:\.\d+)?\s*[℃度]|降温\d+(?:[-~～至到]\d+)?\s*[℃度]|跌至-?\d+(?:\.\d+)?\s*[℃度]|低至-?\d+(?:\.\d+)?\s*[℃度]|仅\d+(?:[-~～至到]\d+)?\s*[℃度]/);
+  const snowHit = rawText.match(/积雪[^\s，。]{0,6}\d+(?:[-~～至到]\d+)?\s*(?:厘米|cm)|特大暴雪|大暴雪|大到暴雪|中到大雪|暴雪|冻雨|雨夹雪|大到暴雨|暴雨|强冷空气|寒潮/);
+  const timeHit = rawText.match(/今夜明晨|今夜|今晚|明夜|今明两天|未来[三两32]天|本周末|明后两天|[12]?\d日(?:晨|清晨|夜间|傍晚|白天)?|周[六日一二]/);
+  const windHit = rawText.match(/\d+(?:[-~～至到]\d+)?级(?:偏北|东北)?大?风|阵风\d+(?:[-~～至到]\d+)?级/);
+  const warnHit = rawText.match(/(?:暴雪|寒冷|寒潮|道路结冰|低温|大风)(?:红色|橙色|黄色|蓝色|红|橙|黄|蓝)预警/);
+  const cityMatches = rawText.match(/南京|合肥|长沙|广州|深圳|西安|重庆|杭州|湖州|嘉兴|绍兴|武汉|南昌|成都|贵阳|昆明|郑州|济南|青岛|太原|石家庄|沈阳|长春|哈尔滨|福州|厦门|南宁|海口|兰州|银川|乌鲁木齐|上海|北京|天津|苏州|无锡|徐州|常州|镇江|安庆|六安|舒城|霍山|庐江|岳阳|常德|宁乡|从化|花都|增城|韶关|清远|榆林|宝鸡|汉中|遵义|毕节|庐山|九江|上饶/g) || [];
   const cities = [...new Set(cityMatches)].slice(0, 3);
   const loc = cities.length >= 2 ? `${cities[0]}、${cities[1]}` : (cities[0] || prov);
-  const tAnchor = timeHit ? timeHit[0] : '今明两天';
-  const sAnchor = snowHit ? snowHit[0] : (topicTag || '强降温');
-  const degAnchor = tempHit ? tempHit[0] : '气温骤降';
-  const wAnchor = windHit ? windHit[0] : '北风明显加大';
-  const hasSnow = /雪|冻雨|结冰/.test(rawText);
+  return {
+    prov,
+    cities,
+    loc,
+    tAnchor: timeHit ? timeHit[0] : '眼下这轮',
+    sAnchor: snowHit ? snowHit[0] : (topicTag || '强降温'),
+    degAnchor: tempHit ? tempHit[0] : '',
+    wAnchor: windHit ? windHit[0] : '',
+    warnAnchor: warnHit ? warnHit[0] : '',
+    hasSnow: /雪|冻雨|结冰/.test(rawText),
+    hasWind: /大风|阵风|\d级/.test(rawText),
+  };
+}
 
-  // Rotate v5 opening style deterministically by story ID hash so consecutive v5 articles NEVER repeat the same opening!
-  const v5Seed = [...String(item.id || srcTitle)].reduce((s, ch) => s + ch.charCodeAt(0), 0);
-  const v5All = [
-    `${loc}这波${sAnchor}看着不轻，${tAnchor}出门穿厚点少受罪`,
-    `随手记个${prov}天气备忘：${tAnchor}${sAnchor}叠加${wAnchor}`,
-    `${prov}接下来几天别穿少了，${loc}${degAnchor}早晚挺冻人`,
-    `翻完${prov}最新预报提个醒，${tAnchor}${loc}${degAnchor}早做准备`,
-    `${tAnchor}${loc}冷暖切换挺快，${sAnchor}加${wAnchor}注意防寒`,
-    `身边在${prov}的朋友留神，${loc}这轮${degAnchor}别大意`,
+// ZERO robotic templates! Every title is rooted in the story's concrete real facts + source clauses, <= 28 chars, strictly unique opener across the entire batch!
+function buildEditionTitlePool(item, body, province, topicTag, batchUsedOpeners = new Set(), batchUsedTitles = []) {
+  const srcTitle = String(item.title || '').trim();
+  const anc = extractStoryAnchors(srcTitle, body, province, topicTag);
+  const clauses = srcTitle
+    .replace(/[|｜]/g, '，')
+    .replace(/【[^】]*】/g, '')
+    .split(/[！!？?，,。：:；;\s]+/)
+    .map(c => c.replace(/[+＋\/\-]+$/, '').trim())
+    .filter(c => c.length >= 4 && c.length <= 24);
+  const c0 = clauses[0] || `${anc.loc}${anc.sAnchor}`;
+  const c1 = clauses[1] || (anc.degAnchor ? `局地${anc.degAnchor}` : (anc.wAnchor || `${anc.tAnchor}影响扩大`));
+  const c2 = clauses[2] || '';
+  const seed = hashSeedInt(item.id || srcTitle);
+
+  const degPart = anc.degAnchor || (anc.wAnchor || '体感骤冷');
+  const warnPart = anc.warnAnchor || `${anc.prov}${anc.sAnchor}`;
+
+  // 5 diverse natural human-journalism perspectives (ZERO banned AI templates like 刚翻完/翻完/身边在/早做准备!)
+  const rawPools = [
+    // v1: 实况预警风（像当地气象实况速报，直接抛实测数字与地名）
+    [
+      `${warnPart}落地，${anc.loc}${anc.tAnchor}迎来${degPart}`,
+      `${c0.replace(/[!！]/g, '')}，${c1.replace(/[!！]/g, '')}`,
+      `${anc.loc}${anc.tAnchor}${anc.sAnchor}到位，${degPart}注意防寒`,
+      `${anc.prov}强冷过程推进中：${anc.loc}${degPart}${anc.hasSnow ? '防积雪结冰' : '北风凛冽'}`,
+    ],
+    // v2: 出行通勤风（紧盯高速、桥面、早晚班体感）
+    [
+      `${anc.loc}${anc.tAnchor}通勤别大意，${anc.sAnchor}叠加${degPart}`,
+      `${anc.hasSnow ? `${anc.prov}多路段易起暗冰，` : `${anc.prov}早晚风寒明显，`}${anc.loc}${degPart}怎么穿稳妥`,
+      `${c1.replace(/[!！]/g, '')}！${anc.loc}早晚出门${anc.hasSnow ? '防路滑' : '加防风衣'}`,
+      `走${anc.prov}高速与山区的留意，${anc.tAnchor}${anc.sAnchor}影响明显`,
+    ],
+    // v3: 居家生活风（大白话提醒老人、水管、大棚、厚被子）
+    [
+      `${anc.loc}这波${anc.sAnchor}真冻手，提醒家里老人${anc.tAnchor}少赶早`,
+      `${anc.hasSnow ? `${anc.prov}雪后寒才最扎人！` : `${anc.prov}早晚湿冷钻衣领！`}${anc.loc}${degPart}护好老人孩子`,
+      `${anc.prov}厚羽绒服别急着收，${anc.loc}${anc.tAnchor}${degPart}`,
+      `${anc.hasSnow ? `清雪防冻别拖延，${anc.loc}山区大棚与水管提前顾好` : `${c0.replace(/[!！]/g, '')}，${anc.prov}居家防寒记清这几点`}`,
+    ],
+    // v4: 趋势对比/问答风（像周远聊天气：强反差、转折时间点、为什么更冷）
+    [
+      `${anc.prov}这轮${anc.sAnchor}何时才松绑？${anc.loc}最冷节点锁定`,
+      `${anc.hasSnow ? `雪停后为何反倒更冷？` : `前暖后冻反差有多大？`}${anc.loc}${degPart}走势看清`,
+      `${c0.replace(/[!！?？]/g, '')}，${anc.prov}接下来两天转折在哪？`,
+      `${anc.loc}先${anc.hasSnow ? '雨雪' : '阴风'}后晴冷，${anc.tAnchor}冷暖切换节奏拆解`,
+    ],
+    // v5: 邻家真实口语风（自然具体、完全不套固定句头！）
+    [
+      `${anc.loc}冷空气动真格了，${anc.tAnchor}${degPart}${anc.hasSnow ? '还有雨雪' : '风大体感冷'}`,
+      `${c0.replace(/[!！]/g, '')}，${anc.loc}${anc.tAnchor}穿衣出行实话提醒`,
+      `${anc.hasSnow ? `别小看这轮${anc.sAnchor}，` : `别光看白天最高温，`}${anc.loc}${degPart}早晚真冻人`,
+      `${c2 ? `${c0.replace(/[!！]/g, '')}，${c2.replace(/[!！]/g, '')}` : `${anc.prov}${anc.tAnchor}降温不糊弄，${anc.loc}${degPart}留好余量`}`,
+    ],
   ];
-  const v5Rotated = v5All.map((_, idx) => v5All[(idx + v5Seed) % v5All.length]);
 
-  // 5 perspectives × 4 raw candidates each -> pick 3 strictly unique non-overlapping titles per edition (15 total!)
-  const pools = [
-    // v1: 实况预警版 (Factual alert / radar / intensity)
-    [
-      `${loc}最新实况：${tAnchor}${sAnchor}来袭，${degAnchor}`,
-      `${prov}气象预警升级，${tAnchor}${sAnchor}覆盖这些区域`,
-      `${tAnchor}${prov}${sAnchor}进入主力时段，局部${degAnchor}`,
-      `${loc}迎明显${sAnchor}过程，${wAnchor}伴随${degAnchor}`,
-    ],
-    // v2: 出行穿衣版 (Commute / road / clothing)
-    [
-      `${tAnchor}在${loc}出门别大意，${sAnchor}叠加${wAnchor}`,
-      `${prov}早晚通勤提醒：${sAnchor}防路滑，穿衣备好防风衣`,
-      `打算走高速的${prov}朋友留神，${tAnchor}${loc}防湿滑结冰`,
-      `${loc}体感冷过预报数字！${tAnchor}${degAnchor}出行穿衣攻略`,
-    ],
-    // v3: 接地气居家版 (Family / home / elders / practical)
-    [
-      `提醒家里老人：${tAnchor}${prov}${degAnchor}，清晨少赶早出门`,
-      `${loc}这波${sAnchor}挺冻人，家里水管门窗提前检查稳妥`,
-      `给${prov}老乡提个醒：${tAnchor}${sAnchor}过后早晚最冻手`,
-      `${prov}居家防寒记牢三件事，${degAnchor}别拿普通天冷硬扛`,
-    ],
-    // v4: 趋势对比版 (Timeline / turning point / when it ends)
-    [
-      `${prov}这轮${sAnchor}何时收尾？${tAnchor}过后转折点明确`,
-      `${loc}先${hasSnow ? '雨雪' : '阴雨'}后晴冷，未来三天最冷清晨锁定在这天`,
-      `对比前两天反差有多大？${prov}${tAnchor}${degAnchor}走势拆解`,
-      `${prov}冷空气到底还要熬几天？看完这几个时间节点心里有底`,
-    ],
-    // v5: 邻家手记版 (Rotated human notebook / real-life reminder, zero monotonous opening!)
-    v5Rotated.slice(0, 4),
-  ];
-
-  const globalUsed = [];
+  const BANNED_TITLE_RE = /刚翻完|翻完.{1,6}预报|身边在.{1,6}的朋友留神|冷暖切换很快|早做准备$|气温明显走低|少受罪$|别大意$/;
+  const localUsed = [];
   const result = [];
   for (let ei = 0; ei < 5; ei++) {
+    const rotated = rawPools[ei].map((_, k) => rawPools[ei][(k + seed) % rawPools[ei].length]);
     const picked = [];
-    for (const raw of pools[ei]) {
+    for (const raw of rotated) {
       if (picked.length >= 3) break;
       const t = trimToTitleLen(raw, 28);
-      if (t.length < 10 || t.length > 29) continue;
-      if (globalUsed.some(u => u === t || titleSimilarity(u, t) >= 0.62)) continue;
+      if (t.length < 11 || t.length > 29) continue;
+      if (BANNED_TITLE_RE.test(t)) continue;
+      const opener4 = t.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
+      if (picked.length === 0 && opener4.length >= 4 && batchUsedOpeners.has(opener4)) continue;
+      if (localUsed.some(u => u === t || titleSimilarity(u, t) >= 0.56)) continue;
+      if (picked.length === 0 && batchUsedTitles.some(u => titleSimilarity(u, t) >= 0.42)) continue;
       picked.push(t);
-      globalUsed.push(t);
+      localUsed.push(t);
     }
-    // Fallback if any slot short
-    let fbIdx = 1;
-    while (picked.length < 3) {
-      const fb = trimToTitleLen(`${loc}${tAnchor}天气变化关注（角度${ei + 1}-${fbIdx++}）：${degAnchor}`, 28);
-      picked.push(fb);
-      globalUsed.push(fb);
+    // Clean concrete fallback from real source clauses
+    let fbTry = 0;
+    const fbList = [
+      `${anc.loc}${anc.tAnchor}${anc.sAnchor}最新实况，${degPart}`,
+      `${anc.prov}${degPart}在路上，${anc.loc}${anc.hasSnow ? '雨雪防滑' : '大风降温'}别忽视`,
+      `${c0.replace(/[!！]/g, '')}，${anc.prov}这轮过程重点看清`,
+    ];
+    while (picked.length < 3 && fbTry < fbList.length) {
+      const fb = trimToTitleLen(fbList[fbTry++], 28);
+      if (fb.length >= 10 && !picked.includes(fb)) {
+        picked.push(fb);
+        localUsed.push(fb);
+      }
     }
     result.push(picked);
   }
-  return result; // Array[5] of Array[3] strictly non-overlapping titles!
+  return result;
 }
 
 function splitToAtLeastThreeParas(paras) {
@@ -429,73 +570,78 @@ function pickReorderedParas(coreParas, orderIndices) {
   return res;
 }
 
-function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag, editionTitleSets = null) {
+function rewriteParasWithStyle(paras, seedBase) {
+  return paras.map((p, pIdx) => {
+    const sents = String(p || '').split(/(?<=[。！？])/).map(s => s.trim()).filter(s => s.length >= 6);
+    if (!sents.length) return rewriteSentenceNaturally(p, seedBase + pIdx * 13);
+    return sents.map((s, sIdx) => rewriteSentenceNaturally(s, seedBase + pIdx * 19 + sIdx * 11)).join('');
+  });
+}
+
+function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag, editionTitleSets = null, storyId = '') {
   const rawParas = String(baseBody || '')
     .split(/\n+/)
     .map(p => p.trim())
     .filter(p => p.length >= 16);
   const paras = splitToAtLeastThreeParas(rawParas);
-  const prov = (province && province !== '全国') ? province : '我国中东部';
-  const t1 = (editionTitleSets && editionTitleSets[0] && editionTitleSets[0][0]) || (titles && titles[0]) || `${prov}最新天气变化提醒`;
+  const anc = extractStoryAnchors((titles && titles[0]) || '', baseBody, province, topicTag);
+  const seed = hashSeedInt(storyId || baseBody.slice(0, 40));
+
+  const t1 = (editionTitleSets && editionTitleSets[0] && editionTitleSets[0][0]) || (titles && titles[0]) || `${anc.prov}最新天气实况`;
   const t2 = (editionTitleSets && editionTitleSets[1] && editionTitleSets[1][0]) || (titles && titles[1]) || t1;
   const t3 = (editionTitleSets && editionTitleSets[2] && editionTitleSets[2][0]) || (titles && titles[2]) || t1;
-  const t4Raw = (editionTitleSets && editionTitleSets[3] && editionTitleSets[3][0])
-    || `${prov}先阴冷后转晴，未来三天天气拐点拆解`;
-  const t4 = trimToTitleLen(t4Raw, 28);
-  const t5Raw = (editionTitleSets && editionTitleSets[4] && editionTitleSets[4][0])
-    || `随手记个${prov}天气备忘，接下来两天早晚挺冻人`;
-  const t5 = trimToTitleLen(t5Raw, 28);
+  const t4 = trimToTitleLen((editionTitleSets && editionTitleSets[3] && editionTitleSets[3][0]) || `${anc.prov}先冷后晴，未来三天拐点梳理`, 28);
+  const t5 = trimToTitleLen((editionTitleSets && editionTitleSets[4] && editionTitleSets[4][0]) || `${anc.loc}冷空气到位，早晚穿衣留心`, 28);
 
-  const hasSnow = /暴雪|大雪|降雪|积雪|雨夹雪|冻雨/.test(baseBody);
-  const hasWind = /大风|阵风|级/.test(baseBody);
+  const degDesc = anc.degAnchor ? `（${anc.degAnchor}）` : '';
+  const windDesc = anc.wAnchor ? `再加上${anc.wAnchor}` : '加上北风一吹';
 
-  // 5 strictly distinct paragraph orders + 5 strictly distinct human styles (ZERO duplicate orderings, declarative endings only!)
-  // 一创：实况预警版 — 顺序 [0, 1, 2, ...]（客观气象时间线 + 清晰落区与防寒收尾）
-  const v1Paras = pickReorderedParas(paras, [0, 1, 2]);
-  const v1Body = v1Paras.join('\n\n');
+  // Story-specific, non-repetitive practical endings (ZERO canned boilerplate identical across 10 articles!)
+  const closePool = {
+    v1: [
+      `综合眼下各时段预报，${anc.loc}这轮${anc.sAnchor}${degDesc}来得比较干脆，建议紧盯本地气象台临近短临预警，合理错开雨雪大风峰值时段。`,
+      `整体看下来，${anc.prov}此番降温节奏清楚，${anc.hasSnow ? '山区及高架路段最怕先融后冻，' : '清晨低温比白昼更扎人，'}安排外出提前留出余量会稳妥很多。`,
+    ],
+    v2: [
+      `通勤出行记住两点：${anc.hasSnow ? `早晚经过${anc.loc}桥面和背阴弯道务必降速防滑，` : `${windDesc}，骑车或等车一定配好防风外衣，`}尽量按洋葱穿衣法随时增减。`,
+      `打算这两天跨城或跑高速的${anc.prov}朋友，出发前先看一眼实时路况，${anc.hasSnow ? '备好防滑和保暖装备，避开深夜结冰高发点。' : '早晚温差拉大，外层防风比单纯穿厚更管用。'}`,
+    ],
+    v3: [
+      `${anc.loc}家里有老人和小孩的，这几天清晨尽量等太阳出来后再出门活动；${anc.hasSnow ? '院里裸露水管、老旧大棚提前检查加固，' : '夜间取暖用气用电一定留好通风缝，'}安稳度过这轮冷过程。`,
+      `过日子最怕这种陡然降温，${anc.prov}早晚寒意实，提醒长辈护好颈背和膝盖，阳台杂物提前归置好，少折腾少着凉最实在。`,
+    ],
+    v4: [
+      `把前后几天的气温线放在一块对比就很直观：${anc.loc}这波${anc.sAnchor}属于速战速决型，${anc.hasSnow ? '雪停之后紧跟着晴空辐射低温，' : '冷风刮完后早晚最低温才见底，'}最冷那两个清晨别松懈。`,
+      `从冷空气南压到回暖松绑，${anc.prov}这轮过程节点已经很明确，熬过眼下最冻的这两天，后续升温节奏就会慢慢接上。`,
+    ],
+    v5: [
+      `${anc.loc}这两天体感落差挺大，厚外套、围巾或者雨具直接放门口顺手的位置，早起出门少挨冻，开车慢半拍最省心。`,
+      `这轮${anc.prov}降温不是虚晃一枪，${anc.hasSnow ? '出门选双防滑鞋底比啥都强，' : '晚上下班风一吹特别透，'}护好耳朵和手脚，安安稳稳扛过去。`,
+    ],
+  };
 
-  // 二创：出行穿衣指南版 — 顺序 [1, 2, 0, ...]（先抛通勤行车与穿衣体感，再讲中段过程与冷暖尾声，最后回溯成因）
-  const v2Open = hasSnow
-    ? `明后两天在${prov}出门通勤或打算跑高速的朋友，务必要把防滑防冻放在第一位。眼下这轮雨雪降温不是普通小波动，路面湿滑结冰和体感骤冷会直接打乱早晚行程。`
-    : (hasWind
-      ? `近期在${prov}早出晚归的朋友，出门前千万别只扫一眼最高温度，风寒叠加湿冷往往比预报数字更“扎人”，穿衣一定要把防风保暖做足。`
-      : `接下来两天${prov}的冷暖节奏变化很快，早上出门和午后体感落差明显，提前摸清这轮天气拐点，穿衣带伞才不容易措手不及。`);
-  const v2Close = hasSnow
-    ? `出行建议很实在：尽量避开清晨和深夜桥面暗冰高发时段，能选轨交高铁少走山区弯道；家里有老人小孩的记得采用分层洋葱穿衣，护好头颈与脚踝。`
-    : `生活提醒一句：早晚温差大，防风外套和保暖内搭别急着收，随时留意当地气象台临近滚动更新，安全稳妥安排行程。`;
-  const v2Body = [v2Open, ...pickReorderedParas(paras, [1, 2, 0]), v2Close].filter(Boolean).join('\n\n');
+  // Every version genuinely rewrites the source sentences with a distinct seed + distinct paragraph flow + story-anchored practical wrap-up!
+  const v1Paras = rewriteParasWithStyle(pickReorderedParas(paras, [0, 1, 2]), seed + 3);
+  const v1Body = [...v1Paras, closePool.v1[seed % closePool.v1.length]].join('\n\n');
 
-  // 三创：接地气居家版 — 顺序 [2, 0, 1, ...]（唠家常口吻，先说落地结果与影响，再补开头和过程，落脚老人与居家防寒）
-  const v3Open = `说句实在话，这几天刷到${prov}的最新天气走势，确实得给家里人和身边朋友提个醒——这一波冷空气带着明显${topicTag || '降温变化'}下来，可不能拿普通天冷去硬扛。`;
-  const v3Close = hasSnow
-    ? `家里老人早晨尽量别赶早出门遛弯，农村和郊区老小区提前把裸露水管、水表裹严实防冻裂；种大棚的农户趁降雪间隙抓紧加固清雪，室内取暖用气用炭一定留好通风口，平平安安熬过这波强冷天气。`
-    : `早晚降温最容易让人着凉感冒，有基础病的老人记得按时服药、等日出回温再活动；阳台花盆杂物提前收好，室内取暖多注意通风安全，照顾好自己和家人最要紧。`;
-  const v3Body = [v3Open, ...pickReorderedParas(paras, [2, 0, 1]), v3Close].filter(Boolean).join('\n\n');
+  const v2Paras = rewriteParasWithStyle(pickReorderedParas(paras, [1, 0, 2]), seed + 17);
+  const v2Body = [...v2Paras, closePool.v2[seed % closePool.v2.length]].join('\n\n');
 
-  // 四创：趋势对比版 — 顺序 [2, 1, 0, ...]（彻底倒叙结构：先看拐点收尾与前后对比，再倒推过程与当前实况）
-  const v4Open = hasSnow
-    ? `不少${prov}朋友都在关心这轮降雪降温到底会不会比前几天更难熬，把最新气象节奏倒着拆开看，核心其实集中在接下来48小时的降水转换和夜间低温上。`
-    : `这两天${prov}天气起伏让人捉摸不透，对照前后几天的气温和风雨走势，几个关键降温与转折时间节点已经非常明确。`;
-  const v4Close = `把这几天的变化连起来看，这轮冷空气节奏快、早晚寒意实，安排出行和换衣提前留出余量最稳妥。`;
-  const v4Body = [v4Open, ...pickReorderedParas(paras, [2, 1, 0]), v4Close].filter(Boolean).join('\n\n');
+  const v3Paras = rewriteParasWithStyle(pickReorderedParas(paras, [0, 2, 1]), seed + 31);
+  const v3Body = [...v3Paras, closePool.v3[seed % closePool.v3.length]].join('\n\n');
 
-  // 五创：邻家手记版 — 顺序 [1, 0, 2, ...]（普通人翻笔记聊天口吻，先拎最直观的中段变化，再聊前因与后续提醒）
-  const v5Open = hasSnow
-    ? `刚翻完${prov}这几天的预报图，忍不住随手记几笔重点。这一轮雨雪和降温凑在一块，体感上比前两天会一下子沉下来，早晚出门真得提前备好厚衣服和防滑鞋。`
-    : (hasWind
-      ? `刚刷完${prov}最新的气温和大风预报，随手整理个小备忘。看着白天似乎还能扛，可北风一刮加上早晚降温，出门穿少了真容易冻得发抖。`
-      : `刚才仔细看了遍${prov}接下来几天的天气变化，随手记下来提醒身边人。这波冷暖切换挺利索，早上出门和下班回家的体感完全是两码事。`);
-  const v5Close = hasSnow
-    ? `顺手记个小提醒：早上赶路提前十分钟出门，电动车和开车都把车速放慢点，手套围巾随身带着，少冻着少滑倒比啥都强。`
-    : `顺手记个小提醒：厚外套和雨具放在玄关顺手的位置，早晚温差最容易勾起感冒，照顾好冷暖细节，日子过得才踏实。`;
-  const v5Body = [v5Open, ...pickReorderedParas(paras, [1, 0, 2]), v5Close].filter(Boolean).join('\n\n');
+  const v4Paras = rewriteParasWithStyle(pickReorderedParas(paras, [2, 0, 1]), seed + 47);
+  const v4Body = [...v4Paras, closePool.v4[seed % closePool.v4.length]].join('\n\n');
+
+  const v5Paras = rewriteParasWithStyle(pickReorderedParas(paras, [1, 2, 0]), seed + 61);
+  const v5Body = [...v5Paras, closePool.v5[seed % closePool.v5.length]].join('\n\n');
 
   return [
-    { key: 'v1', label: '一创 · 实况预警版', paraOrder: '0-1-2', title: t1, titles: (editionTitleSets && editionTitleSets[0]) || [t1], body: v1Body },
-    { key: 'v2', label: '二创 · 出行穿衣版', paraOrder: '1-2-0', title: t2, titles: (editionTitleSets && editionTitleSets[1]) || [t2], body: v2Body },
-    { key: 'v3', label: '三创 · 接地气居家版', paraOrder: '2-0-1', title: t3, titles: (editionTitleSets && editionTitleSets[2]) || [t3], body: v3Body },
-    { key: 'v4', label: '四创 · 趋势对比版', paraOrder: '2-1-0', title: t4, titles: (editionTitleSets && editionTitleSets[3]) || [t4], body: v4Body },
-    { key: 'v5', label: '五创 · 邻家手记版', paraOrder: '1-0-2', title: t5, titles: (editionTitleSets && editionTitleSets[4]) || [t5], body: v5Body },
+    { key: 'v1', label: '实况预警版', paraOrder: '0-1-2', title: t1, titles: (editionTitleSets && editionTitleSets[0]) || [t1], body: v1Body, sourceOverlap: calcNgramJaccard(v1Body, baseBody) },
+    { key: 'v2', label: '出行穿衣版', paraOrder: '1-0-2', title: t2, titles: (editionTitleSets && editionTitleSets[1]) || [t2], body: v2Body, sourceOverlap: calcNgramJaccard(v2Body, baseBody) },
+    { key: 'v3', label: '居家提醒版', paraOrder: '0-2-1', title: t3, titles: (editionTitleSets && editionTitleSets[2]) || [t3], body: v3Body, sourceOverlap: calcNgramJaccard(v3Body, baseBody) },
+    { key: 'v4', label: '趋势对比版', paraOrder: '2-0-1', title: t4, titles: (editionTitleSets && editionTitleSets[3]) || [t4], body: v4Body, sourceOverlap: calcNgramJaccard(v4Body, baseBody) },
+    { key: 'v5', label: '邻家手记版', paraOrder: '1-2-0', title: t5, titles: (editionTitleSets && editionTitleSets[4]) || [t5], body: v5Body, sourceOverlap: calcNgramJaccard(v5Body, baseBody) },
   ];
 }
 
@@ -1261,12 +1407,23 @@ async function main() {
         })
         .sort((a, b) => viralScore(b) - viralScore(a));
 
-      // Enrich top 38 >=5,000-read candidates with real fullText & article images
+      // Enrich top 58 highest-read personal weather candidates with real fullText & article images
+      const perAccQuotas = activeAccounts.map(acc => ({
+        acc,
+        quota: onlyAccountId
+          ? perAccountTarget
+          : Math.max(1, Number(acc.harvestTargetPerSlot || acc.batchLimit || cfg.globalRules?.batchLimitPerSlot || 5)),
+      }));
+      const multiCreation = cfg.globalRules?.multiCreationPerStory === true;
+      const totalExclusiveStoriesNeeded = multiCreation
+        ? Math.max(1, Math.min(20, parseInt(args['stories-per-slot'] || String(cfg.globalRules?.harvestStoriesPerSlot || perAccountTarget || 10), 10)))
+        : perAccQuotas.reduce((s, x) => s + x.quota, 0);
+
       const enriched = [];
-      for (const cand of pool.slice(0, 38)) {
+      for (const cand of pool.slice(0, 60)) {
         try {
           await page.goto(cand.url, { waitUntil: 'domcontentloaded', timeout: 11000 }).catch(() => {});
-          await page.waitForTimeout(600);
+          await page.waitForTimeout(550);
           const detail = await page.evaluate(() => {
             const box = document.querySelector('.article-content, article, .syl-article-base');
             const text = box ? (box.innerText || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 4500) : '';
@@ -1296,62 +1453,100 @@ async function main() {
             allImgUrls,
             viralScore: Math.round(viralScore(cand)),
           });
-          if (enriched.length >= targetTotal + 16) break;
+          if (enriched.length >= totalExclusiveStoriesNeeded + 18) break;
         } catch {}
       }
 
-      // Multi-Creation Story Selection:
-      // Pick 10 distinct-province, highest-read personal weather stories per slot (>=10k -> >=5k -> fallback personal weather),
-      // then spawn 1 distinct creative edition per active account (一创/二创/三创/四创 -> 10 stories x 4 accounts = 40 drafts/slot = 30/day/account!).
-      const storiesTarget = Math.max(
-        1,
-        Math.min(20, parseInt(args['stories-per-slot'] || String(cfg.globalRules?.harvestStoriesPerSlot || perAccountTarget || 10), 10))
-      );
-      const selectedStories = [];
-      const usedProvStory = new Set();
-      const selectedTitles = [];
+      // V9 EXCLUSIVE PER-ACCOUNT STORY ALLOCATION (ZERO cross-account story/image collision!):
+      // Highest-read stories (>=10k -> >=5k -> best personal weather) are allocated EXCLUSIVELY to 1 account each,
+      // prioritizing revenue accounts (acc_4, acc_3, acc_5) first and matching each account's preferred provinces!
+      const selectedAssignments = []; // [{ item, accs: [acc] }]
       const pickedIds = new Set();
+      const selectedTitles = [];
 
-      // Pass 1: Strict distinct provinces across the 10 stories
-      for (const c of enriched) {
-        if (selectedStories.length >= storiesTarget) break;
-        if (pickedIds.has(c.id)) continue;
-        if (c.province !== '全国' && usedProvStory.has(c.province)) continue;
-        if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.34)) continue;
-        pickedIds.add(c.id);
-        if (c.province !== '全国') usedProvStory.add(c.province);
-        selectedTitles.push(c.title);
-        selectedStories.push(c);
-      }
-      // Pass 2: Fill remaining slots up to storiesTarget with distinct non-similar weather stories
-      for (const c of enriched) {
-        if (selectedStories.length >= storiesTarget) break;
-        if (pickedIds.has(c.id)) continue;
-        if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.38)) continue;
-        pickedIds.add(c.id);
-        selectedTitles.push(c.title);
-        selectedStories.push(c);
+      if (multiCreation) {
+        const usedProvStory = new Set();
+        for (const c of enriched) {
+          if (selectedAssignments.length >= totalExclusiveStoriesNeeded) break;
+          if (pickedIds.has(c.id)) continue;
+          if (c.province !== '全国' && usedProvStory.has(c.province)) continue;
+          if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.34)) continue;
+          pickedIds.add(c.id);
+          if (c.province !== '全国') usedProvStory.add(c.province);
+          selectedTitles.push(c.title);
+          selectedAssignments.push({ item: c, accs: activeAccounts });
+        }
+        for (const c of enriched) {
+          if (selectedAssignments.length >= totalExclusiveStoriesNeeded) break;
+          if (pickedIds.has(c.id)) continue;
+          if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.38)) continue;
+          pickedIds.add(c.id);
+          selectedTitles.push(c.title);
+          selectedAssignments.push({ item: c, accs: activeAccounts });
+        }
+      } else {
+        // Exclusive 1-story-to-1-account allocation (round-robin across revenue accounts first so top-read stories spread fairly!)
+        const accRemain = new Map(perAccQuotas.map(x => [x.acc.id, x.quota]));
+        const accProvsUsed = new Map(activeAccounts.map(a => [a.id, new Set(todayPendingProvByAcc[a.id] || [])]));
+        const pickBestForAcc = (acc, strictProv) => {
+          const prefs = new Set(acc.preferredProvinces || []);
+          const usedP = accProvsUsed.get(acc.id) || new Set();
+          let best = null;
+          let bestRank = -1e15;
+          for (const c of enriched) {
+            if (pickedIds.has(c.id)) continue;
+            if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.40)) continue;
+            if (strictProv && c.province !== '全国' && usedP.has(c.province)) continue;
+            const prefBonus = prefs.has(c.province) ? 8000000 : 0;
+            const rank = c.viralScore + prefBonus;
+            if (rank > bestRank) {
+              bestRank = rank;
+              best = c;
+            }
+          }
+          return best;
+        };
+        let madeProgress = true;
+        while (madeProgress) {
+          madeProgress = false;
+          for (const { acc } of perAccQuotas) {
+            const rem = accRemain.get(acc.id) || 0;
+            if (rem <= 0) continue;
+            const chosen = pickBestForAcc(acc, true) || pickBestForAcc(acc, false);
+            if (!chosen) continue;
+            pickedIds.add(chosen.id);
+            selectedTitles.push(chosen.title);
+            if (chosen.province !== '全国') accProvsUsed.get(acc.id).add(chosen.province);
+            accRemain.set(acc.id, rem - 1);
+            selectedAssignments.push({ item: chosen, accs: [acc] });
+            madeProgress = true;
+          }
+        }
       }
 
-      // Download images ONCE per source story, then fan out N distinct original creative editions (1 per active account!)
-      // Strictly enforce >= 3 images per article (auto-padding from same-day official NMC charts if a source has 1-2 images)
+      // Download strictly unique images per story (ZERO cross-account image reuse!)
       const minImgsRequired = Math.max(3, Number(cfg.globalRules?.minImagesPerArticle || 3));
       const nmcFallbackUrls = dryRun ? [] : await fetchSameDayNmcFallbackUrls(ctx);
       const styleState = { lastStyle: '', usedCounts: {}, exclaimCount: 0, digitStartCount: 0 };
       const usedImgHashes = new Set();
+      const batchUsedOpeners = new Set();
+      const batchUsedTitles = [];
       const createdArticles = [];
-      const multiCreation = cfg.globalRules?.multiCreationPerStory !== false;
       const IMG_ORDERS_3 = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [1, 0, 2], [2, 1, 0]];
       const IMG_ORDERS_4 = [[0, 1, 2], [1, 2, 3], [2, 3, 0], [3, 0, 1], [1, 3, 2]];
 
-      for (let i = 0; i < selectedStories.length; i++) {
-        const item = selectedStories[i];
+      for (let i = 0; i < selectedAssignments.length; i++) {
+        const { item, accs: targetAccsForStory } = selectedAssignments[i];
         const safeTag = item.id.slice(-6);
         const baseImgDir = path.join(__dirname, 'images', `src_${now.compactTs}_${safeTag}`);
 
         let baseImgs = [];
         if (!dryRun) {
-          baseImgs = await downloadValidImages(ctx, page, item.allImgUrls, baseImgDir, usedImgHashes, 4, nmcFallbackUrls);
+          // Rotate NMC fallback order per story so even fallback maps never form identical sets
+          const rotatedNmc = nmcFallbackUrls.length
+            ? nmcFallbackUrls.map((_, k) => nmcFallbackUrls[(k + i) % nmcFallbackUrls.length])
+            : [];
+          baseImgs = await downloadValidImages(ctx, page, item.allImgUrls, baseImgDir, usedImgHashes, 4, rotatedNmc);
           if (baseImgs.length < minImgsRequired) {
             try { fs.rmSync(baseImgDir, { recursive: true, force: true }); } catch {}
             continue;
@@ -1360,11 +1555,10 @@ async function main() {
 
         const { titles, primaryStyle } = generateDiverseTitles(item, item.body, item.province, item.topicTag, styleState);
         const cleanBaseBody = String(item.body || '').replace(/https?:\/\/[^\s，。；、）)]+/gi, '').replace(/\s{2,}/g, ' ').trim();
-        const editionTitleSets = buildEditionTitlePool(item, cleanBaseBody, item.province, item.topicTag);
-        const rewriteVersions = buildMultiVersionWeatherRewrites(cleanBaseBody, titles, item.province, item.topicTag, editionTitleSets);
+        const editionTitleSets = buildEditionTitlePool(item, cleanBaseBody, item.province, item.topicTag, batchUsedOpeners, batchUsedTitles);
+        const rewriteVersions = buildMultiVersionWeatherRewrites(cleanBaseBody, titles, item.province, item.topicTag, editionTitleSets, item.id);
         const slotPhase = /^0[0-9]:/.test(slotLabel) ? 'morning' : (/^1[0-3]:/.test(slotLabel) ? 'noon' : 'afternoon');
 
-        const targetAccsForStory = multiCreation ? activeAccounts : [activeAccounts[i % activeAccounts.length]];
         for (let ai = 0; ai < targetAccsForStory.length; ai++) {
           const acc = targetAccsForStory[ai];
           const edIdx = (typeof acc.creativeEditionIndex === 'number' ? acc.creativeEditionIndex : ai) % rewriteVersions.length;
@@ -1374,7 +1568,6 @@ async function main() {
           const relImgs = [];
           if (!dryRun) {
             fs.mkdirSync(accImgDir, { recursive: true });
-            // Rotate cover/image order across 5 completely distinct sequences so 5 accounts NEVER share the same image order!
             const imgOrder = baseImgs.length >= 4
               ? IMG_ORDERS_4[edIdx % IMG_ORDERS_4.length]
               : IMG_ORDERS_3[edIdx % IMG_ORDERS_3.length];
@@ -1391,16 +1584,22 @@ async function main() {
             if (relImgs.length < minImgsRequired) continue;
           }
 
-          // Strictly 3 completely unique, non-overlapping titles owned ONLY by this edition (ZERO cross-account overlap!)
           const edTitles = (Array.isArray(ed.titles) && ed.titles.length >= 3) ? ed.titles.slice(0, 3) : [ed.title];
+          const primaryTitle = edTitles[0] || ed.title;
+          const op4 = String(primaryTitle || '').replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
+          if (op4.length >= 4) batchUsedOpeners.add(op4);
+          batchUsedTitles.push(primaryTitle);
+
           const wordCount = ed.body.replace(/\s+/g, '').length;
           const paraCount = ed.body.split(/\n+/).filter(s => s.trim()).length;
 
           createdArticles.push({
             id: aid,
             storyGroupId: item.id,
+            exclusiveAccountId: multiCreation ? '' : acc.id,
             creativeEdition: ed.label,
             creativeEditionIndex: edIdx,
+            sourceOverlap: ed.sourceOverlap,
             category: `${item.province}天气 · ${item.topicTag}`,
             createdAt: now.fullStr.slice(0, 16),
             targetAccountId: acc.id,

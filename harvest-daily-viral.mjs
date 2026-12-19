@@ -16,6 +16,8 @@ const GLOBAL_DUP_PATH = path.join(__dirname, 'global-dedup-registry.json');
 const SEED_TOKENS_PATH = path.join(__dirname, 'viral-author-seeds.json');
 const WEATHER_SEEDS_PATH = path.join(__dirname, 'weather-author-seeds.json');
 const HARVEST_LEDGER_PATH = path.join(__dirname, 'harvest-ledger.json');
+const LEARNING_PROFILES_PATH = path.join(__dirname, 'account-learning-profiles.json');
+const SPORTS_SENSITIVE_RE = /假球|赌球|博彩|足彩|体彩|竞彩|禁赛|兴奋剂|药检|被查|带走|落马|受贿|行贿|打架|斗殴|出轨|离婚|家暴|嫖娼|拘留|判刑|辱华|台独|港独|国籍争议|政治|外交|抗议|罢赛|退赛风波|骂战|互撕/;
 
 const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|寒冬|暖冬|低温|零下|℃|预警|气象|霜冻|湿冷|回暖|入冬|积雪|停课|停运|高速封闭|大雾|暴风雪|冰雪|严寒|供暖|防冻|台风|高温|干旱|沙尘|强对流|雷暴|冰雹|追雪|看雪|初雪|气温|强降雨|晴朗/;
 const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意甲|世界杯|亚冠|国足|男篮|女篮|男排|女排|排球|乒乓球|国乒|WTT|羽毛球|国羽|网球|大满贯|澳网|法网|温网|美网|斯诺克|台球|F1|赛车|田径|马拉松|游泳|跳水|体操|短道速滑|花样滑冰|滑雪|冬奥|奥运|全运会|亚运会|世锦赛|总决赛|季后赛|常规赛|决赛|半决赛|联赛|夺冠|爆冷|绝杀|逆转|主教练|球星|得分|篮板|助攻|三分|湖人|勇士|火箭队|休斯敦火箭|掘金|凯尔特人|快船|雄鹿|独行侠|太阳队|雷霆|马刺|尼克斯|热火|詹姆斯|库里|杜兰特|约基奇|东契奇|文班亚马|哈登|威少|杨瀚森|崔永熙|易建联|郭艾伦|周琦|王楚钦|孙颖莎|樊振东|马龙|陈梦|林诗栋|郑钦文|丁俊晖|赵心童|奥沙利文|梅西|C罗|姆巴佩|哈兰德|武磊|朱婷|李盈莹|全红婵|潘展乐|苏炳添|赛程|战报|比分|锦标赛|公开赛/;
@@ -327,6 +329,100 @@ function hashSeedInt(str) {
     h = Math.imul(h, 16777619);
   }
   return Math.abs(h);
+}
+
+// Per-account self-learning title scorer (uses ONLY THIS single account's own 7-day winner genes & error avoidPatterns!)
+function scoreTitleForAccountLearning(title, accProfile) {
+  if (!accProfile || !title) return 0;
+  const t = String(title);
+  let score = 0;
+  const prefFeats = new Set(accProfile.preferredFeatureKeys || []);
+  if (prefFeats.has('具体温度℃') && (/-?\d+(?:\.\d+)?\s*[℃度]|零下\d+/.test(t))) score += 18;
+  if (prefFeats.has('降温反差词') && (/狂跌|暴跌|骤降|直降|狂降|偏冷|跌至|低至|跌破|降温\d+/.test(t))) score += 15;
+  if (prefFeats.has('时间/量级量化') && (/\d+\s*(?:天|小时|轮|级|毫米|厘米|cm)|[123]?\d日|今夜|明晨|周末/.test(t))) score += 12;
+  if (prefFeats.has('感叹号切分') && /[！!]/.test(t)) score += 10;
+  if (prefFeats.has('疑问悬念钩子') && /[？?]/.test(t)) score += 14;
+  if (prefFeats.has('冒号速报结构') && /[：:]/.test(t)) score += 10;
+  if (prefFeats.has('反差/拐点对比') && (/先.+后|一边.+一边|为何|为什么|到底|反差|对比|拐点/.test(t))) score += 16;
+  if (prefFeats.has('强预警/相态词') && (/暴雪|大暴雪|冻雨|暴雨|结冰|暗冰|大风|寒潮|预警/.test(t))) score += 12;
+  if (prefFeats.has('民生痛点提醒') && (/老人|孩子|穿衣|通勤|大棚|水管|出门|高速|防滑/.test(t))) score += 12;
+  if (prefFeats.has('高热体育赛事') && SPORTS_RE.test(t)) score += 12;
+  const lenRange = Array.isArray(accProfile.idealTitleLenRange) && accProfile.idealTitleLenRange.length === 2
+    ? accProfile.idealTitleLenRange : [18, 27];
+  if (t.length >= lenRange[0] && t.length <= lenRange[1]) score += 8;
+  for (const bad of (accProfile.avoidPatterns || [])) {
+    if (bad && t.includes(bad)) score -= 40;
+  }
+  return score;
+}
+
+const SPORTS_PHRASE_VARIANTS = [
+  [/本场比赛/g, ['这场较量', '这一战', '本场对决']],
+  [/最终以/g, ['终场以', '最终打出', '全场比赛以']],
+  [/拿到/g, ['砍下', '交出', '轰下']],
+  [/表现出色/g, ['状态拉满', '发挥相当抢眼', '手感火热']],
+  [/主教练/g, ['球队主帅', '场边主教练', '主帅']],
+  [/值得一提的是/g, ['更有看点的是', '格外耐人寻味的是', '让人意外的是']],
+  [/接下来/g, ['往后赛程里', '下一轮对阵中', '紧接着']],
+  [/球迷纷纷表示/g, ['赛后不少球迷直呼', '评论区球迷热议', '看球的朋友普遍感叹']],
+  [/取得胜利/g, ['顺利拿下这场硬仗', '笑到最后', '带走关键胜利']],
+  [/遭遇失利/g, ['遗憾吞下败仗', '未能守住优势', '客场折戟']],
+  [/晋级/g, ['顺利挺进', '锁定名额闯入', '成功跻身']],
+];
+
+function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpeners, batchUsedTitles) {
+  const srcTitle = String(item.title || '').trim();
+  const clauses = srcTitle
+    .replace(/[|｜]/g, '，')
+    .replace(/【[^】]*】/g, '')
+    .replace(/^爆[！!：:\s]*/g, '')
+    .split(/[！!？?，,。：:；;\s]+/)
+    .map(c => c.replace(/[+＋\/\-]+$/, '').trim())
+    .filter(c => c.length >= 4 && c.length <= 24);
+  const c0 = clauses[0] || srcTitle.slice(0, 14);
+  const c1 = clauses[1] || `${topicTag || '焦点战'}赛后看点拆解`;
+  const c2 = clauses[2] || '';
+  const seed = hashSeedInt(item.id || srcTitle);
+
+  const rawCands = [
+    `${c0}，${c1}`,
+    `${c0}！${c2 || c1}`,
+    `${topicTag || '赛场直击'}：${c0}，${c1}`,
+    `${c1}，${c0}背后藏着哪处转折？`,
+    `${c0}引发热议，${c2 || c1}成最大焦点`,
+  ];
+  const titles = [];
+  for (const raw of rawCands) {
+    if (titles.length >= 3) break;
+    const t = trimToTitleLen(raw, 28);
+    if (t.length < 11 || t.length > 29) continue;
+    const op4 = t.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
+    if (titles.length === 0 && op4.length >= 4 && batchUsedOpeners.has(op4)) continue;
+    if (titles.some(u => u === t || titleSimilarity(u, t) >= 0.62)) continue;
+    if (titles.length === 0 && batchUsedTitles.some(u => titleSimilarity(u, t) >= 0.45)) continue;
+    titles.push(t);
+  }
+  if (!titles.length) titles.push(trimToTitleLen(`${c0}，${c1}`, 28));
+
+  const paras = splitToAtLeastThreeParas(
+    String(cleanBaseBody || '').split(/\n+/).map(p => p.trim()).filter(p => p.length >= 16)
+  );
+  const rwParas = paras.map((p, pIdx) => {
+    let s = p;
+    for (let i = 0; i < SPORTS_PHRASE_VARIANTS.length; i++) {
+      const [re, reps] = SPORTS_PHRASE_VARIANTS[i];
+      if (re.test(s)) s = s.replace(re, reps[(seed + pIdx + i) % reps.length]);
+    }
+    return s;
+  });
+  const closeOpts = [
+    `从整场攻防节奏与临场调整来看，这场${topicTag || '较量'}的走势已经释放出清晰信号，接下来几轮的排兵布阵与体能分配将直接决定后续走向。`,
+    `赛场风云瞬息万变，这场焦点战不仅打出了强度，也把双方的优缺点暴露得很彻底，后续交锋看点依旧十足。`,
+  ];
+  const body = [...rwParas, closeOpts[seed % closeOpts.length]].join('\n\n');
+  const overlap = calcNgramJaccard(body, cleanBaseBody);
+  const vObj = { key: 'sports_v1', label: '体育万读补位版', paraOrder: '0-1-2', title: titles[0], titles, body, sourceOverlap: overlap };
+  return { titles, body, rewriteVersions: [vObj], sourceOverlap: overlap };
 }
 
 // 2. Genuine lexical + structural Chinese weather sentence rewriter (100% factual: ZERO fabricated cities/temps/dates!)
@@ -1071,18 +1167,22 @@ async function main() {
 
     const nowSec = Math.floor(Date.now() / 1000);
     const byId = new Map();
+    const sportsById = new Map(); // Strict deficit-only fallback pool: personal accounts ONLY, >=10,000 reads, ZERO politics/sensitive!
     const hotBoardKeywords = new Set();
+    const minSportsFallbackReads = Math.max(10000, Number(cfg.globalRules?.minSportsFallbackReadCount || 10000));
+    const allowSportsFallback = cfg.globalRules?.allowHighReadSportsFallback !== false;
 
     function ingest(it, tag) {
       if (!it || typeof it !== 'object') return;
       const title = String(it.title || '').trim();
       const id = String(it.item_id || it.group_id || '');
-      // Exclude micro-toutiao long walls (>90 chars / newlines) and noise verticals (foreign geopolitics, celeb gossip, stocks, sports, games)
+      // Exclude micro-toutiao long walls (>90 chars / newlines) and noise verticals (foreign geopolitics, celeb gossip, stocks, games)
       if (!title || title.length < 10 || title.length > 90 || title.includes('\n') || !id || !/^\d{10,}$/.test(id)) return;
       if (NOISE_RE.test(title)) return;
-      // STRICT 100% WEATHER-ONLY WHITELIST (ZERO sports, ZERO recipes/medical/politics!)
       const hayNiche = `${title} ${String(it.abstract || '')}`;
-      if (!WEATHER_RE.test(title) || SPORTS_RE.test(title) || WEATHER_FOOD_NOISE_RE.test(hayNiche)) return;
+      const isWeatherMatch = WEATHER_RE.test(title) && !SPORTS_RE.test(title) && !WEATHER_FOOD_NOISE_RE.test(hayNiche);
+      const isSafeSportsMatch = allowSportsFallback && SPORTS_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche) && !NOISE_RE.test(hayNiche);
+      if (!isWeatherMatch && !isSafeSportsMatch) return;
       // Skip pure video posts with no text
       if (it.has_video && !it.article_type && Number(it.video_duration || 0) > 0 && !it.abstract) return;
       const source = String(it.source || it.media_name || it.user_info?.name || '').trim();
@@ -1099,13 +1199,16 @@ async function main() {
 
       // Persist EVERY personal weather creator token into weather-author-seeds.json!
       const uTok = it.user_info?.token || '';
-      if (uTok && readCount >= 100 && WEATHER_RE.test(title) && !SPORTS_RE.test(title)) {
+      if (uTok && readCount >= 100 && isWeatherMatch) {
         tokenMap.set(uTok, source);
         weatherTokenMap.set(uTok, source);
       }
 
       const ageHours = pubTs ? Number(((nowSec - pubTs) / 3600).toFixed(2)) : 999;
       if (!pubTs || ageHours > maxFreshHours || ageHours < 0) return;
+
+      // Sports fallback strictly requires >= 10,000 reads!
+      if (!isWeatherMatch && readCount < minSportsFallbackReads) return;
 
       const imgs = [];
       for (const im of (it.image_list || [])) {
@@ -1117,9 +1220,10 @@ async function main() {
         if (u && u.startsWith('http')) imgs.push(u);
       }
 
-      const prev = byId.get(id);
+      const targetMap = isWeatherMatch ? byId : sportsById;
+      const prev = targetMap.get(id);
       if (!prev || readCount > prev.readCount || showCount > prev.showCount) {
-        byId.set(id, {
+        targetMap.set(id, {
           id,
           title,
           url: `https://www.toutiao.com/article/${id}/`,
@@ -1134,6 +1238,7 @@ async function main() {
           abstract: String(it.abstract || '').trim(),
           images: [...new Set([...imgs, ...(prev ? prev.images : [])])],
           tag,
+          isSportsFallback: !isWeatherMatch,
         });
       }
     }
@@ -1458,9 +1563,13 @@ async function main() {
         } catch {}
       }
 
+      // Load strictly per-account self-learning profiles (each account ONLY learns from ITS OWN past winners & error lessons!)
+      const learningStore = readJsonSafe(LEARNING_PROFILES_PATH, { profiles: {} });
+      const learningProfiles = (learningStore && learningStore.profiles) || {};
+
       // V9 EXCLUSIVE PER-ACCOUNT STORY ALLOCATION (ZERO cross-account story/image collision!):
-      // Highest-read stories (>=10k -> >=5k -> best personal weather) are allocated EXCLUSIVELY to 1 account each,
-      // prioritizing revenue accounts (acc_4, acc_3, acc_5) first and matching each account's preferred provinces!
+      // Phase A: Pure weather stories FIRST (boosting EACH account's own learned winning provinces!)
+      // Phase B: STRICT DEFICIT-ONLY fallback — ONLY when pure weather cannot fill remaining quota, top up with >=10,000-read safe personal sports!
       const selectedAssignments = []; // [{ item, accs: [acc] }]
       const pickedIds = new Set();
       const selectedTitles = [];
@@ -1486,20 +1595,22 @@ async function main() {
           selectedAssignments.push({ item: c, accs: activeAccounts });
         }
       } else {
-        // Exclusive 1-story-to-1-account allocation (round-robin across revenue accounts first so top-read stories spread fairly!)
         const accRemain = new Map(perAccQuotas.map(x => [x.acc.id, x.quota]));
         const accProvsUsed = new Map(activeAccounts.map(a => [a.id, new Set(todayPendingProvByAcc[a.id] || [])]));
-        const pickBestForAcc = (acc, strictProv) => {
+        const pickBestForAcc = (acc, strictProv, sourcePool) => {
+          const accProfile = learningProfiles[acc.id] || null;
+          const learnedProvs = new Set((accProfile && accProfile.preferredProvinceNames) || []);
           const prefs = new Set(acc.preferredProvinces || []);
           const usedP = accProvsUsed.get(acc.id) || new Set();
           let best = null;
           let bestRank = -1e15;
-          for (const c of enriched) {
+          for (const c of sourcePool) {
             if (pickedIds.has(c.id)) continue;
             if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.40)) continue;
-            if (strictProv && c.province !== '全国' && usedP.has(c.province)) continue;
+            if (strictProv && !c.isSportsFallback && c.province !== '全国' && usedP.has(c.province)) continue;
+            const learnedBonus = learnedProvs.has(c.province) ? 18000000 : 0; // Strong per-account self-learning province boost!
             const prefBonus = prefs.has(c.province) ? 8000000 : 0;
-            const rank = c.viralScore + prefBonus;
+            const rank = c.viralScore + learnedBonus + prefBonus;
             if (rank > bestRank) {
               bestRank = rank;
               best = c;
@@ -1507,13 +1618,15 @@ async function main() {
           }
           return best;
         };
+
+        // Phase A: Fill with PURE WEATHER FIRST!
         let madeProgress = true;
         while (madeProgress) {
           madeProgress = false;
           for (const { acc } of perAccQuotas) {
             const rem = accRemain.get(acc.id) || 0;
             if (rem <= 0) continue;
-            const chosen = pickBestForAcc(acc, true) || pickBestForAcc(acc, false);
+            const chosen = pickBestForAcc(acc, true, enriched) || pickBestForAcc(acc, false, enriched);
             if (!chosen) continue;
             pickedIds.add(chosen.id);
             selectedTitles.push(chosen.title);
@@ -1521,6 +1634,70 @@ async function main() {
             accRemain.set(acc.id, rem - 1);
             selectedAssignments.push({ item: chosen, accs: [acc] });
             madeProgress = true;
+          }
+        }
+
+        // Phase B: STRICT DEFICIT-ONLY fallback — ONLY if pure weather fell short, fill ONLY the shortfall with >=10,000-read safe personal sports!
+        const remainingDeficit = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
+        if (allowSportsFallback && remainingDeficit > 0 && sportsById.size > 0) {
+          const sportsPool = [...sportsById.values()]
+            .filter(x => {
+              if (x.readCount < minSportsFallbackReads) return false;
+              if (usedOriginIds.has(x.id) || usedOriginUrls.has(x.url)) return false;
+              if (recentTitles24h.some(prevT => titleSimilarity(x.title, prevT) >= 0.45)) return false;
+              return true;
+            })
+            .sort((a, b) => b.readCount - a.readCount);
+
+          const enrichedSports = [];
+          for (const cand of sportsPool.slice(0, remainingDeficit + 12)) {
+            if (enrichedSports.length >= remainingDeficit + 4) break;
+            try {
+              await page.goto(cand.url, { waitUntil: 'domcontentloaded', timeout: 11000 }).catch(() => {});
+              await page.waitForTimeout(550);
+              const detail = await page.evaluate(() => {
+                const box = document.querySelector('.article-content, article, .syl-article-base');
+                const text = box ? (box.innerText || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 4500) : '';
+                const imgs = box
+                  ? [...box.querySelectorAll('img')]
+                      .map(im => im.getAttribute('data-src') || im.src || '')
+                      .filter(u => u.startsWith('http') && !/avatar|emoji|icon|logo|qrcode/i.test(u))
+                  : [];
+                return { text, imgs: [...new Set(imgs)].slice(0, 8) };
+              }).catch(() => ({ text: '', imgs: [] }));
+              if (!detail.text || detail.text.length < 220) continue;
+              if (NOISE_RE.test(detail.text.slice(0, 600)) || SPORTS_SENSITIVE_RE.test(detail.text.slice(0, 600))) continue;
+              const topicTag = inferTopicTag(`${cand.title} ${detail.text.slice(0, 240)}`);
+              const body = buildFaithfulBodyFromSource(detail.text, cand.title, cand.source, '全国');
+              if (!body) continue;
+              const allImgUrls = [...new Set([...(detail.imgs || []), ...(cand.images || [])])];
+              if (allImgUrls.length < 2) continue; // Sports must have real >= 2 source photos (NEVER weather maps!)
+              enrichedSports.push({
+                ...cand,
+                province: '全国',
+                topicTag,
+                body,
+                allImgUrls,
+                isSportsFallback: true,
+                viralScore: 500000000 + cand.readCount * 3,
+              });
+            } catch {}
+          }
+
+          let spProgress = true;
+          while (spProgress) {
+            spProgress = false;
+            for (const { acc } of perAccQuotas) {
+              const rem = accRemain.get(acc.id) || 0;
+              if (rem <= 0) continue;
+              const chosen = pickBestForAcc(acc, false, enrichedSports);
+              if (!chosen) continue;
+              pickedIds.add(chosen.id);
+              selectedTitles.push(chosen.title);
+              accRemain.set(acc.id, rem - 1);
+              selectedAssignments.push({ item: chosen, accs: [acc] });
+              spProgress = true;
+            }
           }
         }
       }
@@ -1542,13 +1719,14 @@ async function main() {
         const baseImgDir = path.join(__dirname, 'images', `src_${now.compactTs}_${safeTag}`);
 
         let baseImgs = [];
+        const storyMinImgs = item.isSportsFallback ? 2 : minImgsRequired;
         if (!dryRun) {
-          // Rotate NMC fallback order per story so even fallback maps never form identical sets
-          const rotatedNmc = nmcFallbackUrls.length
+          // NEVER pad sports fallback articles with NMC weather maps!
+          const rotatedNmc = (!item.isSportsFallback && nmcFallbackUrls.length)
             ? nmcFallbackUrls.map((_, k) => nmcFallbackUrls[(k + i) % nmcFallbackUrls.length])
             : [];
           baseImgs = await downloadValidImages(ctx, page, item.allImgUrls, baseImgDir, usedImgHashes, 4, rotatedNmc);
-          if (baseImgs.length < minImgsRequired) {
+          if (baseImgs.length < storyMinImgs) {
             try { fs.rmSync(baseImgDir, { recursive: true, force: true }); } catch {}
             continue;
           }
@@ -1556,8 +1734,14 @@ async function main() {
 
         const { titles, primaryStyle } = generateDiverseTitles(item, item.body, item.province, item.topicTag, styleState);
         const cleanBaseBody = String(item.body || '').replace(/https?:\/\/[^\s，。；、）)]+/gi, '').replace(/\s{2,}/g, ' ').trim();
-        const editionTitleSets = buildEditionTitlePool(item, cleanBaseBody, item.province, item.topicTag, batchUsedOpeners, batchUsedTitles);
-        const rewriteVersions = buildMultiVersionWeatherRewrites(cleanBaseBody, titles, item.province, item.topicTag, editionTitleSets, item.id);
+        let rewriteVersions;
+        if (item.isSportsFallback) {
+          const sp = buildSportsFallbackContent(item, cleanBaseBody, item.topicTag, batchUsedOpeners, batchUsedTitles);
+          rewriteVersions = sp.rewriteVersions;
+        } else {
+          const editionTitleSets = buildEditionTitlePool(item, cleanBaseBody, item.province, item.topicTag, batchUsedOpeners, batchUsedTitles);
+          rewriteVersions = buildMultiVersionWeatherRewrites(cleanBaseBody, titles, item.province, item.topicTag, editionTitleSets, item.id);
+        }
         const slotPhase = /^0[0-9]:/.test(slotLabel) ? 'morning' : (/^1[0-3]:/.test(slotLabel) ? 'noon' : 'afternoon');
 
         for (let ai = 0; ai < targetAccsForStory.length; ai++) {
@@ -1571,7 +1755,7 @@ async function main() {
             fs.mkdirSync(accImgDir, { recursive: true });
             const imgOrder = baseImgs.length >= 4
               ? IMG_ORDERS_4[edIdx % IMG_ORDERS_4.length]
-              : IMG_ORDERS_3[edIdx % IMG_ORDERS_3.length];
+              : (baseImgs.length >= 3 ? IMG_ORDERS_3[edIdx % IMG_ORDERS_3.length] : baseImgs.map((_, idx) => idx));
             for (let k = 0; k < imgOrder.length; k++) {
               const srcObj = baseImgs[imgOrder[k]];
               if (!srcObj) continue;
@@ -1582,10 +1766,26 @@ async function main() {
                 relImgs.push(`images/${aid}/${dstName}`);
               }
             }
-            if (relImgs.length < minImgsRequired) continue;
+            if (relImgs.length < storyMinImgs) continue;
           }
 
-          const edTitles = (Array.isArray(ed.titles) && ed.titles.length >= 3) ? ed.titles.slice(0, 3) : [ed.title];
+          // PER-ACCOUNT SELF-LEARNING TITLE OPTIMIZATION:
+          // Score ALL candidate titles (from this edition + sibling editions/general titles) strictly against THIS SINGLE ACCOUNT's own learned 7-day winner genes!
+          const accProfile = learningProfiles[acc.id] || null;
+          const candidatePool = [...new Set([
+            ...((Array.isArray(ed.titles) ? ed.titles : [ed.title])),
+            ...(item.isSportsFallback ? [] : (titles || [])),
+          ])].filter(t => t && t.length >= 10 && t.length <= 29);
+
+          let rankedTitles = candidatePool;
+          let learnedHint = '';
+          if (accProfile && (accProfile.preferredFeatureKeys?.length || accProfile.avoidPatterns?.length)) {
+            rankedTitles = candidatePool.slice().sort((a, b) => scoreTitleForAccountLearning(b, accProfile) - scoreTitleForAccountLearning(a, accProfile));
+            const topGenes = (accProfile.preferredFeatureKeys || []).slice(0, 3).join('+');
+            learnedHint = topGenes ? `🎯 已按「${acc.name}」本号爆款基因优化标题：${topGenes}` : '';
+          }
+
+          const edTitles = rankedTitles.slice(0, 3).length ? rankedTitles.slice(0, 3) : [ed.title];
           const primaryTitle = edTitles[0] || ed.title;
           const op4 = String(primaryTitle || '').replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
           if (op4.length >= 4) batchUsedOpeners.add(op4);
@@ -1598,10 +1798,12 @@ async function main() {
             id: aid,
             storyGroupId: item.id,
             exclusiveAccountId: multiCreation ? '' : acc.id,
+            isSportsFallback: !!item.isSportsFallback,
             creativeEdition: ed.label,
             creativeEditionIndex: edIdx,
             sourceOverlap: ed.sourceOverlap,
-            category: `${item.province}天气 · ${item.topicTag}`,
+            learnedHint,
+            category: item.isSportsFallback ? `体育补位 · ${item.topicTag}` : `${item.province}天气 · ${item.topicTag}`,
             createdAt: now.fullStr.slice(0, 16),
             targetAccountId: acc.id,
             reviewStatus: 'pending',

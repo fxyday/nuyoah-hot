@@ -9,6 +9,7 @@ const ARTICLES_PATH = path.join(__dirname, 'articles.json');
 const ACCOUNTS_CFG_PATH = path.join(__dirname, 'accounts-config.json');
 const STRATEGY_PATH = path.join(__dirname, 'account-strategy.json');
 const REVIEWS_PATH = path.join(__dirname, 'nightly-reviews.json');
+const LEARNING_PROFILES_PATH = path.join(__dirname, 'account-learning-profiles.json');
 
 function parseArgs(argv) {
   const out = {};
@@ -91,13 +92,173 @@ function summarizeDay(dayObj, articlesIndex) {
 }
 
 function extractTitleFeatures(title) {
+  const t = String(title || '');
   const feats = [];
-  if (/-?\d+(?:\.\d+)?\s*℃/.test(title)) feats.push('具体温度℃');
-  if (/狂跌|暴跌|骤降|直降|狂降|偏低|偏冷|跌\d+/.test(title)) feats.push('降温反差词');
-  if (/\d+\s*(?:天|小时|轮|级|毫米)/.test(title)) feats.push('天数/风力/时长量化');
-  if (/！/.test(title)) feats.push('感叹号切分悬念');
-  if (/暴雪|大暴雪|冻雨|暴雨|结冰|大风|寒潮/.test(title)) feats.push('强灾害相态词');
+  if (/-?\d+(?:\.\d+)?\s*[℃度]|零下\d+/.test(t)) feats.push('具体温度℃');
+  if (/狂跌|暴跌|骤降|直降|狂降|偏低|偏冷|跌至|低至|跌破|降温\d+/.test(t)) feats.push('降温反差词');
+  if (/\d+\s*(?:天|小时|轮|级|毫米|厘米|cm)|[123]?\d日|今夜|明晨|周末/.test(t)) feats.push('时间/量级量化');
+  if (/[！!]/.test(t)) feats.push('感叹号切分');
+  if (/[？?]/.test(t)) feats.push('疑问悬念钩子');
+  if (/[：:]/.test(t)) feats.push('冒号速报结构');
+  if (/先.+后|一边.+一边|为何|为什么|到底|反差|对比/.test(t)) feats.push('反差/拐点对比');
+  if (/暴雪|大暴雪|冻雨|暴雨|结冰|暗冰|大风|寒潮|红警|橙警|预警/.test(t)) feats.push('强预警/相态词');
+  if (/老人|孩子|穿衣|通勤|大棚|水管|出门|高速|防滑/.test(t)) feats.push('民生痛点提醒');
+  if (/NBA|CBA|足球|篮球|国乒|欧冠|英超|西甲|网球|羽球|绝杀|逆转|爆冷|夺冠|晋级/i.test(t)) feats.push('高热体育赛事');
   return feats;
+}
+
+const TEMPLATE_TITLE_PENALTY_RE = /刚翻完|翻完.{1,6}预报|身边在.{1,6}的朋友留神|冷暖切换很快|早做准备$|气温明显走低|少受罪$|别大意$/;
+
+// STRICTLY PER-ACCOUNT SELF-LEARNING ENGINE (learns ONLY from THIS single account's own 7-day winners & errors!)
+function buildSingleAccountLearningProfile(acc, targetDate) {
+  const dailyMap = acc.daily || {};
+  const dates7d = Object.keys(dailyMap).sort().reverse().slice(0, 7);
+  const allArts7d = [];
+  for (const dt of dates7d) {
+    for (const it of (dailyMap[dt]?.articles || [])) {
+      allArts7d.push({ ...it, date: dt });
+    }
+  }
+
+  const scored7d = allArts7d.map(a => ({
+    ...a,
+    perfScore: (Number(a.reads || 0) * 10) + Number(a.impressions || 0) * 0.6,
+    features: extractTitleFeatures(a.title),
+    titleLen: String(a.title || '').length,
+  }));
+  const winners = scored7d
+    .filter(a => Number(a.reads || 0) >= 150 || Number(a.impressions || 0) >= 1500)
+    .sort((a, b) => b.perfScore - a.perfScore);
+
+  const errors = scored7d
+    .filter(a =>
+      Number(a.impressions || 0) === 0 ||
+      (Number(a.impressions || 0) >= 500 && Number(a.ctr || 0) < 2.5) ||
+      (Number(a.reads || 0) === 0 && Number(a.impressions || 0) > 0) ||
+      TEMPLATE_TITLE_PENALTY_RE.test(a.title || '')
+    )
+    .sort((a, b) => (a.date === targetDate ? -1 : 1) || (Number(a.impressions || 0) - Number(b.impressions || 0)));
+
+  const featWinCount = {};
+  const provStats7d = {};
+  const hourStats7d = {};
+  for (const w of winners) {
+    for (const f of w.features) featWinCount[f] = (featWinCount[f] || 0) + 1;
+    const pv = w.province || '全国/其他';
+    if (pv !== '全国/其他') {
+      if (!provStats7d[pv]) provStats7d[pv] = { province: pv, count: 0, reads: 0, impressions: 0 };
+      provStats7d[pv].count++;
+      provStats7d[pv].reads += Number(w.reads || 0);
+      provStats7d[pv].impressions += Number(w.impressions || 0);
+    }
+    const hh = String(w.time || '').slice(0, 2);
+    if (/^\d{2}$/.test(hh)) {
+      if (!hourStats7d[hh]) hourStats7d[hh] = { hour: `${hh}:00`, count: 0, reads: 0, impressions: 0 };
+      hourStats7d[hh].count++;
+      hourStats7d[hh].reads += Number(w.reads || 0);
+      hourStats7d[hh].impressions += Number(w.impressions || 0);
+    }
+  }
+
+  const winningFeatures = Object.entries(featWinCount)
+    .map(([feat, cnt]) => ({
+      feature: feat,
+      winCount: cnt,
+      winRatePct: winners.length ? round1((cnt / winners.length) * 100) : 0,
+    }))
+    .sort((a, b) => b.winCount - a.winCount)
+    .slice(0, 5);
+
+  const winningProvinces7d = Object.values(provStats7d)
+    .map(p => ({ ...p, avgReads: Math.round(p.reads / Math.max(1, p.count)), ctr: p.impressions > 0 ? round2((p.reads / p.impressions) * 100) : 0 }))
+    .sort((a, b) => b.reads - a.reads)
+    .slice(0, 6);
+
+  const bestHours7d = Object.values(hourStats7d)
+    .sort((a, b) => b.reads - a.reads)
+    .slice(0, 3)
+    .map(h => h.hour);
+
+  const avgWinLen = winners.length
+    ? Math.round(winners.reduce((s, w) => s + w.titleLen, 0) / winners.length)
+    : 24;
+  const idealTitleLenRange = [Math.max(16, avgWinLen - 4), Math.min(28, avgWinLen + 3)];
+
+  const zeroImpErrs = errors.filter(e => Number(e.impressions || 0) === 0);
+  const templateErrs = errors.filter(e => TEMPLATE_TITLE_PENALTY_RE.test(e.title || ''));
+  const lowCtrErrs = errors.filter(e => Number(e.impressions || 0) >= 500 && Number(e.ctr || 0) < 2.5);
+  const zeroReadWithImpErrs = errors.filter(e => Number(e.impressions || 0) > 0 && Number(e.reads || 0) === 0);
+
+  const errorLessons = [];
+  const solutions = [];
+  const avoidPatterns = [];
+
+  if (zeroImpErrs.length >= 3) {
+    errorLessons.push(`近7天出现 ${zeroImpErrs.length} 篇「0 展现」（如「${zeroImpErrs[0].title.slice(0, 20)}」），主因是跨号撞车消重或新号超频熔断。`);
+    solutions.push('本号严格执行全局独占原爆文与底图（0跨号撞车）+ 正文深度词句改写；若为新号，维持渐进低频日上限直到展现连续稳定再阶梯放量。');
+  }
+  if (templateErrs.length > 0) {
+    errorLessons.push(`出现 ${templateErrs.length} 篇机械模板标题（如「${templateErrs[0].title.slice(0, 22)}」），触发低质同质化限流。`);
+    solutions.push('本号彻底封杀「刚翻完/翻完预报/早做准备/少受罪」等机械套话，后续标题自动按本号爆款基因重写。');
+    avoidPatterns.push('刚翻完', '翻完预报', '早做准备', '少受罪', '气温明显走低');
+  }
+  if (lowCtrErrs.length >= 2) {
+    errorLessons.push(`有 ${lowCtrErrs.length} 篇拿到推荐但点击率 <2.5%（如「${lowCtrErrs[0].title.slice(0, 20)}」${lowCtrErrs[0].impressions}展/${lowCtrErrs[0].reads}读），标题吸引力偏弱。`);
+    solutions.push(`下轮自动给本号标题强制补强「具体温度℃ + 强反差/明确时间节点」，长度控制在 ${idealTitleLenRange[0]}~${idealTitleLenRange[1]} 字，优选清晰高对比封面。`);
+  }
+  if (zeroReadWithImpErrs.length >= 4 && winners.length === 0) {
+    errorLessons.push(`有 ${zeroReadWithImpErrs.length} 篇停留在低展现 0 阅读（如 ${zeroReadWithImpErrs[0].impressions} 展 0 读），属于 60 分冻权池或冷启动受限特征。`);
+    solutions.push('60分回分号保持每天 5 篇低频活人节奏（零违规、不抢主力号流量），稳步等信用分回升。');
+  }
+
+  const topFeatNames = winningFeatures.slice(0, 3).map(x => x.feature);
+  if (winners.length > 0) {
+    solutions.unshift(
+      `复制本号已验证爆款基因：下轮标题优先锁定【${topFeatNames.join(' + ') || '具体数字+强地域痛点'}】（对标本号冠军「${winners[0].title.slice(0, 22)}」${winners[0].reads}读/${winners[0].impressions}展），${winningProvinces7d.length ? `优势省份优先倾斜 ${winningProvinces7d.slice(0, 3).map(p => p.province).join('、')}` : '持续优选高热省份'}。`
+    );
+  } else {
+    solutions.push('本号近7天尚缺高读爆款样本，下轮优先分配阅读 ≥1万 的高热个人号爆文（纯天气不足时自动用 ≥1万读零敏感体育爆文补位），重点测试「具体温度+反差拐点」与「地名+时间表」句式。');
+  }
+
+  return {
+    accountId: acc.id,
+    accountName: acc.name,
+    updatedAt: getBeijingNow().fullStr,
+    daysAnalyzed: dates7d.length,
+    totalArticles7d: allArts7d.length,
+    winnerCount7d: winners.length,
+    errorCount7d: errors.length,
+    avgWinnerCtr: winners.length ? round2(winners.reduce((s, w) => s + Number(w.ctr || 0), 0) / winners.length) : 0,
+    idealTitleLenRange,
+    winningFeatures,
+    preferredFeatureKeys: topFeatNames,
+    winningProvinces7d,
+    preferredProvinceNames: winningProvinces7d.map(p => p.province),
+    bestHours7d,
+    avoidPatterns,
+    topWinnerSamples: winners.slice(0, 3).map(w => ({
+      date: w.date,
+      time: w.time,
+      title: w.title,
+      reads: w.reads,
+      impressions: w.impressions,
+      ctr: w.ctr,
+      features: w.features.slice(0, 3),
+    })),
+    errorSamples: errors.slice(0, 4).map(e => ({
+      date: e.date,
+      time: e.time,
+      title: e.title,
+      reads: e.reads,
+      impressions: e.impressions,
+      ctr: e.ctr,
+      reason: Number(e.impressions || 0) === 0
+        ? '0展现未进推荐池'
+        : (TEMPLATE_TITLE_PENALTY_RE.test(e.title || '') ? '机械模板标题' : (Number(e.reads || 0) === 0 ? '有展0读/低池受限' : `点击率偏低(${e.ctr}%)`)),
+    })),
+    errorLessons,
+    solutions: [...new Set(solutions)],
+  };
 }
 
 function hmToMin(hm) {
@@ -113,6 +274,29 @@ function detectHomogenizationAnomalies(articles) {
   const chrono = [...articles]
     .filter(a => a && a.title)
     .sort((a, b) => hmToMin(a.time) - hmToMin(b.time));
+
+  // 0. Zero-impression surge detection (>=3 articles published >=35m ago with 0 impressions -> instant matrix/dedup/throttle alert!)
+  const nowBj = getBeijingNow();
+  const nowHmMin = hmToMin(nowBj.fullStr.slice(11, 16));
+  const zeroImpMature = chrono.filter(a => {
+    if (Number(a.impressions || 0) !== 0) return false;
+    const m = hmToMin(a.time);
+    if (m < 0) return true;
+    const ageMin = nowHmMin >= m ? (nowHmMin - m) : 999;
+    return ageMin >= 35;
+  });
+  if (zeroImpMature.length >= 3) {
+    const times = zeroImpMature.map(x => x.time).filter(Boolean);
+    const span = times.length >= 2 ? `${times[0]}~${times[times.length - 1]}` : (times[0] || '');
+    alerts.push({
+      type: 'ZERO_IMPRESSION_SURGE',
+      severity: 'HIGH',
+      count: zeroImpMature.length,
+      timeSpan: span,
+      summary: `🚨 检测到 ${zeroImpMature.length} 篇文章发布超 35 分钟仍为「0 展现 / 0 阅读」（时段 ${span}）——高概率触发跨号同源/同图消重、模板标题限流或新号频次熔断！`,
+      remedy: '立刻核查是否存在跨号撞车原文/底图或机械模板标题，开启全局独占选题并拉大跨号错峰间隔，新号执行渐进低频养号。',
+    });
+  }
 
   // 1. Identical / near-identical impression clusters (classic cold-start / Weitoutiao-only throttle signal!)
   const impBuckets = new Map();
@@ -343,12 +527,8 @@ function analyzeAccount(acc, targetDate, articlesIndex) {
     causes.push('今日尚未监测到已发布的图文数据（请确认定时任务开关与账号登录状态）。');
     nextActions.push('检查自动化任务开关与浏览器登录态，确保明日按时发稿。');
   } else {
-    // 1. Diagnose FirstPublish
-    if (today.firstPubRate < 95) {
-      causes.push(`头条首发率仅 ${today.firstPubRate}%（低于 100% 红线），未开首发的篇目在推荐池权重明显吃亏。`);
-      nextActions.push('严格保证明日 100% 勾选「头条首发」与「同时发布微头条」。');
-    } else {
-      strengths.push(`头条首发执行到位（${today.firstPubRate}%），完整吃满首发冷启动流量权重。`);
+    if (today.firstPubRate === 0) {
+      strengths.push('已全局关闭「头条首发」实现 0 扣分安全运行，同时完整保留广告分成收益。');
     }
 
     // 2. Diagnose CTR & Title/Cover attractiveness
@@ -401,10 +581,12 @@ function analyzeAccount(acc, targetDate, articlesIndex) {
 
     // 7. New account Day-1 note
     if (trend === 'BASELINE') {
-      strengths.push(`新号首日跑通 ${today.total} 篇全首发发布，已建立首日基线；后续 3~5 天将持续对比各省均读与 CTR 自动锁死专属主力省份。`);
-      nextActions.push('明日继续均衡覆盖不同省份试跑（严格与主号 0 重叠、固定 3 图 + 三图封面），第 3 天起向高 CTR/高均读省自动倾斜。');
+      strengths.push(`新号已建立冷启动基线（今日 ${today.total} 篇），将按渐进节奏稳步放量防熔断。`);
+      nextActions.push('新号前 3 天保持每天 6 篇渐进低频独占发文，连续稳定出展现后再按 6 → 12 → 20 → 30 阶梯放量。');
     }
   }
+
+  const selfLearning = buildSingleAccountLearningProfile(acc, targetDate);
 
   return {
     accountId: acc.id,
@@ -445,7 +627,8 @@ function analyzeAccount(acc, targetDate, articlesIndex) {
     anomalies,
     causes,
     strengths,
-    nextActions: [...new Set(nextActions)]
+    nextActions: [...new Set([...(selfLearning.solutions || []), ...nextActions])],
+    selfLearning
   };
 }
 
@@ -491,10 +674,17 @@ async function main() {
   const anyGrowing = accountReviews.some(r => r.trend === 'GROWING');
   const overallTrend = anyGrowing && !anyDeclining ? 'GROWING' : (anyDeclining ? 'DECLINING' : (allTodayArts > 0 ? 'FLAT' : 'NO_DATA'));
 
+  const phaseRaw = String(args.phase || '').toLowerCase();
+  const phase = phaseRaw === 'midday' ? 'midday' : 'nightly';
+  const phaseLabel = phase === 'midday' ? '☀️ 午间巡检复盘' : '🌙 晚间总复盘';
+
   const reviewEntry = {
     date: targetDate,
+    phase,
+    phaseLabel,
     generatedAt: nowInfo.fullStr,
     overallTrend,
+    incomeSummary: stats.incomeSummary || null,
     summary: {
       activeAccounts: activeAccounts.length,
       totalArticles: allTodayArts,
@@ -505,18 +695,32 @@ async function main() {
     accounts: accountReviews
   };
 
-  // Load or initialize nightly-reviews.json (keep latest 14 days, dedup by date)
-  let store = { updatedAt: nowInfo.fullStr, latestDate: targetDate, reviews: [] };
+  // Load or initialize nightly-reviews.json (keep latest 24 entries across midday + nightly reviews!)
+  let store = { updatedAt: nowInfo.fullStr, latestDate: targetDate, latestPhase: phase, reviews: [] };
   if (fs.existsSync(REVIEWS_PATH)) {
     try {
       const prev = JSON.parse(fs.readFileSync(REVIEWS_PATH, 'utf8'));
       if (Array.isArray(prev.reviews)) store.reviews = prev.reviews;
     } catch {}
   }
-  store.reviews = [reviewEntry, ...store.reviews.filter(r => r.date !== targetDate)].slice(0, 14);
+  store.reviews = [reviewEntry, ...store.reviews.filter(r => !(r.date === targetDate && (r.phase || 'nightly') === phase))].slice(0, 24);
   store.updatedAt = nowInfo.fullStr;
   store.latestDate = targetDate;
+  store.latestPhase = phase;
   fs.writeFileSync(REVIEWS_PATH, JSON.stringify(store, null, 2), 'utf8');
+
+  // Persist strictly per-account self-learning profiles so harvest-daily-viral.mjs auto-tunes EACH account's titles & topics!
+  const profilesByAccount = {};
+  for (const r of accountReviews) {
+    if (r.selfLearning) profilesByAccount[r.accountId] = r.selfLearning;
+  }
+  fs.writeFileSync(LEARNING_PROFILES_PATH, JSON.stringify({
+    updatedAt: nowInfo.fullStr,
+    date: targetDate,
+    phase,
+    phaseLabel,
+    profiles: profilesByAccount,
+  }, null, 2), 'utf8');
 
   // Auto-write tomorrowDirectives into account-strategy.json so next day's 08:00/09:30 slots inherit lessons
   if (fs.existsSync(STRATEGY_PATH)) {

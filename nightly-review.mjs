@@ -298,11 +298,11 @@ function detectHomogenizationAnomalies(articles) {
     });
   }
 
-  // 1. Identical / near-identical impression clusters (classic cold-start / Weitoutiao-only throttle signal!)
+  // 1. Identical / near-identical impression clusters (classic zombie homepage-only counter: e.g. 509x12, 302x9, 2x10 with 0 reads!)
   const impBuckets = new Map();
   for (const a of chrono) {
     const imp = Number(a.impressions || 0);
-    if (imp <= 0 || imp > 1200) continue;
+    if (imp <= 0 || imp > 3000) continue;
     if (!impBuckets.has(imp)) impBuckets.set(imp, []);
     impBuckets.get(imp).push(a);
   }
@@ -318,8 +318,8 @@ function detectHomogenizationAnomalies(articles) {
         impressionValue: impVal,
         zeroReadCount: zeroReads,
         timeSpan: span,
-        summary: `🚨 相邻/同批 ${list.length} 篇文章展现量完全一致（全是 ${impVal} 展，其中 ${zeroReads} 篇 0 阅读，时段 ${span}）——疑似被判定批量同质化限流或仅吃粉丝/微头条基线、未进公域推荐池！`,
-        remedy: '拉开发稿间隔至 3~6 分钟不规则节奏 + 关闭全量同步微头条（仅精选 30%~40% 勾选）+ 彻底打散标题句式与段落长短，恢复「活人感」。',
+        summary: `🚨 ${list.length} 篇文章展现量完全一致（全是 ${impVal} 展且 ${zeroReads} 篇 0 阅读，时段 ${span}）——这是主页/关注列表被动曝光基线，文章实际并未进入公域推荐池（多由跨号同源同图消重或 60 分冻权引起）！`,
+        remedy: '严禁多号共用同一原文或底图（保持全局独占），正文彻底真改写，新号低频渐进，避免同质化限流。',
       });
     }
   }

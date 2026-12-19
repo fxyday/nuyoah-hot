@@ -6,22 +6,22 @@
   <title>头条多账号专属后台工作台</title>
   <style>
     :root {
-      --bg: #ffffff;
+      --bg: #f3f6fa;
       --surface: #f8fafc;
       --card: #ffffff;
-      --border: #e6ecf2;
-      --border-strong: #d5e0eb;
+      --border: #e5ebf2;
+      --border-strong: #d3dfec;
       --text: #1e293b;
       --muted: #64748b;
-      --primary: #5b7fa6;
-      --primary-deep: #365678;
-      --primary-soft: #eef4fa;
-      --sage: #5e948c;
-      --sage-soft: #eaf4f1;
+      --primary: #4b749f;
+      --primary-deep: #2c4c6e;
+      --primary-soft: #edf4fb;
+      --sage: #4c867e;
+      --sage-soft: #eaf5f2;
       --ochre: #9c7442;
       --ochre-soft: #f7f1e5;
-      --danger: #a8564e;
-      --danger-soft: #faeeec;
+      --danger: #b44b43;
+      --danger-soft: #fdf0ee;
     }
     * { box-sizing: border-box; }
     body {
@@ -34,20 +34,20 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 40;
+      z-index: 45;
       background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .top-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
     }
     .top-back {
@@ -56,13 +56,13 @@
       background: var(--primary-soft);
       border: 1px solid var(--border-strong);
       border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 12px;
+      padding: 4px 9px;
+      font-size: 11.5px;
       font-weight: 700;
       white-space: nowrap;
     }
     .top-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--text);
       white-space: nowrap;
@@ -72,71 +72,142 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
+    /* Sleek Sticky 4-Tab Mobile Navigation Bar */
+    .tabbar {
+      position: sticky;
+      top: 44px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+    }
+    .tabbar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      background: #eef2f7;
+      padding: 3px;
+      border-radius: 11px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary-deep);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .tab-mini-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+    }
+    .tab-mini-badge.green { background: #dcfce7; color: #15803d; }
+    .tab-mini-badge.red { background: #fee2e2; color: #b91c1c; }
+    .tab-panel { display: block; }
+    .tab-panel.tab-hidden { display: none !important; }
     .shell {
       max-width: 760px;
       margin: 0 auto;
-      padding: 14px 14px 64px;
+      padding: 10px 10px 56px;
     }
-    .eyebrow {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--primary);
-      margin-bottom: 3px;
-    }
-    .page-h1 {
-      margin: 0 0 4px;
-      font-size: 20px;
-      font-weight: 800;
-    }
-    .page-sub {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.55;
-      margin-bottom: 12px;
+    .eyebrow, .page-h1, .page-sub { display: none; }
+    @media (min-width: 768px) {
+      .shell { padding: 14px 16px 64px; }
+      .page-h1 { display: block; margin: 0 0 3px; font-size: 18px; font-weight: 800; }
+      .page-sub { display: block; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
     }
     .channel-bar {
-      background: var(--surface);
+      background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 12px;
-      margin-bottom: 12px;
-      font-size: 12px;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 9px;
+      font-size: 11.5px;
     }
     .channel-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+      border-radius: 13px;
+      padding: 11px 11px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
     }
     .fold-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
       user-select: none;
-      margin-bottom: 11px;
+      margin-bottom: 9px;
       -webkit-tap-highlight-color: transparent;
     }
     .card.is-collapsed .fold-head { margin-bottom: 0; }
     .card.is-collapsed .fold-body { display: none; }
-    .fold-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-    .fold-title { font-size: 14px; font-weight: 800; color: var(--text); }
-    .fold-sub { font-size: 11px; color: var(--muted); }
-    .fold-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .fold-left { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+    .fold-title { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .fold-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fold-right { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .draft-filters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .draft-filters-grid .select {
+      padding: 6px 6px;
+      font-size: 11.5px;
+      min-width: 0;
+    }
+    .h-scroll-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .h-scroll-row::-webkit-scrollbar { display: none; }
+    .compact-acc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    @media (max-width: 340px) {
+      .compact-acc-grid { grid-template-columns: 1fr; }
+    }
     .pill-btn {
       border: 1px solid var(--border-strong);
       background: #ffffff;
@@ -734,224 +805,230 @@
 <body>
   <header id="mainTopbar" class="topbar">
     <div class="top-left">
-      <a href="./index.html?tab=analytics" class="top-back">← 返回工坊</a>
-      <span class="top-title">头条专属可视化后台</span>
+      <a href="./index.html?tab=analytics" class="top-back">← 工坊</a>
+      <span class="top-title">头条多号工作台</span>
     </div>
     <div class="top-actions">
-      <button id="btnToggleAllModules" type="button" class="pill-btn">全部展开 ▾</button>
+      <button id="btnToggleAllModules" type="button" class="pill-btn hidden">全部展开 ▾</button>
       <button id="btnTopSync" type="button" class="pill-btn primary">🔄 同步</button>
     </div>
   </header>
 
+  <!-- Clean 4-Tab Mobile Navigation Bar (Zero vertical clutter!) -->
+  <nav id="mainTabbar" class="tabbar">
+    <div class="tabbar-inner">
+      <button type="button" class="tab-btn active" data-main-tab="drafts">📝 审稿 <span id="tabBadgeDrafts" class="tab-mini-badge">0</span></button>
+      <button type="button" class="tab-btn" data-main-tab="income">💰 收益 <span id="tabBadgeIncome" class="tab-mini-badge green">¥--</span></button>
+      <button type="button" class="tab-btn" data-main-tab="schedule">⏰ 排期</button>
+      <button type="button" class="tab-btn" data-main-tab="accounts">👤 账号</button>
+    </div>
+  </nav>
+
   <main id="mainShell" class="shell">
     <div class="eyebrow">TOUTIAO MULTI-ACCOUNT ADMIN WORKBENCH</div>
     <h1 class="page-h1">头条多账号矩阵与发稿后台</h1>
-    <div class="page-sub">完全独立于快手短剧 · 沙箱隔离扫码 · 全号排期总控 · 发前草稿微调 · 收益风控体检 · 每日复盘进化</div>
+    <div class="page-sub">独占原爆文防0展现 · 午晚双复盘单号自学习 · 收益实时同步</div>
 
-    <!-- Channel & Mobile 4G Remote Control Bar (Isolated toutiao-admin-cmd.json) -->
+    <!-- Compact 1-Line Channel & Mobile 4G Remote Control Bar -->
     <div class="channel-bar">
       <div class="channel-row">
-        <div style="min-width:0;flex:1;">
-          <strong id="channelBadge" style="color:var(--text);">⏳ 正在检测头条后台连接通道...</strong>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;">状态更新：<span id="stateUpdatedAt">--</span> · 前台阅读更新：<span id="statsUpdatedAt">--</span></div>
+        <div style="min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          <strong id="channelBadge" style="color:var(--text);font-size:11.5px;">⏳ 检测连接...</strong>
+          <span style="font-size:10.5px;color:var(--muted);margin-left:6px;"><span id="stateUpdatedAt">--</span></span>
+          <span id="statsUpdatedAt" class="hidden">--</span>
         </div>
-        <button id="btnToggleTokenBox" type="button" class="pill-btn soft">☁️ 外网遥控 ▾</button>
+        <button id="btnToggleTokenBox" type="button" class="pill-btn soft" style="padding:3px 8px;font-size:11px;">☁️ 遥控</button>
       </div>
-      <div id="tokenDrawer" class="hidden" style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--border-strong);">
-        <div style="font-size:11.5px;color:var(--muted);line-height:1.55;margin-bottom:6px;">
-          电脑直连 <code>http://localhost:3789/toutiao-admin</code> 免配置秒级响应；手机 4G 外网自动读取本机已存 GitHub Token 并通过头条专属指令文件 <code>toutiao-admin-cmd.json</code> 遥控家里电脑（与快手彻底分离）。
+      <div id="tokenDrawer" class="hidden" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border-strong);">
+        <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:6px;">
+          电脑直连 <code>localhost:3789</code> 秒级响应；手机外网通过 GitHub Token 遥控电脑。
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <input id="ghTokenInput" type="password" class="input" style="flex:1;min-width:180px;" placeholder="粘贴 GitHub Token（若短剧页填过会自动复用）" />
-          <button id="btnSaveToken" type="button" class="btn primary">保存 Token</button>
-          <button id="btnClearToken" type="button" class="btn">清除</button>
+          <input id="ghTokenInput" type="password" class="input" style="flex:1;min-width:160px;padding:6px 9px;" placeholder="粘贴 GitHub Token" />
+          <button id="btnSaveToken" type="button" class="btn primary" style="padding:6px 10px;">保存</button>
+          <button id="btnClearToken" type="button" class="btn" style="padding:6px 10px;">清除</button>
         </div>
       </div>
     </div>
 
     <!-- Live Publish Job Banner (Shown when silent batch publish is running or just finished) -->
     <div id="publishJobBanner" class="job-banner hidden"></div>
-    <!-- Automatic Homogenization / Identical-Impression Anomaly Banner (only visible when anomalies detected!) -->
+    <!-- Automatic Homogenization / Identical-Impression Anomaly Banner (compact collapsible!) -->
     <div id="anomalyBanner" class="job-banner hidden" style="background:#fff6f5;border-color:#efc8c4;"></div>
 
-    <!-- MODULE 0A: Real-Time Income Dashboard (昨日收益 · 每日收益明细 · 累计总收益) -->
-    <section id="modIncome" class="card">
-      <div class="fold-head" data-fold="modIncome">
-        <div class="fold-left">
-          <span class="fold-title">💰 头条收益总览（昨日收益 · 每日收益 · 累计总收益）</span>
-          <span id="modIncomeHint" class="fold-sub">每次同步及午间(13:35)/晚间(23:25)双复盘自动更新昨日与每日收益</span>
-        </div>
-        <div class="fold-right">
-          <span id="incomeTotalBadge" class="badge ok">累计 ¥--</span>
-          <button type="button" class="pill-btn" data-fold-btn="modIncome">收起 ▴</button>
-        </div>
-      </div>
-      <div class="fold-body">
-        <div id="incomeSummaryBox" style="font-size:12px;color:var(--muted);">正在加载收益数据...</div>
-      </div>
-    </section>
-
-    <!-- MODULE 0B: Per-Account Daily Review & Self-Learning Solutions (只学本号爆款 · 复盘本号错题 · 收益最大化) -->
-    <section id="modReviewLearning" class="card">
-      <div class="fold-head" data-fold="modReviewLearning">
-        <div class="fold-left">
-          <span class="fold-title">🧠 单号每日复盘与自学习措施（只学本号爆款 · 复盘错题）</span>
-          <span id="modLearningHint" class="fold-sub">午间13:35 + 晚间23:25 自动复盘，每号独立学习自家爆款标题基因并自动优化下轮发稿</span>
-        </div>
-        <div class="fold-right">
-          <span id="reviewPhaseBadge" class="badge blue">双复盘已开</span>
-          <button type="button" class="pill-btn" data-fold-btn="modReviewLearning">收起 ▴</button>
-        </div>
-      </div>
-      <div class="fold-body">
-        <div id="learningAccTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;"></div>
-        <div id="learningDetailBox" style="font-size:12px;color:var(--muted);">正在加载单号自学习复盘报告...</div>
-      </div>
-    </section>
-
-    <!-- MODULE 1: Multi-Account Sandbox & One-Click QR Login Center -->
-    <section id="modAccounts" class="card">
-      <div class="fold-head" data-fold="modAccounts">
-        <div class="fold-left">
-          <span class="fold-title">① 多号沙箱与一键扫码中心</span>
-          <span id="mod1Hint" class="fold-sub">独立 Chrome/Edge 沙箱防关联 · 网页直接加新号/重扫/改资料</span>
-        </div>
-        <div class="fold-right">
-          <button type="button" class="pill-btn" data-fold-btn="modAccounts">收起 ▴</button>
-        </div>
-      </div>
-      <div class="fold-body">
-        <select id="adminAccSelect" class="select"></select>
-        <div class="btn-row">
-          <button id="btnLoginSelected" type="button" class="btn primary">🔑 独立窗扫码登录</button>
-          <button id="btnToggleAddAcc" type="button" class="btn soft">➕ 新增头条号</button>
-          <button id="btnToggleEditAcc" type="button" class="btn">✏️ 改资料/排期</button>
-        </div>
-
-        <!-- Inline Collapsible Add New Account Form -->
-        <div id="addAccBox" class="sub-box hidden">
-          <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">➕ 新增独立隔离头条号席位</div>
-          <label class="label">目标昵称</label>
-          <input id="newAccName" class="input" placeholder="如：寒暑气象站 / 四时晴雨录" />
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div>
-              <label class="label">隔离浏览器引擎</label>
-              <select id="newAccChannel" class="select">
-                <option value="msedge">Microsoft Edge（推荐防滑块卡死）</option>
-                <option value="chrome">Google Chrome</option>
-              </select>
-            </div>
-            <div>
-              <label class="label">错峰 3 档排期（每档最多10篇，逗号分隔）</label>
-              <input id="newAccSlots" class="input" value="08:00,13:30,19:00" />
-            </div>
+    <!-- TAB: INCOME & PER-ACCOUNT SELF-LEARNING -->
+    <div id="tabPanelIncome" class="tab-panel tab-hidden">
+      <section id="modIncome" class="card">
+        <div class="fold-head" data-fold="modIncome">
+          <div class="fold-left">
+            <span class="fold-title">💰 收益总览</span>
+            <span id="modIncomeHint" class="fold-sub">昨日收益 · 每日明细 · 累计总收益</span>
           </div>
-          <label class="label">账号简介</label>
-          <input id="newAccBio" class="input" value="聚焦全国各省气温剧变与雨雪预警，用大白话讲透未来7天穿衣与出行指南。" />
-          <div class="btn-row">
-            <button id="btnSubmitNewAcc" type="button" class="btn primary">确认创建席位</button>
-            <button id="btnCancelNewAcc" type="button" class="btn">取消</button>
+          <div class="fold-right">
+            <span id="incomeTotalBadge" class="badge ok">累计 ¥--</span>
           </div>
         </div>
+        <div class="fold-body">
+          <div id="incomeSummaryBox" style="font-size:12px;color:var(--muted);">正在加载收益数据...</div>
+        </div>
+      </section>
 
-        <!-- Inline Collapsible Edit Selected Account Form (Simplified: Only Essential Settings!) -->
-        <div id="editAccBox" class="sub-box hidden">
-          <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">✏️ 修改账号名称与发稿时间</div>
-          <label class="label">展示昵称</label>
-          <input id="editAccName" class="input" />
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div>
-              <label class="label">每日 3 档发布时间（如 07:00,11:00,15:00）</label>
-              <input id="editAccSlots" class="input" placeholder="07:00,11:00,15:00" />
+      <section id="modReviewLearning" class="card">
+        <div class="fold-head" data-fold="modReviewLearning">
+          <div class="fold-left">
+            <span class="fold-title">🧠 单号复盘与优化措施</span>
+            <span id="modLearningHint" class="fold-sub">只学本号爆款 · 复盘本号错题</span>
+          </div>
+          <div class="fold-right">
+            <span id="reviewPhaseBadge" class="badge blue">午/晚双复盘</span>
+          </div>
+        </div>
+        <div class="fold-body">
+          <div id="learningAccTabs" class="h-scroll-row" style="margin-bottom:8px;"></div>
+          <div id="learningDetailBox" style="font-size:12px;color:var(--muted);">正在加载单号自学习复盘...</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB: ACCOUNTS -->
+    <div id="tabPanelAccounts" class="tab-panel tab-hidden">
+      <section id="modAccounts" class="card">
+        <div class="fold-head" data-fold="modAccounts">
+          <div class="fold-left">
+            <span class="fold-title">👤 多号沙箱与扫码</span>
+            <span id="mod1Hint" class="fold-sub">独立沙箱隔离防关联</span>
+          </div>
+        </div>
+        <div class="fold-body">
+          <select id="adminAccSelect" class="select" style="padding:7px 9px;font-size:12px;"></select>
+          <div class="btn-row" style="margin-top:7px;">
+            <button id="btnLoginSelected" type="button" class="btn primary" style="padding:7px 8px;font-size:11.5px;">🔑 扫码登录</button>
+            <button id="btnToggleAddAcc" type="button" class="btn soft" style="padding:7px 8px;font-size:11.5px;">➕ 加新号</button>
+            <button id="btnToggleEditAcc" type="button" class="btn" style="padding:7px 8px;font-size:11.5px;">✏️ 改排期</button>
+          </div>
+
+          <div id="addAccBox" class="sub-box hidden">
+            <div style="font-size:12px;font-weight:800;margin-bottom:4px;">➕ 新增头条号</div>
+            <label class="label">目标昵称</label>
+            <input id="newAccName" class="input" placeholder="如：寒暑气象站" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <div>
+                <label class="label">隔离浏览器</label>
+                <select id="newAccChannel" class="select">
+                  <option value="msedge">Edge（推荐）</option>
+                  <option value="chrome">Chrome</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">3档排期</label>
+                <input id="newAccSlots" class="input" value="09:12,12:42,16:42" />
+              </div>
             </div>
-            <div>
-              <label class="label">最晚发文截止时间</label>
-              <input id="editAccCutoff" class="input" placeholder="16:30" />
+            <label class="label">账号简介</label>
+            <input id="newAccBio" class="input" value="聚焦全国各省气温剧变与雨雪预警，用大白话讲透穿衣出行提醒。" />
+            <div class="btn-row">
+              <button id="btnSubmitNewAcc" type="button" class="btn primary">确认创建</button>
+              <button id="btnCancelNewAcc" type="button" class="btn">取消</button>
             </div>
           </div>
-          <div class="btn-row">
-            <button id="btnSaveEditAcc" type="button" class="btn primary">💾 保存修改</button>
-            <button id="btnCancelEditAcc" type="button" class="btn">取消</button>
+
+          <div id="editAccBox" class="sub-box hidden">
+            <div style="font-size:12px;font-weight:800;margin-bottom:4px;">✏️ 修改名称与发稿时间</div>
+            <label class="label">展示昵称</label>
+            <input id="editAccName" class="input" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <div>
+                <label class="label">每日3档时间</label>
+                <input id="editAccSlots" class="input" placeholder="09:00,12:30,16:30" />
+              </div>
+              <div>
+                <label class="label">最晚截止</label>
+                <input id="editAccCutoff" class="input" placeholder="21:30" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button id="btnSaveEditAcc" type="button" class="btn primary">💾 保存</button>
+              <button id="btnCancelEditAcc" type="button" class="btn">取消</button>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span id="matrixCountHint" style="font-size:11px;font-weight:700;color:var(--muted);">多账号矩阵</span>
+            <button id="btnFoldMatrixCards" type="button" class="pill-btn hidden">收起 ▴</button>
+          </div>
+          <div id="matrixCardsWrap" style="margin-top:6px;">
+            <div id="accMatrixGrid" class="compact-acc-grid"></div>
           </div>
         </div>
+      </section>
+    </div>
 
-        <!-- Collapsible Account Matrix Cards -->
-        <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:6px;">
-          <span id="matrixCountHint" style="font-size:11.5px;font-weight:700;color:var(--muted);">多账号矩阵</span>
-          <button id="btnFoldMatrixCards" type="button" class="pill-btn">收起卡片 ▴</button>
-        </div>
-        <div id="matrixCardsWrap" style="margin-top:7px;">
-          <div id="accMatrixGrid" class="grid-2"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- MODULE 2: Multi-Account Schedule Control & Instant Silent Publisher -->
-    <section id="modSchedule" class="card">
-      <div class="fold-head" data-fold="modSchedule">
-        <div class="fold-left">
-          <span class="fold-title">② 每日爆款自动抓取 & 5号矩阵排期总控台</span>
-          <span id="mod2Hint" class="fold-sub">07/11/15点抓纯天气×5创 · 09:00/12:30/16:30起错峰发，下一轮抓稿前发完 · 关首发0扣分 · 严禁双号同发</span>
-        </div>
-        <div class="fold-right">
-          <button type="button" class="pill-btn" data-fold-btn="modSchedule">收起 ▴</button>
-        </div>
-      </div>
-      <div class="fold-body">
-        <div id="harvestScheduleBox" style="margin-bottom:10px;"></div>
-        <div id="scheduleList"></div>
-      </div>
-    </section>
-
-    <!-- MODULE 3: Batch Draft Review, Date Filter & One-Click Sync -->
-    <section id="modDrafts" class="card">
-      <div class="fold-head" data-fold="modDrafts">
-        <div class="fold-left">
-          <span class="fold-title">③ 图文审核 & 待发布文章列表（30篇/号/天 · 同源每号限发1版）</span>
-          <span id="mod3Hint" class="fold-sub">审完改好图/标题后点「🚀 一键更新放入待发布列表」，4号按全局互斥随机时间自动错峰连发（也可逐篇立即发或退回）</span>
-        </div>
-        <div class="fold-right">
-          <span id="draftCountBadge" class="badge blue">0 篇</span>
-          <button type="button" class="pill-btn" data-fold-btn="modDrafts">收起 ▴</button>
-        </div>
-      </div>
-      <div class="fold-body">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
-          <select id="draftDateFilter" class="select" style="width:auto;min-width:142px;">
-            <option value="TODAY">今天</option>
-          </select>
-          <select id="draftAccFilter" class="select" style="width:auto;min-width:124px;">
-            <option value="ALL">全部账号</option>
-          </select>
-          <select id="draftFilterMode" class="select" style="width:auto;min-width:152px;">
-            <option value="pending">📝 待审核</option>
-            <option value="approved">📋 待发布列表</option>
-            <option value="queued">🚀 排队/发布中</option>
-            <option value="published">✅ 已发布</option>
-            <option value="rejected">❌ 已淘汰</option>
-            <option value="all">🗂️ 全部状态</option>
-          </select>
-          <input id="draftSearchInput" class="input" style="flex:1;min-width:120px;" placeholder="🔍 搜省份、来源或标题..." />
-        </div>
-        <div id="batchBarTop" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;margin-bottom:10px;border-radius:10px;background:#eef5fb;border:1px solid #cde0f1;">
-          <span id="batchPendingHint" style="font-size:12px;font-weight:700;color:var(--primary-deep);">可直接逐篇修改标题/正文或点淘汰，改完后点右侧按钮一次性同步后台</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button id="btnBatchSaveOnlyTop" type="button" class="btn soft" style="padding:7px 11px;">💾 仅保存已修改</button>
-            <button id="btnBatchApproveAllTop" type="button" class="btn primary" style="padding:7px 13px;">🚀 一键更新放入待发布列表</button>
+    <!-- TAB: SCHEDULE & HARVEST -->
+    <div id="tabPanelSchedule" class="tab-panel tab-hidden">
+      <section id="modSchedule" class="card">
+        <div class="fold-head" data-fold="modSchedule">
+          <div class="fold-left">
+            <span class="fold-title">⏰ 自动抓稿与排期</span>
+            <span id="mod2Hint" class="fold-sub">纯天气优先 · 缺口万读体育补位 · 独占防0展现</span>
           </div>
         </div>
-        <div id="pagerBarTop" class="pager-bar hidden"></div>
-        <div id="draftList"></div>
-        <div id="pagerBarBottom" class="pager-bar hidden"></div>
-        <div id="batchBarBottom" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;margin-top:10px;border-radius:10px;background:#eef5fb;border:1px solid #cde0f1;">
-          <span id="batchPendingHintBottom" style="font-size:12px;font-weight:700;color:var(--primary-deep);">审完改好图/标题后，点右侧一键更新放入待发布列表</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button id="btnBatchSaveOnlyBottom" type="button" class="btn soft" style="padding:7px 11px;">💾 仅保存已修改</button>
-            <button id="btnBatchApproveAllBottom" type="button" class="btn primary" style="padding:7px 13px;">🚀 一键更新放入待发布列表</button>
+        <div class="fold-body">
+          <div id="harvestScheduleBox" style="margin-bottom:9px;"></div>
+          <div id="scheduleList"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB: DRAFTS REVIEW (DEFAULT ACTIVE SCREEN!) -->
+    <div id="tabPanelDrafts" class="tab-panel">
+      <section id="modDrafts" class="card">
+        <div class="fold-head" data-fold="modDrafts" style="margin-bottom:8px;">
+          <div class="fold-left">
+            <span class="fold-title">📝 图文审核 & 待发布</span>
+            <span id="mod3Hint" class="fold-sub">每页8篇 · 点卡片进全屏审图/改标题</span>
+          </div>
+          <div class="fold-right">
+            <span id="draftCountBadge" class="badge blue">0 篇</span>
           </div>
         </div>
-      </div>
-    </section>
+        <div class="fold-body">
+          <div class="draft-filters-grid">
+            <select id="draftDateFilter" class="select">
+              <option value="TODAY">今天</option>
+            </select>
+            <select id="draftAccFilter" class="select">
+              <option value="ALL">全部账号</option>
+            </select>
+            <select id="draftFilterMode" class="select">
+              <option value="pending">📝 待审核</option>
+              <option value="approved">📋 待发布</option>
+              <option value="queued">🚀 发布中</option>
+              <option value="published">✅ 已发布</option>
+              <option value="rejected">❌ 已淘汰</option>
+              <option value="all">🗂️ 全部</option>
+            </select>
+          </div>
+          <input id="draftSearchInput" class="input" style="padding:7px 10px;font-size:12px;margin-bottom:8px;" placeholder="🔍 搜省份、来源或标题..." />
+          <div id="batchBarTop" style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;margin-bottom:8px;border-radius:10px;background:#eef5fb;border:1px solid #d2e2f2;">
+            <span id="batchPendingHint" style="font-size:11px;font-weight:700;color:var(--primary-deep);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">改完后点右侧同步</span>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button id="btnBatchSaveOnlyTop" type="button" class="btn soft" style="padding:5px 9px;font-size:11.5px;">💾 保存</button>
+              <button id="btnBatchApproveAllTop" type="button" class="btn primary" style="padding:5px 10px;font-size:11.5px;">🚀 一键入待发</button>
+            </div>
+          </div>
+          <div id="pagerBarTop" class="pager-bar hidden"></div>
+          <div id="draftList"></div>
+          <div id="pagerBarBottom" class="pager-bar hidden"></div>
+          <div id="batchBarBottom" style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;margin-top:8px;border-radius:10px;background:#eef5fb;border:1px solid #d2e2f2;">
+            <span id="batchPendingHintBottom" style="font-size:11px;font-weight:700;color:var(--primary-deep);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">审完一键入待发布</span>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button id="btnBatchSaveOnlyBottom" type="button" class="btn soft" style="padding:5px 9px;font-size:11.5px;">💾 保存</button>
+              <button id="btnBatchApproveAllBottom" type="button" class="btn primary" style="padding:5px 10px;font-size:11.5px;">🚀 一键入待发</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <!-- Dedicated Full-Screen Article Review Page (Returns to EXACT list page & scroll position!) -->
@@ -1500,6 +1577,37 @@
         return adminState.accounts.find(function (a) { return a.id === selectedAccId; }) || adminState.accounts[0] || null;
       }
 
+      var activeMainTab = 'drafts';
+      var showAllIncomeDays = false;
+      var anomalyExpanded = false;
+      function switchMainTab(tabKey) {
+        activeMainTab = tabKey || 'drafts';
+        try { localStorage.setItem('toutiao_admin_main_tab_v1', activeMainTab); } catch (e) {}
+        var map = {
+          drafts: 'tabPanelDrafts',
+          income: 'tabPanelIncome',
+          schedule: 'tabPanelSchedule',
+          accounts: 'tabPanelAccounts'
+        };
+        Object.keys(map).forEach(function (k) {
+          var p = $(map[k]);
+          if (p) p.classList.toggle('tab-hidden', k !== activeMainTab);
+        });
+        document.querySelectorAll('[data-main-tab]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-main-tab') === activeMainTab);
+        });
+        window.scrollTo(0, 0);
+      }
+      document.querySelectorAll('[data-main-tab]').forEach(function (btn) {
+        btn.onclick = function () { switchMainTab(btn.getAttribute('data-main-tab')); };
+      });
+      try {
+        var savedMainTab = localStorage.getItem('toutiao_admin_main_tab_v1');
+        if (savedMainTab && ['drafts', 'income', 'schedule', 'accounts'].indexOf(savedMainTab) !== -1) {
+          switchMainTab(savedMainTab);
+        }
+      } catch (e) {}
+
       function fmtYuan(v) {
         var n = Number(v || 0);
         return '¥' + (Number.isFinite(n) ? n.toFixed(2) : '0.00');
@@ -1513,66 +1621,71 @@
         var inc = adminState && adminState.incomeSummary;
         var accs = (adminState && adminState.accounts) || [];
         if (!inc) {
-          box.innerHTML = '<div style="padding:8px 0;color:var(--muted);">暂无收益快照，点击右上角「🔄 同步」即可实时拉取昨日收益、每日收益与累计总收益。</div>';
+          box.innerHTML = '<div style="padding:6px 0;color:var(--muted);">点右上角「🔄 同步」拉取昨日与累计收益</div>';
           if ($('incomeTotalBadge')) $('incomeTotalBadge').textContent = '累计 ¥--';
+          if ($('tabBadgeIncome')) $('tabBadgeIncome').textContent = '¥--';
           return;
         }
         if ($('incomeTotalBadge')) {
-          $('incomeTotalBadge').textContent = '累计 ' + fmtYuan(inc.totalAllAccounts) + ' · 昨日 ' + fmtYuan(inc.yesterdayAllAccounts);
+          $('incomeTotalBadge').textContent = '昨日 ' + fmtYuan(inc.yesterdayAllAccounts);
+        }
+        if ($('tabBadgeIncome')) {
+          $('tabBadgeIncome').textContent = '¥' + Number(inc.totalAllAccounts || 0).toFixed(0);
         }
         if ($('modIncomeHint')) {
-          $('modIncomeHint').textContent = '昨日(' + (inc.yesterdayDate || '--') + ') ' + fmtYuan(inc.yesterdayAllAccounts) + ' · 收益更新时间 ' + (inc.updatedAt || '--');
+          $('modIncomeHint').textContent = '本月 ' + fmtYuan(inc.monthAllAccounts) + ' · 可提现 ' + fmtYuan(inc.canWithdrawAllAccounts);
         }
         var accRows = (inc.byAccount && inc.byAccount.length ? inc.byAccount : accs.map(function (a) {
           return { id: a.id, name: a.name, total: a.income ? a.income.total : 0, yesterday: a.income ? a.income.yesterday : 0 };
         }));
-        var kpiHtml = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px;">' +
-          '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px 11px;">' +
-            '<div style="font-size:11px;color:#166534;font-weight:700;">全矩阵累计总收益</div>' +
-            '<div style="font-size:20px;font-weight:900;color:#15803d;margin-top:2px;">' + fmtYuan(inc.totalAllAccounts) + '</div>' +
+        var kpiHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">' +
+          '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 10px;">' +
+            '<div style="font-size:10.5px;color:#166534;font-weight:700;">累计总收益</div>' +
+            '<div style="font-size:19px;font-weight:900;color:#15803d;margin-top:1px;">' + fmtYuan(inc.totalAllAccounts) + '</div>' +
           '</div>' +
-          '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:9px 11px;">' +
-            '<div style="font-size:11px;color:#1e40af;font-weight:700;">昨日收益（' + escapeHtml(inc.yesterdayDate || '昨日') + '）</div>' +
-            '<div style="font-size:20px;font-weight:900;color:#1d4ed8;margin-top:2px;">' + fmtYuan(inc.yesterdayAllAccounts) + '</div>' +
-          '</div>' +
-          '<div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:10px;padding:9px 11px;">' +
-            '<div style="font-size:11px;color:#6b21a8;font-weight:700;">本月累计 / 可提现</div>' +
-            '<div style="font-size:15px;font-weight:800;color:#7e22ce;margin-top:4px;">' + fmtYuan(inc.monthAllAccounts) + ' / ' + fmtYuan(inc.canWithdrawAllAccounts) + '</div>' +
+          '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 10px;">' +
+            '<div style="font-size:10.5px;color:#1e40af;font-weight:700;">昨日(' + escapeHtml((inc.yesterdayDate || '').slice(5) || '昨日') + ')</div>' +
+            '<div style="font-size:19px;font-weight:900;color:#1d4ed8;margin-top:1px;">' + fmtYuan(inc.yesterdayAllAccounts) + '</div>' +
           '</div>' +
         '</div>';
 
-        var accChipsHtml = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
+        var accChipsHtml = '<div class="h-scroll-row" style="margin-bottom:8px;">' +
           accRows.map(function (a) {
-            var yTag = Number(a.yesterday || 0) > 0
-              ? ('<b style="color:#1d4ed8;">昨日 ' + fmtYuan(a.yesterday) + '</b>')
-              : ('<span style="color:#64748b;">昨日 ¥0.00</span>');
-            return '<div style="flex:1;min-width:140px;background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:6px 9px;font-size:11.5px;">' +
-              '<div style="font-weight:800;color:var(--text);">' + escapeHtml(String(a.name || a.id).replace(/（待登录绑定）/, '')) + '</div>' +
-              '<div style="margin-top:2px;">' + yTag + ' · 累计 <b style="color:#15803d;">' + fmtYuan(a.total) + '</b></div>' +
+            var yVal = Number(a.yesterday || 0);
+            return '<div style="flex:0 0 auto;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:5px 8px;font-size:11px;white-space:nowrap;">' +
+              '<span style="font-weight:800;color:var(--text);">' + escapeHtml(String(a.name || a.id).replace(/（待登录绑定）/, '')) + '</span> ' +
+              '<span style="color:#15803d;font-weight:700;">' + fmtYuan(a.total) + '</span>' +
+              (yVal > 0 ? (' <span style="color:#1d4ed8;font-size:10px;">(昨+' + yVal.toFixed(2) + ')</span>') : '') +
             '</div>';
           }).join('') +
         '</div>';
 
-        var days = (inc.dailyTotals || []).slice(0, 14);
-        var tableHtml = '<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">' +
-          '<div style="background:#f1f5f9;padding:6px 10px;font-size:11.5px;font-weight:800;color:#334155;display:flex;justify-content:space-between;">' +
-            '<span>📅 每日收益明细（近 ' + days.length + ' 天）</span><span>分号明细 / 当日总计</span>' +
+        var allDays = (inc.dailyTotals || []).slice(0, 14);
+        var shownDays = showAllIncomeDays ? allDays : allDays.slice(0, 5);
+        var tableHtml = '<div style="border:1px solid var(--border);border-radius:9px;overflow:hidden;">' +
+          '<div style="background:#f1f5f9;padding:5px 9px;font-size:11px;font-weight:800;color:#334155;display:flex;justify-content:space-between;align-items:center;">' +
+            '<span>📅 每日收益</span>' +
+            (allDays.length > 5 ? ('<button id="btnToggleIncomeDays" type="button" class="pill-btn" style="padding:2px 7px;font-size:10px;">' + (showAllIncomeDays ? '收起 ▴' : '展开' + allDays.length + '天 ▾') + '</button>') : '') +
           '</div>' +
-          '<div style="max-height:210px;overflow-y:auto;">' +
-            (days.length ? days.map(function (d) {
-              var isYest = d.date === inc.yesterdayDate;
-              var detailStr = (d.byAccount || []).map(function (x) {
-                return escapeHtml(x.name) + ' ' + fmtYuan(x.amount);
-              }).join(' · ');
-              return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid #f1f5f9;font-size:11.5px;background:' + (isYest ? '#f8fbff' : '#fff') + ';">' +
-                '<span style="font-weight:700;color:#334155;white-space:nowrap;">' + escapeHtml(d.date) + (isYest ? ' <span class="badge blue" style="font-size:9.5px;">昨日</span>' : '') + '</span>' +
-                '<span style="color:#64748b;font-size:11px;flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (detailStr || '暂无入账') + '</span>' +
-                '<strong style="color:' + (d.total > 0 ? '#15803d' : '#94a3b8') + ';min-width:56px;text-align:right;">' + fmtYuan(d.total) + '</strong>' +
-              '</div>';
-            }).join('') : '<div style="padding:10px;text-align:center;color:var(--muted);">暂无每日明细</div>') +
-          '</div>' +
+          shownDays.map(function (d) {
+            var isYest = d.date === inc.yesterdayDate;
+            var detailStr = (d.byAccount || []).map(function (x) {
+              return escapeHtml(x.name) + ' ' + fmtYuan(x.amount);
+            }).join(' · ');
+            return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 9px;border-top:1px solid #f1f5f9;font-size:11px;background:' + (isYest ? '#f8fbff' : '#fff') + ';">' +
+              '<span style="font-weight:700;color:#334155;white-space:nowrap;">' + escapeHtml(d.date.slice(5)) + (isYest ? ' 昨' : '') + '</span>' +
+              '<span style="color:#64748b;font-size:10.5px;flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (detailStr || '--') + '</span>' +
+              '<strong style="color:' + (d.total > 0 ? '#15803d' : '#94a3b8') + ';min-width:50px;text-align:right;">' + fmtYuan(d.total) + '</strong>' +
+            '</div>';
+          }).join('') +
         '</div>';
         box.innerHTML = kpiHtml + accChipsHtml + tableHtml;
+        if ($('btnToggleIncomeDays')) {
+          $('btnToggleIncomeDays').onclick = function () {
+            showAllIncomeDays = !showAllIncomeDays;
+            renderIncomePanel();
+          };
+        }
       }
 
       function renderLearningPanel() {
@@ -1583,24 +1696,19 @@
         var profiles = (adminState && adminState.learningProfiles) || {};
         var accs = (adminState && adminState.accounts) || [];
         if ($('reviewPhaseBadge')) {
-          $('reviewPhaseBadge').textContent = (rev && rev.phaseLabel) ? (rev.phaseLabel + ' · ' + (rev.date || '').slice(5)) : '午13:35 / 晚23:25';
+          $('reviewPhaseBadge').textContent = (rev && rev.phaseLabel) ? rev.phaseLabel.replace(/巡检|总/, '') : '双复盘';
         }
         if ($('modLearningHint') && rev && rev.generatedAt) {
-          $('modLearningHint').textContent = '最近复盘：' + (rev.phaseLabel || '复盘') + '（' + rev.generatedAt + '）· 只学习当前所选账号自身近7天爆款与错题';
+          $('modLearningHint').textContent = '更新 ' + String(rev.generatedAt).slice(5, 16) + ' · 单号独立学习';
         }
-        if (!accs.length) {
-          box.innerHTML = '<div style="color:var(--muted);">暂无账号数据</div>';
-          return;
-        }
+        if (!accs.length) { box.innerHTML = '<div style="color:var(--muted);">暂无账号</div>'; return; }
         if (!learningTabAccId || !accs.some(function (a) { return a.id === learningTabAccId; })) {
           learningTabAccId = selectedAccId || accs[0].id;
         }
         tabsEl.innerHTML = accs.map(function (a) {
           var clean = String(a.name || a.id).replace(/（待登录绑定）/, '');
           var active = a.id === learningTabAccId;
-          var pr = profiles[a.id];
-          var wTag = pr && pr.winnerCount7d > 0 ? (' 🏆' + pr.winnerCount7d) : '';
-          return '<button type="button" class="pill-btn ' + (active ? 'primary' : 'soft') + '" data-learn-acc="' + escapeHtml(a.id) + '">' + escapeHtml(clean + wTag) + '</button>';
+          return '<button type="button" class="pill-btn ' + (active ? 'primary' : 'soft') + '" style="flex:0 0 auto;padding:4px 9px;font-size:11px;" data-learn-acc="' + escapeHtml(a.id) + '">' + escapeHtml(clean) + '</button>';
         }).join('');
         tabsEl.querySelectorAll('[data-learn-acc]').forEach(function (btn) {
           btn.onclick = function () {
@@ -1613,71 +1721,58 @@
         var revAcc = (rev && Array.isArray(rev.accounts)) ? rev.accounts.find(function (x) { return x.accountId === accObj.id; }) : null;
         var prof = profiles[accObj.id] || (revAcc && revAcc.selfLearning) || null;
         if (!prof) {
-          box.innerHTML = '<div style="padding:8px 0;color:var(--muted);">暂无该账号自学习复盘数据，点击右上角「🔄 同步」或等待 13:35/23:25 自动复盘即可生成。</div>';
+          box.innerHTML = '<div style="padding:6px 0;color:var(--muted);">点右上角同步生成该号自学习复盘</div>';
           return;
         }
 
         var featHtml = (prof.winningFeatures && prof.winningFeatures.length)
-          ? prof.winningFeatures.map(function (f) {
-              return '<span class="badge ok" style="margin:2px 4px 2px 0;">✨ ' + escapeHtml(f.feature) + ' (' + f.winRatePct + '%)</span>';
+          ? prof.winningFeatures.slice(0, 3).map(function (f) {
+              return '<span class="badge ok" style="margin:2px 3px 2px 0;font-size:10px;">' + escapeHtml(f.feature) + '</span>';
             }).join('')
-          : '<span style="color:#64748b;">正在积累本号爆款样本（待本号跑出千读爆款后自动提炼专属基因）</span>';
-
+          : '<span style="color:#64748b;font-size:11px;">积累爆款样本中</span>';
         var provHtml = (prof.winningProvinces7d && prof.winningProvinces7d.length)
-          ? prof.winningProvinces7d.slice(0, 5).map(function (p) {
-              return '<span class="badge blue" style="margin:2px 4px 2px 0;">' + escapeHtml(p.province) + ' 均读' + fmtNum(p.avgReads) + '</span>';
+          ? prof.winningProvinces7d.slice(0, 3).map(function (p) {
+              return '<span class="badge blue" style="margin:2px 3px 2px 0;font-size:10px;">' + escapeHtml(p.province) + '</span>';
             }).join('')
-          : '<span style="color:#64748b;">尚在建立本号优势省排名</span>';
+          : '';
 
         var winListHtml = (prof.topWinnerSamples && prof.topWinnerSamples.length)
-          ? prof.topWinnerSamples.map(function (w) {
-              return '<div style="padding:5px 8px;background:#f0fdf4;border:1px solid #dcfce7;border-radius:8px;margin-top:5px;font-size:11.5px;">' +
-                '<div style="font-weight:700;color:#14532d;">🏆 ' + escapeHtml(w.title) + '</div>' +
-                '<div style="color:#166534;font-size:11px;margin-top:2px;">' + escapeHtml(w.date + ' ' + (w.time || '')) + ' · 展现 <b>' + fmtNum(w.impressions) + '</b> · 阅读 <b>' + fmtNum(w.reads) + '</b> · CTR <b>' + w.ctr + '%</b>' + (w.features && w.features.length ? (' · 基因：' + escapeHtml(w.features.join('+'))) : '') + '</div>' +
+          ? prof.topWinnerSamples.slice(0, 2).map(function (w) {
+              return '<div style="padding:5px 7px;background:#f0fdf4;border:1px solid #dcfce7;border-radius:7px;margin-top:4px;font-size:11px;">' +
+                '<div style="font-weight:700;color:#14532d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏆 ' + escapeHtml(w.title) + '</div>' +
+                '<div style="color:#166534;font-size:10.5px;margin-top:1px;">展' + fmtNum(w.impressions) + ' · 读' + fmtNum(w.reads) + ' · CTR ' + w.ctr + '%</div>' +
               '</div>';
             }).join('')
-          : '<div style="font-size:11.5px;color:#64748b;margin-top:4px;">本号近7天暂无高读爆款样本，下轮自动优先分配高阅读独占爆文测试起量。</div>';
+          : '<div style="font-size:11px;color:#64748b;margin-top:3px;">暂无爆款样本，下轮优先高热爆文起量</div>';
 
         var errListHtml = (prof.errorSamples && prof.errorSamples.length)
-          ? prof.errorSamples.map(function (e) {
-              return '<div style="padding:5px 8px;background:#fff7f6;border:1px solid #fde2df;border-radius:8px;margin-top:5px;font-size:11.5px;">' +
-                '<div style="font-weight:700;color:#991b1b;">❌ ' + escapeHtml(e.title) + '</div>' +
-                '<div style="color:#7f1d1d;font-size:11px;margin-top:2px;">' + escapeHtml(e.date + ' ' + (e.time || '')) + ' · 展现 ' + fmtNum(e.impressions) + ' · 阅读 ' + fmtNum(e.reads) + ' · 原因：<b style="color:#b91c1c;">' + escapeHtml(e.reason) + '</b></div>' +
+          ? prof.errorSamples.slice(0, 2).map(function (e) {
+              return '<div style="padding:5px 7px;background:#fff7f6;border:1px solid #fde2df;border-radius:7px;margin-top:4px;font-size:11px;">' +
+                '<div style="font-weight:700;color:#991b1b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">❌ ' + escapeHtml(e.title) + '</div>' +
+                '<div style="color:#7f1d1d;font-size:10.5px;margin-top:1px;">展' + fmtNum(e.impressions) + ' · 读' + fmtNum(e.reads) + ' · <b>' + escapeHtml(e.reason) + '</b></div>' +
               '</div>';
             }).join('')
-          : '<div style="font-size:11.5px;color:#15803d;margin-top:4px;">✅ 本号近期暂无明显 0 展现或低质错题记录！</div>';
+          : '<div style="font-size:11px;color:#15803d;margin-top:3px;">✅ 近期无异常错题</div>';
 
-        var solList = (prof.solutions && prof.solutions.length) ? prof.solutions : ((revAcc && revAcc.nextActions) || []);
+        var solList = ((prof.solutions && prof.solutions.length) ? prof.solutions : ((revAcc && revAcc.nextActions) || [])).slice(0, 3);
         var solHtml = solList.map(function (s, idx) {
-          return '<div style="padding:6px 9px;background:#eff6ff;border-left:3px solid #2563eb;border-radius:6px;margin-top:5px;font-size:11.5px;color:#1e3a8a;line-height:1.5;">' +
-            '<b>措施 ' + (idx + 1) + '：</b>' + escapeHtml(s) +
+          return '<div style="padding:5px 8px;background:#eff6ff;border-left:3px solid #3b82f6;border-radius:6px;margin-top:4px;font-size:11px;color:#1e3a8a;line-height:1.45;">' +
+            '<b>' + (idx + 1) + '.</b> ' + escapeHtml(s) +
           '</div>';
         }).join('');
 
         box.innerHTML =
-          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;padding:7px 9px;background:#f8fafc;border:1px solid var(--border);border-radius:9px;font-size:11.5px;">' +
-            '<span><b>' + escapeHtml(accObj.name) + '</b> 近' + (prof.daysAnalyzed || 0) + '天样本 <b>' + (prof.totalArticles7d || 0) + '</b> 篇</span>' +
-            '<span class="badge ok">爆款 ' + (prof.winnerCount7d || 0) + ' 篇</span>' +
-            '<span class="badge warn">错题 ' + (prof.errorCount7d || 0) + ' 篇</span>' +
-            '<span class="badge blue">最佳标题长度 ' + ((prof.idealTitleLenRange || [18, 26]).join('~')) + '字</span>' +
-            (prof.bestHours7d && prof.bestHours7d.length ? ('<span class="badge soft">黄金时段 ' + escapeHtml(prof.bestHours7d.join('/')) + '</span>') : '') +
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:7px;font-size:11px;color:#475569;">' +
+            '<span class="badge ok">爆款 ' + (prof.winnerCount7d || 0) + '</span>' +
+            '<span class="badge warn">错题 ' + (prof.errorCount7d || 0) + '</span>' +
+            '<span class="badge blue">' + ((prof.idealTitleLenRange || [18, 26]).join('~')) + '字</span>' +
+            featHtml + provHtml +
           '</div>' +
-          '<div style="margin-bottom:8px;">' +
-            '<div style="font-size:11.5px;font-weight:800;color:#1e293b;margin-bottom:3px;">🎯 本号自动学到的爆款标题基因（仅用于本号下轮写标题）</div>' +
-            '<div>' + featHtml + '</div>' +
-            '<div style="margin-top:5px;">' + provHtml + '</div>' +
-          '</div>' +
-          '<div style="margin-bottom:8px;">' +
-            '<div style="font-size:11.5px;font-weight:800;color:#166534;">🏆 本号近期爆款案例</div>' +
-            winListHtml +
-          '</div>' +
-          '<div style="margin-bottom:8px;">' +
-            '<div style="font-size:11.5px;font-weight:800;color:#991b1b;">⚠️ 本号错题复盘（已定位失败原因）</div>' +
-            errListHtml +
-          '</div>' +
+          '<div style="margin-bottom:7px;">' + winListHtml + '</div>' +
+          '<div style="margin-bottom:7px;">' + errListHtml + '</div>' +
           '<div>' +
-            '<div style="font-size:11.5px;font-weight:800;color:#1d4ed8;">✅ 针对本号的下轮解决措施（已自动写入下轮抓稿优化引擎）</div>' +
-            (solHtml || '<div style="color:#64748b;margin-top:4px;">持续观察本号数据表现中...</div>') +
+            '<div style="font-size:11px;font-weight:800;color:#1d4ed8;">✅ 本号下轮优化措施</div>' +
+            (solHtml || '<div style="color:#64748b;font-size:11px;margin-top:3px;">持续监测中</div>') +
           '</div>';
       }
 
@@ -1695,14 +1790,27 @@
         }
         if (!alerts.length) { box.classList.add('hidden'); return; }
         box.classList.remove('hidden');
-        var pLabel = (rev && rev.phaseLabel) ? rev.phaseLabel : '复盘巡检';
-        box.innerHTML = '<div style="font-size:12.5px;font-weight:800;color:#b42318;margin-bottom:4px;">🚨 ' + escapeHtml(pLabel) + '检测到展现异常 / 0展现或同质化风险（' + escapeHtml((rev.date || '') + ' ' + String(rev.generatedAt || '').slice(11, 16)) + '）</div>' +
-          alerts.slice(0, 5).map(function (it) {
-            return '<div style="font-size:11.5px;color:#7a271a;margin-top:4px;line-height:1.5;">' +
-              '<strong>[' + escapeHtml(it.accName) + ']</strong> ' + escapeHtml(it.summary) +
-              (it.remedy ? ('<div style="color:#475569;margin-top:1px;">💡 对策：' + escapeHtml(it.remedy) + '</div>') : '') +
-            '</div>';
-          }).join('');
+        var pLabel = (rev && rev.phaseLabel) ? rev.phaseLabel : '复盘';
+        var detailHtml = anomalyExpanded
+          ? ('<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #efc8c4;">' +
+              alerts.slice(0, 4).map(function (it) {
+                return '<div style="font-size:11px;color:#7a271a;margin-top:4px;line-height:1.45;">' +
+                  '<strong>[' + escapeHtml(it.accName) + ']</strong> ' + escapeHtml(it.summary) +
+                '</div>';
+              }).join('') +
+            '</div>')
+          : '';
+        box.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<span style="font-size:11.5px;font-weight:800;color:#b42318;">🚨 ' + escapeHtml(pLabel) + '预警：' + alerts.length + ' 项展现异常</span>' +
+            '<button id="btnToggleAnomaly" type="button" class="pill-btn" style="padding:2px 8px;font-size:10.5px;color:#b42318;border-color:#efc8c4;">' + (anomalyExpanded ? '收起 ▴' : '查看详情 ▾') + '</button>' +
+          '</div>' + detailHtml;
+        if ($('btnToggleAnomaly')) {
+          $('btnToggleAnomaly').onclick = function () {
+            anomalyExpanded = !anomalyExpanded;
+            renderAnomalyBanner();
+          };
+        }
       }
 
       function renderPublishJobBanner() {
@@ -1775,17 +1883,14 @@
                 : (a.publishMode === 'review_first'
                   ? '<span class="badge wait">审稿后发</span>'
                   : '<span class="badge blue">全自动</span>')));
-          return '<div class="acc-card' + (isCur ? ' active' : '') + '" data-pick-acc="' + escapeHtml(a.id) + '">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px;">' +
-              '<strong>' + escapeHtml(clean) + ' <span style="font-weight:500;color:var(--muted);font-size:10.5px;">(' + eng + ')</span></strong>' +
-              stPill +
+          return '<div class="acc-card' + (isCur ? ' active' : '') + '" style="padding:8px 9px;font-size:11.5px;" data-pick-acc="' + escapeHtml(a.id) + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;">' +
+              '<strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(clean) + '</strong>' +
+              '<span style="font-size:10px;color:' + (a.status === 'active' ? '#15803d' : '#b45309') + ';font-weight:700;flex-shrink:0;">' + (a.status === 'active' ? '● 在线' : '待扫') + '</span>' +
             '</div>' +
-            '<div style="color:#475569;">今日 <b>' + a.todayPublished + '/' + a.dailyLimit + '</b>篇 · 读 <b>' + fmtNum(a.todayReads) + '</b> · 展 <b>' + fmtNum(a.todayImpressions) + '</b></div>' +
-            (a.income ? ('<div style="color:#15803d;font-size:11px;margin-top:2px;">💰 昨日 <b>' + fmtYuan(a.income.yesterday) + '</b> · 累计 <b>' + fmtYuan(a.income.total) + '</b></div>') : '') +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:4px;font-size:11px;color:var(--muted);">' +
-              '<span>排期：' + escapeHtml((a.slots || []).join('/')) + '</span>' +
-              modePill +
-            '</div>' +
+            '<div style="color:#475569;font-size:11px;">今日 <b>' + a.todayPublished + '/' + a.dailyLimit + '</b> · 读<b>' + fmtNum(a.todayReads) + '</b></div>' +
+            (a.income ? ('<div style="color:#15803d;font-size:10.5px;margin-top:2px;">昨' + fmtYuan(a.income.yesterday) + ' · 累<b>' + fmtYuan(a.income.total) + '</b></div>') : '') +
+            '<div style="font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml((a.slots || []).join('/')) + '</div>' +
           '</div>';
         }).join('') + loadMoreHtml;
 
@@ -1846,27 +1951,27 @@
             activeAccsForH.map(function (a) {
               return '<option value="' + escapeHtml(a.id) + '">👤 仅抓 ' + escapeHtml(a.name.replace(/（待登录绑定）/, '')) + '</option>';
             }).join('');
-          hsBox.innerHTML = '<div class="draft-card" style="background:#f6fafc;border-color:#d4e4f2;">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-              '<div><strong>🔥 每日纯天气多创抓取（' + escapeHtml((hs.slots || []).join(' / ')) + ' · 每档 10 条个人号≥5000读天气 × ' + activeAccsForH.length + '版 = 30篇/号/天）</strong> <span style="font-size:11px;color:var(--muted);">零体育 · 优先≥1万读 · 关首发开广告0扣分 · 全局互斥严禁双号同发 · 同源每号限发1版</span></div>' +
-              '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
-                '<select id="selHarvestAcc" class="select" style="width:auto;padding:5px 8px;font-size:11.5px;">' + (hAccOpts || '<option value="">暂无活跃号</option>') + '</select>' +
-                '<select id="selHarvestCnt" class="select" style="width:auto;padding:5px 8px;font-size:11.5px;">' +
-                  '<option value="10" selected>抓 10 篇</option>' +
-                  '<option value="15">抓 15 篇</option>' +
-                  '<option value="20">抓 20 篇</option>' +
-                '</select>' +
-                '<button id="btnToggleHarvestCfg" type="button" class="pill-btn">⚙️ 改抓取时间</button>' +
-                '<button id="btnHarvestNow" type="button" class="pill-btn primary"' + ((isHarvesting || !activeAccsForH.length) ? ' disabled' : '') + '>' + (isHarvesting ? '⏳ 抓取中...' : '🔥 立即按账号抓取') + '</button>' +
-              '</div>' +
+          hsBox.innerHTML = '<div class="draft-card" style="background:#f6fafc;border-color:#d4e4f2;padding:9px 10px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+              '<strong style="font-size:12.5px;">🔥 自动抓稿（' + escapeHtml((hs.slots || []).join('/')) + '）</strong>' +
+              '<button id="btnToggleHarvestCfg" type="button" class="pill-btn" style="padding:3px 8px;font-size:10.5px;">⚙️ 改时间</button>' +
+            '</div>' +
+            '<div style="display:flex;gap:5px;align-items:center;">' +
+              '<select id="selHarvestAcc" class="select" style="flex:1;min-width:0;padding:5px 7px;font-size:11px;">' + (hAccOpts || '<option value="">暂无活跃号</option>') + '</select>' +
+              '<select id="selHarvestCnt" class="select" style="width:74px;padding:5px 6px;font-size:11px;">' +
+                '<option value="5">5篇</option>' +
+                '<option value="10" selected>10篇</option>' +
+                '<option value="15">15篇</option>' +
+              '</select>' +
+              '<button id="btnHarvestNow" type="button" class="pill-btn primary" style="padding:6px 10px;font-size:11px;"' + ((isHarvesting || !activeAccsForH.length) ? ' disabled' : '') + '>' + (isHarvesting ? '⏳ 抓稿中' : '🔥 立即抓') + '</button>' +
             '</div>' +
             '<div id="editHarvestBox" class="sub-box hidden" style="margin-top:8px;">' +
-              '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">' +
-                '<div><label class="label">每日抓取时间（3档）</label><input id="inpHarvestSlots" class="input" value="' + escapeHtml((hs.slots || []).join(',')) + '" placeholder="07:00,11:00,15:00" /></div>' +
-                '<div><label class="label">单号每档抓几篇</label><input id="inpHarvestPerAcc" class="input" type="number" min="1" max="15" value="' + perAccN + '" /></div>' +
-                '<div><label class="label">全局最晚发文截止</label><input id="inpGlobalCutoff" class="input" value="' + escapeHtml(hs.latestPublishTime || '16:30') + '" placeholder="16:30" /></div>' +
+              '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">' +
+                '<div><label class="label">3档时间</label><input id="inpHarvestSlots" class="input" value="' + escapeHtml((hs.slots || []).join(',')) + '" placeholder="07:00,11:00,15:00" /></div>' +
+                '<div><label class="label">每档篇数</label><input id="inpHarvestPerAcc" class="input" type="number" min="1" max="15" value="' + perAccN + '" /></div>' +
+                '<div><label class="label">最晚截止</label><input id="inpGlobalCutoff" class="input" value="' + escapeHtml(hs.latestPublishTime || '21:30') + '" placeholder="21:30" /></div>' +
               '</div>' +
-              '<div class="btn-row"><button id="btnSaveHarvestCfg" type="button" class="btn primary">💾 保存抓取排期</button><button id="btnCancelHarvestCfg" type="button" class="btn">取消</button></div>' +
+              '<div class="btn-row"><button id="btnSaveHarvestCfg" type="button" class="btn primary">💾 保存</button><button id="btnCancelHarvestCfg" type="button" class="btn">取消</button></div>' +
             '</div>' +
             '<div class="timeline-row">' + hChips + '</div>' +
             hStatusLine +
@@ -1928,20 +2033,19 @@
           var maxDoneBadge = (a.dailyPlatformLimitReached || a.todayPublished >= a.dailyLimit)
             ? ' <span class="badge ok">🎯 今日已达最大限额</span>'
             : '';
-          return '<div class="draft-card" style="margin-bottom:9px;">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-              '<div><strong>' + escapeHtml(clean) + '</strong> <span style="font-size:11px;color:var(--muted);">今日 ' + a.todayPublished + '/' + a.dailyLimit + ' 篇 · 首发 ' + a.firstPubRateToday + '%</span>' + maxDoneBadge + '</div>' +
-              '<button type="button" class="pill-btn ' + (isOn ? 'sage' : '') + '" data-toggle-sched="' + escapeHtml(a.id) + '" data-sched-next="' + (isOn ? 'false' : 'true') + '">' +
-                (isOn ? '自动排期：已开' : '自动排期：已关') +
+          return '<div class="draft-card" style="margin-bottom:8px;padding:9px 10px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+              '<div style="min-width:0;"><strong>' + escapeHtml(clean) + '</strong> <span style="font-size:11px;color:var(--muted);">今日 <b>' + a.todayPublished + '/' + a.dailyLimit + '</b> 篇</span>' + maxDoneBadge + '</div>' +
+              '<button type="button" class="pill-btn ' + (isOn ? 'sage' : '') + '" style="padding:3px 9px;font-size:11px;" data-toggle-sched="' + escapeHtml(a.id) + '" data-sched-next="' + (isOn ? 'false' : 'true') + '">' +
+                (isOn ? '自动：开' : '自动：关') +
               '</button>' +
             '</div>' +
             '<div class="timeline-row">' + tlHtml + '</div>' +
             (a.status === 'active'
-              ? '<div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap;">' +
-                  '<button type="button" class="btn soft" style="flex:1;padding:7px 10px;" data-harvest-acc="' + escapeHtml(a.id) + '">🔥 为「' + escapeHtml(clean) + '」补抓 10 篇纯天气</button>' +
-                  '<span style="font-size:11px;color:var(--muted);">审好放入「待发布列表」即按全局错峰随机发（明日起4号连发涨粉 · 30篇/天）</span>' +
+              ? '<div style="margin-top:7px;">' +
+                  '<button type="button" class="btn soft" style="width:100%;padding:6px 8px;font-size:11.5px;" data-harvest-acc="' + escapeHtml(a.id) + '">🔥 为「' + escapeHtml(clean) + '」补抓独占新稿</button>' +
                 '</div>'
-              : '<div style="font-size:11px;color:var(--ochre);margin-top:7px;">' + (a.status === 'paused' ? '⏸️ 该号已暂停养分恢复信用分，不会自动抓取或发稿。' : '该席位尚未扫码绑定，完成扫码后即可抓稿。') + '</div>') +
+              : '<div style="font-size:11px;color:var(--ochre);margin-top:6px;">待扫码激活</div>') +
           '</div>';
         }).join('') + loadMoreHtml;
 
@@ -2161,6 +2265,7 @@
         lastFilteredDrafts = filtered;
         lastRenderedDraftIds = filtered.filter(function (d) { return resolveEffectiveState(d) !== 'published'; }).map(function (d) { return d.id; });
         if ($('draftCountBadge')) $('draftCountBadge').textContent = filtered.length + ' 篇';
+        if ($('tabBadgeDrafts')) $('tabBadgeDrafts').textContent = String(filtered.length);
         updateBatchBarCounters();
 
         var wrap = $('draftList');
@@ -2442,6 +2547,7 @@
         }
         activeDetailArticleId = aid;
         if ($('mainTopbar')) $('mainTopbar').classList.add('hidden');
+        if ($('mainTabbar')) $('mainTabbar').classList.add('hidden');
         if ($('mainShell')) $('mainShell').classList.add('hidden');
         if ($('detailReviewPage')) $('detailReviewPage').classList.remove('hidden');
         renderDetailReviewPage();
@@ -2453,6 +2559,7 @@
         activeDetailArticleId = '';
         if ($('detailReviewPage')) $('detailReviewPage').classList.add('hidden');
         if ($('mainTopbar')) $('mainTopbar').classList.remove('hidden');
+        if ($('mainTabbar')) $('mainTabbar').classList.remove('hidden');
         if ($('mainShell')) $('mainShell').classList.remove('hidden');
         renderModule3Drafts();
         setTimeout(function () { window.scrollTo(0, savedListScrollY || 0); }, 20);

@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-19 11:16:55",
+  "updatedAt": "2026-12-19 11:26:10",
   "latestDate": "2026-12-19",
   "reviews": [
     {
       "date": "2026-12-19",
-      "generatedAt": "2026-12-19 11:16:55",
+      "generatedAt": "2026-12-19 11:26:10",
       "overallTrend": "DECLINING",
       "summary": {
         "activeAccounts": 4,
-        "totalArticles": 33,
+        "totalArticles": 36,
         "totalReads": 0,
-        "totalImpressions": 0,
+        "totalImpressions": 2718,
         "avgCtr": 0
       },
       "accounts": [
@@ -26,9 +26,9 @@
           "today": {
             "total": 9,
             "reads": 0,
-            "impressions": 0,
+            "impressions": 2718,
             "avgReads": 0,
-            "avgImpressions": 0,
+            "avgImpressions": 302,
             "ctr": 0,
             "t10k": 0,
             "t5k": 0,
@@ -55,8 +55,8 @@
               "avgDailyArts": 34.7,
               "avgDailyReads": 1420,
               "avgReadsPerArt": 41,
-              "avgImpressionsPerArt": 2000,
-              "avgCtr": 2.05,
+              "avgImpressionsPerArt": 2006,
+              "avgCtr": 2.04,
               "avgGe1kRate": 0
             }
           },
@@ -66,7 +66,7 @@
               "province": "重庆",
               "time": "09:43",
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ctr": 0,
               "firstPub": false,
               "pushed": false,
@@ -80,7 +80,7 @@
               "province": "江苏",
               "time": "09:36",
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ctr": 0,
               "firstPub": false,
               "pushed": false,
@@ -91,7 +91,7 @@
               "province": "广东",
               "time": "09:30",
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ctr": 0,
               "firstPub": false,
               "pushed": false,
@@ -106,7 +106,7 @@
               "province": "湖南",
               "time": "10:02",
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ctr": 0,
               "firstPub": false
             },
@@ -115,7 +115,7 @@
               "province": "浙江",
               "time": "09:53",
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ctr": 0,
               "firstPub": false
             },
@@ -124,7 +124,7 @@
               "province": "湖北",
               "time": "10:38",
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ctr": 0,
               "firstPub": false
             },
@@ -133,7 +133,7 @@
               "province": "贵州",
               "time": "10:26",
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ctr": 0,
               "firstPub": false
             },
@@ -142,7 +142,7 @@
               "province": "海南",
               "time": "10:49",
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ctr": 0,
               "firstPub": false
             }
@@ -152,7 +152,7 @@
               "province": "重庆",
               "count": 1,
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ge1k": 0,
               "avgReads": 0,
               "ctr": 0
@@ -161,7 +161,7 @@
               "province": "江苏",
               "count": 1,
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ge1k": 0,
               "avgReads": 0,
               "ctr": 0
@@ -170,7 +170,7 @@
               "province": "广东",
               "count": 1,
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ge1k": 0,
               "avgReads": 0,
               "ctr": 0
@@ -179,7 +179,7 @@
               "province": "陕西",
               "count": 1,
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ge1k": 0,
               "avgReads": 0,
               "ctr": 0
@@ -188,13 +188,23 @@
               "province": "湖南",
               "count": 1,
               "reads": 0,
-              "impressions": 0,
+              "impressions": 302,
               "ge1k": 0,
               "avgReads": 0,
               "ctr": 0
             }
           ],
           "anomalies": [
+            {
+              "type": "IDENTICAL_IMPRESSION_CLUSTER",
+              "severity": "HIGH",
+              "count": 9,
+              "impressionValue": 302,
+              "zeroReadCount": 9,
+              "timeSpan": "09:30~10:49",
+              "summary": "🚨 相邻/同批 9 篇文章展现量完全一致（全是 302 展，其中 9 篇 0 阅读，时段 09:30~10:49）——疑似被判定批量同质化限流或仅吃粉丝/微头条基线、未进公域推荐池！",
+              "remedy": "拉开发稿间隔至 3~6 分钟不规则节奏 + 关闭全量同步微头条（仅精选 30%~40% 勾选）+ 彻底打散标题句式与段落长短，恢复「活人感」。"
+            },
             {
               "type": "ZERO_READ_STREAK",
               "severity": "HIGH",
@@ -205,16 +215,21 @@
             }
           ],
           "causes": [
+            "🚨 相邻/同批 9 篇文章展现量完全一致（全是 302 展，其中 9 篇 0 阅读，时段 09:30~10:49）——疑似被判定批量同质化限流或仅吃粉丝/微头条基线、未进公域推荐池！",
             "⚠️ 连续 9 篇文章 0 阅读（09:30~10:49），说明该批次冷启动几乎被完全冻结。",
             "头条首发率仅 0%（低于 100% 红线），未开首发的篇目在推荐池权重明显吃亏。",
-            "篇均展现 0 较前3日均值 2000 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。"
+            "今日整体点击率 CTR 为 0%（低于目标 4.2%），说明标题数字反差感或封面吸引力偏弱。",
+            "篇均展现 302 较前3日均值 2006 下降 84.9%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
+            "低迷拖后腿省份：浙江(均读0)、湖北(均读0)、贵州(均读0)、海南(均读0)，拉低全天均读。"
           ],
           "strengths": [
             "严格 3 图排版与三图封面执行率达 88.9%，有效提升信息流占位与点击率。"
           ],
           "nextActions": [
+            "拉开发稿间隔至 3~6 分钟不规则节奏 + 关闭全量同步微头条（仅精选 30%~40% 勾选）+ 彻底打散标题句式与段落长短，恢复「活人感」。",
             "检查该批次是否存在同质标题/密集连发/非爆款模板内容，次日优先采用头条真实高阅读爆文并拉长发稿间隔。",
             "严格保证明日 100% 勾选「头条首发」与「同时发布微头条」。",
+            "明日全部采用「三图封面 + 正文3张高清横图（首段/中段/末段下方）」，标题必含 1~2 个真实确定性数字（降温幅度/极值温度/连续天数）。",
             "次日继续将 70% 名额锁死在历史高展现省份，避开连续两天阅读 <100 的冷门省；同时次日早间再复核今日傍晚稿的二次发酵数据。"
           ]
         },
@@ -228,7 +243,7 @@
           "vsPrevDayPct": -100,
           "vsPrev3Pct": -100,
           "today": {
-            "total": 9,
+            "total": 10,
             "reads": 0,
             "impressions": 0,
             "avgReads": 0,
@@ -238,12 +253,12 @@
             "t5k": 0,
             "t1k": 0,
             "t100": 0,
-            "tLow": 9,
+            "tLow": 10,
             "ge1kRate": 0,
             "firstPubRate": 0,
             "pushedRate": 0,
-            "titleNumRate": 66.7,
-            "tripleImgRate": 88.9
+            "titleNumRate": 70,
+            "tripleImgRate": 90
           },
           "baseline": {
             "prevDayDate": "2026-12-17",
@@ -307,15 +322,6 @@
           ],
           "lowArticles": [
             {
-              "title": "19日傍晚起浙江路况复杂，山区高速谨防暴雪和冻雨",
-              "province": "浙江",
-              "time": "09:58",
-              "reads": 0,
-              "impressions": 0,
-              "ctr": 0,
-              "firstPub": false
-            },
-            {
               "title": "计划进重庆山区赏雪别冒进，海拔800米以上防暴雪封路",
               "province": "重庆",
               "time": "09:50",
@@ -346,6 +352,15 @@
               "title": "周末广东先雨后晴更冻手！6至8级东北大风海陆出行多加小心",
               "province": "广东",
               "time": "11:06",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "19日在六安出门别大意，暴雪叠加北风明显加大",
+              "province": "安徽",
+              "time": "11:25",
               "reads": 0,
               "impressions": 0,
               "ctr": 0,
@@ -403,20 +418,20 @@
             {
               "type": "ZERO_READ_STREAK",
               "severity": "HIGH",
-              "count": 9,
-              "timeSpan": "09:27~11:15",
-              "summary": "⚠️ 连续 9 篇文章 0 阅读（09:27~11:15），说明该批次冷启动几乎被完全冻结。",
+              "count": 10,
+              "timeSpan": "09:27~11:25",
+              "summary": "⚠️ 连续 10 篇文章 0 阅读（09:27~11:25），说明该批次冷启动几乎被完全冻结。",
               "remedy": "检查该批次是否存在同质标题/密集连发/非爆款模板内容，次日优先采用头条真实高阅读爆文并拉长发稿间隔。"
             }
           ],
           "causes": [
-            "⚠️ 连续 9 篇文章 0 阅读（09:27~11:15），说明该批次冷启动几乎被完全冻结。",
+            "⚠️ 连续 10 篇文章 0 阅读（09:27~11:25），说明该批次冷启动几乎被完全冻结。",
             "头条首发率仅 0%（低于 100% 红线），未开首发的篇目在推荐池权重明显吃亏。",
             "篇均展现 0 较前2日均值 395 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
-            "标题含确定性数字比例仅 66.7%，缺少具体温度/天数/风力锚点会削弱点击欲望。"
+            "标题含确定性数字比例仅 70%，缺少具体温度/天数/风力锚点会削弱点击欲望。"
           ],
           "strengths": [
-            "严格 3 图排版与三图封面执行率达 88.9%，有效提升信息流占位与点击率。"
+            "严格 3 图排版与三图封面执行率达 90%，有效提升信息流占位与点击率。"
           ],
           "nextActions": [
             "检查该批次是否存在同质标题/密集连发/非爆款模板内容，次日优先采用头条真实高阅读爆文并拉长发稿间隔。",
@@ -435,7 +450,7 @@
           "vsPrevDayPct": -100,
           "vsPrev3Pct": -100,
           "today": {
-            "total": 8,
+            "total": 9,
             "reads": 0,
             "impressions": 0,
             "avgReads": 0,
@@ -445,27 +460,27 @@
             "t5k": 0,
             "t1k": 0,
             "t100": 0,
-            "tLow": 8,
+            "tLow": 9,
             "ge1kRate": 0,
             "firstPubRate": 0,
             "pushedRate": 0,
-            "titleNumRate": 50,
-            "tripleImgRate": 87.5
+            "titleNumRate": 55.6,
+            "tripleImgRate": 88.9
           },
           "baseline": {
             "prevDayDate": "2026-12-18",
-            "prevDayAvgReads": 74,
-            "prevDayReads": 1556,
+            "prevDayAvgReads": 75,
+            "prevDayReads": 1575,
             "prev3Avg": {
               "days": 1,
               "dates": [
                 "2026-12-18"
               ],
               "avgDailyArts": 21,
-              "avgDailyReads": 1556,
-              "avgReadsPerArt": 74,
-              "avgImpressionsPerArt": 739,
-              "avgCtr": 10.03,
+              "avgDailyReads": 1575,
+              "avgReadsPerArt": 75,
+              "avgImpressionsPerArt": 781,
+              "avgCtr": 9.6,
               "avgGe1kRate": 4.8
             }
           },
@@ -510,15 +525,6 @@
           ],
           "lowArticles": [
             {
-              "title": "浙江雪停后才是真冷！21至22日清晨零下冰冻护好水管",
-              "province": "浙江",
-              "time": "10:33",
-              "reads": 0,
-              "impressions": 0,
-              "ctr": 0,
-              "firstPub": false
-            },
-            {
               "title": "重庆同一片天下两季：山下飘小雨，山上积雪能没脚踝",
               "province": "重庆",
               "time": "10:20",
@@ -549,6 +555,15 @@
               "title": "陕西老乡注意了！雪虽然快停，20和21日早上才是最冻人的",
               "province": "陕西",
               "time": "10:55",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "武汉迎65年最大降雪，为何出动2550架次无人机除雪？",
+              "province": "湖北",
+              "time": "11:21",
               "reads": 0,
               "impressions": 0,
               "ctr": 0,
@@ -606,20 +621,20 @@
             {
               "type": "ZERO_READ_STREAK",
               "severity": "HIGH",
-              "count": 8,
-              "timeSpan": "09:47~11:12",
-              "summary": "⚠️ 连续 8 篇文章 0 阅读（09:47~11:12），说明该批次冷启动几乎被完全冻结。",
+              "count": 9,
+              "timeSpan": "09:47~11:21",
+              "summary": "⚠️ 连续 9 篇文章 0 阅读（09:47~11:21），说明该批次冷启动几乎被完全冻结。",
               "remedy": "检查该批次是否存在同质标题/密集连发/非爆款模板内容，次日优先采用头条真实高阅读爆文并拉长发稿间隔。"
             }
           ],
           "causes": [
-            "⚠️ 连续 8 篇文章 0 阅读（09:47~11:12），说明该批次冷启动几乎被完全冻结。",
+            "⚠️ 连续 9 篇文章 0 阅读（09:47~11:21），说明该批次冷启动几乎被完全冻结。",
             "头条首发率仅 0%（低于 100% 红线），未开首发的篇目在推荐池权重明显吃亏。",
-            "篇均展现 0 较前1日均值 739 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
-            "标题含确定性数字比例仅 50%，缺少具体温度/天数/风力锚点会削弱点击欲望。"
+            "篇均展现 0 较前1日均值 781 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
+            "标题含确定性数字比例仅 55.6%，缺少具体温度/天数/风力锚点会削弱点击欲望。"
           ],
           "strengths": [
-            "严格 3 图排版与三图封面执行率达 87.5%，有效提升信息流占位与点击率。"
+            "严格 3 图排版与三图封面执行率达 88.9%，有效提升信息流占位与点击率。"
           ],
           "nextActions": [
             "检查该批次是否存在同质标题/密集连发/非爆款模板内容，次日优先采用头条真实高阅读爆文并拉长发稿间隔。",
@@ -638,7 +653,7 @@
           "vsPrevDayPct": -100,
           "vsPrev3Pct": -100,
           "today": {
-            "total": 7,
+            "total": 8,
             "reads": 0,
             "impressions": 0,
             "avgReads": 0,
@@ -648,12 +663,12 @@
             "t5k": 0,
             "t1k": 0,
             "t100": 0,
-            "tLow": 7,
+            "tLow": 8,
             "ge1kRate": 0,
             "firstPubRate": 0,
             "pushedRate": 0,
-            "titleNumRate": 57.1,
-            "tripleImgRate": 85.7
+            "titleNumRate": 62.5,
+            "tripleImgRate": 87.5
           },
           "baseline": {
             "prevDayDate": "2026-12-18",
@@ -667,7 +682,7 @@
               "avgDailyArts": 7,
               "avgDailyReads": 2342,
               "avgReadsPerArt": 335,
-              "avgImpressionsPerArt": 4546,
+              "avgImpressionsPerArt": 4547,
               "avgCtr": 7.36,
               "avgGe1kRate": 0
             }
@@ -711,15 +726,6 @@
           ],
           "lowArticles": [
             {
-              "title": "为什么这次一开场就是雪？江南今明降雪节奏全拆解",
-              "province": "全国/其他",
-              "time": "10:30",
-              "reads": 0,
-              "impressions": 0,
-              "ctr": 0,
-              "firstPub": false
-            },
-            {
               "title": "前一天18℃后一天零下？广东这轮7到9℃跳水降温节奏梳理",
               "province": "广东",
               "time": "10:17",
@@ -754,6 +760,15 @@
               "impressions": 0,
               "ctr": 0,
               "firstPub": false
+            },
+            {
+              "title": "为什么雨停放晴后反倒跌到零下6℃？广东晴空辐射降温解读",
+              "province": "广东",
+              "time": "11:18",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
             }
           ],
           "winningProvinces": [
@@ -777,7 +792,7 @@
             },
             {
               "province": "广东",
-              "count": 1,
+              "count": 2,
               "reads": 0,
               "impressions": 0,
               "ge1k": 0,
@@ -807,20 +822,20 @@
             {
               "type": "ZERO_READ_STREAK",
               "severity": "HIGH",
-              "count": 7,
-              "timeSpan": "10:05~11:09",
-              "summary": "⚠️ 连续 7 篇文章 0 阅读（10:05~11:09），说明该批次冷启动几乎被完全冻结。",
+              "count": 8,
+              "timeSpan": "10:05~11:18",
+              "summary": "⚠️ 连续 8 篇文章 0 阅读（10:05~11:18），说明该批次冷启动几乎被完全冻结。",
               "remedy": "检查该批次是否存在同质标题/密集连发/非爆款模板内容，次日优先采用头条真实高阅读爆文并拉长发稿间隔。"
             }
           ],
           "causes": [
-            "⚠️ 连续 7 篇文章 0 阅读（10:05~11:09），说明该批次冷启动几乎被完全冻结。",
+            "⚠️ 连续 8 篇文章 0 阅读（10:05~11:18），说明该批次冷启动几乎被完全冻结。",
             "头条首发率仅 0%（低于 100% 红线），未开首发的篇目在推荐池权重明显吃亏。",
-            "篇均展现 0 较前1日均值 4546 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
-            "标题含确定性数字比例仅 57.1%，缺少具体温度/天数/风力锚点会削弱点击欲望。"
+            "篇均展现 0 较前1日均值 4547 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
+            "标题含确定性数字比例仅 62.5%，缺少具体温度/天数/风力锚点会削弱点击欲望。"
           ],
           "strengths": [
-            "严格 3 图排版与三图封面执行率达 85.7%，有效提升信息流占位与点击率。"
+            "严格 3 图排版与三图封面执行率达 87.5%，有效提升信息流占位与点击率。"
           ],
           "nextActions": [
             "检查该批次是否存在同质标题/密集连发/非爆款模板内容，次日优先采用头条真实高阅读爆文并拉长发稿间隔。",

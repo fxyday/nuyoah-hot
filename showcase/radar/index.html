@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>拾光灵感雷达 · 每日 08:00 虚拟产品与心理测试趋势看板</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --soft: #F3EDE3;
+      --line: #E6DDD0;
+      --line-s: #D3C3AE;
+      --ink: #2C2520;
+      --muted: #7B6F65;
+      --accent: #B38D5B;
+      --accent-dark: #8B693D;
+      --accent-soft: rgba(179, 141, 91, 0.12);
+      --sage: #4F7259;
+      --sage-bg: #EEF5F0;
+      --rose: #A96E6E;
+      --rose-bg: #FAF0F0;
+      --shadow: 0 14px 36px rgba(84, 67, 49, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, #FFFDF9 0%, transparent 45%),
+        radial-gradient(circle at 90% 92%, #F3E9DC 0%, transparent 48%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 20px 18px 48px;
+    }
+    .hidden { display: none !important; }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    .serif { font-family: Georgia, "Songti SC", "PingFang SC", serif; font-weight: 700; }
+
+    /* 顶部栏 */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-dot {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1.3px solid var(--accent); background: #FFFFFF; color: var(--accent-dark);
+      display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 18px;
+    }
+    .brand h1 { font-size: 19px; letter-spacing: 0.6px; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill-link {
+      text-decoration: none; border: 1px solid var(--line-s); background: #FFFFFF; color: var(--ink);
+      padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .pill-link:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* KPI 概览条 */
+    .kpi-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 15px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card span { font-size: 12px; color: var(--muted); display: block; }
+    .kpi-card strong { font-family: Georgia, monospace; font-size: 26px; color: var(--ink); display: block; margin-top: 2px; }
+    .kpi-card small { font-size: 11.5px; color: var(--accent-dark); }
+
+    /* 种类统计横条 */
+    .dist-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px;
+      margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .dist-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
+    .dist-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dist-item {
+      background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px;
+      font-size: 12.5px; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .dist-item b { font-family: Georgia, monospace; color: var(--accent-dark); }
+
+    /* 筛选控制台 */
+    .filter-panel {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px;
+      margin-bottom: 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+    }
+    .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .filter-label { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 68px; }
+    .chip {
+      border: 1px solid var(--line-s); background: #FFFFFF; color: var(--muted);
+      padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--ink); }
+    .chip.active { background: var(--ink); color: #FAF7F2; border-color: var(--ink); }
+    .search-input {
+      flex: 1; min-width: 220px; padding: 8px 13px; border: 1px solid var(--line-s); border-radius: 11px;
+      font-size: 13px; background: #FDFBF8; color: var(--ink); outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); background: #FFFFFF; }
+
+    /* 日期分组时间线 */
+    .date-section { margin-bottom: 28px; }
+    .date-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px dashed var(--line-s);
+    }
+    .date-badge {
+      font-family: Georgia, monospace; font-size: 16px; font-weight: 700; color: var(--accent-dark);
+      background: var(--accent-soft); border: 1px solid rgba(179,141,91,0.35);
+      padding: 4px 14px; border-radius: 999px;
+    }
+    .date-headline { font-size: 13px; color: var(--muted); flex: 1; }
+
+    .idea-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+    .idea-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px;
+      box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: transform .18s, border-color .18s;
+    }
+    .idea-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .idea-card.st-plan { border-left: 4px solid var(--accent); }
+    .idea-card.st-done { border-left: 4px solid var(--sage); opacity: 0.9; }
+
+    .idea-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .tag-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid; }
+    .b-cat { background: var(--accent-soft); color: var(--accent-dark); border-color: rgba(179,141,91,0.35); }
+    .b-plat { background: var(--soft); color: var(--muted); border-color: var(--line); }
+    .b-price { background: var(--sage-bg); color: var(--sage); border-color: #C3D8C8; }
+
+    .score-pill { font-size: 11.5px; color: var(--accent-dark); font-family: Georgia, monospace; font-weight: 700; white-space: nowrap; }
+    .idea-title { font-size: 17.5px; line-height: 1.38; color: var(--ink); }
+
+    .meta-block {
+      background: #FCF9F4; border: 1px solid var(--line); border-radius: 13px; padding: 11px 13px;
+      display: flex; flex-direction: column; gap: 7px; font-size: 12.5px;
+    }
+    .meta-row { display: flex; gap: 8px; align-items: flex-start; }
+    .meta-k { flex-shrink: 0; font-weight: 700; color: var(--accent-dark); min-width: 70px; }
+    .meta-v { color: var(--ink); }
+
+    .xhs-hook {
+      background: var(--rose-bg); border: 1px dashed rgba(169,110,110,0.45); border-radius: 12px;
+      padding: 10px 12px; font-size: 12.5px; color: #5D3C3C;
+    }
+    .xhs-hook small { display: block; font-size: 11px; font-weight: 700; color: var(--rose); margin-bottom: 3px; }
+
+    .card-actions {
+      display: flex; flex-wrap: wrap; gap: 7px; padding-top: 10px; border-top: 1px dashed var(--line);
+    }
+    .act-btn {
+      border: 1px solid var(--line-s); background: #FFFFFF; color: var(--ink);
+      padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .act-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .act-btn.primary { background: var(--ink); color: #FAF7F2; border-color: var(--ink); }
+    .act-btn.is-on { background: var(--sage-bg); color: var(--sage); border-color: #BBD4C1; }
+
+    .empty-state {
+      background: var(--surface); border: 1px dashed var(--line-s); border-radius: 20px;
+      padding: 46px 24px; text-align: center; color: var(--muted);
+    }
+
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: #FAF7F2; padding: 9px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 99;
+    }
+
+    @media (max-width: 720px) {
+      .idea-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 3D 空间旋转星象雷达画布 + 通透玻璃卡片与 3D 物理倾斜 */
+    #radar3dCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+    .wrap { position: relative; z-index: 2; }
+    .brand-dot { animation: rFloat 5.2s ease-in-out infinite; box-shadow: 0 8px 22px var(--accent-soft); }
+    @keyframes rFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .kpi-card, .dist-card, .filter-panel, .idea-card {
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 44px rgba(84, 67, 49, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    }
+    .kpi-card, .idea-card {
+      position: relative; transform-style: preserve-3d;
+      transition: transform .28s cubic-bezier(.22,1,.36,1), box-shadow .28s ease, border-color .22s ease;
+    }
+    .kpi-card::after, .idea-card::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255,250,238,.44), rgba(196,158,102,.12) 42%, transparent 70%);
+      transition: opacity .25s ease;
+    }
+    .kpi-card:hover::after, .idea-card:hover::after { opacity: 1; }
+    .radar-morph-pill {
+      position: fixed; right: 18px; bottom: 18px; z-index: 60;
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid rgba(179,141,91,.45); background: rgba(255,253,248,.84); backdrop-filter: blur(14px);
+      color: var(--accent-dark); font-size: 12px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(84,67,49,.12);
+    }
+    .radar-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  </style>
+</head>
+<body>
+  <canvas id="radar3dCanvas" aria-hidden="true"></canvas>
+  <button type="button" class="radar-morph-pill" id="radarMorphBtn" title="切换 3D 雷达星阵形态"><span class="radar-dot"></span><span id="radarMorphTxt">3D 雷达 · ◎ 星象球</span></button>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot">R</span>
+        <div>
+          <h1 class="serif">拾光虚拟产品灵感雷达 · 每日 08:00 自动巡检</h1>
+          <p id="updatedAtLine">每天早上 8:00 自动追踪小红书与全网心理测试、情绪小玩意与精准客群变现选题</p>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="../" class="pill-link">🎀 奶油盲盒屋</a>
+        <a href="../memory/" class="pill-link">💝 双人回忆馆</a>
+        <a href="../wedding/" class="pill-link">💍 婚礼工坊</a>
+        <a href="../tests/" class="pill-link">🔮 测试 12 合 1</a>
+        <button type="button" class="pill-link" id="exportJsonBtn">📥 导出选题表 (.json)</button>
+      </div>
+    </header>
+
+    <section class="kpi-row" id="kpiRow"></section>
+
+    <section class="dist-card">
+      <div class="dist-head">
+        <span>📊 种类分布统计（按细分品类与心理场景）</span>
+        <span style="font-size:12px;color:var(--muted);" id="scheduleBadge">定时规则：每天 08:00 (Asia/Shanghai)</span>
+      </div>
+      <div class="dist-pills" id="distPills"></div>
+    </section>
+
+    <section class="filter-panel">
+      <div class="filter-row">
+        <span class="filter-label">按时间筛选</span>
+        <div class="filter-row" id="dateFilterRow"></div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">按种类筛选</span>
+        <div class="filter-row" id="catFilterRow"></div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">跟进与检索</span>
+        <div class="filter-row" id="statusFilterRow">
+          <button type="button" class="chip active" data-st="all">全部状态</button>
+          <button type="button" class="chip" data-st="plan">⭐ 标记准备开发</button>
+          <button type="button" class="chip" data-st="done">✅ 已制作上架</button>
+        </div>
+        <input type="text" id="keywordInput" class="search-input" placeholder="搜心理关键词、客群或平台（如：前任、内耗、小红书、搞钱、学生）…" />
+      </div>
+    </section>
+
+    <main id="timelineRoot"></main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./radar-data.js"></script>
+  <script>
+    const STATUS_KEY = 'muse_radar_item_status_v1';
+    const data = window.RADAR_DATA || { updatedAt: '—', runs: [] };
+
+    let curDate = 'ALL';
+    let curCat = 'ALL';
+    let curStatus = 'all';
+    let curQuery = '';
+
+    function loadStatusMap() {
+      try { return JSON.parse(localStorage.getItem(STATUS_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveStatusMap(m) {
+      try { localStorage.setItem(STATUS_KEY, JSON.stringify(m)); } catch {}
+    }
+    const statusMap = loadStatusMap();
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__rt);
+      window.__rt = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function getAllItems() {
+      const list = [];
+      (data.runs || []).forEach(run => {
+        (run.items || []).forEach(it => {
+          list.push({ ...it, date: it.date || run.date, runHeadline: run.headline || '' });
+        });
+      });
+      return list;
+    }
+
+    function renderSummary() {
+      const items = getAllItems();
+      const runs = data.runs || [];
+      const planCnt = items.filter(i => statusMap[i.id] === 'plan').length;
+      const doneCnt = items.filter(i => statusMap[i.id] === 'done').length;
+      const psychCnt = items.filter(i => i.category === '心理测试' || i.category === '情感与关系').length;
+
+      document.getElementById('updatedAtLine').textContent =
+        `最近更新时间：${data.updatedAt || '尚未采集'} · ${data.scheduleNote || ''}`;
+
+      document.getElementById('kpiRow').innerHTML = `
+        <div class="kpi-card"><span>累计收录爆款灵感</span><strong>${items.length}</strong><small>覆盖 ${runs.length} 个采集日期</small></div>
+        <div class="kpi-card"><span>心理测试 &amp; 情感刚需</span><strong>${psychCnt}</strong><small>高情绪付费转化主力</small></div>
+        <div class="kpi-card"><span>⭐ 标记准备开发</span><strong>${planCnt}</strong><small>你的下一批待做单品</small></div>
+        <div class="kpi-card"><span>✅ 已制作上架</span><strong>${doneCnt}</strong><small>已跑通自动发货变现</small></div>
+      `;
+
+      const catCounts = {};
+      items.forEach(i => { catCounts[i.category || '其他'] = (catCounts[i.category || '其他'] || 0) + 1; });
+      const dist = document.getElementById('distPills');
+      const entries = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+      dist.innerHTML = entries.length
+        ? entries.map(([k, v]) => `<span class="dist-item">${k} <b>${v}</b></span>`).join('')
+        : '<span style="font-size:12.5px;color:var(--muted);">暂无数据，开启定时任务或执行一次试跑后即自动生成统计</span>';
+    }
+
+    function renderFilters() {
+      const runs = (data.runs || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const dateRow = document.getElementById('dateFilterRow');
+      dateRow.innerHTML = '';
+      const addDateBtn = (val, label) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `chip ${curDate === val ? 'active' : ''}`;
+        b.textContent = label;
+        b.addEventListener('click', () => { curDate = val; renderFilters(); renderTimeline(); });
+        dateRow.appendChild(b);
+      };
+      addDateBtn('ALL', `全部日期 (${runs.length})`);
+      runs.forEach(r => addDateBtn(r.date, `${r.date} (${(r.items || []).length})`));
+
+      const cats = ['ALL', '心理测试', '情感与关系', '仪式感与礼赠', '新奇互动小玩意', '效率与自我疗愈'];
+      const catRow = document.getElementById('catFilterRow');
+      catRow.innerHTML = '';
+      cats.forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `chip ${curCat === c ? 'active' : ''}`;
+        b.textContent = c === 'ALL' ? '全部种类' : c;
+        b.addEventListener('click', () => { curCat = c; renderFilters(); renderTimeline(); });
+        catRow.appendChild(b);
+      });
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function buildPromptForItem(it) {
+      return `请帮我把这条灵感直接做成干净温馨米白色系、免二次修改可自动发货的单文件 HTML 虚拟产品：\n` +
+        `【产品名称】${it.title}\n` +
+        `【所属种类】${it.category}\n` +
+        `【挂钩心理状态】${it.psychHook}\n` +
+        `【精准目标客群】${it.targetAudience}\n` +
+        `【产品形态与交付】${it.productForm}\n` +
+        `要求：手机优先、零外部依赖、零死按钮、带高清分享卡片导出。`;
+    }
+
+    function renderTimeline() {
+      const root = document.getElementById('timelineRoot');
+      const runs = (data.runs || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const q = curQuery.trim().toLowerCase();
+
+      root.innerHTML = '';
+      let renderedCount = 0;
+
+      runs.forEach(run => {
+        if (curDate !== 'ALL' && run.date !== curDate) return;
+        const filtered = (run.items || []).filter(it => {
+          if (curCat !== 'ALL' && it.category !== curCat) return false;
+          const st = statusMap[it.id] || 'none';
+          if (curStatus === 'plan' && st !== 'plan') return false;
+          if (curStatus === 'done' && st !== 'done') return false;
+          if (q) {
+            const hay = `${it.title} ${it.category} ${it.platform} ${it.psychHook} ${it.targetAudience} ${it.productForm} ${it.xhsHook}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0 && (curCat !== 'ALL' || curStatus !== 'all' || q)) return;
+
+        const sec = document.createElement('section');
+        sec.className = 'date-section';
+        sec.innerHTML = `
+          <div class="date-header">
+            <span class="date-badge">📅 ${esc(run.date)}</span>
+            <span class="date-headline">${esc(run.headline || '每日 08:00 自动趋势巡检')}</span>
+            <span style="font-size:12px;color:var(--muted);">本批展示 ${filtered.length} 条</span>
+          </div>
+        `;
+
+        if (filtered.length === 0) {
+          sec.innerHTML += `<div class="empty-state">当日暂无已写入的灵感条目。启用「每日 08:00 虚拟产品与心理测试灵感雷达」自动化或执行一次试跑，即可自动填充当日最新爆款！</div>`;
+        } else {
+          const grid = document.createElement('div');
+          grid.className = 'idea-grid';
+          filtered.forEach(it => {
+            renderedCount++;
+            const st = statusMap[it.id] || 'none';
+            const card = document.createElement('article');
+            card.className = `idea-card ${st === 'plan' ? 'st-plan' : (st === 'done' ? 'st-done' : '')}`;
+            card.innerHTML = `
+              <div>
+                <div class="idea-top">
+                  <div class="tag-group">
+                    <span class="badge b-cat">${esc(it.category)}</span>
+                    <span class="badge b-plat">${esc(it.platform)}</span>
+                    <span class="badge b-price">${esc(it.priceBand || '¥9.9–¥29.9')}</span>
+                  </div>
+                  <span class="score-pill">新奇 ${it.noveltyScore || 4}/5 · 刚需 ${it.demandScore || 5}/5</span>
+                </div>
+                <h3 class="serif idea-title" style="margin:10px 0;">${esc(it.title)}</h3>
+                <div class="meta-block">
+                  <div class="meta-row"><span class="meta-k">🧠 心理挂钩</span><span class="meta-v">${esc(it.psychHook)}</span></div>
+                  <div class="meta-row"><span class="meta-k">🎯 精准客群</span><span class="meta-v">${esc(it.targetAudience)}</span></div>
+                  <div class="meta-row"><span class="meta-k">📦 产品形态</span><span class="meta-v">${esc(it.productForm)}</span></div>
+                </div>
+                ${it.xhsHook ? `<div class="xhs-hook" style="margin-top:10px;"><small>✍️ 小红书「写想法」活人感引流金句</small>“${esc(it.xhsHook)}”</div>` : ''}
+              </div>
+              <div class="card-actions">
+                <button type="button" class="act-btn primary btn-dev">⚡ 复制开发指令</button>
+                <button type="button" class="act-btn btn-xhs">📋 复制引流句</button>
+                <button type="button" class="act-btn btn-plan ${st === 'plan' ? 'is-on' : ''}">${st === 'plan' ? '⭐ 已标准备做' : '☆ 准备开发'}</button>
+                <button type="button" class="act-btn btn-done ${st === 'done' ? 'is-on' : ''}">${st === 'done' ? '✅ 已上架' : '标记上架'}</button>
+              </div>
+            `;
+
+            card.querySelector('.btn-dev').addEventListener('click', () => {
+              navigator.clipboard?.writeText(buildPromptForItem(it)).then(() => showToast('⚡ 已复制开发指令！直接发给 AI 即可做成单文件成品'));
+            });
+            card.querySelector('.btn-xhs').addEventListener('click', () => {
+              navigator.clipboard?.writeText(it.xhsHook || it.title).then(() => showToast('📋 已复制小红书「写想法」引流金句！'));
+            });
+            card.querySelector('.btn-plan').addEventListener('click', () => {
+              statusMap[it.id] = statusMap[it.id] === 'plan' ? 'none' : 'plan';
+              saveStatusMap(statusMap);
+              renderSummary();
+              renderTimeline();
+            });
+            card.querySelector('.btn-done').addEventListener('click', () => {
+              statusMap[it.id] = statusMap[it.id] === 'done' ? 'none' : 'done';
+              saveStatusMap(statusMap);
+              renderSummary();
+              renderTimeline();
+            });
+            grid.appendChild(card);
+          });
+          sec.appendChild(grid);
+        }
+        root.appendChild(sec);
+      });
+
+      if (renderedCount === 0 && (curCat !== 'ALL' || curStatus !== 'all' || q)) {
+        root.innerHTML = `<div class="empty-state">没有匹配当前筛选条件的灵感，试试切换日期、种类或清空搜索词。</div>`;
+      }
+    }
+
+    document.querySelectorAll('#statusFilterRow .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        curStatus = btn.dataset.st;
+        document.querySelectorAll('#statusFilterRow .chip').forEach(b => b.classList.toggle('active', b === btn));
+        renderTimeline();
+      });
+    });
+
+    document.getElementById('keywordInput').addEventListener('input', (e) => {
+      curQuery = e.target.value;
+      renderTimeline();
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.download = `虚拟产品灵感雷达_${new Date().toISOString().slice(0, 10)}.json`;
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      showToast('📥 灵感数据已导出为 JSON！');
+    });
+
+    renderSummary();
+    renderFilters();
+    renderTimeline();
+
+    // ===== 3D 旋转轨道雷达星阵与卡片 3D 物理倾斜引擎 =====
+    (function initRadar3D() {
+      const cvs = document.getElementById('radar3dCanvas'), ctx = cvs.getContext('2d');
+      let W = window.innerWidth, H = window.innerHeight, dpr = Math.min(1.75, window.devicePixelRatio || 1);
+      function resize() {
+        W = window.innerWidth; H = window.innerHeight; dpr = Math.min(1.75, window.devicePixelRatio || 1);
+        cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize(); window.addEventListener('resize', resize);
+
+      const N = W < 640 ? 84 : 132;
+      const SHAPES = ['sphere', 'torus', 'helix', 'wave'];
+      const LABELS = { sphere: '◎ 星象球', torus: '✦ 轨道环', helix: '〰 趋势螺旋', wave: '≈ 信号波浪' };
+      let sIdx = 0, curShape = 'sphere';
+      const cols = [[186,142,86],[126,164,138],[214,156,156],[226,192,138],[255,248,238]];
+
+      function makeTargets(sh) {
+        const sc = W < 640 ? 0.66 : 1.08, out = [];
+        for (let i = 0; i < N; i++) {
+          const u = i / N, phi = Math.acos(1 - 2 * (i + 0.5) / N), th = Math.PI * (1 + Math.sqrt(5)) * i;
+          let x = 0, y = 0, z = 0;
+          if (sh === 'sphere') { const R = (i % 6 === 0 ? 255 : 185) * sc; x = R * Math.sin(phi) * Math.cos(th); y = R * Math.cos(phi); z = R * Math.sin(phi) * Math.sin(th); }
+          else if (sh === 'torus') { const a = u * 31.4, b = (i % 20) / 20 * 6.28, R = 215 * sc, r = 56 * sc; x = (R + r * Math.cos(b)) * Math.cos(a); y = (R + r * Math.cos(b)) * Math.sin(a) * 0.64; z = r * Math.sin(b) * 1.4; }
+          else if (sh === 'helix') { const st = i % 2 === 0 ? 1 : -1, a = (u - 0.5) * 16, R = 148 * sc; x = Math.cos(a) * R * st; y = (u - 0.5) * 360 * sc; z = Math.sin(a) * R * st; }
+          else { const c = Math.ceil(Math.sqrt(N * 1.5)), r = Math.ceil(N / c), gx = (i % c) / Math.max(1, c - 1) - 0.5, gz = Math.floor(i / c) / Math.max(1, r - 1) - 0.5; x = gx * 520 * sc; z = gz * 340 * sc; y = (Math.sin(gx * 5.2) * 56 + Math.cos(gz * 4.2) * 42) * sc; }
+          out.push({ x, y, z });
+        }
+        return out;
+      }
+
+      let targets = makeTargets(curShape);
+      const pts = Array.from({ length: N }, (_, i) => ({ x: (Math.random() - 0.5) * 520, y: (Math.random() - 0.5) * 460, z: (Math.random() - 0.5) * 360, vx: 0, vy: 0, vz: 0, r: 1.5 + (i % 4) * 0.72, ci: i % 5, ph: Math.random() * 6.28, star: i % 7 === 0 }));
+      let mx = 0, my = 0, smx = 0, smy = 0, t = 0;
+
+      function nextMorph() {
+        sIdx = (sIdx + 1) % SHAPES.length; curShape = SHAPES[sIdx];
+        targets = makeTargets(curShape);
+        for (let i = 0; i < N; i++) { const a = (i / N) * 6.28; pts[i].vx += Math.cos(a) * 14; pts[i].vy += (Math.random() - 0.5) * 12; pts[i].vz += Math.sin(a) * 14; }
+        document.getElementById('radarMorphTxt').textContent = '3D 雷达 · ' + LABELS[curShape];
+      }
+      document.getElementById('radarMorphBtn').addEventListener('click', nextMorph);
+      setInterval(() => { if (!document.hidden) nextMorph(); }, 10000);
+
+      let activeEl = null;
+      document.addEventListener('mousemove', e => {
+        mx = (e.clientX / W) * 2 - 1; my = (e.clientY / H) * 2 - 1;
+        const card = e.target?.closest?.('.idea-card, .kpi-card');
+        if (activeEl && activeEl !== card) { activeEl.style.transform = ''; activeEl = null; }
+        if (!card) return;
+        activeEl = card;
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        card.style.transform = `perspective(1100px) rotateX(${((0.5 - py) * 8).toFixed(2)}deg) rotateY(${((px - 0.5) * 8).toFixed(2)}deg) translateY(-4px)`;
+      }, { passive: true });
+
+      function tick() {
+        requestAnimationFrame(tick);
+        if (document.hidden) return;
+        t += 0.011; smx += (mx - smx) * 0.045; smy += (my - smy) * 0.045;
+        ctx.clearRect(0, 0, W, H);
+
+        const ry = t * 0.34 + smx * 0.65, rx = Math.sin(t * 0.22) * 0.22 - smy * 0.45;
+        const cY = Math.cos(ry), sY = Math.sin(ry), cX = Math.cos(rx), sX = Math.sin(rx);
+        const cx = W * 0.5 + smx * 24, cy = H * 0.46 + smy * 18, fov = 560;
+
+        // 3 层 3D 雷达轨道经纬光环
+        [155, 240, 325].forEach((rad, ri) => {
+          ctx.beginPath();
+          const tilt = ri * 0.58 + t * (ri % 2 === 0 ? 0.2 : -0.16);
+          for (let s = 0; s <= 64; s++) {
+            const a = (s / 64) * 6.28318;
+            const x0 = Math.cos(a) * rad, y0 = Math.sin(a) * rad * Math.sin(tilt), z0 = Math.sin(a) * rad * Math.cos(tilt);
+            const x1 = x0 * cY - z0 * sY, z1 = x0 * sY + z0 * cY, y2 = y0 * cX - z1 * sX, z2 = y0 * sX + z1 * cX;
+            const sc = fov / (fov + z2 + 250);
+            if (s === 0) ctx.moveTo(cx + x1 * sc, cy + y2 * sc); else ctx.lineTo(cx + x1 * sc, cy + y2 * sc);
+          }
+          ctx.strokeStyle = 'rgba(179,141,91,' + (ri === 0 ? 0.24 : 0.14) + ')';
+          ctx.lineWidth = ri === 0 ? 1.2 : 0.85;
+          ctx.stroke();
+        });
+
+        const proj = new Array(N);
+        for (let i = 0; i < N; i++) {
+          const p = pts[i], tg = targets[i];
+          p.vx = (p.vx + (tg.x + Math.sin(t * 1.25 + p.ph) * 7 - p.x) * 0.024) * 0.86;
+          p.vy = (p.vy + (tg.y + Math.cos(t * 1.1 + p.ph) * 7 - p.y) * 0.024) * 0.86;
+          p.vz = (p.vz + (tg.z + Math.sin(t * 0.9 + p.ph) * 7 - p.z) * 0.024) * 0.86;
+          p.x += p.vx; p.y += p.vy; p.z += p.vz;
+          const x1 = p.x * cY - p.z * sY, z1 = p.x * sY + p.z * cY;
+          const y2 = p.y * cX - z1 * sX, z2 = p.y * sX + z1 * cX;
+          const sc = Math.max(0.2, fov / Math.max(100, fov + z2 + 260));
+          proj[i] = { sx: cx + x1 * sc, sy: cy + y2 * sc, z: z2, sc, p };
+        }
+        ctx.lineWidth = 0.72;
+        const lim = Math.min(N, 76);
+        for (let i = 0; i < lim; i++) {
+          const a = proj[i];
+          for (let j = i + 1; j < lim; j++) {
+            const b = proj[j], dx = a.sx - b.sx, dy = a.sy - b.sy, d2 = dx * dx + dy * dy;
+            if (d2 < 7200) {
+              ctx.strokeStyle = 'rgba(179,141,91,' + ((1 - Math.sqrt(d2) / 85) * 0.22 * Math.min(1, a.sc)).toFixed(3) + ')';
+              ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+            }
+          }
+        }
+        proj.sort((a, b) => b.z - a.z);
+        for (let i = 0; i < N; i++) {
+          const it = proj[i], p = it.p, c = cols[p.ci];
+          const al = Math.max(0.16, Math.min(0.84, (1.15 - it.z / 400) * 0.65)) * (0.58 + 0.42 * Math.sin(t * 2.2 + p.ph));
+          const rr = Math.max(1, p.r * it.sc * 1.4);
+          ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${al.toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(it.sx, it.sy, rr, 0, 6.28); ctx.fill();
+        }
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

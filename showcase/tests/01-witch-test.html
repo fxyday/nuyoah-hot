@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cream">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>女巫测试 · 你是哪一路女巫</title>
+  <style>
+    /* ============================================================
+       单文件独立人格测试 #01 · 女巫测试：你是哪一路女巫
+       默认：温馨干净米白系（支持右上角一键切换深墨蓝暖砂版预览定版）
+       ============================================================ */
+    :root,
+    [data-theme="cream"] {
+      --bg: #FAF7F2;
+      --bg-glow-1: rgba(255, 253, 248, 0.95);
+      --bg-glow-2: rgba(235, 223, 206, 0.55);
+      --card: #FFFFFF;
+      --card-soft: #F4EFE6;
+      --border: #E8DFD2;
+      --border-strong: #D5C5AF;
+      --text: #2C2520;
+      --muted: #7C7066;
+      --accent: #B8915E;
+      --accent-soft: rgba(184, 145, 94, 0.13);
+      --btn-bg: #2C2520;
+      --btn-text: #FAF7F2;
+      --shadow: 0 18px 46px rgba(84, 67, 49, 0.08);
+      --canvas-bg: #FAF7F2;
+      --canvas-card: #FFFFFF;
+      --canvas-text: #2C2520;
+      --canvas-muted: #7C7066;
+      --canvas-accent: #B8915E;
+    }
+
+    [data-theme="ink"] {
+      --bg: #0E1626;
+      --bg-glow-1: rgba(27, 42, 70, 0.85);
+      --bg-glow-2: rgba(214, 182, 138, 0.10);
+      --card: #152035;
+      --card-soft: #1B2942;
+      --border: rgba(214, 182, 138, 0.22);
+      --border-strong: rgba(214, 182, 138, 0.45);
+      --text: #F7F5F0;
+      --muted: #A9B4C6;
+      --accent: #D6B68A;
+      --accent-soft: rgba(214, 182, 138, 0.15);
+      --btn-bg: #D6B68A;
+      --btn-text: #101827;
+      --shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
+      --canvas-bg: #0E1626;
+      --canvas-card: #162238;
+      --canvas-text: #F7F5F0;
+      --canvas-muted: #A9B4C6;
+      --canvas-accent: #D6B68A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 18% 8%, var(--bg-glow-1) 0%, transparent 48%),
+        radial-gradient(circle at 86% 90%, var(--bg-glow-2) 0%, transparent 50%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 36px;
+      line-height: 1.65;
+      transition: background 0.35s ease, color 0.3s ease;
+    }
+
+    .hidden { display: none !important; }
+
+    .top-bar {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-left { display: flex; align-items: center; gap: 8px; }
+    .home-link { text-decoration: none; font-size: 12px; color: var(--muted); border: 1px solid var(--border-strong); background: var(--card); padding: 5px 10px; border-radius: 999px; font-weight: 600; }
+    .home-link:hover { color: var(--text); border-color: var(--accent); }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: Georgia, "Songti SC", serif;
+      font-size: 12.5px;
+      letter-spacing: 1.6px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .theme-switch-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .theme-switch-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px 22px 26px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* 专属记忆点小图形：弦月星芒徽章 */
+    .emblem-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 4px auto 16px;
+      border-radius: 50%;
+      background: var(--card-soft);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .serif-title {
+      font-family: Georgia, "Songti SC", "STSong", "PingFang SC", serif;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      line-height: 1.35;
+    }
+
+    /* ==================== 封面页 ==================== */
+    .cover-view { text-align: center; padding: 10px 4px 6px; }
+    .cover-kicker {
+      font-family: Georgia, serif;
+      font-size: 11px;
+      letter-spacing: 2.6px;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .cover-title { font-size: 27px; margin-bottom: 12px; }
+    .cover-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 auto 22px;
+      max-width: 340px;
+    }
+
+    .cover-meta-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .meta-pill {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .primary-btn:active { transform: scale(0.985); }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .secondary-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* ==================== 答题页 ==================== */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .quiz-step-num {
+      font-family: Georgia, monospace;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .progress-rail {
+      width: 100%;
+      height: 5px;
+      background: var(--card-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    .q-title {
+      font-size: 19px;
+      margin-bottom: 20px;
+      min-height: 54px;
+    }
+
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card-soft);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 15px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      transition: all 0.18s ease;
+    }
+
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.is-picked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: scale(0.99);
+    }
+
+    .opt-key {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      font-family: Georgia, serif;
+      font-size: 12px;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      font-weight: 700;
+    }
+
+    .quiz-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .back-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .back-btn:disabled { opacity: 0.35; cursor: default; }
+
+    /* ==================== 结果页（四件核心要素齐备） ==================== */
+    .result-head { text-align: center; padding-bottom: 18px; border-bottom: 1px dashed var(--border); }
+    .res-kicker {
+      font-family: Georgia, serif;
+      font-size: 11px;
+      letter-spacing: 2.2px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .res-archetype { font-size: 28px; margin-bottom: 6px; }
+    .res-en { font-family: Georgia, serif; font-style: italic; font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+
+    .match-ring-row {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .match-ring-row span { font-size: 12.5px; color: var(--muted); }
+    .match-ring-row strong { font-family: Georgia, monospace; font-size: 21px; color: var(--accent); }
+
+    .tag-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; }
+    .res-tag {
+      font-size: 12px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* 四维能量条 */
+    .trait-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      margin: 18px 0;
+      padding: 14px;
+      background: var(--card-soft);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .trait-item { font-size: 12px; }
+    .trait-head { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 5px; }
+    .trait-head strong { color: var(--text); font-family: Georgia, monospace; }
+    .trait-bar-bg { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .trait-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    /* 三段深度画像 */
+    .portrait-blocks { display: flex; flex-direction: column; gap: 13px; margin: 18px 0; }
+    .portrait-card {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px 16px;
+    }
+    .portrait-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.6px;
+      margin-bottom: 5px;
+    }
+    .portrait-card p { font-size: 13.5px; color: var(--text); line-height: 1.7; }
+
+    /* 直接截图发群的分享金句卡片 */
+    .share-quote-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 18px 0 20px;
+      text-align: center;
+    }
+    .share-quote-kicker {
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 1.4px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+    .share-quote-text {
+      font-family: Georgia, "Songti SC", "PingFang SC", serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .action-stack { display: flex; flex-direction: column; gap: 10px; }
+    .action-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 99;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+
+    .foot-note {
+      margin-top: 16px;
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      opacity: 0.8;
+    }
+  </style>
+  <!-- QUIZ_PAPER_START -->
+  <style>
+/* Champagne paper, line-engraved corners and reflected light */
+:root {
+  --paper: #fdfaf2;
+  --paper-edge: #f1e8d7;
+  --gold-ink: #846441;
+  --press: #9c7650;
+  --paper-cta: #554032;
+  --letter-serif: Georgia, "Songti SC", STSong, "Noto Serif CJK SC", SimSun, serif;
+  --settle: cubic-bezier(.16,1,.3,1);
+}
+[data-theme="ink"] {
+  --paper: #192638;
+  --paper-edge: #111d30;
+  --gold-ink: #dfc59c;
+  --press: #d8b780;
+  --paper-cta: #d5b484;
+}
+body {
+  background: radial-gradient(ellipse at 13% -13%, var(--paper) 12%, transparent 60%),
+    radial-gradient(ellipse at 100% 91%, var(--paper-edge), transparent 62%), var(--bg);
+  padding: clamp(26px, 6vh, 64px) 22px 64px;
+}
+body::before {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .035;
+  content: "";
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h180v180H0z' filter='url(%23paper)'/%3E%3C/svg%3E") 0 0 / 180px 180px;
+}
+:is(.top-bar,.top-strip), :is(.shell,.card-shell) { max-width: 570px; }
+:is(.top-bar,.top-strip) { margin-bottom: 18px; gap: 8px; min-height: 36px; }
+.top-left { min-width: 0; gap: 10px; }
+:is(.brand-tag,.top-strip .kicker-chip) {
+  color: var(--gold-ink); font-weight: 500; font-size: 10px;
+  letter-spacing: .10em; line-height: 1.3; white-space:nowrap;
+}
+.brand-tag svg { flex: none; }
+.home-link, :is(#themeBtn,#themeToggleBtn) {
+  white-space: nowrap; flex: none; color: var(--text,var(--ink));
+  padding: 6px 10px; font-size: 11px; line-height: 1.4;
+  font-weight: 500; border-color: var(--border);
+  background: color-mix(in srgb, var(--paper) 63%, transparent);
+}
+:is(.shell,.card-shell) {
+  position: relative;
+  isolation: isolate;
+  border-radius: 11px;
+  padding: 30px;
+  background: linear-gradient(145deg, var(--paper), color-mix(in srgb,var(--paper) 83%,var(--paper-edge))) !important;
+  box-shadow: 0 28px 64px -45px color-mix(in srgb,var(--press) 65%,transparent), 0 2px 5px -4px #33251c70;
+}
+:is(.shell,.card-shell)::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  pointer-events: none;
+  z-index: -1;
+  color: var(--press);
+  opacity: .56;
+  border: 1px solid color-mix(in srgb,currentColor 32%,transparent);
+  background:
+    linear-gradient(currentColor,currentColor) 3px 3px/23px 1px,
+    linear-gradient(currentColor,currentColor) 3px 3px/1px 23px,
+    linear-gradient(currentColor,currentColor) calc(100% - 3px) 3px/23px 1px,
+    linear-gradient(currentColor,currentColor) calc(100% - 3px) 3px/1px 23px,
+    linear-gradient(currentColor,currentColor) 3px calc(100% - 3px)/23px 1px,
+    linear-gradient(currentColor,currentColor) 3px calc(100% - 3px)/1px 23px,
+    linear-gradient(currentColor,currentColor) calc(100% - 3px) calc(100% - 3px)/23px 1px,
+    linear-gradient(currentColor,currentColor) calc(100% - 3px) calc(100% - 3px)/1px 23px;
+  background-repeat: no-repeat;
+}
+#coverView { position:relative; isolation:isolate; padding:26px 0 14px; }
+#coverView::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  width:min(100%,290px); height:142px; top:15px; left:50%;
+  transform:translateX(-50%); opacity:.43; background:var(--press);
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 142'%3E%3Cpath fill='none' stroke='black' stroke-width='.6' d='M14 116L31 92 59 103 82 80M210 49l25-13 27 11 14-19M35 58H68M221 111h38'/%3E%3Cpath d='M32 88l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM235 31l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM54 48l2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM245 101l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap) {
+  position: relative;
+  width: 116px; height: 116px;
+  margin: 0 auto 29px;
+  background: radial-gradient(circle, var(--paper), color-mix(in srgb,var(--paper-edge) 62%,transparent));
+  border: 1px solid color-mix(in srgb,var(--press) 30%,transparent);
+  box-shadow: 0 0 52px -18px var(--press), inset 0 0 28px -21px var(--press);
+  animation: paperBreathe 7s ease-in-out infinite;
+}
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap)::before {
+  content:""; position:absolute; inset:8px; border:1px solid var(--border);
+  border-radius:50%; opacity:.9; animation:none;
+}
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap)::after {
+  content:""; position:absolute; width:142%; height:55%; border:1px solid var(--press);
+  border-radius:50%; transform:rotate(-28deg); opacity:.4; z-index:-1; pointer-events:none;
+}
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap) svg { width:49%; height:49%; }
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap) { isolation:isolate; }
+@keyframes paperBreathe {
+  50% { box-shadow:0 0 64px -18px var(--press),inset 0 0 35px -18px var(--press); }
+}
+#coverView :is(.cover-kicker,.kicker), :is(.res-kicker,.quiz-step-num) {
+  color: var(--gold-ink); font-weight: 500; letter-spacing: .22em;
+}
+#coverView h1, #questionTitle, .q-title, .q-text, #resName, .res-title, .res-label {
+  font-family: var(--letter-serif);
+  font-weight: 500;
+  text-wrap: balance;
+}
+#coverView h1 {
+  font-size: clamp(28px, 8vw, 46px);
+  line-height: 1.33;
+  letter-spacing: .035em;
+  margin: 12px auto 16px;
+}
+#coverView h1 span { display:block; }
+#coverView h1 small { display:block; font-size:.57em; margin-bottom:5px; color:var(--gold-ink); }
+#coverView :is(.cover-desc,.cover-sub,.cover-copy,p) { line-height:1.85; max-width:34ch; }
+#coverView :is(.cover-meta-pills,.pills,.pill-row) { gap:5px 0; margin:24px 0 24px; }
+:is(.meta-pill,#coverView .pill) {
+  padding:0 8px; border:0; border-radius:0; background:transparent; font-size:11px;
+}
+:is(.meta-pill,#coverView .pill) + :is(.meta-pill,#coverView .pill) { border-left:1px solid var(--border); }
+:is(.primary-btn,.btn-primary,.btn-main,.secondary-btn,.btn-secondary) {
+  border-radius:999px; font-weight:500; letter-spacing:.055em;
+}
+:is(.primary-btn,.btn-primary,.btn-main) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--press) 64%,transparent),
+    inset 0 0 0 4px var(--paper-cta);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--paper-cta) 94%,var(--press)),var(--paper-cta));
+}
+#startBtn { min-height:50px; }
+#quizView { padding:12px 0 6px; }
+#quizView :is(.progress-rail,.rail) { height:2px; margin-bottom:20px; }
+#quizView :is(.progress-bar,.fill) { background:var(--press); }
+#quizView :is(#questionTitle,.q-title,.q-text) {
+  margin-bottom:22px; min-height:0; font-size:clamp(20px,5.3vw,27px); line-height:1.58; text-wrap:pretty;
+}
+#quizView :is(#optionList,.opts) { gap:10px; }
+:is(.opt-btn,.scale-btn) {
+  position:relative; isolation:isolate; overflow:hidden;
+  border-width:1px; border-radius:6px; background:color-mix(in srgb,var(--paper) 77%,var(--paper-edge));
+}
+.opt-btn { min-height:48px; padding:11px 12px; align-items:center; line-height:1.65; }
+.opt-btn > span:last-child { text-wrap:balance; }
+.opt-btn :is(.opt-key,.opt-k) { margin-top:0; }
+@media (hover:none) {
+  :is(.opt-btn,.scale-btn):hover:not(.is-picked,.picked,.active) { border-color:var(--border); transform:none; background:color-mix(in srgb,var(--paper) 77%,var(--paper-edge)); }
+}
+:is(.opt-key,.opt-k) { width:24px; height:24px; color:var(--gold-ink); flex:none; }
+:is(.opt-btn,.scale-btn)::after {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(circle at var(--ripple-x,50%) var(--ripple-y,50%),
+    color-mix(in srgb,var(--press) 45%,transparent),transparent 67%);
+  transform:scale(.3); opacity:0; pointer-events:none;
+}
+:is(.opt-btn,.scale-btn).paper-ripple::after { animation:paperRipple .34s var(--settle); }
+@keyframes paperRipple { 12%{opacity:.95} 100%{transform:scale(1.7);opacity:0} }
+
+:is(.result-head,.res-head,.res-top) { padding:13px 0 22px; border-bottom:1px solid var(--border); }
+:is(#resName,.res-label) { font-size:clamp(30px,9vw,48px); line-height:1.3; }
+:is(.match-ring-row,.match-pill,.prob-badge) { background:transparent; border-color:var(--border); }
+:is(.match-ring-row,.match-pill,.prob-badge) strong { color:var(--gold-ink); font-weight:500; }
+:is(.trait-grid,.dim-grid,.dims) { padding:14px 0; background:transparent; border:0; border-radius:0; }
+:is(.trait-bar-bg,.dim-rail) { height:2px; }
+:is(.portrait-blocks,.sec-list) { gap:0; }
+:is(.portrait-card,.sec-card) {
+  border:0; border-top:1px solid var(--border); border-radius:0; background:none; padding:14px 0;
+}
+:is(.portrait-label,.sec-label,.share-quote-kicker,.quote-box small) { color:var(--gold-ink); }
+:is(.share-quote-box,.quote-box) { border:1px solid var(--border); border-radius:4px; background:var(--accent-soft); }
+:is(.foot-note,.foot,.footer-note) { position:relative; z-index:2; max-width:45ch; }
+.t3d-morph-pill { border-color:var(--border); color:var(--gold-ink); font-size:10.5px; }
+.toast { top:auto; bottom:26px; max-width:calc(100% - 28px); width:max-content; font-size:12px; }
+body:has(#resultView:not(.hidden)) .t3d-morph-pill {
+  position:relative; right:auto; bottom:auto; margin-top:12px;
+}
+#resultView:has(.result-head, .res-head, .res-top) { display:flex; flex-direction:column; }
+#resultView :is(.action-stack,.btn-stack) { display:contents; }
+#resultView :is(#saveCardBtn,#savePngBtn) { order:1; margin:2px 0 8px; min-height:48px; }
+#resultView :is(.portrait-blocks,.sec-list,.share-quote-box,.quote-box,.quote-card,.action-row-2,.btn-2) { order:2; }
+#resultView :is(.action-row-2,.btn-2) { margin-top:4px; }
+@media (max-width:580px) {
+  body { padding-inline:16px; }
+  :is(.shell,.card-shell) { padding:25px; }
+  .brand-tag { letter-spacing:.07em; font-size:9.5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #coverView :is(.emblem-wrap,.emblem,.sigil-wrap), .emblem-wrap::before, .t3d-stage-pop,
+  :is(.opt-btn,.scale-btn).paper-ripple::after { animation:none; }
+}
+  </style>
+  <!-- QUIZ_PAPER_END -->
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-left">
+      <a href="./index.html" class="home-link">← 合集</a>
+      <div class="brand-tag">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/>
+          <path d="M16 4v3M14.5 5.5h3"/>
+        </svg>
+        <span>NO.01 · WITCH ARCHETYPE</span>
+      </div>
+    </div>
+    <button type="button" class="theme-switch-btn" id="themeToggleBtn">☾ 切换深墨蓝</button>
+  </div>
+
+  <main class="shell">
+    <!-- ==================== 封面页 ==================== -->
+    <section id="coverView" class="cover-view">
+      <div class="emblem-wrap" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 48 48" fill="none">
+          <path d="M32 31.5A12.5 12.5 0 0 1 16.5 16a12.5 12.5 0 1 0 15.5 15.5Z" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M29 10v6M26 13h6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="35" cy="19" r="1.8" fill="var(--accent)"/>
+          <path d="M12 37c4-2.5 8-3.5 12-3.5s8 1 12 3.5" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="cover-kicker">PERSONALITY ARCHETYPE TEST</div>
+      <h1 class="serif-title cover-title"><small>女巫测试：</small><span>你是哪一路女巫？</span></h1>
+      <p class="cover-desc">每个女生骨子里都藏着一种独有的直觉与生活魔法。12 道温柔直觉题，一分钟测出你最本真的能量底色。</p>
+      <div class="cover-meta-pills">
+        <span class="meta-pill">12 道场景直觉题</span>
+        <span class="meta-pill">约 1 分钟完成</span>
+        <span class="meta-pill">6 种女巫原型</span>
+      </div>
+      <button type="button" class="primary-btn" id="startBtn">开启我的女巫测评 →</button>
+    </section>
+
+    <!-- ==================== 答题页 ==================== -->
+    <section id="quizView" class="hidden">
+      <div class="quiz-top">
+        <span>按第一直觉选择即可</span>
+        <span class="quiz-step-num" id="stepCounter">01 / 12</span>
+      </div>
+      <div class="progress-rail"><div class="progress-bar" id="progressBar" style="width:8%"></div></div>
+      <h2 class="serif-title q-title" id="questionTitle"></h2>
+      <div class="opt-list" id="optionList"></div>
+      <div class="quiz-foot">
+        <button type="button" class="back-btn" id="prevBtn">← 返回上一题</button>
+        <span style="font-size:12px;color:var(--muted);">选完自动进入下一题</span>
+      </div>
+    </section>
+
+    <!-- ==================== 结果页 ==================== -->
+    <section id="resultView" class="hidden">
+      <div class="result-head">
+        <div class="emblem-wrap" style="width:54px;height:54px;margin-bottom:10px;" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 48 48" fill="none">
+            <path d="M32 31.5A12.5 12.5 0 0 1 16.5 16a12.5 12.5 0 1 0 15.5 15.5Z" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M29 10v6M26 13h6" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="res-kicker">YOUR WITCH ARCHETYPE · 你的女巫原型</div>
+        <h2 class="serif-title res-archetype" id="resName"></h2>
+        <div class="res-en" id="resEn"></div>
+        <div class="match-ring-row">
+          <span>灵魂匹配度</span>
+          <strong id="resMatch">94%</strong>
+        </div>
+        <div class="tag-row" id="resTags"></div>
+      </div>
+
+      <div class="trait-grid" id="traitGrid"></div>
+
+      <div class="portrait-blocks" id="portraitBlocks"></div>
+
+      <div class="share-quote-box">
+        <div class="share-quote-kicker">✦ 截图发群 / 朋友圈分享一句 ✦</div>
+        <div class="share-quote-text" id="resShareQuote"></div>
+      </div>
+
+      <div class="action-stack">
+        <button type="button" class="primary-btn" id="saveCardBtn">↓ 生成分享卡片 PNG</button>
+        <div class="action-row-2">
+          <button type="button" class="secondary-btn" id="copyQuoteBtn">📋 复制发群文案</button>
+          <button type="button" class="secondary-btn" id="restartBtn">🔄 再测一次</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot-note">本测试仅供自我觉察与日常趣味分享 · 可直接截图或保存卡片发给朋友对照</p>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // ==================== 4 维度：hearth(灶火治愈) / lunar(星象直觉) / archive(秘语秩序) / wind(山风自由) ====================
+    const QUESTIONS = [
+      {
+        q: '如果拥有一间远离喧嚣的小屋，你最先想把哪件东西搬进去？',
+        opts: [
+          { t: '一只温热的手工陶锅和摆满香料罐的木架', s: { hearth: 3, archive: 1 } },
+          { t: '能看见整片夜空的落地窗与一架旧望远镜', s: { lunar: 3, wind: 1 } },
+          { t: '一面顶天立地的旧书墙和一盏暖黄台灯', s: { archive: 3, lunar: 1 } },
+          { t: '一辆随时可以骑去海边或山野的复古单车', s: { wind: 3, hearth: 1 } }
+        ]
+      },
+      {
+        q: '深夜突然睡不着，你通常在做什么？',
+        opts: [
+          { t: '去泡一杯热牛奶或点上香薰蜡烛慢慢放空', s: { hearth: 3, lunar: 1 } },
+          { t: '脑海里复盘最近发生的小细节，总觉得第六感在提醒什么', s: { lunar: 3, archive: 1 } },
+          { t: '顺手把手机相册、待办清单或思绪整理得井井有条', s: { archive: 3, hearth: 1 } },
+          { t: '搜远方城市的天气与机票，幻想明天换个地方醒来', s: { wind: 3, lunar: 1 } }
+        ]
+      },
+      {
+        q: '朋友心情低落找你倾诉时，你最自然的反应是？',
+        opts: [
+          { t: '先递上吃的或抱抱对方，让TA先暖和下来再说', s: { hearth: 3 } },
+          { t: '安静听完，精准说出连TA自己都没察觉的情绪根源', s: { lunar: 3, archive: 1 } },
+          { t: '帮TA拆解现状利弊，理出清晰可行的下一步方案', s: { archive: 3 } },
+          { t: '直接拉TA出门吹吹风、吃顿夜宵，把坏情绪甩在身后', s: { wind: 3, hearth: 1 } }
+        ]
+      },
+      {
+        q: '走在陌生的老街上，哪家不起眼的小店最会让你停下脚步？',
+        opts: [
+          { t: '飘出黄油与肉桂香气的社区手作面包房', s: { hearth: 3 } },
+          { t: '橱窗摆着水晶、塔罗或干花标本的静谧小馆', s: { lunar: 3 } },
+          { t: '需要推开沉重木门的中古书店或独立文具铺', s: { archive: 3 } },
+          { t: '街角挂着各国明信片与胶片相机的独立咖啡摊', s: { wind: 3 } }
+        ]
+      },
+      {
+        q: '面对一件还没有定论的新选择，你更相信什么？',
+        opts: [
+          { t: '做完这件事后，我的日常是否会更安稳、更舒服', s: { hearth: 3, archive: 1 } },
+          { t: '第一秒心底闪过的那个微妙预感', s: { lunar: 3, wind: 1 } },
+          { t: '查清楚所有信息与底层规律，胸有成竹再出手', s: { archive: 3 } },
+          { t: '先去试试再说，人生本来就是一场即兴冒险', s: { wind: 3 } }
+        ]
+      },
+      {
+        q: '如果能悄悄掌握一种小小的人生魔法，你最想要哪一个？',
+        opts: [
+          { t: '随手煮的茶或做的饭，能让喝到的人烦恼清空', s: { hearth: 3 } },
+          { t: '听懂梦境与人心的潜台词，一眼看穿谁是真心', s: { lunar: 3 } },
+          { t: '让时间暂停两小时，安静完成所有想读想写的事', s: { archive: 3 } },
+          { t: '打个响指就能瞬移到任何一阵刚刚起风的傍晚', s: { wind: 3 } }
+        ]
+      },
+      {
+        q: '在一场热闹的聚会里，你通常是哪种状态？',
+        opts: [
+          { t: '默默照顾旁边落单的人，帮大家添茶或留意气氛', s: { hearth: 3, lunar: 1 } },
+          { t: '坐在角落安静观察每个人，其实早就看透了全场关系网', s: { lunar: 3, archive: 1 } },
+          { t: '只在聊到真正有深度的话题时开口，一语中的', s: { archive: 3 } },
+          { t: '聊尽兴了就潇洒提前溜走，绝不勉强自己合群', s: { wind: 3 } }
+        ]
+      },
+      {
+        q: '以下哪种气味最能让你一秒安心？',
+        opts: [
+          { t: '刚晒完太阳的棉被、烘烤燕麦与温热红茶', s: { hearth: 3 } },
+          { t: '雨后青苔、冷杉雪松与淡淡白鼠尾草', s: { lunar: 3 } },
+          { t: '旧书纸张、铅笔木屑与微苦手冲咖啡', s: { archive: 3 } },
+          { t: '海风里的柑橘皮、青草露水与微凉晚风', s: { wind: 3 } }
+        ]
+      },
+      {
+        q: '当你被误解或委屈时，你更像下面哪一种处理方式？',
+        opts: [
+          { t: '回家洗个热水澡、好好吃一顿，用生活把自己重新养好', s: { hearth: 3 } },
+          { t: '表面不动声色，心里悄悄给这段关系重新画下边界', s: { lunar: 3, archive: 1 } },
+          { t: '冷静复盘事实与规则，等时机成熟用实力直接说话', s: { archive: 3 } },
+          { t: '懒得纠缠内耗，直接换个频道继续过自己的精彩生活', s: { wind: 3 } }
+        ]
+      },
+      {
+        q: '你的手机相册里，占比最高的是哪类照片？',
+        opts: [
+          { t: '一顿好看的饭、猫咪、鲜花和窗边落下的光影', s: { hearth: 3 } },
+          { t: '月亮、云层、夜色或某个只有自己懂的情绪瞬间', s: { lunar: 3 } },
+          { t: '书摘截图、灵感笔记、干货清单与审美参考图', s: { archive: 3 } },
+          { t: '车窗外的风景、旅途街拍与随时随地的自由打卡', s: { wind: 3 } }
+        ]
+      },
+      {
+        q: '如果挑一件贴身信物戴在身边，你会选？',
+        opts: [
+          { t: '一颗温润的淡水珍珠或暖金色小吊坠', s: { hearth: 3 } },
+          { t: '泛着淡淡蓝光的月光石或银质星月戒指', s: { lunar: 3 } },
+          { t: '一枚刻着旧体缩写字母的复古黄铜火漆印章', s: { archive: 3 } },
+          { t: '一条从不同城市集市淘来的细手链或羽毛耳饰', s: { wind: 3 } }
+        ]
+      },
+      {
+        q: '你最欣赏自己骨子里的哪一点？',
+        opts: [
+          { t: '再普通的日子，经我手一收拾就会变得温柔有光', s: { hearth: 3 } },
+          { t: '对情绪与美极度敏锐，总能提前避开消耗我的人', s: { lunar: 3 } },
+          { t: '越乱的时候越清醒，关键节点总能稳稳托住局面', s: { archive: 3 } },
+          { t: '从不被别人的期待困住，永远保有重启人生的勇气', s: { wind: 3 } }
+        ]
+      }
+    ];
+
+    // 6 大女巫原型（根据主维度 + 次维度组合，结果细腻有共鸣）
+    const ARCHETYPES = {
+      hearth: {
+        name: '炉火烘焙女巫',
+        en: 'The Hearth Alchemist',
+        tags: ['温柔治愈力', '生活魔法师', '极高松弛感'],
+        p1: '你不是那种靠轰烈存在感吸引目光的人，但只要有你在的地方，空气就会自动变得暖和而安心。你擅长把琐碎的日子调成恰到好处的温度——一杯热饮、一盏柔光、一句轻声安慰，都是你不动声色的能量场。',
+        p2: '你真正稀缺的天赋，是在快节奏的世界里保有「把生活重新养好」的复原力。在亲密与友情中，你是朋友崩溃时最想第一个打通电话的人；但偶尔也会因为太习惯照顾别人，忘了把自己放在顺位第一。',
+        p3: '给当下这个阶段的温柔提醒：你的温柔很贵，只留给懂得珍惜和双向奔赴的人。最近不妨为自己做一件毫无功利心的小事，你的好运往往从身心舒展的那一刻开始。',
+        share: '测出来我是【炉火烘焙女巫】🕯️ 难怪朋友难过总爱来找我蹭饭吐槽，原来我天生自带把日子变暖的魔法。'
+      },
+      lunar: {
+        name: '潮汐星象女巫',
+        en: 'The Lunar Astrolabe',
+        tags: ['直觉天花板', '高敏感洞察', '外柔内清醒'],
+        p1: '你拥有比大多数人更细腻的雷达，往往在别人还没察觉气氛不对时，你已经读懂了言外之意。外表看起来安静、礼貌、不争不抢，但你的内心世界极为丰沛，像一片表面平静、深处星光流动的夜海。',
+        p2: '你极少真正被表象迷惑，因为你的第一直觉几乎很少出错。你渴望深度灵魂共振而非泛泛之交，在关系里可以很深情，可一旦对方触碰到你的底线，你也能在某个安静的夜晚彻底收回全部偏爱。',
+        p3: '给当下这个阶段的温柔提醒：别再怀疑自己的直觉，也别替别人消化本不属于你的情绪。允许自己偶尔关机独处，月亮不需要时刻圆满，也依然拥有牵动潮汐的力量。',
+        share: '测出来我是【潮汐星象女巫】🌙 准到发麻！表面客客气气，其实心里早就把谁真心谁演戏看透了。'
+      },
+      archive: {
+        name: '藏书阁秘语女巫',
+        en: 'The Archive Keeper',
+        tags: ['智性掌控感', '秩序美学', '越乱越清醒'],
+        p1: '你身上有一种让人莫名信服的沉静气场。别人容易被情绪裹挟着团团转时，你反而能后退半步，看清整件事的底层脉络。你偏爱质感、逻辑与克制的美，讨厌敷衍、混乱和无效社交。',
+        p2: '你的核心魅力在于「静水深流」——平时不爱抢风头，但只要你决定认真做成一件事，执行力和审美标准往往远超旁人。你在感情里同样慢热而审慎，一旦认定便极有担当与长期主义的耐心。',
+        p3: '给当下这个阶段的温柔提醒：不必把每一根弦都绷到满分才算安全。试着把一部分控制权交给自然发生的好运气，松弛下来时，你会发现比计划中更好的惊喜正在靠近。',
+        share: '测出来我是【藏书阁秘语女巫】🗝️ 平时看着不争不抢，关键时刻永远是最稳的大女主，准得有点离谱！'
+      },
+      wind: {
+        name: '山风行旅女巫',
+        en: 'The Windfarer Witch',
+        tags: ['天生自由魂', '反内耗体质', '随时可重启'],
+        p1: '你最迷人的地方，是任何规则、标签或沉闷的关系都困不住你。你的生命力像一阵穿过山谷的清风，自带明媚、果敢和一点点可爱的叛逆，总是对世界保有“去看看下一站有什么”的好奇心。',
+        p2: '你的隐藏超能力是「极速翻篇」。面对消耗你的人和事，你或许也会短暂难过，但很快就能拍拍衣角往前走。和你待在一起的朋友总会被你的鲜活感染，觉得人生好像也没那么沉重。',
+        p3: '给当下这个阶段的温柔提醒：保持自由的同时，也允许自己偶尔停靠在真正滋养你的港湾里。你不需要一直往前跑，偶尔慢下来欣赏沿途，风依然站在你这边。',
+        share: '测出来我是【山风行旅女巫】🌬️ 怪不得谁都PUA不了我，天生就是带着风来人间体验自由的！'
+      },
+      moss: {
+        name: '青苔草药女巫',
+        en: 'The Moss Apothecary',
+        tags: ['细节感知家', '静谧疗愈系', '自带清冷感'],
+        p1: '你同时拥有灶火女巫的温润与星象女巫的灵气，像清晨森林里沾着露水的青苔与白茶——不张扬、不迎合，却自带让人一靠近就心跳慢下来的治愈气息。',
+        p2: '你对气味、光线、色彩和微小的善意有着惊人的记忆力，非常擅长把情绪转化为具体的美感与创作力。你不需要很多朋友，只要两三个能一起安静喝茶散步的同频之人就足够富足。',
+        p3: '给当下这个阶段的温柔提醒：你的细腻不是脆弱，而是极其稀缺的审美天赋。把这份敏感多用在滋养自己的生活与热爱上，你会慢慢活成别人羡慕的松弛范本。',
+        share: '测出来我是【青苔草药女巫】🌿 既能安静看透人心，又能把自己照顾得舒舒服服，是我本人没错了！'
+      },
+      mirror: {
+        name: '晨露镜影女巫',
+        en: 'The Dewdrop Mirror',
+        tags: ['冷静共情力', '审美直觉派', '刚柔并济'],
+        p1: '你完美融合了星象的敏锐洞察与藏书阁的清醒理性：既能温柔地接住别人的情绪，又能在必要时刻一针见血地看穿真相。你像一面映照晨光的镜子，让靠近你的人既感到被理解，又莫名变得更清醒。',
+        p2: '你自带天然的体面与边界感，很少跟人正面撕破脸，却总能优雅地拿到自己想要的结果。你既懂得享受独处的丰盈，也具备把想法真正落地的行动力。',
+        p3: '给当下这个阶段的温柔提醒：别总把“懂事和体面”排在自己感受前面。偶尔任性一点、直接表达你的偏爱与需求，世界反而会更认真地回应你。',
+        share: '测出来我是【晨露镜影女巫】✨ 温柔但不好惹，清醒又重感情，姐妹们快测测看你们是哪一路！'
+      }
+    };
+
+    const TRAIT_META = [
+      { key: 'hearth', label: '炉火治愈力' },
+      { key: 'lunar', label: '星象直觉力' },
+      { key: 'archive', label: '秘语秩序感' },
+      { key: 'wind', label: '山风自由度' }
+    ];
+
+    let curIndex = 0;
+    let answers = [];
+    let currentResult = null;
+
+    const coverView = document.getElementById('coverView');
+    const quizView = document.getElementById('quizView');
+    const resultView = document.getElementById('resultView');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    // 主题一键切换（跨全套 12 个测试自动记忆）
+    const THEME_KEY = 'muse_test_theme';
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem(THEME_KEY, t);
+      themeToggleBtn.textContent = t === 'cream' ? '☾ 切换深墨蓝' : '○ 切回米白';
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'cream');
+    themeToggleBtn.addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'cream' ? 'ink' : 'cream');
+    });
+
+    function renderQuestion() {
+      const item = QUESTIONS[curIndex];
+      document.getElementById('stepCounter').textContent =
+        `${String(curIndex + 1).padStart(2, '0')} / ${QUESTIONS.length}`;
+      document.getElementById('progressBar').style.width =
+        `${Math.round(((curIndex + 1) / QUESTIONS.length) * 100)}%`;
+      document.getElementById('questionTitle').textContent = item.q;
+      document.getElementById('prevBtn').disabled = curIndex === 0;
+
+      const list = document.getElementById('optionList');
+      list.innerHTML = '';
+      const keys = ['A', 'B', 'C', 'D'];
+      item.opts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `opt-btn ${answers[curIndex] === idx ? 'is-picked' : ''}`;
+        btn.innerHTML = `<span class="opt-key">${keys[idx]}</span><span>${opt.t}</span>`;
+        btn.addEventListener('click', () => {
+          answers[curIndex] = idx;
+          btn.classList.add('is-picked');
+          setTimeout(() => {
+            if (curIndex < QUESTIONS.length - 1) {
+              curIndex++;
+              renderQuestion();
+            } else {
+              computeAndShowResult();
+            }
+          }, 150);
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function computeAndShowResult() {
+      const totals = { hearth: 0, lunar: 0, archive: 0, wind: 0 };
+      answers.forEach((optIdx, qIdx) => {
+        const s = QUESTIONS[qIdx].opts[optIdx]?.s || {};
+        Object.entries(s).forEach(([k, v]) => { totals[k] = (totals[k] || 0) + v; });
+      });
+
+      const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+      const [topKey, topScore] = sorted[0];
+      const [secKey, secScore] = sorted[1];
+
+      // 组合判定：若前两项非常接近，触发隐藏双修女巫原型
+      let archKey = topKey;
+      if (topScore - secScore <= 3) {
+        const pair = [topKey, secKey].sort().join('_');
+        if (pair === 'hearth_lunar') archKey = 'moss';
+        else if (pair === 'archive_lunar') archKey = 'mirror';
+      }
+
+      const arch = ARCHETYPES[archKey];
+      const maxPossible = 36;
+      const matchPct = Math.min(98, Math.max(82, Math.round(78 + (topScore / maxPossible) * 24)));
+
+      const traitPcts = {};
+      TRAIT_META.forEach(m => {
+        traitPcts[m.key] = Math.min(98, Math.max(36, Math.round(32 + (totals[m.key] / 28) * 66)));
+      });
+
+      currentResult = { arch, matchPct, traitPcts };
+
+      document.getElementById('resName').textContent = arch.name;
+      document.getElementById('resEn').textContent = arch.en;
+      document.getElementById('resMatch').textContent = `${matchPct}%`;
+      document.getElementById('resTags').innerHTML = arch.tags.map(t => `<span class="res-tag"># ${t}</span>`).join('');
+
+      document.getElementById('traitGrid').innerHTML = TRAIT_META.map(m => `
+        <div class="trait-item">
+          <div class="trait-head"><span>${m.label}</span><strong>${traitPcts[m.key]}%</strong></div>
+          <div class="trait-bar-bg"><div class="trait-bar-fill" style="width:${traitPcts[m.key]}%"></div></div>
+        </div>
+      `).join('');
+
+      document.getElementById('portraitBlocks').innerHTML = `
+        <div class="portrait-card"><div class="portrait-label">01 · 你的能量底色</div><p>${arch.p1}</p></div>
+        <div class="portrait-card"><div class="portrait-label">02 · 隐形天赋与关系模式</div><p>${arch.p2}</p></div>
+        <div class="portrait-card"><div class="portrait-label">03 · 给当下的温柔提醒</div><p>${arch.p3}</p></div>
+      `;
+      document.getElementById('resShareQuote').textContent = `“${arch.share}”`;
+
+      quizView.classList.add('hidden');
+      resultView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 生成 900×1360 高清截图卡片 PNG（支持直接存相册发微信群/小红书）
+    function paintPaperFrame(ctx, width, height, bg, paper, gold) {
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+      const wash = ctx.createLinearGradient(30, 44, width, height);
+      wash.addColorStop(0, paper);
+      wash.addColorStop(.67, paper);
+      wash.addColorStop(1, bg);
+      ctx.fillStyle = wash;
+      ctx.fillRect(38, 38, width - 76, height - 76);
+      ctx.save();
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = .55;
+      ctx.strokeRect(38.5, 38.5, width - 77, height - 77);
+      ctx.globalAlpha = .25;
+      ctx.strokeRect(51.5, 51.5, width - 103, height - 103);
+      ctx.globalAlpha = .62;
+      for (const [x, y, sx, sy] of [[45, 45, 1, 1], [width - 45, 45, -1, 1],
+        [45, height - 45, 1, -1], [width - 45, height - 45, -1, -1]]) {
+        ctx.beginPath();
+        ctx.moveTo(x + sx * 36, y);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x, y + sy * 36);
+        ctx.stroke();
+      }
+      ctx.translate(width / 2, 88);
+      ctx.globalAlpha = .57;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 61, 17, -.22, 0, 2 * Math.PI);
+      ctx.moveTo(-120, 0); ctx.lineTo(-72, 0);
+      ctx.moveTo(72, 0); ctx.lineTo(120, 0);
+      ctx.stroke();
+      ctx.fillStyle = gold;
+      [[0, 0, 15], [-84, 0, 4], [84, 0, 4], [42, -18, 5], [-37, 14, 5]].forEach(([x, y, size]) => {
+        ctx.beginPath();
+        ctx.moveTo(x, y - size);
+        ctx.quadraticCurveTo(x + 1, y - 1, x + size, y);
+        ctx.quadraticCurveTo(x + 1, y + 1, x, y + size);
+        ctx.quadraticCurveTo(x - 1, y + 1, x - size, y);
+        ctx.quadraticCurveTo(x - 1, y - 1, x, y - size);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function downloadShareCard() {
+      if (!currentResult) return;
+      const { arch, matchPct, traitPcts } = currentResult;
+      const styles = getComputedStyle(document.documentElement);
+      const bg = styles.getPropertyValue('--paper-edge').trim();
+      const card = styles.getPropertyValue('--paper').trim();
+      const ink = styles.getPropertyValue('--canvas-text').trim() || '#2C2520';
+      const muted = styles.getPropertyValue('--canvas-muted').trim() || '#7C7066';
+      const accent = styles.getPropertyValue('--gold-ink').trim();
+
+      const W = 900, H = 1360;
+      const cvs = document.createElement('canvas');
+      cvs.width = W; cvs.height = H;
+      const ctx = cvs.getContext('2d');
+
+      paintPaperFrame(ctx, W, H, bg, card, accent);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accent;
+      ctx.font = '500 19px Georgia, serif';
+      ctx.letterSpacing = '2px';
+      ctx.fillText('NO.01 · WITCH ARCHETYPE RESULT', W / 2, 152);
+
+      ctx.letterSpacing = '0px';
+      ctx.fillStyle = ink;
+      ctx.font = '400 72px Georgia, "Songti SC", STSong, SimSun, serif';
+      ctx.fillText(arch.name, W / 2, 248, 660);
+
+      ctx.fillStyle = muted;
+      ctx.font = 'italic 500 26px Georgia, serif';
+      ctx.fillText(`${arch.en}  ·  灵魂匹配度 ${matchPct}%`, W / 2, 294);
+
+      ctx.fillStyle = accent;
+      ctx.font = '400 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(arch.tags.map(t => `#${t}`).join('    '), W / 2, 348);
+
+      // 4维进度条
+      let ty = 420;
+      ctx.textAlign = 'left';
+      TRAIT_META.forEach((m, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const bx = 112 + col * 356;
+        const by = ty + row * 72;
+        ctx.fillStyle = muted;
+        ctx.font = '500 21px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(`${m.label}  ${traitPcts[m.key]}%`, bx, by);
+        ctx.fillStyle = 'rgba(184,145,94,0.22)';
+        ctx.fillRect(bx, by + 14, 310, 3);
+        ctx.fillStyle = accent;
+        ctx.fillRect(bx, by + 14, 310 * (traitPcts[m.key] / 100), 3);
+      });
+
+      // 三段画像文字折行绘制
+      const drawWrap = (text, x, y, maxW, lh, maxLines) => {
+        const chars = Array.from(text);
+        let ln = '', count = 0;
+        for (const ch of chars) {
+          if (ctx.measureText(ln + ch).width > maxW && ln && !'，。；：！？、）】」』'.includes(ch)) {
+            ctx.fillText(ln, x, y + count * lh);
+            count++; ln = ch;
+            if (count >= maxLines) return y + count * lh;
+          } else ln += ch;
+        }
+        if (ln && count < maxLines) { ctx.fillText(ln, x, y + count * lh); count++; }
+        return y + count * lh;
+      };
+
+      let py = 592;
+      const secs = [
+        ['01 · 你的能量底色', arch.p1],
+        ['02 · 隐形天赋与关系模式', arch.p2],
+        ['03 · 给当下的温柔提醒', arch.p3]
+      ];
+      secs.forEach(([title, body]) => {
+        ctx.fillStyle = accent;
+        ctx.font = '600 21px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(title, 112, py);
+        py += 36;
+        ctx.fillStyle = ink;
+        ctx.font = '400 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+        py = drawWrap(body, 112, py, W - 224, 36, 4) + 26;
+      });
+
+      // 摘录采用细线分隔，保持金句和落款独立可读。
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = .48;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(108, 1092); ctx.lineTo(384, 1092);
+      ctx.moveTo(516, 1092); ctx.lineTo(W - 108, 1092);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accent;
+      ctx.font = '22px Georgia, serif';
+      ctx.fillText('✧', W / 2, 1100);
+      ctx.fillStyle = ink;
+      ctx.font = '500 27px Georgia, "Songti SC", STSong, SimSun, serif';
+      drawWrap(`“${arch.share}”`, W / 2, 1150, W - 240, 38, 2);
+
+      ctx.fillStyle = muted;
+      ctx.font = '500 19px Georgia, "PingFang SC", sans-serif';
+      ctx.fillText('女巫人格测试 · 测完发给朋友看看你们是不是同一路女巫', W / 2, 1272);
+
+      const a = document.createElement('a');
+      a.download = `女巫测试结果_${arch.name}.png`;
+      a.href = cvs.toDataURL('image/png');
+      a.click();
+      showToast('分享卡片已保存');
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      curIndex = 0;
+      answers = [];
+      coverView.classList.add('hidden');
+      resultView.classList.add('hidden');
+      quizView.classList.remove('hidden');
+      renderQuestion();
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (curIndex > 0) { curIndex--; renderQuestion(); }
+    });
+
+    document.getElementById('copyQuoteBtn').addEventListener('click', () => {
+      if (!currentResult) return;
+      const text = currentResult.arch.share;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('📋 已复制发群分享文案！'));
+      } else {
+        showToast('📋 请长按上方金句卡片复制');
+      }
+    });
+
+    document.getElementById('saveCardBtn').addEventListener('click', downloadShareCard);
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      curIndex = 0;
+      answers = [];
+      resultView.classList.add('hidden');
+      coverView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+<!-- LUMINA_3D_EMBED_START -->
+<style>
+  #t3dCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
+  .top-bar,.top-strip,.shell,.card-shell{position:relative;z-index:2}
+  .shell{
+    background:color-mix(in srgb, var(--card) 82%, transparent);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    transform-style:preserve-3d;
+    transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,background .3s ease!important;
+  }
+  .shell::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--press) 10%,transparent),transparent 49%,transparent 70%);
+    transition:opacity .28s ease;z-index:3;
+  }
+  .shell:hover::after{opacity:1}
+  .emblem-wrap{position:relative;animation:t3dFloat 5s ease-in-out infinite;box-shadow:0 10px 26px var(--accent-soft)}
+  .emblem-wrap::before{
+    content:"";position:absolute;inset:-6px;border-radius:50%;border:1px dashed var(--accent);opacity:.48;
+    animation:t3dSpin 20s linear infinite;
+  }
+  @keyframes t3dFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes t3dSpin{to{transform:rotate(360deg)}}
+  .opt-btn,.scale-btn{transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,background .2s!important}
+  .opt-btn:hover,.scale-btn:hover{transform:translateY(-1px)}
+  .t3d-stage-pop{animation:t3dPop .48s cubic-bezier(.22,1,.36,1)}
+  @keyframes t3dPop{from{opacity:.15;transform:perspective(900px) rotateX(6deg) translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .t3d-morph-pill{
+    position:fixed;right:14px;bottom:14px;z-index:60;
+    display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+    border:1px solid var(--border-strong, var(--border));
+    background:color-mix(in srgb, var(--paper) 93%, transparent);backdrop-filter:blur(8px);
+    color:var(--accent);font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .t3d-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+</style>
+<canvas id="t3dCanvas" aria-hidden="true"></canvas>
+<button type="button" class="t3d-morph-pill" id="t3dMorphBtn" title="点击变幻 3D 粒子星阵"><span class="t3d-dot"></span><span id="t3dMorphTxt">3D · ✦ 星环</span></button>
+<script>
+(function(){
+  const cvs=document.getElementById('t3dCanvas'), ctx=cvs.getContext('2d');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let W=window.innerWidth, H=window.innerHeight, dpr=Math.min(1.75,window.devicePixelRatio||1);
+  function resize(){ W=window.innerWidth; H=window.innerHeight; dpr=Math.min(1.75,window.devicePixelRatio||1); cvs.width=Math.round(W*dpr); cvs.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
+  resize(); window.addEventListener('resize', resize);
+
+  const N = W < 560 ? 74 : 112;
+  const SHAPES = ['torus','lotus','helix','sphere','heart'];
+  const NAMES = {torus:'3D · ✦ 星环',lotus:'3D · ❀ 花冠',helix:'3D · 〰 螺旋',sphere:'3D · ◎ 星象',heart:'3D · ♡ 星心'};
+  let sIdx = 0, curShape = SHAPES[0];
+
+  function makeTargets(sh){
+    const sc = W < 560 ? 0.64 : 0.96, out=[];
+    for(let i=0;i<N;i++){
+      const u=i/N, phi=Math.acos(1-2*(i+0.5)/N), th=Math.PI*(1+Math.sqrt(5))*i;
+      let x=0,y=0,z=0;
+      if(sh==='torus'){ const a=u*31.4, b=(i%18)/18*6.28, R=192*sc, r=52*sc; x=(R+r*Math.cos(b))*Math.cos(a); y=(R+r*Math.cos(b))*Math.sin(a)*0.66; z=r*Math.sin(b)*1.38; }
+      else if(sh==='lotus'){ const ly=i%3, pt=ly===0?6:(ly===1?8:10), a=u*18.85, rad=(84+ly*56+44*Math.sin(pt*a))*sc; x=Math.cos(a)*rad; z=Math.sin(a)*rad; y=(Math.cos(pt*a)*38+(ly-1)*42)*sc; }
+      else if(sh==='helix'){ const st=i%2===0?1:-1, a=(u-0.5)*15.5, R=138*sc; x=Math.cos(a)*R*st; y=(u-0.5)*340*sc; z=Math.sin(a)*R*st; }
+      else if(sh==='heart'){ const a=u*6.28, ly=((i%7)-3)/3, sp=1-Math.abs(ly)*0.24; x=16*Math.pow(Math.sin(a),3)*10.5*sp*sc; y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*10.5*sp*sc; z=ly*78*sc; }
+      else { const R=(i%6===0?225:166)*sc; x=R*Math.sin(phi)*Math.cos(th); y=R*Math.cos(phi); z=R*Math.sin(phi)*Math.sin(th); }
+      if(i%6===0){ x*=1.4; y*=1.34; z*=1.3; }
+      out.push({x,y,z});
+    }
+    return out;
+  }
+
+  let targets = makeTargets(curShape);
+  const pts = Array.from({length:N},(_,i)=>({x:(Math.random()-0.5)*460,y:(Math.random()-0.5)*420,z:(Math.random()-0.5)*320,vx:0,vy:0,vz:0,r:1.5+(i%4)*0.72,ci:i%5,ph:Math.random()*6.28,star:i%7===0}));
+  const bursts = [];
+  let mx=0,my=0,smx=0,smy=0,t=0;
+
+  function burstAt(x,y,cnt=18){
+    for(let i=0;i<cnt;i++){
+      const a=Math.random()*6.28, sp=1.4+Math.random()*4.4;
+      bursts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.5,life:1,r:2+Math.random()*2.6,star:i%3===0});
+    }
+    if(bursts.length>200) bursts.splice(0,bursts.length-200);
+  }
+
+  function morphTo(name){
+    curShape = name; sIdx = Math.max(0, SHAPES.indexOf(name));
+    targets = makeTargets(name);
+    for(let i=0;i<N;i++){ const a=(i/N)*6.28; pts[i].vx+=Math.cos(a)*12; pts[i].vy+=(Math.random()-0.5)*10; pts[i].vz+=Math.sin(a)*12; }
+    const lb=document.getElementById('t3dMorphTxt'); if(lb) lb.textContent=NAMES[name]||name;
+  }
+  function morphNext(){ sIdx=(sIdx+1)%SHAPES.length; morphTo(SHAPES[sIdx]); }
+
+  document.getElementById('t3dMorphBtn')?.addEventListener('click',e=>{ e.stopPropagation(); morphNext(); burstAt(e.clientX||W-60,e.clientY||H-40,22); });
+  setInterval(()=>{ if(!document.hidden && !motion.matches) morphNext(); }, 10500);
+
+  // 点击答题选项时触发星尘爆发 + 3D 星阵变幻 + 题目微动效
+  document.addEventListener('click', e=>{
+    const opt = e.target?.closest?.('.opt-btn, .scale-btn, #startBtn');
+    if (!opt || motion.matches) return;
+    if (opt.matches('.opt-btn, .scale-btn')) {
+      const bounds = opt.getBoundingClientRect();
+      opt.style.setProperty('--ripple-x', e.detail ? e.clientX - bounds.left + 'px' : '50%');
+      opt.style.setProperty('--ripple-y', e.detail ? e.clientY - bounds.top + 'px' : '50%');
+      opt.classList.remove('paper-ripple');
+      void opt.offsetWidth;
+      opt.classList.add('paper-ripple');
+    }
+    burstAt(e.clientX || W / 2, e.clientY || H / 2, 11);
+    morphNext();
+  }, {passive:true});
+
+  // 监测结果页揭晓，自动变幻为 3D 立体星心并触发庆祝粒子爆发
+  const rv = document.getElementById('resultView');
+  new MutationObserver(records=>{
+    const revealed = records.some(({oldValue})=>oldValue?.split(/\s+/).includes('hidden'));
+    if (!revealed || rv.classList.contains('hidden') || motion.matches) return;
+    morphTo('heart');
+    rv.classList.remove('t3d-stage-pop');
+    void rv.offsetWidth;
+    rv.classList.add('t3d-stage-pop');
+    burstAt(W * .26, H * .24, 16);
+    setTimeout(()=>burstAt(W * .74, H * .32, 16), 220);
+  }).observe(rv, {attributes:true, attributeFilter:['class'], attributeOldValue:true});
+
+  // 主卡片 3D 倾斜与镜面扫光（桌面端平滑响应）
+  const shell = document.querySelector('.shell, .card-shell');
+  window.addEventListener('mousemove', e=>{
+    mx=(e.clientX/W)*2-1; my=(e.clientY/H)*2-1;
+    if(W > 680 && !motion.matches){
+      const r=shell.getBoundingClientRect();
+      if(e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom){
+        const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+        shell.style.setProperty('--mx',(px*100).toFixed(1)+'%');
+        shell.style.setProperty('--my',(py*100).toFixed(1)+'%');
+        shell.style.transform='perspective(1200px) rotateX('+((0.5-py)*2.1).toFixed(2)+'deg) rotateY('+((px-0.5)*2.1).toFixed(2)+'deg)';
+      } else {
+        shell.style.transform='';
+      }
+    }
+  },{passive:true});
+  window.addEventListener('touchmove', e=>{ if(e.touches[0]){ mx=(e.touches[0].clientX/W)*2-1; my=(e.touches[0].clientY/H)*2-1; } },{passive:true});
+
+  function tick(){
+    requestAnimationFrame(tick);
+    if(document.hidden || motion.matches) { ctx.clearRect(0,0,W,H); return; }
+    t+=0.011; smx+=(mx-smx)*0.045; smy+=(my-smy)*0.045;
+    ctx.clearRect(0,0,W,H);
+    const isInk = document.documentElement.getAttribute('data-theme')==='ink';
+    const cols = isInk ? [[218,186,138],[246,226,188],[188,197,209],[199,179,184],[255,250,240]] : [[171,127,79],[195,158,107],[207,157,147],[186,166,144],[248,233,203]];
+    const lineRgb = isInk ? 'rgba(214,182,138,' : 'rgba(190,150,96,';
+
+    const ox=W*(0.2+Math.sin(t*0.38)*0.09), oy=H*(0.15+Math.cos(t*0.34)*0.08);
+    const og=ctx.createRadialGradient(ox,oy,10,ox,oy,Math.max(W,H)*0.48);
+    og.addColorStop(0, isInk ? 'rgba(62,92,150,0.22)' : 'rgba(244,222,194,0.34)');
+    og.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle=og; ctx.fillRect(0,0,W,H);
+
+    const ry=t*0.38+smx*0.65, rx=Math.sin(t*0.25)*0.22-smy*0.45;
+    const cY=Math.cos(ry),sY=Math.sin(ry),cX=Math.cos(rx),sX=Math.sin(rx);
+    const cx=W*(W<580 ? .68 : .81)+smx*20, cy=H*(W<580 ? .81 : .57)+smy*16, fov=500;
+    const proj=new Array(N);
+
+    for(let i=0;i<N;i++){
+      const p=pts[i], tg=targets[i];
+      p.vx=(p.vx+(tg.x+Math.sin(t*1.3+p.ph)*7-p.x)*0.024)*0.86;
+      p.vy=(p.vy+(tg.y+Math.cos(t*1.1+p.ph)*7-p.y)*0.024)*0.86;
+      p.vz=(p.vz+(tg.z+Math.sin(t*0.9+p.ph)*7-p.z)*0.024)*0.86;
+      p.x+=p.vx; p.y+=p.vy; p.z+=p.vz;
+      const x1=p.x*cY-p.z*sY, z1=p.x*sY+p.z*cY;
+      const y2=p.y*cX-z1*sX, z2=p.y*sX+z1*cX;
+      const sc=Math.max(0.2, fov/Math.max(100,fov+z2+250));
+      proj[i]={sx:cx+x1*sc, sy:cy+y2*sc, z:z2, sc, p};
+    }
+
+    for (let i = 0; i < 3; i++) {
+      const phase = Math.sin(t * .32 + i * .55) * H * .027;
+      const p = i * H * .028;
+      ctx.strokeStyle = lineRgb + (isInk ? .2 : .28) + ')';
+      ctx.lineWidth = i === 1 ? 1 : .55;
+      ctx.beginPath();
+      ctx.moveTo(-W * .13, H * .92 + p);
+      ctx.bezierCurveTo(W * .26, H * .78 + phase + p, W * .52, H * 1.06 + phase, W * 1.08, H * .70 + p);
+      ctx.stroke();
+    }
+
+    proj.sort((a,b)=>b.z-a.z);
+    if(isInk) ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<N;i++){
+      const it=proj[i], p=it.p, c=cols[p.ci];
+      const al=(.12 + .20 * Math.max(0, 1 - it.z / 280)) * (.64 + .36 * Math.sin(t * 1.2 + p.ph));
+      const rr=Math.max(.7,p.r*it.sc*.8);
+      const glow=ctx.createRadialGradient(it.sx,it.sy,0,it.sx,it.sy,rr*3);
+      glow.addColorStop(0,'rgba('+c.join(',')+','+al.toFixed(3)+')');
+      glow.addColorStop(.32,'rgba('+c.join(',')+','+(al*.36).toFixed(3)+')');
+      glow.addColorStop(1,'rgba('+c.join(',')+',0)');
+      ctx.fillStyle=glow;
+      ctx.fillRect(it.sx-rr*3,it.sy-rr*3,rr*6,rr*6);
+      if(p.star && it.sc>.55){
+        ctx.strokeStyle='rgba('+c.join(',')+','+(al*.72).toFixed(3)+')';
+        ctx.lineWidth=.55;
+        ctx.beginPath();
+        ctx.moveTo(it.sx-rr*2,it.sy); ctx.lineTo(it.sx+rr*2,it.sy);
+        ctx.moveTo(it.sx,it.sy-rr*3); ctx.lineTo(it.sx,it.sy+rr*3);
+        ctx.stroke();
+      }
+    }
+    for(let i=bursts.length-1;i>=0;i--){
+      const b=bursts[i]; b.x+=b.vx; b.y+=b.vy; b.vy+=0.05; b.life-=0.024;
+      if(b.life<=0){ bursts.splice(i,1); continue; }
+      ctx.fillStyle=lineRgb+(b.life*0.38).toFixed(3)+')';
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r*b.life,0,6.28); ctx.fill();
+    }
+    ctx.globalCompositeOperation='source-over';
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+<!-- LUMINA_3D_EMBED_END -->
+</body>
+</html>

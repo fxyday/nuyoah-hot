@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cream">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>精神内耗耗电指数 · 你为什么什么都没做却很累</title>
+  <style>
+    :root, [data-theme="cream"] {
+      --bg: #FAF7F2; --g1: rgba(255,253,248,.96); --g2: rgba(235,223,206,.52);
+      --card: #FFFFFF; --soft: #F4EFE6; --border: #E8DFD2; --border-s: #D4C4AE;
+      --text: #2C2520; --muted: #7C7066; --accent: #B8915E; --accent-soft: rgba(184,145,94,.13);
+      --btn-bg: #2C2520; --btn-text: #FAF7F2; --shadow: 0 18px 46px rgba(84,67,49,.08);
+      --c-bg: #FAF7F2; --c-card: #FFFFFF; --c-text: #2C2520; --c-muted: #7C7066; --c-accent: #B8915E;
+    }
+    [data-theme="ink"] {
+      --bg: #0E1626; --g1: rgba(27,42,70,.86); --g2: rgba(214,182,138,.10);
+      --card: #152035; --soft: #1B2942; --border: rgba(214,182,138,.22); --border-s: rgba(214,182,138,.46);
+      --text: #F7F5F0; --muted: #A9B4C6; --accent: #D6B68A; --accent-soft: rgba(214,182,138,.15);
+      --btn-bg: #D6B68A; --btn-text: #101827; --shadow: 0 22px 54px rgba(0,0,0,.42);
+      --c-bg: #0E1626; --c-card: #162238; --c-text: #F7F5F0; --c-muted: #A9B4C6; --c-accent: #D6B68A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 18% 8%, var(--g1) 0%, transparent 48%), radial-gradient(circle at 86% 90%, var(--g2) 0%, transparent 50%), var(--bg);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding: 18px 16px 38px; line-height: 1.65; transition: background .3s, color .3s;
+    }
+    .hidden { display: none !important; }
+    .top-bar { width: 100%; max-width: 480px; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .top-left { display: flex; align-items: center; gap: 8px; }
+    .home-link { text-decoration: none; font-size: 12px; color: var(--muted); border: 1px solid var(--border-s); background: var(--card); padding: 5px 10px; border-radius: 999px; font-weight: 600; }
+    .home-link:hover { color: var(--text); border-color: var(--accent); }
+    .brand-tag { font-family: Georgia, serif; font-size: 12px; letter-spacing: 1.5px; color: var(--accent); font-weight: 700; }
+    .theme-btn { border: 1px solid var(--border-s); background: var(--card); color: var(--muted); padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .theme-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    .shell { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border); border-radius: 26px; padding: 28px 22px 26px; box-shadow: var(--shadow); }
+    .serif { font-family: Georgia, "Songti SC", "STSong", "PingFang SC", serif; font-weight: 700; letter-spacing: .5px; line-height: 1.35; }
+    .emblem { width: 68px; height: 68px; margin: 4px auto 16px; border-radius: 50%; background: var(--soft); border: 1px solid var(--border-s); display: flex; align-items: center; justify-content: center; }
+
+    .cover { text-align: center; padding: 8px 4px 4px; }
+    .kicker { font-family: Georgia, serif; font-size: 11px; letter-spacing: 2.4px; color: var(--accent); margin-bottom: 9px; font-weight: 700; }
+    .cover h1 { font-size: 26px; margin-bottom: 11px; }
+    .cover p { font-size: 14px; color: var(--muted); max-width: 345px; margin: 0 auto 20px; }
+    .pills { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .pill { font-size: 12px; color: var(--muted); background: var(--soft); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; }
+
+    .btn-primary { width: 100%; border: none; background: var(--btn-bg); color: var(--btn-text); padding: 14px 20px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform .15s; }
+    .btn-primary:active { transform: scale(.985); }
+    .btn-secondary { width: 100%; border: 1px solid var(--border-s); background: transparent; color: var(--text); padding: 12px 14px; border-radius: 13px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .btn-secondary:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .quiz-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+    .quiz-top strong { font-family: Georgia, monospace; color: var(--accent); font-size: 13.5px; }
+    .rail { height: 5px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-bottom: 22px; }
+    .fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .26s ease; }
+    .q-title { font-size: 18.5px; margin-bottom: 18px; min-height: 52px; }
+    .opt-list { display: flex; flex-direction: column; gap: 11px; }
+    .opt-btn { width: 100%; text-align: left; background: var(--soft); border: 1.5px solid var(--border); color: var(--text); border-radius: 15px; padding: 14px 15px; font-size: 14px; line-height: 1.5; cursor: pointer; display: flex; align-items: flex-start; gap: 11px; transition: all .16s; }
+    .opt-btn:hover, .opt-btn.picked { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-k { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--border-s); font-family: Georgia, serif; font-size: 12px; color: var(--accent); display: inline-flex; align-items: center; justify-content: center; margin-top: 2px; font-weight: 700; }
+    .quiz-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 14px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--muted); }
+    .back-btn { border: none; background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
+    .back-btn:disabled { opacity: .35; cursor: default; }
+
+    .res-head { text-align: center; padding-bottom: 18px; border-bottom: 1px dashed var(--border); }
+    .res-name { font-size: 27px; margin: 4px 0 6px; }
+    .res-sub { font-family: Georgia, serif; font-style: italic; font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+    .match-pill { display: inline-flex; align-items: baseline; gap: 7px; background: var(--accent-soft); border: 1px solid var(--border-s); padding: 6px 18px; border-radius: 999px; margin-bottom: 13px; }
+    .match-pill span { font-size: 12.5px; color: var(--muted); }
+    .match-pill strong { font-family: Georgia, monospace; font-size: 21px; color: var(--accent); }
+    .tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; }
+    .tag { font-size: 12px; padding: 4px 11px; border-radius: 999px; background: var(--soft); border: 1px solid var(--border); color: var(--muted); }
+
+    .dim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; background: var(--soft); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin: 18px 0; }
+    .dim-item { font-size: 12px; }
+    .dim-top { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 5px; }
+    .dim-top strong { color: var(--text); font-family: Georgia, monospace; }
+    .dim-rail { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .dim-rail div { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .sec-list { display: flex; flex-direction: column; gap: 12px; margin: 18px 0; }
+    .sec-card { background: var(--soft); border: 1px solid var(--border); border-radius: 15px; padding: 14px 16px; }
+    .sec-label { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 5px; }
+    .sec-card p { font-size: 13.5px; line-height: 1.72; }
+
+    .quote-box { background: var(--accent-soft); border: 1px solid var(--border-s); border-radius: 16px; padding: 16px; text-align: center; margin: 18px 0 20px; }
+    .quote-box small { display: block; font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 1.4px; margin-bottom: 6px; }
+    .quote-box p { font-family: Georgia, "Songti SC", serif; font-size: 15px; font-weight: 700; line-height: 1.6; }
+
+    .btn-stack { display: flex; flex-direction: column; gap: 10px; }
+    .btn-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .foot { margin-top: 16px; font-size: 11.5px; color: var(--muted); text-align: center; max-width: 460px; opacity: .85; }
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 99; }
+  </style>
+  <!-- QUIZ_PAPER_START -->
+  <style>
+/* Champagne paper, line-engraved corners and reflected light */
+:root {
+  --paper: #fdfaf2;
+  --paper-edge: #f1e8d7;
+  --gold-ink: #846441;
+  --press: #9c7650;
+  --paper-cta: #554032;
+  --letter-serif: Georgia, "Songti SC", STSong, "Noto Serif CJK SC", SimSun, serif;
+  --settle: cubic-bezier(.16,1,.3,1);
+}
+[data-theme="ink"] {
+  --paper: #192638;
+  --paper-edge: #111d30;
+  --gold-ink: #dfc59c;
+  --press: #d8b780;
+  --paper-cta: #d5b484;
+}
+body {
+  background: radial-gradient(ellipse at 13% -13%, var(--paper) 12%, transparent 60%),
+    radial-gradient(ellipse at 100% 91%, var(--paper-edge), transparent 62%), var(--bg);
+  padding: clamp(26px, 6vh, 64px) 22px 64px;
+}
+body::before {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .035;
+  content: "";
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h180v180H0z' filter='url(%23paper)'/%3E%3C/svg%3E") 0 0 / 180px 180px;
+}
+:is(.top-bar,.top-strip), :is(.shell,.card-shell) { max-width: 570px; }
+:is(.top-bar,.top-strip) { margin-bottom: 18px; gap: 8px; min-height: 36px; }
+.top-left { min-width: 0; gap: 10px; }
+:is(.brand-tag,.top-strip .kicker-chip) {
+  color: var(--gold-ink); font-weight: 500; font-size: 10px;
+  letter-spacing: .10em; line-height: 1.3; white-space:nowrap;
+}
+.brand-tag svg { flex: none; }
+.home-link, :is(#themeBtn,#themeToggleBtn) {
+  white-space: nowrap; flex: none; color: var(--text,var(--ink));
+  padding: 6px 10px; font-size: 11px; line-height: 1.4;
+  font-weight: 500; border-color: var(--border);
+  background: color-mix(in srgb, var(--paper) 63%, transparent);
+}
+:is(.shell,.card-shell) {
+  position: relative;
+  isolation: isolate;
+  border-radius: 11px;
+  padding: 30px;
+  background: linear-gradient(145deg, var(--paper), color-mix(in srgb,var(--paper) 83%,var(--paper-edge))) !important;
+  box-shadow: 0 28px 64px -45px color-mix(in srgb,var(--press) 65%,transparent), 0 2px 5px -4px #33251c70;
+}
+:is(.shell,.card-shell)::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  pointer-events: none;
+  z-index: -1;
+  color: var(--press);
+  opacity: .56;
+  border: 1px solid color-mix(in srgb,currentColor 32%,transparent);
+  background:
+    linear-gradient(currentColor,currentColor) 3px 3px/23px 1px,
+    linear-gradient(currentColor,currentColor) 3px 3px/1px 23px,
+    linear-gradient(currentColor,currentColor) calc(100% - 3px) 3px/23px 1px,
+    linear-gradient(currentColor,currentColor) calc(100% - 3px) 3px/1px 23px,
+    linear-gradient(currentColor,currentColor) 3px calc(100% - 3px)/23px 1px,
+    linear-gradient(currentColor,currentColor) 3px calc(100% - 3px)/1px 23px,
+    linear-gradient(currentColor,currentColor) calc(100% - 3px) calc(100% - 3px)/23px 1px,
+    linear-gradient(currentColor,currentColor) calc(100% - 3px) calc(100% - 3px)/1px 23px;
+  background-repeat: no-repeat;
+}
+#coverView { position:relative; isolation:isolate; padding:26px 0 14px; }
+#coverView::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  width:min(100%,290px); height:142px; top:15px; left:50%;
+  transform:translateX(-50%); opacity:.43; background:var(--press);
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 142'%3E%3Cpath fill='none' stroke='black' stroke-width='.6' d='M14 116L31 92 59 103 82 80M210 49l25-13 27 11 14-19M35 58H68M221 111h38'/%3E%3Cpath d='M32 88l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM235 31l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM54 48l2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM245 101l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap) {
+  position: relative;
+  width: 116px; height: 116px;
+  margin: 0 auto 29px;
+  background: radial-gradient(circle, var(--paper), color-mix(in srgb,var(--paper-edge) 62%,transparent));
+  border: 1px solid color-mix(in srgb,var(--press) 30%,transparent);
+  box-shadow: 0 0 52px -18px var(--press), inset 0 0 28px -21px var(--press);
+  animation: paperBreathe 7s ease-in-out infinite;
+}
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap)::before {
+  content:""; position:absolute; inset:8px; border:1px solid var(--border);
+  border-radius:50%; opacity:.9; animation:none;
+}
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap)::after {
+  content:""; position:absolute; width:142%; height:55%; border:1px solid var(--press);
+  border-radius:50%; transform:rotate(-28deg); opacity:.4; z-index:-1; pointer-events:none;
+}
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap) svg { width:49%; height:49%; }
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap) { isolation:isolate; }
+@keyframes paperBreathe {
+  50% { box-shadow:0 0 64px -18px var(--press),inset 0 0 35px -18px var(--press); }
+}
+#coverView :is(.cover-kicker,.kicker), :is(.res-kicker,.quiz-step-num) {
+  color: var(--gold-ink); font-weight: 500; letter-spacing: .22em;
+}
+#coverView h1, #questionTitle, .q-title, .q-text, #resName, .res-title, .res-label {
+  font-family: var(--letter-serif);
+  font-weight: 500;
+  text-wrap: balance;
+}
+#coverView h1 {
+  font-size: clamp(28px, 8vw, 46px);
+  line-height: 1.33;
+  letter-spacing: .035em;
+  margin: 12px auto 16px;
+}
+#coverView h1 span { display:block; }
+#coverView h1 small { display:block; font-size:.57em; margin-bottom:5px; color:var(--gold-ink); }
+#coverView :is(.cover-desc,.cover-sub,.cover-copy,p) { line-height:1.85; max-width:34ch; }
+#coverView :is(.cover-meta-pills,.pills,.pill-row) { gap:5px 0; margin:24px 0 24px; }
+:is(.meta-pill,#coverView .pill) {
+  padding:0 8px; border:0; border-radius:0; background:transparent; font-size:11px;
+}
+:is(.meta-pill,#coverView .pill) + :is(.meta-pill,#coverView .pill) { border-left:1px solid var(--border); }
+:is(.primary-btn,.btn-primary,.btn-main,.secondary-btn,.btn-secondary) {
+  border-radius:999px; font-weight:500; letter-spacing:.055em;
+}
+:is(.primary-btn,.btn-primary,.btn-main) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--press) 64%,transparent),
+    inset 0 0 0 4px var(--paper-cta);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--paper-cta) 94%,var(--press)),var(--paper-cta));
+}
+#startBtn { min-height:50px; }
+#quizView { padding:12px 0 6px; }
+#quizView :is(.progress-rail,.rail) { height:2px; margin-bottom:20px; }
+#quizView :is(.progress-bar,.fill) { background:var(--press); }
+#quizView :is(#questionTitle,.q-title,.q-text) {
+  margin-bottom:22px; min-height:0; font-size:clamp(20px,5.3vw,27px); line-height:1.58; text-wrap:pretty;
+}
+#quizView :is(#optionList,.opts) { gap:10px; }
+:is(.opt-btn,.scale-btn) {
+  position:relative; isolation:isolate; overflow:hidden;
+  border-width:1px; border-radius:6px; background:color-mix(in srgb,var(--paper) 77%,var(--paper-edge));
+}
+.opt-btn { min-height:48px; padding:11px 12px; align-items:center; line-height:1.65; }
+.opt-btn > span:last-child { text-wrap:balance; }
+.opt-btn :is(.opt-key,.opt-k) { margin-top:0; }
+@media (hover:none) {
+  :is(.opt-btn,.scale-btn):hover:not(.is-picked,.picked,.active) { border-color:var(--border); transform:none; background:color-mix(in srgb,var(--paper) 77%,var(--paper-edge)); }
+}
+:is(.opt-key,.opt-k) { width:24px; height:24px; color:var(--gold-ink); flex:none; }
+:is(.opt-btn,.scale-btn)::after {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(circle at var(--ripple-x,50%) var(--ripple-y,50%),
+    color-mix(in srgb,var(--press) 45%,transparent),transparent 67%);
+  transform:scale(.3); opacity:0; pointer-events:none;
+}
+:is(.opt-btn,.scale-btn).paper-ripple::after { animation:paperRipple .34s var(--settle); }
+@keyframes paperRipple { 12%{opacity:.95} 100%{transform:scale(1.7);opacity:0} }
+
+:is(.result-head,.res-head,.res-top) { padding:13px 0 22px; border-bottom:1px solid var(--border); }
+:is(#resName,.res-label) { font-size:clamp(30px,9vw,48px); line-height:1.3; }
+:is(.match-ring-row,.match-pill,.prob-badge) { background:transparent; border-color:var(--border); }
+:is(.match-ring-row,.match-pill,.prob-badge) strong { color:var(--gold-ink); font-weight:500; }
+:is(.trait-grid,.dim-grid,.dims) { padding:14px 0; background:transparent; border:0; border-radius:0; }
+:is(.trait-bar-bg,.dim-rail) { height:2px; }
+:is(.portrait-blocks,.sec-list) { gap:0; }
+:is(.portrait-card,.sec-card) {
+  border:0; border-top:1px solid var(--border); border-radius:0; background:none; padding:14px 0;
+}
+:is(.portrait-label,.sec-label,.share-quote-kicker,.quote-box small) { color:var(--gold-ink); }
+:is(.share-quote-box,.quote-box) { border:1px solid var(--border); border-radius:4px; background:var(--accent-soft); }
+:is(.foot-note,.foot,.footer-note) { position:relative; z-index:2; max-width:45ch; }
+.t3d-morph-pill { border-color:var(--border); color:var(--gold-ink); font-size:10.5px; }
+.toast { top:auto; bottom:26px; max-width:calc(100% - 28px); width:max-content; font-size:12px; }
+body:has(#resultView:not(.hidden)) .t3d-morph-pill {
+  position:relative; right:auto; bottom:auto; margin-top:12px;
+}
+#resultView:has(.result-head, .res-head, .res-top) { display:flex; flex-direction:column; }
+#resultView :is(.action-stack,.btn-stack) { display:contents; }
+#resultView :is(#saveCardBtn,#savePngBtn) { order:1; margin:2px 0 8px; min-height:48px; }
+#resultView :is(.portrait-blocks,.sec-list,.share-quote-box,.quote-box,.quote-card,.action-row-2,.btn-2) { order:2; }
+#resultView :is(.action-row-2,.btn-2) { margin-top:4px; }
+@media (max-width:580px) {
+  body { padding-inline:16px; }
+  :is(.shell,.card-shell) { padding:25px; }
+  .brand-tag { letter-spacing:.07em; font-size:9.5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #coverView :is(.emblem-wrap,.emblem,.sigil-wrap), .emblem-wrap::before, .t3d-stage-pop,
+  :is(.opt-btn,.scale-btn).paper-ripple::after { animation:none; }
+}
+  </style>
+  <!-- QUIZ_PAPER_END -->
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-left">
+      <a href="./index.html" class="home-link">← 合集</a>
+      <span class="brand-tag">NO.09 · ENERGY DRAIN</span>
+    </div>
+    <button type="button" class="theme-btn" id="themeBtn">☾ 切换深墨蓝</button>
+  </div>
+
+  <main class="shell">
+    <section id="coverView" class="cover">
+      <div class="emblem" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><rect x="11" y="16" width="23" height="16" rx="3.5" stroke="var(--accent)" stroke-width="1.9"/><path d="M34 21h3v6h-3" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><rect x="15" y="20" width="9" height="8" rx="1.5" fill="var(--accent)"/></svg></div>
+      <div class="kicker">MENTAL BATTERY CHECK</div>
+      <h1 class="serif">精神内耗耗电指数：是什么在偷偷吸干你的电量？</h1>
+      <p>明明周末躺了一整天，却觉得比上班还累？12 道日常高频情绪场景，精准找出你最大的「隐形耗电源」，送你一份温柔的反内耗充电处方。</p>
+      <div class="pills">
+        <span class="pill">12 道场景直觉题</span>
+        <span class="pill">约 1 分钟出结果</span>
+        <span class="pill">4 大隐形耗电源诊断</span>
+      </div>
+      <button type="button" class="btn-primary" id="startBtn">检测我的隐形耗电源 →</button>
+    </section>
+
+    <section id="quizView" class="hidden">
+      <div class="quiz-top">
+        <span>按第一直觉作答最准</span>
+        <strong id="stepNum">01 / 12</strong>
+      </div>
+      <div class="rail"><div class="fill" id="progBar" style="width:8%"></div></div>
+      <h2 class="serif q-title" id="qTitle"></h2>
+      <div class="opt-list" id="optList"></div>
+      <div class="quiz-foot">
+        <button type="button" class="back-btn" id="prevBtn">← 返回上一题</button>
+        <span>点选后自动进入下一题</span>
+      </div>
+    </section>
+
+    <section id="resultView" class="hidden">
+      <div class="res-head">
+        <div class="emblem" style="width:52px;height:52px;margin-bottom:10px;" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><rect x="11" y="16" width="23" height="16" rx="3.5" stroke="var(--accent)" stroke-width="1.9"/><path d="M34 21h3v6h-3" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><rect x="15" y="20" width="9" height="8" rx="1.5" fill="var(--accent)"/></svg></div>
+        <div class="kicker">YOUR ENERGY DRAIN · 精神电量体检</div>
+        <h2 class="serif res-name" id="resName"></h2>
+        <div class="res-sub" id="resSub"></div>
+        <div class="match-pill">
+          <span>耗电主因契合度</span>
+          <strong id="resMatch"></strong>
+        </div>
+        <div class="tags" id="resTags"></div>
+      </div>
+
+      <div class="dim-grid" id="dimGrid"></div>
+      <div class="sec-list" id="portraitList"></div>
+
+      <div class="quote-box">
+        <small>✦ 直接截图发群 / 朋友圈分享一句 ✦</small>
+        <p id="resShareQuote"></p>
+      </div>
+
+      <div class="btn-stack">
+        <button type="button" class="btn-primary" id="saveCardBtn">↓ 生成分享卡片 PNG</button>
+        <div class="btn-2">
+          <button type="button" class="btn-secondary" id="copyBtn">📋 复制发群文案</button>
+          <button type="button" class="btn-secondary" id="restartBtn">🔄 再测一次</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot">觉得累不是矫情，是你一直在用隐形电量替情绪买单 · 仅供自我觉察与减压参考</p>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const TEST = {"code":"NO.09 · ENERGY DRAIN","title":"精神内耗耗电指数：是什么在偷偷吸干你的电量？","cardHeader":"NO.09 · MENTAL BATTERY & BURNOUT CHECK","filePrefix":"精神内耗测评","mode":"archetype","dims":[{"key":"replay","label":"深夜过度复盘","max":26},{"key":"perf","label":"完美主义拖延","max":26},{"key":"social","label":"社交迎合耗电","max":26},{"key":"sponge","label":"情绪海绵过载","max":26}],"questions":[{"q":"晚上躺进被窝准备睡觉，脑海里最容易自动播放的画面是？","opts":[{"t":"反复回放白天说过的某句话，后悔“刚刚要是换种说法就好了”","s":{"replay":3}},{"t":"列满明天必须完成的清单，焦虑自己今天又没做到满分","s":{"perf":3}},{"t":"琢磨同事/朋友今天语气有点冷，是不是我哪里没照顾周全","s":{"social":3}},{"t":"明明没发生大事，却感觉整个人像吸满水的海绵一样沉重发闷","s":{"sponge":3}}]},{"q":"手头有一件有点重要、但需要费点心思的新任务时，你通常会？","opts":[{"t":"还没开始就先在脑子里把所有可能出错的环节担忧了一遍","s":{"replay":3,"perf":1}},{"t":"总想等状态最好、资料最全再动笔，结果越拖心里越愧疚","s":{"perf":3}},{"t":"先顾着回应别人拜托的杂事，把自己的正事一再往后推","s":{"social":3}},{"t":"光看一眼任务量就瞬间心累，只想先刷半小时手机麻痹一下","s":{"sponge":3}}]},{"q":"参加完一场两小时的聚会或多人会议后，你最真实的体感是？","opts":[{"t":"回家路上复盘自己刚才有没有说错话、表情够不够得体","s":{"replay":3,"social":1}},{"t":"盘点今天有哪些表现不够专业、下次要怎么优化","s":{"perf":3}},{"t":"笑到脸僵，觉得自己一直在努力接话配合，瞬间只想关机独处","s":{"social":3}},{"t":"感觉现场每个人的焦虑或微妙气氛全都被我吸收进身体里了","s":{"sponge":3}}]},{"q":"发完一条工作消息或朋友圈，如果半天没人回复，你会？","opts":[{"t":"隔几分钟点进去重读一遍自己的措辞，怀疑是不是冒犯了人","s":{"replay":3}},{"t":"觉得写得不够出彩，忍不住想删掉重写","s":{"perf":3}},{"t":"立刻反思是不是自己打扰到对方了，下次发消息更加小心翼翼","s":{"social":3}},{"t":"莫名涌起一阵低落和失控感，连带着手头其他事也不想干了","s":{"sponge":3}}]},{"q":"难得放假一整天没有任何安排，你实际度过的方式往往是？","opts":[{"t":"一边休息一边忍不住想下周的烦恼，大脑根本没真正关机","s":{"replay":3}},{"t":"觉得“躺平太浪费时间了”，不学点什么心里就隐隐愧疚","s":{"perf":3}},{"t":"本来想独处，结果不好意思拒绝别人的临时邀约又出了门","s":{"social":3}},{"t":"只想拉上窗帘安静发呆、谁的消息都不想回，电量极其见底","s":{"sponge":3}}]},{"q":"别人随口给了你一句带有建议性质的评价，你的内心波澜是？","opts":[{"t":"表面笑笑答应，接下来三天脑子里都在循环回味那句话","s":{"replay":3}},{"t":"立刻陷入强烈自我苛责，放大自己的不足，忽视原本做好的九成","s":{"perf":3}},{"t":"第一反应是担心对方对我失望，赶紧加倍努力去讨好弥补","s":{"social":3}},{"t":"胸口瞬间沉下去，好像对方否定的不只是这件事，而是整个人","s":{"sponge":3}}]},{"q":"你最近最常出现的一种“莫名疲惫瞬间”是？","opts":[{"t":"一件还没发生的小事，已经被我在脑海里预演了十种糟糕结局","s":{"replay":3}},{"t":"计划写得非常完美，执行卡壳一步就觉得全盘崩塌干脆摆烂","s":{"perf":3}},{"t":"明明心里不想答应，嘴上却自动说出了“好的没问题”","s":{"social":3}},{"t":"刷了太多别人的焦虑帖子或听完朋友倒苦水，自己跟着emo一整晚","s":{"sponge":3}}]},{"q":"当你在做一项二选一的决定时（小到买衣服、大到换工作），你会？","opts":[{"t":"选完A之后又不停后悔没选B，反复纠结消耗巨多心力","s":{"replay":3}},{"t":"疯狂查攻略对比几十个参数，生怕没选到全网最优解","s":{"perf":3}},{"t":"下意识先问身边人的意见，很怕自己的决定不被大家认可","s":{"social":3}},{"t":"看到太多选项就大脑过载，最后直接逃避不做决定","s":{"sponge":3}}]},{"q":"收到朋友或家人带着负能量的长语音时，你通常会？","opts":[{"t":"认真听完后，晚上自己躺在床上替对方琢磨半宿怎么办","s":{"replay":2,"sponge":2}},{"t":"拼命帮对方想出一套无懈可击的解决方案，没解决好自己都急","s":{"perf":3}},{"t":"哪怕自己正忙得焦头烂额，也马上放下手头事秒回安慰","s":{"social":3}},{"t":"听完直接感同身受地难受起来，情绪跟着低迷大半天","s":{"sponge":3}}]},{"q":"你内心最深处偷偷藏着的一句“紧箍咒”更像？","opts":[{"t":"“如果当时我再细心一点，就不会这样了……”","s":{"replay":3}},{"t":"“只要稍微松懈下来，我就会落后或者搞砸一切。”","s":{"perf":3}},{"t":"“我必须懂事周全，不然大家就会不喜欢我。”","s":{"social":3}},{"t":"“这个世界声音太吵了，我好想找个安静角落彻底躲几天。”","s":{"sponge":3}}]},{"q":"下面哪件小事最能让你在一瞬间长舒一口气？","opts":[{"t":"彻底确认一件悬而未决的事尘埃落定，不用再猜了","s":{"replay":3}},{"t":"把拖延了很久的任务干脆交差，哪怕只有 80 分也无比轻松","s":{"perf":3}},{"t":"原本不想去的社交局突然通知取消了，喜提整晚独处","s":{"social":3}},{"t":"手机开启免打扰，洗个热水澡闻着淡淡木质香钻进干净被窝","s":{"sponge":3}}]},{"q":"如果此刻能关掉大脑里的一个耗电后台程序，你最想关掉？","opts":[{"t":"24 小时自动回放尴尬与担忧的「无限复盘进程」","s":{"replay":3}},{"t":"时刻拿着红笔给自己挑刺的「严苛裁判进程」","s":{"perf":3}},{"t":"时刻扫描别人微表情与喜好的「全员雷达进程」","s":{"social":3}},{"t":"自动吸收外界噪音与负能量的「情绪海绵进程」","s":{"sponge":3}}]}],"outcomes":[{"key":"replay","name":"深夜无限复盘型耗电","sub":"The Midnight Overthinker","tags":["大脑不关机","预演大师","事后懊恼"],"t1":"01 · 你的隐形耗电源在哪","p1":"你累的根本不是眼前正在发生的事，而是大脑后台 24 小时连轴转的「事后回放 + 事前灾难预演」。一件已经结束的小事，别人五分钟就忘了，你却在心里重演了十遍。","t2":"02 · 为什么你会陷入这种循环","p2":"你骨子里非常认真、负责、害怕出纰漏，于是大脑试图通过“提前把所有糟糕情况都想一遍”来换取安全感，结果反而提前透支了全部快乐。","t3":"03 · 给你的 7 天温柔充电处方","p3":"试试「10 分钟纸笔停机法」：每晚把盘旋在脑子里的担忧写在一张纸上，只问一句“今晚能立刻解决吗？不能就交给明天早上九点的自己”。把想法移出大脑，睡眠瞬间轻盈一半。","share":"测出我最近累到发虚的原因是【深夜无限复盘型耗电】🔋 难怪什么都没干却电量只剩10%，原来大脑后台一直在帮我重播白天的尴尬！"},{"key":"perf","name":"完美主义卡顿型耗电","sub":"The Perfectionist Freeze","tags":["非满分不交卷","高标准自责","害怕搞砸"],"t1":"01 · 你的隐形耗电源在哪","p1":"你心里住着一位极其严苛的裁判。不是你懒惰拖延，而是你总想一出手就做到 100 分，结果还没迈出第一步，就已经被巨大的心理预期压到动弹不得。","t2":"02 · 为什么你会陷入这种循环","p2":"你对自己有着远高于旁人的期待，这其实说明你极有上进心和审美标准；但当“做不好就不如不做”占了上风，内疚感就会像后台病毒一样疯狂掉电。","t3":"03 · 给你的 7 天温柔充电处方","p3":"这周给自己定一个神奇指标——「故意交一份 60 分的草稿」。你会惊讶地发现：很多事做到 60 分启动起来后，不仅没人怪你，你还会顺着惯性轻松做到 90 分！","share":"测出来我是【完美主义卡顿型耗电】📝 彻底被说中了！不是不想干活，是总想一口气做到满分结果在起跑线直接电量耗尽…"},{"key":"social","name":"社交迎合表演型耗电","sub":"The Social Chameleon","tags":["太懂事体面","害怕扫兴","独处回血"],"t1":"01 · 你的隐形耗电源在哪","p1":"你只要一进入人群，就会自动开启「高耗能周全模式」——照顾气氛、接住冷场、记住所有人的脸色，唯独把自己的真实疲惫藏到了最后。","t2":"02 · 为什么你会陷入这种循环","p2":"因为你细腻又善良，太害怕让别人尴尬或失望。于是每一场本该放松的聚会，在你这里都变成了需要维持满分的隐形演出。","t3":"03 · 给你的 7 天温柔充电处方","p3":"本周练习温柔地拒绝一件你其实不想去的安排，并且拒绝时不用编造冗长的借口。你的能量很珍贵，只留给能让你卸下防备、不用表演的人。","share":"测出来我是【社交迎合表演型耗电】🫧 难怪每次约会取消我都暗爽！以后坚决只见能让我素颜发呆的朋友！"},{"key":"sponge","name":"高敏情绪海绵型耗电","sub":"The Sensory Sponge","tags":["共情超载","感官敏锐","急需静默回血"],"t1":"01 · 你的隐形耗电源在哪","p1":"你的共情力与环境感知力比普通人敏锐得多——周围人的低气压、手机里扑面而来的焦虑资讯、甚至嘈杂刺眼的灯光，都在无声无息地抽走你的精神电量。","t2":"02 · 为什么你会陷入这种循环","p2":"你像一块柔软的天然海绵，别人向你倒完情绪垃圾轻松走了，你却要花好几天才能把那些原本不属于你的沉重感慢慢拧干。","t3":"03 · 给你的 7 天温柔充电处方","p3":"每天给自己设置 45 分钟「物理降噪结界」：关掉短视频与消息弹窗，只看自然光、听轻音乐、闻喜欢的香薰或散步。先隔绝噪音，你的好状态就会自己长回来。","share":"测出来我是【高敏情绪海绵型耗电】🌿 难怪刷半小时手机比跑五公里还累，原来我一直在替全世界吸收情绪！"},{"key":"freeze","name":"思虑过载双核耗电","sub":"The Overloaded Strategist","tags":["想太多又要求高","心力透支","亟待松绑"],"t1":"01 · 你的隐形耗电源在哪","p1":"你同时开着「无限复盘」与「完美主义」两个高耗能引擎：事前怕做得不够好、事后怕留有遗憾，哪怕身体静止在床上，大脑也在高速运转跑马拉松。","t2":"02 · 破局的关键钥匙","p2":"你的聪明与高要求本是巨大优势，只是用错了方向——把能量花在反复内审上，不如花在“先行动 5 分钟、错了再改”的轻盈试错上。","t3":"03 · 给你的 7 天温柔充电处方","p3":"从今天起，每当发现自己又在纠结，立刻大声对自己说一句：“完成大于完美，先做个粗糙版！”你会立刻体验到久违的畅快感。","share":"测出来我是【思虑过载双核耗电】⚡ 事前怕搞砸、事后疯狂复盘，求大脑今晚放我一马准时关机！"},{"key":"empath","name":"过度共情温柔透支型","sub":"The Over-Giving Empath","tags":["太替别人着想","善良没设防","急需把爱还给自己"],"t1":"01 · 你的隐形耗电源在哪","p1":"你既习惯迎合别人的期待，又极易吸收身边人的负面情绪。你把 80% 的温柔与耐心都给了外界，留给自己的常常只剩下深夜的精疲力竭。","t2":"02 · 为什么需要立刻建立边界","p2":"真正健康的关系从不需要你透支自己来维系。你不是任何人的情绪垃圾桶，也不是必须 24 小时随叫随到的救火队员。","t3":"03 · 给你的 7 天温柔充电处方","p3":"这个周末什么人都别迁就，只按自己的心情安排一整天：吃自己想吃的、睡到自然醒、关掉一半群消息，把电量优先充给自己。","share":"测出来我是【过度共情温柔透支型】🤍 以后决定把善良调成“仅对珍惜我的人可见”，先把自己养回满格电量！"}],"comboMap":{"replay_perf":"freeze","social_sponge":"empath"}};
+    const THEME_KEY = 'muse_test_theme';
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem(THEME_KEY, t);
+      document.getElementById('themeBtn').textContent = t === 'cream' ? '☾ 切换深墨蓝' : '○ 切回米白';
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'cream');
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'cream' ? 'ink' : 'cream');
+    });
+
+    let cur = 0;
+    let picks = [];
+    let currentRes = null;
+
+    const coverView = document.getElementById('coverView');
+    const quizView = document.getElementById('quizView');
+    const resultView = document.getElementById('resultView');
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function renderQuestion() {
+      const item = TEST.questions[cur];
+      document.getElementById('stepNum').textContent = String(cur + 1).padStart(2, '0') + ' / ' + TEST.questions.length;
+      document.getElementById('progBar').style.width = Math.round(((cur + 1) / TEST.questions.length) * 100) + '%';
+      document.getElementById('qTitle').textContent = item.q;
+      document.getElementById('prevBtn').disabled = cur === 0;
+
+      const list = document.getElementById('optList');
+      list.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn' + (picks[cur] === i ? ' picked' : '');
+        b.innerHTML = '<span class="opt-k">' + letters[i] + '</span><span>' + opt.t + '</span>';
+        b.addEventListener('click', () => {
+          picks[cur] = i;
+          b.classList.add('picked');
+          setTimeout(() => {
+            if (cur < TEST.questions.length - 1) { cur++; renderQuestion(); }
+            else finishQuiz();
+          }, 140);
+        });
+        list.appendChild(b);
+      });
+    }
+
+    function finishQuiz() {
+      const totals = {};
+      TEST.dims.forEach(d => { totals[d.key] = 0; });
+      let scoreSum = 0;
+
+      picks.forEach((oi, qi) => {
+        const opt = TEST.questions[qi].opts[oi];
+        if (!opt) return;
+        if (typeof opt.v === 'number') scoreSum += opt.v;
+        if (opt.s) {
+          Object.entries(opt.s).forEach(([k, v]) => { totals[k] = (totals[k] || 0) + v; });
+        }
+      });
+
+      let outcome, matchPct;
+      if (TEST.mode === 'score') {
+        outcome = TEST.outcomes.find(o => scoreSum >= o.minScore) || TEST.outcomes[TEST.outcomes.length - 1];
+        const [lo, hi] = outcome.matchRange;
+        const span = Math.max(1, (outcome.maxScore || 36) - outcome.minScore);
+        const ratio = Math.max(0, Math.min(1, (scoreSum - outcome.minScore) / span));
+        matchPct = Math.round(lo + (hi - lo) * ratio);
+      } else {
+        const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+        const [topK, topV] = sorted[0];
+        const [secK, secV] = sorted[1] || [topK, 0];
+        let key = topK;
+        if (topV - secV <= 3) {
+          const pair = [topK, secK].sort().join('_');
+          if (TEST.comboMap[pair]) key = TEST.comboMap[pair];
+        }
+        outcome = TEST.outcomes.find(o => o.key === key) || TEST.outcomes[0];
+        matchPct = Math.min(98, Math.max(82, Math.round(78 + (topV / 34) * 22)));
+      }
+
+      const dimPcts = TEST.dims.map(d => ({
+        label: d.label,
+        val: Math.min(97, Math.max(24, Math.round(22 + ((totals[d.key] || 0) / (d.max || 26)) * 75)))
+      }));
+
+      currentRes = { outcome, matchPct, dimPcts };
+
+      document.getElementById('resName').textContent = outcome.name;
+      document.getElementById('resSub').textContent = outcome.sub;
+      document.getElementById('resMatch').textContent = matchPct + '%';
+      document.getElementById('resTags').innerHTML = (outcome.tags || []).map(t => '<span class="tag"># ' + t + '</span>').join('');
+
+      document.getElementById('dimGrid').innerHTML = dimPcts.map(d =>
+        '<div class="dim-item"><div class="dim-top"><span>' + d.label + '</span><strong>' + d.val + '%</strong></div><div class="dim-rail"><div style="width:' + d.val + '%"></div></div></div>'
+      ).join('');
+
+      document.getElementById('portraitList').innerHTML =
+        '<div class="sec-card"><div class="sec-label">' + outcome.t1 + '</div><p>' + outcome.p1 + '</p></div>' +
+        '<div class="sec-card"><div class="sec-label">' + outcome.t2 + '</div><p>' + outcome.p2 + '</p></div>' +
+        '<div class="sec-card"><div class="sec-label">' + outcome.t3 + '</div><p>' + outcome.p3 + '</p></div>';
+
+      document.getElementById('resShareQuote').textContent = '“' + outcome.share + '”';
+
+      quizView.classList.add('hidden');
+      resultView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function paintPaperFrame(ctx, width, height, bg, paper, gold) {
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+      const wash = ctx.createLinearGradient(30, 44, width, height);
+      wash.addColorStop(0, paper);
+      wash.addColorStop(.67, paper);
+      wash.addColorStop(1, bg);
+      ctx.fillStyle = wash;
+      ctx.fillRect(38, 38, width - 76, height - 76);
+      ctx.save();
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = .55;
+      ctx.strokeRect(38.5, 38.5, width - 77, height - 77);
+      ctx.globalAlpha = .25;
+      ctx.strokeRect(51.5, 51.5, width - 103, height - 103);
+      ctx.globalAlpha = .62;
+      for (const [x, y, sx, sy] of [[45, 45, 1, 1], [width - 45, 45, -1, 1],
+        [45, height - 45, 1, -1], [width - 45, height - 45, -1, -1]]) {
+        ctx.beginPath();
+        ctx.moveTo(x + sx * 36, y);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x, y + sy * 36);
+        ctx.stroke();
+      }
+      ctx.translate(width / 2, 88);
+      ctx.globalAlpha = .57;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 61, 17, -.22, 0, 2 * Math.PI);
+      ctx.moveTo(-120, 0); ctx.lineTo(-72, 0);
+      ctx.moveTo(72, 0); ctx.lineTo(120, 0);
+      ctx.stroke();
+      ctx.fillStyle = gold;
+      [[0, 0, 15], [-84, 0, 4], [84, 0, 4], [42, -18, 5], [-37, 14, 5]].forEach(([x, y, size]) => {
+        ctx.beginPath();
+        ctx.moveTo(x, y - size);
+        ctx.quadraticCurveTo(x + 1, y - 1, x + size, y);
+        ctx.quadraticCurveTo(x + 1, y + 1, x, y + size);
+        ctx.quadraticCurveTo(x - 1, y + 1, x - size, y);
+        ctx.quadraticCurveTo(x - 1, y - 1, x, y - size);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function downloadShareCard() {
+      if (!currentRes) return;
+      const { outcome, matchPct, dimPcts } = currentRes;
+      const st = getComputedStyle(document.documentElement);
+      const bg = st.getPropertyValue('--paper-edge').trim();
+      const card = st.getPropertyValue('--paper').trim();
+      const ink = st.getPropertyValue('--c-text').trim();
+      const muted = st.getPropertyValue('--c-muted').trim();
+      const accent = st.getPropertyValue('--gold-ink').trim();
+
+      const W = 900, H = 1360;
+      const cvs = document.createElement('canvas');
+      cvs.width = W; cvs.height = H;
+      const ctx = cvs.getContext('2d');
+
+      paintPaperFrame(ctx, W, H, bg, card, accent);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accent; ctx.font = '500 19px Georgia, serif'; ctx.letterSpacing = '2px';
+      ctx.fillText(TEST.cardHeader, W / 2, 142);
+
+      ctx.letterSpacing = '0px';
+      ctx.fillStyle = ink; ctx.font = '400 58px Georgia, "Songti SC", STSong, SimSun, serif';
+      ctx.fillText(outcome.name, W / 2, 234, 660);
+
+      ctx.fillStyle = muted; ctx.font = 'italic 500 25px Georgia, "PingFang SC", serif';
+      ctx.fillText(outcome.sub + '  ·  ' + matchPct + '%', W / 2, 290);
+
+      ctx.fillStyle = accent; ctx.font = '600 23px "PingFang SC", sans-serif';
+      ctx.fillText((outcome.tags || []).map(t => '#' + t).join('    '), W / 2, 344);
+
+      ctx.textAlign = 'left';
+      dimPcts.forEach((d, idx) => {
+        const bx = 110 + (idx % 2) * 356;
+        const by = 414 + Math.floor(idx / 2) * 72;
+        ctx.fillStyle = muted; ctx.font = '600 22px "PingFang SC", sans-serif';
+        ctx.fillText(d.label + '  ' + d.val + '%', bx, by);
+        ctx.fillStyle = 'rgba(184,145,94,0.22)'; ctx.fillRect(bx, by + 14, 310, 3);
+        ctx.fillStyle = accent; ctx.fillRect(bx, by + 14, 310 * (d.val / 100), 3);
+      });
+
+      const drawWrap = (text, x, y, maxW, lh, maxL) => {
+        let ln = '', c = 0;
+        for (const ch of Array.from(text)) {
+          if (ctx.measureText(ln + ch).width > maxW && ln && !'，。；：！？、）】」』'.includes(ch)) {
+            ctx.fillText(ln, x, y + c * lh); c++; ln = ch;
+            if (c >= maxL) return y + c * lh;
+          } else ln += ch;
+        }
+        if (ln && c < maxL) { ctx.fillText(ln, x, y + c * lh); c++; }
+        return y + c * lh;
+      };
+
+      let py = 586;
+      [[outcome.t1, outcome.p1], [outcome.t2, outcome.p2], [outcome.t3, outcome.p3]].forEach(([t, body]) => {
+        ctx.fillStyle = accent; ctx.font = '700 22px "PingFang SC", sans-serif'; ctx.fillText(t, 110, py);
+        py += 35;
+        ctx.fillStyle = ink; ctx.font = '500 22px "PingFang SC", sans-serif';
+        py = drawWrap(body, 110, py, W - 220, 35, 4) + 24;
+      });
+
+      // 摘录采用细线分隔，保持金句和落款独立可读。
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = .48;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(108, 1092); ctx.lineTo(384, 1092);
+      ctx.moveTo(516, 1092); ctx.lineTo(W - 108, 1092);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accent;
+      ctx.font = '22px Georgia, serif';
+      ctx.fillText('✧', W / 2, 1100);
+      ctx.fillStyle = ink;
+      ctx.font = '500 27px Georgia, "Songti SC", STSong, SimSun, serif';
+      drawWrap('“' + outcome.share + '”', W / 2, 1150, W - 240, 38, 2);
+
+      ctx.fillStyle = muted; ctx.font = '500 18px "PingFang SC", sans-serif';
+      ctx.fillText(TEST.title + ' · 测完发给朋友看看你们的默契对照', W / 2, 1272);
+
+      const a = document.createElement('a');
+      a.download = TEST.filePrefix + '_' + outcome.name + '.png';
+      a.href = cvs.toDataURL('image/png');
+      a.click();
+      showToast('🖼️ 高清分享卡片已保存！');
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      cur = 0; picks = [];
+      coverView.classList.add('hidden'); resultView.classList.add('hidden'); quizView.classList.remove('hidden');
+      renderQuestion();
+    });
+    document.getElementById('prevBtn').addEventListener('click', () => { if (cur > 0) { cur--; renderQuestion(); } });
+    document.getElementById('saveCardBtn').addEventListener('click', downloadShareCard);
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      if (currentRes) navigator.clipboard?.writeText(currentRes.outcome.share).then(() => showToast('📋 已复制发群分享文案！'));
+    });
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      cur = 0; picks = [];
+      resultView.classList.add('hidden'); coverView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+<!-- LUMINA_3D_EMBED_START -->
+<style>
+  #t3dCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
+  .top-bar,.top-strip,.shell,.card-shell{position:relative;z-index:2}
+  .shell{
+    background:color-mix(in srgb, var(--card) 82%, transparent);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    transform-style:preserve-3d;
+    transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,background .3s ease!important;
+  }
+  .shell::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--press) 10%,transparent),transparent 49%,transparent 70%);
+    transition:opacity .28s ease;z-index:3;
+  }
+  .shell:hover::after{opacity:1}
+  .emblem-wrap{position:relative;animation:t3dFloat 5s ease-in-out infinite;box-shadow:0 10px 26px var(--accent-soft)}
+  .emblem-wrap::before{
+    content:"";position:absolute;inset:-6px;border-radius:50%;border:1px dashed var(--accent);opacity:.48;
+    animation:t3dSpin 20s linear infinite;
+  }
+  @keyframes t3dFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes t3dSpin{to{transform:rotate(360deg)}}
+  .opt-btn,.scale-btn{transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,background .2s!important}
+  .opt-btn:hover,.scale-btn:hover{transform:translateY(-1px)}
+  .t3d-stage-pop{animation:t3dPop .48s cubic-bezier(.22,1,.36,1)}
+  @keyframes t3dPop{from{opacity:.15;transform:perspective(900px) rotateX(6deg) translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .t3d-morph-pill{
+    position:fixed;right:14px;bottom:14px;z-index:60;
+    display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+    border:1px solid var(--border-strong, var(--border));
+    background:color-mix(in srgb, var(--paper) 93%, transparent);backdrop-filter:blur(8px);
+    color:var(--accent);font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .t3d-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+</style>
+<canvas id="t3dCanvas" aria-hidden="true"></canvas>
+<button type="button" class="t3d-morph-pill" id="t3dMorphBtn" title="点击变幻 3D 粒子星阵"><span class="t3d-dot"></span><span id="t3dMorphTxt">3D · ✦ 星环</span></button>
+<script>
+(function(){
+  const cvs=document.getElementById('t3dCanvas'), ctx=cvs.getContext('2d');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let W=window.innerWidth, H=window.innerHeight, dpr=Math.min(1.75,window.devicePixelRatio||1);
+  function resize(){ W=window.innerWidth; H=window.innerHeight; dpr=Math.min(1.75,window.devicePixelRatio||1); cvs.width=Math.round(W*dpr); cvs.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
+  resize(); window.addEventListener('resize', resize);
+
+  const N = W < 560 ? 74 : 112;
+  const SHAPES = ['torus','lotus','helix','sphere','heart'];
+  const NAMES = {torus:'3D · ✦ 星环',lotus:'3D · ❀ 花冠',helix:'3D · 〰 螺旋',sphere:'3D · ◎ 星象',heart:'3D · ♡ 星心'};
+  let sIdx = 0, curShape = SHAPES[0];
+
+  function makeTargets(sh){
+    const sc = W < 560 ? 0.64 : 0.96, out=[];
+    for(let i=0;i<N;i++){
+      const u=i/N, phi=Math.acos(1-2*(i+0.5)/N), th=Math.PI*(1+Math.sqrt(5))*i;
+      let x=0,y=0,z=0;
+      if(sh==='torus'){ const a=u*31.4, b=(i%18)/18*6.28, R=192*sc, r=52*sc; x=(R+r*Math.cos(b))*Math.cos(a); y=(R+r*Math.cos(b))*Math.sin(a)*0.66; z=r*Math.sin(b)*1.38; }
+      else if(sh==='lotus'){ const ly=i%3, pt=ly===0?6:(ly===1?8:10), a=u*18.85, rad=(84+ly*56+44*Math.sin(pt*a))*sc; x=Math.cos(a)*rad; z=Math.sin(a)*rad; y=(Math.cos(pt*a)*38+(ly-1)*42)*sc; }
+      else if(sh==='helix'){ const st=i%2===0?1:-1, a=(u-0.5)*15.5, R=138*sc; x=Math.cos(a)*R*st; y=(u-0.5)*340*sc; z=Math.sin(a)*R*st; }
+      else if(sh==='heart'){ const a=u*6.28, ly=((i%7)-3)/3, sp=1-Math.abs(ly)*0.24; x=16*Math.pow(Math.sin(a),3)*10.5*sp*sc; y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*10.5*sp*sc; z=ly*78*sc; }
+      else { const R=(i%6===0?225:166)*sc; x=R*Math.sin(phi)*Math.cos(th); y=R*Math.cos(phi); z=R*Math.sin(phi)*Math.sin(th); }
+      if(i%6===0){ x*=1.4; y*=1.34; z*=1.3; }
+      out.push({x,y,z});
+    }
+    return out;
+  }
+
+  let targets = makeTargets(curShape);
+  const pts = Array.from({length:N},(_,i)=>({x:(Math.random()-0.5)*460,y:(Math.random()-0.5)*420,z:(Math.random()-0.5)*320,vx:0,vy:0,vz:0,r:1.5+(i%4)*0.72,ci:i%5,ph:Math.random()*6.28,star:i%7===0}));
+  const bursts = [];
+  let mx=0,my=0,smx=0,smy=0,t=0;
+
+  function burstAt(x,y,cnt=18){
+    for(let i=0;i<cnt;i++){
+      const a=Math.random()*6.28, sp=1.4+Math.random()*4.4;
+      bursts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.5,life:1,r:2+Math.random()*2.6,star:i%3===0});
+    }
+    if(bursts.length>200) bursts.splice(0,bursts.length-200);
+  }
+
+  function morphTo(name){
+    curShape = name; sIdx = Math.max(0, SHAPES.indexOf(name));
+    targets = makeTargets(name);
+    for(let i=0;i<N;i++){ const a=(i/N)*6.28; pts[i].vx+=Math.cos(a)*12; pts[i].vy+=(Math.random()-0.5)*10; pts[i].vz+=Math.sin(a)*12; }
+    const lb=document.getElementById('t3dMorphTxt'); if(lb) lb.textContent=NAMES[name]||name;
+  }
+  function morphNext(){ sIdx=(sIdx+1)%SHAPES.length; morphTo(SHAPES[sIdx]); }
+
+  document.getElementById('t3dMorphBtn')?.addEventListener('click',e=>{ e.stopPropagation(); morphNext(); burstAt(e.clientX||W-60,e.clientY||H-40,22); });
+  setInterval(()=>{ if(!document.hidden && !motion.matches) morphNext(); }, 10500);
+
+  // 点击答题选项时触发星尘爆发 + 3D 星阵变幻 + 题目微动效
+  document.addEventListener('click', e=>{
+    const opt = e.target?.closest?.('.opt-btn, .scale-btn, #startBtn');
+    if (!opt || motion.matches) return;
+    if (opt.matches('.opt-btn, .scale-btn')) {
+      const bounds = opt.getBoundingClientRect();
+      opt.style.setProperty('--ripple-x', e.detail ? e.clientX - bounds.left + 'px' : '50%');
+      opt.style.setProperty('--ripple-y', e.detail ? e.clientY - bounds.top + 'px' : '50%');
+      opt.classList.remove('paper-ripple');
+      void opt.offsetWidth;
+      opt.classList.add('paper-ripple');
+    }
+    burstAt(e.clientX || W / 2, e.clientY || H / 2, 11);
+    morphNext();
+  }, {passive:true});
+
+  // 监测结果页揭晓，自动变幻为 3D 立体星心并触发庆祝粒子爆发
+  const rv = document.getElementById('resultView');
+  new MutationObserver(records=>{
+    const revealed = records.some(({oldValue})=>oldValue?.split(/\s+/).includes('hidden'));
+    if (!revealed || rv.classList.contains('hidden') || motion.matches) return;
+    morphTo('heart');
+    rv.classList.remove('t3d-stage-pop');
+    void rv.offsetWidth;
+    rv.classList.add('t3d-stage-pop');
+    burstAt(W * .26, H * .24, 16);
+    setTimeout(()=>burstAt(W * .74, H * .32, 16), 220);
+  }).observe(rv, {attributes:true, attributeFilter:['class'], attributeOldValue:true});
+
+  // 主卡片 3D 倾斜与镜面扫光（桌面端平滑响应）
+  const shell = document.querySelector('.shell, .card-shell');
+  window.addEventListener('mousemove', e=>{
+    mx=(e.clientX/W)*2-1; my=(e.clientY/H)*2-1;
+    if(W > 680 && !motion.matches){
+      const r=shell.getBoundingClientRect();
+      if(e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom){
+        const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+        shell.style.setProperty('--mx',(px*100).toFixed(1)+'%');
+        shell.style.setProperty('--my',(py*100).toFixed(1)+'%');
+        shell.style.transform='perspective(1200px) rotateX('+((0.5-py)*2.1).toFixed(2)+'deg) rotateY('+((px-0.5)*2.1).toFixed(2)+'deg)';
+      } else {
+        shell.style.transform='';
+      }
+    }
+  },{passive:true});
+  window.addEventListener('touchmove', e=>{ if(e.touches[0]){ mx=(e.touches[0].clientX/W)*2-1; my=(e.touches[0].clientY/H)*2-1; } },{passive:true});
+
+  function tick(){
+    requestAnimationFrame(tick);
+    if(document.hidden || motion.matches) { ctx.clearRect(0,0,W,H); return; }
+    t+=0.011; smx+=(mx-smx)*0.045; smy+=(my-smy)*0.045;
+    ctx.clearRect(0,0,W,H);
+    const isInk = document.documentElement.getAttribute('data-theme')==='ink';
+    const cols = isInk ? [[218,186,138],[246,226,188],[188,197,209],[199,179,184],[255,250,240]] : [[171,127,79],[195,158,107],[207,157,147],[186,166,144],[248,233,203]];
+    const lineRgb = isInk ? 'rgba(214,182,138,' : 'rgba(190,150,96,';
+
+    const ox=W*(0.2+Math.sin(t*0.38)*0.09), oy=H*(0.15+Math.cos(t*0.34)*0.08);
+    const og=ctx.createRadialGradient(ox,oy,10,ox,oy,Math.max(W,H)*0.48);
+    og.addColorStop(0, isInk ? 'rgba(62,92,150,0.22)' : 'rgba(244,222,194,0.34)');
+    og.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle=og; ctx.fillRect(0,0,W,H);
+
+    const ry=t*0.38+smx*0.65, rx=Math.sin(t*0.25)*0.22-smy*0.45;
+    const cY=Math.cos(ry),sY=Math.sin(ry),cX=Math.cos(rx),sX=Math.sin(rx);
+    const cx=W*(W<580 ? .68 : .81)+smx*20, cy=H*(W<580 ? .81 : .57)+smy*16, fov=500;
+    const proj=new Array(N);
+
+    for(let i=0;i<N;i++){
+      const p=pts[i], tg=targets[i];
+      p.vx=(p.vx+(tg.x+Math.sin(t*1.3+p.ph)*7-p.x)*0.024)*0.86;
+      p.vy=(p.vy+(tg.y+Math.cos(t*1.1+p.ph)*7-p.y)*0.024)*0.86;
+      p.vz=(p.vz+(tg.z+Math.sin(t*0.9+p.ph)*7-p.z)*0.024)*0.86;
+      p.x+=p.vx; p.y+=p.vy; p.z+=p.vz;
+      const x1=p.x*cY-p.z*sY, z1=p.x*sY+p.z*cY;
+      const y2=p.y*cX-z1*sX, z2=p.y*sX+z1*cX;
+      const sc=Math.max(0.2, fov/Math.max(100,fov+z2+250));
+      proj[i]={sx:cx+x1*sc, sy:cy+y2*sc, z:z2, sc, p};
+    }
+
+    for (let i = 0; i < 3; i++) {
+      const phase = Math.sin(t * .32 + i * .55) * H * .027;
+      const p = i * H * .028;
+      ctx.strokeStyle = lineRgb + (isInk ? .2 : .28) + ')';
+      ctx.lineWidth = i === 1 ? 1 : .55;
+      ctx.beginPath();
+      ctx.moveTo(-W * .13, H * .92 + p);
+      ctx.bezierCurveTo(W * .26, H * .78 + phase + p, W * .52, H * 1.06 + phase, W * 1.08, H * .70 + p);
+      ctx.stroke();
+    }
+
+    proj.sort((a,b)=>b.z-a.z);
+    if(isInk) ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<N;i++){
+      const it=proj[i], p=it.p, c=cols[p.ci];
+      const al=(.12 + .20 * Math.max(0, 1 - it.z / 280)) * (.64 + .36 * Math.sin(t * 1.2 + p.ph));
+      const rr=Math.max(.7,p.r*it.sc*.8);
+      const glow=ctx.createRadialGradient(it.sx,it.sy,0,it.sx,it.sy,rr*3);
+      glow.addColorStop(0,'rgba('+c.join(',')+','+al.toFixed(3)+')');
+      glow.addColorStop(.32,'rgba('+c.join(',')+','+(al*.36).toFixed(3)+')');
+      glow.addColorStop(1,'rgba('+c.join(',')+',0)');
+      ctx.fillStyle=glow;
+      ctx.fillRect(it.sx-rr*3,it.sy-rr*3,rr*6,rr*6);
+      if(p.star && it.sc>.55){
+        ctx.strokeStyle='rgba('+c.join(',')+','+(al*.72).toFixed(3)+')';
+        ctx.lineWidth=.55;
+        ctx.beginPath();
+        ctx.moveTo(it.sx-rr*2,it.sy); ctx.lineTo(it.sx+rr*2,it.sy);
+        ctx.moveTo(it.sx,it.sy-rr*3); ctx.lineTo(it.sx,it.sy+rr*3);
+        ctx.stroke();
+      }
+    }
+    for(let i=bursts.length-1;i>=0;i--){
+      const b=bursts[i]; b.x+=b.vx; b.y+=b.vy; b.vy+=0.05; b.life-=0.024;
+      if(b.life<=0){ bursts.splice(i,1); continue; }
+      ctx.fillStyle=lineRgb+(b.life*0.38).toFixed(3)+')';
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r*b.life,0,6.28); ctx.fill();
+    }
+    ctx.globalCompositeOperation='source-over';
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+<!-- LUMINA_3D_EMBED_END -->
+</body>
+</html>

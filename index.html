@@ -1897,6 +1897,156 @@
       border-radius: 50%;
       margin-right: 5px;
     }
+
+    /* ==================== DESIGN SHOWROOM TAB (✨ 设计展厅) ==================== */
+    .ds-hero {
+      background: linear-gradient(135deg, #FBF8F1 0%, #F2EAE0 100%);
+      border: 1px solid #E5DAC8;
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(84, 62, 40, 0.06);
+    }
+    .ds-eyebrow {
+      font-family: Georgia, serif;
+      font-size: 10.5px;
+      letter-spacing: 2px;
+      color: #9A723D;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .ds-title {
+      font-family: Georgia, "Songti SC", "PingFang SC", serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: #2C241D;
+      margin-bottom: 5px;
+    }
+    .ds-sub {
+      font-size: 12.5px;
+      color: #74665A;
+      line-height: 1.6;
+    }
+    .ds-filters {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .ds-chip {
+      border: 1px solid #D9CBB6;
+      background: #FFFFFF;
+      color: #6E6155;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ds-chip.active {
+      background: #1D4536;
+      color: #FAF6EE;
+      border-color: #1D4536;
+    }
+    .ds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 13px;
+      margin-bottom: 18px;
+    }
+    .ds-card {
+      background: #FFFFFF;
+      border: 1px solid #E8DFD2;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 12px 28px rgba(72, 56, 38, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+    .ds-card:hover {
+      transform: translateY(-2px);
+      border-color: #C29656;
+    }
+    .ds-card.ds-featured {
+      border-color: rgba(29, 69, 54, 0.42);
+      background: linear-gradient(180deg, #FFFDF8 0%, #FAF5EC 100%);
+    }
+    .ds-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ds-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #F5EEE2;
+      border: 1px solid #E5D9C7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      flex-shrink: 0;
+    }
+    .ds-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #EEF5F1;
+      color: #1D4536;
+      border: 1px solid #C6DDD1;
+      white-space: nowrap;
+    }
+    .ds-badge.warm {
+      background: #FDF3E3;
+      color: #966B32;
+      border-color: #EBD4AE;
+    }
+    .ds-card h3 {
+      font-family: Georgia, "Songti SC", "PingFang SC", serif;
+      font-size: 16.5px;
+      color: #2C241D;
+      margin: 8px 0 4px;
+    }
+    .ds-card p {
+      font-size: 12.5px;
+      color: #6E6155;
+      line-height: 1.62;
+    }
+    .ds-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .ds-tag {
+      font-size: 10.5px;
+      color: #7D6D5E;
+      background: #F7F2E9;
+      border: 1px solid #EAE0D2;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .ds-open-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: #1D4536;
+      color: #FAF6EE;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .ds-open-btn.dark {
+      background: #2C241D;
+    }
   </style>
 </head>
 <body>
@@ -1909,8 +2059,166 @@
   </div>
 
   <div class="container">
-    <!-- ==================== TAB 1: ARTICLE FINISHED LIBRARY ==================== -->
-    <div id="tabArticles">
+    <!-- ==================== TAB 1: DESIGN SHOWROOM (✨ 高审美 3D 交互设计展厅) ==================== -->
+    <div id="tabDesign" class="an-shell">
+      <div class="ds-hero">
+        <div class="ds-eyebrow">NUYOAH DESIGN SHOWROOM · 3D &amp; EMOTION ATELIER</div>
+        <h1 class="ds-title">✨ 原创 3D 设计与交互作品展厅</h1>
+        <div class="ds-sub">收纳全部已打磨的<strong>风格化低多边形 3D 立体书、法式压花贺卡、一稿双版婚礼请柬、Q 弹果冻小游戏与 12 合 1 心理测试</strong>，手机外网随时点开体验并验收反馈。</div>
+      </div>
+
+      <div class="ds-filters" id="dsFilterRow">
+        <button type="button" class="ds-chip active" data-dcat="all">全部精选 (8)</button>
+        <button type="button" class="ds-chip" data-dcat="lowpoly">🏡 3D 低多边形立体书</button>
+        <button type="button" class="ds-chip" data-dcat="gift">🎂 贺卡与双人回忆</button>
+        <button type="button" class="ds-chip" data-dcat="wedding">💍 婚礼请柬与全案</button>
+        <button type="button" class="ds-chip" data-dcat="play">🍮 小游戏与心理测试</button>
+      </div>
+
+      <div class="ds-grid" id="dsCardGrid">
+        <article class="ds-card ds-featured" data-dcat="lowpoly">
+          <div>
+            <div class="ds-card-top">
+              <div class="ds-ico">🌿</div>
+              <span class="ds-badge">主推 · 纸上花园同款工艺</span>
+            </div>
+            <h3>纸上花园 · 3D 低多边形多语记忆力绘本</h3>
+            <p>真 Three.js 风格化低多边形红瓦木屋、海风灯塔、月光烘焙屋 3 大系列；支持合书/立体弹起、中英日法 4 语种温暖朗读、听音寻宝与 3 步顺序记忆训练 + 宝宝自律花园奖状。</p>
+            <div class="ds-tags">
+              <span class="ds-tag">Three.js 真 3D</span>
+              <span class="ds-tag">4 语种温暖朗读</span>
+              <span class="ds-tag">解锁体验码 KID888</span>
+            </div>
+          </div>
+          <a class="ds-open-btn" href="./showcase/story/">✨ 打开 3D 立体绘本体验 →</a>
+        </article>
+
+        <article class="ds-card ds-featured" data-dcat="lowpoly gift">
+          <div>
+            <div class="ds-card-top">
+              <div class="ds-ico">🏡</div>
+              <span class="ds-badge warm">双模式 · 3D立体 + 压花浮雕</span>
+            </div>
+            <h3>3D 纸上立体低多边形 &amp; 法式烫金压花生日贺卡</h3>
+            <p>一键切换「红瓦花园/蛋糕屋 3D 立体弹起贺卡」与「Ann Nguyen 风烫金压花浮雕卡」，含背面 Q 弹抹茶果冻吹蜡烛烟花、生日零点时间锁，支持一键导出离线纯净 .html 发微信。</p>
+            <div class="ds-tags">
+              <span class="ds-tag">3D 立体翻页贺卡</span>
+              <span class="ds-tag">烫金压花扫光</span>
+              <span class="ds-tag">单文件离线导出</span>
+            </div>
+          </div>
+          <a class="ds-open-btn" href="./showcase/cards-foil/">✨ 打开双模式贺卡工坊 →</a>
+        </article>
+
+        <article class="ds-card" data-dcat="wedding">
+          <div>
+            <div class="ds-card-top">
+              <div class="ds-ico">💍</div>
+              <span class="ds-badge warm">小红书爆款痛点 · 一稿双版</span>
+            </div>
+            <h3>VOW MINI · 一稿双版极简高定电子婚礼请柬</h3>
+            <p>只填 1 次新人信息，同步吐出【发朋友静奢版（法式奶油火漆 / 黑白报刊 / Linear 等轴测细线）】+【发长辈朱砂大字喜庆版】，0 广告带导航复制与宾客回执。</p>
+            <div class="ds-tags">
+              <span class="ds-tag">朋友版 + 长辈版</span>
+              <span class="ds-tag">Linear 等轴测细线</span>
+              <span class="ds-tag">一键导出 .html</span>
+            </div>
+          </div>
+          <a class="ds-open-btn dark" href="./showcase/invite-pro/">✨ 打开一稿双版请柬 →</a>
+        </article>
+
+        <article class="ds-card" data-dcat="play">
+          <div>
+            <div class="ds-card-top">
+              <div class="ds-ico">🍮</div>
+              <span class="ds-badge">海外广告变现 · 零软著</span>
+            </div>
+            <h3>MOCHI &amp; JELLY · 奶油果冻物理合成小游戏</h3>
+            <p>融合 Q 弹软体挤压物理与 9 阶高颜值甜品进化（含抹茶樱桃果冻），支持戳戳弹跳与摇晃果冻罐，已预留激励广告 SDK 桥接，可直接上架 Poki / CrazyGames / Playgama。</p>
+            <div class="ds-tags">
+              <span class="ds-tag">软体 Q 弹物理</span>
+              <span class="ds-tag">激励广告接口</span>
+              <span class="ds-tag">手机竖屏直玩</span>
+            </div>
+          </div>
+          <a class="ds-open-btn dark" href="./showcase/game/">✨ 立刻试玩果冻合成 →</a>
+        </article>
+
+        <article class="ds-card" data-dcat="gift">
+          <div>
+            <div class="ds-card-top">
+              <div class="ds-ico">💝</div>
+              <span class="ds-badge warm">3D 滚动星阵 · 续费复购</span>
+            </div>
+            <h3>OUR ARCHIVE · 拾光双人电子回忆馆</h3>
+            <p>情侣/闺蜜电子回忆录双轨工坊：3D 粒子星阵随章节滚动变幻、密码门、3D 翻转拍立得墙、火漆打字机长信、吹蜡烛烟花、9:16 纯净录屏模式与 .json 周年续更存档。</p>
+            <div class="ds-tags">
+              <span class="ds-tag">3D 星阵变幻</span>
+              <span class="ds-tag">体验码 MEM888</span>
+              <span class="ds-tag">1v1 定制直出</span>
+            </div>
+          </div>
+          <a class="ds-open-btn dark" href="./showcase/memory/">✨ 打开双人电子回忆馆 →</a>
+        </article>
+
+        <article class="ds-card" data-dcat="play">
+          <div>
+            <div class="ds-card-top">
+              <div class="ds-ico">🔮</div>
+              <span class="ds-badge">12 合 1 · 3D 粒子双主题</span>
+            </div>
+            <h3>拾光心理自测馆（12 套独立单文件测试）</h3>
+            <p>女巫、后会友期、原版 90 题 SCL-90、前任复合、恋爱脑、精神内耗、隐藏搞钱天赋等 12 套，支持米白香槟 ↔ 深墨蓝暖砂切换、3D 星阵互动与一键生成分享图。</p>
+            <div class="ds-tags">
+              <span class="ds-tag">12 套单文件</span>
+              <span class="ds-tag">米白/深墨蓝</span>
+              <span class="ds-tag">小红书写想法金句</span>
+            </div>
+          </div>
+          <a class="ds-open-btn dark" href="./showcase/tests/">✨ 打开 12 合 1 测试馆 →</a>
+        </article>
+
+        <article class="ds-card" data-dcat="wedding">
+          <div>
+            <div class="ds-card-top">
+              <div class="ds-ico">📰</div>
+              <span class="ds-badge warm">5 合 1 婚庆自助全案</span>
+            </div>
+            <h3>ATELIER VOW · 执手婚礼高定自助工坊</h3>
+            <p>一处填写新人主档，联动生成复古晨袍报纸（300dpi A3/A4）、智能防超载迎宾座位图、30 项动态倒计时备婚清单、预算雷达、火漆请柬与 4 合 1 纸品套印。</p>
+            <div class="ds-tags">
+              <span class="ds-tag">300dpi 报纸直出</span>
+              <span class="ds-tag">智能排座</span>
+              <span class="ds-tag">体验码 VOW888</span>
+            </div>
+          </div>
+          <a class="ds-open-btn dark" href="./showcase/wedding/">✨ 打开婚礼高定全案 →</a>
+        </article>
+
+        <article class="ds-card" data-dcat="play">
+          <div>
+            <div class="ds-card-top">
+              <div class="ds-ico">📡</div>
+              <span class="ds-badge">3D 轨道雷达 · 每日选品</span>
+            </div>
+            <h3>拾光每日 08:00 虚拟产品灵感雷达</h3>
+            <p>3 层 3D 旋转星象轨道背景，按日期与 5 大种类沉淀小红书/全网心理痛点选品，支持一键复制活人感引流句与开发指令。</p>
+            <div class="ds-tags">
+              <span class="ds-tag">3D 星象轨道</span>
+              <span class="ds-tag">精准心理客群</span>
+            </div>
+          </div>
+          <a class="ds-open-btn dark" href="./showcase/radar/">✨ 打开灵感雷达看板 →</a>
+        </article>
+      </div>
+    </div>
+
+    <!-- ==================== TAB: ARTICLE FINISHED LIBRARY (Moved inside Mine Center) ==================== -->
+    <div id="tabArticles" class="hidden">
+      <div class="mine-back-bar">
+        <button type="button" class="an-pill small" onclick="window.__backToMine && window.__backToMine()">← 返回「我的」</button>
+        <span>个人中心 · 头条新闻文章改写成品库</span>
+      </div>
       <div id="syncBar" class="sync-bar">
         <span id="syncTxt">正在同步最新成品文章...</span>
         <span id="syncTime">--</span>
@@ -3110,12 +3418,19 @@
         </div>
       </div>
 
-      <!-- Folded Toolbox: Image Dedup & Video Dedup -->
+      <!-- Folded Toolbox: Headline Articles, Image Dedup & Video Dedup -->
       <div class="an-card">
         <div class="an-card-head">
-          <span class="an-card-title">🧰 工坊工具箱（按需启用）</span>
-          <span class="an-card-hint">已从底部导航栏收纳至此</span>
+          <span class="an-card-title">🧰 头条新闻与工坊工具箱</span>
+          <span class="an-card-hint">原头条成品已收纳至此</span>
         </div>
+        <button id="openArticlesToolBtn" type="button" class="mine-tool-item" style="border-color:#cbd5e1;background:#f8fafc;">
+          <div>
+            <div style="font-size:14px;font-weight:700;color:#1e293b;">📝 头条新闻文章成品库</div>
+            <div style="font-size:11px;color:#64748b;margin-top:2px;">发头条链接给 AI 改写提取、一键复制图文、管理近 7 天原创文章与去重配图</div>
+          </div>
+          <span style="color:#64748b;font-size:16px;">›</span>
+        </button>
         <button id="openImageToolBtn" type="button" class="mine-tool-item">
           <div>
             <div style="font-size:14px;font-weight:700;color:#1e293b;">🖼️ 配图去重与魔术去水印</div>
@@ -3245,9 +3560,9 @@
 
   <!-- Bottom 5-Tab Navigation -->
   <div class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="articles">
-      <span class="nav-icon">📝</span>
-      <span>文章成品</span>
+    <button type="button" class="nav-btn active" data-tab="design">
+      <span class="nav-icon">✨</span>
+      <span>设计展厅</span>
     </button>
     <button type="button" class="nav-btn" data-tab="analytics">
       <span class="nav-icon">📊</span>
@@ -4838,9 +5153,10 @@
       }
 
       /* ========== Navigation ========== */
-      var activeMainTab = 'articles';
+      var activeMainTab = 'design';
       function switchTab(tab) {
         activeMainTab = tab;
+        if ($('tabDesign')) $('tabDesign').classList.toggle('hidden', tab !== 'design');
         $('tabArticles').classList.toggle('hidden', tab !== 'articles');
         $('tabImages').classList.toggle('hidden', tab !== 'images');
         $('tabVideo').classList.toggle('hidden', tab !== 'video');
@@ -4849,8 +5165,8 @@
         if ($('tabAnalytics')) $('tabAnalytics').classList.toggle('hidden', tab !== 'analytics');
         if ($('tabMine')) $('tabMine').classList.toggle('hidden', tab !== 'mine');
         document.body.classList.toggle('drama-pure-white', tab === 'drama');
-        document.body.classList.toggle('pure-white-canvas', tab === 'analytics' || tab === 'mine');
-        var navHighlight = (tab === 'images' || tab === 'video') ? 'mine' : tab;
+        document.body.classList.toggle('pure-white-canvas', tab === 'design' || tab === 'analytics' || tab === 'mine');
+        var navHighlight = (tab === 'articles' || tab === 'images' || tab === 'video') ? 'mine' : tab;
         var btns = document.querySelectorAll('.nav-btn');
         for (var i = 0; i < btns.length; i++) {
           btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === navHighlight);
@@ -11196,8 +11512,25 @@
         anSelectedDates = matched;
         renderAnalytics();
       };
+      if ($('openArticlesToolBtn')) $('openArticlesToolBtn').onclick = function () { switchTab('articles'); };
       if ($('openImageToolBtn')) $('openImageToolBtn').onclick = function () { switchTab('images'); };
       if ($('openVideoToolBtn')) $('openVideoToolBtn').onclick = function () { switchTab('video'); };
+
+      // Design Showroom category filter
+      var dsChips = document.querySelectorAll('#dsFilterRow .ds-chip');
+      for (var dci = 0; dci < dsChips.length; dci++) {
+        (function (btn) {
+          btn.onclick = function () {
+            var cat = btn.getAttribute('data-dcat') || 'all';
+            for (var k = 0; k < dsChips.length; k++) dsChips[k].classList.toggle('active', dsChips[k] === btn);
+            var cards = document.querySelectorAll('#dsCardGrid .ds-card');
+            for (var c = 0; c < cards.length; c++) {
+              var dc = cards[c].getAttribute('data-dcat') || '';
+              cards[c].classList.toggle('hidden', cat !== 'all' && dc.indexOf(cat) === -1);
+            }
+          };
+        })(dsChips[dci]);
+      }
       if ($('mineSyncNowBtn')) $('mineSyncNowBtn').onclick = function () {
         triggerToutiaoLiveRefresh();
       };
@@ -11554,7 +11887,7 @@
         fetchDramaDashboard(false, true, true);
       }, 60000);
 
-      // Support ?tab=analytics / ?tab=mine / ?tab=drama / ?tab=wechat direct jump
+      // Support ?tab=design / ?tab=articles / ?tab=analytics / ?tab=mine / ?tab=drama / ?tab=wechat direct jump
       try {
         if (location.search.indexOf('tab=drama') !== -1 || location.hash === '#drama') {
           switchTab('drama');
@@ -11564,6 +11897,10 @@
           switchTab('analytics');
         } else if (location.search.indexOf('tab=mine') !== -1 || location.hash === '#mine') {
           switchTab('mine');
+        } else if (location.search.indexOf('tab=articles') !== -1 || location.hash === '#articles') {
+          switchTab('articles');
+        } else {
+          switchTab('design');
         }
       } catch (e) {}
     })();

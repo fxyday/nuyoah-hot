@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OUR ARCHIVE · 拾光双人电子回忆馆 | 情侣 &amp; 闺蜜生日电子回忆录定制工坊</title>
+  <link rel="stylesheet" href="./css/memory.css" />
+  <link rel="stylesheet" href="../css/spatial3d.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">A</span>
+      <div>
+        <h1 class="serif">OUR ARCHIVE · 拾光双人电子回忆馆</h1>
+        <p>自助售卖 + 1v1 高定代做双轨一体 · 可持续追加照片与章节的两人电子回忆录</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <a href="../" class="pill-btn">🎀 盲盒屋</a>
+      <a href="../wedding/" class="pill-btn">💍 婚礼工坊</a>
+      <a href="../tests/" class="pill-btn">🔮 测试 12 合 1</a>
+      <a href="../radar/" class="pill-btn">📡 灵感雷达</a>
+      <button type="button" class="pill-btn" id="enterRecordModeBtn" title="隐藏编辑栏，进入纯净 9:16 手机录屏模式拍抖音/小红书">🎬 拍视频纯净屏</button>
+      <button type="button" class="pill-btn accent" id="memUnlockBtn">🔑 输入激活码</button>
+    </div>
+  </header>
+
+  <button type="button" id="exitRecordModeBtn" class="exit-record-btn hidden">✕ 退出纯净录屏模式</button>
+
+  <main class="workspace">
+    <!-- 左侧：实时真机手机预览台（与最终导出单文件 100% 一致！） -->
+    <section class="phone-stage-col">
+      <div class="stage-head">
+        <div>
+          <h2 class="serif">📱 实时交付真机预览</h2>
+          <span>直接点开里面体验：翻拍立得、拆火漆长信、拆纸条、吹蜡烛放烟花</span>
+        </div>
+        <button type="button" class="btn-secondary" id="refreshPreviewBtn">🔄 刷新特效</button>
+      </div>
+      <div class="iphone-mockup">
+        <div class="iphone-notch"></div>
+        <iframe id="memoryLiveFrame" class="iphone-screen" title="双人电子回忆馆实时预览"></iframe>
+      </div>
+      <p class="stage-tip">✨ 左侧画面与导出给对方的纯净单文件 `.html` 完全一致 · 点顶部「🎬 拍视频纯净屏」可直接录 9:16 爆款视频</p>
+    </section>
+
+    <!-- 右侧：自助定制 & 店主 1v1 快速代做工作台 -->
+    <section class="controls-col">
+      <!-- 01 剧本与配色 -->
+      <div class="ctrl-card">
+        <div class="ctrl-head">
+          <div class="ctrl-head-l"><span class="step-num">01</span><span class="ctrl-title">一键切换场景剧本 &amp; 4 套高定配色</span></div>
+        </div>
+        <div class="chip-row" id="memPresetRow"></div>
+        <div class="chip-row mt-8" id="memThemeRow"></div>
+      </div>
+
+      <!-- 02 主角、计时器、音乐与密码门 -->
+      <div class="ctrl-card">
+        <div class="ctrl-head">
+          <div class="ctrl-head-l"><span class="step-num">02</span><span class="ctrl-title">主角昵称、时光计时器、专属密码门 &amp; 音乐</span></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>送给谁（TA 的昵称）</label><input type="text" id="memToInput" maxlength="16" /></div>
+          <div class="field"><label>署名（你的昵称）</label><input type="text" id="memFromInput" maxlength="16" /></div>
+        </div>
+        <div class="field"><label>首屏大标题</label><input type="text" id="memHeroTitleInput" maxlength="32" /></div>
+        <div class="field"><label>副标题温情导语</label><input type="text" id="memHeroSubInput" maxlength="54" /></div>
+        <div class="row-2">
+          <div class="field"><label>相爱 / 相识起始日期</label><input type="date" id="memStartDateInput" /></div>
+          <div class="field"><label>下一次纪念日/生日日期</label><input type="date" id="memNextDateInput" /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>计时器标题</label><input type="text" id="memTimerPrefixInput" maxlength="20" /></div>
+          <div class="field"><label>专属藏品编号</label><input type="text" id="memArchiveNoInput" maxlength="22" /></div>
+        </div>
+
+        <div class="row-2 mt-8">
+          <div class="field">
+            <label>内置温柔旋律</label>
+            <select id="memSongSelect">
+              <option value="birthday">🎂 温柔八音盒 · 生日快乐</option>
+              <option value="starlight">✨ 星光八音盒 · 治愈系</option>
+              <option value="canon">🎹 星夜琴韵 · 经典浪漫</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>店主高定加项：上传专属 MP3（可选）</label>
+            <label class="btn-secondary" style="text-align:center;cursor:pointer;">
+              🎵 <span id="customAudioLabel">上传客户指定音频 (&lt;3MB)</span>
+              <input type="file" id="memAudioUpload" accept="audio/*" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div style="margin-top:8px;padding:10px 12px;background:var(--soft);border-radius:12px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="memLockToggle" />
+            <span>🔐 开启专属记忆密码门（对方输对暗号才解锁回忆馆）</span>
+          </label>
+          <div id="memLockFields" class="row-2 mt-8 hidden">
+            <div class="field"><label>解锁暗号（如 0520）</label><input type="text" id="memLockCodeInput" maxlength="12" /></div>
+            <div class="field"><label>密码提示语</label><input type="text" id="memLockHintInput" maxlength="36" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 拍立得照片墙（可无限追加更新） -->
+      <div class="ctrl-card">
+        <div class="ctrl-head">
+          <div class="ctrl-head-l"><span class="step-num">03</span><span class="ctrl-title">3D 翻转拍立得墙（支持持续无限新增照片）</span></div>
+          <button type="button" class="btn-secondary" id="addPolaroidBtn">+ 追加新拍立得</button>
+        </div>
+        <div id="polaroidEditList" class="pol-edit-list"></div>
+      </div>
+
+      <!-- 04 时光轴、火漆长信、秘密纸条与彩蛋 -->
+      <div class="ctrl-card">
+        <div class="ctrl-head">
+          <div class="ctrl-head-l"><span class="step-num">04</span><span class="ctrl-title">时光轴、火漆长信、秘密纸条与结尾彩蛋</span></div>
+        </div>
+        <div class="field">
+          <label>高光时光轴（每行一条，格式：<code>日期 | 小标题 | 故事描述</code>，可无限加行）</label>
+          <textarea id="memTimelineInput" rows="4"></textarea>
+        </div>
+        <div class="field">
+          <label>火漆长信标题</label>
+          <input type="text" id="memLetterTitleInput" maxlength="24" />
+        </div>
+        <div class="field">
+          <label>打字机逐字长信正文</label>
+          <textarea id="memLetterBodyInput" rows="5"></textarea>
+        </div>
+        <div class="field">
+          <label>4 枚拆盲盒秘密纸条 / 特权券（每行一条，格式：<code>纸条标题 | 隐藏内容</code>）</label>
+          <textarea id="memSecretsInput" rows="4"></textarea>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>结尾互动彩蛋模式</label>
+            <select id="memEndingModeSelect">
+              <option value="candle">🎂 生日吹蜡烛许愿 + 全屏烟花</option>
+              <option value="dodge">💘 告白/闺蜜调皮闪躲按钮 + 烟花</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>结尾互动提问</label>
+            <input type="text" id="memEndingQInput" maxlength="38" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 05 双轨交付与「持续更新」存档 -->
+      <div class="ctrl-card">
+        <div class="ctrl-head">
+          <div class="ctrl-head-l"><span class="step-num">05</span><span class="ctrl-title">双轨变现交付 · 纯净成品导出 &amp; 续费更新存档</span></div>
+        </div>
+        <button type="button" class="btn-primary" id="exportCleanHtmlBtn">
+          🎁 一键导出【纯净无后台单文件回忆录 .html】（发微信 / 传免费网址）
+        </button>
+        <div class="row-2 mt-8">
+          <button type="button" class="btn-secondary" id="exportBackupJsonBtn">💾 保存回忆存档 (.json 留着明年续更)</button>
+          <label class="btn-secondary" style="text-align:center;cursor:pointer;">
+            📂 导入旧存档 (.json 继续加新回忆)
+            <input type="file" id="importBackupJsonInput" accept="application/json,.json" hidden />
+          </label>
+        </div>
+        <button type="button" class="btn-ghost mt-8" style="width:100%;" id="exportHangTagBtn">
+          🏷 导出 300dpi 奶油香槟实体礼盒吊牌 (.png · 绑蛋糕鲜花上扫码唤醒)
+        </button>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px;">
+          💡 <strong>双份赚钱法：</strong>自助版把本工坊 + 自动发卡密卖 ¥19.9；1v1 高定代做单由你用店主直出模式 3 分钟做好，导出纯净 `.html`（可配自定义 MP3 与 EdgeOne 专属网址）卖 ¥68–¥168，明年周年还能凭 `.json` 存档接续费加页复购！
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>OUR ARCHIVE · 拾光双人电子回忆馆 | 自助自动发货 &amp; 1v1 高定代做双轨引擎</span>
+    <button type="button" class="footer-btn" id="openMemAdminBtn">🔑 店主后台 / 卡密批量生成与免密直出</button>
+  </footer>
+
+  <!-- 弹窗 1：激活码解锁 -->
+  <div id="memUnlockModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close="memUnlockModal">✕</button>
+      <div style="text-align:center;font-size:30px;margin-bottom:6px;">💝</div>
+      <h3>输入【回忆馆专属激活码】</h3>
+      <p class="modal-desc" id="memUnlockGuide"></p>
+      <div class="field">
+        <input type="text" id="memLicenseInput" placeholder="例如：MR9-XXXXXX-XXXX 或体验码 MEM888" style="text-align:center;font-weight:700;letter-spacing:1px;" />
+      </div>
+      <button type="button" class="btn-primary mt-8" id="memVerifyBtn">立即激活解锁 ✨</button>
+      <div id="memLicenseFb" style="text-align:center;font-size:13px;font-weight:700;margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：店主后台（1v1 免密直出 + 自动发货卡密批量生成） -->
+  <div id="memAdminModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <button type="button" class="modal-close" data-close="memAdminModal">✕</button>
+      <h3>🔑 双人电子回忆馆 · 店主双轨经营后台</h3>
+      <div id="memAdminLogin">
+        <p class="modal-desc">输入店主口令（默认 <code>8888</code>）：开启后可免卡密无限次为 1v1 高定客户导出纯净 `.html`，也可批量生成自助版自动发货卡密。</p>
+        <div class="inline-row">
+          <input type="password" id="memAdminPin" placeholder="默认口令 8888" style="flex:1;padding:10px 12px;border:1px solid var(--line-s);border-radius:10px;" />
+          <button type="button" class="btn-primary" style="width:auto;" id="memAdminLoginBtn">进入后台</button>
+        </div>
+      </div>
+      <div id="memAdminDash" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--sage-bg);border:1px solid #BCD3C1;color:var(--sage);padding:10px 14px;border-radius:12px;font-size:13px;margin-bottom:14px;">
+          <strong>✅ 店主免密直出模式已开启（接 1v1 代做高客单可无限极速导出）</strong>
+          <button type="button" class="btn-secondary" id="memResetBuyerBtn">切回未解锁买家视角</button>
+        </div>
+        <div class="field">
+          <label>自助版自动发货卡密类型</label>
+          <select id="memCodeTypeSel">
+            <option value="PASS">💝 永久畅享通卡 (MR9开头 · 适合 ¥19.9–¥29.9 自助无限更新版)</option>
+            <option value="ONCE">🎫 单次体验卡 (MR1开头 · 含3次导出容错，适合 ¥9.9–¥12.9 引流版)</option>
+          </select>
+        </div>
+        <div class="inline-row mt-8" style="flex-wrap:wrap;">
+          <select id="memCodeCountSel" style="padding:8px 12px;border:1px solid var(--line-s);border-radius:10px;">
+            <option value="20">20 张</option>
+            <option value="50" selected>50 张</option>
+            <option value="200">200 张</option>
+          </select>
+          <button type="button" class="btn-primary" style="width:auto;" id="memGenCodesBtn">⚡ 批量生成防伪卡密</button>
+          <button type="button" class="btn-secondary" id="memCopyCodesBtn">📋 复制全部</button>
+          <button type="button" class="btn-secondary" id="memDownloadCodesBtn">📥 导出 .txt</button>
+        </div>
+        <textarea id="memCodesOut" rows="7" readonly class="mt-10" style="width:100%;padding:10px;border:1px solid var(--line-s);border-radius:12px;font-family:Consolas,monospace;font-size:13px;background:var(--bg);"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div id="memToast" class="toast hidden"></div>
+  <script type="module" src="./js/memoryApp.js"></script>
+</body>
+</html>

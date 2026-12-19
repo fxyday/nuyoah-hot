@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ATELIER VOW · 执手婚礼高定自助工坊 | 婚礼报纸 · 智能排座 · 备婚全案 · 火漆请柬 · 全套纸品</title>
+  <link rel="stylesheet" href="./css/wedding.css" />
+  <link rel="stylesheet" href="../css/spatial3d.css" />
+</head>
+<body>
+  <!-- ==================== 受邀宾客独立视图 (#invite=...) ==================== -->
+  <section id="guestInviteView" class="guest-view hidden">
+    <div class="guest-topbar">
+      <span class="countdown-badge" id="guestHeaderBadge">💍 诚挚敬邀 · 婚礼请柬</span>
+      <button type="button" class="pill-btn" id="guestMusicBtn">🎵 播放旋律</button>
+    </div>
+    <div id="guestInviteMount" class="guest-mount"></div>
+    <div style="margin-top:16px;">
+      <a href="./" class="pill-btn" id="guestMakeOwnLink" style="text-decoration:none;display:inline-block;">✨ 我也想免费排版一套婚礼报纸与电子请柬 →</a>
+    </div>
+  </section>
+
+  <!-- ==================== 主工作台：ATELIER VOW 执手婚礼高定自助工坊 ==================== -->
+  <div id="weddingStudioApp">
+    <header class="vow-topbar">
+      <div class="vow-brand">
+        <span class="vow-monogram">V</span>
+        <div>
+          <h1>ATELIER VOW · 执手婚礼高定工坊</h1>
+          <p>一处填写新人主档，全套 5 大婚礼视觉与备婚全案一键生成 · 300dpi 直出打印免改稿</p>
+        </div>
+      </div>
+
+      <nav class="vow-nav" role="tablist">
+        <button type="button" class="vow-tab active" data-tab="gazette"><em>01</em> 复古婚礼报纸</button>
+        <button type="button" class="vow-tab" data-tab="seating"><em>02</em> 智能排座&amp;迎宾图</button>
+        <button type="button" class="vow-tab" data-tab="planner"><em>03</em> 备婚全案&amp;预算</button>
+        <button type="button" class="vow-tab" data-tab="invite"><em>04</em> 火漆电子请柬</button>
+        <button type="button" class="vow-tab" data-tab="stationery"><em>05</em> 全套纸品套印</button>
+      </nav>
+
+      <div class="vow-top-actions">
+        <a href="../" class="pill-btn" style="text-decoration:none;" title="切换到奶油私物盲盒屋">🎀 盲盒屋</a>
+        <button type="button" class="pill-btn is-accent" id="vowUnlockBtn">🔑 输入激活码</button>
+      </div>
+    </header>
+
+    <!-- 统一新人主档信息条（Single Source of Truth） -->
+    <div class="profile-bar-shell">
+      <div class="profile-bar">
+        <div class="profile-summary-left">
+          <img id="profilePhotoThumb" class="profile-thumb" alt="婚纱照主图" />
+          <div class="profile-couple-meta">
+            <strong id="profileSummaryNames">沈知远 &amp; 林初夏</strong>
+            <span id="profileSummaryMeta">2026-10-01 · 悦榕庄海景宴会厅</span>
+          </div>
+          <span class="countdown-badge" id="profileCountdownBadge">距婚礼还有 -- 天</span>
+        </div>
+
+        <div class="theme-picker-inline">
+          <div id="globalThemeBar" class="theme-picker-inline"></div>
+          <label class="pill-btn" style="cursor:pointer;">
+            📷 换婚纱照
+            <input type="file" id="globalHeroPhotoInput" accept="image/*" hidden />
+          </label>
+          <button type="button" class="pill-btn" id="toggleProfileDrawerBtn">✏️ 编辑新人主档</button>
+        </div>
+      </div>
+
+      <!-- 展开式统一主档表单 -->
+      <div id="profileDrawer" class="profile-editor-drawer hidden">
+        <div class="profile-grid">
+          <div class="field">
+            <label>新郎姓名</label>
+            <input type="text" id="profGroomInput" maxlength="16" />
+          </div>
+          <div class="field">
+            <label>新娘姓名</label>
+            <input type="text" id="profBrideInput" maxlength="16" />
+          </div>
+          <div class="field">
+            <label>婚礼日期（自动倒推 30 项截止日）</label>
+            <input type="date" id="profDateInput" />
+          </div>
+          <div class="field">
+            <label>婚宴酒店 / 场地名称</label>
+            <input type="text" id="profVenueInput" maxlength="30" />
+          </div>
+          <div class="field">
+            <label>详细地址（同步报纸与请柬导航）</label>
+            <input type="text" id="profAddressInput" maxlength="48" />
+          </div>
+          <div class="field">
+            <label>婚礼总预算（元 · 联动预算雷达）</label>
+            <input type="number" id="profBudgetInput" min="10000" step="5000" />
+          </div>
+        </div>
+        <div class="inline-row mt-8" style="justify-content:space-between;">
+          <span style="font-size:12px;color:var(--muted);">✨ 所有改动均自动保存在本地浏览器，并实时同步全馆 5 大模块</span>
+          <button type="button" class="btn-secondary" id="closeProfileDrawerBtn">收起主档栏</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 01 复古婚礼晨袍报纸 (The Wedding Gazette) ==================== -->
+    <main id="panelGazette" class="vow-panel active">
+      <div class="two-col">
+        <div class="stage-card">
+          <div class="panel-head">
+            <div>
+              <h2>复古婚礼晨袍报纸 · <em>The Wedding Gazette</em></h2>
+              <p>小红书百万赞爆款单品 · 自动多栏排版，直出 300dpi A3/A4 印刷 PDF，打印店 2 元/张印轻型纸即高级出片</p>
+            </div>
+            <div class="chip-list" id="gazetteFilterBar">
+              <button type="button" class="chip active" data-filter="bw">黑白胶片</button>
+              <button type="button" class="chip" data-filter="sepia">复古暖棕</button>
+              <button type="button" class="chip" data-filter="color">原彩清透</button>
+            </div>
+          </div>
+          <div class="canvas-preview-shell">
+            <canvas id="gazettePreviewCanvas" width="827" height="1170"></canvas>
+          </div>
+        </div>
+
+        <div class="controls-stack">
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <div class="ctrl-head-left"><span class="step-badge">01</span><span class="ctrl-title">一键切换 4 套高内涵主编文案风格</span></div>
+            </div>
+            <div class="chip-list" id="gazetteToneRow"></div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <div class="ctrl-head-left"><span class="step-badge">02</span><span class="ctrl-title">头版主标题 &amp; 恋爱纪实导语</span></div>
+            </div>
+            <div class="field">
+              <label>头版大标题</label>
+              <input type="text" id="gazHeadlineInput" maxlength="38" />
+            </div>
+            <div class="field">
+              <label>头版副标题</label>
+              <input type="text" id="gazSubheadInput" maxlength="46" />
+            </div>
+            <div class="field">
+              <label>我们的爱情故事导语</label>
+              <textarea id="gazStoryInput" rows="4" maxlength="240"></textarea>
+            </div>
+            <div class="field">
+              <label>报尾新人致谢辞</label>
+              <textarea id="gazThankInput" rows="2" maxlength="120"></textarea>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <div class="ctrl-head-left"><span class="step-badge">03</span><span class="ctrl-title">爱情时间线（4 个里程碑，每行 `时间 | 事件`）</span></div>
+            </div>
+            <div class="field">
+              <textarea id="gazTimelineInput" rows="4"></textarea>
+            </div>
+            <div class="ctrl-head mt-12">
+              <div class="ctrl-head-left"><span class="step-badge">04</span><span class="ctrl-title">新人默契快问快答（每行 `问题 | 答案`）</span></div>
+            </div>
+            <div class="field">
+              <textarea id="gazQaInput" rows="4"></textarea>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <button type="button" class="btn-primary" id="exportGazetteA3Btn">🖨️ 导出 300dpi 报纸印刷版 PDF（A3 报刊黄金尺幅）</button>
+            <div class="btn-row-2 mt-8">
+              <button type="button" class="btn-secondary" id="exportGazetteA4Btn">📄 导出 A4 便携 PDF</button>
+              <button type="button" class="btn-secondary" id="exportGazettePngBtn">🖼️ 导出高清原图 PNG</button>
+            </div>
+            <button type="button" class="btn-ghost mt-8" style="width:100%;" id="exportGazetteSampleBtn">💧 免费下载水印预览样张（检验排版清晰度）</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 02 婚礼智能排座 & 高定迎宾座位图海报 ==================== -->
+    <main id="panelSeating" class="vow-panel">
+      <div class="two-col">
+        <div class="stage-card">
+          <div class="panel-head">
+            <div>
+              <h2>迎宾席位总图 · <em>Seating Chart</em></h2>
+              <p>左侧实时排座防超载，右侧自动生成 50×70cm / A3 高定迎宾展板，并同步到电子请柬查座功能</p>
+            </div>
+            <div class="chip-list" id="seatingStyleBar">
+              <button type="button" class="chip active" data-style="arch">法式拱门画廊</button>
+              <button type="button" class="chip" data-style="modern">极简现代直框</button>
+            </div>
+          </div>
+          <div class="canvas-preview-shell">
+            <canvas id="seatingPreviewCanvas" width="900" height="1260"></canvas>
+          </div>
+        </div>
+
+        <div class="controls-stack">
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <div class="ctrl-head-left"><span class="step-badge">01</span><span class="ctrl-title">排座智能诊断 &amp; 一键搜人定位</span></div>
+              <button type="button" class="btn-secondary" id="addSeatTableBtn">+ 新增一桌</button>
+            </div>
+            <div class="seating-stats-bar" id="seatingStatsBar"></div>
+            <div class="inline-row">
+              <input type="text" id="seatingQuickFindInput" placeholder="输入宾客姓名秒查在哪一桌（如：大姨 / 苏苏）" style="flex:1;padding:8px 11px;border:1px solid var(--line-strong);border-radius:10px;font-size:12.5px;" />
+              <span id="seatingQuickFindRes" style="font-size:12px;color:var(--accent-dark);font-weight:700;"></span>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <div class="ctrl-head-left"><span class="step-badge">02</span><span class="ctrl-title">各桌宾客名单管理（空格或逗号分隔姓名）</span></div>
+              <button type="button" class="btn-ghost" id="toggleBulkSeatBtn">📋 批量粘贴导入</button>
+            </div>
+
+            <div id="bulkSeatBox" class="hidden" style="margin-bottom:12px;padding:12px;background:var(--bg);border-radius:12px;border:1px dashed var(--line-strong);">
+              <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px;">每行一桌，格式：<code>桌名 | 分类 | 宾客1 宾客2 宾客3</code></label>
+              <textarea id="bulkSeatTextarea" rows="5" style="width:100%;padding:8px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;"></textarea>
+              <button type="button" class="btn-primary mt-8" id="applyBulkSeatBtn">解析并覆盖全部桌次</button>
+            </div>
+
+            <div id="tableEditorList" class="table-editor-list"></div>
+          </div>
+
+          <div class="ctrl-box">
+            <button type="button" class="btn-primary" id="exportSeatingPdfBtn">🖨️ 导出 300dpi 迎宾座位图展板 PDF（A3 / 50×70cm）</button>
+            <div class="btn-row-2 mt-8">
+              <button type="button" class="btn-secondary" id="exportSeatingPngBtn">🖼️ 导出高清原图 PNG</button>
+              <button type="button" class="btn-ghost" id="exportSeatingSampleBtn">💧 水印预览样张</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 03 备婚倒计时全案 + 当日分钟级总控表 + 科学预算雷达 ==================== -->
+    <main id="panelPlanner" class="vow-panel">
+      <div class="subtab-bar" id="plannerSubtabs">
+        <button type="button" class="chip active" data-sub="checklist">📋 180天动态倒计时备婚清单（30项防坑锦囊）</button>
+        <button type="button" class="chip" data-sub="runsheet">⏱️ 婚礼当日分钟级总控表（可打印分发）</button>
+        <button type="button" class="chip" data-sub="budget">💰 科学婚礼预算分配与超支预警雷达</button>
+      </div>
+
+      <!-- 子模块 3A：动态倒计时备婚清单 -->
+      <div id="subChecklist" class="planner-subpanel">
+        <div class="progress-card">
+          <div>
+            <strong style="font-family:Georgia,'PingFang SC',serif;font-size:18px;">备婚全案执行进度</strong>
+            <p style="font-size:12.5px;color:var(--muted);" id="checklistProgressDesc">已根据婚礼日期自动推算每一项任务的精确建议截止日</p>
+            <div class="progress-track"><div class="progress-fill" id="checklistProgressFill" style="width:0%"></div></div>
+          </div>
+          <div style="text-align:right;">
+            <strong id="checklistPercentLabel" style="font-family:Georgia,monospace;font-size:28px;color:var(--accent-dark);">0%</strong>
+            <div style="font-size:12px;color:var(--muted);" id="checklistCountLabel">已完成 0 / 30 项</div>
+          </div>
+        </div>
+        <div id="checklistPhasesRoot" class="mt-12"></div>
+      </div>
+
+      <!-- 子模块 3B：婚礼当日分钟级总控表 -->
+      <div id="subRunsheet" class="planner-subpanel hidden">
+        <div class="ctrl-box">
+          <div class="ctrl-head" style="flex-wrap:wrap;">
+            <div class="ctrl-head-left">
+              <span class="step-badge">RUN-SHEET</span>
+              <span class="ctrl-title">一键套用 3 套专业策划师成熟流程剧本</span>
+            </div>
+            <div class="chip-list" id="runsheetPresetRow"></div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="runsheet-table">
+              <thead>
+                <tr>
+                  <th style="width:92px;">时间</th>
+                  <th style="width:32%;">核心环节与事项</th>
+                  <th style="width:24%;">责任人 / 团队</th>
+                  <th>备忘与避坑提示</th>
+                  <th style="width:52px;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="runsheetTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="inline-row mt-12" style="justify-content:space-between;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" id="addRunsheetRowBtn">+ 添加一个时间节点</button>
+            <div class="inline-row">
+              <button type="button" class="btn-secondary" id="exportRunsheetPngBtn">🖼️ 导出长图发微信执行群</button>
+              <button type="button" class="btn-primary" style="width:auto;" id="exportRunsheetPdfBtn">🖨️ 导出 300dpi A4 总控打印版 PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子模块 3C：科学预算分配雷达 -->
+      <div id="subBudget" class="planner-subpanel hidden">
+        <div class="budget-layout">
+          <div class="budget-donut-card">
+            <canvas id="budgetDonutCanvas" width="240" height="240"></canvas>
+            <div class="field mt-12" style="text-align:left;">
+              <label>婚礼总预算目标（元）</label>
+              <input type="number" id="budgetTotalInput" min="10000" step="5000" />
+            </div>
+            <p style="font-size:12px;color:var(--muted);text-align:left;margin-top:8px;">
+              左侧环形图依据婚庆行业黄金占比自动给出建议预算；填写右侧实付金额后，实时监控超支风险并自动存盘。
+            </p>
+          </div>
+          <div class="budget-rows-card" id="budgetRowsRoot"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 04 仪式感法式火漆电子请柬 + 宾客查座交付 ==================== -->
+    <main id="panelInvite" class="vow-panel">
+      <div class="two-col">
+        <div class="stage-card">
+          <div class="panel-head">
+            <div>
+              <h2>法式火漆信封电子请柬 · <em>Digital Invitation</em></h2>
+              <p>亲手轻点香槟火漆印章拆封预览 · 内置「宾客输入姓名查桌号」与「一键复制酒店地址」功能</p>
+            </div>
+          </div>
+          <div id="inviteEditorMount"></div>
+        </div>
+
+        <div class="controls-stack">
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <div class="ctrl-head-left"><span class="step-badge">01</span><span class="ctrl-title">定制请柬邀请致辞</span></div>
+            </div>
+            <div class="field">
+              <label>请柬开篇温情寄语</label>
+              <textarea id="invGreetingInput" rows="3" maxlength="120"></textarea>
+            </div>
+            <p style="font-size:12px;color:var(--muted);">
+              ✨ 新人姓名、婚礼日期、酒店地址、婚纱照主图、婚礼日程及所有宾客排座表均自动从主档与前三个模块实时联动，无需重复录入！
+            </p>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <div class="ctrl-head-left"><span class="step-badge">02</span><span class="ctrl-title">生成专属分享链接与离线永久版</span></div>
+            </div>
+            <button type="button" class="btn-primary" id="generateInviteShareBtn">✉️ 生成微信/朋友圈请柬分享链接 &amp; 二维码海报</button>
+            <button type="button" class="btn-secondary mt-8" style="width:100%;" id="downloadOfflineInviteBtn">💌 导出 100% 离线永久单文件请柬 (.html)</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 05 全套婚礼实体纸品一键套印工坊 ==================== -->
+    <main id="panelStationery" class="vow-panel">
+      <div class="two-col">
+        <div class="stage-card">
+          <div class="panel-head">
+            <div>
+              <h2>全套婚礼实体纸品套印 · <em>Stationery Suite</em></h2>
+              <p>同一套视觉基因，一键直出迎宾牌、桌号立牌、伴手礼吊牌与新郎新娘誓言对卡，告别风格割裂</p>
+            </div>
+          </div>
+          <div class="canvas-preview-shell">
+            <canvas id="stationeryPreviewCanvas" width="827" height="1170"></canvas>
+          </div>
+        </div>
+
+        <div class="controls-stack">
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <div class="ctrl-head-left"><span class="step-badge">01</span><span class="ctrl-title">选择要导出的婚礼实体印刷品（4 款套系）</span></div>
+            </div>
+            <div class="stationery-grid" id="stationeryTypeGrid"></div>
+
+            <div id="tableNoPickerBox" class="field mt-12 hidden">
+              <label>桌号牌起始编号（一页 A4 自动排连续 2 桌，如选 1 出 01 &amp; 02 桌）</label>
+              <select id="stationeryTableStartSel">
+                <option value="1">第 01 &amp; 02 桌</option>
+                <option value="3">第 03 &amp; 04 桌</option>
+                <option value="5">第 05 &amp; 06 桌</option>
+                <option value="7">第 07 &amp; 08 桌</option>
+                <option value="9">第 09 &amp; 10 桌</option>
+                <option value="11">第 11 &amp; 12 桌</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <div class="ctrl-head-left"><span class="step-badge">02</span><span class="ctrl-title">纸张印刷落地建议（免踩坑）</span></div>
+            </div>
+            <p style="font-size:12.5px;color:var(--muted);line-height:1.7;">
+              • <strong>法式拱门迎宾牌</strong>：发本地图文/淘宝喷绘店印 <code>50×70cm</code> 或 <code>A3</code> 哑膜 KT 板/磨砂亚克力，约 ¥25~¥45。<br/>
+              • <strong>双面桌号立牌 / 誓言卡</strong>：印 <code>300g 象牙白棉纸或刚古纸</code>，手感堪比千元高定。<br/>
+              • <strong>伴手礼感谢吊牌</strong>：一页 A4 排 6 枚，自带顶部穿丝带打孔定位点。
+            </p>
+          </div>
+
+          <div class="ctrl-box">
+            <button type="button" class="btn-primary" id="exportStationeryPdfBtn">🖨️ 导出当前纸品 300dpi 印刷级 PDF</button>
+            <div class="btn-row-2 mt-8">
+              <button type="button" class="btn-secondary" id="exportStationeryPngBtn">🖼️ 导出高清原图 PNG</button>
+              <button type="button" class="btn-ghost" id="exportStationerySampleBtn">💧 水印预览样张</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="vow-footer">
+      <span>ATELIER VOW · 执手婚礼高定自助工坊 | 全流程自助排版 · 300dpi 直出印刷 · 零二次修改</span>
+      <div class="inline-row">
+        <button type="button" class="footer-link-btn" id="openVowAdminBtn">🔑 店主自动发货卡密后台</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== 弹窗 1：激活码解锁 ==================== -->
+  <div id="vowUnlockModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close="vowUnlockModal">✕</button>
+      <div style="text-align:center;font-size:32px;margin-bottom:6px;">💍</div>
+      <h3>输入【执手专属激活码】</h3>
+      <p class="modal-desc" id="vowUnlockGuideText"></p>
+      <div class="field">
+        <input type="text" id="vowLicenseInput" placeholder="例如：VW9-XXXXXX-XXXX 或体验码 VOW888" style="text-align:center;font-weight:700;letter-spacing:1px;" />
+      </div>
+      <button type="button" class="btn-primary mt-8" id="vowVerifyBtn">立即激活永久畅享 ✨</button>
+      <div id="vowLicenseFeedback" style="text-align:center;font-size:13px;font-weight:700;margin-top:10px;"></div>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);" id="vowShopAccountTip"></p>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 2：电子请柬分享与二维码海报 ==================== -->
+  <div id="vowShareModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <button type="button" class="modal-close" data-close="vowShareModal">✕</button>
+      <h3>✉️ 专属火漆婚礼电子请柬已生成</h3>
+      <p class="modal-desc">转发链接或二维码海报至微信群/朋友圈，宾客点开即可拆火漆信封、复制酒店导航并自助查询桌号：</p>
+      <div class="share-grid">
+        <div>
+          <canvas id="vowSharePosterCvs" width="450" height="640"></canvas>
+          <button type="button" class="btn-secondary mt-8" style="width:100%;" id="vowDownloadPosterBtn">🖼️ 保存请柬二维码海报 (.png)</button>
+        </div>
+        <div>
+          <div class="share-box">
+            <strong>方式一：转发电子请柬链接（内置宾客查座）</strong>
+            <div class="inline-row">
+              <input type="text" id="vowShareUrlInput" readonly style="flex:1;padding:8px 10px;border:1px solid var(--line-strong);border-radius:9px;font-size:12px;" />
+              <button type="button" class="btn-secondary" id="vowCopyUrlBtn">复制</button>
+            </div>
+            <button type="button" class="btn-ghost mt-8" style="width:100%;" id="vowOpenUrlBtn">✉️ 在新窗口以宾客视角预览拆信封</button>
+          </div>
+          <div class="share-box">
+            <strong>方式二：永久离线独立请柬文件 (.html)</strong>
+            <p>不依赖任何网址永不过期，发给长辈或永久珍藏在云盘里都能随时打开查座。</p>
+            <button type="button" class="btn-primary" id="vowModalOfflineBtn">💌 下载单文件离线请柬 (.html)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 3：店主自动发货卡密生成后台 ==================== -->
+  <div id="vowAdminModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <button type="button" class="modal-close" data-close="vowAdminModal">✕</button>
+      <h3>🔑 婚庆工坊 · 店主自动发货卡密批量生成后台</h3>
+      <div id="vowAdminLoginBox">
+        <p class="modal-desc">输入店主口令（默认 <code>8888</code>，可在 <code>wedding/js/weddingLicense.js</code> 修改）：</p>
+        <div class="inline-row">
+          <input type="password" id="vowAdminPinInput" placeholder="输入口令 (默认 8888)" style="flex:1;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;" />
+          <button type="button" class="btn-primary" style="width:auto;" id="vowAdminLoginBtn">进入后台</button>
+        </div>
+      </div>
+      <div id="vowAdminDashBox" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--sage-bg);border:1px solid #C0D4C1;color:var(--sage);padding:10px 14px;border-radius:12px;font-size:13px;margin-bottom:14px;">
+          <strong>✅ 店主直出权限已开启 · 生成卡密可直接导入小红书千帆 / 阿奇索 / 闲鱼自动发货</strong>
+          <button type="button" class="btn-secondary" id="vowResetBuyerBtn">切回未解锁买家视角</button>
+        </div>
+        <div class="field">
+          <label>卡密规格</label>
+          <select id="vowCodeTypeSel">
+            <option value="PASS">💍 全案永久畅享通卡 (VW9开头 · 适合 ¥19.9~¥39.9 主推全套)</option>
+            <option value="ONCE">🎫 单品体验卡 (VW1开头 · 含3次导出容错，适合 ¥9.9 引流款)</option>
+          </select>
+        </div>
+        <div class="inline-row mt-8" style="flex-wrap:wrap;">
+          <select id="vowCodeCountSel" style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:10px;">
+            <option value="20">生成 20 张</option>
+            <option value="50" selected>生成 50 张</option>
+            <option value="200">生成 200 张</option>
+          </select>
+          <button type="button" class="btn-primary" style="width:auto;" id="vowGenCodesBtn">⚡ 批量生成防伪卡密</button>
+          <button type="button" class="btn-secondary" id="vowCopyCodesBtn">📋 复制全部</button>
+          <button type="button" class="btn-secondary" id="vowDownloadCodesBtn">📥 导出 .txt 自动发货包</button>
+        </div>
+        <textarea id="vowCodesOutput" rows="8" readonly class="mt-12" style="width:100%;padding:10px;border:1px solid var(--line-strong);border-radius:12px;font-family:Consolas,monospace;font-size:13px;background:var(--bg);" placeholder="点击批量生成，导入自动发货平台实现 24h 零人工躺赚…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div id="vowToast" class="toast hidden"></div>
+  <script type="module" src="./js/weddingApp.js"></script>
+</body>
+</html>

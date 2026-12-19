@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cream">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>后会友期人格测试 · 你在老友重逢局里是哪一款角色</title>
+  <style>
+    :root, [data-theme="cream"] {
+      --bg: #FAF7F2; --g1: rgba(255,253,248,.96); --g2: rgba(235,223,206,.52);
+      --card: #FFFFFF; --soft: #F4EFE6; --border: #E8DFD2; --border-s: #D4C4AE;
+      --text: #2C2520; --muted: #7C7066; --accent: #B8915E; --accent-soft: rgba(184,145,94,.13);
+      --btn-bg: #2C2520; --btn-text: #FAF7F2; --shadow: 0 18px 46px rgba(84,67,49,.08);
+      --c-bg: #FAF7F2; --c-card: #FFFFFF; --c-text: #2C2520; --c-muted: #7C7066; --c-accent: #B8915E;
+    }
+    [data-theme="ink"] {
+      --bg: #0E1626; --g1: rgba(27,42,70,.86); --g2: rgba(214,182,138,.10);
+      --card: #152035; --soft: #1B2942; --border: rgba(214,182,138,.22); --border-s: rgba(214,182,138,.46);
+      --text: #F7F5F0; --muted: #A9B4C6; --accent: #D6B68A; --accent-soft: rgba(214,182,138,.15);
+      --btn-bg: #D6B68A; --btn-text: #101827; --shadow: 0 22px 54px rgba(0,0,0,.42);
+      --c-bg: #0E1626; --c-card: #162238; --c-text: #F7F5F0; --c-muted: #A9B4C6; --c-accent: #D6B68A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 18% 8%, var(--g1) 0%, transparent 48%), radial-gradient(circle at 86% 90%, var(--g2) 0%, transparent 50%), var(--bg);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding: 18px 16px 38px; line-height: 1.65; transition: background .3s, color .3s;
+    }
+    .hidden { display: none !important; }
+    .top-bar { width: 100%; max-width: 480px; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .top-left { display: flex; align-items: center; gap: 8px; }
+    .home-link { text-decoration: none; font-size: 12px; color: var(--muted); border: 1px solid var(--border-s); background: var(--card); padding: 5px 10px; border-radius: 999px; font-weight: 600; }
+    .home-link:hover { color: var(--text); border-color: var(--accent); }
+    .brand-tag { font-family: Georgia, serif; font-size: 12px; letter-spacing: 1.5px; color: var(--accent); font-weight: 700; }
+    .theme-btn { border: 1px solid var(--border-s); background: var(--card); color: var(--muted); padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .theme-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    .shell { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border); border-radius: 26px; padding: 28px 22px 26px; box-shadow: var(--shadow); }
+    .serif { font-family: Georgia, "Songti SC", "STSong", "PingFang SC", serif; font-weight: 700; letter-spacing: .5px; line-height: 1.35; }
+    .emblem { width: 68px; height: 68px; margin: 4px auto 16px; border-radius: 50%; background: var(--soft); border: 1px solid var(--border-s); display: flex; align-items: center; justify-content: center; }
+
+    .cover { text-align: center; padding: 8px 4px 4px; }
+    .kicker { font-family: Georgia, serif; font-size: 11px; letter-spacing: 2.4px; color: var(--accent); margin-bottom: 9px; font-weight: 700; }
+    .cover h1 { font-size: 26px; margin-bottom: 11px; }
+    .cover p { font-size: 14px; color: var(--muted); max-width: 345px; margin: 0 auto 20px; }
+    .pills { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .pill { font-size: 12px; color: var(--muted); background: var(--soft); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; }
+
+    .btn-primary { width: 100%; border: none; background: var(--btn-bg); color: var(--btn-text); padding: 14px 20px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform .15s; }
+    .btn-primary:active { transform: scale(.985); }
+    .btn-secondary { width: 100%; border: 1px solid var(--border-s); background: transparent; color: var(--text); padding: 12px 14px; border-radius: 13px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .btn-secondary:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .quiz-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+    .quiz-top strong { font-family: Georgia, monospace; color: var(--accent); font-size: 13.5px; }
+    .rail { height: 5px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-bottom: 22px; }
+    .fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .26s ease; }
+    .q-title { font-size: 18.5px; margin-bottom: 18px; min-height: 52px; }
+    .opt-list { display: flex; flex-direction: column; gap: 11px; }
+    .opt-btn { width: 100%; text-align: left; background: var(--soft); border: 1.5px solid var(--border); color: var(--text); border-radius: 15px; padding: 14px 15px; font-size: 14px; line-height: 1.5; cursor: pointer; display: flex; align-items: flex-start; gap: 11px; transition: all .16s; }
+    .opt-btn:hover, .opt-btn.picked { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-k { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--border-s); font-family: Georgia, serif; font-size: 12px; color: var(--accent); display: inline-flex; align-items: center; justify-content: center; margin-top: 2px; font-weight: 700; }
+    .quiz-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 14px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--muted); }
+    .back-btn { border: none; background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
+    .back-btn:disabled { opacity: .35; cursor: default; }
+
+    .res-head { text-align: center; padding-bottom: 18px; border-bottom: 1px dashed var(--border); }
+    .res-name { font-size: 27px; margin: 4px 0 6px; }
+    .res-sub { font-family: Georgia, serif; font-style: italic; font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+    .match-pill { display: inline-flex; align-items: baseline; gap: 7px; background: var(--accent-soft); border: 1px solid var(--border-s); padding: 6px 18px; border-radius: 999px; margin-bottom: 13px; }
+    .match-pill span { font-size: 12.5px; color: var(--muted); }
+    .match-pill strong { font-family: Georgia, monospace; font-size: 21px; color: var(--accent); }
+    .tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; }
+    .tag { font-size: 12px; padding: 4px 11px; border-radius: 999px; background: var(--soft); border: 1px solid var(--border); color: var(--muted); }
+
+    .dim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; background: var(--soft); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin: 18px 0; }
+    .dim-item { font-size: 12px; }
+    .dim-top { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 5px; }
+    .dim-top strong { color: var(--text); font-family: Georgia, monospace; }
+    .dim-rail { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .dim-rail div { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .sec-list { display: flex; flex-direction: column; gap: 12px; margin: 18px 0; }
+    .sec-card { background: var(--soft); border: 1px solid var(--border); border-radius: 15px; padding: 14px 16px; }
+    .sec-label { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 5px; }
+    .sec-card p { font-size: 13.5px; line-height: 1.72; }
+
+    .quote-box { background: var(--accent-soft); border: 1px solid var(--border-s); border-radius: 16px; padding: 16px; text-align: center; margin: 18px 0 20px; }
+    .quote-box small { display: block; font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 1.4px; margin-bottom: 6px; }
+    .quote-box p { font-family: Georgia, "Songti SC", serif; font-size: 15px; font-weight: 700; line-height: 1.6; }
+
+    .btn-stack { display: flex; flex-direction: column; gap: 10px; }
+    .btn-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .foot { margin-top: 16px; font-size: 11.5px; color: var(--muted); text-align: center; max-width: 460px; opacity: .85; }
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 99; }
+  </style>
+  <!-- QUIZ_PAPER_START -->
+  <style>
+/* Champagne paper, line-engraved corners and reflected light */
+:root {
+  --paper: #fdfaf2;
+  --paper-edge: #f1e8d7;
+  --gold-ink: #846441;
+  --press: #9c7650;
+  --paper-cta: #554032;
+  --letter-serif: Georgia, "Songti SC", STSong, "Noto Serif CJK SC", SimSun, serif;
+  --settle: cubic-bezier(.16,1,.3,1);
+}
+[data-theme="ink"] {
+  --paper: #192638;
+  --paper-edge: #111d30;
+  --gold-ink: #dfc59c;
+  --press: #d8b780;
+  --paper-cta: #d5b484;
+}
+body {
+  background: radial-gradient(ellipse at 13% -13%, var(--paper) 12%, transparent 60%),
+    radial-gradient(ellipse at 100% 91%, var(--paper-edge), transparent 62%), var(--bg);
+  padding: clamp(26px, 6vh, 64px) 22px 64px;
+}
+body::before {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .035;
+  content: "";
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h180v180H0z' filter='url(%23paper)'/%3E%3C/svg%3E") 0 0 / 180px 180px;
+}
+:is(.top-bar,.top-strip), :is(.shell,.card-shell) { max-width: 570px; }
+:is(.top-bar,.top-strip) { margin-bottom: 18px; gap: 8px; min-height: 36px; }
+.top-left { min-width: 0; gap: 10px; }
+:is(.brand-tag,.top-strip .kicker-chip) {
+  color: var(--gold-ink); font-weight: 500; font-size: 10px;
+  letter-spacing: .10em; line-height: 1.3; white-space:nowrap;
+}
+.brand-tag svg { flex: none; }
+.home-link, :is(#themeBtn,#themeToggleBtn) {
+  white-space: nowrap; flex: none; color: var(--text,var(--ink));
+  padding: 6px 10px; font-size: 11px; line-height: 1.4;
+  font-weight: 500; border-color: var(--border);
+  background: color-mix(in srgb, var(--paper) 63%, transparent);
+}
+:is(.shell,.card-shell) {
+  position: relative;
+  isolation: isolate;
+  border-radius: 11px;
+  padding: 30px;
+  background: linear-gradient(145deg, var(--paper), color-mix(in srgb,var(--paper) 83%,var(--paper-edge))) !important;
+  box-shadow: 0 28px 64px -45px color-mix(in srgb,var(--press) 65%,transparent), 0 2px 5px -4px #33251c70;
+}
+:is(.shell,.card-shell)::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  pointer-events: none;
+  z-index: -1;
+  color: var(--press);
+  opacity: .56;
+  border: 1px solid color-mix(in srgb,currentColor 32%,transparent);
+  background:
+    linear-gradient(currentColor,currentColor) 3px 3px/23px 1px,
+    linear-gradient(currentColor,currentColor) 3px 3px/1px 23px,
+    linear-gradient(currentColor,currentColor) calc(100% - 3px) 3px/23px 1px,
+    linear-gradient(currentColor,currentColor) calc(100% - 3px) 3px/1px 23px,
+    linear-gradient(currentColor,currentColor) 3px calc(100% - 3px)/23px 1px,
+    linear-gradient(currentColor,currentColor) 3px calc(100% - 3px)/1px 23px,
+    linear-gradient(currentColor,currentColor) calc(100% - 3px) calc(100% - 3px)/23px 1px,
+    linear-gradient(currentColor,currentColor) calc(100% - 3px) calc(100% - 3px)/1px 23px;
+  background-repeat: no-repeat;
+}
+#coverView { position:relative; isolation:isolate; padding:26px 0 14px; }
+#coverView::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  width:min(100%,290px); height:142px; top:15px; left:50%;
+  transform:translateX(-50%); opacity:.43; background:var(--press);
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 142'%3E%3Cpath fill='none' stroke='black' stroke-width='.6' d='M14 116L31 92 59 103 82 80M210 49l25-13 27 11 14-19M35 58H68M221 111h38'/%3E%3Cpath d='M32 88l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM235 31l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM54 48l2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM245 101l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap) {
+  position: relative;
+  width: 116px; height: 116px;
+  margin: 0 auto 29px;
+  background: radial-gradient(circle, var(--paper), color-mix(in srgb,var(--paper-edge) 62%,transparent));
+  border: 1px solid color-mix(in srgb,var(--press) 30%,transparent);
+  box-shadow: 0 0 52px -18px var(--press), inset 0 0 28px -21px var(--press);
+  animation: paperBreathe 7s ease-in-out infinite;
+}
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap)::before {
+  content:""; position:absolute; inset:8px; border:1px solid var(--border);
+  border-radius:50%; opacity:.9; animation:none;
+}
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap)::after {
+  content:""; position:absolute; width:142%; height:55%; border:1px solid var(--press);
+  border-radius:50%; transform:rotate(-28deg); opacity:.4; z-index:-1; pointer-events:none;
+}
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap) svg { width:49%; height:49%; }
+#coverView :is(.emblem-wrap,.emblem,.sigil-wrap) { isolation:isolate; }
+@keyframes paperBreathe {
+  50% { box-shadow:0 0 64px -18px var(--press),inset 0 0 35px -18px var(--press); }
+}
+#coverView :is(.cover-kicker,.kicker), :is(.res-kicker,.quiz-step-num) {
+  color: var(--gold-ink); font-weight: 500; letter-spacing: .22em;
+}
+#coverView h1, #questionTitle, .q-title, .q-text, #resName, .res-title, .res-label {
+  font-family: var(--letter-serif);
+  font-weight: 500;
+  text-wrap: balance;
+}
+#coverView h1 {
+  font-size: clamp(28px, 8vw, 46px);
+  line-height: 1.33;
+  letter-spacing: .035em;
+  margin: 12px auto 16px;
+}
+#coverView h1 span { display:block; }
+#coverView h1 small { display:block; font-size:.57em; margin-bottom:5px; color:var(--gold-ink); }
+#coverView :is(.cover-desc,.cover-sub,.cover-copy,p) { line-height:1.85; max-width:34ch; }
+#coverView :is(.cover-meta-pills,.pills,.pill-row) { gap:5px 0; margin:24px 0 24px; }
+:is(.meta-pill,#coverView .pill) {
+  padding:0 8px; border:0; border-radius:0; background:transparent; font-size:11px;
+}
+:is(.meta-pill,#coverView .pill) + :is(.meta-pill,#coverView .pill) { border-left:1px solid var(--border); }
+:is(.primary-btn,.btn-primary,.btn-main,.secondary-btn,.btn-secondary) {
+  border-radius:999px; font-weight:500; letter-spacing:.055em;
+}
+:is(.primary-btn,.btn-primary,.btn-main) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--press) 64%,transparent),
+    inset 0 0 0 4px var(--paper-cta);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--paper-cta) 94%,var(--press)),var(--paper-cta));
+}
+#startBtn { min-height:50px; }
+#quizView { padding:12px 0 6px; }
+#quizView :is(.progress-rail,.rail) { height:2px; margin-bottom:20px; }
+#quizView :is(.progress-bar,.fill) { background:var(--press); }
+#quizView :is(#questionTitle,.q-title,.q-text) {
+  margin-bottom:22px; min-height:0; font-size:clamp(20px,5.3vw,27px); line-height:1.58; text-wrap:pretty;
+}
+#quizView :is(#optionList,.opts) { gap:10px; }
+:is(.opt-btn,.scale-btn) {
+  position:relative; isolation:isolate; overflow:hidden;
+  border-width:1px; border-radius:6px; background:color-mix(in srgb,var(--paper) 77%,var(--paper-edge));
+}
+.opt-btn { min-height:48px; padding:11px 12px; align-items:center; line-height:1.65; }
+.opt-btn > span:last-child { text-wrap:balance; }
+.opt-btn :is(.opt-key,.opt-k) { margin-top:0; }
+@media (hover:none) {
+  :is(.opt-btn,.scale-btn):hover:not(.is-picked,.picked,.active) { border-color:var(--border); transform:none; background:color-mix(in srgb,var(--paper) 77%,var(--paper-edge)); }
+}
+:is(.opt-key,.opt-k) { width:24px; height:24px; color:var(--gold-ink); flex:none; }
+:is(.opt-btn,.scale-btn)::after {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(circle at var(--ripple-x,50%) var(--ripple-y,50%),
+    color-mix(in srgb,var(--press) 45%,transparent),transparent 67%);
+  transform:scale(.3); opacity:0; pointer-events:none;
+}
+:is(.opt-btn,.scale-btn).paper-ripple::after { animation:paperRipple .34s var(--settle); }
+@keyframes paperRipple { 12%{opacity:.95} 100%{transform:scale(1.7);opacity:0} }
+
+:is(.result-head,.res-head,.res-top) { padding:13px 0 22px; border-bottom:1px solid var(--border); }
+:is(#resName,.res-label) { font-size:clamp(30px,9vw,48px); line-height:1.3; }
+:is(.match-ring-row,.match-pill,.prob-badge) { background:transparent; border-color:var(--border); }
+:is(.match-ring-row,.match-pill,.prob-badge) strong { color:var(--gold-ink); font-weight:500; }
+:is(.trait-grid,.dim-grid,.dims) { padding:14px 0; background:transparent; border:0; border-radius:0; }
+:is(.trait-bar-bg,.dim-rail) { height:2px; }
+:is(.portrait-blocks,.sec-list) { gap:0; }
+:is(.portrait-card,.sec-card) {
+  border:0; border-top:1px solid var(--border); border-radius:0; background:none; padding:14px 0;
+}
+:is(.portrait-label,.sec-label,.share-quote-kicker,.quote-box small) { color:var(--gold-ink); }
+:is(.share-quote-box,.quote-box) { border:1px solid var(--border); border-radius:4px; background:var(--accent-soft); }
+:is(.foot-note,.foot,.footer-note) { position:relative; z-index:2; max-width:45ch; }
+.t3d-morph-pill { border-color:var(--border); color:var(--gold-ink); font-size:10.5px; }
+.toast { top:auto; bottom:26px; max-width:calc(100% - 28px); width:max-content; font-size:12px; }
+body:has(#resultView:not(.hidden)) .t3d-morph-pill {
+  position:relative; right:auto; bottom:auto; margin-top:12px;
+}
+#resultView:has(.result-head, .res-head, .res-top) { display:flex; flex-direction:column; }
+#resultView :is(.action-stack,.btn-stack) { display:contents; }
+#resultView :is(#saveCardBtn,#savePngBtn) { order:1; margin:2px 0 8px; min-height:48px; }
+#resultView :is(.portrait-blocks,.sec-list,.share-quote-box,.quote-box,.quote-card,.action-row-2,.btn-2) { order:2; }
+#resultView :is(.action-row-2,.btn-2) { margin-top:4px; }
+@media (max-width:580px) {
+  body { padding-inline:16px; }
+  :is(.shell,.card-shell) { padding:25px; }
+  .brand-tag { letter-spacing:.07em; font-size:9.5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #coverView :is(.emblem-wrap,.emblem,.sigil-wrap), .emblem-wrap::before, .t3d-stage-pop,
+  :is(.opt-btn,.scale-btn).paper-ripple::after { animation:none; }
+}
+  </style>
+  <!-- QUIZ_PAPER_END -->
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-left">
+      <a href="./index.html" class="home-link">← 合集</a>
+      <span class="brand-tag">NO.02 · REUNION ROLE</span>
+    </div>
+    <button type="button" class="theme-btn" id="themeBtn">☾ 切换深墨蓝</button>
+  </div>
+
+  <main class="shell">
+    <section id="coverView" class="cover">
+      <div class="emblem" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><rect x="11" y="15" width="26" height="20" rx="4" stroke="var(--accent)" stroke-width="1.9"/><path d="M18 15v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3" stroke="var(--accent)" stroke-width="1.8"/><circle cx="19" cy="25" r="2.2" fill="var(--accent)"/><circle cx="29" cy="25" r="2.2" fill="var(--accent)"/><path d="M19 30c2 1.8 8 1.8 10 0" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+      <div class="kicker">FRIENDSHIP REUNION ARCHETYPE</div>
+      <h1 class="serif">后会友期人格测试：你在老友重逢局里像谁？</h1>
+      <p>一场久违的老友结伴出行，最容易照出每个人在友情里的本真站位。12 道真实旅途与聚会情境题，测出你专属的老友角色（聚焦性格与相处风格，不虚构任何节目原话）。</p>
+      <div class="pills">
+        <span class="pill">12 道场景直觉题</span>
+        <span class="pill">约 1 分钟出结果</span>
+        <span class="pill">6 类老友相处原型</span>
+      </div>
+      <button type="button" class="btn-primary" id="startBtn">测测我在老友局里的角色 →</button>
+    </section>
+
+    <section id="quizView" class="hidden">
+      <div class="quiz-top">
+        <span>按第一直觉作答最准</span>
+        <strong id="stepNum">01 / 12</strong>
+      </div>
+      <div class="rail"><div class="fill" id="progBar" style="width:8%"></div></div>
+      <h2 class="serif q-title" id="qTitle"></h2>
+      <div class="opt-list" id="optList"></div>
+      <div class="quiz-foot">
+        <button type="button" class="back-btn" id="prevBtn">← 返回上一题</button>
+        <span>点选后自动进入下一题</span>
+      </div>
+    </section>
+
+    <section id="resultView" class="hidden">
+      <div class="res-head">
+        <div class="emblem" style="width:52px;height:52px;margin-bottom:10px;" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><rect x="11" y="15" width="26" height="20" rx="4" stroke="var(--accent)" stroke-width="1.9"/><path d="M18 15v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3" stroke="var(--accent)" stroke-width="1.8"/><circle cx="19" cy="25" r="2.2" fill="var(--accent)"/><circle cx="29" cy="25" r="2.2" fill="var(--accent)"/><path d="M19 30c2 1.8 8 1.8 10 0" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div class="kicker">YOUR REUNION ROLE · 你的友情角色</div>
+        <h2 class="serif res-name" id="resName"></h2>
+        <div class="res-sub" id="resSub"></div>
+        <div class="match-pill">
+          <span>角色契合度</span>
+          <strong id="resMatch"></strong>
+        </div>
+        <div class="tags" id="resTags"></div>
+      </div>
+
+      <div class="dim-grid" id="dimGrid"></div>
+      <div class="sec-list" id="portraitList"></div>
+
+      <div class="quote-box">
+        <small>✦ 直接截图发群 / 朋友圈分享一句 ✦</small>
+        <p id="resShareQuote"></p>
+      </div>
+
+      <div class="btn-stack">
+        <button type="button" class="btn-primary" id="saveCardBtn">↓ 生成分享卡片 PNG</button>
+        <div class="btn-2">
+          <button type="button" class="btn-secondary" id="copyBtn">📋 复制发群文案</button>
+          <button type="button" class="btn-secondary" id="restartBtn">🔄 再测一次</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot">本测试聚焦老友重聚与结伴旅行中的性格角色共鸣，不虚构节目台词 · 欢迎发到闺蜜/好友群对照</p>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const TEST = {"code":"NO.02 · REUNION ROLE","title":"后会友期人格测试：你在老友重逢局里像谁？","cardHeader":"NO.02 · FRIENDSHIP REUNION PERSONALITY","filePrefix":"后会友期人格测试","mode":"archetype","dims":[{"key":"anchor","label":"控场靠谱度","max":26},{"key":"spark","label":"气氛热场力","max":26},{"key":"care","label":"细节照料值","max":26},{"key":"wit","label":"清醒观察力","max":26}],"questions":[{"q":"老友群突然有人提议“周末一起去海边住两晚”，你的第一反应是？","opts":[{"t":"立刻拉个小清单看车票、民宿和天气，帮大家把大框架定稳","s":{"anchor":3,"care":1}},{"t":"第一个在群里发语音欢呼，开始安利拍照点和夜宵摊","s":{"spark":3}},{"t":"悄悄记住谁晕车、谁忌口，顺手在包里多塞几样应急小物","s":{"care":3}},{"t":"先笑着围观大家热烈讨论，等方案差不多了给出最关键的一条建议","s":{"wit":3,"anchor":1}}]},{"q":"出发当天集合，有位朋友睡过头迟到了二十分钟，你会怎么处理？","opts":[{"t":"冷静重算后面行程时间，把最不耽误大家的备选路线安排好","s":{"anchor":3}},{"t":"先拍张大家等待的搞笑合照发群里活跃气氛，让对方别太愧疚","s":{"spark":3,"care":1}},{"t":"顺手帮对方买杯热咖啡和三明治，见面先问一句有没有吃早饭","s":{"care":3}},{"t":"嘴上轻描淡写调侃一句“主角压轴登场”，帮大家把尴尬轻轻揭过","s":{"wit":3,"spark":1}}]},{"q":"几个人围坐在一起吃晚饭聊天，突然出现三秒钟冷场时，你通常会？","opts":[{"t":"顺势开启一个大家都能参与的共同回忆或明天安排","s":{"anchor":3}},{"t":"立刻抛出一个自带笑点的近况趣事，把笑声重新点燃","s":{"spark":3}},{"t":"给大家添水夹菜，温柔问问最安静那位朋友最近过得怎么样","s":{"care":3}},{"t":"不觉得冷场尴尬，自在吃口菜，安静反而很舒服","s":{"wit":3}}]},{"q":"旅途中原定最想去的网红店突然临时闭店，你的状态更接近？","opts":[{"t":"两分钟内翻出提前备好的 Plan B 餐厅，带队无缝转场","s":{"anchor":3}},{"t":"“太好了！刚好顺路探索旁边那条看着超有意思的小巷！”","s":{"spark":3}},{"t":"先确认大家累不累、饿不饿，优先找个能坐下歇脚的地方","s":{"care":3}},{"t":"觉得旅途本来就该有小意外，随手拍张紧闭的店门当纪念","s":{"wit":3}}]},{"q":"大家晚上窝在客厅玩真心话或聊近况，你最容易扮演的角色是？","opts":[{"t":"掌握节奏的人，聊太沉重时会稳稳把话题拉回温暖频道","s":{"anchor":3,"care":1}},{"t":"接梗最快的气氛发动机，总能把普通故事讲出画面感","s":{"spark":3}},{"t":"最专注的倾听者，记住每个人的情绪波动并递上纸巾或拥抱","s":{"care":3}},{"t":"平时话不多，但一开口就是直击本质的温柔金句","s":{"wit":3}}]},{"q":"给全员拍大合照时，你通常站在什么位置或做什么？","opts":[{"t":"提前看好光线机位、数好三二一，确保每个人都没闭眼","s":{"anchor":3}},{"t":"负责喊口号摆搞怪动作，把大家的真笑全都逗出来","s":{"spark":3}},{"t":"主动站在边上帮大家理头发、看衣服领子有没有翻折","s":{"care":3}},{"t":"悄悄用手机抓拍大家没看镜头时最松弛自然的瞬间","s":{"wit":3,"care":1}}]},{"q":"两位好朋友因为一个小决定意见不合，气氛有点微妙时，你会？","opts":[{"t":"直接提出一个折中又公平的解决方案，让两边都有台阶下","s":{"anchor":3}},{"t":"插科打诨打个圆场，用幽默把紧绷的空气瞬间化开","s":{"spark":3}},{"t":"私下分别安抚两边的感受，不让任何一个人心里留疙瘩","s":{"care":3}},{"t":"保持中立客观，等情绪降温两分钟后再说出大家都能接受的事实","s":{"wit":3}}]},{"q":"这趟旅行结束回家后，老友们最常在群里夸你的一句话是？","opts":[{"t":"“有你在出门真的完全不用带脑子，太有安全感了！”","s":{"anchor":3}},{"t":"“和你一起出门笑到肚子痛，没你这趟绝对少一半灵魂！”","s":{"spark":3}},{"t":"“你怎么连我随口提过的小喜好都记得啊，太暖了吧！”","s":{"care":3}},{"t":"“你拍的图和说的话永远最戳心，和你待着一点都不累。”","s":{"wit":3}}]},{"q":"在一段真正长久的老友关系里，你最看重的是？","opts":[{"t":"关键时刻互相托底、说到做到的踏实感","s":{"anchor":3}},{"t":"凑在一起永远能肆无忌惮大笑、共享鲜活快乐","s":{"spark":3}},{"t":"彼此惦记、不用多说也能照顾对方脆弱面的温柔","s":{"care":3}},{"t":"哪怕半年不联系，再见面依然不尴尬、精神同频的松弛","s":{"wit":3}}]},{"q":"如果大家在海边安静看日落，你此刻脑海里想的是？","opts":[{"t":"“等会儿天黑起风了，得记得提醒大家添件外套再回民宿。”","s":{"anchor":2,"care":2}},{"t":"“好想大喊一声，把今年所有烦恼全丢进海里！”","s":{"spark":3}},{"t":"“真好啊，希望身边这几个重要的人一直都健健康康的。”","s":{"care":3}},{"t":"“什么话都不用说，这一刻本身就已经足够值得记住很久。”","s":{"wit":3}}]},{"q":"老友之间发生误会，你通常更倾向怎样修复？","opts":[{"t":"直接约出来把话摊开说清楚，问题解决了关系才更牢","s":{"anchor":3}},{"t":"主动带杯奶茶笑着破冰，不让小事过夜","s":{"spark":3,"care":1}},{"t":"写一段真诚温和的长消息，先表达在意再解释原因","s":{"care":3}},{"t":"给彼此一点消化空间，等情绪平稳后再坦诚对话","s":{"wit":3}}]},{"q":"如果把你们这群老友的相处拍成一档慢综艺，你的定位更像？","opts":[{"t":"稳住全队节奏、人人信赖的主心骨","s":{"anchor":3}},{"t":"自带笑点与热度的阳光破冰官","s":{"spark":3}},{"t":"默默记挂每个人冷暖的后勤治愈官","s":{"care":3}},{"t":"看似佛系却总能贡献高光金句的灵魂观察员","s":{"wit":3}}]}],"outcomes":[{"key":"anchor","name":"全队定海神针","sub":"The Steady Captain","tags":["靠谱天花板","自带安全感","统筹主心骨"],"t1":"01 · 你在老友局里的真实站位","p1":"你是那种一出现就能让全员瞬间松一口气的人。不一定嗓门最大，但只要遇到突发状况、行程卡壳或气氛僵持，大家的眼神总会下意识看向你。","t2":"02 · 友情里最稀缺的闪光点","p2":"你把“在乎”都落实在了行动里——提前看路线、稳住大局、关键时刻替朋友兜底。和你一起出门旅行，大家只管安心享受风景就好。","t3":"03 · 给靠谱大人的温柔提醒","p3":"习惯照顾全局的你，偶尔也可以理直气壮地当一回“甩手掌柜”。在真正爱你的人面前，你不需要时刻完美周全，放松依赖一次也很好。","share":"测出我在老友重逢局里是【全队定海神针】🧳 难怪每次出门攻略、订房、兜底全是我，朋友只负责带嘴和拍照哈哈哈哈！"},{"key":"spark","name":"热场小太阳担当","sub":"The Warm Catalyst","tags":["天然破冰机","快乐感染力","氛围灵魂"],"t1":"01 · 你在老友局里的真实站位","p1":"你是整场重聚里最鲜活的能量源。哪怕大家很久没见有点生疏，只要你笑出声、抛出一两个梗，整个房间的温度就会立刻升回当年最熟络的样子。","t2":"02 · 友情里最稀缺的闪光点","p2":"你的乐观并不是没心没肺，而是懂得用轻松化解沉重。你能让拘谨的朋友自在融入，也能把普通的一顿晚饭变成多年后大家依然津津乐道的名场面。","t3":"03 · 给小太阳的温柔提醒","p3":"不必每次聚会都逼自己一直输出快乐。就算哪天你累了、只想安静靠在沙发上听大家说话，真正懂你的老友依然会无比喜欢你。","share":"测出来我是老友局里的【热场小太阳担当】☀️ 怪不得每次聚会少了我大家就说差点意思，本气氛组组长申请加鸡腿！"},{"key":"care","name":"细腻情绪后勤官","sub":"The Gentle Caretaker","tags":["细节记住狂","温柔接住力","满分治愈"],"t1":"01 · 你在老友局里的真实站位","p1":"你有一双能看见所有微小情绪的眼睛。谁悄悄累了、谁不敢吃辣、谁笑完眼神里藏着一点心事，别人都没察觉时，你已经不动声色地照顾周全了。","t2":"02 · 友情里最稀缺的闪光点","p2":"你的关心从不刻意张扬，却像温水一样让人踏实上瘾。很多朋友可能嘴上没说，但心里早就把你排进了“人生最值得托付心事”的名单第一位。","t3":"03 · 给温柔治愈官的提醒","p3":"照顾大家感受的时候，别忘了也问问自己今天开心吗、累不累。你的善意值得被同样细腻地回馈。","share":"测出来我是【细腻情绪后勤官】🍵 怎么连我包里常备纸巾和创可贴都被看穿了，老友局隐形守护神就是我吧！"},{"key":"wit","name":"清醒金句观察员","sub":"The Poetic Observer","tags":["松弛不内耗","一语中的","灵魂共鸣"],"t1":"01 · 你在老友局里的真实站位","p1":"你不是话最密的人，但往往是整场聚会里最有记忆点的人。你带着一点温和的幽默感和松弛的审美眼光，安静观察着一切，开口往往就是让全场拍案叫绝的金句。","t2":"02 · 友情里最稀缺的闪光点","p2":"和你相处几乎没有任何社交压力——不必硬聊、不必迎合，哪怕并肩沉默吹风都很自在。当朋友陷入执念时，你淡淡的一句话常常就能帮对方醍醐灌顶。","t3":"03 · 给灵魂观察员的提醒","p3":"你其实比外表看起来更重感情。偶尔也可以多把心里的偏爱说出口，朋友听到你的夸奖和想念，会开心很久的。","share":"测出来我是【清醒金句观察员】📷 平时话不多，一开口直接封神，老友局里最松弛的灵魂观察位拿捏了！"},{"key":"keeper","name":"全能兜底守护者","sub":"The Warm Pillar","tags":["外稳内柔","行动派偏爱","挚友首选"],"t1":"01 · 你在老友局里的真实站位","p1":"你同时兼顾了清晰的行动力与极致的细腻关怀，既是旅途里最靠谱的决策者，也是深夜最让人安心的倾听者，几乎是老友群里公认的宝藏存在。","t2":"02 · 友情里最稀缺的闪光点","p2":"你既能帮朋友解决实际难题，又懂得保护对方的自尊与情绪。和你成为朋友，是一件越久越觉得幸运的长期主义好事。","t3":"03 · 给宝藏守护者的提醒","p3":"把一半用来照料别人的细致，也留给自己的日常。你值得被朋友们宠着走一程。","share":"测出来我是【全能兜底守护者】🤍 既能定方案又能照顾情绪，这不就是友情界的六边形战士嘛！"},{"key":"breeze","name":"松弛感梗王旅伴","sub":"The Breezy Soul","tags":["幽默高级感","零压力相处","快乐清醒"],"t1":"01 · 你在老友局里的真实站位","p1":"你把热场幽默和清醒通透揉得恰到好处——既能随时接梗带飞氛围，又绝不会让人觉得用力过猛或聒噪，是所有人最想拉上同行的神仙旅伴。","t2":"02 · 友情里最稀缺的闪光点","p2":"你自带一种轻盈的人生哲学，再大的糟心事到了你嘴里都能变成好笑的段子，陪朋友笑着笑着就把难关跨过去了。","t3":"03 · 给神仙旅伴的提醒","p3":"继续保持这份自由鲜活的磁场，你的好人缘和好运气都藏在你的松弛感里。","share":"测出来我是【松弛感梗王旅伴】🌬️ 既好笑又不累人，欢迎各位朋友排队预约我当下一趟旅行搭子！"}],"comboMap":{"anchor_care":"keeper","spark_wit":"breeze"}};
+    const THEME_KEY = 'muse_test_theme';
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem(THEME_KEY, t);
+      document.getElementById('themeBtn').textContent = t === 'cream' ? '☾ 切换深墨蓝' : '○ 切回米白';
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'cream');
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'cream' ? 'ink' : 'cream');
+    });
+
+    let cur = 0;
+    let picks = [];
+    let currentRes = null;
+
+    const coverView = document.getElementById('coverView');
+    const quizView = document.getElementById('quizView');
+    const resultView = document.getElementById('resultView');
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function renderQuestion() {
+      const item = TEST.questions[cur];
+      document.getElementById('stepNum').textContent = String(cur + 1).padStart(2, '0') + ' / ' + TEST.questions.length;
+      document.getElementById('progBar').style.width = Math.round(((cur + 1) / TEST.questions.length) * 100) + '%';
+      document.getElementById('qTitle').textContent = item.q;
+      document.getElementById('prevBtn').disabled = cur === 0;
+
+      const list = document.getElementById('optList');
+      list.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn' + (picks[cur] === i ? ' picked' : '');
+        b.innerHTML = '<span class="opt-k">' + letters[i] + '</span><span>' + opt.t + '</span>';
+        b.addEventListener('click', () => {
+          picks[cur] = i;
+          b.classList.add('picked');
+          setTimeout(() => {
+            if (cur < TEST.questions.length - 1) { cur++; renderQuestion(); }
+            else finishQuiz();
+          }, 140);
+        });
+        list.appendChild(b);
+      });
+    }
+
+    function finishQuiz() {
+      const totals = {};
+      TEST.dims.forEach(d => { totals[d.key] = 0; });
+      let scoreSum = 0;
+
+      picks.forEach((oi, qi) => {
+        const opt = TEST.questions[qi].opts[oi];
+        if (!opt) return;
+        if (typeof opt.v === 'number') scoreSum += opt.v;
+        if (opt.s) {
+          Object.entries(opt.s).forEach(([k, v]) => { totals[k] = (totals[k] || 0) + v; });
+        }
+      });
+
+      let outcome, matchPct;
+      if (TEST.mode === 'score') {
+        outcome = TEST.outcomes.find(o => scoreSum >= o.minScore) || TEST.outcomes[TEST.outcomes.length - 1];
+        const [lo, hi] = outcome.matchRange;
+        const span = Math.max(1, (outcome.maxScore || 36) - outcome.minScore);
+        const ratio = Math.max(0, Math.min(1, (scoreSum - outcome.minScore) / span));
+        matchPct = Math.round(lo + (hi - lo) * ratio);
+      } else {
+        const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+        const [topK, topV] = sorted[0];
+        const [secK, secV] = sorted[1] || [topK, 0];
+        let key = topK;
+        if (topV - secV <= 3) {
+          const pair = [topK, secK].sort().join('_');
+          if (TEST.comboMap[pair]) key = TEST.comboMap[pair];
+        }
+        outcome = TEST.outcomes.find(o => o.key === key) || TEST.outcomes[0];
+        matchPct = Math.min(98, Math.max(82, Math.round(78 + (topV / 34) * 22)));
+      }
+
+      const dimPcts = TEST.dims.map(d => ({
+        label: d.label,
+        val: Math.min(97, Math.max(24, Math.round(22 + ((totals[d.key] || 0) / (d.max || 26)) * 75)))
+      }));
+
+      currentRes = { outcome, matchPct, dimPcts };
+
+      document.getElementById('resName').textContent = outcome.name;
+      document.getElementById('resSub').textContent = outcome.sub;
+      document.getElementById('resMatch').textContent = matchPct + '%';
+      document.getElementById('resTags').innerHTML = (outcome.tags || []).map(t => '<span class="tag"># ' + t + '</span>').join('');
+
+      document.getElementById('dimGrid').innerHTML = dimPcts.map(d =>
+        '<div class="dim-item"><div class="dim-top"><span>' + d.label + '</span><strong>' + d.val + '%</strong></div><div class="dim-rail"><div style="width:' + d.val + '%"></div></div></div>'
+      ).join('');
+
+      document.getElementById('portraitList').innerHTML =
+        '<div class="sec-card"><div class="sec-label">' + outcome.t1 + '</div><p>' + outcome.p1 + '</p></div>' +
+        '<div class="sec-card"><div class="sec-label">' + outcome.t2 + '</div><p>' + outcome.p2 + '</p></div>' +
+        '<div class="sec-card"><div class="sec-label">' + outcome.t3 + '</div><p>' + outcome.p3 + '</p></div>';
+
+      document.getElementById('resShareQuote').textContent = '“' + outcome.share + '”';
+
+      quizView.classList.add('hidden');
+      resultView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function paintPaperFrame(ctx, width, height, bg, paper, gold) {
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+      const wash = ctx.createLinearGradient(30, 44, width, height);
+      wash.addColorStop(0, paper);
+      wash.addColorStop(.67, paper);
+      wash.addColorStop(1, bg);
+      ctx.fillStyle = wash;
+      ctx.fillRect(38, 38, width - 76, height - 76);
+      ctx.save();
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = .55;
+      ctx.strokeRect(38.5, 38.5, width - 77, height - 77);
+      ctx.globalAlpha = .25;
+      ctx.strokeRect(51.5, 51.5, width - 103, height - 103);
+      ctx.globalAlpha = .62;
+      for (const [x, y, sx, sy] of [[45, 45, 1, 1], [width - 45, 45, -1, 1],
+        [45, height - 45, 1, -1], [width - 45, height - 45, -1, -1]]) {
+        ctx.beginPath();
+        ctx.moveTo(x + sx * 36, y);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x, y + sy * 36);
+        ctx.stroke();
+      }
+      ctx.translate(width / 2, 88);
+      ctx.globalAlpha = .57;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 61, 17, -.22, 0, 2 * Math.PI);
+      ctx.moveTo(-120, 0); ctx.lineTo(-72, 0);
+      ctx.moveTo(72, 0); ctx.lineTo(120, 0);
+      ctx.stroke();
+      ctx.fillStyle = gold;
+      [[0, 0, 15], [-84, 0, 4], [84, 0, 4], [42, -18, 5], [-37, 14, 5]].forEach(([x, y, size]) => {
+        ctx.beginPath();
+        ctx.moveTo(x, y - size);
+        ctx.quadraticCurveTo(x + 1, y - 1, x + size, y);
+        ctx.quadraticCurveTo(x + 1, y + 1, x, y + size);
+        ctx.quadraticCurveTo(x - 1, y + 1, x - size, y);
+        ctx.quadraticCurveTo(x - 1, y - 1, x, y - size);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function downloadShareCard() {
+      if (!currentRes) return;
+      const { outcome, matchPct, dimPcts } = currentRes;
+      const st = getComputedStyle(document.documentElement);
+      const bg = st.getPropertyValue('--paper-edge').trim();
+      const card = st.getPropertyValue('--paper').trim();
+      const ink = st.getPropertyValue('--c-text').trim();
+      const muted = st.getPropertyValue('--c-muted').trim();
+      const accent = st.getPropertyValue('--gold-ink').trim();
+
+      const W = 900, H = 1360;
+      const cvs = document.createElement('canvas');
+      cvs.width = W; cvs.height = H;
+      const ctx = cvs.getContext('2d');
+
+      paintPaperFrame(ctx, W, H, bg, card, accent);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accent; ctx.font = '500 19px Georgia, serif'; ctx.letterSpacing = '2px';
+      ctx.fillText(TEST.cardHeader, W / 2, 142);
+
+      ctx.letterSpacing = '0px';
+      ctx.fillStyle = ink; ctx.font = '400 58px Georgia, "Songti SC", STSong, SimSun, serif';
+      ctx.fillText(outcome.name, W / 2, 234, 660);
+
+      ctx.fillStyle = muted; ctx.font = 'italic 500 25px Georgia, "PingFang SC", serif';
+      ctx.fillText(outcome.sub + '  ·  ' + matchPct + '%', W / 2, 290);
+
+      ctx.fillStyle = accent; ctx.font = '600 23px "PingFang SC", sans-serif';
+      ctx.fillText((outcome.tags || []).map(t => '#' + t).join('    '), W / 2, 344);
+
+      ctx.textAlign = 'left';
+      dimPcts.forEach((d, idx) => {
+        const bx = 110 + (idx % 2) * 356;
+        const by = 414 + Math.floor(idx / 2) * 72;
+        ctx.fillStyle = muted; ctx.font = '600 22px "PingFang SC", sans-serif';
+        ctx.fillText(d.label + '  ' + d.val + '%', bx, by);
+        ctx.fillStyle = 'rgba(184,145,94,0.22)'; ctx.fillRect(bx, by + 14, 310, 3);
+        ctx.fillStyle = accent; ctx.fillRect(bx, by + 14, 310 * (d.val / 100), 3);
+      });
+
+      const drawWrap = (text, x, y, maxW, lh, maxL) => {
+        let ln = '', c = 0;
+        for (const ch of Array.from(text)) {
+          if (ctx.measureText(ln + ch).width > maxW && ln && !'，。；：！？、）】」』'.includes(ch)) {
+            ctx.fillText(ln, x, y + c * lh); c++; ln = ch;
+            if (c >= maxL) return y + c * lh;
+          } else ln += ch;
+        }
+        if (ln && c < maxL) { ctx.fillText(ln, x, y + c * lh); c++; }
+        return y + c * lh;
+      };
+
+      let py = 586;
+      [[outcome.t1, outcome.p1], [outcome.t2, outcome.p2], [outcome.t3, outcome.p3]].forEach(([t, body]) => {
+        ctx.fillStyle = accent; ctx.font = '700 22px "PingFang SC", sans-serif'; ctx.fillText(t, 110, py);
+        py += 35;
+        ctx.fillStyle = ink; ctx.font = '500 22px "PingFang SC", sans-serif';
+        py = drawWrap(body, 110, py, W - 220, 35, 4) + 24;
+      });
+
+      // 摘录采用细线分隔，保持金句和落款独立可读。
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = .48;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(108, 1092); ctx.lineTo(384, 1092);
+      ctx.moveTo(516, 1092); ctx.lineTo(W - 108, 1092);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accent;
+      ctx.font = '22px Georgia, serif';
+      ctx.fillText('✧', W / 2, 1100);
+      ctx.fillStyle = ink;
+      ctx.font = '500 27px Georgia, "Songti SC", STSong, SimSun, serif';
+      drawWrap('“' + outcome.share + '”', W / 2, 1150, W - 240, 38, 2);
+
+      ctx.fillStyle = muted; ctx.font = '500 18px "PingFang SC", sans-serif';
+      ctx.fillText(TEST.title + ' · 测完发给朋友看看你们的默契对照', W / 2, 1272);
+
+      const a = document.createElement('a');
+      a.download = TEST.filePrefix + '_' + outcome.name + '.png';
+      a.href = cvs.toDataURL('image/png');
+      a.click();
+      showToast('🖼️ 高清分享卡片已保存！');
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      cur = 0; picks = [];
+      coverView.classList.add('hidden'); resultView.classList.add('hidden'); quizView.classList.remove('hidden');
+      renderQuestion();
+    });
+    document.getElementById('prevBtn').addEventListener('click', () => { if (cur > 0) { cur--; renderQuestion(); } });
+    document.getElementById('saveCardBtn').addEventListener('click', downloadShareCard);
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      if (currentRes) navigator.clipboard?.writeText(currentRes.outcome.share).then(() => showToast('📋 已复制发群分享文案！'));
+    });
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      cur = 0; picks = [];
+      resultView.classList.add('hidden'); coverView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+<!-- LUMINA_3D_EMBED_START -->
+<style>
+  #t3dCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
+  .top-bar,.top-strip,.shell,.card-shell{position:relative;z-index:2}
+  .shell{
+    background:color-mix(in srgb, var(--card) 82%, transparent);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    transform-style:preserve-3d;
+    transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,background .3s ease!important;
+  }
+  .shell::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--press) 10%,transparent),transparent 49%,transparent 70%);
+    transition:opacity .28s ease;z-index:3;
+  }
+  .shell:hover::after{opacity:1}
+  .emblem-wrap{position:relative;animation:t3dFloat 5s ease-in-out infinite;box-shadow:0 10px 26px var(--accent-soft)}
+  .emblem-wrap::before{
+    content:"";position:absolute;inset:-6px;border-radius:50%;border:1px dashed var(--accent);opacity:.48;
+    animation:t3dSpin 20s linear infinite;
+  }
+  @keyframes t3dFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes t3dSpin{to{transform:rotate(360deg)}}
+  .opt-btn,.scale-btn{transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,background .2s!important}
+  .opt-btn:hover,.scale-btn:hover{transform:translateY(-1px)}
+  .t3d-stage-pop{animation:t3dPop .48s cubic-bezier(.22,1,.36,1)}
+  @keyframes t3dPop{from{opacity:.15;transform:perspective(900px) rotateX(6deg) translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .t3d-morph-pill{
+    position:fixed;right:14px;bottom:14px;z-index:60;
+    display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+    border:1px solid var(--border-strong, var(--border));
+    background:color-mix(in srgb, var(--paper) 93%, transparent);backdrop-filter:blur(8px);
+    color:var(--accent);font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .t3d-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+</style>
+<canvas id="t3dCanvas" aria-hidden="true"></canvas>
+<button type="button" class="t3d-morph-pill" id="t3dMorphBtn" title="点击变幻 3D 粒子星阵"><span class="t3d-dot"></span><span id="t3dMorphTxt">3D · ✦ 星环</span></button>
+<script>
+(function(){
+  const cvs=document.getElementById('t3dCanvas'), ctx=cvs.getContext('2d');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let W=window.innerWidth, H=window.innerHeight, dpr=Math.min(1.75,window.devicePixelRatio||1);
+  function resize(){ W=window.innerWidth; H=window.innerHeight; dpr=Math.min(1.75,window.devicePixelRatio||1); cvs.width=Math.round(W*dpr); cvs.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
+  resize(); window.addEventListener('resize', resize);
+
+  const N = W < 560 ? 74 : 112;
+  const SHAPES = ['torus','lotus','helix','sphere','heart'];
+  const NAMES = {torus:'3D · ✦ 星环',lotus:'3D · ❀ 花冠',helix:'3D · 〰 螺旋',sphere:'3D · ◎ 星象',heart:'3D · ♡ 星心'};
+  let sIdx = 0, curShape = SHAPES[0];
+
+  function makeTargets(sh){
+    const sc = W < 560 ? 0.64 : 0.96, out=[];
+    for(let i=0;i<N;i++){
+      const u=i/N, phi=Math.acos(1-2*(i+0.5)/N), th=Math.PI*(1+Math.sqrt(5))*i;
+      let x=0,y=0,z=0;
+      if(sh==='torus'){ const a=u*31.4, b=(i%18)/18*6.28, R=192*sc, r=52*sc; x=(R+r*Math.cos(b))*Math.cos(a); y=(R+r*Math.cos(b))*Math.sin(a)*0.66; z=r*Math.sin(b)*1.38; }
+      else if(sh==='lotus'){ const ly=i%3, pt=ly===0?6:(ly===1?8:10), a=u*18.85, rad=(84+ly*56+44*Math.sin(pt*a))*sc; x=Math.cos(a)*rad; z=Math.sin(a)*rad; y=(Math.cos(pt*a)*38+(ly-1)*42)*sc; }
+      else if(sh==='helix'){ const st=i%2===0?1:-1, a=(u-0.5)*15.5, R=138*sc; x=Math.cos(a)*R*st; y=(u-0.5)*340*sc; z=Math.sin(a)*R*st; }
+      else if(sh==='heart'){ const a=u*6.28, ly=((i%7)-3)/3, sp=1-Math.abs(ly)*0.24; x=16*Math.pow(Math.sin(a),3)*10.5*sp*sc; y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*10.5*sp*sc; z=ly*78*sc; }
+      else { const R=(i%6===0?225:166)*sc; x=R*Math.sin(phi)*Math.cos(th); y=R*Math.cos(phi); z=R*Math.sin(phi)*Math.sin(th); }
+      if(i%6===0){ x*=1.4; y*=1.34; z*=1.3; }
+      out.push({x,y,z});
+    }
+    return out;
+  }
+
+  let targets = makeTargets(curShape);
+  const pts = Array.from({length:N},(_,i)=>({x:(Math.random()-0.5)*460,y:(Math.random()-0.5)*420,z:(Math.random()-0.5)*320,vx:0,vy:0,vz:0,r:1.5+(i%4)*0.72,ci:i%5,ph:Math.random()*6.28,star:i%7===0}));
+  const bursts = [];
+  let mx=0,my=0,smx=0,smy=0,t=0;
+
+  function burstAt(x,y,cnt=18){
+    for(let i=0;i<cnt;i++){
+      const a=Math.random()*6.28, sp=1.4+Math.random()*4.4;
+      bursts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.5,life:1,r:2+Math.random()*2.6,star:i%3===0});
+    }
+    if(bursts.length>200) bursts.splice(0,bursts.length-200);
+  }
+
+  function morphTo(name){
+    curShape = name; sIdx = Math.max(0, SHAPES.indexOf(name));
+    targets = makeTargets(name);
+    for(let i=0;i<N;i++){ const a=(i/N)*6.28; pts[i].vx+=Math.cos(a)*12; pts[i].vy+=(Math.random()-0.5)*10; pts[i].vz+=Math.sin(a)*12; }
+    const lb=document.getElementById('t3dMorphTxt'); if(lb) lb.textContent=NAMES[name]||name;
+  }
+  function morphNext(){ sIdx=(sIdx+1)%SHAPES.length; morphTo(SHAPES[sIdx]); }
+
+  document.getElementById('t3dMorphBtn')?.addEventListener('click',e=>{ e.stopPropagation(); morphNext(); burstAt(e.clientX||W-60,e.clientY||H-40,22); });
+  setInterval(()=>{ if(!document.hidden && !motion.matches) morphNext(); }, 10500);
+
+  // 点击答题选项时触发星尘爆发 + 3D 星阵变幻 + 题目微动效
+  document.addEventListener('click', e=>{
+    const opt = e.target?.closest?.('.opt-btn, .scale-btn, #startBtn');
+    if (!opt || motion.matches) return;
+    if (opt.matches('.opt-btn, .scale-btn')) {
+      const bounds = opt.getBoundingClientRect();
+      opt.style.setProperty('--ripple-x', e.detail ? e.clientX - bounds.left + 'px' : '50%');
+      opt.style.setProperty('--ripple-y', e.detail ? e.clientY - bounds.top + 'px' : '50%');
+      opt.classList.remove('paper-ripple');
+      void opt.offsetWidth;
+      opt.classList.add('paper-ripple');
+    }
+    burstAt(e.clientX || W / 2, e.clientY || H / 2, 11);
+    morphNext();
+  }, {passive:true});
+
+  // 监测结果页揭晓，自动变幻为 3D 立体星心并触发庆祝粒子爆发
+  const rv = document.getElementById('resultView');
+  new MutationObserver(records=>{
+    const revealed = records.some(({oldValue})=>oldValue?.split(/\s+/).includes('hidden'));
+    if (!revealed || rv.classList.contains('hidden') || motion.matches) return;
+    morphTo('heart');
+    rv.classList.remove('t3d-stage-pop');
+    void rv.offsetWidth;
+    rv.classList.add('t3d-stage-pop');
+    burstAt(W * .26, H * .24, 16);
+    setTimeout(()=>burstAt(W * .74, H * .32, 16), 220);
+  }).observe(rv, {attributes:true, attributeFilter:['class'], attributeOldValue:true});
+
+  // 主卡片 3D 倾斜与镜面扫光（桌面端平滑响应）
+  const shell = document.querySelector('.shell, .card-shell');
+  window.addEventListener('mousemove', e=>{
+    mx=(e.clientX/W)*2-1; my=(e.clientY/H)*2-1;
+    if(W > 680 && !motion.matches){
+      const r=shell.getBoundingClientRect();
+      if(e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom){
+        const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+        shell.style.setProperty('--mx',(px*100).toFixed(1)+'%');
+        shell.style.setProperty('--my',(py*100).toFixed(1)+'%');
+        shell.style.transform='perspective(1200px) rotateX('+((0.5-py)*2.1).toFixed(2)+'deg) rotateY('+((px-0.5)*2.1).toFixed(2)+'deg)';
+      } else {
+        shell.style.transform='';
+      }
+    }
+  },{passive:true});
+  window.addEventListener('touchmove', e=>{ if(e.touches[0]){ mx=(e.touches[0].clientX/W)*2-1; my=(e.touches[0].clientY/H)*2-1; } },{passive:true});
+
+  function tick(){
+    requestAnimationFrame(tick);
+    if(document.hidden || motion.matches) { ctx.clearRect(0,0,W,H); return; }
+    t+=0.011; smx+=(mx-smx)*0.045; smy+=(my-smy)*0.045;
+    ctx.clearRect(0,0,W,H);
+    const isInk = document.documentElement.getAttribute('data-theme')==='ink';
+    const cols = isInk ? [[218,186,138],[246,226,188],[188,197,209],[199,179,184],[255,250,240]] : [[171,127,79],[195,158,107],[207,157,147],[186,166,144],[248,233,203]];
+    const lineRgb = isInk ? 'rgba(214,182,138,' : 'rgba(190,150,96,';
+
+    const ox=W*(0.2+Math.sin(t*0.38)*0.09), oy=H*(0.15+Math.cos(t*0.34)*0.08);
+    const og=ctx.createRadialGradient(ox,oy,10,ox,oy,Math.max(W,H)*0.48);
+    og.addColorStop(0, isInk ? 'rgba(62,92,150,0.22)' : 'rgba(244,222,194,0.34)');
+    og.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle=og; ctx.fillRect(0,0,W,H);
+
+    const ry=t*0.38+smx*0.65, rx=Math.sin(t*0.25)*0.22-smy*0.45;
+    const cY=Math.cos(ry),sY=Math.sin(ry),cX=Math.cos(rx),sX=Math.sin(rx);
+    const cx=W*(W<580 ? .68 : .81)+smx*20, cy=H*(W<580 ? .81 : .57)+smy*16, fov=500;
+    const proj=new Array(N);
+
+    for(let i=0;i<N;i++){
+      const p=pts[i], tg=targets[i];
+      p.vx=(p.vx+(tg.x+Math.sin(t*1.3+p.ph)*7-p.x)*0.024)*0.86;
+      p.vy=(p.vy+(tg.y+Math.cos(t*1.1+p.ph)*7-p.y)*0.024)*0.86;
+      p.vz=(p.vz+(tg.z+Math.sin(t*0.9+p.ph)*7-p.z)*0.024)*0.86;
+      p.x+=p.vx; p.y+=p.vy; p.z+=p.vz;
+      const x1=p.x*cY-p.z*sY, z1=p.x*sY+p.z*cY;
+      const y2=p.y*cX-z1*sX, z2=p.y*sX+z1*cX;
+      const sc=Math.max(0.2, fov/Math.max(100,fov+z2+250));
+      proj[i]={sx:cx+x1*sc, sy:cy+y2*sc, z:z2, sc, p};
+    }
+
+    for (let i = 0; i < 3; i++) {
+      const phase = Math.sin(t * .32 + i * .55) * H * .027;
+      const p = i * H * .028;
+      ctx.strokeStyle = lineRgb + (isInk ? .2 : .28) + ')';
+      ctx.lineWidth = i === 1 ? 1 : .55;
+      ctx.beginPath();
+      ctx.moveTo(-W * .13, H * .92 + p);
+      ctx.bezierCurveTo(W * .26, H * .78 + phase + p, W * .52, H * 1.06 + phase, W * 1.08, H * .70 + p);
+      ctx.stroke();
+    }
+
+    proj.sort((a,b)=>b.z-a.z);
+    if(isInk) ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<N;i++){
+      const it=proj[i], p=it.p, c=cols[p.ci];
+      const al=(.12 + .20 * Math.max(0, 1 - it.z / 280)) * (.64 + .36 * Math.sin(t * 1.2 + p.ph));
+      const rr=Math.max(.7,p.r*it.sc*.8);
+      const glow=ctx.createRadialGradient(it.sx,it.sy,0,it.sx,it.sy,rr*3);
+      glow.addColorStop(0,'rgba('+c.join(',')+','+al.toFixed(3)+')');
+      glow.addColorStop(.32,'rgba('+c.join(',')+','+(al*.36).toFixed(3)+')');
+      glow.addColorStop(1,'rgba('+c.join(',')+',0)');
+      ctx.fillStyle=glow;
+      ctx.fillRect(it.sx-rr*3,it.sy-rr*3,rr*6,rr*6);
+      if(p.star && it.sc>.55){
+        ctx.strokeStyle='rgba('+c.join(',')+','+(al*.72).toFixed(3)+')';
+        ctx.lineWidth=.55;
+        ctx.beginPath();
+        ctx.moveTo(it.sx-rr*2,it.sy); ctx.lineTo(it.sx+rr*2,it.sy);
+        ctx.moveTo(it.sx,it.sy-rr*3); ctx.lineTo(it.sx,it.sy+rr*3);
+        ctx.stroke();
+      }
+    }
+    for(let i=bursts.length-1;i>=0;i--){
+      const b=bursts[i]; b.x+=b.vx; b.y+=b.vy; b.vy+=0.05; b.life-=0.024;
+      if(b.life<=0){ bursts.splice(i,1); continue; }
+      ctx.fillStyle=lineRgb+(b.life*0.38).toFixed(3)+')';
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r*b.life,0,6.28); ctx.fill();
+    }
+    ctx.globalCompositeOperation='source-over';
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+<!-- LUMINA_3D_EMBED_END -->
+</body>
+</html>

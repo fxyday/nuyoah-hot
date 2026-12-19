@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cream">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>拾光心理自测馆 · 12 合 1 高审美单文件心理与人格测评合集</title>
+  <style>
+    :root, [data-theme="cream"] {
+      --bg: #FAF7F2; --g1: rgba(255,253,248,.96); --g2: rgba(235,223,206,.5);
+      --card: #FFFFFF; --soft: #F4EFE6; --border: #E8DFD2; --border-s: #D4C4AE;
+      --text: #2C2520; --muted: #7C7066; --accent: #B8915E; --accent-soft: rgba(184,145,94,.13);
+      --btn-bg: #2C2520; --btn-text: #FAF7F2; --shadow: 0 14px 36px rgba(84,67,49,.07);
+    }
+    [data-theme="ink"] {
+      --bg: #0E1626; --g1: rgba(27,42,70,.85); --g2: rgba(214,182,138,.10);
+      --card: #152035; --soft: #1B2942; --border: rgba(214,182,138,.22); --border-s: rgba(214,182,138,.45);
+      --text: #F7F5F0; --muted: #A9B4C6; --accent: #D6B68A; --accent-soft: rgba(214,182,138,.15);
+      --btn-bg: #D6B68A; --btn-text: #101827; --shadow: 0 20px 50px rgba(0,0,0,.38);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 12% 4%, var(--g1) 0%, transparent 45%), radial-gradient(circle at 90% 92%, var(--g2) 0%, transparent 45%), var(--bg);
+      color: var(--text); min-height: 100vh; padding: 20px 16px 46px; line-height: 1.6; transition: background .3s, color .3s;
+    }
+    .hidden { display: none !important; }
+    .container { max-width: 1040px; margin: 0 auto; }
+    .serif { font-family: Georgia, "Songti SC", "PingFang SC", serif; font-weight: 700; }
+
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 50%; border: 1.2px solid var(--accent);
+      background: var(--card); color: var(--accent); display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 18px;
+    }
+    .brand h1 { font-size: 18px; letter-spacing: .6px; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .pill-btn {
+      border: 1px solid var(--border-s); background: var(--card); color: var(--text);
+      padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .pill-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .hero { text-align: center; max-width: 640px; margin: 6px auto 26px; }
+    .hero-kicker { font-family: Georgia, serif; font-size: 11px; letter-spacing: 2.6px; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+    .hero h2 { font-size: 28px; margin-bottom: 10px; line-height: 1.35; }
+    .hero p { font-size: 14px; color: var(--muted); }
+
+    .filter-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .filter-chip {
+      border: 1px solid var(--border-s); background: var(--card); color: var(--muted);
+      padding: 7px 15px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s;
+    }
+    .filter-chip.active { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-bg); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 16px; }
+    .test-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 20px;
+      box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+    .test-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-icon {
+      width: 46px; height: 46px; border-radius: 50%; background: var(--soft); border: 1px solid var(--border-s);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .card-code { font-family: Georgia, monospace; font-size: 11.5px; color: var(--accent); font-weight: 700; }
+    .card-badge { font-size: 11px; color: var(--muted); background: var(--soft); border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; }
+
+    .card-title { font-size: 18px; margin-bottom: 6px; color: var(--text); }
+    .card-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
+
+    .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    .go-btn {
+      flex: 1; text-align: center; text-decoration: none; background: var(--btn-bg); color: var(--btn-text);
+      padding: 9px 14px; border-radius: 11px; font-size: 13px; font-weight: 700;
+    }
+    .quote-copy-btn {
+      border: 1px solid var(--border-s); background: transparent; color: var(--muted);
+      padding: 9px 11px; border-radius: 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .quote-copy-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    .footer { text-align: center; margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 99; }
+
+    /* 3D 空间通透景深与卡片全息扫光 */
+    #tests3dCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+    .container { position: relative; z-index: 2; }
+    .brand-mark { animation: tFloat3d 5.4s ease-in-out infinite; box-shadow: 0 8px 22px var(--accent-soft); }
+    @keyframes tFloat3d { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .test-card {
+      position: relative;
+      background: color-mix(in srgb, var(--card) 82%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      transform-style: preserve-3d;
+      transition: transform .28s cubic-bezier(.22,1,.36,1), box-shadow .28s ease, border-color .22s ease;
+    }
+    .test-card::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255,250,238,.36), rgba(214,182,138,.12) 42%, transparent 70%);
+      transition: opacity .25s ease;
+    }
+    .test-card:hover::after { opacity: 1; }
+    .card-icon { position: relative; }
+    .card-icon::before {
+      content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px dashed var(--accent); opacity: .4;
+      animation: tSpin 20s linear infinite;
+    }
+    @keyframes tSpin { to { transform: rotate(360deg); } }
+    .morph-pill {
+      position: fixed; right: 16px; bottom: 16px; z-index: 60;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border-s);
+      background: color-mix(in srgb, var(--card) 84%, transparent); backdrop-filter: blur(14px);
+      color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow);
+    }
+    .morph-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  </style>
+</head>
+<body>
+  <canvas id="tests3dCanvas" aria-hidden="true"></canvas>
+  <button type="button" class="morph-pill" id="testsMorphBtn" title="切换 3D 粒子星阵形态"><span class="morph-dot"></span><span id="testsMorphLabel">3D 光景 · ✦ 星环光晕</span></button>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark">M</span>
+        <div>
+          <h1 class="serif">拾光心理自测馆 · 12 合 1</h1>
+          <p>每一份都是独立单文件 HTML · 手机优先 · 一分钟出结果并生成高清分享卡片</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="../" class="pill-btn">🎀 盲盒屋</a>
+        <a href="../wedding/" class="pill-btn">💍 婚礼工坊</a>
+        <button type="button" class="pill-btn" id="themeBtn">🌙 切换深墨蓝</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-kicker">WARM SELF-DISCOVERY COLLECTION</div>
+      <h2 class="serif">把心里没说出口的疑问，温柔地照见一遍</h2>
+      <p>覆盖情感关系、前任执念、情绪内耗、原版 SCL-90 自筛、历史与女巫人格及隐藏搞钱天赋。所有题目纯本地运算，不收集任何个人隐私。</p>
+    </section>
+
+    <div class="filter-row" id="filterRow">
+      <button type="button" class="filter-chip active" data-cat="all">全部 12 套</button>
+      <button type="button" class="filter-chip" data-cat="love">💌 情感与前任 (4)</button>
+      <button type="button" class="filter-chip" data-cat="heal">🌿 情绪疗愈与自筛 (3)</button>
+      <button type="button" class="filter-chip" data-cat="persona">✨ 人格原型与搞钱 (5)</button>
+    </div>
+
+    <div class="grid" id="cardGrid"></div>
+
+    <footer class="footer">
+      拾光心理自测馆 · 12 套单文件独立 HTML 合集（切换顶部主题后进入任意测试均自动保持一致风格）<br/>
+      提示：每张卡片右下角「📋 引流金句」可直接复制小红书「写想法」高活人感文案
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const THEME_KEY = 'muse_test_theme';
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem(THEME_KEY, t);
+      document.getElementById('themeBtn').textContent = t === 'cream' ? '🌙 切换深墨蓝' : '🤍 切回米白';
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'cream');
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'cream' ? 'ink' : 'cream');
+    });
+
+    const TESTS = [
+      {
+        no: 'NO.01', cat: 'persona', file: './01-witch-test.html', meta: '12题 · 1分钟',
+        title: '女巫测试：你是哪一路女巫？',
+        desc: '从炉火治愈、潮汐星象到藏书阁秘语，测出你骨子里的温柔能量与隐形直觉。',
+        quote: '表面客客气气、从不和人争抢的女生，其实心里早就把谁真心、谁演戏看得一清二楚。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><path d="M32 31.5A12.5 12.5 0 0 1 16.5 16a12.5 12.5 0 1 0 15.5 15.5Z" stroke="var(--accent)" stroke-width="2.2"/><path d="M29 10v6M26 13h6" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>'
+      },
+      {
+        no: 'NO.02', cat: 'persona', file: './02-houhui-test.html', meta: '12题 · 1分钟',
+        title: '后会友期人格测试：老友局里的你',
+        desc: '一场老友结伴出行最能照出友情站位，测测你是定海神针、气氛太阳还是灵魂观察员。',
+        quote: '真正舒服的老友关系，是哪怕半年不联系，坐在一起沉默吹风也完全不会觉得尴尬。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><rect x="11" y="15" width="26" height="20" rx="4" stroke="var(--accent)" stroke-width="2"/><path d="M18 15v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3" stroke="var(--accent)" stroke-width="2"/></svg>'
+      },
+      {
+        no: 'NO.03', cat: 'heal', file: './03-scl90-test.html', meta: '原版90题 · 10因子',
+        title: 'SCL-90 症状自评量表（完整筛查版）',
+        desc: '按原版 90 题 1–5 级完整计分，输出 10 大心理因子柱状图与断点续答（筛查非诊断）。',
+        quote: '成年人最隐蔽的崩溃，是什么事都没发生，却每天早上醒来就已经觉得电量只剩10%。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="15" stroke="var(--accent)" stroke-width="2"/><path d="M12 24h6l3-8 6 16 3-8h6" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      },
+      {
+        no: 'NO.04', cat: 'persona', file: './04-history-test.html', meta: '12题 · 1分钟',
+        title: '历史人格测试：你在哪个时代是谁？',
+        desc: '盛唐执棋破局者、宋韵风骨才女还是东坡豁达客？一分钟照见你的千年精神原型。',
+        quote: '别急着怀疑自己的性格太慢太倔，早在几百年前，就有人靠你这种脾气熬出了头。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><rect x="13" y="13" width="22" height="22" rx="3" stroke="var(--accent)" stroke-width="2"/><rect x="19" y="19" width="10" height="10" stroke="var(--accent)" stroke-width="1.6"/></svg>'
+      },
+      {
+        no: 'NO.05', cat: 'love', file: './05-lovebrain-test.html', meta: '12题 · 1分钟',
+        title: '恋爱脑测试：你的清醒度与恋爱脑指数',
+        desc: '嘴上喊着搞钱独美，一遇到温柔就悄悄心软？测出你的真实恋爱脑浓度与防坑锦囊。',
+        quote: '嘴上天天喊着搞钱独美，结果别人稍微给颗糖，自己已经在脑子里把婚礼办完了。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><path d="M24 37s-12-7.6-12-16.5C12 15.8 15.6 12.5 19.8 12.5c2.2 0 4.2 1.2 4.2 3.2 0-2 2-3.2 4.2-3.2 4.2 0 7.8 3.3 7.8 8C36 29.4 24 37 24 37Z" stroke="var(--accent)" stroke-width="2"/></svg>'
+      },
+      {
+        no: 'NO.06', cat: 'persona', file: './06-city-test.html', meta: '12题 · 1分钟',
+        title: '适合的城市测试：你的灵魂宜居城',
+        desc: '上海、成都、厦门、大理、杭州还是景德镇？测出最滋养你生命节奏的那座城市。',
+        quote: '你最近总觉得喘不过气，或许不是你不够努力，只是长在了不适合你开花的城市气候里。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="14" stroke="var(--accent)" stroke-width="2"/><polygon points="24,13 28,24 24,35 20,24" stroke="var(--accent)" stroke-width="1.8" fill="none"/></svg>'
+      },
+      {
+        no: 'NO.07', cat: 'love', file: './07-crush-test.html', meta: '12题 · 1分钟',
+        title: '暗恋测试：你们的双向奔赴指数',
+        desc: '欲言又止的对视与克制的晚安，究竟是双向心动还是礼貌错觉？12 道细节信号帮你看清。',
+        quote: '真正把你放在心上的人，根本舍不得让你靠猜、靠等、靠反复翻聊天记录来确认爱意。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><path d="M12 20l12 9 12-9" stroke="var(--accent)" stroke-width="2"/><rect x="11" y="16" width="26" height="18" rx="3" stroke="var(--accent)" stroke-width="2"/></svg>'
+      },
+      {
+        no: 'NO.08', cat: 'love', file: './reunion-test.html', meta: '12题 · 爆款刚需',
+        title: '和前任还能复合吗 · 关系回温测评',
+        desc: '拆解矛盾可修复度、双向诚意与戒断执念，陪你温柔看清是余温可续还是破茧新生。',
+        quote: '很多时候放不下前任，不是因为你还爱着现在的TA，而是大脑还没戒掉当年拼命爱人的自己。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><circle cx="19" cy="24" r="10" stroke="var(--accent)" stroke-width="2"/><circle cx="29" cy="24" r="10" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/></svg>'
+      },
+      {
+        no: 'NO.09', cat: 'heal', file: './09-burnout-test.html', meta: '12题 · 高共鸣',
+        title: '精神内耗耗电指数：为什么总觉得累？',
+        desc: '精准定位深夜复盘、完美主义卡顿、社交迎合与情绪海绵 4 大隐形耗电源，附 7 天充电处方。',
+        quote: '明明周末躺在床上什么都没做，却觉得比上班还累——因为你的大脑后台一整天都没关机。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><rect x="11" y="16" width="23" height="16" rx="3.5" stroke="var(--accent)" stroke-width="2"/><rect x="15" y="20" width="9" height="8" rx="1.5" fill="var(--accent)"/></svg>'
+      },
+      {
+        no: 'NO.10', cat: 'persona', file: './10-wealth-test.html', meta: '12题 · 副业爆款',
+        title: '隐藏搞钱天赋：你适合靠什么赚第一桶金？',
+        desc: '审美溢价师、情绪疗愈师、自动化产品架构师还是活人感 IP？测出顺着天性长出来的变现路。',
+        quote: '照搬别人的副业总觉得拧巴坚持不下去，其实不是你懒，是你还没踩中自己的天生搞钱基因。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><polygon points="24,10 36,20 24,38 12,20" stroke="var(--accent)" stroke-width="2"/><path d="M12 20h24" stroke="var(--accent)" stroke-width="1.6"/></svg>'
+      },
+      {
+        no: 'NO.11', cat: 'love', file: './11-attachment-test.html', meta: '12题 · 全网热词',
+        title: '亲密关系依恋类型自测（安全/焦虑/回避）',
+        desc: '为什么有人越爱越想抓紧、有人越靠近越想逃？基于经典依恋模型看懂你的亲密相处密码。',
+        quote: '回避型不是不爱，只是靠太近会触发窒息警报；焦虑型不是作，只是太害怕被悄悄丢下。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><path d="M19 30a6 6 0 0 1 0-12h4M29 18a6 6 0 0 1 0 12h-4M19 24h10" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>'
+      },
+      {
+        no: 'NO.12', cat: 'heal', file: './12-boundary-test.html', meta: '12题 · 女生必测',
+        title: '讨好型人格测评：你的善良是不是太便宜？',
+        desc: '害怕说“不”、总替别人圆场、聊天怕显得太凶狂加表情包？一分钟测出你的情绪边界感。',
+        quote: '越是懂事、从不发脾气、永远笑着说“没关系我可以”的人，越容易在关系里受最深的暗伤。',
+        svg: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><path d="M24 11l12 5v9c0 7.4-5.1 12.6-12 15-6.9-2.4-12-7.6-12-15v-9l12-5Z" stroke="var(--accent)" stroke-width="2"/><path d="M19 24l3.5 3.5L29.5 20" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>'
+      }
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__ht);
+      window.__ht = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function renderGrid(cat = 'all') {
+      const grid = document.getElementById('cardGrid');
+      const items = TESTS.filter(x => cat === 'all' || x.cat === cat);
+      grid.innerHTML = '';
+      items.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'test-card';
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-icon">${item.svg}</div>
+              <div style="text-align:right;">
+                <div class="card-code">${item.no}</div>
+                <span class="card-badge">${item.meta}</span>
+              </div>
+            </div>
+            <h3 class="serif card-title">${item.title}</h3>
+            <p class="card-desc">${item.desc}</p>
+          </div>
+          <div class="card-foot">
+            <a href="${item.file}" class="go-btn">立即开测 →</a>
+            <button type="button" class="quote-copy-btn" title="复制小红书写想法引流金句">📋 引流金句</button>
+          </div>
+        `;
+        card.querySelector('.quote-copy-btn').addEventListener('click', () => {
+          navigator.clipboard?.writeText(item.quote).then(() => showToast('📋 已复制小红书「写想法」引流金句！'));
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('#filterRow .filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#filterRow .filter-chip').forEach(b => b.classList.toggle('active', b === btn));
+        renderGrid(btn.dataset.cat);
+        const cmap = { all: 'torus', love: 'heart', heal: 'lotus', persona: 'sphere' };
+        if (window.__setTestsMorph) window.__setTestsMorph(cmap[btn.dataset.cat] || 'torus');
+      });
+    });
+
+    renderGrid('all');
+
+    // ===== 3D 空间动态粒子变幻 + 卡片 3D 物理倾斜（随米白/深墨蓝实时同步） =====
+    (function initPortal3D() {
+      const cvs = document.getElementById('tests3dCanvas'), ctx = cvs.getContext('2d');
+      let W = window.innerWidth, H = window.innerHeight, dpr = Math.min(1.75, window.devicePixelRatio || 1);
+      function resize() {
+        W = window.innerWidth; H = window.innerHeight; dpr = Math.min(1.75, window.devicePixelRatio || 1);
+        cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize(); window.addEventListener('resize', resize);
+
+      const N = W < 640 ? 84 : 132;
+      const SHAPES = ['torus', 'lotus', 'heart', 'sphere', 'helix'];
+      const LABELS = { torus: '✦ 星环光晕', lotus: '❀ 疗愈花冠', heart: '♡ 立体星心', sphere: '◎ 人格星象仪', helix: '〰 灵光螺旋' };
+      let sIdx = 0, curShape = 'torus';
+      function makeTargets(sh) {
+        const sc = W < 640 ? 0.65 : 1.05, out = [];
+        for (let i = 0; i < N; i++) {
+          const u = i / N, phi = Math.acos(1 - 2 * (i + 0.5) / N), th = Math.PI * (1 + Math.sqrt(5)) * i;
+          let x = 0, y = 0, z = 0;
+          if (sh === 'torus') { const a = u * 31.4, b = (i % 20) / 20 * 6.28, R = 210 * sc, r = 56 * sc; x = (R + r * Math.cos(b)) * Math.cos(a); y = (R + r * Math.cos(b)) * Math.sin(a) * 0.64; z = r * Math.sin(b) * 1.4; }
+          else if (sh === 'lotus') { const ly = i % 3, pt = ly === 0 ? 6 : (ly === 1 ? 8 : 10), a = u * 18.85, rad = (90 + ly * 60 + 46 * Math.sin(pt * a)) * sc; x = Math.cos(a) * rad; z = Math.sin(a) * rad; y = (Math.cos(pt * a) * 40 + (ly - 1) * 44) * sc; }
+          else if (sh === 'heart') { const a = u * 6.28, ly = ((i % 7) - 3) / 3, sp = 1 - Math.abs(ly) * 0.25; x = 16 * Math.pow(Math.sin(a), 3) * 11 * sp * sc; y = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * 11 * sp * sc; z = ly * 84 * sc; }
+          else if (sh === 'helix') { const st = i % 2 === 0 ? 1 : -1, a = (u - 0.5) * 16, R = 148 * sc; x = Math.cos(a) * R * st; y = (u - 0.5) * 360 * sc; z = Math.sin(a) * R * st; }
+          else { const R = (i % 7 === 0 ? 245 : 178) * sc; x = R * Math.sin(phi) * Math.cos(th); y = R * Math.cos(phi); z = R * Math.sin(phi) * Math.sin(th); }
+          if (i % 6 === 0) { x *= 1.4; y *= 1.35; z *= 1.3; }
+          out.push({ x, y, z });
+        }
+        return out;
+      }
+      let targets = makeTargets(curShape);
+      const pts = Array.from({ length: N }, (_, i) => ({ x: (Math.random() - 0.5) * 500, y: (Math.random() - 0.5) * 450, z: (Math.random() - 0.5) * 350, vx: 0, vy: 0, vz: 0, r: 1.5 + (i % 4) * 0.72, ci: i % 5, ph: Math.random() * 6.28, star: i % 7 === 0 }));
+      const bursts = [];
+      let mx = 0, my = 0, smx = 0, smy = 0, t = 0;
+
+      function setMorph(name) {
+        curShape = name; sIdx = Math.max(0, SHAPES.indexOf(name));
+        targets = makeTargets(name);
+        for (let i = 0; i < N; i++) { const a = (i / N) * 6.28; pts[i].vx += Math.cos(a) * 13; pts[i].vy += (Math.random() - 0.5) * 11; pts[i].vz += Math.sin(a) * 13; }
+        document.getElementById('testsMorphLabel').textContent = '3D 光景 · ' + (LABELS[name] || name);
+      }
+      window.__setTestsMorph = setMorph;
+      document.getElementById('testsMorphBtn').addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        sIdx = (sIdx + 1) % SHAPES.length;
+        setMorph(SHAPES[sIdx]);
+      });
+      setInterval(() => { if (!document.hidden) { sIdx = (sIdx + 1) % SHAPES.length; setMorph(SHAPES[sIdx]); } }, 9500);
+
+      window.addEventListener('mousemove', e => { mx = (e.clientX / W) * 2 - 1; my = (e.clientY / H) * 2 - 1; }, { passive: true });
+      window.addEventListener('pointerdown', e => {
+        for (let i = 0; i < 14; i++) {
+          const a = Math.random() * 6.28, sp = 1.4 + Math.random() * 3.8;
+          bursts.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, r: 2 + Math.random() * 2.4 });
+        }
+      }, { passive: true });
+
+      // 卡片 3D 物理倾斜与高光
+      let activeCard = null;
+      document.addEventListener('mousemove', e => {
+        const card = e.target?.closest?.('.test-card');
+        if (activeCard && activeCard !== card) { activeCard.style.transform = ''; activeCard = null; }
+        if (!card) return;
+        activeCard = card;
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        card.style.transform = `perspective(1000px) rotateX(${((0.5 - py) * 10).toFixed(2)}deg) rotateY(${((px - 0.5) * 10).toFixed(2)}deg) translateY(-5px)`;
+      }, { passive: true });
+
+      function tick() {
+        requestAnimationFrame(tick);
+        if (document.hidden) return;
+        t += 0.011; smx += (mx - smx) * 0.045; smy += (my - smy) * 0.045;
+        ctx.clearRect(0, 0, W, H);
+        const isInk = document.documentElement.getAttribute('data-theme') === 'ink';
+        const cols = isInk ? [[218,186,138],[246,226,188],[148,182,232],[196,170,228],[255,250,240]] : [[192,152,98],[226,186,136],[228,176,182],[184,170,212],[255,248,236]];
+        const lineRgb = isInk ? 'rgba(214,182,138,' : 'rgba(190,150,96,';
+
+        const ry = t * 0.36 + smx * 0.68, rx = Math.sin(t * 0.24) * 0.22 - smy * 0.48;
+        const cY = Math.cos(ry), sY = Math.sin(ry), cX = Math.cos(rx), sX = Math.sin(rx);
+        const cx = W * 0.5 + smx * 24, cy = H * 0.45 + smy * 18, fov = 540;
+        const proj = new Array(N);
+        for (let i = 0; i < N; i++) {
+          const p = pts[i], tg = targets[i];
+          p.vx = (p.vx + (tg.x + Math.sin(t * 1.3 + p.ph) * 8 - p.x) * 0.024) * 0.86;
+          p.vy = (p.vy + (tg.y + Math.cos(t * 1.1 + p.ph) * 8 - p.y) * 0.024) * 0.86;
+          p.vz = (p.vz + (tg.z + Math.sin(t * 0.9 + p.ph) * 8 - p.z) * 0.024) * 0.86;
+          p.x += p.vx; p.y += p.vy; p.z += p.vz;
+          const x1 = p.x * cY - p.z * sY, z1 = p.x * sY + p.z * cY;
+          const y2 = p.y * cX - z1 * sX, z2 = p.y * sX + z1 * cX;
+          const sc = Math.max(0.2, fov / Math.max(100, fov + z2 + 260));
+          proj[i] = { sx: cx + x1 * sc, sy: cy + y2 * sc, z: z2, sc, p };
+        }
+        ctx.lineWidth = 0.72;
+        const lim = Math.min(N, 74);
+        for (let i = 0; i < lim; i++) {
+          const a = proj[i];
+          for (let j = i + 1; j < lim; j++) {
+            const b = proj[j], dx = a.sx - b.sx, dy = a.sy - b.sy, d2 = dx * dx + dy * dy;
+            if (d2 < 6800) {
+              ctx.strokeStyle = lineRgb + ((1 - Math.sqrt(d2) / 82) * 0.22 * Math.min(1, a.sc)).toFixed(3) + ')';
+              ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+            }
+          }
+        }
+        proj.sort((a, b) => b.z - a.z);
+        if (isInk) ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < N; i++) {
+          const it = proj[i], p = it.p, c = cols[p.ci];
+          const al = Math.max(0.15, Math.min(0.84, (1.15 - it.z / 400) * 0.65)) * (0.58 + 0.42 * Math.sin(t * 2.3 + p.ph));
+          const rr = Math.max(1, p.r * it.sc * 1.4);
+          ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${al.toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(it.sx, it.sy, rr, 0, 6.28); ctx.fill();
+          if (p.star && it.sc > 0.72) {
+            ctx.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${(al * 0.8).toFixed(3)})`;
+            ctx.lineWidth = 0.9;
+            ctx.beginPath(); ctx.moveTo(it.sx - rr * 2.4, it.sy); ctx.lineTo(it.sx + rr * 2.4, it.sy); ctx.moveTo(it.sx, it.sy - rr * 2.4); ctx.lineTo(it.sx, it.sy + rr * 2.4); ctx.stroke();
+          }
+        }
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i]; b.x += b.vx; b.y += b.vy; b.life -= 0.028;
+          if (b.life <= 0) { bursts.splice(i, 1); continue; }
+          ctx.fillStyle = lineRgb + (b.life * 0.8).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r * b.life, 0, 6.28); ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

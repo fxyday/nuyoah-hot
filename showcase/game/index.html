@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MOCHI &amp; JELLY · 奶油果冻甜品屋 | Q弹物理合成治愈小游戏</title>
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --card: rgba(255, 255, 255, 0.84);
+      --line: #E8DDD0;
+      --line-s: #D4C1AA;
+      --ink: #2E241E;
+      --muted: #847467;
+      --accent: #C08F57;
+      --accent-d: #966B39;
+      --rose: #E58C9E;
+      --matcha: #78B856;
+      --shadow: 0 22px 54px rgba(84, 62, 42, 0.10);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 16% 8%, #FFFDF9 0%, transparent 45%),
+        radial-gradient(circle at 86% 88%, #F3E5D8 0%, transparent 48%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    #bgParticles { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+    .serif { font-family: Georgia, "Songti SC", "PingFang SC", serif; font-weight: 700; }
+    .hidden { display: none !important; }
+
+    .topbar {
+      position: relative; z-index: 5;
+      max-width: 1120px; margin: 0 auto; padding: 14px 18px 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #D9F7A6, #78C04F 65%, #4A8B2C);
+      box-shadow: 0 8px 20px rgba(120, 192, 79, 0.35), inset 0 2px 5px rgba(255,255,255,0.8);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      animation: jellyBob 3.2s ease-in-out infinite;
+    }
+    @keyframes jellyBob {
+      0%,100% { transform: scale(1, 1) translateY(0); }
+      35% { transform: scale(1.08, 0.92) translateY(2px); }
+      70% { transform: scale(0.95, 1.06) translateY(-3px); }
+    }
+    .brand h1 { font-size: 17px; letter-spacing: .5px; }
+    .brand p { font-size: 11.5px; color: var(--muted); }
+    .nav-row { display: flex; gap: 7px; flex-wrap: wrap; }
+    .pill {
+      text-decoration: none; border: 1px solid var(--line-s); background: var(--card); color: var(--ink);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      backdrop-filter: blur(10px); transition: all .2s ease;
+    }
+    .pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+    .layout {
+      position: relative; z-index: 3;
+      max-width: 1060px; margin: 4px auto 34px; padding: 10px 16px;
+      display: grid; grid-template-columns: minmax(320px, 440px) minmax(280px, 1fr); gap: 22px; align-items: start;
+      justify-content: center;
+    }
+
+    /* 左侧：玻璃果冻甜品罐游戏主舞台 */
+    .stage-panel {
+      background: var(--card); backdrop-filter: blur(18px); border: 1px solid var(--line);
+      border-radius: 28px; padding: 16px; box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.92);
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .hud-row {
+      width: 100%; display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 12px; align-items: center;
+    }
+    .score-pill {
+      background: #FCF9F4; border: 1px solid var(--line); border-radius: 15px; padding: 8px 12px; text-align: center;
+    }
+    .score-pill span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .score-pill strong { font-family: Georgia, monospace; font-size: 21px; color: var(--ink); }
+    .next-box {
+      background: #FCF9F4; border: 1px solid var(--line); border-radius: 15px; padding: 6px 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .next-box span { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    #nextCanvas { width: 40px; height: 40px; display: block; }
+
+    .jar-wrap {
+      position: relative; width: 100%; max-width: 392px; aspect-ratio: 392 / 540;
+      border-radius: 26px; overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,254,251,0.92) 0%, rgba(248,240,228,0.85) 100%);
+      border: 2px solid rgba(206, 174, 134, 0.55);
+      box-shadow: inset 0 10px 30px rgba(255,255,255,0.9), inset 0 -18px 34px rgba(190,152,106,0.14), 0 18px 40px rgba(84,62,42,0.11);
+      touch-action: none; cursor: crosshair;
+    }
+    #gameCanvas { width: 100%; height: 100%; display: block; }
+
+    .combo-toast {
+      position: absolute; top: 54px; left: 50%; transform: translateX(-50%) scale(0.8);
+      background: linear-gradient(135deg, #D9A566, #E58C9E); color: #fff;
+      padding: 5px 15px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: .5px;
+      box-shadow: 0 10px 26px rgba(217, 165, 102, 0.42);
+      opacity: 0; pointer-events: none; transition: all .28s cubic-bezier(.22,1,.36,1); z-index: 6;
+    }
+    .combo-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+    .gameover-overlay {
+      position: absolute; inset: 0; background: rgba(250, 246, 240, 0.88); backdrop-filter: blur(12px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; z-index: 10;
+    }
+    .gameover-overlay h2 { font-size: 26px; margin-bottom: 6px; }
+    .gameover-overlay p { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+
+    .powerups {
+      width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+    }
+    .pwr-btn {
+      border: 1px solid var(--line-s); background: #FFFFFF; color: var(--ink);
+      padding: 9px 6px; border-radius: 13px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; transition: all .2s ease;
+    }
+    .pwr-btn small { font-size: 10px; color: var(--accent-d); font-weight: 600; }
+    .pwr-btn:hover { border-color: var(--accent); background: #FDF8F0; transform: translateY(-2px); }
+    .pwr-btn:active { transform: scale(0.95); }
+
+    /* 右侧：甜品进化图鉴 + 变现上架信息卡片 */
+    .side-col { display: flex; flex-direction: column; gap: 16px; }
+    .info-card {
+      background: var(--card); backdrop-filter: blur(18px); border: 1px solid var(--line);
+      border-radius: 24px; padding: 18px 20px; box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.92);
+    }
+    .info-card h2 { font-size: 17px; margin-bottom: 4px; }
+    .info-card .sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+
+    .evo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .evo-item {
+      background: #FCF9F4; border: 1px solid var(--line); border-radius: 15px; padding: 10px 8px;
+      text-align: center; transition: transform .25s ease, border-color .25s ease;
+    }
+    .evo-item.unlocked { border-color: rgba(192, 143, 87, 0.55); background: #FFFFFF; }
+    .evo-item.locked { opacity: 0.45; filter: grayscale(0.75); }
+    .evo-item canvas { width: 46px; height: 46px; display: block; margin: 0 auto 4px; }
+    .evo-item strong { display: block; font-size: 11.5px; }
+    .evo-item span { font-size: 10px; color: var(--muted); }
+
+    .primary-btn {
+      border: none; background: linear-gradient(135deg, #2E241E, #4B3A30); color: #FAF6F0;
+      padding: 12px 22px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(46, 36, 30, 0.22); transition: transform .2s ease;
+    }
+    .primary-btn:hover { transform: translateY(-2px); }
+
+    .monetize-list { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: var(--ink); }
+    .monetize-row {
+      background: #FCF9F4; border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .monetize-row b { color: var(--accent-d); font-size: 12px; }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; max-width: 440px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgParticles" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">🍮</div>
+      <div>
+        <h1 class="serif">MOCHI &amp; JELLY · 奶油果冻甜品屋</h1>
+        <p>Q 弹软体物理合成解压小游戏 · 零外部依赖 · 可直接打包上架 Poki / CrazyGames / 抖音 / 微信小游戏</p>
+      </div>
+    </div>
+    <div class="nav-row">
+      <a href="../" class="pill">🎀 盲盒屋</a>
+      <a href="../cards-foil/" class="pill">✨ 压花生日卡</a>
+      <a href="../invite-pro/" class="pill">💍 双版请柬</a>
+      <a href="../story/" class="pill">📚 3D 绘本</a>
+      <button type="button" class="pill" id="soundToggleBtn">🔊 音效开</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 左侧主游乐舞台 -->
+    <section class="stage-panel">
+      <div class="hud-row">
+        <div class="score-pill">
+          <span>当前甜蜜分</span>
+          <strong id="scoreVal">0</strong>
+        </div>
+        <div class="score-pill">
+          <span>历史最高分</span>
+          <strong id="bestVal">0</strong>
+        </div>
+        <div class="next-box">
+          <span>下个<br/>甜品</span>
+          <canvas id="nextCanvas" width="84" height="84"></canvas>
+        </div>
+      </div>
+
+      <div class="jar-wrap" id="jarWrap">
+        <canvas id="gameCanvas" width="392" height="540"></canvas>
+        <div class="combo-toast" id="comboToast">COMBO ×2 ✨</div>
+        <div class="gameover-overlay hidden" id="gameOverBox">
+          <div style="font-size:44px;margin-bottom:6px;">🍮</div>
+          <h2 class="serif">甜品罐装满啦！</h2>
+          <p id="finalScoreText">本次获得 0 分，再合成一次抹茶皇冠果冻吧～</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="primary-btn" id="reviveBtn">🎬 看激励广告清空顶层复活</button>
+            <button type="button" class="pill" style="padding:11px 18px;" id="restartBtn">🔄 重新开始</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="powerups">
+        <button type="button" class="pwr-btn" id="shakeBtn">
+          <span>🫧 摇晃果冻罐</span>
+          <small id="shakeCount">剩余 2 次 · Q弹震动</small>
+        </button>
+        <button type="button" class="pwr-btn" id="pokeBtn">
+          <span>👆 戳戳果冻</span>
+          <small id="pokeLabel">点击任意甜品弹跳</small>
+        </button>
+        <button type="button" class="pwr-btn" id="magicPopBtn">
+          <span>✨ 魔法消除小颗</span>
+          <small id="popCount">激励广告道具 (1)</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- 右侧图鉴 & 商业上架指南 -->
+    <aside class="side-col">
+      <div class="info-card">
+        <h2 class="serif">🍮 9 阶高颜值甜品合成图鉴</h2>
+        <p class="sub">两个相同甜品相撞即可进化！看看你能解锁到第几阶（第 4 阶即 Ann Nguyen 同款樱桃抹茶果冻！）</p>
+        <div class="evo-grid" id="evoGrid"></div>
+      </div>
+
+      <div class="info-card">
+        <h2 class="serif">💰 多平台一键上架变现位（已预留 SDK 钩子）</h2>
+        <p class="sub">本游戏为纯单文件 HTML5 Canvas 零版权自研物理引擎，已内置 <code>window.GAME_AD_BRIDGE</code> 激励视频接口：</p>
+        <div class="monetize-list">
+          <div class="monetize-row"><span>🌍 Poki / CrazyGames（免版号赚美金）</span><b>50%–60% 广告分成</b></div>
+          <div class="monetize-row"><span>🎵 抖音小游戏（拍 Q 弹合成视频挂锚点）</span><b>自然流 ~60% 分成</b></div>
+          <div class="monetize-row"><span>💬 微信小游戏（纯 IAA 激励广告复活/消小颗）</span><b>个人实名零门槛</b></div>
+          <div class="monetize-row"><span>📱 小红书引流钩子</span><b>录 15 秒果冻连续合成视频</b></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // ===== 商业化广告 SDK 桥接占位（上架 Poki / CrazyGames / 抖音 / 微信小游戏时替换此函数即可） =====
+    window.GAME_AD_BRIDGE = {
+      showRewardedAd(reason, onReward) {
+        // 正式对接时：PokiSDK.rewardedBreak() / CrazyGames.SDK.ad.requestAd('rewarded') / tt.createRewardedVideoAd() / wx.createRewardedVideoAd()
+        onReward();
+      }
+    };
+
+    // ===== 9 阶光泽 Q 弹甜品配置（100% 原创程序化果冻质感） =====
+    const TIERS = [
+      { id: 0, name: '樱桃软糖', r: 19, score: 2,  c1: '#FFD5DE', c2: '#E86884', rim: '#FFF2F5', top: 'cherry' },
+      { id: 1, name: '草莓大福', r: 25, score: 4,  c1: '#FFE3EC', c2: '#F38BA8', rim: '#FFFFFF', top: 'cream' },
+      { id: 2, name: '柚子奶冻', r: 31, score: 8,  c1: '#FFF5C4', c2: '#F2C14E', rim: '#FFFDF0', top: 'leaf' },
+      { id: 3, name: '抹茶樱桃果冻', r: 38, score: 16, c1: '#D5F49B', c2: '#6DBE45', rim: '#F2FFE0', top: 'jelly_cherry' },
+      { id: 4, name: '白桃芝士', r: 45, score: 32, c1: '#FFE2D1', c2: '#F09B7D', rim: '#FFF6F0', top: 'cream' },
+      { id: 5, name: '蓝莓舒芙蕾', r: 52, score: 64, c1: '#DFD8FF', c2: '#8B7CD8', rim: '#F6F4FF', top: 'berry' },
+      { id: 6, name: '焦糖布丁', r: 60, score: 128, c1: '#FFEAC2', c2: '#D99B4E', rim: '#7C4B24', top: 'caramel' },
+      { id: 7, name: '玫瑰裱花杯', r: 69, score: 256, c1: '#FFDCE6', c2: '#D96B8A', rim: '#FFF4F7', top: 'crown' },
+      { id: 8, name: '皇家奶油果冻塔', r: 79, score: 512, c1: '#FFF3D6', c2: '#C8924C', rim: '#FFFBF0', top: 'royal' }
+    ];
+
+    const BEST_KEY = 'mochi_jelly_best_v1';
+    const UNLOCK_KEY = 'mochi_jelly_unlock_v1';
+    let soundOn = true;
+    let audioCtx = null;
+
+    function playSquish(freq = 360, dur = 0.14, type = 'sine') {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(freq * 1.42, audioCtx.currentTime + dur * 0.55);
+        g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.09, audioCtx.currentTime + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+
+    // 绘制高光泽 Q 弹 3D 果冻甜品（支持实时软体挤压 sx / sy）
+    function drawJellyDessert(ctx, x, y, tier, sx = 1, sy = 1, rot = 0, mini = false) {
+      const r = mini ? tier.r * (18 / Math.max(24, tier.r)) : tier.r;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(sx, sy);
+
+      // 柔和接触底影
+      ctx.fillStyle = 'rgba(110, 82, 54, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.86, r * 0.78, r * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 果冻半透明 3D 球体/布丁主体
+      const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.12, 0, 0, r * 1.05);
+      grad.addColorStop(0, '#FFFFFF');
+      grad.addColorStop(0.24, tier.c1);
+      grad.addColorStop(0.82, tier.c2);
+      grad.addColorStop(1, tier.c2);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      if (tier.top === 'jelly_cherry' || tier.top === 'caramel') {
+        // 波浪裙边布丁果冻轮廓
+        const lobes = 10;
+        for (let i = 0; i <= 48; i++) {
+          const a = (i / 48) * Math.PI * 2;
+          const wave = 1 + Math.sin(a * lobes) * 0.045;
+          const px = Math.cos(a) * r * wave;
+          const py = Math.sin(a) * r * 0.96 * wave;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      } else {
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+
+      // 顶部焦糖淋面（焦糖布丁专属）
+      if (tier.top === 'caramel') {
+        ctx.fillStyle = 'rgba(124, 75, 36, 0.82)';
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.45, r * 0.72, r * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 晶莹玻璃感内边缘反光（Ann Nguyen 标志性通透果冻高光）
+      ctx.strokeStyle = 'rgba(255,255,255,0.62)';
+      ctx.lineWidth = Math.max(1.2, r * 0.055);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.92, -Math.PI * 0.85, Math.PI * 0.15);
+      ctx.stroke();
+
+      // 左上角液态镜面月牙高光
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.34, -r * 0.36, r * 0.28, r * 0.14, -0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.beginPath();
+      ctx.arc(-r * 0.14, -r * 0.56, r * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 奶油顶与樱桃装饰（抹茶果冻 / 奶油塔）
+      if (tier.top === 'jelly_cherry' || tier.top === 'cream' || tier.top === 'royal') {
+        ctx.fillStyle = '#FFFDF8';
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.68, r * 0.34, r * 0.18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (tier.top === 'jelly_cherry' || tier.top === 'royal') {
+          ctx.fillStyle = '#E03E4E';
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.86, r * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.8)';
+          ctx.beginPath();
+          ctx.arc(-r * 0.06, -r * 0.91, r * 0.055, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (tier.top === 'crown') {
+        ctx.fillStyle = '#F6C967';
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.32, -r * 0.62);
+        ctx.lineTo(-r * 0.22, -r * 0.96);
+        ctx.lineTo(0, -r * 0.74);
+        ctx.lineTo(r * 0.22, -r * 0.96);
+        ctx.lineTo(r * 0.32, -r * 0.62);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 治愈系豆豆眼 & 腮红
+      if (r >= 16) {
+        const eyeY = r * 0.06, eyeX = r * 0.26, er = Math.max(1.8, r * 0.075);
+        ctx.fillStyle = '#3B2B22';
+        ctx.beginPath(); ctx.arc(-eyeX, eyeY, er, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(eyeX, eyeY, er, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(-eyeX - er * 0.25, eyeY - er * 0.25, er * 0.36, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(eyeX - er * 0.25, eyeY - er * 0.25, er * 0.36, 0, Math.PI * 2); ctx.fill();
+
+        // 粉嫩腮红
+        ctx.fillStyle = 'rgba(244, 134, 158, 0.42)';
+        ctx.beginPath(); ctx.ellipse(-eyeX * 1.45, eyeY + r * 0.13, r * 0.14, r * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(eyeX * 1.45, eyeY + r * 0.13, r * 0.14, r * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 温柔小微笑
+        ctx.strokeStyle = '#3B2B22';
+        ctx.lineWidth = Math.max(1.3, r * 0.048);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, eyeY + r * 0.06, r * 0.14, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // ===== 主物理合成引擎 =====
+    const cvs = document.getElementById('gameCanvas'), ctx = cvs.getContext('2d');
+    const W = 392, H = 540, DANGER_Y = 92;
+    let bodies = [], fxSparks = [], score = 0;
+    let best = Number(localStorage.getItem(BEST_KEY) || 0);
+    let unlockedMax = Number(localStorage.getItem(UNLOCK_KEY) || 3);
+    let curTier = 0, nextTier = 1, aimX = W / 2;
+    let canDrop = true, gameOver = false, dangerTimer = 0;
+    let shakeLeft = 2, popLeft = 1, pokeMode = false;
+    let comboCount = 0, lastMergeAt = 0;
+
+    function pickDropTier() { return Math.floor(Math.random() * 4); }
+
+    function updateHud() {
+      document.getElementById('scoreVal').textContent = score;
+      if (score > best) { best = score; localStorage.setItem(BEST_KEY, String(best)); }
+      document.getElementById('bestVal').textContent = best;
+      document.getElementById('shakeCount').textContent = `剩余 ${shakeLeft} 次 · Q弹震动`;
+      document.getElementById('popCount').textContent = popLeft > 0 ? `免费可用 (${popLeft})` : '看激励视频领 1 次';
+
+      const ncvs = document.getElementById('nextCanvas'), nctx = ncvs.getContext('2d');
+      nctx.clearRect(0, 0, 84, 84);
+      drawJellyDessert(nctx, 42, 46, TIERS[nextTier], 1, 1, 0, true);
+    }
+
+    function renderEvoGrid() {
+      const grid = document.getElementById('evoGrid');
+      grid.innerHTML = '';
+      TIERS.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'evo-item ' + (t.id <= unlockedMax ? 'unlocked' : 'locked');
+        div.innerHTML = `<canvas width="88" height="88"></canvas><strong>${t.name}</strong><span>LV.${t.id + 1} · +${t.score}分</span>`;
+        const c = div.querySelector('canvas').getContext('2d');
+        drawJellyDessert(c, 44, 48, t, 1, 1, 0, true);
+        grid.appendChild(div);
+      });
+    }
+
+    function spawnSparks(x, y, color, n = 18) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 1.6 + Math.random() * 4.6;
+        fxSparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.2, r: 2.2 + Math.random() * 3.6, life: 1, c: i % 3 === 0 ? '#FFFFFF' : color });
+      }
+    }
+
+    function showCombo(text) {
+      const el = document.getElementById('comboToast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(window.__ct);
+      window.__ct = setTimeout(() => el.classList.remove('show'), 1100);
+    }
+
+    function dropAt(x) {
+      if (!canDrop || gameOver) return;
+      const tier = TIERS[curTier];
+      const clampedX = Math.max(tier.r + 10, Math.min(W - tier.r - 10, x));
+      bodies.push({
+        id: Math.random(),
+        tier: curTier,
+        r: tier.r,
+        x: clampedX,
+        y: 52,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: 1.2,
+        rot: 0,
+        vrot: 0,
+        sx: 0.86,
+        sy: 1.16,
+        svx: 0,
+        svy: 0,
+        bornAt: performance.now()
+      });
+      playSquish(320 + curTier * 45, 0.12);
+      canDrop = false;
+      curTier = nextTier;
+      nextTier = pickDropTier();
+      updateHud();
+      setTimeout(() => { canDrop = true; }, 340);
+    }
+
+    function resetGame() {
+      bodies = []; fxSparks = []; score = 0; gameOver = false; dangerTimer = 0;
+      shakeLeft = 2; popLeft = 1; curTier = 0; nextTier = 1; canDrop = true;
+      document.getElementById('gameOverBox').classList.add('hidden');
+      updateHud(); renderEvoGrid();
+    }
+
+    // 交互控制（拖拽瞄准松手下落，或戳戳模式戳果冻弹跳！）
+    const jarWrap = document.getElementById('jarWrap');
+    function getLocalPos(e) {
+      const rect = cvs.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : (e.changedTouches ? e.changedTouches[0] : e);
+      return {
+        x: ((pt.clientX - rect.left) / rect.width) * W,
+        y: ((pt.clientY - rect.top) / rect.height) * H
+      };
+    }
+
+    jarWrap.addEventListener('pointermove', e => {
+      const p = getLocalPos(e);
+      aimX = Math.max(24, Math.min(W - 24, p.x));
+    });
+    jarWrap.addEventListener('pointerdown', e => {
+      const p = getLocalPos(e);
+      aimX = Math.max(24, Math.min(W - 24, p.x));
+      if (pokeMode) {
+        for (const b of bodies) {
+          const d = Math.hypot(b.x - p.x, b.y - p.y);
+          if (d < b.r + 18) {
+            b.vy -= 6.5; b.vx += (b.x - p.x) * 0.18;
+            b.sx = 1.32; b.sy = 0.72;
+            playSquish(460 + b.tier * 40, 0.14);
+            spawnSparks(b.x, b.y, TIERS[b.tier].c2, 10);
+            return;
+          }
+        }
+      }
+      dropAt(aimX);
+    });
+
+    // 道具按钮
+    document.getElementById('shakeBtn').addEventListener('click', () => {
+      if (gameOver) return;
+      const doShake = () => {
+        bodies.forEach(b => {
+          b.vy -= 4.5 + Math.random() * 4.5;
+          b.vx += (Math.random() - 0.5) * 9;
+          b.sx = 1.24; b.sy = 0.78;
+        });
+        playSquish(280, 0.22, 'triangle');
+        showCombo('🫧 果冻大震动！');
+        updateHud();
+      };
+      if (shakeLeft > 0) { shakeLeft--; doShake(); }
+      else window.GAME_AD_BRIDGE.showRewardedAd('shake', doShake);
+    });
+
+    document.getElementById('pokeBtn').addEventListener('click', (e) => {
+      pokeMode = !pokeMode;
+      e.currentTarget.style.borderColor = pokeMode ? '#C08F57' : '';
+      document.getElementById('pokeLabel').textContent = pokeMode ? '✨ 戳戳模式开启中' : '点击任意甜品弹跳';
+    });
+
+    document.getElementById('magicPopBtn').addEventListener('click', () => {
+      if (gameOver) return;
+      const doPop = () => {
+        let removed = 0;
+        bodies = bodies.filter(b => {
+          if (b.tier <= 1 && removed < 4) {
+            spawnSparks(b.x, b.y, TIERS[b.tier].c2, 14);
+            removed++;
+            return false;
+          }
+          return true;
+        });
+        playSquish(660, 0.2);
+        showCombo(removed > 0 ? `✨ 魔法清除了 ${removed} 颗小软糖！` : '罐里已经没有小软糖啦～');
+        updateHud();
+      };
+      if (popLeft > 0) { popLeft--; doPop(); }
+      else window.GAME_AD_BRIDGE.showRewardedAd('magic_pop', doPop);
+    });
+
+    document.getElementById('reviveBtn').addEventListener('click', () => {
+      window.GAME_AD_BRIDGE.showRewardedAd('revive', () => {
+        bodies = bodies.filter(b => b.y > 240);
+        gameOver = false; dangerTimer = 0;
+        document.getElementById('gameOverBox').classList.add('hidden');
+        showCombo('✨ 顶层清空，继续合成！');
+        playSquish(587, 0.25);
+      });
+    });
+    document.getElementById('restartBtn').addEventListener('click', resetGame);
+    document.getElementById('soundToggleBtn').addEventListener('click', e => {
+      soundOn = !soundOn;
+      e.currentTarget.textContent = soundOn ? '🔊 音效开' : '🔇 音效关';
+    });
+
+    // ===== 60fps 物理迭代 & 软体果冻渲染 =====
+    function stepPhysics() {
+      const gravity = 0.38;
+      for (const b of bodies) {
+        b.vy += gravity;
+        b.vx *= 0.992; b.vy *= 0.996;
+        b.x += b.vx; b.y += b.vy;
+        b.rot += b.vx * 0.012;
+
+        // 软体果冻 Q 弹弹簧恢复
+        b.svx = (b.svx + (1 - b.sx) * 0.22) * 0.72;
+        b.svy = (b.svy + (1 - b.sy) * 0.22) * 0.72;
+        b.sx += b.svx; b.sy += b.svy;
+
+        // 墙面与底部弹跳
+        if (b.x - b.r < 6) { b.x = 6 + b.r; b.vx = Math.abs(b.vx) * 0.42; b.sx = 0.88; b.sy = 1.12; }
+        if (b.x + b.r > W - 6) { b.x = W - 6 - b.r; b.vx = -Math.abs(b.vx) * 0.42; b.sx = 0.88; b.sy = 1.12; }
+        if (b.y + b.r > H - 8) {
+          if (Math.abs(b.vy) > 2.4) { b.sx = 1.16; b.sy = 0.84; }
+          b.y = H - 8 - b.r;
+          b.vy = -Math.abs(b.vy) * 0.26;
+          b.vx *= 0.92;
+        }
+      }
+
+      // 碰撞与同阶合成检测（4 次位置子迭代保证堆叠稳定）
+      const mergedIds = new Set();
+      const newSpawns = [];
+      for (let iter = 0; iter < 4; iter++) {
+        for (let i = 0; i < bodies.length; i++) {
+          for (let j = i + 1; j < bodies.length; j++) {
+            const a = bodies[i], b = bodies[j];
+            if (mergedIds.has(a.id) || mergedIds.has(b.id)) continue;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 0.001;
+            const minD = a.r + b.r;
+            if (dist < minD) {
+              if (a.tier === b.tier && a.tier < TIERS.length - 1) {
+                mergedIds.add(a.id); mergedIds.add(b.id);
+                const nt = a.tier + 1;
+                const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+                newSpawns.push({
+                  id: Math.random(), tier: nt, r: TIERS[nt].r,
+                  x: Math.max(TIERS[nt].r + 8, Math.min(W - TIERS[nt].r - 8, mx)),
+                  y: Math.min(H - TIERS[nt].r - 8, my),
+                  vx: (a.vx + b.vx) * 0.25, vy: -2.2, rot: 0, vrot: 0,
+                  sx: 1.32, sy: 0.72, svx: 0, svy: 0, bornAt: performance.now()
+                });
+                const now = performance.now();
+                comboCount = (now - lastMergeAt < 1600) ? comboCount + 1 : 1;
+                lastMergeAt = now;
+                const bonus = TIERS[nt].score * Math.min(4, comboCount);
+                score += bonus;
+                if (nt > unlockedMax) {
+                  unlockedMax = nt;
+                  localStorage.setItem(UNLOCK_KEY, String(unlockedMax));
+                  renderEvoGrid();
+                  showCombo(`🎉 解锁新甜品：${TIERS[nt].name}！`);
+                } else if (comboCount >= 2) {
+                  showCombo(`✨ ${comboCount} 连击！+${bonus}`);
+                }
+                spawnSparks(mx, my, TIERS[nt].c2, 24);
+                playSquish(380 + nt * 72 + comboCount * 35, 0.22, 'triangle');
+                updateHud();
+                continue;
+              }
+              const nx = dx / dist, ny = dy / dist;
+              const overlap = (minD - dist) * 0.52;
+              a.x -= nx * overlap; a.y -= ny * overlap;
+              b.x += nx * overlap; b.y += ny * overlap;
+              const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+              const velAlongNormal = rvx * nx + rvy * ny;
+              if (velAlongNormal < 0) {
+                const imp = -(1 + 0.24) * velAlongNormal * 0.5;
+                a.vx -= imp * nx; a.vy -= imp * ny;
+                b.vx += imp * nx; b.vy += imp * ny;
+                if (Math.abs(velAlongNormal) > 2.8) {
+                  a.sx = 1.12; a.sy = 0.89; b.sx = 1.12; b.sy = 0.89;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (mergedIds.size > 0) {
+        bodies = bodies.filter(b => !mergedIds.has(b.id)).concat(newSpawns);
+      }
+
+      // 危险红线检测
+      const now = performance.now();
+      const over = bodies.some(b => now - b.bornAt > 1400 && (b.y - b.r) < DANGER_Y);
+      if (over) {
+        dangerTimer += 1 / 60;
+        if (dangerTimer > 2.2 && !gameOver) {
+          gameOver = true;
+          document.getElementById('finalScoreText').textContent = `本次获得 ${score} 分（最高解锁：${TIERS[unlockedMax].name}）`;
+          document.getElementById('gameOverBox').classList.remove('hidden');
+          playSquish(220, 0.35);
+        }
+      } else {
+        dangerTimer = Math.max(0, dangerTimer - 0.05);
+      }
+    }
+
+    function renderGame() {
+      ctx.clearRect(0, 0, W, H);
+      // 柔和警戒虚线
+      ctx.save();
+      ctx.setLineDash([7, 7]);
+      ctx.strokeStyle = dangerTimer > 0.3 ? 'rgba(224, 78, 92, 0.65)' : 'rgba(192, 143, 87, 0.30)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(14, DANGER_Y); ctx.lineTo(W - 14, DANGER_Y); ctx.stroke();
+      ctx.restore();
+
+      // 瞄准垂直虚线与待落甜品预览
+      if (!gameOver && canDrop && !pokeMode) {
+        ctx.save();
+        ctx.setLineDash([4, 6]);
+        ctx.strokeStyle = 'rgba(192, 143, 87, 0.36)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(aimX, 58); ctx.lineTo(aimX, H - 10); ctx.stroke();
+        ctx.restore();
+        drawJellyDessert(ctx, Math.max(TIERS[curTier].r + 8, Math.min(W - TIERS[curTier].r - 8, aimX)), 46, TIERS[curTier]);
+      }
+
+      for (const b of bodies) {
+        drawJellyDessert(ctx, b.x, b.y, TIERS[b.tier], b.sx, b.sy, b.rot);
+      }
+
+      // 粒子闪光
+      for (let i = fxSparks.length - 1; i >= 0; i--) {
+        const s = fxSparks[i];
+        s.x += s.vx; s.y += s.vy; s.vy += 0.09; s.life -= 0.026;
+        if (s.life <= 0) { fxSparks.splice(i, 1); continue; }
+        ctx.globalAlpha = s.life;
+        ctx.fillStyle = s.c;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r * s.life, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function mainLoop() {
+      requestAnimationFrame(mainLoop);
+      if (!gameOver) stepPhysics();
+      renderGame();
+    }
+
+    // 轻盈背景 3D 奶油糖霜星尘
+    (function initBg() {
+      const bc = document.getElementById('bgParticles'), bx = bc.getContext('2d');
+      let bw = window.innerWidth, bh = window.innerHeight;
+      function rs() { bw = bc.width = window.innerWidth; bh = bc.height = window.innerHeight; }
+      rs(); window.addEventListener('resize', rs);
+      const dots = Array.from({ length: 42 }, (_, i) => ({ x: Math.random() * bw, y: Math.random() * bh, r: 2 + (i % 4) * 1.4, vy: -0.25 - Math.random() * 0.45, ph: Math.random() * 6.28, c: i % 3 === 0 ? 'rgba(229,140,158,0.28)' : (i % 3 === 1 ? 'rgba(120,184,86,0.22)' : 'rgba(192,143,87,0.26)') }));
+      let t = 0;
+      (function f() {
+        requestAnimationFrame(f); t += 0.015; bx.clearRect(0, 0, bw, bh);
+        dots.forEach(d => {
+          d.y += d.vy; d.x += Math.sin(t + d.ph) * 0.35;
+          if (d.y < -10) { d.y = bh + 10; d.x = Math.random() * bw; }
+          bx.fillStyle = d.c; bx.beginPath(); bx.arc(d.x, d.y, d.r, 0, 6.28); bx.fill();
+        });
+      })();
+    })();
+
+    updateHud();
+    renderEvoGrid();
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>

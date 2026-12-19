@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>纸上花园 · 3D 立体低多边形多语种记忆力绘本 &amp; 宝宝自律花园</title>
+  <style>
+    :root {
+      --bg: #F6F2E9;
+      --card: rgba(255, 253, 248, 0.88);
+      --soft: #EFE8DB;
+      --line: #E3D8C6;
+      --line-s: #CDBEA7;
+      --ink: #2E251E;
+      --muted: #7C6E60;
+      --forest: #1D4536;
+      --terracotta: #B64536;
+      --gold: #C29656;
+      --shadow: 0 20px 50px rgba(72, 56, 38, 0.09);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.62;
+      overflow-x: hidden;
+    }
+    .serif { font-family: Georgia, "Songti SC", "STSong", "PingFang SC", serif; font-weight: 700; }
+    .hidden { display: none !important; }
+    button, input { font-family: inherit; }
+
+    /* 极简顶栏（克制留白，让 3D 立体书占绝对主角） */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(246, 242, 233, 0.88); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line); padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 50%; border: 1.3px solid var(--forest);
+      background: #FFFDF9; color: var(--forest); display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700;
+    }
+    .brand h1 { font-size: 15.5px; letter-spacing: .5px; }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .nav-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      text-decoration: none; border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all .2s ease;
+    }
+    .pill:hover { border-color: var(--forest); background: #FFFFFF; }
+    .pill.active { background: var(--forest); color: #FAF6EE; border-color: var(--forest); }
+    .pill.gold { background: #FFF3DC; border-color: #DCBA7B; color: #8A5D1F; }
+
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 14px 18px 54px; }
+
+    /* 顶部系列切换 + 4语种切换条 */
+    .bar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .series-tabs, .lang-tabs { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .s-btn {
+      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
+      padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: all .2s ease;
+    }
+    .s-btn.active { background: var(--forest); color: #FFFDF8; border-color: var(--forest); box-shadow: 0 8px 20px rgba(29,69,54,.20); }
+    .s-btn .tag-mini { font-size: 10px; opacity: 0.8; font-weight: 600; }
+
+    .lang-btn {
+      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--muted);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--ink); color: #FFFDF8; border-color: var(--ink); }
+
+    /* 主体：超大 3D 纸上立体书主舞台（90% 纯粹视觉冲击） + 右侧精巧童话朗读与记忆训练栏 */
+    .book-layout {
+      display: grid; grid-template-columns: minmax(340px, 1.48fr) minmax(300px, 0.82fr); gap: 20px; align-items: start;
+    }
+
+    .stage-shell {
+      position: relative; width: 100%; height: min(74vh, 620px); min-height: 410px;
+      background: #F6F2E9; border: 1px solid var(--line); border-radius: 26px; overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    #popupBookCanvasHost { width: 100%; height: 100%; }
+
+    /* 参考图同款极简角落悬浮微标与控制胶囊 */
+    .stage-brand-overlay {
+      position: absolute; top: 16px; left: 18px; z-index: 4; pointer-events: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .stage-brand-overlay .mini-ico {
+      width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(46,37,30,0.28);
+      display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--forest);
+      background: rgba(255,253,248,0.72);
+    }
+    .stage-brand-overlay strong { display: block; font-size: 12px; letter-spacing: .6px; color: #3D332B; }
+    .stage-brand-overlay span { display: block; font-family: Georgia, serif; font-size: 9.5px; letter-spacing: 1.5px; color: #8A7C6E; }
+
+    .stage-hud-pill {
+      position: absolute; right: 16px; bottom: 16px; z-index: 5;
+      display: flex; gap: 4px; padding: 5px 8px; border-radius: 999px;
+      background: rgba(255, 253, 248, 0.84); backdrop-filter: blur(12px);
+      border: 1px solid rgba(205, 190, 167, 0.65); box-shadow: 0 8px 22px rgba(72,56,38,.10);
+    }
+    .hud-mini {
+      border: none; background: transparent; color: var(--ink);
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .hud-mini:hover, .hud-mini.on { background: var(--forest); color: #FFFDF8; }
+
+    /* 悬浮词汇闪卡气泡（点击 3D 物件立即温柔弹出！） */
+    .vocab-pop {
+      position: absolute; left: 16px; bottom: 16px; z-index: 5; max-width: 290px;
+      background: rgba(255, 253, 248, 0.92); backdrop-filter: blur(14px);
+      border: 1px solid rgba(194, 150, 86, 0.55); border-radius: 18px; padding: 11px 14px;
+      box-shadow: 0 14px 32px rgba(72, 56, 38, 0.14);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .vocab-pop strong { display: block; font-size: 14.5px; color: var(--forest); }
+    .vocab-pop small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* 右侧：温暖多语种朗读 + 儿童记忆力训练卡片 */
+    .side-col { display: flex; flex-direction: column; gap: 14px; }
+    .panel-card {
+      background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--line);
+      border-radius: 22px; padding: 18px; box-shadow: var(--shadow);
+    }
+    .panel-kicker { font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2px; color: var(--gold); font-weight: 800; }
+    .panel-title { font-size: 19px; margin: 3px 0 8px; }
+
+    .story-lines { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 14px; }
+    .story-line {
+      font-size: 13.5px; line-height: 1.72; color: #4A3E35; padding: 8px 11px;
+      border-radius: 12px; background: #FAF5EC; border: 1px solid transparent; cursor: pointer;
+      transition: all .22s ease;
+    }
+    .story-line:hover { border-color: var(--line-s); }
+    .story-line.speaking {
+      background: #FFF6E2; border-color: var(--gold); color: var(--ink); font-weight: 600;
+      box-shadow: 0 6px 16px rgba(194, 150, 86, 0.16);
+    }
+
+    .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-forest {
+      flex: 1; border: none; background: var(--forest); color: #FFFDF8;
+      padding: 11px 14px; border-radius: 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-warm {
+      border: 1px solid var(--line-s); background: #FFFDF8; color: var(--ink);
+      padding: 10px 13px; border-radius: 13px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-warm:hover { border-color: var(--gold); background: #FFF7E8; }
+
+    /* 儿童记忆力训练模块 */
+    .mem-banner {
+      background: #F4EFE4; border: 1px dashed var(--gold); border-radius: 15px; padding: 12px 13px;
+      font-size: 13px; color: var(--ink); margin: 10px 0; min-height: 54px;
+    }
+    .mem-stars { font-size: 14px; color: var(--gold); font-weight: 800; }
+    .vocab-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .v-chip {
+      border: 1px solid var(--line-s); background: #FFFFFF; color: var(--ink);
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .v-chip.found { background: #E9F5EC; border-color: #69A878; color: #265D34; }
+
+    /* 模式二：宝宝自律贴纸花园 */
+    .garden-panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 24px;
+      box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+    }
+    .habit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .habit-card {
+      background: #FAF5EC; border: 1.5px solid var(--line); border-radius: 16px; padding: 13px 10px;
+      text-align: center; cursor: pointer; transition: all .2s ease;
+    }
+    .habit-card.done { background: #ECF7EE; border-color: #63A672; }
+    .garden-stage {
+      background: linear-gradient(180deg, #EAF6FF 0%, #F7FCEB 62%, #D7ECC2 100%);
+      border: 2px solid #CDE0B8; border-radius: 22px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+    }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(34,26,20,.46); backdrop-filter: blur(8px); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .modal-box { background: #FFFDF9; border: 1px solid var(--line); border-radius: 24px; padding: 26px 22px; max-width: 390px; width: 100%; text-align: center; box-shadow: var(--shadow); }
+    .modal-box input { width: 100%; padding: 11px; border: 1.5px solid var(--line-s); border-radius: 12px; text-align: center; font-size: 16px; font-weight: 700; margin: 12px 0; }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--forest); color: #FFFDF8; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 95; }
+
+    @media (max-width: 960px) {
+      .book-layout, .garden-panel { grid-template-columns: 1fr; }
+      .stage-shell { height: 52vh; min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">🌿</div>
+      <div>
+        <h1 class="serif">纸上花园 · 3D 立体低多边形多语种记忆力绘本</h1>
+        <p>高细节风格化低多边形 3D 立体书 · 中/英/日/法 4 语种温暖朗读 · 儿童空间与顺序记忆力训练（可无限扩展系列）</p>
+      </div>
+    </div>
+    <div class="nav-row">
+      <a href="../mobile.html" class="pill">📱 展厅</a>
+      <a href="../cards-foil/" class="pill">✨ 3D/压花贺卡</a>
+      <a href="../invite-pro/" class="pill">💍 双版请柬</a>
+      <a href="../game/" class="pill">🍮 果冻游戏</a>
+      <button type="button" class="pill active" id="modeBookBtn">📖 3D 立体绘本</button>
+      <button type="button" class="pill" id="modeGardenBtn">🌸 自律花园&amp;奖状</button>
+      <button type="button" class="pill gold" id="unlockBtn">🔑 解锁全系列 (KID888)</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 模式一：Three.js 3D 立体低多边形多语种记忆力绘本 -->
+    <section id="bookModeSection">
+      <div class="bar-row">
+        <div class="series-tabs" id="seriesTabs"></div>
+        <div class="lang-tabs" id="langTabs"></div>
+      </div>
+
+      <div class="book-layout">
+        <!-- 左侧：真 Three.js 立体纸上低多边形书本舞台 -->
+        <div class="stage-shell">
+          <div class="stage-brand-overlay">
+            <div class="mini-ico" id="stageMiniIco">🏡</div>
+            <div>
+              <strong id="stageSeriesName">纸上花园 · 红瓦木屋</strong>
+              <span id="stageSeriesSub">THE LITTLE GARDEN · LOW-POLY 3D</span>
+            </div>
+          </div>
+
+          <div id="popupBookCanvasHost"></div>
+
+          <div class="vocab-pop" id="vocabPop">
+            <strong id="vocabTitle">👆 旋转 3D 立体书，点击任意小物件</strong>
+            <small id="vocabDesc">小青鸟、红瓦木屋、大橡树、胡萝卜菜园、小木桶都可以点哦！</small>
+          </div>
+
+          <div class="stage-hud-pill">
+            <button type="button" class="hud-mini" id="hudOrbitBtn">🔄 环视</button>
+            <button type="button" class="hud-mini" id="hudResetBtn">⌖ 重置</button>
+            <button type="button" class="hud-mini" id="hudFoldBtn">📕 合上</button>
+            <button type="button" class="hud-mini" id="hudSnapBtn">📷 截图</button>
+          </div>
+        </div>
+
+        <!-- 右侧：温暖多语种朗读 + 儿童记忆力训练 -->
+        <aside class="side-col">
+          <div class="panel-card">
+            <div class="panel-kicker" id="panelSeriesNo">SERIES 01 · 4-LANGUAGE READING</div>
+            <h2 class="serif panel-title" id="panelTitle">纸上花园 · 红瓦木屋</h2>
+            <div class="story-lines" id="storyLines"></div>
+            <div class="action-row">
+              <button type="button" class="btn-forest" id="readAllBtn">🔊 温暖朗读整页故事</button>
+              <button type="button" class="btn-warm" id="stopReadBtn">⏹ 停止</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div class="panel-kicker">KIDS MEMORY TRAINING</div>
+                <h3 class="serif" style="font-size:17px;">🧠 儿童记忆力 &amp; 语感寻宝</h3>
+              </div>
+              <span class="mem-stars" id="memStars">⭐ 0</span>
+            </div>
+
+            <div class="mem-banner" id="memBanner">
+              选一种记忆力小游戏：听温暖语音在 3D 书页里找出对应小物件，或挑战「3 步顺序记忆」培养专注力！
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="btn-forest" id="startFindGameBtn">🔍 听音寻宝</button>
+              <button type="button" class="btn-warm" id="startSeqGameBtn">✨ 3步顺序记忆</button>
+            </div>
+
+            <div class="vocab-chips" id="vocabChips"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 模式二：宝宝不吼娃自律贴纸花园 & 荣誉奖状 -->
+    <section id="gardenModeSection" class="hidden">
+      <div class="garden-panel">
+        <div>
+          <h2 class="serif" style="font-size:21px;">🌸 宝宝不吼娃 · 每日好习惯打卡</h2>
+          <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">完成刷牙、读绘本、收玩具点一下种一朵花，集满即可打印 A4 宝宝专属荣誉奖状！</p>
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+            <label style="font-size:12.5px;font-weight:700;">宝宝昵称：</label>
+            <input type="text" id="kidNameInput" value="小糖豆" maxlength="10" style="padding:7px 11px;border:1px solid var(--line-s);border-radius:10px;width:140px;font-weight:700;" />
+          </div>
+          <div class="habit-grid" id="habitGrid"></div>
+        </div>
+        <div class="garden-stage">
+          <div>
+            <h3 class="serif" style="font-size:18px;color:#1D4536;" id="gardenTitle">小糖豆的魔法花园</h3>
+            <p style="font-size:12px;color:#557A58;">每点亮 1 个好习惯，花园就会绽放一朵新花！</p>
+          </div>
+          <div id="bloomBox" style="font-size:40px;padding:24px 10px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:110px;align-items:center;"></div>
+          <button type="button" class="btn-forest" style="width:auto;padding:11px 22px;border-radius:999px;" id="exportCertBtn">🏆 一键生成 A4 可打印荣誉奖状 (.png)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="unlockModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div style="font-size:36px;margin-bottom:6px;">🏡</div>
+      <h3 class="serif" style="font-size:20px;">解锁全部 3D 立体多语绘本系列</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:6px;">《纸上花园》永久免费精读！输入会员解锁码（体验测试码：<code>KID888</code>）立即解锁《海风灯塔》《月光烘焙屋》及后续上新系列。</p>
+      <input type="text" id="unlockInput" placeholder="输入解锁码（体验码 KID888）" />
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button type="button" class="btn-forest" id="confirmUnlockBtn">立即解锁 ✨</button>
+        <button type="button" class="btn-warm" id="cancelUnlockBtn">先看免费系列</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { mountPopupBook3D } from './js/popupBook3d.js';
+    import { STORY_SERIES, LANG_META } from './js/storyData.js';
+
+    const UNLOCK_KEY = 'popup_story_unlocked_v2';
+    const STARS_KEY = 'popup_story_stars_v2';
+    const HABIT_KEY = 'story_comet_habits_v1';
+
+    let isUnlocked = localStorage.getItem(UNLOCK_KEY) === '1';
+    let stars = Number(localStorage.getItem(STARS_KEY) || 0);
+    let doneHabits = new Set(JSON.parse(localStorage.getItem(HABIT_KEY) || '[]'));
+    let curSeriesIdx = 0;
+    let curLang = 'zh';
+    let audioCtx = null;
+
+    // 记忆游戏状态：'idle' | 'find' | 'sequence'
+    let memMode = 'idle';
+    let findTargetId = '';
+    let seqTargets = [];
+    let seqStep = 0;
+    let discovered = new Set();
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(window.__pt); window.__pt = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function playChime(freq = 523.3) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.32);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.34);
+      } catch {}
+    }
+
+    // ===== 温暖通顺的多语种语音引擎（优先匹配最柔和自然的童话女声/神经网络声线） =====
+    let cachedVoices = [];
+    function loadVoices() {
+      if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || [];
+    }
+    loadVoices();
+    if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    function pickWarmVoice(langKey) {
+      const meta = LANG_META[langKey] || LANG_META.zh;
+      if (!cachedVoices.length) loadVoices();
+      for (const hint of meta.voiceHints) {
+        const hit = cachedVoices.find(v => v.name.toLowerCase().includes(hint.toLowerCase()));
+        if (hit) return hit;
+      }
+      const prefix = meta.code.split('-')[0].toLowerCase();
+      return cachedVoices.find(v => v.lang.toLowerCase().startsWith(prefix)) || null;
+    }
+
+    function speakWarm(text, langKey = curLang, onEnd = null) {
+      if (!('speechSynthesis' in window)) { onEnd?.(); return; }
+      window.speechSynthesis.cancel();
+      const meta = LANG_META[langKey] || LANG_META.zh;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = meta.code;
+      const v = pickWarmVoice(langKey);
+      if (v) u.voice = v;
+      u.rate = langKey === 'zh' ? 0.88 : 0.86;  // 温暖舒缓的绘本讲故事语速
+      u.pitch = 1.05;                           // 柔和亲切的音色微调
+      if (onEnd) u.onend = onEnd;
+      window.speechSynthesis.speak(u);
+    }
+
+    let readQueueToken = 0;
+    function readWholeStory() {
+      const s = STORY_SERIES[curSeriesIdx];
+      const lines = s.sentences[curLang] || [];
+      const token = ++readQueueToken;
+      const domLines = document.querySelectorAll('#storyLines .story-line');
+
+      function step(i) {
+        if (token !== readQueueToken) return;
+        domLines.forEach((el, idx) => el.classList.toggle('speaking', idx === i));
+        if (i >= lines.length) return;
+        speakWarm(lines[i], curLang, () => {
+          if (token === readQueueToken) setTimeout(() => step(i + 1), 260);
+        });
+      }
+      step(0);
+    }
+
+    function stopReading() {
+      readQueueToken++;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.querySelectorAll('#storyLines .story-line').forEach(el => el.classList.remove('speaking'));
+    }
+
+    function addStar(n = 1) {
+      stars += n;
+      localStorage.setItem(STARS_KEY, String(stars));
+      document.getElementById('memStars').textContent = `⭐ ${stars}`;
+    }
+
+    // ===== 挂载真 3D 立体低多边形绘本引擎 =====
+    const book3d = mountPopupBook3D(document.getElementById('popupBookCanvasHost'), {
+      sceneId: STORY_SERIES[0].id,
+      pageText: STORY_SERIES[0].pageText,
+      onObjectClick: handle3DObjectClick
+    });
+
+    function handle3DObjectClick(objId) {
+      const series = STORY_SERIES[curSeriesIdx];
+      const obj = series.objects[objId];
+      if (!obj) return;
+      const copy = obj[curLang];
+      discovered.add(objId);
+      renderVocabChips();
+
+      document.getElementById('vocabTitle').textContent = `${obj.emoji} ${copy.word}`;
+      document.getElementById('vocabDesc').textContent = copy.tip;
+      playChime(587);
+
+      if (memMode === 'find') {
+        if (objId === findTargetId) {
+          addStar(1);
+          playChime(659); setTimeout(() => playChime(880), 140);
+          const okTxt = curLang === 'zh' ? `答对啦！你找到了${copy.word}！记忆力超棒！`
+            : (curLang === 'en' ? `Great job! You found ${copy.word}!`
+            : (curLang === 'ja' ? `せいかい！${copy.word}を見つけたよ！` : `Bravo ! Tu as trouvé ${copy.word} !`));
+          document.getElementById('memBanner').innerHTML = `🎉 <strong>${okTxt}</strong>（点击「听音寻宝」继续下一题）`;
+          speakWarm(okTxt, curLang);
+          memMode = 'idle';
+        } else {
+          const retryTxt = curLang === 'zh' ? `这是${copy.word}哦，我们再旋转书本找一找刚才念的宝贝吧！`
+            : `That is ${copy.word}. Keep looking!`;
+          document.getElementById('memBanner').textContent = `💡 ${retryTxt}`;
+          speakWarm(retryTxt, curLang);
+        }
+        return;
+      }
+
+      if (memMode === 'sequence') {
+        const expected = seqTargets[seqStep];
+        if (objId === expected) {
+          seqStep++;
+          playChime(523 + seqStep * 120);
+          if (seqStep >= seqTargets.length) {
+            addStar(2);
+            const winTxt = curLang === 'zh' ? '太厉害了！3 步顺序全部记对，奖励 2 颗记忆星星！' : 'Amazing memory! All 3 steps in order! +2 stars!';
+            document.getElementById('memBanner').innerHTML = `🏆 <strong>${winTxt}</strong>`;
+            speakWarm(winTxt, curLang);
+            memMode = 'idle';
+          } else {
+            document.getElementById('memBanner').textContent = `✨ 对了第 ${seqStep} 步（${copy.word}）！接下来点第 ${seqStep + 1} 个宝贝～`;
+            speakWarm(copy.word, curLang);
+          }
+        } else {
+          const missTxt = curLang === 'zh' ? `哎呀点到${copy.word}啦，没关系，点「3步顺序记忆」再来一次！` : `Oops, that's ${copy.word}. Try again!`;
+          document.getElementById('memBanner').textContent = `🌿 ${missTxt}`;
+          speakWarm(missTxt, curLang);
+          memMode = 'idle';
+        }
+        return;
+      }
+
+      // 自由探索模式：温柔朗读该 3D 物件的多语言词卡
+      speakWarm(`${copy.word}。${copy.tip}`, curLang);
+    }
+
+    function renderSeriesTabs() {
+      const box = document.getElementById('seriesTabs');
+      box.innerHTML = '';
+      STORY_SERIES.forEach((s, idx) => {
+        const locked = !s.free && !isUnlocked;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 's-btn' + (idx === curSeriesIdx ? ' active' : '');
+        btn.innerHTML = `<span>${s.emoji} ${s.meta[curLang].name}</span><span class="tag-mini">${locked ? '🔒' : ''}</span>`;
+        btn.addEventListener('click', () => {
+          if (locked) { document.getElementById('unlockModal').classList.remove('hidden'); return; }
+          curSeriesIdx = idx;
+          discovered.clear();
+          memMode = 'idle';
+          stopReading();
+          book3d.loadScene(s.id, s.pageText);
+          renderAllUI();
+          playChime(523);
+        });
+        box.appendChild(btn);
+      });
+      document.getElementById('unlockBtn').textContent = isUnlocked ? '🌟 已解锁全部系列' : '🔑 解锁全系列 (KID888)';
+    }
+
+    function renderLangTabs() {
+      const box = document.getElementById('langTabs');
+      box.innerHTML = '';
+      Object.entries(LANG_META).forEach(([k, v]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lang-btn' + (k === curLang ? ' active' : '');
+        b.textContent = v.label;
+        b.addEventListener('click', () => {
+          curLang = k;
+          stopReading();
+          renderAllUI();
+        });
+        box.appendChild(b);
+      });
+    }
+
+    function renderVocabChips() {
+      const s = STORY_SERIES[curSeriesIdx];
+      const box = document.getElementById('vocabChips');
+      box.innerHTML = '';
+      Object.entries(s.objects).forEach(([id, obj]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'v-chip' + (discovered.has(id) ? ' found' : '');
+        b.textContent = `${obj.emoji} ${obj[curLang].word}`;
+        b.addEventListener('click', () => {
+          book3d.pulseObject(id);
+          handle3DObjectClick(id);
+        });
+        box.appendChild(b);
+      });
+    }
+
+    function renderAllUI() {
+      const s = STORY_SERIES[curSeriesIdx];
+      const m = s.meta[curLang];
+      document.getElementById('stageMiniIco').textContent = s.emoji;
+      document.getElementById('stageSeriesName').textContent = m.name;
+      document.getElementById('stageSeriesSub').textContent = `${s.seriesNo} · ${s.pageText.rightTitle.toUpperCase()}`;
+      document.getElementById('panelSeriesNo').textContent = `${s.seriesNo} · ${m.tag}`;
+      document.getElementById('panelTitle').textContent = m.name;
+      document.getElementById('memStars').textContent = `⭐ ${stars}`;
+
+      const linesBox = document.getElementById('storyLines');
+      linesBox.innerHTML = '';
+      (s.sentences[curLang] || []).forEach((line) => {
+        const div = document.createElement('div');
+        div.className = 'story-line';
+        div.textContent = line;
+        div.addEventListener('click', () => {
+          document.querySelectorAll('#storyLines .story-line').forEach(el => el.classList.remove('speaking'));
+          div.classList.add('speaking');
+          speakWarm(line, curLang, () => div.classList.remove('speaking'));
+        });
+        linesBox.appendChild(div);
+      });
+
+      renderSeriesTabs();
+      renderLangTabs();
+      renderVocabChips();
+    }
+
+    // 记忆力游戏 1：听音寻宝
+    document.getElementById('startFindGameBtn').addEventListener('click', () => {
+      const s = STORY_SERIES[curSeriesIdx];
+      const ids = Object.keys(s.objects);
+      findTargetId = ids[Math.floor(Math.random() * ids.length)];
+      const word = s.objects[findTargetId][curLang].word;
+      memMode = 'find';
+      const prompt = curLang === 'zh' ? `记忆寻宝开始！请旋转 3D 书本，找到并点击「${word}」！`
+        : (curLang === 'en' ? `Memory treasure hunt! Can you find and tap ${word}?`
+        : (curLang === 'ja' ? `たからさがし！3Dの絵本から「${word}」を見つけてタップしてね！`
+        : `Chasse au trésor ! Peux-tu trouver et toucher ${word} ?`));
+      document.getElementById('memBanner').innerHTML = `🔍 <strong>${prompt}</strong>`;
+      speakWarm(prompt, curLang);
+    });
+
+    // 记忆力游戏 2：3步顺序记忆（依次点亮 3 个 3D 物件并朗读，锻炼工作记忆！）
+    document.getElementById('startSeqGameBtn').addEventListener('click', () => {
+      const s = STORY_SERIES[curSeriesIdx];
+      const ids = Object.keys(s.objects).sort(() => Math.random() - 0.5).slice(0, 3);
+      seqTargets = ids; seqStep = 0; memMode = 'idle';
+      const words = ids.map(id => s.objects[id][curLang].word);
+      document.getElementById('memBanner').innerHTML = `👀 <strong>仔细看 3D 书页里依次跳起来的 3 个宝贝，记住顺序哦！</strong>`;
+
+      ids.forEach((id, i) => {
+        setTimeout(() => {
+          book3d.pulseObject(id);
+          playChime(440 + i * 110);
+          speakWarm(words[i], curLang);
+          document.getElementById('memBanner').innerHTML = `✨ 第 ${i + 1} 个：<strong>${s.objects[id].emoji} ${words[i]}</strong>`;
+          if (i === ids.length - 1) {
+            setTimeout(() => {
+              memMode = 'sequence';
+              document.getElementById('memBanner').innerHTML = `🧠 <strong>轮到你啦！请按刚刚记住的顺序，在 3D 书页里依次点击这 3 个宝贝！</strong>`;
+            }, 1350);
+          }
+        }, i * 1550);
+      });
+    });
+
+    // 3D 舞台右下角极简控制胶囊
+    document.getElementById('hudOrbitBtn').addEventListener('click', (e) => {
+      const on = book3d.toggleOrbit();
+      e.currentTarget.classList.toggle('on', on);
+    });
+    document.getElementById('hudResetBtn').addEventListener('click', () => book3d.resetView());
+    document.getElementById('hudFoldBtn').addEventListener('click', (e) => {
+      const closed = book3d.toggleFold();
+      e.currentTarget.textContent = closed ? '📖 展开' : '📕 合上';
+      playChime(closed ? 392 : 659);
+    });
+    document.getElementById('hudSnapBtn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = `3D立体绘本_${STORY_SERIES[curSeriesIdx].id}.png`;
+      a.href = book3d.snapshotDataUrl();
+      a.click();
+      showToast('📷 3D 立体绘本高清图已保存！');
+    });
+
+    document.getElementById('readAllBtn').addEventListener('click', readWholeStory);
+    document.getElementById('stopReadBtn').addEventListener('click', stopReading);
+
+    // 解锁弹窗
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+      if (isUnlocked) { showToast('🌟 全部 3D 立体多语绘本系列均已解锁！'); return; }
+      document.getElementById('unlockModal').classList.remove('hidden');
+    });
+    document.getElementById('cancelUnlockBtn').addEventListener('click', () => document.getElementById('unlockModal').classList.add('hidden'));
+    document.getElementById('confirmUnlockBtn').addEventListener('click', () => {
+      const code = document.getElementById('unlockInput').value.trim().toUpperCase();
+      if (code === 'KID888' || code.startsWith('SK9-')) {
+        isUnlocked = true; localStorage.setItem(UNLOCK_KEY, '1');
+        document.getElementById('unlockModal').classList.add('hidden');
+        renderAllUI(); playChime(784);
+        showToast('🎉 解锁成功！现在可以畅读全部 3D 立体多语系列啦！');
+      } else {
+        showToast('解锁码不对哦，测试请填 KID888');
+      }
+    });
+
+    // 模式切换：3D 绘本 vs 宝宝自律贴纸花园
+    document.getElementById('modeBookBtn').addEventListener('click', () => {
+      document.getElementById('bookModeSection').classList.remove('hidden');
+      document.getElementById('gardenModeSection').classList.add('hidden');
+      document.getElementById('modeBookBtn').classList.add('active');
+      document.getElementById('modeGardenBtn').classList.remove('active');
+    });
+    document.getElementById('modeGardenBtn').addEventListener('click', () => {
+      document.getElementById('gardenModeSection').classList.remove('hidden');
+      document.getElementById('bookModeSection').classList.add('hidden');
+      document.getElementById('modeGardenBtn').classList.add('active');
+      document.getElementById('modeBookBtn').classList.remove('active');
+    });
+
+    // 宝宝自律贴纸花园 & 奖状打印
+    const HABITS = [
+      { id: 'brush', emoji: '🦷', name: '早晚认真刷牙', bloom: '🌷' },
+      { id: 'eat', emoji: '🥦', name: '大口好好吃饭', bloom: '🌻' },
+      { id: 'tidy', emoji: '🧸', name: '自己收拾玩具', bloom: '🌸' },
+      { id: 'read', emoji: '📖', name: '读 3D 双语绘本', bloom: '🌼' },
+      { id: 'sleep', emoji: '😴', name: '九点半乖乖睡觉', bloom: '⭐' },
+      { id: 'help', emoji: '💛', name: '帮爸爸妈妈小忙', bloom: '🦋' }
+    ];
+    function renderGarden() {
+      const kid = document.getElementById('kidNameInput').value.trim() || '小糖豆';
+      document.getElementById('gardenTitle').textContent = `${kid} 的魔法自律花园（${doneHabits.size}/6）`;
+      const g = document.getElementById('habitGrid'), b = document.getElementById('bloomBox');
+      g.innerHTML = ''; b.innerHTML = '';
+      HABITS.forEach(h => {
+        const done = doneHabits.has(h.id);
+        const div = document.createElement('div');
+        div.className = 'habit-card' + (done ? ' done' : '');
+        div.innerHTML = `<div style="font-size:28px;">${h.emoji}</div><strong style="font-size:13px;">${h.name}</strong><small style="display:block;font-size:11px;color:var(--muted);">${done ? '✅ 已绽放！' : '点我打卡'}</small>`;
+        div.addEventListener('click', () => {
+          if (doneHabits.has(h.id)) doneHabits.delete(h.id); else { doneHabits.add(h.id); playChime(659); }
+          localStorage.setItem(HABIT_KEY, JSON.stringify([...doneHabits]));
+          renderGarden();
+        });
+        g.appendChild(div);
+        if (done) { const s = document.createElement('span'); s.textContent = h.bloom; b.appendChild(s); }
+      });
+      if (!doneHabits.size) b.innerHTML = '<span style="font-size:13px;color:#557A58;">🌱 点左侧好习惯，花园立刻开花！</span>';
+    }
+    document.getElementById('kidNameInput').addEventListener('input', renderGarden);
+    document.getElementById('exportCertBtn').addEventListener('click', () => {
+      const kid = document.getElementById('kidNameInput').value.trim() || '小糖豆';
+      const c = document.createElement('canvas'); c.width = 1240; c.height = 877;
+      const x = c.getContext('2d');
+      x.fillStyle = '#FFFDF7'; x.fillRect(0, 0, 1240, 877);
+      x.strokeStyle = '#1D4536'; x.lineWidth = 10; x.strokeRect(42, 42, 1156, 793);
+      x.strokeStyle = '#C29656'; x.lineWidth = 3; x.strokeRect(62, 62, 1116, 753);
+      x.textAlign = 'center';
+      x.fillStyle = '#C29656'; x.font = '700 28px Georgia, serif'; x.fillText('✦  THE LITTLE GARDEN · LITTLE STAR AWARD  ✦', 620, 152);
+      x.fillStyle = '#1D4536'; x.font = '700 60px Georgia, "Songti SC", serif'; x.fillText('宝宝小小记忆与自律之星 · 荣誉奖状', 620, 248);
+      x.fillStyle = '#B64536'; x.font = '700 50px "PingFang SC", sans-serif'; x.fillText(`颁给超级棒的：${kid}`, 620, 366);
+      x.fillStyle = '#4A3E35'; x.font = '500 30px "PingFang SC", sans-serif';
+      x.fillText(`完成了 ${doneHabits.size} 项好习惯，在 3D 纸上花园赢得了 ${stars} 颗记忆力星星！`, 620, 458);
+      x.font = '66px sans-serif'; x.fillText('🏡  🐦  🌷  ⭐  🏆', 620, 620);
+      x.fillStyle = '#8C7866'; x.font = '600 24px Georgia, monospace';
+      x.fillText(`日期：${new Date().toISOString().slice(0, 10)}  ·  纸上花园 3D 多语立体绘本馆`, 620, 755);
+      const a = document.createElement('a'); a.download = `纸上花园_宝宝荣誉奖状_${kid}.png`; a.href = c.toDataURL('image/png'); a.click();
+      showToast('🏆 高清荣誉奖状已保存！');
+    });
+
+    renderAllUI();
+    renderGarden();
+  </script>
+</body>
+</html>

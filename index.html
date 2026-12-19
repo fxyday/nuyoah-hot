@@ -6607,6 +6607,9 @@
             + '<div style="width:' + pct + '%;height:100%;background:' + (item.goalMet30m ? '#16a34a' : 'var(--dm-accent)') + ';border-radius:999px;"></div>'
             + '</div>'
             + '<div style="color:#475569;margin-bottom:5px;">今日互动：完播 <b>' + (item.watchedToday || 0) + '</b> 条 · 点赞 <b>' + (item.likedToday || 0) + '</b> · 评论 <b>' + (item.commentedToday || 0) + '</b></div>'
+            + (item.currentVideo && item.statusCode === 'RUNNING'
+              ? '<div style="color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:7px;padding:4px 7px;margin-bottom:5px;font-size:11px;">▶ ' + escapeHtml(item.currentVideo.stage || '正在观看') + '：<b>' + escapeHtml(String(item.currentVideo.dramaName || '').slice(0, 28)) + '</b>' + (item.currentVideo.likes ? ('（' + Number(item.currentVideo.likes).toLocaleString() + '赞）') : '') + '</div>'
+              : '')
             + '<div style="display:flex;gap:4px;flex-wrap:wrap;">' + slotsHtml + '</div>'
             + '</div>';
         }

@@ -2255,6 +2255,30 @@
         </div>
       </div>
 
+      <!-- Daily Multi-Slot PC Warm-Up Status & Live Progress Panel -->
+      <div class="card" id="dramaWarmupCard" style="margin-bottom:10px;">
+        <div class="card-head" style="margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+            <span class="card-title">🌱 每日电脑端自动养号刷剧</span>
+            <span id="dramaWarmupLiveBadge" class="d-badge d-badge-blue">读取排班中...</span>
+          </div>
+          <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaWarmupFoldBody" data-open="收起养号 ▴" data-close="展开养号 ▾" style="white-space:nowrap;">收起养号 ▴</button>
+        </div>
+        <div id="dramaWarmupFoldBody">
+          <div id="dramaWarmupRuleText" class="card-hint" style="margin-bottom:8px;">
+            每日分上午 / 中午 / 下午多场随机刷 #快来看短剧，单号保底 ≥30 分钟（通常 40~60 分钟），严格先从头完播再点赞评论
+          </div>
+          <div id="dramaWarmupActiveBanner" class="hidden" style="margin-bottom:8px;padding:9px 11px;border-radius:10px;background:#ecfdf5;border:1px solid #86efac;font-size:12px;color:#14532d;line-height:1.55;"></div>
+          <div id="dramaWarmupGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;"></div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button id="btnWarmupRefresh" type="button" class="btn btn-soft" style="padding:7px 10px;font-size:12px;">🔄 刷新已刷进度</button>
+            <button id="btnWarmupStartCur" type="button" class="btn btn-primary" style="padding:7px 10px;font-size:12px;">▶️ 立即刷当前号</button>
+            <button id="btnWarmupStopCur" type="button" class="btn btn-soft hidden" style="padding:7px 10px;font-size:12px;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;">⏹️ 停止当前场</button>
+            <button id="btnWarmupReroll" type="button" class="btn btn-soft" style="padding:7px 10px;font-size:12px;">🎲 重抽今日时间</button>
+          </div>
+        </div>
+      </div>
+
       <!-- PC Auto-Publish Spec Strip -->
       <div class="d-pc-spec">
         <b>电脑端发布锁定规范：</b>通栏服务 → <b>关联短剧变现任务</b>（右侧精确填入一致剧名） · 作者声明 → <b>个人观点，仅供参考</b> · 互动 → <b>仅勾「允许别人跟我拍同框」</b> · <b>所有人可见</b> · <b>立即发布</b>
@@ -6479,6 +6503,200 @@
         return '<span class="d-badge ' + item[0] + '">' + item[1] + '</span>';
       }
 
+      function renderDramaWarmupPanel(wData) {
+        var badge = $('dramaWarmupLiveBadge');
+        var ruleEl = $('dramaWarmupRuleText');
+        var banner = $('dramaWarmupActiveBanner');
+        var grid = $('dramaWarmupGrid');
+        var stopBtn = $('btnWarmupStopCur');
+        if (!grid) return;
+
+        if (!wData || !Array.isArray(wData.perAccount) || !wData.perAccount.length) {
+          if (badge) { badge.className = 'd-badge d-badge-gray'; badge.textContent = '待电脑端同步排班'; }
+          grid.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px;">等待电脑后台同步今日随机刷剧排班...</div>';
+          return;
+        }
+
+        if (ruleEl && wData.ruleSummary) {
+          ruleEl.textContent = '📅 ' + (wData.date || '') + ' · ' + wData.ruleSummary;
+        }
+
+        var act = wData.activeRun;
+        if (act) {
+          if (badge) {
+            badge.className = 'd-badge d-badge-green';
+            badge.textContent = '🟢 正在刷片：' + act.nickname + '（已刷 ' + act.elapsedMin + '/' + act.targetMinutes + ' 分）';
+          }
+          if (banner) {
+            banner.classList.remove('hidden');
+            var cv = act.currentVideo;
+            var cvHtml = cv
+              ? ('<div style="margin-top:3px;">👀 当前视频：<b>《' + escapeHtml(cv.dramaName || '-') + '》</b>（' + dFmtNum(cv.likes || 0) + '赞 · 状态：<b>' + escapeHtml(cv.stage || '观看中') + '</b>）</div>')
+              : '<div style="margin-top:3px;">🔍 正在搜索 #快来看短剧 并挑选高赞挂载短剧...</div>';
+            var stA = act.stats || {};
+            banner.innerHTML = '<div><b>🟢 实时进行中：' + escapeHtml(act.nickname) + ' · ' + escapeHtml(act.slotLabel || '') + '</b>（本场已刷 <b>' + act.elapsedMin + ' / ' + act.targetMinutes + ' 分钟</b>）</div>'
+              + cvHtml
+              + '<div style="margin-top:3px;color:#166534;">本场已完播 <b>' + (stA.watchedCount || 0) + '</b> 条 · 点赞 <b>' + (stA.likedCount || 0) + '</b> · 评论 <b>' + (stA.commentedCount || 0) + '</b></div>';
+          }
+          if (stopBtn) stopBtn.classList.remove('hidden');
+        } else {
+          if (banner) banner.classList.add('hidden');
+          if (stopBtn) stopBtn.classList.add('hidden');
+          var nxt = wData.nextScheduled;
+          if (badge) {
+            if (!wData.enabled) {
+              badge.className = 'd-badge d-badge-gray';
+              badge.textContent = '⏸️ 自动养号已暂停';
+            } else if (nxt) {
+              badge.className = 'd-badge d-badge-blue';
+              badge.textContent = '⏳ 下场 ' + nxt.startHm + ' · ' + nxt.nickname + ' (' + nxt.slotLabel + ' ' + nxt.targetMinutes + '分)';
+            } else {
+              badge.className = 'd-badge d-badge-green';
+              badge.textContent = '✅ 今日全部场次已完成';
+            }
+          }
+        }
+
+        var html = '';
+        for (var i = 0; i < wData.perAccount.length; i++) {
+          var item = wData.perAccount[i];
+          var isSel = Number(item.accountId) === Number(dramaSelectedAccountId);
+          var elapsed = Number(item.elapsedMinutesToday || 0);
+          var target = Number(item.targetMinutesToday || 30);
+          var pct = Math.min(100, Math.round((elapsed / Math.max(30, target)) * 100));
+          var stCls = item.statusCode === 'RUNNING'
+            ? 'd-badge-green'
+            : (item.goalMet30m ? 'd-badge-green' : (item.statusCode === 'PAUSED_CAPTCHA' ? 'd-badge-amber' : 'd-badge-blue'));
+          var goalTxt = item.goalMet30m
+            ? '<span style="color:#15803d;font-weight:700;">✅ 已达30分保底</span>'
+            : ('<span style="color:#64748b;">距30分保底差 ' + Math.max(0, (30 - elapsed)).toFixed(1) + ' 分</span>');
+
+          var slotsHtml = '';
+          var sessList = item.sessions || [];
+          for (var si = 0; si < sessList.length; si++) {
+            var s = sessList[si];
+            var pillBg = s.status === 'RUNNING'
+              ? 'background:#dcfce7;color:#15803d;border-color:#86efac;font-weight:700;'
+              : (s.status === 'DONE'
+                ? 'background:#f0fdf4;color:#166534;border-color:#bbf7d0;'
+                : (s.status === 'PAUSED_CAPTCHA' || s.status === 'ERROR'
+                  ? 'background:#fef3c7;color:#b45309;border-color:#fcd34d;'
+                  : 'background:#f8fafc;color:#475569;border-color:#e2e8f0;'));
+            var sStateTxt = s.status === 'RUNNING'
+              ? ('🟢刷' + s.elapsedMinutes + '/' + s.targetMinutes + '分')
+              : (s.status === 'DONE'
+                ? ('✅已刷' + s.elapsedMinutes + '分')
+                : (s.status === 'STOPPED'
+                  ? ('⏹已刷' + s.elapsedMinutes + '分')
+                  : (s.status === 'PAUSED_CAPTCHA' ? '⚠️遇验证' : ('计划' + s.targetMinutes + '分'))));
+            slotsHtml += '<span style="display:inline-block;font-size:10.5px;padding:2px 6px;border-radius:6px;border:1px solid;' + pillBg + '">'
+              + escapeHtml(s.slotLabel || '') + ' <b>' + escapeHtml(s.startHm || '') + '</b> · ' + sStateTxt
+              + '</span>';
+          }
+
+          html += '<div style="padding:9px 10px;border-radius:10px;border:' + (isSel ? '1.5px solid var(--dm-accent)' : '1px solid var(--dm-border-s)') + ';background:' + (isSel ? 'var(--dm-soft)' : '#ffffff') + ';font-size:11.5px;line-height:1.5;">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px;">'
+            + '<strong style="color:var(--dm-deep);font-size:12.5px;">' + escapeHtml(item.nickname) + '</strong>'
+            + '<span class="d-badge ' + stCls + '" style="font-size:10.5px;">' + escapeHtml(item.statusLabel || '-') + '</span>'
+            + '</div>'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">'
+            + '<span>今日已刷 <b style="color:var(--dm-accent);font-size:13px;">' + elapsed.toFixed(1) + '</b> / ' + target.toFixed(1) + ' 分钟</span>'
+            + goalTxt
+            + '</div>'
+            + '<div style="width:100%;height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:5px;">'
+            + '<div style="width:' + pct + '%;height:100%;background:' + (item.goalMet30m ? '#16a34a' : 'var(--dm-accent)') + ';border-radius:999px;"></div>'
+            + '</div>'
+            + '<div style="color:#475569;margin-bottom:5px;">今日互动：完播 <b>' + (item.watchedToday || 0) + '</b> 条 · 点赞 <b>' + (item.likedToday || 0) + '</b> · 评论 <b>' + (item.commentedToday || 0) + '</b></div>'
+            + '<div style="display:flex;gap:4px;flex-wrap:wrap;">' + slotsHtml + '</div>'
+            + '</div>';
+        }
+        grid.innerHTML = html;
+      }
+
+      function refreshLiveWarmupFromPc(silent) {
+        var base = getLocalApiBase();
+        if (!pcBackendOnline || !base) {
+          if (!silent) {
+            fetchDramaDashboard(false, true);
+            showToast('已从云端拉取最新养号进度');
+          }
+          return;
+        }
+        fetch(base + '/api/warmup/status')
+          .then(function (r) { return r.json(); })
+          .then(function (w) {
+            if (w && w.ok) {
+              if (dramaData) dramaData.warmup = w;
+              renderDramaWarmupPanel(w);
+              if (!silent) showToast('✅ 已刷新最新养号进度与实时状态');
+            }
+          })
+          .catch(function () {
+            if (!silent) showToast('电脑直连刷新失败，已展示最近云端状态');
+          });
+      }
+
+      if ($('btnWarmupRefresh')) {
+        $('btnWarmupRefresh').onclick = function () { refreshLiveWarmupFromPc(false); };
+      }
+      if ($('btnWarmupStartCur')) {
+        $('btnWarmupStartCur').onclick = function () {
+          var base = getLocalApiBase();
+          var accObj = getActiveDramaAccount();
+          var accId = accObj && accObj.account ? Number(accObj.account.id) : 1;
+          var accName = accObj && accObj.account ? accObj.account.nickname : ('账号#' + accId);
+          if (!pcBackendOnline || !base) {
+            showToast('请在电脑端或同 Wi-Fi 下点击「立即刷当前号」');
+            return;
+          }
+          fetch(base + '/api/warmup/start/' + accId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              showToast((res && res.message) || ('已启动「' + accName + '」自然刷片'));
+              setTimeout(function () { refreshLiveWarmupFromPc(true); }, 1200);
+            })
+            .catch(function (e) { showToast('启动失败：' + e.message); });
+        };
+      }
+      if ($('btnWarmupStopCur')) {
+        $('btnWarmupStopCur').onclick = function () {
+          var base = getLocalApiBase();
+          if (!pcBackendOnline || !base) return;
+          fetch(base + '/api/warmup/stop', { method: 'POST' })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              showToast((res && res.message) || '已发送停止指令');
+              setTimeout(function () { refreshLiveWarmupFromPc(true); }, 1000);
+            })
+            .catch(function () {});
+        };
+      }
+      if ($('btnWarmupReroll')) {
+        $('btnWarmupReroll').onclick = function () {
+          var base = getLocalApiBase();
+          if (!pcBackendOnline || !base) {
+            showToast('请在电脑端或同 Wi-Fi 下重抽排班');
+            return;
+          }
+          fetch(base + '/api/warmup/reroll', { method: 'POST' })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              if (res && res.ok) {
+                if (dramaData) dramaData.warmup = res;
+                renderDramaWarmupPanel(res);
+                showToast('🎲 已重新随机排布今日各时段刷剧时间（保底≥30分钟）');
+              } else {
+                showToast((res && res.message) || '重抽失败');
+              }
+            })
+            .catch(function (e) { showToast('重抽失败：' + e.message); });
+        };
+      }
+
       function renderDramaDashboard() {
         if (!dramaData || !dramaData.accounts || !dramaData.accounts.length) {
           if ($('dramaHeroSummary')) $('dramaHeroSummary').textContent = '暂无短剧同步数据，请在电脑本地后台点击「同步到头条网站」推送最新数据。';
@@ -6554,6 +6772,8 @@
         var acc = bundle.account;
         var st = bundle.organicStats;
         var gate = bundle.trafficGate;
+
+        renderDramaWarmupPanel(dramaData.warmup || null);
 
         var promoHtml = acc.can_promote_drama
           ? '<span class="d-badge d-badge-green">已开通短剧推广</span>'

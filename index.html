@@ -2269,6 +2269,7 @@
             每日分上午 / 中午 / 下午多场随机刷 #快来看短剧，单号保底 ≥30 分钟（通常 40~60 分钟），严格先从头完播再点赞评论
           </div>
           <div id="dramaWarmupActiveBanner" class="hidden" style="margin-bottom:8px;padding:9px 11px;border-radius:10px;background:#ecfdf5;border:1px solid #86efac;font-size:12px;color:#14532d;line-height:1.55;"></div>
+          <div id="dramaWarmupRemoteQrBox" class="hidden" style="margin-bottom:8px;padding:12px;border-radius:12px;background:#ffffff;border:1.5px solid #f59e0b;text-align:center;font-size:12px;color:#1e293b;line-height:1.6;"></div>
           <div id="dramaWarmupGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;"></div>
           <div class="btn-row" style="margin-top:8px;">
             <button id="btnWarmupRefresh" type="button" class="btn btn-soft" style="padding:7px 10px;font-size:12px;">🔄 刷新已刷进度</button>
@@ -6625,12 +6626,35 @@
               ? '<div style="color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:7px;padding:4px 7px;margin-bottom:5px;font-size:11px;">▶ ' + escapeHtml(item.currentVideo.stage || '正在观看') + '：<b>' + escapeHtml(String(item.currentVideo.dramaName || '').slice(0, 28)) + '</b>' + (item.currentVideo.likes ? ('（' + Number(item.currentVideo.likes).toLocaleString() + '赞）') : '') + '</div>'
               : '')
             + ((item.wwwLoginMissing || item.lastErrorNote)
-              ? '<div style="color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:7px;padding:5px 7px;margin-bottom:5px;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span>⚠️ ' + escapeHtml(item.lastErrorNote || '需补扫快手主站(www)登录，才能播放并点赞评论') + '</span><button type="button" class="btn btn-soft d-warmup-login-www-btn" data-accid="' + item.accountId + '" data-accname="' + escapeHtml(item.nickname) + '" style="padding:3px 8px;font-size:11px;background:#ffffff;border:1px solid #f59e0b;color:#b45309;font-weight:700;">🔑 电脑弹出主站扫码</button></div>'
+              ? '<div style="color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:7px;padding:5px 7px;margin-bottom:5px;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span>⚠️ ' + escapeHtml(item.lastErrorNote || '需补扫快手主站(www)登录，才能播放并点赞评论') + '</span><button type="button" class="btn btn-soft d-warmup-login-www-btn" data-accid="' + item.accountId + '" data-accname="' + escapeHtml(item.nickname) + '" style="padding:4px 9px;font-size:11px;background:#ffffff;border:1px solid #f59e0b;color:#b45309;font-weight:700;">📱 手机远程扫码</button></div>'
               : '')
             + '<div style="display:flex;gap:4px;flex-wrap:wrap;">' + slotsHtml + '</div>'
             + '</div>';
         }
         grid.innerHTML = html;
+
+        // Render Remote Official Kuaishou QR Code Box when waiting for scan or just succeeded!
+        var qrBox = $('dramaWarmupRemoteQrBox');
+        if (qrBox) {
+          var rq = wData.remoteQr || null;
+          if (rq && rq.status === 'WAITING_SCAN' && rq.qrDataUrl) {
+            qrBox.classList.remove('hidden');
+            qrBox.style.borderColor = '#f59e0b';
+            qrBox.style.background = '#fffbeb';
+            qrBox.innerHTML = '<div style="font-weight:800;font-size:13.5px;color:#92400e;margin-bottom:4px;">📱 「' + escapeHtml(rq.nickname || '') + '」快手官方主站登录二维码</div>'
+              + '<div style="font-size:11.5px;color:#78350f;margin-bottom:8px;">' + escapeHtml(rq.message || '截屏或长按保存二维码 → 打开快手App → 扫一扫 → 相册选图确认登录') + '</div>'
+              + '<img src="' + rq.qrDataUrl + '" alt="快手登录二维码" style="width:188px;height:188px;image-rendering:pixelated;border-radius:10px;border:2px solid #fbbf24;background:#fff;padding:8px;display:inline-block;" />'
+              + '<div style="font-size:11px;color:#64748b;margin-top:6px;">生成时间：' + escapeHtml(rq.createdAt || '') + ' · 扫码确认后电脑端自动永久保存并在 2 分钟内开始养号！</div>';
+          } else if (rq && rq.status === 'SUCCESS') {
+            qrBox.classList.remove('hidden');
+            qrBox.style.borderColor = '#22c55e';
+            qrBox.style.background = '#f0fdf4';
+            qrBox.innerHTML = '<div style="font-weight:800;color:#15803d;">' + escapeHtml(rq.message || '✅ 扫码登录成功！') + '</div>';
+          } else {
+            qrBox.classList.add('hidden');
+            qrBox.innerHTML = '';
+          }
+        }
 
         // Pre-populate config inputs from server state (only when input is not focused)
         var goalInp = $('warmupGoalInput');
@@ -6660,7 +6684,31 @@
             btn.onclick = function () {
               var targetId = Number(btn.getAttribute('data-accid') || 1);
               var targetName = btn.getAttribute('data-accname') || ('账号#' + targetId);
-              dispatchWarmupControl('warmup_login_www', targetId, {}, '/api/warmup/login-www/' + targetId, '已指令电脑弹出「' + targetName + '」快手主站(www)扫码窗口，扫码后自动恢复养号！');
+              var qrBox2 = $('dramaWarmupRemoteQrBox');
+              if (qrBox2) {
+                qrBox2.classList.remove('hidden');
+                qrBox2.style.borderColor = '#3b82f6';
+                qrBox2.style.background = '#eff6ff';
+                qrBox2.innerHTML = '<div style="font-weight:700;color:#1d4ed8;">⏳ 正在向家里电脑获取「' + escapeHtml(targetName) + '」快手官方登录二维码（约 15~30 秒自动显示在下方）...</div>';
+              }
+              dispatchWarmupControl(
+                'warmup_login_www',
+                targetId,
+                {},
+                '/api/warmup/login-www/' + targetId,
+                '已指令电脑获取「' + targetName + '」官方登录二维码，约 20 秒内自动显示在页面上！',
+                function (res) {
+                  showToast((res && res.message) || '已获取官方二维码');
+                  refreshLiveWarmupFromPc(true);
+                }
+              );
+              // Auto-poll cloud snapshot over 4G/5G every 8s for 56s so QR pops up automatically on phone!
+              var pollTries = 0;
+              var qrPollTimer = setInterval(function () {
+                pollTries++;
+                if (pollTries > 7) { clearInterval(qrPollTimer); return; }
+                fetchDramaDashboard(false, true);
+              }, 8000);
             };
           })(loginBtns[lb]);
         }

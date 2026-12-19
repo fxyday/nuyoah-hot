@@ -2276,6 +2276,19 @@
             <button id="btnWarmupStopCur" type="button" class="btn btn-soft hidden" style="padding:7px 10px;font-size:12px;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;">⏹️ 停止当前场</button>
             <button id="btnWarmupReroll" type="button" class="btn btn-soft" style="padding:7px 10px;font-size:12px;">🎲 重抽今日时间</button>
           </div>
+          <!-- User-Editable Warmup Duration & Custom Schedule Controls (Works on PC, Wi-Fi & Mobile 4G/5G!) -->
+          <div style="margin-top:8px;padding:9px 10px;border-radius:10px;background:#f8fafc;border:1px solid var(--dm-border-s);font-size:11.5px;">
+            <div style="font-weight:700;color:var(--dm-deep);margin-bottom:6px;">⚙️ 前台控制养号时长与排班（支持手机 4G/5G 远程生效）</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+              <label style="display:flex;align-items:center;gap:4px;">立即刷(分)：<input id="warmupStartDurInput" type="number" min="5" max="90" value="20" class="d-review-input" style="width:62px;padding:4px 6px;flex:0 0 auto;" /></label>
+              <label style="display:flex;align-items:center;gap:4px;">每日保底(分)：<input id="warmupGoalInput" type="number" min="10" max="180" value="30" class="d-review-input" style="width:62px;padding:4px 6px;flex:0 0 auto;" /></label>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <input id="warmupSlotsInput" type="text" class="d-review-input" style="flex:1 1 200px;padding:5px 8px;font-size:11.5px;" placeholder="当前号排班，如：10:30 15分, 14:00 20分, 19:30 20分" />
+              <button id="btnWarmupSaveConfig" type="button" class="btn btn-primary" style="padding:6px 11px;font-size:12px;white-space:nowrap;">💾 保存时间与时长</button>
+            </div>
+            <div style="color:#64748b;font-size:10.5px;margin-top:4px;">提示：改完当前号排班（格式：<code>HH:MM 分钟</code>，逗号分隔）点「保存时间与时长」，Wi-Fi 下秒生效，4G/5G 下约 15 秒内由家里电脑接管生效。</div>
+          </div>
         </div>
       </div>
 
@@ -6563,13 +6576,14 @@
           var isSel = Number(item.accountId) === Number(dramaSelectedAccountId);
           var elapsed = Number(item.elapsedMinutesToday || 0);
           var target = Number(item.targetMinutesToday || 30);
-          var pct = Math.min(100, Math.round((elapsed / Math.max(30, target)) * 100));
+          var goalMinVal = Number(item.dailyMinGoalMinutes || 30);
+          var pct = Math.min(100, Math.round((elapsed / Math.max(goalMinVal, target)) * 100));
           var stCls = item.statusCode === 'RUNNING'
             ? 'd-badge-green'
-            : (item.goalMet30m ? 'd-badge-green' : (item.statusCode === 'PAUSED_CAPTCHA' ? 'd-badge-amber' : 'd-badge-blue'));
+            : (item.goalMet30m ? 'd-badge-green' : ((item.statusCode === 'PAUSED_CAPTCHA' || item.statusCode === 'NEED_WWW_LOGIN') ? 'd-badge-amber' : 'd-badge-blue'));
           var goalTxt = item.goalMet30m
-            ? '<span style="color:#15803d;font-weight:700;">✅ 已达30分保底</span>'
-            : ('<span style="color:#64748b;">距30分保底差 ' + Math.max(0, (30 - elapsed)).toFixed(1) + ' 分</span>');
+            ? ('<span style="color:#15803d;font-weight:700;">✅ 已达' + goalMinVal + '分保底</span>')
+            : ('<span style="color:#64748b;">距' + goalMinVal + '分保底差 ' + Math.max(0, (goalMinVal - elapsed)).toFixed(1) + ' 分</span>');
 
           var slotsHtml = '';
           var sessList = item.sessions || [];
@@ -6610,10 +6624,98 @@
             + (item.currentVideo && item.statusCode === 'RUNNING'
               ? '<div style="color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:7px;padding:4px 7px;margin-bottom:5px;font-size:11px;">▶ ' + escapeHtml(item.currentVideo.stage || '正在观看') + '：<b>' + escapeHtml(String(item.currentVideo.dramaName || '').slice(0, 28)) + '</b>' + (item.currentVideo.likes ? ('（' + Number(item.currentVideo.likes).toLocaleString() + '赞）') : '') + '</div>'
               : '')
+            + ((item.wwwLoginMissing || item.lastErrorNote)
+              ? '<div style="color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:7px;padding:5px 7px;margin-bottom:5px;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span>⚠️ ' + escapeHtml(item.lastErrorNote || '需补扫快手主站(www)登录，才能播放并点赞评论') + '</span><button type="button" class="btn btn-soft d-warmup-login-www-btn" data-accid="' + item.accountId + '" data-accname="' + escapeHtml(item.nickname) + '" style="padding:3px 8px;font-size:11px;background:#ffffff;border:1px solid #f59e0b;color:#b45309;font-weight:700;">🔑 电脑弹出主站扫码</button></div>'
+              : '')
             + '<div style="display:flex;gap:4px;flex-wrap:wrap;">' + slotsHtml + '</div>'
             + '</div>';
         }
         grid.innerHTML = html;
+
+        // Pre-populate config inputs from server state (only when input is not focused)
+        var goalInp = $('warmupGoalInput');
+        if (goalInp && document.activeElement !== goalInp && wData.config && wData.config.dailyMinGoalMinutes) {
+          goalInp.value = String(wData.config.dailyMinGoalMinutes);
+        }
+        var slotsInp = $('warmupSlotsInput');
+        if (slotsInp && document.activeElement !== slotsInp) {
+          var selItem = null;
+          for (var si2 = 0; si2 < wData.perAccount.length; si2++) {
+            if (Number(wData.perAccount[si2].accountId) === Number(dramaSelectedAccountId)) {
+              selItem = wData.perAccount[si2];
+              break;
+            }
+          }
+          if (selItem && selItem.sessions && selItem.sessions.length) {
+            slotsInp.value = selItem.sessions.map(function (s) {
+              return (s.startHm || '14:00') + ' ' + Math.round(Number(s.targetMinutes || 20)) + '分';
+            }).join(', ');
+          }
+        }
+
+        // Bind per-account main-site QR login buttons (works on LAN & 4G/5G!)
+        var loginBtns = grid.querySelectorAll('.d-warmup-login-www-btn');
+        for (var lb = 0; lb < loginBtns.length; lb++) {
+          (function (btn) {
+            btn.onclick = function () {
+              var targetId = Number(btn.getAttribute('data-accid') || 1);
+              var targetName = btn.getAttribute('data-accname') || ('账号#' + targetId);
+              dispatchWarmupControl('warmup_login_www', targetId, {}, '/api/warmup/login-www/' + targetId, '已指令电脑弹出「' + targetName + '」快手主站(www)扫码窗口，扫码后自动恢复养号！');
+            };
+          })(loginBtns[lb]);
+        }
+      }
+
+      function dispatchWarmupControl(cmdType, accId, payload, lanPath, cloudOkMsg, onLanDone) {
+        var base = getLocalApiBase();
+        if (pcBackendOnline && base) {
+          fetch(base + lanPath, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload || {})
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              if (typeof onLanDone === 'function') onLanDone(res);
+              else showToast((res && res.message) || cloudOkMsg);
+              setTimeout(function () { refreshLiveWarmupFromPc(true); }, 1000);
+            })
+            .catch(function (e) {
+              if (getSavedGhToken()) {
+                sendDedicatedMobileCmd(cmdType, accId, payload || {}, function (ok, msg) {
+                  showToast(ok ? ('☁️ ' + cloudOkMsg) : ('⚠️ 下发失败：' + msg));
+                });
+              } else {
+                showToast('操作失败：' + e.message);
+              }
+            });
+          return;
+        }
+        if (getSavedGhToken()) {
+          showToast('☁️ 正在通过手机 4G/5G 专道下发指令到家里电脑...');
+          sendDedicatedMobileCmd(cmdType, accId, payload || {}, function (ok, msg) {
+            showToast(ok ? ('☁️ ' + cloudOkMsg) : ('⚠️ 4G 指令下发失败：' + msg));
+          });
+        } else {
+          showToast('请先在页面右上角绑定一次 4G 控制凭证（或连接同 Wi-Fi）即可手机远程操作');
+        }
+      }
+
+      function parseWarmupSlotsText(txt, fallbackMin) {
+        var out = [];
+        var parts = String(txt || '').split(/[,，;\n]+/);
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i].trim();
+          if (!p) continue;
+          var m = p.match(/(\d{1,2})\s*[:：]\s*(\d{1,2})(?:\D+(\d{1,2}))?/);
+          if (!m) continue;
+          var hh = Math.max(0, Math.min(23, Number(m[1])));
+          var mm = Math.max(0, Math.min(59, Number(m[2])));
+          var dur = m[3] ? Math.max(5, Math.min(90, Number(m[3]))) : Number(fallbackMin || 20);
+          var hm = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+          out.push({ startHm: hm, targetMinutes: dur });
+        }
+        return out;
       }
 
       function refreshLiveWarmupFromPc(silent) {
@@ -6644,59 +6746,76 @@
       }
       if ($('btnWarmupStartCur')) {
         $('btnWarmupStartCur').onclick = function () {
-          var base = getLocalApiBase();
           var accObj = getActiveDramaAccount();
           var accId = accObj && accObj.account ? Number(accObj.account.id) : 1;
           var accName = accObj && accObj.account ? accObj.account.nickname : ('账号#' + accId);
-          if (!pcBackendOnline || !base) {
-            showToast('请在电脑端或同 Wi-Fi 下点击「立即刷当前号」');
-            return;
-          }
-          fetch(base + '/api/warmup/start/' + accId, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({})
-          })
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-              showToast((res && res.message) || ('已启动「' + accName + '」自然刷片'));
-              setTimeout(function () { refreshLiveWarmupFromPc(true); }, 1200);
-            })
-            .catch(function (e) { showToast('启动失败：' + e.message); });
+          var durVal = $('warmupStartDurInput') ? Math.max(5, Math.min(90, Number($('warmupStartDurInput').value || 20))) : 20;
+          dispatchWarmupControl(
+            'warmup_start',
+            accId,
+            { durationMinutes: durVal },
+            '/api/warmup/start/' + accId,
+            '已向电脑下发立即刷「' + accName + '」（' + durVal + ' 分钟），约 15 秒内自动开刷！'
+          );
         };
       }
       if ($('btnWarmupStopCur')) {
         $('btnWarmupStopCur').onclick = function () {
-          var base = getLocalApiBase();
-          if (!pcBackendOnline || !base) return;
-          fetch(base + '/api/warmup/stop', { method: 'POST' })
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-              showToast((res && res.message) || '已发送停止指令');
-              setTimeout(function () { refreshLiveWarmupFromPc(true); }, 1000);
-            })
-            .catch(function () {});
+          var accObj = getActiveDramaAccount();
+          var accId = accObj && accObj.account ? Number(accObj.account.id) : 1;
+          dispatchWarmupControl('warmup_stop', accId, {}, '/api/warmup/stop', '已下发停止当前养号场次指令！');
         };
       }
       if ($('btnWarmupReroll')) {
         $('btnWarmupReroll').onclick = function () {
-          var base = getLocalApiBase();
-          if (!pcBackendOnline || !base) {
-            showToast('请在电脑端或同 Wi-Fi 下重抽排班');
-            return;
-          }
-          fetch(base + '/api/warmup/reroll', { method: 'POST' })
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
+          var accObj = getActiveDramaAccount();
+          var accId = accObj && accObj.account ? Number(accObj.account.id) : 1;
+          dispatchWarmupControl(
+            'warmup_reroll',
+            accId,
+            {},
+            '/api/warmup/reroll',
+            '已下发重抽今日随机养号时间指令！',
+            function (res) {
               if (res && res.ok) {
                 if (dramaData) dramaData.warmup = res;
                 renderDramaWarmupPanel(res);
-                showToast('🎲 已重新随机排布今日各时段刷剧时间（保底≥30分钟）');
+                showToast('🎲 已重新随机排布今日各时段刷剧时间');
               } else {
                 showToast((res && res.message) || '重抽失败');
               }
-            })
-            .catch(function (e) { showToast('重抽失败：' + e.message); });
+            }
+          );
+        };
+      }
+      if ($('btnWarmupSaveConfig')) {
+        $('btnWarmupSaveConfig').onclick = function () {
+          var accObj = getActiveDramaAccount();
+          var accId = accObj && accObj.account ? Number(accObj.account.id) : 1;
+          var accName = accObj && accObj.account ? accObj.account.nickname : ('账号#' + accId);
+          var goalMin = $('warmupGoalInput') ? Math.max(10, Math.min(180, Number($('warmupGoalInput').value || 30))) : 30;
+          var defMin = $('warmupStartDurInput') ? Math.max(5, Math.min(90, Number($('warmupStartDurInput').value || 20))) : 20;
+          var slots = parseWarmupSlotsText($('warmupSlotsInput') ? $('warmupSlotsInput').value : '', defMin);
+          var payload = {
+            accountId: accId,
+            dailyMinGoalMinutes: goalMin,
+            defaultSlotMinutes: defMin,
+            slots: slots.length ? slots : undefined
+          };
+          dispatchWarmupControl(
+            'warmup_config',
+            accId,
+            payload,
+            '/api/warmup/config',
+            '已保存「' + accName + '」养号设置（保底 ' + goalMin + '分' + (slots.length ? (' · ' + slots.length + ' 场自定义时间') : '') + '）！',
+            function (res) {
+              if (res && res.status) {
+                if (dramaData) dramaData.warmup = res.status;
+                renderDramaWarmupPanel(res.status);
+              }
+              showToast((res && res.message) || '✅ 已保存养号时长与排班！');
+            }
+          );
         };
       }
 

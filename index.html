@@ -7996,6 +7996,111 @@
         grpWrap.innerHTML = gHtml;
       }
 
+      // Open Kuaishou links in Standard Kuaishou App (com.smile.gifmaker, kwai://) on Android instead of being hijacked to 极速版!
+      function openKuaishouStandardApp(opts) {
+        opts = opts || {};
+        var webUrl = String(opts.url || '').trim();
+        var pid = String(opts.photoId || '').trim();
+        var eid = String(opts.profileEid || '').trim();
+        var dramaName = String(opts.dramaName || '').replace(/[《》]/g, '').trim();
+        if (!pid && webUrl) {
+          var mPid = webUrl.match(/(?:short-video|fw\/photo)\/([a-zA-Z0-9_-]+)/i);
+          if (mPid && mPid[1]) pid = mPid[1];
+        }
+        if (!eid && webUrl) {
+          var mEid = webUrl.match(/profile\/([a-zA-Z0-9_-]+)/i);
+          if (mEid && mEid[1]) eid = mEid[1];
+        }
+        var isRealPid = pid && !/^phone_/i.test(pid) && /^[a-zA-Z0-9_-]{8,}$/.test(pid);
+        var mobileFallbackUrl = isRealPid
+          ? ('https://m.kuaishou.com/fw/photo/' + encodeURIComponent(pid))
+          : (webUrl || (dramaName ? ('https://www.kuaishou.com/search/video?searchKey=' + encodeURIComponent(dramaName)) : 'https://www.kuaishou.com/'));
+        var ua = navigator.userAgent || '';
+        var isAndroid = /Android/i.test(ua);
+        var isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+        // Desktop PC: open normal web URL in new tab
+        if (!isAndroid && !isIOS) {
+          window.open(webUrl || mobileFallbackUrl, '_blank', 'noopener');
+          return;
+        }
+
+        // Build kwai:// scheme (strictly targets 快手正式版, NEVER ksnebula:// 极速版!)
+        var kwaiScheme = '';
+        var intentPath = '';
+        if (isRealPid) {
+          kwaiScheme = 'kwai://work/' + encodeURIComponent(pid);
+          intentPath = 'work/' + encodeURIComponent(pid);
+        } else if (eid) {
+          kwaiScheme = 'kwai://profile/' + encodeURIComponent(eid);
+          intentPath = 'profile/' + encodeURIComponent(eid);
+        } else if (dramaName) {
+          kwaiScheme = 'kwai://search?keyword=' + encodeURIComponent(dramaName);
+          intentPath = 'search?keyword=' + encodeURIComponent(dramaName);
+        } else {
+          kwaiScheme = 'kwai://home';
+          intentPath = 'home';
+        }
+
+        var leftPage = false;
+        var onVis = function () {
+          if (document.hidden) leftPage = true;
+        };
+        document.addEventListener('visibilitychange', onVis);
+        window.addEventListener('pagehide', onVis, { once: true });
+
+        showToast('▶ 正在唤起「快手正式版」打开' + (dramaName ? ('《' + dramaName + '》') : '原视频') + '...');
+        try {
+          var tmpA = document.createElement('a');
+          tmpA.href = kwaiScheme;
+          tmpA.style.display = 'none';
+          document.body.appendChild(tmpA);
+          tmpA.click();
+          setTimeout(function () { if (tmpA.parentNode) tmpA.parentNode.removeChild(tmpA); }, 200);
+        } catch (e) {
+          try { window.location.href = kwaiScheme; } catch (e2) {}
+        }
+
+        // Step 2 fallback at 750ms: try Android package-pinned intent:// if still on page
+        setTimeout(function () {
+          if (leftPage || document.hidden) return;
+          if (isAndroid && intentPath) {
+            try {
+              window.location.href = 'intent://' + intentPath + '#Intent;scheme=kwai;package=com.smile.gifmaker;S.browser_fallback_url=' + encodeURIComponent(mobileFallbackUrl) + ';end';
+            } catch (e3) {}
+          }
+        }, 750);
+
+        // Step 3 fallback at 1800ms: auto-copy drama name/link and open mobile web page so button NEVER feels dead!
+        setTimeout(function () {
+          document.removeEventListener('visibilitychange', onVis);
+          if (leftPage || document.hidden) return;
+          var copyVal = dramaName || mobileFallbackUrl;
+          if (copyVal) {
+            copyText(copyVal, dramaName
+              ? ('⚠️ 浏览器限制直跳快手，已复制剧名「' + dramaName + '」并打开网页版')
+              : '⚠️ 浏览器限制直跳快手，已为您打开快手网页版');
+          }
+          window.open(mobileFallbackUrl, '_blank', 'noopener');
+        }, 1800);
+      }
+      window.openKuaishouStandardApp = openKuaishouStandardApp;
+
+      if (!window.__ksAppLinkDelegated) {
+        window.__ksAppLinkDelegated = true;
+        document.addEventListener('click', function (ev) {
+          var el = ev.target && ev.target.closest ? ev.target.closest('.d-ks-app-link') : null;
+          if (!el) return;
+          ev.preventDefault();
+          openKuaishouStandardApp({
+            url: el.getAttribute('data-ks-url') || el.getAttribute('href') || '',
+            photoId: el.getAttribute('data-ks-pid') || '',
+            profileEid: el.getAttribute('data-ks-eid') || '',
+            dramaName: el.getAttribute('data-ks-name') || ''
+          });
+        });
+      }
+
       function buildRadarAuditCards(rads, searchId, auditId, likesId, limitId, listElId, countElId, useDateGrouping) {
         var kw = ($(searchId) ? $(searchId).value.trim().toLowerCase() : '');
         var fAudit = ($(auditId) ? $(auditId).value : 'ALL');
@@ -8029,101 +8134,6 @@
           }
           syncDatePillsUI('dRadDatePills', 'data-rdate', dramaRadDateMode);
         }
-
-      // Open Kuaishou links in Standard Kuaishou App (com.smile.gifmaker, kwai://) on Android instead of being hijacked to 极速版!
-      function openKuaishouStandardApp(opts) {
-        opts = opts || {};
-        var webUrl = String(opts.url || '').trim();
-        var pid = String(opts.photoId || '').trim();
-        var eid = String(opts.profileEid || '').trim();
-        var dramaName = String(opts.dramaName || '').replace(/[《》]/g, '').trim();
-        if (!pid && webUrl) {
-          var mPid = webUrl.match(/short-video\/([a-zA-Z0-9_-]+)/i);
-          if (mPid && mPid[1]) pid = mPid[1];
-        }
-        if (!eid && webUrl) {
-          var mEid = webUrl.match(/profile\/([a-zA-Z0-9_-]+)/i);
-          if (mEid && mEid[1]) eid = mEid[1];
-        }
-        var isRealPid = pid && !/^phone_/i.test(pid) && /^[a-zA-Z0-9_-]{8,}$/.test(pid);
-        var ua = navigator.userAgent || '';
-        var isAndroid = /Android/i.test(ua);
-        var isIOS = /iPhone|iPad|iPod/i.test(ua);
-
-        // Desktop PC: open normal web URL in new tab
-        if (!isAndroid && !isIOS) {
-          if (webUrl) window.open(webUrl, '_blank', 'noopener');
-          return;
-        }
-
-        // Build kwai:// scheme (strictly targets 快手正式版, NEVER ksnebula:// 极速版!)
-        var kwaiScheme = '';
-        var intentPath = '';
-        if (isRealPid) {
-          kwaiScheme = 'kwai://work/' + encodeURIComponent(pid);
-          intentPath = 'work/' + encodeURIComponent(pid);
-        } else if (eid) {
-          kwaiScheme = 'kwai://profile/' + encodeURIComponent(eid);
-          intentPath = 'profile/' + encodeURIComponent(eid);
-        } else if (dramaName) {
-          kwaiScheme = 'kwai://search?keyword=' + encodeURIComponent(dramaName);
-          intentPath = 'search?keyword=' + encodeURIComponent(dramaName);
-        }
-
-        if (!kwaiScheme) {
-          if (webUrl) window.open(webUrl, '_blank', 'noopener');
-          return;
-        }
-
-        var leftPage = false;
-        var onVis = function () {
-          if (document.hidden) leftPage = true;
-        };
-        document.addEventListener('visibilitychange', onVis);
-        window.addEventListener('pagehide', onVis, { once: true });
-
-        showToast('▶ 正在唤起「快手正式版」打开' + (dramaName ? ('《' + dramaName + '》') : '原视频') + '...');
-        try {
-          window.location.href = kwaiScheme;
-        } catch (e) {}
-
-        // If the mobile browser blocks direct kwai:// scheme (stays visible after 1.5s), try Android package-pinned Intent or auto-copy name as foolproof fallback
-        setTimeout(function () {
-          document.removeEventListener('visibilitychange', onVis);
-          if (leftPage || document.hidden) return;
-          var isChromeLike = isAndroid && /Chrome\/|EdgA\//i.test(ua) && !/Quark|UCBrowser|VivoBrowser|HeyTapBrowser|HuaweiBrowser|MiuiBrowser|MQQBrowser/i.test(ua);
-          if (isChromeLike && intentPath) {
-            var fallbackPart = webUrl ? (';S.browser_fallback_url=' + encodeURIComponent(webUrl)) : '';
-            try {
-              window.location.href = 'intent://' + intentPath + '#Intent;scheme=kwai;package=com.smile.gifmaker' + fallbackPart + ';end';
-              return;
-            } catch (e2) {}
-          }
-          var copyVal = dramaName || webUrl;
-          if (copyVal) {
-            copyText(copyVal, dramaName
-              ? ('⚠️ 当前浏览器拦截直跳，已自动复制剧名「' + dramaName + '」！直接打开快手正式版粘贴搜索即可')
-              : '⚠️ 当前浏览器拦截直跳，已自动复制链接！切到快手正式版即可打开');
-          } else {
-            showToast('⚠️ 当前浏览器拦截了拉起快手，请点右侧「📋 复制剧名」去快手正式版搜索');
-          }
-        }, 1500);
-      }
-
-      if (!window.__ksAppLinkDelegated) {
-        window.__ksAppLinkDelegated = true;
-        document.addEventListener('click', function (ev) {
-          var el = ev.target && ev.target.closest ? ev.target.closest('.d-ks-app-link') : null;
-          if (!el) return;
-          ev.preventDefault();
-          openKuaishouStandardApp({
-            url: el.getAttribute('data-ks-url') || el.getAttribute('href') || '',
-            photoId: el.getAttribute('data-ks-pid') || '',
-            profileEid: el.getAttribute('data-ks-eid') || '',
-            dramaName: el.getAttribute('data-ks-name') || ''
-          });
-        });
-      }
 
         var isDramaPlaceholder = function (nm) {
           var s = String(nm || '').replace(/[《》]/g, '').trim();

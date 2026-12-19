@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-19 09:26:44",
+  "updatedAt": "2026-12-19 09:46:26",
   "latestDate": "2026-12-19",
   "reviews": [
     {
       "date": "2026-12-19",
-      "generatedAt": "2026-12-19 09:26:44",
-      "overallTrend": "NO_DATA",
+      "generatedAt": "2026-12-19 09:46:26",
+      "overallTrend": "DECLINING",
       "summary": {
         "activeAccounts": 4,
-        "totalArticles": 0,
+        "totalArticles": 6,
         "totalReads": 0,
         "totalImpressions": 0,
         "avgCtr": 0
@@ -19,12 +19,12 @@
           "accountName": "弈思录",
           "trialMode": false,
           "date": "2026-12-19",
-          "trend": "NO_DATA",
-          "trendLabel": "今日暂无发文",
+          "trend": "DECLINING",
+          "trendLabel": "下滑预警（需针对性整改）",
           "vsPrevDayPct": null,
-          "vsPrev3Pct": null,
+          "vsPrev3Pct": -100,
           "today": {
-            "total": 0,
+            "total": 3,
             "reads": 0,
             "impressions": 0,
             "avgReads": 0,
@@ -34,12 +34,12 @@
             "t5k": 0,
             "t1k": 0,
             "t100": 0,
-            "tLow": 0,
+            "tLow": 3,
             "ge1kRate": 0,
             "firstPubRate": 0,
             "pushedRate": 0,
-            "titleNumRate": 0,
-            "tripleImgRate": null
+            "titleNumRate": 66.7,
+            "tripleImgRate": 100
           },
           "baseline": {
             "prevDayDate": "2026-12-18",
@@ -60,16 +60,117 @@
               "avgGe1kRate": 0
             }
           },
-          "topHits": [],
-          "lowArticles": [],
-          "winningProvinces": [],
+          "topHits": [
+            {
+              "title": "重庆高海拔山区跌至零下12℃，今夜明晨迎大到暴雪",
+              "province": "重庆",
+              "time": "09:43",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false,
+              "pushed": false,
+              "features": [
+                "具体温度℃",
+                "强灾害相态词"
+              ]
+            },
+            {
+              "title": "南京合肥一早提前飘雪，上午短暂减弱后强雪再来",
+              "province": "江苏",
+              "time": "09:36",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false,
+              "pushed": false,
+              "features": []
+            },
+            {
+              "title": "韶关清远高海拔山区跌至零下5℃，广东21日迎过程最冷晨",
+              "province": "广东",
+              "time": "09:30",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false,
+              "pushed": false,
+              "features": [
+                "具体温度℃"
+              ]
+            }
+          ],
+          "lowArticles": [
+            {
+              "title": "重庆高海拔山区跌至零下12℃，今夜明晨迎大到暴雪",
+              "province": "重庆",
+              "time": "09:43",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "南京合肥一早提前飘雪，上午短暂减弱后强雪再来",
+              "province": "江苏",
+              "time": "09:36",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "韶关清远高海拔山区跌至零下5℃，广东21日迎过程最冷晨",
+              "province": "广东",
+              "time": "09:30",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            }
+          ],
+          "winningProvinces": [
+            {
+              "province": "重庆",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            },
+            {
+              "province": "江苏",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            },
+            {
+              "province": "广东",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            }
+          ],
           "anomalies": [],
           "causes": [
-            "今日尚未监测到已发布的图文数据（请确认定时任务开关与账号登录状态）。"
+            "头条首发率仅 0%（低于 100% 红线），未开首发的篇目在推荐池权重明显吃亏。",
+            "篇均展现 0 较前3日均值 2000 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
+            "标题含确定性数字比例仅 66.7%，缺少具体温度/天数/风力锚点会削弱点击欲望。"
           ],
-          "strengths": [],
+          "strengths": [
+            "严格 3 图排版与三图封面执行率达 100%，有效提升信息流占位与点击率。"
+          ],
           "nextActions": [
-            "检查自动化任务开关与浏览器登录态，确保明日按时发稿。"
+            "严格保证明日 100% 勾选「头条首发」与「同时发布微头条」。",
+            "次日继续将 70% 名额锁死在历史高展现省份，避开连续两天阅读 <100 的冷门省；同时次日早间再复核今日傍晚稿的二次发酵数据。",
+            "每条主标题严格带 1~2 个真实有效的确定性数字（不虚构、不堆砌）。"
           ]
         },
         {
@@ -77,12 +178,12 @@
           "accountName": "晴雨观象记",
           "trialMode": false,
           "date": "2026-12-19",
-          "trend": "NO_DATA",
-          "trendLabel": "今日暂无发文",
-          "vsPrevDayPct": null,
-          "vsPrev3Pct": null,
+          "trend": "DECLINING",
+          "trendLabel": "下滑预警（需针对性整改）",
+          "vsPrevDayPct": -100,
+          "vsPrev3Pct": -100,
           "today": {
-            "total": 0,
+            "total": 3,
             "reads": 0,
             "impressions": 0,
             "avgReads": 0,
@@ -92,12 +193,12 @@
             "t5k": 0,
             "t1k": 0,
             "t100": 0,
-            "tLow": 0,
+            "tLow": 3,
             "ge1kRate": 0,
             "firstPubRate": 0,
             "pushedRate": 0,
-            "titleNumRate": 0,
-            "tripleImgRate": null
+            "titleNumRate": 33.3,
+            "tripleImgRate": 66.7
           },
           "baseline": {
             "prevDayDate": "2026-12-17",
@@ -117,16 +218,119 @@
               "avgGe1kRate": 1.1
             }
           },
-          "topHits": [],
-          "lowArticles": [],
-          "winningProvinces": [],
+          "topHits": [
+            {
+              "title": "今早被窗外大雪叫醒，南京合肥今明通勤防暗冰打滑",
+              "province": "江苏",
+              "time": "09:40",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false,
+              "pushed": false,
+              "features": []
+            },
+            {
+              "title": "往骨头里钻的湿冷来了！广州19日中午起大风降温7到9℃",
+              "province": "广东",
+              "time": "09:34",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false,
+              "pushed": false,
+              "features": [
+                "具体温度℃",
+                "感叹号切分悬念",
+                "强灾害相态词"
+              ]
+            },
+            {
+              "title": "才晒三天太阳别急着收棉被！大暖后寒潮反扑落差更吓人",
+              "province": "全国/其他",
+              "time": "09:27",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false,
+              "pushed": false,
+              "features": [
+                "感叹号切分悬念",
+                "强灾害相态词"
+              ]
+            }
+          ],
+          "lowArticles": [
+            {
+              "title": "今早被窗外大雪叫醒，南京合肥今明通勤防暗冰打滑",
+              "province": "江苏",
+              "time": "09:40",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "往骨头里钻的湿冷来了！广州19日中午起大风降温7到9℃",
+              "province": "广东",
+              "time": "09:34",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            },
+            {
+              "title": "才晒三天太阳别急着收棉被！大暖后寒潮反扑落差更吓人",
+              "province": "全国/其他",
+              "time": "09:27",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
+            }
+          ],
+          "winningProvinces": [
+            {
+              "province": "江苏",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            },
+            {
+              "province": "广东",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            },
+            {
+              "province": "全国/其他",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
+            }
+          ],
           "anomalies": [],
           "causes": [
-            "今日尚未监测到已发布的图文数据（请确认定时任务开关与账号登录状态）。"
+            "头条首发率仅 0%（低于 100% 红线），未开首发的篇目在推荐池权重明显吃亏。",
+            "篇均展现 0 较前2日均值 395 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。",
+            "今日正文严格 3 图率仅 66.7%，部分文章不足 3 图导致无法启用「三图封面」展示位。",
+            "标题含确定性数字比例仅 33.3%，缺少具体温度/天数/风力锚点会削弱点击欲望。"
           ],
           "strengths": [],
           "nextActions": [
-            "检查自动化任务开关与浏览器登录态，确保明日按时发稿。"
+            "严格保证明日 100% 勾选「头条首发」与「同时发布微头条」。",
+            "次日继续将 70% 名额锁死在历史高展现省份，避开连续两天阅读 <100 的冷门省；同时次日早间再复核今日傍晚稿的二次发酵数据。",
+            "明日每篇强制配足正好 3 张高清无水印横图（绝不发 4 张、尽量不少于 3 张），全面启用「三图」封面展示。",
+            "每条主标题严格带 1~2 个真实有效的确定性数字（不虚构、不堆砌）。"
           ]
         },
         {
@@ -158,19 +362,19 @@
           },
           "baseline": {
             "prevDayDate": "2026-12-18",
-            "prevDayAvgReads": 56,
-            "prevDayReads": 1184,
+            "prevDayAvgReads": 60,
+            "prevDayReads": 1267,
             "prev3Avg": {
               "days": 1,
               "dates": [
                 "2026-12-18"
               ],
               "avgDailyArts": 21,
-              "avgDailyReads": 1184,
-              "avgReadsPerArt": 56,
-              "avgImpressionsPerArt": 547,
-              "avgCtr": 10.31,
-              "avgGe1kRate": 0
+              "avgDailyReads": 1267,
+              "avgReadsPerArt": 60,
+              "avgImpressionsPerArt": 558,
+              "avgCtr": 10.81,
+              "avgGe1kRate": 4.8
             }
           },
           "topHits": [],

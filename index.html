@@ -8341,9 +8341,10 @@
             + '</div>'
             + '<div class="card-hint" style="margin-bottom:6px;">' + escapeHtml(item.raw_title || '') + '</div>'
             + '<div class="btn-row" style="margin-top:0;margin-bottom:6px;">'
-            + (item.source_url || dispName ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:7px 11px;font-size:12px;" data-ks-url="' + ksUrlAttr + '" data-ks-pid="' + ksPidAttr + '" data-ks-name="' + ksNameAttr + '">▶ 快手正式版看原片</button>') : '')
-            + (dispName ? ('<button type="button" class="btn btn-soft d-rad-copy-name" data-name="' + ksNameAttr + '">📋 复制剧名去快手搜</button>') : '')
-            + (item.source_url ? ('<a class="btn btn-soft" style="padding:7px 10px;font-size:11.5px;" href="' + ksUrlAttr + '" target="_blank" rel="noopener">🌐 网页看</a>') : '')
+            + (/^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(item.source_url || '')) ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:7px 11px;font-size:12px;" data-ks-url="' + ksUrlAttr + '" data-ks-pid="' + ksPidAttr + '" data-ks-name="' + ksNameAttr + '">▶ 快手正式版看原片</button>') : '')
+            + (/^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(item.source_url || '')) ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:7px 10px;font-size:11.5px;" data-url="' + ksUrlAttr + '">📋 复制原视频链接</button>') : '')
+            + (dispName ? ('<button type="button" class="btn btn-soft d-rad-copy-name" data-name="' + ksNameAttr + '">📋 复制剧名</button>') : '')
+            + (/^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(item.source_url || '')) ? ('<a class="btn btn-soft" style="padding:7px 10px;font-size:11.5px;" href="' + ksUrlAttr + '" target="_blank" rel="noopener">🌐 网页看</a>') : '')
             + '</div>'
             + '<div class="d-review-bar">'
             + '<div style="width:100%;font-size:11px;font-weight:700;color:var(--dm-deep);">挂载短剧名称（确认视频内容没问题后，点「已检查视频内容」通过）：</div>'

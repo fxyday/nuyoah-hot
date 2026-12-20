@@ -1,6 +1,6 @@
-// 仅主理人可见 · 13 套测评全部 64 种独立结果数据总览（C.R.A.F.T. 59/64 零雷同纯白棉纸孤品）
+// 仅主理人可见 · 13 套测评全部 64 种独立结果数据总览（C.R.A.F.T. 64/64 零雷同纯白棉纸孤品）
 window.OWNER_ATLAS_DATA = {
-  "generatedAt": "2026-12-20 (C.R.A.F.T. Zero-Duplicate: 59/64 Unique Pure-White Watercolor Live)",
+  "generatedAt": "2026-12-20 (C.R.A.F.T. Zero-Duplicate: 64/64 Unique Pure-White Watercolor Live)",
   "totalTests": 13,
   "totalOutcomes": 64,
   "tests": [
@@ -187,7 +187,7 @@ window.OWNER_ATLAS_DATA = {
           ],
           "summary": "近期在睡眠、紧绷感或人际敏感等局部维度存在轻度波动，身体正在轻轻提醒你减速充电。",
           "tip": "给自己安排一段不看消息的恢复时段，减少熬夜与过度思虑。",
-          "img": ""
+          "img": "./art/scl-02-mild.jpg"
         },
         {
           "name": "中度压力负荷预警",
@@ -198,7 +198,7 @@ window.OWNER_ATLAS_DATA = {
           ],
           "summary": "持续的内耗、焦虑或低落情绪已经影响到日常精力，别再硬扛着假装一切都好。",
           "tip": "试着把部分压力分担给信赖的亲友，或预约一次温和的心理倾听支持。",
-          "img": ""
+          "img": "./art/scl-03-moderate.jpg"
         },
         {
           "name": "高负荷需关注（建议专业评估）",
@@ -209,7 +209,7 @@ window.OWNER_ATLAS_DATA = {
           ],
           "summary": "你的内心与身体已经承受了超额负荷，此刻最勇敢的决定不是硬撑，而是认真寻求专业帮助。",
           "tip": "请优先照顾好自己，及时联系专业心理咨询师或三甲医院心理科做进一步专业评估。",
-          "img": ""
+          "img": "./art/scl-04-care.jpg"
         }
       ]
     },
@@ -721,7 +721,7 @@ window.OWNER_ATLAS_DATA = {
           ],
           "summary": "你是个极有教养、很怕让场面难看的人。原则大事你其实守得住，但在无数细小的日常琐事里，你经常因为“算了别计较、怕伤和气”而默默咽下委屈。",
           "tip": "有不舒服的感觉时，就在事情发生的当下用温和轻松的语气提出来。及时亮出小边界，比忍到忍无可忍体面一万倍。",
-          "img": ""
+          "img": "./art/bound-02-soft.jpg"
         },
         {
           "name": "温柔有尺 · 健康边界派",
@@ -745,7 +745,7 @@ window.OWNER_ATLAS_DATA = {
           ],
           "summary": "你活得极其通透干脆！分得清什么是自己的课题、什么是别人的情绪，拒绝不合理要求时坦荡自然，绝不为了廉价的“好人卡”出卖自己的时间与快乐。",
           "tip": "继续骄傲自在地做自己，把最柔软的温柔留给真正值得偏爱的家人与挚友吧！",
-          "img": ""
+          "img": "./art/bound-04-steel.jpg"
         }
       ]
     },

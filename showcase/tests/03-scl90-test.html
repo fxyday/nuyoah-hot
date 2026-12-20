@@ -803,9 +803,9 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
   function pickWhiteArt(label){
     var s = String(label || '');
     if(/稳态|平稳/.test(s)) return { src:'./art/scl-01-calm.jpg', cap:'唯一精绘 01/04 · 整体平稳自洽', gift:'当下心理弹性与日常恢复节律稳定健康', rx:'继续守护规律睡眠与温柔独处，积攒长久内心韧性' };
-    if(/轻度波动|轻度情绪/.test(s)) return { src:'', cap:'独立水彩待补绘 02/04 · 轻度波动提醒', gift:'身体敏锐发出了温柔减速信号，及时觉察就是力量', rx:'今晚泡一杯温热草本茶，把手机消息静默一小时' };
-    if(/轻中度|中度压力/.test(s)) return { src:'', cap:'独立水彩待补绘 03/04 · 中度负荷需减压', gift:'一直在努力扛事的你，此刻最需要卸下完美包袱', rx:'把非紧急待办划掉一半，允许自己好好休息并向挚友倾诉' };
-    return { src:'', cap:'独立水彩待补绘 04/04 · 高负荷温柔支持', gift:'愿意直面真实疲惫、主动求助是极了不起的勇气', rx:'请把今天交给休息与专业支持，你值得被稳稳接住（筛查非诊断）' };
+    if(/轻度波动|轻度情绪/.test(s)) return { src:'./art/scl-02-mild.jpg', cap:'唯一精绘 02/04 · 轻度波动提醒', gift:'身体敏锐发出了温柔减速信号，及时觉察就是力量', rx:'今晚泡一杯温热草本茶，把手机消息静默一小时' };
+    if(/轻中度|中度压力/.test(s)) return { src:'./art/scl-03-moderate.jpg', cap:'唯一精绘 03/04 · 中度负荷需减压', gift:'一直在努力扛事的你，此刻最需要卸下完美包袱', rx:'把非紧急待办划掉一半，允许自己好好休息并向挚友倾诉' };
+    return { src:'./art/scl-04-care.jpg', cap:'唯一精绘 04/04 · 高负荷温柔支持', gift:'愿意直面真实疲惫、主动求助是极了不起的勇气', rx:'请把今天交给休息与专业支持，你值得被稳稳接住（筛查非诊断）' };
   }
 
   function injectWhiteEditorial(){

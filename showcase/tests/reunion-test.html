@@ -986,21 +986,17 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
   function isCoupleTest(){ return /reunion|crush|lovebrain|attachment|houhui|couple/i.test(location.pathname + ' ' + document.title); }
 
   function pickWhiteArt(label){
-    var s = (location.pathname + ' ' + label).toLowerCase();
-    if(isCoupleTest()){
-      if(/慢|暖|治愈|炉|安全|稳|松弛|依恋|温柔/.test(s)) return { src:'./art/white-couple-cozy.jpg', cap:'水彩棉纸 · 午后茶香双人绘', gift:'拥有让人瞬间卸下防备的松弛陪伴感', rx:'留一点不急着解释的空白时间，轻轻握住彼此的手' };
-      return { src:'./art/white-couple-sweet.jpg', cap:'水彩棉纸 · 樱风暖金双人绘', gift:'对微小心动与善意极其敏锐，自带温柔感染力', rx:'把平时咽回心里的那句偏爱，今天大方说出口' };
-    }
-    if(/city|城市|自由|漫游|边界|山风|青苔|独立|清醒|探索/.test(s)){
-      return { src:'./art/white-solo-explorer.jpg', cap:'水彩棉纸 · 清风漫游单人绘', gift:'内心拥有清晰的秩序与不被裹挟的自由边界', rx:'允许自己偶尔放慢脚步，去没有计划的街角走走' };
-    }
-    return { src:'./art/white-solo-dreamer.jpg', cap:'水彩棉纸 · 晨光手记单人绘', gift:'细腻、审美敏锐，能从日常微光里读出深层诗意', rx:'今晚合上手机半小时，把一个只取悦自己的念头写进纸里' };
+    var s = String(label || '');
+    if(/余温可续/.test(s)) return { src:'./art/reunion-01-ember.jpg', cap:'唯一精绘 01/04 · 余温可续型', gift:'底线未破、善意尚存，分开更多源于阶段错频而非不爱', rx:'不必卑微追问，用一次轻松自然的日常契机观察TA是否双向迈步' };
+    if(/慢火重逢/.test(s)) return { src:'./art/reunion-02-slowfire.jpg', cap:'唯一精绘 02/04 · 慢火重逢型', gift:'退后半步降温的清醒智慧，正为关系留出重新呼吸的空间', rx:'先专注吃饭、运动与发光，当你不再焦虑紧抓时，转机反而靠近' };
+    if(/戒断怀旧/.test(s)) return { src:'./art/reunion-03-nostalgia.jpg', cap:'唯一精绘 03/04 · 戒断怀旧型', gift:'看穿滤镜与多巴胺戒断的勇敢觉察，你只是怀念用力爱过的自己', rx:'把想发给TA的委屈写进备忘录而非聊天框，清醒后你会感谢今天' };
+    return { src:'./art/reunion-04-rebirth.jpg', cap:'唯一精绘 04/04 · 破茧新生型', gift:'终于把漫长内耗的能量全部还给自己，迎来轻盈重启时刻', rx:'给自己一场小小的告别仪式，往前走的风比回头路温柔得多' };
   }
 
   function injectWhiteEditorial(){
     var res = document.getElementById('result') || document.getElementById('resultView') || document.querySelector('.result-view');
     if(!res || res.classList.contains('hidden')) return;
-    var titleEl = res.querySelector('h1, h2, .res-title, .result-title');
+    var titleEl = res.querySelector('h1, h2, .res-title, .result-title, .res-label, #resLabel');
     if(!titleEl) return;
     var label = (titleEl.textContent || '').trim();
     if(!label) return;
@@ -1015,7 +1011,7 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
     stage.dataset.renderedKey = label;
     var art = pickWhiteArt(label);
     stage.innerHTML =
-      '<div class="mbti-art-frame"><img src="' + art.src + '" alt="' + label.replace(/"/g,'') + '" /><div class="mbti-art-veil"></div></div>' +
+      (art.src ? '<div class="mbti-art-frame"><img src="' + art.src + '" alt="' + label.replace(/"/g,'') + '" /><div class="mbti-art-veil"></div></div>' : '<div class="mbti-art-frame" style="display:flex;align-items:center;justify-content:center;background:#FAF7F1;border:1px dashed rgba(154,118,68,0.34);color:#7C6B58;font-size:12px;padding:16px;text-align:center;">该结果专属纯白水彩孤品已加入生图额度重置自动续绘队列</div>') +
       '<div class="mbti-art-cap">' + art.cap + '</div>';
 
     var strip = res.querySelector('.mbti-rich-strip');

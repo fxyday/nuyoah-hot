@@ -667,21 +667,19 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
   function isCoupleTest(){ return /reunion|crush|lovebrain|attachment|houhui|couple/i.test(location.pathname + ' ' + document.title); }
 
   function pickWhiteArt(label){
-    var s = (location.pathname + ' ' + label).toLowerCase();
-    if(isCoupleTest()){
-      if(/慢|暖|治愈|炉|安全|稳|松弛|依恋|温柔/.test(s)) return { src:'./art/white-couple-cozy.jpg', cap:'水彩棉纸 · 午后茶香双人绘', gift:'拥有让人瞬间卸下防备的松弛陪伴感', rx:'留一点不急着解释的空白时间，轻轻握住彼此的手' };
-      return { src:'./art/white-couple-sweet.jpg', cap:'水彩棉纸 · 樱风暖金双人绘', gift:'对微小心动与善意极其敏锐，自带温柔感染力', rx:'把平时咽回心里的那句偏爱，今天大方说出口' };
-    }
-    if(/city|城市|自由|漫游|边界|山风|青苔|独立|清醒|探索/.test(s)){
-      return { src:'./art/white-solo-explorer.jpg', cap:'水彩棉纸 · 清风漫游单人绘', gift:'内心拥有清晰的秩序与不被裹挟的自由边界', rx:'允许自己偶尔放慢脚步，去没有计划的街角走走' };
-    }
-    return { src:'./art/white-solo-dreamer.jpg', cap:'水彩棉纸 · 晨光手记单人绘', gift:'细腻、审美敏锐，能从日常微光里读出深层诗意', rx:'今晚合上手机半小时，把一个只取悦自己的念头写进纸里' };
+    var s = String(label || '');
+    if(/盛唐|武则天/.test(s)) return { src:'./art/hist-01-tang.jpg', cap:'唯一精绘 01/06 · 盛唐执棋破局者', gift:'辽阔格局与极强主体性，关键时刻稳握人生棋局', rx:'大大方方承认自己的野心，你的舞台本来就足够辽阔' };
+    if(/宋韵|李清照/.test(s)) return { src:'./art/hist-02-song.jpg', cap:'唯一精绘 02/06 · 宋韵风骨才女', gift:'高审美护城河与不将就的清雅傲骨，深情亦独立', rx:'把细腻感受写进文字或作品里，敏感是你独一无二的光' };
+    if(/东坡|苏轼/.test(s)) return { src:'./art/hist-03-sushi.jpg', cap:'唯一精绘 03/06 · 东坡烟火豁达客', gift:'阅尽起伏仍爱人间烟火的反内耗顶级生命力', rx:'今晚认真吃一顿热气腾腾的美食，烦恼先留给晚风' };
+    if(/明代|王阳明/.test(s)) return { src:'./art/hist-04-ming.jpg', cap:'唯一精绘 04/06 · 明代心学笃行者', gift:'知行合一的稀缺定力，从不被外界噪音带偏节奏', rx:'挑一件想透了的小事今天迈出第一步，行动会给你答案' };
+    if(/魏晋|竹林/.test(s)) return { src:'./art/hist-05-weijin.jpg', cap:'唯一精绘 05/06 · 魏晋竹林自由魂', gift:'不被俗规定义的率真灵气，只为真心热爱的停留', rx:'拒绝一次无意义的客套应酬，把时间留给清风和自己' };
+    return { src:'./art/hist-06-voyage.jpg', cap:'唯一精绘 06/06 · 盛世远航掌舵人', gift:'兼具开拓胆识与落地耐心，天生自带开辟赛道气魄', rx:'去试一次你观望已久的新方向，风浪里藏着你的大收获' };
   }
 
   function injectWhiteEditorial(){
     var res = document.getElementById('result') || document.getElementById('resultView') || document.querySelector('.result-view');
     if(!res || res.classList.contains('hidden')) return;
-    var titleEl = res.querySelector('h1, h2, .res-title, .result-title');
+    var titleEl = res.querySelector('h1, h2, .res-title, .result-title, .res-label, #resLabel');
     if(!titleEl) return;
     var label = (titleEl.textContent || '').trim();
     if(!label) return;
@@ -696,7 +694,7 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
     stage.dataset.renderedKey = label;
     var art = pickWhiteArt(label);
     stage.innerHTML =
-      '<div class="mbti-art-frame"><img src="' + art.src + '" alt="' + label.replace(/"/g,'') + '" /><div class="mbti-art-veil"></div></div>' +
+      (art.src ? '<div class="mbti-art-frame"><img src="' + art.src + '" alt="' + label.replace(/"/g,'') + '" /><div class="mbti-art-veil"></div></div>' : '<div class="mbti-art-frame" style="display:flex;align-items:center;justify-content:center;background:#FAF7F1;border:1px dashed rgba(154,118,68,0.34);color:#7C6B58;font-size:12px;padding:16px;text-align:center;">该结果专属纯白水彩孤品已加入生图额度重置自动续绘队列</div>') +
       '<div class="mbti-art-cap">' + art.cap + '</div>';
 
     var strip = res.querySelector('.mbti-rich-strip');

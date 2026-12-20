@@ -8,6 +8,38 @@
 // ============================================================
 
 import * as THREE from '../../vendor/three.module.js';
+import {
+  buildSakuraBridgeDiorama,
+  buildSunflowerMillDiorama,
+  buildMapleTreehouseDiorama,
+  buildSnowCabinDiorama,
+  buildTeahouseGardenDiorama,
+  buildFlowerCartDiorama
+} from './dioramasSeasons.js';
+import {
+  buildSteamTrainDiorama,
+  buildHotAirBalloonDiorama,
+  buildStarObservatoryDiorama,
+  buildCoralSubmarineDiorama,
+  buildPandaBambooDiorama,
+  buildPenguinIcebergDiorama
+} from './dioramasExplore.js';
+import {
+  buildBeeApiaryDiorama,
+  buildCatPierDiorama,
+  buildOwlLibraryDiorama,
+  buildViolinStageDiorama,
+  buildPotteryKilnDiorama,
+  buildOrigamiCraneDiorama
+} from './dioramasAnimalsArt.js';
+import {
+  buildPainterAtelierDiorama,
+  buildVeniceCanalDiorama,
+  buildNordicAuroraDiorama,
+  buildDesertOasisDiorama,
+  buildLanternStreetDiorama,
+  buildCastleClockDiorama
+} from './dioramasWorld.js';
 
 function flatMat(color, opts = {}) {
   return new THREE.MeshStandardMaterial({
@@ -1112,12 +1144,41 @@ function buildMusicBoxCarouselDiorama() {
 }
 
 const DIORAMA_BUILDERS = {
-  cottage:    { coverColor: 0x1d4536, coverHexStr: '#1D4536', build: buildCottageGardenDiorama },
-  glasshouse: { coverColor: 0x264a3e, coverHexStr: '#264A3E', build: buildGlasshouseWeddingDiorama },
-  fireplace:  { coverColor: 0x4a2a20, coverHexStr: '#4A2A20', build: buildBrickFireplaceDiorama },
-  carousel:   { coverColor: 0x6b2f44, coverHexStr: '#6B2F44', build: buildMusicBoxCarouselDiorama },
-  lighthouse: { coverColor: 0x1f3856, coverHexStr: '#1F3856', build: buildHarborLighthouseDiorama },
-  bakery:     { coverColor: 0x6b3343, coverHexStr: '#6B3343', build: buildBakeryBirthdayDiorama }
+  // 已精雕旗舰 01–06
+  carousel:        { coverColor: 0x6b2f44, coverHexStr: '#6B2F44', build: buildMusicBoxCarouselDiorama },
+  glasshouse:      { coverColor: 0x264a3e, coverHexStr: '#264A3E', build: buildGlasshouseWeddingDiorama },
+  fireplace:       { coverColor: 0x4a2a20, coverHexStr: '#4A2A20', build: buildBrickFireplaceDiorama },
+  cottage:         { coverColor: 0x1d4536, coverHexStr: '#1D4536', build: buildCottageGardenDiorama },
+  lighthouse:      { coverColor: 0x1f3856, coverHexStr: '#1F3856', build: buildHarborLighthouseDiorama },
+  bakery:          { coverColor: 0x6b3343, coverHexStr: '#6B3343', build: buildBakeryBirthdayDiorama },
+  // 精雕 Wave 2 · 四季自然与生活美学 07–12
+  sakura_bridge:   { coverColor: 0x7b3346, coverHexStr: '#7B3346', build: buildSakuraBridgeDiorama },
+  sunflower_mill:  { coverColor: 0x6f5522, coverHexStr: '#6F5522', build: buildSunflowerMillDiorama },
+  maple_treehouse: { coverColor: 0x6e3226, coverHexStr: '#6E3226', build: buildMapleTreehouseDiorama },
+  snow_cabin:      { coverColor: 0x2c475c, coverHexStr: '#2C475C', build: buildSnowCabinDiorama },
+  teahouse_garden: { coverColor: 0x294c48, coverHexStr: '#294C48', build: buildTeahouseGardenDiorama },
+  flower_cart:     { coverColor: 0x7d3b4d, coverHexStr: '#7D3B4D', build: buildFlowerCartDiorama },
+  // 精雕 Wave 3 · 探索星海与动物栖息 13–18
+  steam_train:     { coverColor: 0x26473a, coverHexStr: '#26473A', build: buildSteamTrainDiorama },
+  hot_air_balloon: { coverColor: 0x2c566b, coverHexStr: '#2C566B', build: buildHotAirBalloonDiorama },
+  star_observatory:{ coverColor: 0x1f2f4d, coverHexStr: '#1F2F4D', build: buildStarObservatoryDiorama },
+  coral_submarine: { coverColor: 0x1d5263, coverHexStr: '#1D5263', build: buildCoralSubmarineDiorama },
+  panda_bamboo:    { coverColor: 0x294d34, coverHexStr: '#294D34', build: buildPandaBambooDiorama },
+  penguin_iceberg: { coverColor: 0x244866, coverHexStr: '#244866', build: buildPenguinIcebergDiorama },
+  // 精雕 Wave 4 · 奇趣自然与音乐手作 19–24
+  bee_apiary:      { coverColor: 0x75521d, coverHexStr: '#75521D', build: buildBeeApiaryDiorama },
+  cat_pier:        { coverColor: 0x284e63, coverHexStr: '#284E63', build: buildCatPierDiorama },
+  owl_library:     { coverColor: 0x423426, coverHexStr: '#423426', build: buildOwlLibraryDiorama },
+  violin_stage:    { coverColor: 0x5c3626, coverHexStr: '#5C3626', build: buildViolinStageDiorama },
+  pottery_kiln:    { coverColor: 0x2a4566, coverHexStr: '#2A4566', build: buildPotteryKilnDiorama },
+  origami_crane:   { coverColor: 0x6b3a4b, coverHexStr: '#6B3A4B', build: buildOrigamiCraneDiorama },
+  // 精雕 Wave 5 · 世界文明与奇境建筑 25–30
+  painter_atelier: { coverColor: 0x4b3f57, coverHexStr: '#4B3F57', build: buildPainterAtelierDiorama },
+  venice_canal:    { coverColor: 0x25575c, coverHexStr: '#25575C', build: buildVeniceCanalDiorama },
+  nordic_aurora:   { coverColor: 0x1e394d, coverHexStr: '#1E394D', build: buildNordicAuroraDiorama },
+  desert_oasis:    { coverColor: 0x7a4f28, coverHexStr: '#7A4F28', build: buildDesertOasisDiorama },
+  lantern_street:  { coverColor: 0x6e2320, coverHexStr: '#6E2320', build: buildLanternStreetDiorama },
+  castle_clock:    { coverColor: 0x293b5c, coverHexStr: '#293B5C', build: buildCastleClockDiorama }
 };
 
 export function mountPopupBook3D(container, options = {}) {
@@ -1372,6 +1433,9 @@ export function mountPopupBook3D(container, options = {}) {
         currentAnimRefs.carouselHorses.forEach(h => {
           h.mesh.position.y = h.baseY + Math.sin(t * 2.2 + h.phase) * 0.085;
         });
+      }
+      if (typeof currentAnimRefs.onTick === 'function') {
+        currentAnimRefs.onTick(t, dt);
       }
     }
 

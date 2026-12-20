@@ -667,21 +667,19 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
   function isCoupleTest(){ return /reunion|crush|lovebrain|attachment|houhui|couple/i.test(location.pathname + ' ' + document.title); }
 
   function pickWhiteArt(label){
-    var s = (location.pathname + ' ' + label).toLowerCase();
-    if(isCoupleTest()){
-      if(/慢|暖|治愈|炉|安全|稳|松弛|依恋|温柔/.test(s)) return { src:'./art/white-couple-cozy.jpg', cap:'水彩棉纸 · 午后茶香双人绘', gift:'拥有让人瞬间卸下防备的松弛陪伴感', rx:'留一点不急着解释的空白时间，轻轻握住彼此的手' };
-      return { src:'./art/white-couple-sweet.jpg', cap:'水彩棉纸 · 樱风暖金双人绘', gift:'对微小心动与善意极其敏锐，自带温柔感染力', rx:'把平时咽回心里的那句偏爱，今天大方说出口' };
-    }
-    if(/city|城市|自由|漫游|边界|山风|青苔|独立|清醒|探索/.test(s)){
-      return { src:'./art/white-solo-explorer.jpg', cap:'水彩棉纸 · 清风漫游单人绘', gift:'内心拥有清晰的秩序与不被裹挟的自由边界', rx:'允许自己偶尔放慢脚步，去没有计划的街角走走' };
-    }
-    return { src:'./art/white-solo-dreamer.jpg', cap:'水彩棉纸 · 晨光手记单人绘', gift:'细腻、审美敏锐，能从日常微光里读出深层诗意', rx:'今晚合上手机半小时，把一个只取悦自己的念头写进纸里' };
+    var s = String(label || '');
+    if(/审美策展/.test(s)) return { src:'./art/wealth-01-curator.jpg', cap:'唯一精绘 01/06 · 审美策展溢价师', gift:'天生自带点石成金的买手店眼光，轻松拉高产品溢价', rx:'选 3 张你最得意的审美样张发小红书，第一批高客单买家就在点赞里' };
+    if(/情绪价值/.test(s)) return { src:'./art/wealth-02-healer.jpg', cap:'唯一精绘 02/06 · 情绪价值疗愈师', gift:'精准洞见当代人的委屈与渴望，天然低成本高复购体质', rx:'用聊天口吻写 3 条戳心共鸣短句，让评论区自然追问同款链接' };
+    if(/自动化|架构师/.test(s)) return { src:'./art/wealth-03-architect.jpg', cap:'唯一精绘 03/06 · 自动化产品架构师', gift:'一次精雕自动交付卖万份的商业大脑，彻底告别苦力内卷', rx:'死守“免人工改稿 + 自动发货”，用矩阵内容放大单品杠杆' };
+    if(/活人感|故事/.test(s)) return { src:'./art/wealth-04-storyteller.jpg', cap:'唯一精绘 04/06 · 活人感故事IP玩家', gift:'AI 时代最稀缺的真诚鲜活魅力，自带高信任裂变磁力', rx:'像给闺蜜发语音一样分享真实创作体验，你的人格就是护城河' };
+    if(/高定|主理人/.test(s)) return { src:'./art/wealth-05-boutique.jpg', cap:'唯一精绘 05/06 · 高定数字产品主理人', gift:'高审美与强逻辑双绝，天生具备一人公司独立起盘配置', rx:'立刻把成品挂上线发出第一批图文，让市场真金白银给你正反馈' };
+    return { src:'./art/wealth-06-viral.jpg', cap:'唯一精绘 06/06 · 爆款共鸣流量操盘手', gift:'共情力与表达力双核叠加，天然具备小红书爆文基因', rx:'今晚就发第一条不推销、只说人话的情绪切口笔记，点亮评论区' };
   }
 
   function injectWhiteEditorial(){
     var res = document.getElementById('result') || document.getElementById('resultView') || document.querySelector('.result-view');
     if(!res || res.classList.contains('hidden')) return;
-    var titleEl = res.querySelector('h1, h2, .res-title, .result-title');
+    var titleEl = res.querySelector('h1, h2, .res-title, .result-title, .res-label, #resLabel');
     if(!titleEl) return;
     var label = (titleEl.textContent || '').trim();
     if(!label) return;
@@ -696,7 +694,7 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
     stage.dataset.renderedKey = label;
     var art = pickWhiteArt(label);
     stage.innerHTML =
-      '<div class="mbti-art-frame"><img src="' + art.src + '" alt="' + label.replace(/"/g,'') + '" /><div class="mbti-art-veil"></div></div>' +
+      (art.src ? '<div class="mbti-art-frame"><img src="' + art.src + '" alt="' + label.replace(/"/g,'') + '" /><div class="mbti-art-veil"></div></div>' : '<div class="mbti-art-frame" style="display:flex;align-items:center;justify-content:center;background:#FAF7F1;border:1px dashed rgba(154,118,68,0.34);color:#7C6B58;font-size:12px;padding:16px;text-align:center;">该结果专属纯白水彩孤品已加入生图额度重置自动续绘队列</div>') +
       '<div class="mbti-art-cap">' + art.cap + '</div>';
 
     var strip = res.querySelector('.mbti-rich-strip');

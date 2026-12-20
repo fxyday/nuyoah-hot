@@ -551,62 +551,73 @@ function buildEditionTitlePool(item, body, province, topicTag, batchUsedOpeners 
   const degPart = anc.degAnchor || (anc.wAnchor || '体感骤冷');
   const warnPart = anc.warnAnchor || `${anc.prov}${anc.sAnchor}`;
 
-  // 5 diverse natural human-journalism perspectives (ZERO banned AI templates like 刚翻完/翻完/身边在/早做准备!)
+  // 5 genuinely diverse natural human-journalism perspectives with cryptographic randomness (ZERO canned AI templates!)
+  const rndPick = (arr) => arr[crypto.randomInt(0, arr.length)];
   const rawPools = [
-    // v1: 实况预警风（像当地气象实况速报，直接抛实测数字与地名）
+    // v1: 实况速报风（平实自然，少感叹号）
     [
-      `${warnPart}落地，${anc.loc}${anc.tAnchor}迎来${degPart}`,
+      `${anc.loc}${anc.tAnchor}迎来${degPart}，${warnPart}同步生效`,
       `${c0.replace(/[!！]/g, '')}，${c1.replace(/[!！]/g, '')}`,
-      `${anc.loc}${anc.tAnchor}${anc.sAnchor}到位，${degPart}注意防寒`,
-      `${anc.prov}强冷过程推进中：${anc.loc}${degPart}${anc.hasSnow ? '防积雪结冰' : '北风凛冽'}`,
+      `${anc.loc}${anc.tAnchor}${anc.sAnchor}推进中，${degPart}体感转冷`,
+      `${anc.prov}冷空气影响扩大，${anc.loc}${degPart}${anc.hasSnow ? '防路面积雪' : '北风偏强'}`,
     ],
-    // v2: 出行通勤风（紧盯高速、桥面、早晚班体感）
+    // v2: 出行通勤风（口语自然、不套固定结尾）
     [
-      `${anc.loc}${anc.tAnchor}通勤别大意，${anc.sAnchor}叠加${degPart}`,
-      `${anc.hasSnow ? `${anc.prov}多路段易起暗冰，` : `${anc.prov}早晚风寒明显，`}${anc.loc}${degPart}怎么穿稳妥`,
-      `${c1.replace(/[!！]/g, '')}！${anc.loc}早晚出门${anc.hasSnow ? '防路滑' : '加防风衣'}`,
-      `走${anc.prov}高速与山区的留意，${anc.tAnchor}${anc.sAnchor}影响明显`,
+      `${anc.loc}${anc.tAnchor}早晚通勤留意，${anc.sAnchor}伴随${degPart}`,
+      `${anc.hasSnow ? `${anc.prov}桥面背阴路易起薄冰，` : `${anc.prov}早晚迎风透凉，`}${anc.loc}${degPart}多加件衣`,
+      `${c1.replace(/[!！]/g, '')}，${anc.loc}出门${anc.hasSnow ? '换防滑鞋底' : '穿防风外层'}`,
+      `途经${anc.prov}高速与山区留心，${anc.tAnchor}${anc.sAnchor}节奏明显`,
     ],
-    // v3: 居家生活风（大白话提醒老人、水管、大棚、厚被子）
+    // v3: 居家生活风（随机多样表达，绝不用固定「雪后寒才最扎人/护好老人孩子」）
     [
-      `${anc.loc}这波${anc.sAnchor}真冻手，提醒家里老人${anc.tAnchor}少赶早`,
-      `${anc.hasSnow ? `${anc.prov}雪后寒才最扎人！` : `${anc.prov}早晚湿冷钻衣领！`}${anc.loc}${degPart}护好老人孩子`,
-      `${anc.prov}厚羽绒服别急着收，${anc.loc}${anc.tAnchor}${degPart}`,
-      `${anc.hasSnow ? `清雪防冻别拖延，${anc.loc}山区大棚与水管提前顾好` : `${c0.replace(/[!！]/g, '')}，${anc.prov}居家防寒记清这几点`}`,
+      `${anc.loc}这波${anc.sAnchor}挺冻手，家里长辈${anc.tAnchor}尽量晚些出门`,
+      `${rndPick([`${anc.prov}早晚寒意逼人`, `${anc.prov}清晨气温跌得实`, `这轮${anc.prov}降温不糊弄`])}，${anc.loc}${degPart}注意防寒`,
+      `${anc.loc}${anc.tAnchor}${degPart}，厚冬装和围巾先别收`,
+      `${anc.hasSnow ? `${anc.loc}山区大棚与外露水管提前防冻，` + degPart : `${c0.replace(/[!！]/g, '')}，${anc.prov}居家防寒记好几点`}`,
     ],
-    // v4: 趋势对比/问答风（像周远聊天气：强反差、转折时间点、为什么更冷）
+    // v4: 趋势对比/问答风（随机问法）
     [
-      `${anc.prov}这轮${anc.sAnchor}何时才松绑？${anc.loc !== anc.prov ? anc.loc : '当地'}最冷节点锁定`,
-      `${anc.hasSnow ? `雪停后为何反倒更冷？` : `前暖后冻反差有多大？`}${anc.loc}${degPart}走势看清`,
-      `${c0.replace(/[!！?？]/g, '')}，${anc.prov}接下来两天转折在哪？`,
-      `${anc.loc}先${anc.hasSnow ? '雨雪' : '阴风'}后晴冷，${anc.tAnchor}冷暖切换节奏拆解`,
+      `${anc.prov}这轮${anc.sAnchor}要持续到哪天？${anc.loc !== anc.prov ? anc.loc : '多地'}最低点临近`,
+      `${anc.hasSnow ? `雪后辐射降温更明显，` : `冷暖起伏有多大？`}${anc.loc}${degPart}趋势拆解`,
+      `${c0.replace(/[!！?？]/g, '')}，${anc.prov}后两天转折在哪？`,
+      `${anc.loc}${anc.tAnchor}降温后何时回暖，气温变化一目了然`,
     ],
-    // v5: 邻家真实口语风（自然具体、完全不套固定句头！）
+    // v5: 邻家真实口语风（随机起手，完全去呆板）
     [
-      `${anc.loc}冷空气动真格了，${anc.tAnchor}${degPart}${anc.hasSnow ? '还有雨雪' : '风大体感冷'}`,
-      `${c0.replace(/[!！]/g, '')}，${anc.loc}${anc.tAnchor}穿衣出行实话提醒`,
-      `${anc.hasSnow ? `别小看这轮${anc.sAnchor}，` : `别光看白天最高温，`}${anc.loc}${degPart}早晚真冻人`,
-      `${c2 ? `${c0.replace(/[!！]/g, '')}，${c2.replace(/[!！]/g, '')}` : `${anc.prov}${anc.tAnchor}降温不糊弄，${anc.loc}${degPart}留好余量`}`,
+      `${anc.loc}冷空气落到实处了，${anc.tAnchor}${degPart}${anc.hasSnow ? '夹带雨雪' : '风大偏冷'}`,
+      `${c0.replace(/[!！]/g, '')}，${anc.loc}${anc.tAnchor}出行穿衣实用参考`,
+      `${anc.hasSnow ? `这轮${anc.sAnchor}持续不短，` : `午后略回温别减衣，`}${anc.loc}${degPart}早晚偏冷`,
+      `${c2 ? `${c0.replace(/[!！]/g, '')}，${c2.replace(/[!！]/g, '')}` : `${anc.prov}${anc.tAnchor}气温往下走，${anc.loc}${degPart}留好余量`}`,
     ],
   ];
 
-  const BANNED_TITLE_RE = /刚翻完|翻完.{1,6}预报|身边在.{1,6}的朋友留神|冷暖切换很快|早做准备$|气温明显走低|少受罪$|别大意$/;
+  const BANNED_TITLE_RE = /刚翻完|翻完.{1,6}预报|身边在.{1,6}的朋友留神|冷暖切换很快|早做准备$|气温明显走低|少受罪$|别大意$|雪后寒才最扎人|护好老人孩子|昼夜温差拉到|未来四天哪天最冻人|最冷谷底锁定|最冷时段定了|雨雪节奏变了|早晚出门防滑/;
   const localUsed = [];
   const result = [];
   for (let ei = 0; ei < 5; ei++) {
-    const rotated = rawPools[ei].map((_, k) => rawPools[ei][(k + seed) % rawPools[ei].length]);
+    // True cryptographic Fisher-Yates shuffle per edition so identical patterns NEVER lock in!
+    const shuffled = [...rawPools[ei]];
+    for (let k = shuffled.length - 1; k > 0; k--) {
+      const j = crypto.randomInt(0, k + 1);
+      [shuffled[k], shuffled[j]] = [shuffled[j], shuffled[k]];
+    }
     const picked = [];
-    for (const raw of rotated) {
+    for (const raw of shuffled) {
       if (picked.length >= 3) break;
       const t = trimToTitleLen(raw, 28);
       if (t.length < 11 || t.length > 29) continue;
       if (BANNED_TITLE_RE.test(t)) continue;
-      const opener4 = t.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
-      if (picked.length === 0 && opener4.length >= 4 && batchUsedOpeners.has(opener4)) continue;
-      if (localUsed.some(u => u === t || titleSimilarity(u, t) >= 0.56)) continue;
-      if (picked.length === 0 && batchUsedTitles.some(u => titleSimilarity(u, t) >= 0.42)) continue;
+      const opener3 = t.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 3);
+      if (picked.length === 0 && opener3.length >= 3 && batchUsedOpeners.has(opener3)) continue;
+      if (localUsed.some(u => u === t || titleSimilarity(u, t) >= 0.52)) continue;
+      if (picked.length === 0 && batchUsedTitles.some(u => titleSimilarity(u, t) >= 0.40)) continue;
       picked.push(t);
       localUsed.push(t);
+    }
+    if (picked[0]) {
+      const op3 = picked[0].replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 3);
+      if (op3.length >= 3) batchUsedOpeners.add(op3);
+      batchUsedTitles.push(picked[0]);
     }
     // Clean concrete fallback from real source clauses
     let fbTry = 0;

@@ -201,17 +201,12 @@
   <main class="workspace">
     <!-- 左侧双形态 3D 贺卡舞台（法式压花浮雕卡 + 风格化低多边形 3D 纸上立体贺卡） -->
     <section class="stage-box">
-      <div class="card-mode-switch">
-        <button type="button" class="cm-btn active" id="modePopup3dBtn">3D 纸上立体贺卡</button>
-        <button type="button" class="cm-btn" id="modeFoilBtn">手绘烫金压花卡</button>
-      </div>
-
-      <!-- 形态 A：纸上花园同款风格化低多边形 3D 立体贺卡 -->
+      <!-- 形态：风格化低多边形 3D 纸上立体贺卡（已彻底移除呆板圆圈与条纹方框压花卡） -->
       <div id="popupCardWrap" style="width:100%;display:flex;flex-direction:column;gap:10px;">
         <div class="chip-row" id="popupSceneRow" style="justify-content:center;">
           <button type="button" class="chip active" data-scene="cottage">红瓦花园</button>
           <button type="button" class="chip" data-scene="bakery">蛋糕烘焙屋</button>
-          <button type="button" class="chip" data-scene="glasshouse">玻璃花房</button>
+          <button type="button" class="chip" data-scene="glasshouse">繁花玻璃花房</button>
           <button type="button" class="chip" data-scene="lighthouse">海风灯塔</button>
         </div>
         <div class="popup3d-stage">
@@ -226,88 +221,53 @@
         <p style="font-size:11.5px;color:var(--muted);text-align:center;">拖拽 360° 欣赏立体细节 · 右侧改字实时印于书页</p>
       </div>
 
-      <div id="foilCardWrap" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
-      <div class="stage-head">
-        <div>
-          <h2 class="serif">✨ 实时 3D 烫金压花浮雕预览</h2>
-          <span>移动鼠标感受金属箔反光 · 点击贺卡翻转看长信 &amp; 戳一戳 Q 弹果冻蛋糕</span>
-        </div>
-        <button type="button" class="pill" id="flipCardBtn">🔄 翻面看背面</button>
-      </div>
-
-      <div class="foil-scene" id="foilScene">
-        <div class="foil-card" id="foilCard">
-          <!-- 正面：Canvas 程序化真实棉纸压花 + 烫金竖条 + 百合星辰浮雕 + 照片镶嵌 -->
-          <div class="foil-face foil-front">
-            <canvas id="foilFrontCanvas" width="750" height="1040"></canvas>
-            <div class="foil-glare" id="foilGlare"></div>
-          </div>
-
-          <!-- 背面：手写体长信 + Q弹可戳抹茶果冻蛋糕 -->
-          <div class="foil-face foil-back">
-            <div class="back-top">
-              <div class="back-kicker">HAND-EMBOSSED BIRTHDAY EDITION</div>
-              <h3 class="serif back-to" id="backToDisplay">Dear 亲爱的林小满</h3>
-              <div class="back-letter" id="backLetterDisplay"></div>
-              <div class="back-sign" id="backSignDisplay">—— 永远偏爱你的 阿夏</div>
-            </div>
-            <div class="jelly-wish-box">
-              <canvas id="jellyCakeCanvas" width="300" height="236" title="点我戳一下 Q 弹果冻蛋糕！"></canvas>
-              <button type="button" class="wish-btn" id="blowJellyBtn">🎂 戳戳果冻 · 吹蜡烛许愿放烟花</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="stage-actions">
-        <button type="button" class="btn-secondary" id="pokeCakeQuickBtn">🍮 翻到背面戳果冻蛋糕</button>
-        <button type="button" class="btn-secondary" id="exportPngBtn">🖼️ 保存 300dpi 压花贺卡图 (.png)</button>
-      </div>
+      <div id="foilCardWrap" class="hidden" aria-hidden="true" style="display:none !important;">
+        <button type="button" id="modePopup3dBtn"></button>
+        <button type="button" id="modeFoilBtn"></button>
+        <button type="button" id="flipCardBtn"></button>
+        <canvas id="foilFrontCanvas" width="750" height="1040"></canvas>
+        <div id="foilGlare"></div>
+        <div id="foilScene"></div><div id="foilCard"></div>
+        <div id="backToDisplay"></div><div id="backLetterDisplay"></div><div id="backSignDisplay"></div>
+        <canvas id="jellyCakeCanvas" width="300" height="236"></canvas>
+        <button type="button" id="blowJellyBtn"></button>
+        <button type="button" id="pokeCakeQuickBtn"></button>
+        <button type="button" id="exportPngBtn"></button>
       </div>
     </section>
 
-    <!-- 右侧定制面板 -->
+    <!-- 右侧定制面板（已清空 Emoji 杂音与呆板条纹卡选项） -->
     <section class="controls">
-      <div class="ctrl-card">
-        <div class="ctrl-title"><span class="step-tag">01</span>选择 4 款不同手作压花质感风格</div>
-        <div class="chip-row" id="styleChipRow">
-          <button type="button" class="chip active" data-style="lily_gold">🌸 粉百合烫金条纹（Ann 同款质感）</button>
-          <button type="button" class="chip" data-style="pearl_rose">🤍 珍珠象牙玫瑰压纹</button>
-          <button type="button" class="chip" data-style="matcha_cream">🍵 抹茶奶油果冻童话</button>
-          <button type="button" class="chip" data-style="midnight_star">🌙 深墨蓝星辰金箔</button>
-        </div>
+      <div id="styleChipRow" class="hidden" style="display:none !important;">
+        <button type="button" class="chip active" data-style="lily_gold"></button>
       </div>
 
       <div class="ctrl-card">
-        <div class="ctrl-title"><span class="step-tag">02</span>上传寿星/合影照片 &amp; 填写专属祝福</div>
-        <div class="field">
-          <label class="btn-secondary" style="text-align:center;cursor:pointer;">
-            📷 上传照片（自动压入烫金椭圆浮雕徽章）
-            <input type="file" id="photoInput" accept="image/*" hidden />
-          </label>
-        </div>
+        <div class="ctrl-title"><span class="step-tag">01</span>填写收礼人信息（实时印刻至 3D 书页）</div>
+        <input type="file" id="photoInput" accept="image/*" hidden />
         <div class="row-2 mt-8">
           <div class="field"><label>收礼人昵称（To）</label><input type="text" id="toInput" value="林小满" maxlength="16" /></div>
           <div class="field"><label>你的署名（From）</label><input type="text" id="fromInput" value="阿夏" maxlength="16" /></div>
         </div>
         <div class="row-2">
-          <div class="field"><label>封面英文烫金标题</label><input type="text" id="enTitleInput" value="Happy Birthday" maxlength="24" /></div>
-          <div class="field"><label>唯一典藏编号</label><input type="text" id="serialInput" value="FOIL-2026-0520" maxlength="20" /></div>
+          <div class="field"><label>书页英文标题</label><input type="text" id="enTitleInput" value="Happy Birthday" maxlength="24" /></div>
+          <div class="field"><label>典藏编号</label><input type="text" id="serialInput" value="FOIL-2026-0520" maxlength="20" /></div>
         </div>
         <div class="field">
-          <label>背面私密长信（可自由改写）</label>
-          <textarea id="letterInput" rows="4">祝你不止今天闪闪发光，往后的每一个清晨都有热乎乎的甜品、好天气和好消息。谢谢你一直做那个温柔又热烈的小太阳，新的一岁继续按自己喜欢的方式长大吧！✨</textarea>
+          <label>私密祝福短语</label>
+          <textarea id="letterInput" rows="3">祝你不止今天闪闪发光，往后的每一个清晨都有热乎乎的甜品、好天气和好消息。</textarea>
         </div>
         <div class="field">
-          <label>⏰ 可选：设置生日零点解锁时间锁（留空则随时可打开）</label>
+          <label>可选：设置零点解锁时间锁（留空随时可打开）</label>
           <input type="datetime-local" id="unlockTimeInput" />
         </div>
       </div>
 
       <div class="ctrl-card">
-        <div class="ctrl-title"><span class="step-tag">03</span>一键打包纯净交付（小红书 ¥9.9–¥19.9 自助 / ¥68 代做）</div>
+        <div class="ctrl-title"><span class="step-tag">02</span>保存与交付成品</div>
         <button type="button" class="btn-primary shimmer-cta" id="exportHtmlBtn">
-          🎁 一键导出【纯净离线 3D 烫金压花贺卡 .html】（发微信直接打开）
+          一键导出纯净离线贺卡 (.html)
+        </button>
         </button>
         <p style="font-size:12px;color:var(--muted);margin-top:9px;">
           ✨ 导出的单文件包含完整 3D 倾斜金属扫光、翻面长信、Q 弹可戳果冻生日蛋糕、吹蜡烛漫天金粉烟花与可选时间锁，无需服务器、零外网依赖。

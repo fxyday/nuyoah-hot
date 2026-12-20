@@ -692,65 +692,194 @@ function buildBakeryBirthdayDiorama() {
 }
 
 // ============================================================================
-// 场景 04：《法式玻璃花房 · 婚礼誓言庭院》（专属 3D 低多边形婚礼请柬微缩）
+// 场景 04：《繁花玻璃花房 · 秘境花亭》（彻底删除呆板小人，满载多层次立体盛开鲜花与攀援藤蔓）
 // ============================================================================
 function buildGlasshouseWeddingDiorama() {
   const root = new THREE.Group();
-  const animRefs = { smokes: [] };
+  const animRefs = { smokes: [], butterflies: [] };
 
-  const lawn = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 2.95, 0.06, 16), flatMat(0xa8ba84));
-  lawn.position.set(0, 0.03, -0.05);
+  // 辅助函数：构建真实多层花瓣的风格化低多边形立体花朵（绝非单球敷衍）
+  function createBloomingFlower(petalHex, centerHex, scale = 1) {
+    const fl = new THREE.Group();
+    const pMat = flatMat(petalHex, { roughness: 0.78 });
+    const cMat = flatMat(centerHex, { emissive: centerHex, emissiveIntensity: 0.18, roughness: 0.6 });
+    const outerCount = 6;
+    for (let i = 0; i < outerCount; i++) {
+      const a = (i / outerCount) * Math.PI * 2;
+      const p = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.17, 4), pMat);
+      p.scale.set(1.0, 1.0, 0.42);
+      p.position.set(Math.cos(a) * 0.075, 0.04, Math.sin(a) * 0.075);
+      p.rotation.z = -Math.cos(a) * 1.05;
+      p.rotation.x = Math.sin(a) * 1.05;
+      p.rotation.y = -a;
+      fl.add(p);
+    }
+    const innerCount = 5;
+    for (let i = 0; i < innerCount; i++) {
+      const a = (i / innerCount) * Math.PI * 2 + 0.3;
+      const p = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.12, 4), pMat);
+      p.scale.set(1.0, 1.0, 0.48);
+      p.position.set(Math.cos(a) * 0.04, 0.07, Math.sin(a) * 0.04);
+      p.rotation.z = -Math.cos(a) * 0.65;
+      p.rotation.x = Math.sin(a) * 0.65;
+      p.rotation.y = -a;
+      fl.add(p);
+    }
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.042, 0), cMat);
+    core.position.y = 0.075;
+    fl.add(core);
+    fl.scale.setScalar(scale);
+    return fl;
+  }
+
+  // 辅助函数：带弯曲枝干与多片立体叶子的盛开玫瑰/绣球花簇
+  function createFlowerCluster(x, y, z, paletteHexes, scale = 1) {
+    const grp = new THREE.Group();
+    grp.position.set(x, y, z);
+    const leafCols = [0x1f6b5c, 0x2f8568, 0x3ea88b, 0x4b7c47];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + (i * 0.2);
+      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.28, 4), flatMat(leafCols[i % leafCols.length]));
+      leaf.scale.set(1, 1, 0.35);
+      leaf.position.set(Math.cos(a) * 0.16, 0.08 + (i % 2) * 0.06, Math.sin(a) * 0.16);
+      leaf.rotation.z = -Math.cos(a) * 0.85;
+      leaf.rotation.x = Math.sin(a) * 0.85;
+      grp.add(leaf);
+    }
+    const offsets = [[0, 0.22, 0, 1.08], [-0.13, 0.16, 0.1, 0.88], [0.14, 0.17, 0.08, 0.92], [0.02, 0.15, -0.13, 0.85]];
+    offsets.forEach(([ox, oy, oz, sc], idx) => {
+      const f = createBloomingFlower(paletteHexes[idx % paletteHexes.length], 0xffe57f, sc);
+      f.position.set(ox, oy, oz);
+      f.rotation.set((idx - 1.5) * 0.18, idx * 0.9, (idx - 1) * 0.14);
+      grp.add(f);
+    });
+    grp.scale.setScalar(scale);
+    return grp;
+  }
+
+  // 融入用户七大光影油画色系的花朵与庭院配色：樱雪粉、柿橘、黎明金、秘境青碧、琉璃天蓝
+  const BLOOM_PALETTE = [0xf6b7c6, 0xff7a1a, 0xffd93d, 0x56ccf2, 0xfff5e4, 0xef476f];
+
+  // 不规则有机草坪地台 + 踏石花径
+  const lawn = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 3.05, 0.07, 14), flatMat(0x2d5e52));
+  lawn.position.set(0, 0.035, -0.05);
   root.add(lawn);
+  const innerMoss = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.35, 0.08, 12), flatMat(0x3a7866));
+  innerMoss.position.set(0, 0.045, -0.18);
+  root.add(innerMoss);
+  [[0, 0.09, 1.52, 0.30], [-0.14, 0.09, 1.92, 0.24], [0.10, 0.09, 2.26, 0.20]].forEach(([sx, sy, sz, sr]) => {
+    const stone = new THREE.Mesh(new THREE.CylinderGeometry(sr, sr * 1.1, 0.04, 7), flatMat(0xefe6d5));
+    stone.position.set(sx, sy, sz);
+    root.add(stone);
+  });
 
-  // 象牙金线玻璃花房亭
+  // 维多利亚香槟金肋骨玻璃花房亭
   const pavGrp = new THREE.Group();
-  const frameMat = flatMat(0xd6be94, { roughness: 0.45, metalness: 0.25 });
-  const glassMat = flatMat(0xfffdf8, { transparent: true, opacity: 0.34, roughness: 0.15 });
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.48, 0.14, 8), flatMat(0xf4eee2));
-  base.position.set(0, 0.10, -0.35);
+  const frameMat = flatMat(0xdcb878, { roughness: 0.38, metalness: 0.35 });
+  const glassMat = flatMat(0xe8f9ff, { transparent: true, opacity: 0.26, roughness: 0.12 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.46, 1.56, 0.16, 8), flatMat(0xf4eee2));
+  base.position.set(0, 0.11, -0.28);
   pavGrp.add(base);
 
+  // 8 根立柱 + 攀援花藤绕柱生长
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 1.55, 6), frameMat);
-    col.position.set(Math.cos(a) * 1.24, 0.92, -0.35 + Math.sin(a) * 1.24);
+    const cx = Math.cos(a) * 1.32;
+    const cz = -0.28 + Math.sin(a) * 1.32;
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.044, 1.66, 6), frameMat);
+    col.position.set(cx, 0.98, cz);
     pavGrp.add(col);
-  }
-  const dome = new THREE.Mesh(new THREE.ConeGeometry(1.42, 0.86, 8), glassMat);
-  dome.position.set(0, 2.12, -0.35);
-  pavGrp.add(dome);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.04, 6, 16), frameMat);
-  ring.rotation.x = Math.PI / 2; ring.position.set(0, 1.70, -0.35);
-  pavGrp.add(ring);
 
-  // 花房内暖光吊灯
-  const chLight = new THREE.PointLight(0xffe0a3, 1.1, 5);
-  chLight.position.set(0, 1.45, -0.35);
+    // 每根立柱盘绕 3 朵攀援玫瑰 + 绿叶，营造真正的“繁花花房”
+    for (let v = 0; v < 3; v++) {
+      const vy = 0.42 + v * 0.48;
+      const va = a + v * 0.55;
+      const vx = cx + Math.cos(va) * 0.08;
+      const vz = cz + Math.sin(va) * 0.08;
+      const lf = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.20, 4), flatMat(0x2a7e6e));
+      lf.position.set(vx, vy, vz);
+      lf.rotation.set(0.5, va, 0.4);
+      pavGrp.add(lf);
+      const rose = createBloomingFlower(BLOOM_PALETTE[(i + v) % BLOOM_PALETTE.length], 0xffe57f, 0.78);
+      rose.position.set(vx + Math.cos(a) * 0.06, vy + 0.06, vz + Math.sin(a) * 0.06);
+      rose.rotation.set(0.4, -a, 0.3);
+      pavGrp.add(rose);
+    }
+  }
+
+  // 玻璃穹顶 + 顶部金色屋脊宝顶
+  const dome = new THREE.Mesh(new THREE.ConeGeometry(1.50, 0.92, 8), glassMat);
+  dome.position.set(0, 2.24, -0.28);
+  pavGrp.add(dome);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.34, 0.042, 6, 16), frameMat);
+  ring.rotation.x = Math.PI / 2; ring.position.set(0, 1.79, -0.28);
+  pavGrp.add(ring);
+  const finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), frameMat);
+  finial.position.set(0, 2.75, -0.28);
+  pavGrp.add(finial);
+
+  // 穹顶檐口垂坠花环（12 朵立体花垂绕檐边）
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const f = createBloomingFlower(BLOOM_PALETTE[i % BLOOM_PALETTE.length], 0xfff3c4, 0.72);
+    f.position.set(Math.cos(a) * 1.38, 1.75 + Math.sin(i * 1.3) * 0.04, -0.28 + Math.sin(a) * 1.38);
+    f.rotation.x = 0.6;
+    pavGrp.add(f);
+  }
+
+  // 花房内部暖琥珀吊灯
+  const chLight = new THREE.PointLight(0xffd966, 1.5, 6);
+  chLight.position.set(0, 1.56, -0.28);
   pavGrp.add(chLight);
-  const bulb = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), flatMat(0xfff0b2, { emissive: 0xffd270, emissiveIntensity: 1.0 }));
-  bulb.position.set(0, 1.48, -0.35);
-  pavGrp.add(bulb);
+  const lantern = new THREE.Mesh(new THREE.OctahedronGeometry(0.15, 0), flatMat(0xfff4c2, { emissive: 0xffb91e, emissiveIntensity: 1.1 }));
+  lantern.position.set(0, 1.58, -0.28);
+  pavGrp.add(lantern);
   root.add(tagInteractive(pavGrp, 'glasshouse'));
 
-  // 鲜花拱门 + 低多边形新人小人偶
-  const coupleGrp = new THREE.Group();
-  const groomBody = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.14, 0.42, 7), flatMat(0x2d333d)); groomBody.position.set(-0.18, 0.38, -0.22);
-  const groomHead = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), flatMat(0xf5d6bd)); groomHead.position.set(-0.18, 0.68, -0.22);
-  const brideDress = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.48, 8), flatMat(0xfffdf8)); brideDress.position.set(0.18, 0.40, -0.22);
-  const brideHead = new THREE.Mesh(new THREE.DodecahedronGeometry(0.105, 0), flatMat(0xf5d6bd)); brideHead.position.set(0.18, 0.68, -0.22);
-  const bouquet = new THREE.Mesh(new THREE.DodecahedronGeometry(0.07, 0), flatMat(0xee95a8)); bouquet.position.set(0.05, 0.48, -0.06);
-  coupleGrp.add(groomBody, groomHead, brideDress, brideHead, bouquet);
-  root.add(tagInteractive(coupleGrp, 'couple'));
+  // 【花房内部核心主角】：双层原木阶梯花架 + 满载盛开鲜花（彻底删除呆板人偶！）
+  const interiorFlowers = new THREE.Group();
+  const tableLower = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.80, 0.10, 8), flatMat(0x7d5438));
+  tableLower.position.set(0, 0.34, -0.28);
+  const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.28, 6), flatMat(0x5e3d28));
+  tableLeg.position.set(0, 0.20, -0.28);
+  const tableUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.08, 8), flatMat(0x946646));
+  tableUpper.position.set(0, 0.64, -0.28);
+  const tableTopStem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.26, 6), flatMat(0x5e3d28));
+  tableTopStem.position.set(0, 0.49, -0.28);
+  interiorFlowers.add(tableLower, tableLeg, tableUpper, tableTopStem);
 
-  // 两侧玫瑰花簇与白色木篱笆
-  const bushGrp = new THREE.Group();
-  const flowerCols = [0xfff6f2, 0xf4b6c4, 0xf8d9a0];
-  [[-1.85, 0.24, 0.45], [-1.52, 0.20, 0.88], [1.85, 0.24, 0.45], [1.52, 0.20, 0.88]].forEach(([bx, by, bz], i) => {
-    const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 0), flatMat(0x638d52)); leaf.position.set(bx, by, bz);
-    const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12, 0), flatMat(flowerCols[i % flowerCols.length])); fl.position.set(bx, by + 0.22, bz + 0.08);
-    bushGrp.add(leaf, fl);
+  // 顶层中心：巨型繁花盛开主花束（樱粉 + 黎明金 + 柿橘）
+  interiorFlowers.add(createFlowerCluster(0, 0.68, -0.28, [0xf6b7c6, 0xffd93d, 0xff7a1a, 0xfff5e4], 1.25));
+  // 下层环绕：6 盆不同色彩的饱满鲜花盆栽
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const px = Math.cos(a) * 0.56;
+    const pz = -0.28 + Math.sin(a) * 0.56;
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.08, 0.14, 7), flatMat(0xc87452));
+    pot.position.set(px, 0.44, pz);
+    interiorFlowers.add(pot);
+    interiorFlowers.add(createFlowerCluster(px, 0.47, pz, [BLOOM_PALETTE[i % BLOOM_PALETTE.length], BLOOM_PALETTE[(i + 2) % BLOOM_PALETTE.length], 0xfff5e4], 0.72));
+  }
+  // 地面角落追加 4 簇盛开灌木花卉填充花房四周
+  [[-0.86, 0.18, -0.66], [0.86, 0.18, -0.66], [-0.82, 0.18, 0.22], [0.82, 0.18, 0.22]].forEach(([fx, fy, fz], idx) => {
+    interiorFlowers.add(createFlowerCluster(fx, fy, fz, [BLOOM_PALETTE[(idx + 1) % BLOOM_PALETTE.length], BLOOM_PALETTE[(idx + 3) % BLOOM_PALETTE.length], 0xf6b7c6], 0.92));
   });
-  root.add(tagInteractive(bushGrp, 'flowers'));
+  root.add(tagInteractive(interiorFlowers, 'flowers'));
+
+  // 花房外围环绕：8 处繁盛庭院花丛（青碧叶 + 樱粉/柿橘/黎明金/冰青绣球）
+  const gardenGrp = new THREE.Group();
+  [
+    [-1.96, 0.08, 0.15, 1.15], [-1.62, 0.08, 0.92, 1.05], [-0.96, 0.08, 1.38, 0.95],
+    [1.96, 0.08, 0.15, 1.15],  [1.62, 0.08, 0.92, 1.05],  [0.96, 0.08, 1.38, 0.95],
+    [-1.78, 0.08, -0.96, 1.10], [1.78, 0.08, -0.96, 1.10]
+  ].forEach(([bx, by, bz, sc], idx) => {
+    gardenGrp.add(createFlowerCluster(bx, by, bz, [
+      BLOOM_PALETTE[idx % BLOOM_PALETTE.length],
+      BLOOM_PALETTE[(idx + 2) % BLOOM_PALETTE.length],
+      BLOOM_PALETTE[(idx + 4) % BLOOM_PALETTE.length]
+    ], sc));
+  });
+  root.add(tagInteractive(gardenGrp, 'garden'));
 
   return { root, animRefs };
 }

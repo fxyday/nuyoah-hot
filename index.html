@@ -2702,6 +2702,37 @@
         </div>
       </div>
 
+      <!-- Thousand-Follower Benchmark New-Account Learning & 7-Day +1000 Follower Sprint Panel -->
+      <div class="card" id="dramaBenchmarkCard" style="margin-bottom:10px;">
+        <div class="card-head" style="margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+            <span class="card-title">🎯 千粉对标新号学习 · 7天涨粉1000冲刺</span>
+            <span id="dramaBenchmarkCountBadge" class="d-badge d-badge-amber">待录入对标千粉号</span>
+          </div>
+          <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaBenchmarkFoldBody" data-open="收起对标 ▴" data-close="展开对标 ▾" style="white-space:nowrap;">收起对标 ▴</button>
+        </div>
+        <div id="dramaBenchmarkFoldBody">
+          <div id="dramaSprintDiagBox" style="margin-bottom:9px;padding:10px 11px;border-radius:10px;background:#f8fafc;border:1px solid var(--dm-border-s);font-size:12px;line-height:1.6;"></div>
+          <div style="padding:10px 11px;border-radius:10px;background:#ffffff;border:1px solid var(--dm-border-s);margin-bottom:9px;">
+            <div style="font-size:12px;font-weight:700;color:var(--dm-deep);margin-bottom:6px;">➕ 粘贴你收藏的「千粉刚起爆新号」链接（支持主页链接 / 任意作品链接 / 快手分享口令，一次可贴多条）</div>
+            <textarea id="bmUrlsInput" class="d-review-input" rows="3" style="width:100%;min-height:66px;resize:vertical;font-size:12px;line-height:1.5;margin-bottom:6px;" placeholder="每行贴一条，例如：&#10;https://www.kuaishou.com/profile/3x...&#10;或直接贴该千粉号爆款视频链接 https://v.kuaishou.com/..."></textarea>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:7px;">
+              <select id="bmTargetAccSel" class="d-review-input" style="flex:0 1 170px;font-size:12px;padding:6px 8px;">
+                <option value="0">全矩阵 4 个号共用学习</option>
+                <option value="current">仅针对当前选中账号学习</option>
+              </select>
+              <input id="bmNoteInput" type="text" class="d-review-input" style="flex:1 1 160px;font-size:12px;padding:6px 8px;" placeholder="可选备注，如：7天涨3000粉农村反转号" />
+            </div>
+            <div class="btn-row" style="margin-top:0;">
+              <button id="btnBmAddAndLearn" type="button" class="btn btn-primary" style="padding:7px 12px;font-size:12px;">🚀 拆解爆点并抓爆剧</button>
+              <button id="btnBmCrawlAll" type="button" class="btn btn-soft" style="padding:7px 11px;font-size:12px;">🔄 刷新全部对标新号</button>
+            </div>
+            <div id="bmActionStatus" style="margin-top:6px;font-size:11.5px;color:#64748b;"></div>
+          </div>
+          <div id="dramaBenchmarksList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px;"></div>
+        </div>
+      </div>
+
       <!-- PC Auto-Publish Spec Strip -->
       <div class="d-pc-spec">
         <b>电脑端发布锁定规范：</b>通栏服务 → <b>关联短剧变现任务</b>（右侧精确填入一致剧名） · 作者声明 → <b>个人观点，仅供参考</b> · 互动 → <b>仅勾「允许别人跟我拍同框」</b> · <b>所有人可见</b> · <b>立即发布</b>
@@ -7284,6 +7315,251 @@
         };
       }
 
+      function renderDramaBenchmarkPanel(benchmarks, sprintDiag, curAcc) {
+        var list = Array.isArray(benchmarks) ? benchmarks : [];
+        var badge = $('dramaBenchmarkCountBadge');
+        if (badge) {
+          if (list.length > 0) {
+            badge.textContent = '✅ 已学习 ' + list.length + ' 个千粉对标号';
+            badge.className = 'd-badge d-badge-green';
+          } else {
+            badge.textContent = '⚠️ 尚未录入对标千粉号（当前易受百万官号干扰）';
+            badge.className = 'd-badge d-badge-amber';
+          }
+        }
+
+        var diagEl = $('dramaSprintDiagBox');
+        if (diagEl) {
+          if (!sprintDiag) {
+            diagEl.innerHTML = '<div style="color:#64748b;">同步最新数据后自动生成当前账号「7天涨粉1000冲刺诊断」...</div>';
+          } else {
+            var curF = Number(sprintDiag.currentFollowers || 0);
+            var targetF = Number(sprintDiag.sprintTargetFollowers || (curF + 1000));
+            var causesHtml = (sprintDiag.rootCauses || []).map(function (c) {
+              return '<div style="color:#b91c1c;margin-top:3px;">⚠️ ' + escapeHtml(c) + '</div>';
+            }).join('');
+            var stepsHtml = (sprintDiag.actionSteps || []).map(function (s) {
+              return '<div style="color:#166534;margin-top:3px;">' + escapeHtml(s) + '</div>';
+            }).join('');
+            diagEl.innerHTML =
+              '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:5px;">'
+              + '<b style="color:var(--dm-deep);font-size:12.5px;">📈 ' + escapeHtml(sprintDiag.nickname || (curAcc && curAcc.nickname) || '') + ' · 7天涨粉+1000冲刺诊断</b>'
+              + '<span class="d-badge d-badge-blue">当前 ' + dFmtNum(curF) + ' 粉 → 目标 ' + dFmtNum(targetF) + ' 粉（日均需 +' + (sprintDiag.dailyFollowerTarget || 143) + ' 粉）</span>'
+              + '<span class="d-badge ' + (sprintDiag.under100RatePct >= 25 ? 'd-badge-red' : 'd-badge-gray') + '">破不了100播：' + (sprintDiag.under100Count || 0) + '条 (' + (sprintDiag.under100RatePct || 0) + '%)</span>'
+              + '<span class="d-badge ' + (sprintDiag.likeRatePct < 0.35 ? 'd-badge-amber' : 'd-badge-green') + '">点赞转化率：' + (sprintDiag.likeRatePct || 0) + '%</span>'
+              + '<span class="d-badge ' + (sprintDiag.poolSmallOrBenchmarkCount > 0 ? 'd-badge-green' : 'd-badge-red') + '">候选池小号/对标：' + (sprintDiag.poolSmallOrBenchmarkCount || 0) + '条 ｜ 百万大号：' + (sprintDiag.poolMegaCount || 0) + '条</span>'
+              + '</div>'
+              + causesHtml
+              + (stepsHtml ? ('<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;">' + stepsHtml + '</div>') : '');
+          }
+        }
+
+        var listEl = $('dramaBenchmarksList');
+        if (!listEl) return;
+        if (!list.length) {
+          listEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:12px;font-size:12px;border:1px dashed var(--dm-border-s);border-radius:10px;background:#fafbfc;">还没有录入你收藏的千粉对标新号。把你手机快手里收藏的 3~8 个「粉丝几百~几万却爆了上千赞」的同行主页或作品链接贴到上面，系统会立刻拆解他们的爆点时长、选剧方向、钩子套路并自动抓取近 7 天爆剧置顶推荐！</div>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var bm = list[i];
+          var dna = bm.dna || {};
+          var fansTxt = bm.followers >= 10000 ? ((bm.followers / 10000).toFixed(1) + '万粉') : (dFmtNum(bm.followers) + '粉');
+          var ratioTxt = Number(bm.best_like_follower_ratio || 0).toFixed(2) + 'x';
+          var durLabel = (dna.optimalDurationBand && dna.optimalDurationBand.label) ? dna.optimalDurationBand.label : (bm.avg_duration_sec ? (Math.round(bm.avg_duration_sec / 60 * 10) / 10 + '分钟') : '待分析');
+          var hookHtml = Array.isArray(dna.hookPatterns) && dna.hookPatterns.length
+            ? ('<div style="margin-top:4px;font-size:11.5px;color:#334155;"><b>🎣 爆点套路：</b>' + escapeHtml(dna.hookPatterns.slice(0, 2).join('；')) + '</div>')
+            : '';
+          var kwHtml = Array.isArray(dna.viralKeywords) && dna.viralKeywords.length
+            ? ('<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;">' + dna.viralKeywords.slice(0, 6).map(function (k) {
+                return '<span class="d-badge d-badge-gray" style="font-size:10.5px;">#' + escapeHtml(k.keyword) + '</span>';
+              }).join('') + '</div>')
+            : '';
+          var takeawaysHtml = Array.isArray(dna.takeaways) && dna.takeaways.length
+            ? ('<div style="margin-top:5px;padding:6px 8px;border-radius:7px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:11px;color:#166534;line-height:1.5;">' + dna.takeaways.slice(0, 3).map(function (t) { return '<div>' + escapeHtml(t) + '</div>'; }).join('') + '</div>')
+            : '';
+          var recentHits = (bm.recentWorks || []).slice(0, 3);
+          var worksHtml = recentHits.length
+            ? ('<div style="margin-top:6px;border-top:1px dashed #e2e8f0;padding-top:5px;font-size:11px;">'
+              + '<div style="font-weight:700;color:#475569;margin-bottom:3px;">🔥 近期爆款作品（点直跳快手看原片）：</div>'
+              + recentHits.map(function (w) {
+                  var wName = w.dramaName || String(w.caption || '').slice(0, 22) || w.photoId;
+                  return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:3px;">'
+                    + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>' + dFmtNum(w.likes) + '赞</b> · ' + escapeHtml(wName) + (w.durationSec ? (' (' + w.durationSec + 's)') : '') + '</span>'
+                    + '<span style="white-space:nowrap;">'
+                    + '<button type="button" class="btn btn-soft d-ks-app-link" style="padding:2px 6px;font-size:10.5px;" data-ks-url="' + escapeHtml(w.sourceUrl || '') + '" data-ks-pid="' + escapeHtml(w.photoId || '') + '" data-ks-npid="' + escapeHtml(w.numericPhotoId || '') + '" data-ks-name="' + escapeHtml(w.dramaName || '') + '">▶ 看原片</button>'
+                    + '</span></div>';
+                }).join('')
+              + '</div>')
+            : '';
+
+          html += '<div style="padding:10px 11px;border-radius:10px;background:#ffffff;border:1px solid var(--dm-border-s);font-size:12px;">'
+            + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">'
+              + '<div>'
+                + '<b style="font-size:13px;color:var(--dm-deep);">' + escapeHtml(bm.nickname || bm.eid) + '</b> '
+                + '<span class="d-badge ' + (bm.followers > 0 && bm.followers <= 50000 ? 'd-badge-green' : 'd-badge-gray') + '">' + escapeHtml(fansTxt) + '</span> '
+                + '<span class="d-badge d-badge-amber">赞粉比 ' + ratioTxt + '</span>'
+              + '</div>'
+              + '<button type="button" class="btn btn-soft bm-del-btn" data-bmid="' + bm.id + '" style="padding:2px 7px;font-size:11px;color:#991b1b;">删</button>'
+            + '</div>'
+            + '<div style="color:#475569;font-size:11.5px;margin-top:4px;">'
+              + '最高 <b>' + dFmtNum(bm.max_likes) + '赞</b> · 均赞 ' + dFmtNum(bm.avg_likes) + ' · 主攻 <b>' + escapeHtml(bm.dominant_genre || '-') + '</b> · 黄金时长 ' + escapeHtml(durLabel)
+            + '</div>'
+            + (bm.note ? ('<div style="font-size:11px;color:#64748b;margin-top:2px;">📝 备注：' + escapeHtml(bm.note) + '</div>') : '')
+            + hookHtml
+            + kwHtml
+            + takeawaysHtml
+            + worksHtml
+            + '<div style="margin-top:5px;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#94a3b8;">'
+              + '<span>最近拆解：' + escapeHtml(bm.last_crawled_at || '待采集') + '</span>'
+              + (bm.profile_url ? ('<a class="d-link d-ks-app-link" href="' + escapeHtml(bm.profile_url) + '" data-ks-url="' + escapeHtml(bm.profile_url) + '" data-ks-eid="' + escapeHtml(bm.eid || '') + '" data-ks-name="' + escapeHtml(bm.nickname || '') + '">主页 ↗</a>') : '')
+            + '</div>'
+            + '</div>';
+        }
+        listEl.innerHTML = html;
+
+        var delBtns = listEl.querySelectorAll('.bm-del-btn');
+        for (var di = 0; di < delBtns.length; di++) {
+          (function (btn) {
+            btn.onclick = function () {
+              var bmId = btn.getAttribute('data-bmid');
+              if (!bmId || !window.confirm('确认移除这个对标千粉账号？')) return;
+              if (!pcBackendOnline) {
+                showToast('删除对标号请在电脑/同Wi-Fi下操作');
+                return;
+              }
+              fetch(getLocalApiBase() + '/api/benchmarks/' + bmId, { method: 'DELETE' })
+                .then(function (r) { return r.json(); })
+                .then(function () {
+                  showToast('已移除对标账号');
+                  fetchDramaDashboard(false, true);
+                })
+                .catch(function (e) { showToast('移除失败：' + e.message); });
+            };
+          })(delBtns[di]);
+        }
+      }
+
+      (function bindBenchmarkControls() {
+        var btnAdd = $('btnBmAddAndLearn');
+        if (btnAdd && !btnAdd.__bmBound) {
+          btnAdd.__bmBound = true;
+          btnAdd.onclick = function () {
+            var rawText = $('bmUrlsInput') ? $('bmUrlsInput').value.trim() : '';
+            if (!rawText) {
+              showToast('请先粘贴至少 1 条千粉对标号的主页链接或作品链接！');
+              return;
+            }
+            var targetSel = $('bmTargetAccSel') ? $('bmTargetAccSel').value : '0';
+            var targetAccId = targetSel === 'current' ? (dramaSelectedAccountId || 1) : 0;
+            var noteVal = $('bmNoteInput') ? $('bmNoteInput').value.trim() : '';
+            var stEl = $('bmActionStatus');
+            btnAdd.disabled = true;
+            btnAdd.textContent = '⏳ 正在解析并拆解爆点...';
+            if (stEl) stEl.textContent = '正在采集对标千粉号的真实粉丝数、近30条作品与爆剧规律...';
+
+            if (pcBackendOnline) {
+              fetchWithAbort(getLocalApiBase() + '/api/benchmarks/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ urlsText: rawText, targetAccountId: targetAccId, note: noteVal, pushWeb: true })
+              }, 90000)
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                  btnAdd.disabled = false;
+                  btnAdd.textContent = '🚀 拆解爆点并抓爆剧';
+                  if (res && res.ok) {
+                    if ($('bmUrlsInput')) $('bmUrlsInput').value = '';
+                    if ($('bmNoteInput')) $('bmNoteInput').value = '';
+                    if (stEl) stEl.textContent = res.message || '✅ 拆解完成！';
+                    showToast(res.message || '✅ 千粉对标号学习完成！');
+                    fetchDramaDashboard(false, true);
+                  } else {
+                    var em = (res && (res.error || res.message)) || '解析失败';
+                    if (stEl) stEl.textContent = '❌ ' + em;
+                    showToast('❌ ' + em);
+                  }
+                })
+                .catch(function (err) {
+                  btnAdd.disabled = false;
+                  btnAdd.textContent = '🚀 拆解爆点并抓爆剧';
+                  if (stEl) stEl.textContent = '❌ 请求失败：' + (err && err.message ? err.message : '');
+                });
+            } else if (getSavedGhToken()) {
+              var bmSub = {
+                id: 'bm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                urlsText: rawText,
+                targetAccountId: targetAccId,
+                note: noteVal,
+                submittedAt: new Date().toISOString()
+              };
+              pushReviewsToGitHubCloud(false, function (ok, msg) {
+                btnAdd.disabled = false;
+                btnAdd.textContent = '🚀 拆解爆点并抓爆剧';
+                if (ok) {
+                  if ($('bmUrlsInput')) $('bmUrlsInput').value = '';
+                  if ($('bmNoteInput')) $('bmNoteInput').value = '';
+                  var okTxt = '☁️ 已通过 4G 云端发给电脑！约 30~60 秒完成对标号爆点拆解与抓剧，稍后点刷新即可看到结果';
+                  if (stEl) stEl.textContent = okTxt;
+                  showToast(okTxt);
+                } else {
+                  if (stEl) stEl.textContent = '❌ ' + msg;
+                  showToast(msg);
+                }
+              }, { appendBenchmarkSubmission: bmSub });
+            } else {
+              btnAdd.disabled = false;
+              btnAdd.textContent = '🚀 拆解爆点并抓爆剧';
+              var warnTxt = '⚠️ 当前不在电脑 Wi-Fi 下且未配置 GitHub Token，请先在上方「☁️ 手机↔电脑同步」粘贴一次 Token 即可在 4G 下远程提交对标号！';
+              if (stEl) stEl.textContent = warnTxt;
+              showToast(warnTxt);
+            }
+          };
+        }
+
+        var btnCrawl = $('btnBmCrawlAll');
+        if (btnCrawl && !btnCrawl.__bmBound) {
+          btnCrawl.__bmBound = true;
+          btnCrawl.onclick = function () {
+            var stEl = $('bmActionStatus');
+            btnCrawl.disabled = true;
+            btnCrawl.textContent = '⏳ 正在刷新全部对标号...';
+            if (pcBackendOnline) {
+              fetchWithAbort(getLocalApiBase() + '/api/benchmarks/crawl-all', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pushWeb: true })
+              }, 120000)
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                  btnCrawl.disabled = false;
+                  btnCrawl.textContent = '🔄 刷新全部对标新号';
+                  var msg = '✅ 已刷新 ' + (res.successCount || 0) + '/' + (res.total || 0) + ' 个对标号，共新抓/更新 ' + (res.totalHarvested || 0) + ' 条近7天爆剧！';
+                  if (stEl) stEl.textContent = msg;
+                  showToast(msg);
+                  fetchDramaDashboard(false, true);
+                })
+                .catch(function (err) {
+                  btnCrawl.disabled = false;
+                  btnCrawl.textContent = '🔄 刷新全部对标新号';
+                  if (stEl) stEl.textContent = '❌ 刷新失败：' + (err && err.message ? err.message : '');
+                });
+            } else if (getSavedGhToken()) {
+              pushReviewsToGitHubCloud(false, function (ok, msg) {
+                btnCrawl.disabled = false;
+                btnCrawl.textContent = '🔄 刷新全部对标新号';
+                if (stEl) stEl.textContent = ok ? '☁️ 已通知电脑立即刷新全部千粉对标新号，约 45 秒后刷新页面查看最新爆剧！' : msg;
+                showToast(ok ? '☁️ 已下发刷新全部对标号指令！' : msg);
+              }, { requestCrawlBenchmarks: true, crawlBenchmarksRequestedAt: new Date().toISOString() });
+            } else {
+              btnCrawl.disabled = false;
+              btnCrawl.textContent = '🔄 刷新全部对标新号';
+              showToast('⚠️ 需连接电脑 Wi-Fi 或先配置上方云同步 Token');
+            }
+          };
+        }
+      })();
+
       function renderDramaDashboard() {
         if (!dramaData || !dramaData.accounts || !dramaData.accounts.length) {
           if ($('dramaHeroSummary')) $('dramaHeroSummary').textContent = '暂无短剧同步数据，请在电脑本地后台点击「同步到头条网站」推送最新数据。';
@@ -7361,6 +7637,7 @@
         var gate = bundle.trafficGate;
 
         renderDramaWarmupPanel(dramaData.warmup || null);
+        renderDramaBenchmarkPanel(dramaData.benchmarks || [], bundle.sprintDiagnosis || null, acc);
 
         var promoHtml = acc.can_promote_drama
           ? '<span class="d-badge d-badge-green">已开通短剧推广</span>'
@@ -8252,12 +8529,16 @@
               var existingReviews = {};
               var existingManualSubs = [];
               var existingHandledIds = [];
+              var existingBenchmarkSubs = [];
+              var existingHandledBmIds = [];
               if (meta && meta.content) {
                 try {
                   var parsed = JSON.parse(base64ToUtf8(String(meta.content).replace(/\s+/g, '')));
                   if (parsed && parsed.reviews) existingReviews = parsed.reviews;
                   if (parsed && Array.isArray(parsed.manualSubmissions)) existingManualSubs = parsed.manualSubmissions.slice();
                   if (parsed && Array.isArray(parsed.handledManualIds)) existingHandledIds = parsed.handledManualIds.slice();
+                  if (parsed && Array.isArray(parsed.benchmarkSubmissions)) existingBenchmarkSubs = parsed.benchmarkSubmissions.slice();
+                  if (parsed && Array.isArray(parsed.handledBenchmarkIds)) existingHandledBmIds = parsed.handledBenchmarkIds.slice();
                 } catch (e) {}
               }
               if (extraCmd && extraCmd.appendManualSubmission) {
@@ -8266,6 +8547,13 @@
                   return x && ((subToAdd.id && x.id === subToAdd.id) || (subToAdd.submittedAt && x.submittedAt === subToAdd.submittedAt));
                 });
                 if (!alreadyHasSub) existingManualSubs.push(subToAdd);
+              }
+              if (extraCmd && extraCmd.appendBenchmarkSubmission) {
+                var bmToAdd = extraCmd.appendBenchmarkSubmission;
+                var alreadyHasBm = existingBenchmarkSubs.some(function (x) {
+                  return x && ((bmToAdd.id && x.id === bmToAdd.id) || (bmToAdd.submittedAt && x.submittedAt === bmToAdd.submittedAt));
+                });
+                if (!alreadyHasBm) existingBenchmarkSubs.push(bmToAdd);
               }
               var merged = {};
               for (var k in existingReviews) {
@@ -8308,6 +8596,10 @@
                 verifyApprovedAccountId: (extraCmd && extraCmd.verifyApprovedAccountId) ? Number(extraCmd.verifyApprovedAccountId) : 1,
                 verifySyncFavorites: Boolean(extraCmd && extraCmd.verifySyncFavorites),
                 verifyPruneMissing: Boolean(extraCmd && extraCmd.verifyPruneMissing),
+                requestCrawlBenchmarks: Boolean(extraCmd && extraCmd.requestCrawlBenchmarks),
+                crawlBenchmarksRequestedAt: (extraCmd && extraCmd.crawlBenchmarksRequestedAt) ? extraCmd.crawlBenchmarksRequestedAt : '',
+                handledBenchmarkIds: existingHandledBmIds,
+                benchmarkSubmissions: existingBenchmarkSubs,
                 handledManualIds: existingHandledIds,
                 manualSubmissions: existingManualSubs,
                 reviews: merged
@@ -8950,6 +9242,9 @@
               + (info2.isPending ? ' <span class="d-badge d-badge-amber" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;font-weight:700;">🆕 待检查视频内容</span>' : ' <span class="d-badge d-badge-green">✅ 已检查内容</span>');
           } else {
             stBadge = '<span class="d-badge d-badge-amber">🆕 待检查视频内容</span>';
+          }
+          if (item.benchmark_tag) {
+            stBadge += ' <span class="d-badge" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:800;">' + escapeHtml(item.benchmark_tag) + '</span>';
           }
           if (item.source_author === '我的快手收藏') {
             stBadge += ' <span class="d-badge d-badge-blue">⭐ 收藏夹</span>';

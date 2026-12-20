@@ -1586,6 +1586,17 @@ async function main() {
         } catch {}
       }
 
+      // Refresh previous-slot live trend right before routing (2s fast local pass on latest synced account-stats.json!)
+      try {
+        execFileSync(process.execPath, [path.join(__dirname, 'nightly-review.mjs'), '--phase=pre_slot'], {
+          cwd: __dirname,
+          timeout: 20000,
+          windowsHide: true,
+          stdio: 'pipe',
+        });
+      } catch (e) {
+        console.warn('[PreSlotTrend] non-fatal:', e.message);
+      }
       // Load strictly per-account self-learning profiles + live previous-slot trends!
       const learningStore = readJsonSafe(LEARNING_PROFILES_PATH, { profiles: {} });
       const learningProfiles = (learningStore && learningStore.profiles) || {};

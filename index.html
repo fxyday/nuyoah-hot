@@ -2802,9 +2802,9 @@
           </div>
           <div class="drama-kpi">
             <svg class="drama-kpi-geo" width="38" height="38" viewBox="0 0 38 38"><polygon points="22,6 35,32 9,32" fill="none" stroke="var(--dm-primary)" stroke-width="2"/></svg>
-            <div class="drama-kpi-lbl"><span>动态监测</span><span id="dKpiGateBadge" class="d-badge d-badge-green">-</span></div>
+            <div class="drama-kpi-lbl"><span>10分流速监测</span><span id="dKpiGateBadge" class="d-badge d-badge-green">-</span></div>
             <div class="drama-kpi-val" id="dKpiVph" style="font-size:15px;">-</div>
-            <div class="drama-kpi-sub" id="dKpiGateMini">破百+半小时个位放行</div>
+            <div class="drama-kpi-sub" id="dKpiGateMini">每10分≤9个位数即发下条</div>
           </div>
           <div class="drama-kpi">
             <svg class="drama-kpi-geo" width="38" height="38" viewBox="0 0 38 38"><polygon points="21,6 34,19 21,32 8,19" fill="none" stroke="var(--dm-primary)" stroke-width="2"/></svg>
@@ -2817,7 +2817,7 @@
         <!-- Compact Collapsible Dynamic Gate Strip (Saves vertical space on mobile, 1-tap manual override or expand detail!) -->
         <div class="d-gate-bar" id="dramaGateFoldCard">
           <div class="d-gate-bar-head">
-            <span class="d-gate-bar-title" id="dGateBarSummary">🛡️ 动态监测（破百+半小时个位数）</span>
+            <span class="d-gate-bar-title" id="dGateBarSummary">🛡️ 10分钟流速监测（≤9个位数自动发 · 每日最多8条）</span>
             <div class="d-gate-bar-actions">
               <button id="btnDmForcePublishTop" type="button" class="btn btn-primary" style="padding:4px 9px;font-size:11.5px;white-space:nowrap;">🚀 立即发第1</button>
               <button id="btnDmCancelForcePublish" type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11px;white-space:nowrap;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;" title="误触可立即退回撤销发布">↩️ 退回</button>
@@ -2830,6 +2830,9 @@
           </div>
           <div id="dmForcePublishResult" class="card-hint hidden" style="margin-top:6px;padding:7px 9px;border-radius:6px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.45;font-size:11.5px;"></div>
         </div>
+
+        <!-- Real-Time Auto-Publish Transparency Panel (Accounts 1-2 Auto vs Accounts 3-4 Manual) -->
+        <div id="dramaAutoPublishPanel" class="card" style="border:1.5px solid #6ee7b7;background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 100%);"></div>
 
         <div class="card">
           <div class="card-head">
@@ -2880,7 +2883,7 @@
             </div>
             <div id="dmPubModalBadgeRow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
               <span id="dmPubModalStageBadge" class="d-badge d-badge-blue" style="font-size:12px;padding:4px 10px;font-weight:700;">检测中</span>
-              <span id="dmPubModalCapBadge" class="d-badge d-badge-gray" style="font-size:11.5px;">今日 0/5 条</span>
+              <span id="dmPubModalCapBadge" class="d-badge d-badge-gray" style="font-size:11.5px;">今日 0/8 条</span>
               <span id="dmPubModalChannelBadge" class="d-badge d-badge-gray" style="font-size:11.5px;">检测通道</span>
             </div>
             <div id="dmPubModalMsg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:11px 12px;font-size:13px;line-height:1.6;color:#0f172a;font-weight:600;word-break:break-word;">正在读取当前发布状态...</div>
@@ -2939,7 +2942,7 @@
           <div class="card-head">
             <span class="card-title">📱 手机上传自选短剧（粘贴快手链接 + 剧名 → AI 自动筛选账号）</span>
             <div style="display:flex;gap:6px;align-items:center;">
-              <span class="card-hint">单号每日最多5条防限流</span>
+              <span class="card-hint">单号每日最多8条</span>
               <button id="btnToggleManualUpload" type="button" class="d-collapse-btn">收起 ▴</button>
             </div>
           </div>
@@ -2985,26 +2988,32 @@
           </div>
           <div id="dramaOverviewRadarBody">
             <div id="dOvRadStatusPills" class="d-date-bar" style="margin-bottom:8px;"></div>
-            <div class="d-filter-row">
-              <input id="dOvRadSearch" type="text" class="input" placeholder="🔍 搜作者 / 剧名 / 标题..." />
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">
+              <input id="dOvRadSearch" type="text" class="input" style="flex:1;min-width:120px;" placeholder="🔍 搜剧名 / 作者..." />
+              <button id="btnToggleOvRadAdv" type="button" class="d-collapse-btn" style="white-space:nowrap;padding:7px 10px;">⚙️ 更多筛选 ▾</button>
+            </div>
+            <div id="dOvRadAdvDrawer" class="d-filter-row hidden" style="margin-bottom:8px;padding:8px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
               <select id="dOvRadAudit" class="select">
-                <option value="ALL">审核/挂载状态：全部</option>
-                <option value="unnamed">✏️ 未填剧名（待核对填名）</option>
-                <option value="unchecked">⏳ 待核验能否挂载（已填名）</option>
-                <option value="uncollected">🟠 未收藏（待手机收藏添加）</option>
+                <option value="ALL">状态：全部</option>
+                <option value="small">🔥 百粉/千粉小号 (≤5万粉)</option>
+                <option value="fav">⭐ 我的收藏夹</option>
+                <option value="approved">✅ 已检查通过</option>
+                <option value="pending">🆕 未检查内容</option>
+                <option value="unnamed">✏️ 未填剧名</option>
+                <option value="unchecked">⏳ 待查挂载</option>
+                <option value="uncollected">🟠 未收藏</option>
                 <option value="green">🟢 可直接挂载</option>
-                <option value="pending">🆕 未检查视频内容</option>
-                <option value="approved">✅ 已检查视频内容</option>
                 <option value="rejected">❌ 已淘汰</option>
               </select>
               <select id="dOvRadLikes" class="select">
-                <option value="0">点赞：全部(含短期快涨准破千)</option>
-                <option value="1500">点赞 ≥ 1,500</option>
-                <option value="2000">点赞 ≥ 2,000</option>
+                <option value="0">点赞：全部（含百粉几十/几百赞）</option>
+                <option value="100">点赞 ≥ 100</option>
+                <option value="300">点赞 ≥ 300</option>
+                <option value="1000">点赞 ≥ 1,000</option>
               </select>
               <select id="dOvRadLimit" class="select">
-                <option value="3">先看前 3 条</option>
-                <option value="6">显示前 6 条</option>
+                <option value="5">先看前 5 条</option>
+                <option value="10">显示前 10 条</option>
                 <option value="999">显示全部</option>
               </select>
             </div>
@@ -3194,60 +3203,79 @@
       <div id="dramaSubRadar" class="hidden">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">🔥 爆款待审池（近7天 · 多词扩展 · #快来看短剧 · 高赞优先 · 每日≥10篇）</span>
+            <span class="card-title">🔥 爆款待审池（优先百粉/千粉小号 + 我的收藏 · 100% APP直链）</span>
             <div style="display:flex;gap:6px;align-items:center;">
               <span id="dramaRadarCount" class="card-hint">0 条</span>
               <button id="btnToggleRadarList" type="button" class="d-collapse-btn">收起 ▴</button>
             </div>
           </div>
-          <div class="card-hint" style="margin-bottom:8px;">支持按天查看近7天多词检索到的高赞适配爆款（按点赞量与账号匹配度降序），点「▶ 快手正式版看原片」查看内容，确认没问题后点「✅ 已检查视频内容」即可</div>
+          <div class="card-hint" style="margin-bottom:8px;">默认优先展示百粉/千粉小号与你的收藏剧，点「▶ 快手正式版看原片」直达 APP 审片；需要细分条件可点「⚙️ 更多筛选」展开。</div>
           <div id="dramaRadarFoldBody">
-            <div id="dRadDatePills" class="d-date-bar">
-              <button type="button" class="d-date-pill" data-rdate="today">今天</button>
-              <button type="button" class="d-date-pill" data-rdate="yesterday">昨天</button>
-              <button type="button" class="d-date-pill" data-rdate="daybefore">前天</button>
-              <button type="button" class="d-date-pill" data-rdate="last3">近3天</button>
-              <button type="button" class="d-date-pill active" data-rdate="last7">近7天</button>
-              <button type="button" class="d-date-pill" data-rdate="all">全部</button>
-            </div>
-            <div class="d-date-pick-row">
-              <select id="dRadExactDate" class="select">
-                <option value="">📅 按视频发布日期直达...</option>
+            <!-- Row 1: Clean Single-Line Smart Filter Pills -->
+            <div id="dRadFanTierPills" class="d-date-bar" style="margin-bottom:8px;"></div>
+            <!-- Row 2: Compact Search + Time Range + Expandable Advanced Drawer -->
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+              <input id="dRadSearch" type="text" class="input" style="flex:1;min-width:140px;" placeholder="🔍 搜剧名 / 作者..." />
+              <select id="dRadDateQuick" class="select" style="flex:0 0 auto;min-width:96px;">
+                <option value="last7" selected>近7天</option>
+                <option value="today">今天</option>
+                <option value="yesterday">昨天</option>
+                <option value="last3">近3天</option>
+                <option value="all">全部时间</option>
               </select>
-              <input id="dRadCustomDate" type="date" class="input" title="选择任意单天查看当天爆款视频" />
+              <button id="btnToggleRadAdv" type="button" class="d-collapse-btn" style="white-space:nowrap;padding:7px 10px;">⚙️ 更多筛选 ▾</button>
+            </div>
+            <!-- Collapsible Advanced Filter Drawer (Cleanly hidden by default!) -->
+            <div id="dRadAdvDrawer" class="hidden" style="margin-bottom:10px;padding:10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
+              <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px;">📅 细粒度日期筛选</div>
+              <div id="dRadDatePills" class="d-date-bar" style="margin-bottom:6px;">
+                <button type="button" class="d-date-pill" data-rdate="today">今天</button>
+                <button type="button" class="d-date-pill" data-rdate="yesterday">昨天</button>
+                <button type="button" class="d-date-pill" data-rdate="daybefore">前天</button>
+                <button type="button" class="d-date-pill" data-rdate="last3">近3天</button>
+                <button type="button" class="d-date-pill active" data-rdate="last7">近7天</button>
+                <button type="button" class="d-date-pill" data-rdate="all">全部</button>
+              </div>
+              <div class="d-date-pick-row" style="margin-bottom:8px;">
+                <select id="dRadExactDate" class="select">
+                  <option value="">📅 按视频发布日期直达...</option>
+                </select>
+                <input id="dRadCustomDate" type="date" class="input" title="选择任意单天查看当天爆款视频" />
+              </div>
+              <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px;">🏷️ 挂载与审核细分状态</div>
+              <div id="dRadStatusPills" class="d-date-bar" style="margin-bottom:8px;"></div>
+              <div class="d-filter-row" style="margin-bottom:0;">
+                <select id="dRadFanTier" class="select">
+                  <option value="small" selected>🔥 百粉/千粉小号 (≤5万粉)</option>
+                  <option value="ALL">👥 全部体量</option>
+                  <option value="fav">⭐ 我的收藏夹</option>
+                  <option value="mid">📈 中腰部 (5万~50万粉)</option>
+                  <option value="mega">🏢 百万粉丝大号 (≥50万粉)</option>
+                </select>
+                <select id="dRadAudit" class="select">
+                  <option value="ALL">审核状态：全部</option>
+                  <option value="approved">✅ 已检查通过</option>
+                  <option value="pending">🆕 未检查内容</option>
+                  <option value="unnamed">✏️ 未填剧名</option>
+                  <option value="unchecked">⏳ 待查挂载</option>
+                  <option value="uncollected">🟠 未收藏待添加</option>
+                  <option value="green">🟢 可直接挂载</option>
+                  <option value="rejected">❌ 已淘汰</option>
+                </select>
+                <select id="dRadLikes" class="select">
+                  <option value="0">点赞：全部（含小号几十/几百赞）</option>
+                  <option value="100">点赞 ≥ 100</option>
+                  <option value="300">点赞 ≥ 300</option>
+                  <option value="1000">点赞 ≥ 1,000</option>
+                </select>
+                <select id="dRadLimit" class="select">
+                  <option value="999">显示全部</option>
+                  <option value="10">最多 10 条</option>
+                  <option value="20">最多 20 条</option>
+                </select>
+              </div>
             </div>
             <div id="dRadSummaryStrip" class="d-hist-kpi-strip"></div>
-            <div id="dRadStatusPills" class="d-date-bar" style="margin-bottom:6px;"></div>
-            <div id="dRadFanTierPills" class="d-date-bar" style="margin-bottom:8px;"></div>
-            <div class="d-filter-row">
-              <input id="dRadSearch" type="text" class="input" placeholder="🔍 搜作者 / 剧名..." />
-              <select id="dRadFanTier" class="select">
-                <option value="ALL">作者粉丝体量：全部</option>
-                <option value="small">🔥 千粉/小号爆剧 (≤5万粉)</option>
-                <option value="mid">📈 中腰部 (5万~50万粉)</option>
-                <option value="mega">🏢 百万粉丝大号 (≥50万粉)</option>
-              </select>
-              <select id="dRadAudit" class="select">
-                <option value="ALL">审核/挂载状态：全部</option>
-                <option value="unnamed">✏️ 未填剧名（待核对填名）</option>
-                <option value="unchecked">⏳ 待核验能否挂载（已填名）</option>
-                <option value="uncollected">🟠 未收藏（待手机收藏添加）</option>
-                <option value="green">🟢 可直接挂载</option>
-                <option value="pending">🆕 未检查视频内容</option>
-                <option value="approved">✅ 已检查视频内容</option>
-                <option value="rejected">❌ 已淘汰</option>
-              </select>
-              <select id="dRadLikes" class="select">
-                <option value="0">点赞：全部(含短期快涨准破千)</option>
-                <option value="1500">点赞 ≥ 1,500</option>
-                <option value="2000">点赞 ≥ 2,000</option>
-              </select>
-              <select id="dRadLimit" class="select">
-                <option value="999">按日折叠显示全部</option>
-                <option value="10">最多 10 条</option>
-                <option value="5">最多 5 条</option>
-              </select>
-            </div>
             <div id="dramaRadarList"></div>
             <div class="btn-row" style="margin-top:8px;">
               <button id="btnSubmitReviewsAndPublish2" type="button" class="btn btn-primary">🚀 更新审片 · 看账号择优静默发布</button>
@@ -7679,20 +7707,26 @@
             var isCur = ma.id === dramaSelectedAccountId;
             var isMaBound = Boolean(ma.uid && String(ma.uid).trim());
             if (isMaBound) dOnlineCnt++; else dExpireCnt++;
+            var isMaAuto = mb.isAutoPublishMode !== undefined ? Boolean(mb.isAutoPublishMode) : (String(ma.status || '').indexOf('手动发片') === -1);
+            var modeBadge = isMaAuto
+              ? '<span class="d-badge" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;">🤖 自动发</span>'
+              : '<span class="d-badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:700;">👆 手动发</span>';
             var lBadge = isMaBound
-              ? '<span class="d-badge d-badge-green">🟢 已永久绑定</span>'
+              ? (modeBadge + ' <span class="d-badge d-badge-green">在线</span>')
               : '<span class="d-badge d-badge-amber">⏳ 待首次绑定</span>';
             var latestV = (mb.allWorks && mb.allWorks.length) ? dFmtNum(mb.allWorks[0].views) : '0';
+            var g10 = mg.gain10m != null ? mg.gain10m : Math.round((mg.latestVelocityVph || 0) / 6);
             mgHtml += '<div data-switch-acc="' + ma.id + '" style="cursor:pointer;padding:8px 10px;border-radius:8px;border:1.5px solid '
               + (isCur ? 'var(--dm-accent)' : 'var(--dm-border-s)')
               + ';background:' + (isCur ? 'var(--dm-soft)' : '#fafbfc') + ';font-size:11.5px;line-height:1.5;">'
-              + '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;">'
-              + '<strong style="color:var(--dm-deep);">' + escapeHtml(ma.nickname) + ' <span style="font-weight:500;color:#64748b;">(' + escapeHtml(ma.account_key || '') + ')</span></strong>'
-              + lBadge
+              + '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;flex-wrap:wrap;">'
+              + '<strong style="color:var(--dm-deep);">' + escapeHtml(ma.nickname) + '</strong>'
+              + '<span style="display:inline-flex;gap:3px;align-items:center;">' + lBadge + '</span>'
               + '</div>'
-              + '<div style="color:#475569;">粉丝 <b>' + dFmtNum(ma.followers) + '</b> · 最新播 <b>' + latestV + '</b> · 流速 <b>' + dFmtNum(mg.latestVelocityVph || 0) + '/时</b></div>'
-              + '<div style="color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">下档：'
-              + (nextTask ? (escapeHtml(String(nextTask.scheduled_time || '').slice(11, 16)) + ' ' + escapeHtml(nextTask.drama_name || '')) : '今日待排期')
+              + '<div style="color:#475569;">粉丝 <b>' + dFmtNum(ma.followers) + '</b> · 最新播 <b>' + latestV + '</b> · 近10分 <b>+' + g10 + '</b></div>'
+              + '<div style="color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">今日 <b>'
+              + (mg.todayPublishedCount || 0) + '/' + (mg.maxDailyPosts || 8) + '</b> 条'
+              + (mb.topReadyCandidate ? (' · 下部：《' + escapeHtml(mb.topReadyCandidate.drama_name || '') + '》') : '')
               + '</div>'
               + '</div>';
           }
@@ -7764,18 +7798,168 @@
 
         $('dKpiGateBadge').textContent = gate.statusLabel;
         $('dKpiGateBadge').className = 'd-badge ' + (gate.allow ? 'd-badge-green' : 'd-badge-amber');
-        var vphStr = dFmtNum(gate.latestVelocityVph || 0) + ' 播/时';
+        var gain10Val = gate.gain10m != null ? gate.gain10m : Math.round((gate.latestVelocityVph || 0) / 6);
+        var vphStr = '近10分 +' + gain10Val + ' 播';
         if (gate.latestWorkViews != null) {
-          vphStr += ' · ' + dFmtNum(gate.latestWorkViews) + '播';
+          vphStr += ' · 共' + dFmtNum(gate.latestWorkViews) + '播';
         }
         $('dKpiVph').textContent = vphStr;
         if ($('dKpiGateMini')) {
-          $('dKpiGateMini').textContent = (gate.allow ? '✅ 已达放行条件' : '⏳ 未破百/静待平稳') + (gate.latestSnapshotAt ? (' · ' + String(gate.latestSnapshotAt).slice(11, 16)) : '');
+          $('dKpiGateMini').textContent = (gate.allow ? '✅ 10分个位数·可发下条' : '⏳ 监测10分流速(≤9放行)') + (gate.latestSnapshotAt ? (' · ' + String(gate.latestSnapshotAt).slice(11, 16)) : '');
         }
         if ($('dGateBarSummary')) {
-          $('dGateBarSummary').textContent = '🛡️ 动态监测（' + (gate.statusLabel || '监测中') + ' · 破百+半小时个位）';
+          var isAutoCur = bundle.isAutoPublishMode !== undefined ? Boolean(bundle.isAutoPublishMode) : (String(acc.status || '').indexOf('手动发片') === -1);
+          $('dGateBarSummary').textContent = (isAutoCur ? '🤖 自动发片' : '👆 手动点发')
+            + ' · 今日 ' + (gate.todayPublishedCount || 0) + '/' + (gate.maxDailyPosts || 8) + ' 条 · ' + (gate.statusLabel || '10分流速监测中');
         }
         $('dKpiGateReason').textContent = gate.reason + (gate.latestSnapshotAt ? ('（采样：' + String(gate.latestSnapshotAt).slice(5, 16) + '）') : '');
+
+        // Render Real-Time Auto-Publish Transparency Panel (Accounts 1-2 Auto vs Accounts 3-4 Manual)
+        if ($('dramaAutoPublishPanel')) {
+          var isAutoAcc = bundle.isAutoPublishMode !== undefined ? Boolean(bundle.isAutoPublishMode) : (String(acc.status || '').indexOf('手动发片') === -1);
+          var autoLive = bundle.autoPublishLive || {};
+          var liveSt = autoLive.liveState || null;
+          var repHot = gate.repeatHotDrama || autoLive.repeatHotDrama || null;
+          var recentAuto = Array.isArray(autoLive.recentTasks) ? autoLive.recentTasks : [];
+          var todayAuto = Array.isArray(autoLive.todayTasks) ? autoLive.todayTasks : [];
+          var topCand = bundle.topReadyCandidate || null;
+          var panelEl = $('dramaAutoPublishPanel');
+          var fmtFansShort = function (f) {
+            var n = Number(f || 0);
+            if (!n) return '';
+            return n >= 10000 ? ((n / 10000).toFixed(1) + '万粉') : (dFmtNum(n) + '粉');
+          };
+          if (isAutoAcc) {
+            panelEl.style.border = '1.5px solid #6ee7b7';
+            panelEl.style.background = 'linear-gradient(180deg,#f0fdf4 0%,#ffffff 100%)';
+            var curShow = (liveSt && liveSt.dramaName) ? {
+              stageLabel: liveSt.stageLabel || '🤖 自动去重发布记录',
+              dramaName: liveSt.dramaName,
+              workTitle: liveSt.workTitle || '',
+              sourceUrl: liveSt.sourceUrl || '',
+              sourcePhotoId: liveSt.sourcePhotoId || '',
+              numericPhotoId: liveSt.numericPhotoId || '',
+              sourceAuthor: liveSt.sourceAuthor || '',
+              sourceAuthorFollowers: liveSt.sourceAuthorFollowers || 0,
+              publishedWorkUrl: liveSt.publishedWorkUrl || '',
+              timeStr: liveSt.publishedAt || liveSt.updatedAt || '',
+            } : (recentAuto[0] ? {
+              stageLabel: recentAuto[0].status === 'PUBLISHING' ? '🚀 正在电脑端无音乐自动上传...' : '✅ 最近一次自动去重发布',
+              dramaName: recentAuto[0].drama_name,
+              workTitle: recentAuto[0].work_title || '',
+              sourceUrl: recentAuto[0].source_url || '',
+              sourcePhotoId: recentAuto[0].source_photo_id || '',
+              numericPhotoId: recentAuto[0].numeric_photo_id || '',
+              sourceAuthor: recentAuto[0].source_author || '',
+              sourceAuthorFollowers: recentAuto[0].source_author_followers || 0,
+              publishedWorkUrl: recentAuto[0].published_work_url || '',
+              timeStr: recentAuto[0].actual_publish_time || '',
+              liveViews: recentAuto[0].live_views,
+            } : null);
+
+            var apHtml = '<div class="card-head" style="margin-bottom:6px;">'
+              + '<span class="card-title" style="color:#065f46;">🤖 ' + escapeHtml(acc.nickname) + ' · 自动发片透明看板（无音乐去重）</span>'
+              + '<span class="d-badge d-badge-green" style="font-weight:800;">今日 ' + (gate.todayPublishedCount || 0) + '/' + (gate.maxDailyPosts || 8) + ' 条 · 近10分+' + gain10Val + '播</span>'
+              + '</div>'
+              + '<div class="card-hint" style="margin-bottom:8px;color:#047857;">规则：电脑端自动去重发片（不加背景音乐）｜从发布后计每10分钟增速，降为个位数(≤9)即自动发下条｜每日最多8条｜只抓百粉/千粉小号与你收藏的剧｜出现≥5000播爆剧自动连打至流量减少。</div>';
+
+            if (repHot && repHot.dramaName) {
+              apHtml += '<div style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:12px;font-weight:700;line-height:1.5;">'
+                + '🔥 高播爆剧连打中：《' + escapeHtml(repHot.dramaName) + '》· ' + escapeHtml(repHot.reason || ('峰值 ' + dFmtNum(repHot.peakViews) + ' 播，继续换去重参数连打直至流量减少'))
+                + '</div>';
+            }
+
+            if (curShow) {
+              var hasCurUrl = /^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(curShow.sourceUrl || ''));
+              apHtml += '<div style="padding:9px 11px;border-radius:10px;background:#ffffff;border:1px solid #a7f3d0;margin-bottom:8px;font-size:12px;line-height:1.6;">'
+                + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">'
+                + '<span style="font-weight:800;color:#065f46;">' + escapeHtml(curShow.stageLabel) + '：《' + escapeHtml(curShow.dramaName) + '》</span>'
+                + (curShow.timeStr ? ('<span style="font-size:11px;color:#64748b;">' + escapeHtml(String(curShow.timeStr).slice(5, 16)) + '</span>') : '')
+                + '</div>'
+                + (curShow.workTitle ? ('<div><b>📝 发布标题：</b>' + escapeHtml(curShow.workTitle) + '</div>') : '')
+                + (curShow.sourceAuthor ? ('<div><b>👤 去重原片博主：</b>' + escapeHtml(curShow.sourceAuthor) + (curShow.sourceAuthorFollowers ? ('（' + fmtFansShort(curShow.sourceAuthorFollowers) + '）') : '') + '</div>') : '')
+                + (hasCurUrl ? ('<div style="word-break:break-all;"><b>🔗 去重来源原片链接：</b><span style="color:#0369a1;">' + escapeHtml(curShow.sourceUrl) + '</span></div>') : '')
+                + '<div class="btn-row" style="margin-top:6px;">'
+                + (hasCurUrl ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:5px 10px;font-size:11.5px;" data-ks-url="' + escapeHtml(curShow.sourceUrl) + '" data-ks-pid="' + escapeHtml(curShow.sourcePhotoId || '') + '" data-ks-npid="' + escapeHtml(curShow.numericPhotoId || '') + '" data-ks-name="' + escapeHtml(curShow.dramaName) + '">▶ 快手正式版看去重原片</button>') : '')
+                + (hasCurUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:5px 9px;font-size:11.5px;" data-url="' + escapeHtml(curShow.sourceUrl) + '">📋 复制去重原链</button>') : '')
+                + '<button type="button" class="btn btn-soft d-rad-copy-name" style="padding:5px 9px;font-size:11.5px;" data-name="' + escapeHtml(curShow.dramaName) + '">📌 复制剧名</button>'
+                + '</div>'
+                + '</div>';
+            }
+
+            if (topCand && topCand.drama_name) {
+              var hasNextUrl = /^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(topCand.source_url || ''));
+              apHtml += '<div style="padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px dashed #94a3b8;font-size:12px;line-height:1.55;">'
+                + '<div style="font-weight:700;color:#0f172a;margin-bottom:3px;">⏭️ 下一部即将自动去重发布：《' + escapeHtml(topCand.drama_name) + '》（' + (topCand.match_score || 0) + '分' + (topCand.source_author_followers ? (' · 原博主 ' + fmtFansShort(topCand.source_author_followers)) : '') + '）</div>'
+                + (hasNextUrl ? ('<div style="word-break:break-all;font-size:11.5px;color:#0369a1;margin-bottom:5px;">🔗 ' + escapeHtml(topCand.source_url) + '</div>') : '')
+                + '<div class="btn-row" style="margin-top:0;">'
+                + (hasNextUrl ? ('<button type="button" class="btn btn-soft d-ks-app-link" style="padding:4px 9px;font-size:11.5px;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;" data-ks-url="' + escapeHtml(topCand.source_url) + '" data-ks-pid="' + escapeHtml(topCand.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(topCand.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(topCand.drama_name) + '">▶ 快手正式版预看原片</button>') : '')
+                + (hasNextUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:4px 9px;font-size:11.5px;" data-url="' + escapeHtml(topCand.source_url) + '">📋 复制链接</button>') : '')
+                + '</div>'
+                + '</div>';
+            }
+
+            if (todayAuto.length > 0) {
+              apHtml += '<div style="margin-top:8px;font-size:11.5px;color:#334155;">'
+                + '<div style="font-weight:700;margin-bottom:4px;">📋 今日自动发片去重台账（' + todayAuto.length + ' 条）：</div>';
+              for (var tai = 0; tai < todayAuto.length; tai++) {
+                var tat = todayAuto[tai];
+                var hasTUrl = /^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(tat.source_url || ''));
+                apHtml += '<div style="padding:5px 8px;margin-bottom:4px;border-radius:6px;background:#fff;border:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">'
+                  + '<span><b>' + (tai + 1) + '. 《' + escapeHtml(tat.drama_name) + '》</b> · ' + escapeHtml(String(tat.actual_publish_time || '').slice(11, 16))
+                  + (tat.live_views != null ? (' · <b>' + dFmtNum(tat.live_views) + '播</b>') : '') + '</span>'
+                  + (hasTUrl ? ('<button type="button" class="btn btn-soft d-ks-app-link" style="padding:2px 7px;font-size:11px;" data-ks-url="' + escapeHtml(tat.source_url) + '" data-ks-pid="' + escapeHtml(tat.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(tat.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(tat.drama_name) + '">▶ 看去重原片</button>') : '')
+                  + '</div>';
+              }
+              apHtml += '</div>';
+            }
+            panelEl.innerHTML = apHtml;
+          } else {
+            panelEl.style.border = '1.5px solid #bfdbfe';
+            panelEl.style.background = 'linear-gradient(180deg,#eff6ff 0%,#ffffff 100%)';
+            var hasMUrl = topCand && /^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(topCand.source_url || ''));
+            var mHtml = '<div class="card-head" style="margin-bottom:6px;">'
+              + '<span class="card-title" style="color:#1e40af;">👆 ' + escapeHtml(acc.nickname) + ' · 手动发片推荐（百粉/千粉高分直链）</span>'
+              + '<span class="d-badge d-badge-blue">今日 ' + (gate.todayPublishedCount || 0) + '/' + (gate.maxDailyPosts || 8) + ' 条</span>'
+              + '</div>'
+              + '<div class="card-hint" style="margin-bottom:8px;color:#1d4ed8;">本号由你手动点「🚀 立即发第1」自选发布，系统只推高分百粉/千粉小号原片链接（已屏蔽百万大号），不自动代发。</div>';
+            if (topCand && topCand.drama_name) {
+              mHtml += '<div style="padding:9px 11px;border-radius:10px;background:#ffffff;border:1px solid #bfdbfe;font-size:12px;line-height:1.6;">'
+                + '<div style="font-weight:800;color:#0f172a;margin-bottom:3px;">🎯 当前最高分推荐：《' + escapeHtml(topCand.drama_name) + '》（' + (topCand.match_score || 0) + '分' + (topCand.source_author_followers ? (' · 原博主 ' + fmtFansShort(topCand.source_author_followers)) : '') + '）</div>'
+                + (hasMUrl ? ('<div style="word-break:break-all;color:#0369a1;margin-bottom:6px;">🔗 ' + escapeHtml(topCand.source_url) + '</div>') : '')
+                + '<div class="btn-row" style="margin-top:0;">'
+                + (hasMUrl ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:6px 11px;font-size:12px;" data-ks-url="' + escapeHtml(topCand.source_url) + '" data-ks-pid="' + escapeHtml(topCand.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(topCand.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(topCand.drama_name) + '">▶ 快手正式版看原片</button>') : '')
+                + (hasMUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:6px 10px;font-size:11.5px;" data-url="' + escapeHtml(topCand.source_url) + '">📋 复制原视频链接</button>') : '')
+                + '<button type="button" class="btn btn-soft d-rad-copy-name" style="padding:6px 10px;font-size:11.5px;" data-name="' + escapeHtml(topCand.drama_name) + '">📌 复制剧名</button>'
+                + '</div>'
+                + '</div>';
+            }
+            panelEl.innerHTML = mHtml;
+          }
+          // Wire copy buttons inside #dramaAutoPublishPanel
+          var apCopyUrls = panelEl.querySelectorAll('.d-rad-copy-url');
+          for (var acu = 0; acu < apCopyUrls.length; acu++) {
+            (function (btn) {
+              btn.onclick = function () {
+                var u = btn.getAttribute('data-url') || '';
+                if (!u) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).catch(function () {});
+                showToast('📋 已复制去重原片链接');
+              };
+            })(apCopyUrls[acu]);
+          }
+          var apCopyNames = panelEl.querySelectorAll('.d-rad-copy-name');
+          for (var acn = 0; acn < apCopyNames.length; acn++) {
+            (function (btn) {
+              btn.onclick = function () {
+                var nm = btn.getAttribute('data-name') || '';
+                if (!nm) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(nm).catch(function () {});
+                showToast('📌 已复制剧名：《' + nm + '》');
+              };
+            })(apCopyNames[acn]);
+          }
+        }
 
         var tasks = bundle.tasks || [];
         var pubCnt = 0, pausedCnt = 0, readyCnt = 0;
@@ -9204,25 +9388,53 @@
           if (sInfo.isRejected) cnts.rejected++;
         }
 
-        // Render clickable quick-filter pill bar for this section
+        var getFanTierOf = function (cObj) {
+          if (cObj.source_author === '我的快手收藏' || cObj.source_author === '手机手动上传') return 'fav';
+          if (cObj.follower_tier && cObj.follower_tier !== 'unknown') return cObj.follower_tier;
+          var fn = Number(cObj.source_author_followers || 0);
+          if (cObj.benchmark_account_id || (fn > 0 && fn <= 50000)) return 'small';
+          if (fn > 50000 && fn < 500000) return 'mid';
+          if (fn >= 500000) return 'mega';
+          return 'unknown';
+        };
+        var ftAll = dateScoped.length, ftSmall = 0, ftFav = 0, ftMid = 0, ftMega = 0, ftApp = 0;
+        for (var fti = 0; fti < dateScoped.length; fti++) {
+          var tObj = dateScoped[fti];
+          var tierKey = getFanTierOf(tObj.c);
+          if (tierKey === 'small') ftSmall++;
+          else if (tierKey === 'fav') ftFav++;
+          else if (tierKey === 'mid') ftMid++;
+          else if (tierKey === 'mega') ftMega++;
+          if (tObj.info && tObj.info.isApproved) ftApp++;
+        }
+
+        // Render clean primary quick-filter pill bar
         var pillContainerId = useDateGrouping ? 'dRadStatusPills' : 'dOvRadStatusPills';
         if ($(pillContainerId)) {
-          var pDefs = [
-            { v: 'ALL', lbl: '全部 (' + cnts.ALL + ')' },
-            { v: 'pending', lbl: '🆕 未检查内容 (' + cnts.pending + ')' },
-            { v: 'unnamed', lbl: '✏️ 未填剧名 (' + cnts.unnamed + ')' },
-            { v: 'unchecked', lbl: '⏳ 待查挂载 (' + cnts.unchecked + ')' },
-            { v: 'uncollected', lbl: '🟠 未收藏待添加 (' + cnts.uncollected + ')' },
-            { v: 'green', lbl: '🟢 可直接挂载 (' + cnts.green + ')' },
-            { v: 'rejected', lbl: '❌ 已淘汰 (' + cnts.rejected + ')' }
-          ];
+          var pDefs = useDateGrouping
+            ? [
+                { v: 'ALL', lbl: '全部状态 (' + cnts.ALL + ')' },
+                { v: 'approved', lbl: '✅ 已审 (' + ftApp + ')' },
+                { v: 'pending', lbl: '🆕 待审 (' + cnts.pending + ')' },
+                { v: 'unnamed', lbl: '✏️ 未填名 (' + cnts.unnamed + ')' },
+                { v: 'uncollected', lbl: '🟠 未收藏 (' + cnts.uncollected + ')' },
+                { v: 'green', lbl: '🟢 可挂载 (' + cnts.green + ')' },
+                { v: 'rejected', lbl: '❌ 已淘汰 (' + cnts.rejected + ')' }
+              ]
+            : [
+                { v: 'small', lbl: '🔥 百粉/千粉小号 (' + ftSmall + ')' },
+                { v: 'fav', lbl: '⭐ 我的收藏 (' + ftFav + ')' },
+                { v: 'pending', lbl: '🆕 待审 (' + cnts.pending + ')' },
+                { v: 'approved', lbl: '✅ 已审 (' + ftApp + ')' },
+                { v: 'ALL', lbl: '👥 全部 (' + cnts.ALL + ')' }
+              ];
           var pHtml = '';
           for (var pi = 0; pi < pDefs.length; pi++) {
             var pd = pDefs[pi];
             var isAct = fAudit === pd.v;
-            var extraStyle = !isAct && pd.v === 'uncollected' && cnts.uncollected > 0
-              ? 'background:#fff7ed;color:#c2410c;border-color:#fdba74;font-weight:700;'
-              : (!isAct && pd.v === 'unnamed' && cnts.unnamed > 0 ? 'background:#fefce8;color:#a16207;border-color:#fde047;font-weight:700;' : '');
+            var extraStyle = !isAct && pd.v === 'small'
+              ? 'background:#ecfdf5;color:#047857;border-color:#6ee7b7;font-weight:700;'
+              : (!isAct && pd.v === 'fav' && ftFav > 0 ? 'background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;font-weight:700;' : '');
             pHtml += '<button type="button" class="d-date-pill d-rad-quick-pill' + (isAct ? ' active' : '') + '" data-audit-target="' + auditId + '" data-audit-val="' + pd.v + '" style="' + extraStyle + '">' + pd.lbl + '</button>';
           }
           $(pillContainerId).innerHTML = pHtml;
@@ -9242,38 +9454,30 @@
           }
         }
 
-        // Render Author Follower-Tier Quick Filter Pills (千粉小号 vs 百万粉丝大号!)
+        // Render Clean Primary Filter Pills for Radar Tab (Single uncluttered row!)
         var fFanTier = (useDateGrouping && $('dRadFanTier')) ? $('dRadFanTier').value : 'ALL';
-        var getFanTierOf = function (cObj) {
-          if (cObj.follower_tier && cObj.follower_tier !== 'unknown') return cObj.follower_tier;
-          var fn = Number(cObj.source_author_followers || 0);
-          if (cObj.benchmark_account_id || (fn > 0 && fn <= 50000)) return 'small';
-          if (fn > 50000 && fn < 500000) return 'mid';
-          if (fn >= 500000) return 'mega';
-          return 'unknown';
-        };
         if (useDateGrouping && $('dRadFanTierPills')) {
-          var ftAll = dateScoped.length, ftSmall = 0, ftMid = 0, ftMega = 0;
-          for (var fti = 0; fti < dateScoped.length; fti++) {
-            var tierKey = getFanTierOf(dateScoped[fti].c);
-            if (tierKey === 'small') ftSmall++;
-            else if (tierKey === 'mid') ftMid++;
-            else if (tierKey === 'mega') ftMega++;
-          }
           $('dRadFanTierPills').innerHTML =
-            '<button type="button" class="d-date-pill ' + (fFanTier === 'ALL' ? 'active' : '') + '" data-rfantier="ALL">👥 全部体量 (' + ftAll + ')</button>'
-            + '<button type="button" class="d-date-pill ' + (fFanTier === 'small' ? 'active' : '') + '" data-rfantier="small" style="' + (fFanTier === 'small' ? '' : 'border-color:#6ee7b7;color:#047857;background:#ecfdf5;font-weight:700;') + '">🔥 千粉/小号体量 ≤5万粉 (' + ftSmall + ')</button>'
-            + '<button type="button" class="d-date-pill ' + (fFanTier === 'mid' ? 'active' : '') + '" data-rfantier="mid">📈 中腰部 5~50万粉 (' + ftMid + ')</button>'
-            + '<button type="button" class="d-date-pill ' + (fFanTier === 'mega' ? 'active' : '') + '" data-rfantier="mega">🏢 百万粉丝大号 ≥50万粉 (' + ftMega + ')</button>';
+            '<button type="button" class="d-date-pill ' + (fFanTier === 'small' && fAudit === 'ALL' ? 'active' : '') + '" data-rfantier="small" data-raudit="ALL" style="' + (fFanTier === 'small' && fAudit === 'ALL' ? '' : 'border-color:#6ee7b7;color:#047857;background:#ecfdf5;font-weight:700;') + '">🔥 百粉/千粉小号 (' + ftSmall + ')</button>'
+            + '<button type="button" class="d-date-pill ' + (fFanTier === 'fav' ? 'active' : '') + '" data-rfantier="fav" data-raudit="ALL">⭐ 我的收藏 (' + ftFav + ')</button>'
+            + '<button type="button" class="d-date-pill ' + (fFanTier === 'ALL' && fAudit === 'approved' ? 'active' : '') + '" data-rfantier="ALL" data-raudit="approved">✅ 已审通过 (' + ftApp + ')</button>'
+            + '<button type="button" class="d-date-pill ' + (fFanTier === 'ALL' && fAudit === 'pending' ? 'active' : '') + '" data-rfantier="ALL" data-raudit="pending">🆕 待审 (' + cnts.pending + ')</button>'
+            + '<button type="button" class="d-date-pill ' + (fFanTier === 'ALL' && fAudit === 'ALL' ? 'active' : '') + '" data-rfantier="ALL" data-raudit="ALL">👥 全部 (' + ftAll + ')</button>'
+            + '<button type="button" class="d-date-pill ' + (fFanTier === 'mega' ? 'active' : '') + '" data-rfantier="mega" data-raudit="ALL" style="opacity:.75;">🏢 百万大号 (' + ftMega + ')</button>';
           var ftBtns = $('dRadFanTierPills').querySelectorAll('[data-rfantier]');
           for (var fbi = 0; fbi < ftBtns.length; fbi++) {
             (function (b) {
               b.onclick = function () {
-                if ($('dRadFanTier')) $('dRadFanTier').value = b.getAttribute('data-rfantier');
+                if ($('dRadFanTier')) $('dRadFanTier').value = b.getAttribute('data-rfantier') || 'ALL';
+                if ($('dRadAudit')) $('dRadAudit').value = b.getAttribute('data-raudit') || 'ALL';
                 renderDramaRadarBoxes(lastRadarCache);
               };
             })(ftBtns[fbi]);
           }
+        }
+        if (useDateGrouping && $('dRadDateQuick')) {
+          var dqVals = ['last7', 'today', 'yesterday', 'last3', 'all'];
+          if (dqVals.indexOf(dramaRadDateMode) !== -1) $('dRadDateQuick').value = dramaRadDateMode;
         }
 
         // Update all "Export Uncollected Dramas" button counts (across ALL rads, deduplicated)
@@ -9291,6 +9495,8 @@
           var rev = row.rev;
           var info = row.info;
           if (fFanTier !== 'ALL' && getFanTierOf(c) !== fFanTier) continue;
+          if (fAudit === 'small' && getFanTierOf(c) !== 'small') continue;
+          if (fAudit === 'fav' && getFanTierOf(c) !== 'fav') continue;
           if (fAudit === 'unnamed' && !info.isUnnamed) continue;
           if (fAudit === 'unchecked' && !info.isUnchecked) continue;
           if (fAudit === 'uncollected' && !info.isUncollected) continue;
@@ -9997,7 +10203,7 @@
         var accName = (accObj && accObj.account) ? accObj.account.nickname : ('账号 #' + (dramaSelectedAccountId || 1));
         var gate = (accObj && accObj.trafficGate) ? accObj.trafficGate : {};
         var todayPub = gate.todayPublishedCount != null ? gate.todayPublishedCount : 0;
-        var maxDaily = gate.maxDailyPosts || 5;
+        var maxDaily = gate.maxDailyPosts || 8;
         var lastViews = gate.latestWorkViews != null ? (dFmtNum(gate.latestWorkViews) + '播') : '暂无';
 
         if ($('dmPubModalTitle')) $('dmPubModalTitle').textContent = '🚀 ' + accName + ' · 实时发布状态';
@@ -10164,8 +10370,8 @@
           stageText = '↩️ 已退回撤销';
           badgeClass = 'd-badge-gray';
           msg = job.message || '↩️ 上次发布指令已安全撤销。';
-        } else if ((gate.todayPublishedCount || 0) >= (gate.maxDailyPosts || 5)) {
-          stageText = '🛑 今日已满 5/5 条上限';
+        } else if ((gate.todayPublishedCount || 0) >= (gate.maxDailyPosts || 8)) {
+          stageText = '🛑 今日已满 ' + (gate.maxDailyPosts || 8) + '/' + (gate.maxDailyPosts || 8) + ' 条上限';
           badgeClass = 'd-badge-red';
         } else if (!gate.allow) {
           stageText = '🟠 动态门禁等待中';
@@ -10676,6 +10882,30 @@
       if ($('dRadAudit')) $('dRadAudit').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dRadLikes')) $('dRadLikes').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dRadLimit')) $('dRadLimit').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
+      if ($('dRadDateQuick')) {
+        $('dRadDateQuick').onchange = function () {
+          dramaRadDateMode = $('dRadDateQuick').value || 'last7';
+          dramaRadExactDateVal = '';
+          if ($('dRadCustomDate')) $('dRadCustomDate').value = '';
+          renderDramaRadarBoxes(lastRadarCache);
+        };
+      }
+      if ($('btnToggleRadAdv')) {
+        $('btnToggleRadAdv').onclick = function () {
+          var dr = $('dRadAdvDrawer');
+          if (!dr) return;
+          var nowHidden = dr.classList.toggle('hidden');
+          $('btnToggleRadAdv').textContent = nowHidden ? '⚙️ 更多筛选 ▾' : '⚙️ 收起筛选 ▴';
+        };
+      }
+      if ($('btnToggleOvRadAdv')) {
+        $('btnToggleOvRadAdv').onclick = function () {
+          var dr = $('dOvRadAdvDrawer');
+          if (!dr) return;
+          var nowHidden = dr.classList.toggle('hidden');
+          $('btnToggleOvRadAdv').textContent = nowHidden ? '⚙️ 更多筛选 ▾' : '⚙️ 收起筛选 ▴';
+        };
+      }
       if ($('dTasksSearch')) $('dTasksSearch').oninput = function () { renderDramaTasksList(); };
       if ($('dTasksStatus')) $('dTasksStatus').onchange = function () { renderDramaTasksList(); };
       if ($('dTasksDatePills')) {

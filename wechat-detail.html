@@ -417,6 +417,8 @@
         var vFam = v.visualColorFamily || '国风系';
         var canPlay = b.videoFilesOnline !== false;
         var lanUrl = 'http://10.10.1.6:3789/toutiao/' + v.videoUrl;
+        var hasSilent = Boolean(v.silentVideoUrl);
+        var silentLanUrl = hasSilent ? ('http://10.10.1.6:3789/toutiao/' + v.silentVideoUrl) : '';
         var fullCopy = (v.publishDesc || '') + ((v.hashtags && v.hashtags.length) ? ('\n' + v.hashtags.join(' ')) : '');
         var quoteLines = (v.quotes || []).map(function (q) { return '• ' + q.head + '：' + q.body; }).join('\n');
         var prods = (v.recommendedProducts || []).join(' / ');
@@ -457,7 +459,8 @@
                 : '<div style="padding:26px 10px;color:#6b7280;font-size:13px;text-align:center;">历史视频已归档至电脑 studio/archive 目录，仅保留近期视频在线播放。</div>') +
               '<div class="btn-row">' +
                 (canPlay && !isLocal ? '<a class="btn btn-emerald" href="' + escapeHtml(lanUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">🚀 局域网秒下 (同Wi-Fi)</a>' : '') +
-                (canPlay ? '<a class="btn ' + (isLocal ? 'btn-emerald' : 'btn-outline') + '" href="' + escapeHtml(v.videoUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">' + (isLocal ? '🚀 极速下载高清 MP4 (' + v.sizeMb + 'MB)' : '📥 外网下载 (' + v.sizeMb + 'MB)') + '</a>' : '') +
+                (canPlay ? '<a class="btn ' + (isLocal ? 'btn-emerald' : 'btn-outline') + '" href="' + escapeHtml(v.videoUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">' + (isLocal ? '🚀 极速下载配乐版 (' + v.sizeMb + 'MB)' : '📥 外网下载配乐版 (' + v.sizeMb + 'MB)') + '</a>' : '') +
+                (canPlay && hasSilent ? '<a class="btn btn-navy" style="flex:1 1 100%;" href="' + escapeHtml(isLocal ? v.silentVideoUrl : v.silentVideoUrl) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '">🔇 下载无配乐纯净版（去视频号配热门BGM · ' + (v.silentSizeMb || v.sizeMb) + 'MB）</a>' : '') +
               '</div>' +
             '</div>' +
           '</div>' +

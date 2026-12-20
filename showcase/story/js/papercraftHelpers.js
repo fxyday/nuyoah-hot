@@ -19,6 +19,16 @@ export function paperMat(color, opts = {}) {
   });
 }
 
+export const flatMat = paperMat;
+
+export function mkMesh(geo, mat, opts = {}) {
+  const m = new THREE.Mesh(geo, mat);
+  if (opts.p) m.position.set(opts.p[0], opts.p[1], opts.p[2]);
+  if (opts.r) m.rotation.set(opts.r[0], opts.r[1], opts.r[2]);
+  if (opts.s) m.scale.set(opts.s[0], opts.s[1], opts.s[2]);
+  return m;
+}
+
 export function tagInteractive(obj, interactId) {
   obj.userData.interactId = interactId;
   obj.traverse((c) => {
@@ -33,6 +43,16 @@ export function tagInteractive(obj, interactId) {
 
 // 1. 折纸肌理起伏地形板（淘汰呆板单色圆盘）
 export function buildFoldedTerrain(w, d, thickness, color, opts = {}) {
+  if (typeof thickness === 'number' && thickness > 0xff) {
+    const aCol = thickness;
+    const aAmp = typeof color === 'number' ? color : 0.06;
+    const aSegX = typeof opts === 'number' ? opts : 10;
+    const aSegZ = arguments[5] ?? 6;
+    const aSeed = arguments[6] ?? 1.7;
+    thickness = 0.10;
+    color = aCol;
+    opts = { amp: aAmp, segX: aSegX, segZ: aSegZ, seed: aSeed };
+  }
   const segX = opts.segX ?? 10;
   const segZ = opts.segZ ?? 6;
   const amp = opts.amp ?? 0.055;
@@ -57,6 +77,11 @@ export function buildFoldedTerrain(w, d, thickness, color, opts = {}) {
 
 // 2. 3D 立体折纸五角星 / 海星（棱面立体隆起）
 export function buildStar5(outerR = 0.24, innerR = 0.10, depth = 0.07, color = 0xf5cc62, opts = {}) {
+  if (typeof depth === 'number' && depth > 0xff) {
+    color = depth;
+    depth = innerR;
+    innerR = outerR * 0.44;
+  }
   const shape = new THREE.Shape();
   for (let i = 0; i < 10; i++) {
     const r = i % 2 === 0 ? outerR : innerR;
@@ -80,6 +105,15 @@ export function buildStar5(outerR = 0.24, innerR = 0.10, depth = 0.07, color = 0
 
 // 3. 3D 折纸卷曲海浪（实心流线尖峰折纸浪花，绝对无空心洞，1:1 对标封面 35）
 export function buildOrigamiWave(scale = 1, color = 0x9cd8d6, crestColor = 0xe6faf8) {
+  let sx = scale, sy = scale, sz = scale;
+  if (arguments.length >= 4 && typeof arguments[3] === 'number' && arguments[3] > 0xff) {
+    sx = scale / 1.15;
+    sy = color / 0.76;
+    sz = crestColor / 0.34;
+    color = arguments[3];
+    crestColor = arguments[4] ?? 0xe6faf8;
+    scale = null;
+  }
   const g = new THREE.Group();
   const shape = new THREE.Shape();
   shape.moveTo(-0.58, 0);
@@ -109,7 +143,8 @@ export function buildOrigamiWave(scale = 1, color = 0x9cd8d6, crestColor = 0xe6f
   crest.rotation.z = -1.2;
   g.add(crest);
 
-  g.scale.setScalar(scale);
+  if (scale === null) g.scale.set(sx, sy, sz);
+  else g.scale.setScalar(scale);
   return g;
 }
 
@@ -127,6 +162,20 @@ export function buildGablePrism(width, height, depth, color) {
 
 // 4. 分段多面体拱门（珊瑚岩拱 / 糖果拱）
 export function buildFacetedArch(radius = 0.68, width = 0.20, depth = 0.24, segments = 9, colors = [0xf7b8ae, 0xf2a59b]) {
+  let archH = null;
+  if (typeof colors === 'number') {
+    const span = radius;
+    archH = width;
+    const dVal = depth;
+    const thick = segments;
+    const colHex = colors;
+    const segN = arguments[5] ?? 9;
+    radius = span * 0.5;
+    width = thick;
+    depth = dVal;
+    segments = segN;
+    colors = [colHex];
+  }
   const g = new THREE.Group();
   for (let i = 0; i < segments; i++) {
     const a0 = (i / segments) * Math.PI;
@@ -135,7 +184,7 @@ export function buildFacetedArch(radius = 0.68, width = 0.20, depth = 0.24, segm
     const segLen = radius * (a1 - a0) * 1.12;
     const mat = paperMat(colors[i % colors.length], { roughness: 0.80 });
     const blk = new THREE.Mesh(new THREE.BoxGeometry(width, segLen, depth), mat);
-    blk.position.set(Math.cos(mid) * radius, Math.sin(mid) * radius, 0);
+    blk.position.set(Math.cos(mid) * radius, Math.sin(mid) * (archH ?? radius), 0);
     blk.rotation.z = mid;
     g.add(blk);
   }
@@ -240,12 +289,19 @@ export function buildOrigamiSeahorse(scale = 1, color = 0xf29eb4, finColor = 0xf
     eye.position.set(-0.08, 0.82, ez);
     g.add(eye);
   });
-  g.scale.setScalar(scale);
+  if (scale === null) g.scale.set(sx, sy, sz);
+  else g.scale.setScalar(scale);
   return g;
 }
 
 // 7. 折纸热带小鱼（对标封面 35 黄色小鱼）
 export function buildOrigamiFish(scale = 1, bodyCol = 0xf5d46e, finCol = 0xf0a668) {
+  if (scale > 0xff) {
+    const c = scale;
+    scale = typeof bodyCol === 'number' && bodyCol < 10 ? bodyCol : 1;
+    bodyCol = c;
+    finCol = c;
+  }
   const g = new THREE.Group();
   const body = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), paperMat(bodyCol));
   body.scale.set(1.45, 0.92, 0.42);
@@ -265,7 +321,8 @@ export function buildOrigamiFish(scale = 1, bodyCol = 0xf5d46e, finCol = 0xf0a66
     e.position.set(0.09, 0.02, ez);
     g.add(e);
   });
-  g.scale.setScalar(scale);
+  if (scale === null) g.scale.set(sx, sy, sz);
+  else g.scale.setScalar(scale);
   return g;
 }
 
@@ -290,12 +347,17 @@ export function buildLayeredPine(scale = 1, leafCol = 0x7cb088, snowCol = null, 
       g.add(cap);
     }
   }
-  g.scale.setScalar(scale);
+  if (scale === null) g.scale.set(sx, sy, sz);
+  else g.scale.setScalar(scale);
   return g;
 }
 
 // 9. 植物蕨叶枝条（对标封面 33 / 37 细腻绿植）
 export function buildFernFrond(len = 0.68, pairs = 6, color = 0x84b87c) {
+  if (pairs > 0xff) {
+    color = pairs;
+    pairs = 6;
+  }
   const g = new THREE.Group();
   const mat = paperMat(color);
   const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.014, len, 4), mat);
@@ -318,6 +380,12 @@ export function buildFernFrond(len = 0.68, pairs = 6, color = 0x84b87c) {
 
 // 10. 折纸野花（茎 + 两叶 + 5 瓣花冠 + 花蕊）
 export function buildWildflower(h = 0.34, petalCol = 0xf4b6c4, centerCol = 0xf8dc72, leafCol = 0x7cb074) {
+  if (h > 0xff) {
+    const pCol = h;
+    const sc = typeof petalCol === 'number' && petalCol < 10 ? petalCol : 1;
+    h = 0.32 * sc;
+    petalCol = pCol;
+  }
   const g = new THREE.Group();
   const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.012, h, 4), paperMat(leafCol));
   stem.position.y = h * 0.5;
@@ -410,21 +478,28 @@ export function buildFairyLightString(pA, pB, sag = 0.28, bulbs = 7, cordCol = 0
 
 // 14. 游园彩旗花串（对标封面 39 摩天轮彩旗）
 export function buildBuntingString(pA, pB, sag = 0.16, colors = [0xf4a8b6, 0xf8dc82, 0x9cd8c8, 0xa8c8ec]) {
+  const aArr = Array.isArray(pA) ? pA : [pA.x, pA.y, pA.z];
+  const bArr = Array.isArray(pB) ? pB : [pB.x, pB.y, pB.z];
+  let count = 6;
+  if (Array.isArray(sag)) {
+    colors = sag;
+    count = typeof arguments[3] === 'number' ? arguments[3] : 6;
+    sag = typeof arguments[4] === 'number' ? arguments[4] : 0.14;
+  }
   const g = new THREE.Group();
   const pts = [];
   for (let i = 0; i <= 10; i++) {
     const t = i / 10;
     pts.push(new THREE.Vector3(
-      THREE.MathUtils.lerp(pA[0], pB[0], t),
-      THREE.MathUtils.lerp(pA[1], pB[1], t) - Math.sin(t * Math.PI) * sag,
-      THREE.MathUtils.lerp(pA[2], pB[2], t)
+      THREE.MathUtils.lerp(aArr[0], bArr[0], t),
+      THREE.MathUtils.lerp(aArr[1], bArr[1], t) - Math.sin(t * Math.PI) * sag,
+      THREE.MathUtils.lerp(aArr[2], bArr[2], t)
     ));
   }
   const curve = new THREE.CatmullRomCurve3(pts);
   const cord = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.008, 4, false), paperMat(0xd6b888));
   g.add(cord);
-  const count = 6;
-  const dir = new THREE.Vector3(pB[0] - pA[0], 0, pB[2] - pA[2]).normalize();
+  const dir = new THREE.Vector3(bArr[0] - aArr[0], 0, bArr[2] - aArr[2]).normalize();
   const yaw = Math.atan2(dir.x, dir.z);
   for (let i = 1; i <= count; i++) {
     const p = curve.getPoint(i / (count + 1));
@@ -454,12 +529,16 @@ export function buildOrigamiCloud(scale = 1, color = 0xfffdf8) {
     p.position.set(x, y, z);
     g.add(p);
   });
-  g.scale.setScalar(scale);
+  if (scale === null) g.scale.set(sx, sy, sz);
+  else g.scale.setScalar(scale);
   return g;
 }
 
 // 16. 精致多格建筑窗户（含窗框、窗格十字、发光暖玻与可选百叶窗）
 export function buildDetailWindow(w = 0.28, h = 0.34, opts = {}) {
+  if (typeof opts === 'number') {
+    opts = { frameCol: opts, glassCol: arguments[3] ?? 0xffe49c };
+  }
   const g = new THREE.Group();
   const frameCol = opts.frameCol ?? 0xfff7ea;
   const glassCol = opts.glassCol ?? 0xffe49c;

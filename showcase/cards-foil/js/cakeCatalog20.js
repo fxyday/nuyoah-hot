@@ -21,7 +21,7 @@ export const CAKE_CATEGORIES = [
 
 export const CAKE_CATALOG = [
   {
-    id: 'cake_01_strawberry', no: '01', category: 'ballet', palette: 'jomalone',
+    id: 'cake_01_strawberry', no: '01', coverImg: '../curator/assets/covers/cover-cake-01.jpg', category: 'ballet', palette: 'jomalone',
     name: '三层莓果烛光蛋糕', en: 'TRIPLE BERRY CANDLE',
     swatch: ['#FFF8EE', '#F4B6C4', '#D94348'],
     defaultTitle: 'Happy Birthday',
@@ -29,7 +29,7 @@ export const CAKE_CATALOG = [
     craftNote: '三层阶梯奶油蛋糕胚 + 珍珠裱花裙边 + 6 颗立体红草莓 + 5 支摇曳彩烛 + 气球'
   },
   {
-    id: 'cake_02_ballet_bow', no: '02', category: 'ballet', palette: 'rose',
+    id: 'cake_02_ballet_bow', no: '02', coverImg: '../curator/assets/covers/cover-cake-02.jpg', category: 'ballet', palette: 'rose',
     name: '芭蕾丝带蝴蝶结蛋糕', en: 'BALLETCORE RIBBON',
     swatch: ['#FCE9EE', '#D87C94', '#FFFDF8'],
     defaultTitle: 'Sweet Ballet Day',
@@ -37,7 +37,7 @@ export const CAKE_CATALOG = [
     craftNote: '柔粉双层奶油胚 + 4 只立体真丝缎带双耳蝴蝶结 + 珍珠垂链 + 顶冠丝带结'
   },
   {
-    id: 'cake_03_lambeth', no: '03', category: 'ballet', palette: 'tiffany',
+    id: 'cake_03_lambeth', no: '03', coverImg: '../curator/assets/covers/cover-cake-03.jpg', category: 'ballet', palette: 'tiffany',
     name: '美式复古 Lambeth 奶油', en: 'VINTAGE LAMBETH HEART',
     swatch: ['#D6E6F2', '#FFF9F0', '#DFB668'],
     defaultTitle: 'Vintage Wishes',
@@ -45,7 +45,7 @@ export const CAKE_CATALOG = [
     craftNote: '复古雾霾蓝双瓣心形蛋糕体 + 宫廷贝壳挤花围边 + 巴洛克珍珠珠链 + 红樱桃与复古烛'
   },
   {
-    id: 'cake_04_royal_crown', no: '04', category: 'ballet', palette: 'jomalone',
+    id: 'cake_04_royal_crown', no: '04', coverImg: '../curator/assets/covers/cover-cake-04.jpg', category: 'ballet', palette: 'jomalone',
     name: '老钱高奢金皇冠蛋糕', en: 'OLD MONEY CROWN',
     swatch: ['#F5EFE2', '#D8B058', '#A84E66'],
     defaultTitle: 'Crown Your Year',
@@ -53,7 +53,7 @@ export const CAKE_CATALOG = [
     craftNote: '丝绒象牙双层柱体 + 8 尖镂空鎏金立体皇冠 + 珍珠垂坠颈链 + 丝绒红玫瑰花簇'
   },
   {
-    id: 'cake_05_basque', no: '05', category: 'patisserie', palette: 'hermes',
+    id: 'cake_05_basque', no: '05', coverImg: '../curator/assets/covers/cover-cake-05.jpg', category: 'patisserie', palette: 'hermes',
     name: '焦糖巴斯克烤芝士', en: 'BURNT BASQUE CHEESE',
     swatch: ['#F5E4BE', '#96562E', '#FFFDF5'],
     defaultTitle: 'Warm Basque Day',
@@ -61,7 +61,7 @@ export const CAKE_CATALOG = [
     craftNote: '褶皱牛皮烘焙油纸围托 + 焦糖虎皮微凹顶面 + 蓬松淡奶油云顶 + 焦糖无花果瓣'
   },
   {
-    id: 'cake_06_matcha', no: '06', category: 'patisserie', palette: 'jomalone',
+    id: 'cake_06_matcha', no: '06', coverImg: '../curator/assets/covers/cover-cake-06.jpg', category: 'patisserie', palette: 'jomalone',
     name: '宇治抹茶提拉米苏', en: 'UJI MATCHA TIRAMISU',
     swatch: ['#7BA668', '#F6EFE0', '#C9A258'],
     defaultTitle: 'Matcha Serenity',
@@ -69,7 +69,7 @@ export const CAKE_CATALOG = [
     craftNote: '日式方正提拉米苏胚 + 手指饼干围边 + 抹茶粉绒面 + 9 颗奶油球 + 金箔与小折扇'
   },
   {
-    id: 'cake_07_pistachio', no: '07', category: 'patisserie', palette: 'tiffany',
+    id: 'cake_07_pistachio', no: '07', coverImg: '../curator/assets/covers/cover-cake-07.jpg', category: 'patisserie', palette: 'tiffany',
     name: '开心果树莓法式千层', en: 'PISTACHIO RASPBERRY',
     swatch: ['#B6D096', '#D84E68', '#F8F2DF'],
     defaultTitle: 'Sweet Pistachio',
@@ -77,7 +77,7 @@ export const CAKE_CATALOG = [
     craftNote: '6 层可见浅绿千层叠饼纹理 + 顶面满铺立体红树莓冠 + 翠绿开心果仁与薄荷嫩叶'
   },
   {
-    id: 'cake_08_peach', no: '08', category: 'patisserie', palette: 'rose',
+    id: 'cake_08_peach', no: '08', coverImg: '../curator/assets/covers/cover-cake-08.jpg', category: 'patisserie', palette: 'rose',
     name: '日系白桃乌龙慕斯', en: 'WHITE PEACH OOLONG',
     swatch: ['#FCDCE2', '#F49EA8', '#F5E4C2'],
     defaultTitle: 'Peachy Birthday',
@@ -85,7 +85,7 @@ export const CAKE_CATALOG = [
     craftNote: '圆润粉白渐层慕斯圆顶 + 立体大颗粉嫩水蜜桃 + 琥珀乌龙茶冻方块 + 白桃小花'
   },
   {
-    id: 'cake_09_fig_naked', no: '09', category: 'patisserie', palette: 'hermes',
+    id: 'cake_09_fig_naked', no: '09', coverImg: '../curator/assets/covers/cover-cake-09.jpg', category: 'patisserie', palette: 'hermes',
     name: '无花果柑橘法式裸蛋糕', en: 'FIG & CITRUS NAKED',
     swatch: ['#F4E8D2', '#8E4864', '#EE9442'],
     defaultTitle: 'Golden Harvest',
@@ -93,7 +93,7 @@ export const CAKE_CATALOG = [
     craftNote: '双层半抹奶油海绵裸胚 + 切瓣紫红无花果 + 鲜橙柑橘切片 + 迷迭香绿枝与蜂蜜流心'
   },
   {
-    id: 'cake_10_persimmon', no: '10', category: 'chinese', palette: 'hermes',
+    id: 'cake_10_persimmon', no: '10', coverImg: '../curator/assets/covers/cover-cake-10.jpg', category: 'chinese', palette: 'hermes',
     name: '新中式折扇柿柿如意', en: 'PERSIMMON ORIENTAL',
     swatch: ['#FAF4E8', '#E66838', '#C8984C'],
     defaultTitle: '岁岁欢愉 · 柿柿如意',
@@ -101,7 +101,7 @@ export const CAKE_CATALOG = [
     craftNote: '宣纸白+暖杏双层新中式胚 + 9 骨立体朱红金边折扇 + 3 颗立体红柿子 + 金箔点缀'
   },
   {
-    id: 'cake_11_porcelain', no: '11', category: 'chinese', palette: 'tiffany',
+    id: 'cake_11_porcelain', no: '11', coverImg: '../curator/assets/covers/cover-cake-11.jpg', category: 'chinese', palette: 'tiffany',
     name: '青花瓷鎏金蝶国风蛋糕', en: 'BLUE PORCELAIN',
     swatch: ['#F6F8FC', '#4872A8', '#D8B45A'],
     defaultTitle: '青花映月 · 芳华自在',
@@ -109,7 +109,7 @@ export const CAKE_CATALOG = [
     craftNote: '月白瓷釉双层蛋糕 + 霁蓝青花缠枝围环 + 双翼展翅鎏金折纸蝴蝶 + 玉珠串饰'
   },
   {
-    id: 'cake_12_osmanthus', no: '12', category: 'chinese', palette: 'jomalone',
+    id: 'cake_12_osmanthus', no: '12', coverImg: '../curator/assets/covers/cover-cake-12.jpg', category: 'chinese', palette: 'jomalone',
     name: '桂花米酿竹韵清欢', en: 'OSMANTHUS & BAMBOO',
     swatch: ['#D4E4D0', '#F4CA58', '#6B9668'],
     defaultTitle: '桂香盈袖 · 岁岁平安',
@@ -117,7 +117,7 @@ export const CAKE_CATALOG = [
     craftNote: '青玉淡绿双层胚 + 撒落金黄桂花粒 + 立体翠绿竹枝竹叶 + 东方红蜡烛与暖玉牌'
   },
   {
-    id: 'cake_13_teddy', no: '13', category: 'cute', palette: 'jomalone',
+    id: 'cake_13_teddy', no: '13', coverImg: '../curator/assets/covers/cover-cake-13.jpg', category: 'cute', palette: 'jomalone',
     name: '奶油小熊立体造型蛋糕', en: 'CREAM TEDDY BEAR',
     swatch: ['#C9986B', '#FFF6E8', '#E88A98'],
     defaultTitle: 'Bear Hugs to You',
@@ -125,7 +125,7 @@ export const CAKE_CATALOG = [
     craftNote: '焦糖奶咖大脸立体小熊造型 + 圆耳朵 + 奶油吻部 + 樱粉蝴蝶领结 + 环绕曲奇小饼干'
   },
   {
-    id: 'cake_14_tulip_bento', no: '14', category: 'cute', palette: 'rose',
+    id: 'cake_14_tulip_bento', no: '14', coverImg: '../curator/assets/covers/cover-cake-14.jpg', category: 'cute', palette: 'rose',
     name: '韩系手绘郁金香便当', en: 'KOREAN TULIP BENTO',
     swatch: ['#FFF8EE', '#F496AA', '#8CB87A'],
     defaultTitle: 'Tiny Tulip Joy',
@@ -133,7 +133,7 @@ export const CAKE_CATALOG = [
     craftNote: '方圆奶油环保便当盒托 + 奶油波浪裱花边 + 3 朵立体浮雕粉黄郁金香 + 细长马卡龙蜡烛'
   },
   {
-    id: 'cake_15_starry', no: '15', category: 'cute', palette: 'tiffany',
+    id: 'cake_15_starry', no: '15', coverImg: '../curator/assets/covers/cover-cake-15.jpg', category: 'cute', palette: 'tiffany',
     name: '星海蓝莓镜面星空', en: 'STARRY BLUEBERRY',
     swatch: ['#5C7CA8', '#98C4E4', '#F8DC76'],
     defaultTitle: 'Written in Stars',
@@ -141,7 +141,7 @@ export const CAKE_CATALOG = [
     craftNote: '雾蓝渐变光泽镜面淋面 + 立体金色弯月插牌 + 闪耀五角星群 + 新鲜蓝莓与银珠环'
   },
   {
-    id: 'cake_16_mermaid', no: '16', category: 'cute', palette: 'tiffany',
+    id: 'cake_16_mermaid', no: '16', coverImg: '../curator/assets/covers/cover-cake-16.jpg', category: 'cute', palette: 'tiffany',
     name: '珍珠贝壳人鱼公主', en: 'MERMAID PEARL SHELL',
     swatch: ['#A2DCD8', '#F6C2D2', '#FFF8EC'],
     defaultTitle: 'Ocean Fairy Day',
@@ -149,7 +149,7 @@ export const CAKE_CATALOG = [
     craftNote: '海盐渐变双层浪纹胚 + 立体粉贝壳托发光大珍珠 + 立体人鱼尾插牌 + 五角小海星'
   },
   {
-    id: 'cake_17_rainbow_cloud', no: '17', category: 'cute', palette: 'rose',
+    id: 'cake_17_rainbow_cloud', no: '17', coverImg: '../curator/assets/covers/cover-cake-17.jpg', category: 'cute', palette: 'rose',
     name: '云朵彩虹棉花糖蛋糕', en: 'RAINBOW CLOUD POP',
     swatch: ['#FFFDF8', '#F6A8B8', '#9AD6EC'],
     defaultTitle: 'Over the Rainbow',
@@ -157,7 +157,7 @@ export const CAKE_CATALOG = [
     craftNote: '奶油白蓬松云朵围边 + 顶部五色立体小彩虹拱 + 彩色糖粒 + 星星许愿蜡烛'
   },
   {
-    id: 'cake_18_black_forest', no: '18', category: 'party', palette: 'jomalone',
+    id: 'cake_18_black_forest', no: '18', coverImg: '../curator/assets/covers/cover-cake-18.jpg', category: 'party', palette: 'jomalone',
     name: '黑森林樱桃可可蛋糕', en: 'BLACK FOREST CHERRY',
     swatch: ['#6A4434', '#FFF8EE', '#C83642'],
     defaultTitle: 'Rich Cocoa Joy',
@@ -165,7 +165,7 @@ export const CAKE_CATALOG = [
     craftNote: '暖可可双层海绵胚 + 巧克力甘纳许滴落淋面 + 8 朵白奶油挤花 + 带梗酒渍樱桃'
   },
   {
-    id: 'cake_19_macaron_tower', no: '19', category: 'party', palette: 'rose',
+    id: 'cake_19_macaron_tower', no: '19', coverImg: '../curator/assets/covers/cover-cake-19.jpg', category: 'party', palette: 'rose',
     name: '巴黎马卡龙甜心塔', en: 'PARIS MACARON TOWER',
     swatch: ['#F8CED8', '#F8E08C', '#A6D8C8'],
     defaultTitle: 'Bonjour Birthday',
@@ -173,7 +173,7 @@ export const CAKE_CATALOG = [
     craftNote: '樱粉奶油圆底胚 + 环绕 8 颗多色立体带裙边马卡龙 + 顶层叠塔马卡龙 + 细金烛'
   },
   {
-    id: 'cake_20_sunflower_tart', no: '20', category: 'party', palette: 'hermes',
+    id: 'cake_20_sunflower_tart', no: '20', coverImg: '../curator/assets/covers/cover-cake-20.jpg', category: 'party', palette: 'hermes',
     name: '向日葵海盐柠檬塔', en: 'SUNFLOWER LEMON TART',
     swatch: ['#DFB472', '#FCE076', '#E8963C'],
     defaultTitle: 'Sunny Side Up',
@@ -198,11 +198,71 @@ function cMat(color, opts = {}) {
 
 function addGoldDoily(grp, r = 1.02, col = 0xe7c375) {
   const plate = new THREE.Mesh(
-    new THREE.CylinderGeometry(r, r * 1.05, 0.045, 20),
-    cMat(col, { metalness: 0.36, roughness: 0.38 })
+    new THREE.CylinderGeometry(r * 0.96, r * 1.00, 0.042, 20),
+    cMat(col, { metalness: 0.28, roughness: 0.42 })
   );
-  plate.position.y = 0.022;
+  plate.position.y = 0.021;
   grp.add(plate);
+  // 18 瓣雕花蕾丝裙边托垫（还原高定手工蛋糕垫纸）
+  const laceMat = cMat(0xfffaf0, { roughness: 0.72 });
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    const lobe = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.11, 0.022, 6), laceMat);
+    lobe.position.set(Math.cos(a) * (r * 0.98), 0.012, Math.sin(a) * (r * 0.98));
+    grp.add(lobe);
+  }
+}
+
+function addPearlSwag(grp, radius, yTop, sag = 0.14, swags = 6, col = 0xfffcf6, beadR = 0.028) {
+  const mat = cMat(col, { roughness: 0.28, metalness: 0.14 });
+  const perSwag = 7;
+  for (let s = 0; s < swags; s++) {
+    const a0 = (s / swags) * Math.PI * 2;
+    const a1 = ((s + 1) / swags) * Math.PI * 2;
+    for (let k = 0; k <= perSwag; k++) {
+      const t = k / perSwag;
+      const a = a0 + (a1 - a0) * t;
+      const y = yTop - Math.sin(t * Math.PI) * sag;
+      const b = new THREE.Mesh(new THREE.DodecahedronGeometry(beadR, 0), mat);
+      b.position.set(Math.cos(a) * radius, y, Math.sin(a) * radius);
+      grp.add(b);
+    }
+  }
+}
+
+function addSculptedRose(grp, x, y, z, col = 0xb8465e, sc = 1) {
+  const rg = new THREE.Group();
+  rg.position.set(x, y, z);
+  rg.scale.setScalar(sc);
+  const m1 = cMat(col, { roughness: 0.68 });
+  const m2 = cMat(col, { roughness: 0.58 });
+  rg.add(new THREE.Mesh(new THREE.DodecahedronGeometry(0.055, 0), m2));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const p = new THREE.Mesh(new THREE.ConeGeometry(0.058, 0.09, 4), m1);
+    p.scale.set(1, 1, 0.35);
+    p.position.set(Math.cos(a) * 0.068, 0.01, Math.sin(a) * 0.068);
+    p.rotation.set(Math.sin(a) * 0.55, -a, -Math.cos(a) * 0.55);
+    rg.add(p);
+  }
+  grp.add(rg);
+}
+
+function addSculptedStrawberry(grp, x, y, z, sc = 1) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  g.scale.setScalar(sc);
+  const b = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.14, 6), cMat(0xd93e46, { roughness: 0.38 }));
+  b.rotation.x = Math.PI; b.position.y = 0.07; g.add(b);
+  const lfMat = cMat(0x568d4b);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const lf = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.065, 3), lfMat);
+    lf.position.set(Math.cos(a) * 0.032, 0.14, Math.sin(a) * 0.032);
+    lf.rotation.set(Math.sin(a) * 1.1, 0, -Math.cos(a) * 1.1);
+    g.add(lf);
+  }
+  grp.add(g);
 }
 
 function addPipingRing(grp, radius, y, count, col, size = 0.055) {
@@ -298,6 +358,16 @@ export function buildBirthdayCakeById(cakeId) {
         bow.rotation.y = -a + Math.PI / 2;
         grp.add(bow);
       }
+      // 上下双层巴洛克珍珠垂链 + 上层 4 只小蝴蝶结（1:1 对齐 cover-cake-02.jpg）
+      addPearlSwag(grp, 0.86, 0.38, 0.18, 4, 0xfffcf6, 0.028);
+      addPearlSwag(grp, 0.59, 0.80, 0.13, 4, 0xfffcf6, 0.024);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+        const smBow = addRibbonBow(0xe0869e, 0.72);
+        smBow.position.set(Math.cos(a) * 0.59, 0.76, Math.sin(a) * 0.59);
+        smBow.rotation.y = -a + Math.PI / 2;
+        grp.add(smBow);
+      }
       // 顶冠大丝绸蝴蝶结 + 3 支象牙珍珠细烛
       const topBow = addRibbonBow(0xe28aa2, 1.35);
       topBow.position.set(0, 1.08, 0);
@@ -366,10 +436,11 @@ export function buildBirthdayCakeById(cakeId) {
         crown.add(pearl);
       }
       grp.add(crown);
-      // 侧边酒红丝绒玫瑰花簇
-      [[0.68, 0.54, 0.22], [0.58, 0.56, 0.42], [0.74, 0.50, 0.0]].forEach(([rx, ry, rz]) => {
-        const rose = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), cMat(0xa84258));
-        rose.position.set(rx, ry, rz); grp.add(rose);
+      // 双层垂坠珍珠花环 + 侧边立体酒红丝绒玫瑰花簇（1:1 对齐 cover-cake-04.jpg）
+      addPearlSwag(grp, 0.85, 0.42, 0.18, 6, 0xfffcf4, 0.028);
+      addPearlSwag(grp, 0.59, 0.86, 0.14, 6, 0xfffcf4, 0.024);
+      [[0.66, 0.55, 0.22, 1.15], [0.56, 0.56, 0.42, 1.0], [0.72, 0.52, -0.02, 1.05], [-0.58, 0.54, 0.38, 0.95], [0.36, 0.98, 0.30, 0.88]].forEach(([rx, ry, rz, sc]) => {
+        addSculptedRose(grp, rx, ry, rz, 0xa83a52, sc);
       });
       addCandle(grp, anim, 0, 0.96, 0, 0.38, 0xdfba68);
       break;
@@ -417,6 +488,23 @@ export function buildBirthdayCakeById(cakeId) {
       midBand.position.y = 0.30; grp.add(midBand);
       const topPowder = new THREE.Mesh(new THREE.BoxGeometry(1.33, 0.08, 1.33), cMat(0x689654, { roughness: 0.92 }));
       topPowder.position.y = 0.61; grp.add(topPowder);
+      // 24 根酥脆手指饼干围边 + 鼠尾草绿丝带蝴蝶结（1:1 对齐 cover-cake-06.jpg）
+      const lfMat = cMat(0xe5c48c, { roughness: 0.86 });
+      for (let side = 0; side < 4; side++) {
+        for (let k = -3; k <= 3; k++) {
+          const b = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.64, 7), lfMat);
+          const off = k * 0.19;
+          if (side === 0) b.position.set(off, 0.35, 0.72);
+          else if (side === 1) b.position.set(off, 0.35, -0.72);
+          else if (side === 2) b.position.set(0.72, 0.35, off);
+          else b.position.set(-0.72, 0.35, off);
+          grp.add(b);
+        }
+      }
+      const ribBand = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.11, 1.56), cMat(0x88ab82));
+      ribBand.position.y = 0.34; grp.add(ribBand);
+      const sageBow = addRibbonBow(0x7ea278, 1.08);
+      sageBow.position.set(0, 0.36, 0.80); grp.add(sageBow);
       // 9 颗圆润抹茶奶油球方阵
       for (let ix = -1; ix <= 1; ix++) {
         for (let iz = -1; iz <= 1; iz++) {
@@ -526,17 +614,29 @@ export function buildBirthdayCakeById(cakeId) {
       t1.position.y = 0.26; grp.add(t1);
       const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.58, 0.38, 18), cMat(0xeee8d8));
       t2.position.y = 0.67; grp.add(t2);
-      // 朱红金边 9 骨大折扇立于后方
+      // 朱红 13 骨大折扇 + 鎏金银杏叶 + 朱红流苏坠（1:1 对齐 cover-cake-10.jpg）
+      addPipingRing(grp, 0.83, 0.08, 18, 0xdcb45c, 0.032);
+      addPipingRing(grp, 0.57, 0.49, 14, 0xdcb45c, 0.028);
       const fanGrp = new THREE.Group();
-      fanGrp.position.set(0, 0.90, -0.22);
-      for (let i = -4; i <= 4; i++) {
-        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.52, 0.025), cMat(i % 2 === 0 ? 0xc8443c : 0xdc5a4a));
-        const ang = i * 0.19;
-        rib.position.set(Math.sin(ang) * 0.26, Math.cos(ang) * 0.26, 0);
+      fanGrp.position.set(0, 0.86, -0.22);
+      for (let i = -6; i <= 6; i++) {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.62, 0.024), cMat(i % 2 === 0 ? 0xc23830 : 0xd94d40));
+        const ang = i * 0.17;
+        rib.position.set(Math.sin(ang) * 0.34, Math.cos(ang) * 0.34, (i % 2) * 0.012);
         rib.rotation.z = -ang;
         fanGrp.add(rib);
       }
+      // 右端悬垂红绳流苏
+      const tasCord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.24, 4), cMat(0xc83830));
+      tasCord.position.set(0.62, 0.14, 0.02); fanGrp.add(tasCord);
+      const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.22, 6), cMat(0xc83830));
+      tassel.position.set(0.62, -0.04, 0.02); fanGrp.add(tassel);
       grp.add(fanGrp);
+      // 鎏金银杏叶点缀
+      [[-0.36, 0.92, 0.12, 0.55], [0.38, 0.90, 0.10, -0.58], [0.48, 0.54, 0.44, -0.45]].forEach(([gx, gy, gz, rz]) => {
+        const gk = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.16, 4), cMat(0xe2bc58, { metalness: 0.42, roughness: 0.34 }));
+        gk.scale.set(1.2, 1, 0.22); gk.position.set(gx, gy, gz); gk.rotation.z = rz; grp.add(gk);
+      });
       // 3 颗圆润立体大红柿子（带绿蒂）
       [[-0.22, 0.96, 0.16], [0.22, 0.96, 0.16], [0, 0.98, 0.28]].forEach(([px, py, pz]) => {
         const per = new THREE.Mesh(new THREE.DodecahedronGeometry(0.14, 1), cMat(0xe86c34, { roughness: 0.45 }));
@@ -642,11 +742,21 @@ export function buildBirthdayCakeById(cakeId) {
 
     // 14 · 韩系手绘郁金香便当蛋糕
     case 'cake_14_tulip_bento': {
-      // 奶油纸浆方形便当盒托
-      const box = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.22, 1.64), cMat(0xf5eee0));
-      box.position.y = 0.11; grp.add(box);
-      const cake = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.68, 0.36, 18), cMat(0xfff9ee));
-      cake.position.y = 0.40; grp.add(cake);
+      // 韩系翻盖纸浆便当盒（底盒 + 粉白格纹油纸垫 + 掀开盒盖 + 奶油鹅黄蛋糕体，1:1 对齐 cover-cake-14.jpg）
+      const boxBase = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 0.88, 0.28, 8), cMat(0xf4ecdc));
+      boxBase.rotation.y = Math.PI / 8; boxBase.position.y = 0.14; grp.add(boxBase);
+      // 粉白格纹防油纸折角
+      const liner = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.02, 1.28), cMat(0xf5c4cc));
+      liner.position.y = 0.29; liner.rotation.y = Math.PI / 4; grp.add(liner);
+      // 掀开的立体纸浆盒盖
+      const lidGrp = new THREE.Group();
+      lidGrp.position.set(0, 0.28, -0.84);
+      lidGrp.rotation.x = -1.28;
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 1.04, 0.26, 8), cMat(0xf0e6d2));
+      lid.rotation.y = Math.PI / 8; lid.position.set(0, 0.13, 0.84); lidGrp.add(lid);
+      grp.add(lidGrp);
+      const cake = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.68, 0.36, 12), cMat(0xfbe5a4));
+      cake.position.y = 0.46; grp.add(cake);
       addPipingRing(grp, 0.66, 0.58, 18, 0xf6d8a2, 0.048);
       addPipingRing(grp, 0.68, 0.24, 18, 0xf8c2ce, 0.045);
       // 顶面 3 朵韩系立体浮雕郁金香（茎+叶+花苞）
@@ -691,15 +801,26 @@ export function buildBirthdayCakeById(cakeId) {
       const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.60, 0.38, 18), cMat(0xf8d4e0));
       t2.position.y = 0.67; grp.add(t2);
       addPipingRing(grp, 0.84, 0.48, 18, 0xfffaf2, 0.045);
-      // 顶部张开粉色贝壳 + 发光大珍珠 + 立体人鱼尾
-      for (let i = -2; i <= 2; i++) {
-        const rib = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.38, 4), cMat(i % 2 ? 0xf4b2c4 : 0xfce0e8));
-        rib.position.set(i * 0.075, 1.04, -0.14);
-        rib.rotation.z = -i * 0.22; rib.rotation.x = 0.18;
+      // 梦幻海浪波纹围边 + 7 肋张开粉色贝壳 + 荧光珍珠 + 立体珊瑚粉人鱼尾（1:1 对齐 cover-cake-16.jpg）
+      addPearlSwag(grp, 0.86, 0.36, 0.16, 6, 0xeef9fa, 0.032);
+      addPearlSwag(grp, 0.60, 0.78, 0.13, 6, 0xfdf4fa, 0.026);
+      for (let i = -3; i <= 3; i++) {
+        const rib = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.42, 4), cMat(i % 2 ? 0xf2adc0 : 0xfce0e8));
+        rib.position.set(0.16 + i * 0.055, 1.04, -0.02);
+        rib.rotation.z = -i * 0.20; rib.rotation.x = 0.22;
         grp.add(rib);
       }
-      const pearl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 1), cMat(0xfff9ee, { emissive: 0xffd594, emissiveIntensity: 0.45, roughness: 0.18 }));
-      pearl.position.set(0, 1.02, 0.06); grp.add(pearl);
+      const pearl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 1), cMat(0xfffaf0, { emissive: 0xffd89c, emissiveIntensity: 0.48, roughness: 0.14 }));
+      pearl.position.set(0.16, 0.99, 0.14); grp.add(pearl);
+      // 立体珊瑚粉人鱼尾插饰
+      const tailMat = cMat(0xeb9298, { roughness: 0.56 });
+      const tailStem = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.14, 0.42, 7), tailMat);
+      tailStem.position.set(-0.22, 1.04, -0.08); tailStem.rotation.z = 0.22; grp.add(tailStem);
+      [-1, 1].forEach(s => {
+        const fl = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.28, 4), tailMat);
+        fl.scale.set(1, 1, 0.28); fl.position.set(-0.26 + s * 0.13, 1.28, -0.08); fl.rotation.z = -s * 0.78;
+        grp.add(fl);
+      });
       const star = addStarTopper(0.11, 0xf6b888);
       star.position.set(0.66, 0.50, 0.34); star.rotation.x = Math.PI / 2; grp.add(star);
       addCandle(grp, anim, -0.30, 0.86, 0.18, 0.30, 0x9ad8dc);
@@ -819,13 +940,15 @@ export function buildBirthdayCakeById(cakeId) {
         body.position.y = tr.y; grp.add(body);
         addPipingRing(grp, tr.r - 0.02, tr.y + tr.h / 2, Math.max(8, Math.round(tr.r * 16)), tr.drip, 0.055);
       });
-      const berryMat = cMat(0xd94348, { roughness: 0.42 });
+      addPearlSwag(grp, 0.87, 0.36, 0.14, 6, 0xf6c4d0, 0.025);
+      addPearlSwag(grp, 0.65, 0.74, 0.11, 6, 0xfffcf6, 0.022);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        const st = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.15, 6), berryMat);
-        st.rotation.x = Math.PI;
-        st.position.set(Math.cos(a) * 0.30, 1.18, Math.sin(a) * 0.30);
-        grp.add(st);
+        addSculptedStrawberry(grp, Math.cos(a) * 0.30, 1.12, Math.sin(a) * 0.30, 1.05);
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.5;
+        addSculptedStrawberry(grp, Math.cos(a) * 0.72, 0.44, Math.sin(a) * 0.72, 0.88);
       }
       const candleCols = [0xf29cb0, 0x9ac9d8, 0xf4c96b, 0xc3a8de, 0xf29cb0];
       [[0, 0], [-0.15, 0.12], [0.15, 0.12], [-0.12, -0.15], [0.12, -0.15]].forEach(([cx, cz], idx) => {

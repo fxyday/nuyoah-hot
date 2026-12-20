@@ -1836,20 +1836,22 @@
             '<div style="font-size:11.5px;color:var(--primary-deep);margin-top:3px;">当前：' + escapeHtml(job.currentTitle || '') + '</div>' +
             logsHtml +
           '</div>';
-        }).join('') + loadMoreHtml;
+        }).join('');
+      }
 
-        if ($('btnLoadMoreDrafts')) {
-          $('btnLoadMoreDrafts').onclick = function () {
-            draftPageLimit += 8;
-            renderModule3Drafts();
-          };
+      function fmtAdBadgeHtml(a) {
+        var ad = (a && a.adMonetization) || null;
+        var h = (a && a.health) || null;
+        var enabled = ad ? !!ad.enabled : !!(h && (h.articleMonetization || h.hasAdSwitch) && !h.rightsFrozen);
+        var frozen = ad ? (ad.creditScore && ad.creditScore <= 60 && !ad.enabled) : !!(h && (h.rightsFrozen || (h.creditScore !== null && h.creditScore !== undefined && h.creditScore <= 60)));
+        var rate = (ad && typeof ad.rate === 'number') ? ad.rate : (enabled ? 100 : 0);
+        if (enabled) {
+          return '<span class="badge ok" style="font-size:10px;padding:1px 6px;">💰 广告挂起 ' + rate + '%</span>';
         }
-        if ($('btnLoadAllDrafts')) {
-          $('btnLoadAllDrafts').onclick = function () {
-            draftPageLimit = filtered.length;
-            renderModule3Drafts();
-          };
+        if (frozen) {
+          return '<span class="badge warn" style="font-size:10px;padding:1px 6px;">🔒 60分无广告</span>';
         }
+        return '<span class="badge wait" style="font-size:10px;padding:1px 6px;">⏳ 待解锁广告</span>';
       }
 
       // MODULE 1: Multi-Account Sandbox & QR Login
@@ -1884,28 +1886,15 @@
                   ? '<span class="badge wait">审稿后发</span>'
                   : '<span class="badge blue">全自动</span>')));
           return '<div class="acc-card' + (isCur ? ' active' : '') + '" style="padding:8px 9px;font-size:11.5px;" data-pick-acc="' + escapeHtml(a.id) + '">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;flex-wrap:wrap;">' +
               '<strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(clean) + '</strong>' +
-              '<span style="font-size:10px;color:' + (a.status === 'active' ? '#15803d' : '#b45309') + ';font-weight:700;flex-shrink:0;">' + (a.status === 'active' ? '● 在线' : '待扫') + '</span>' +
+              fmtAdBadgeHtml(a) +
             '</div>' +
             '<div style="color:#475569;font-size:11px;">今日 <b>' + a.todayPublished + '/' + a.dailyLimit + '</b> · 读<b>' + fmtNum(a.todayReads) + '</b></div>' +
             (a.income ? ('<div style="color:#15803d;font-size:10.5px;margin-top:2px;">昨' + fmtYuan(a.income.yesterday) + ' · 累<b>' + fmtYuan(a.income.total) + '</b></div>') : '') +
             '<div style="font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml((a.slots || []).join('/')) + '</div>' +
           '</div>';
-        }).join('') + loadMoreHtml;
-
-        if ($('btnLoadMoreDrafts')) {
-          $('btnLoadMoreDrafts').onclick = function () {
-            draftPageLimit += 8;
-            renderModule3Drafts();
-          };
-        }
-        if ($('btnLoadAllDrafts')) {
-          $('btnLoadAllDrafts').onclick = function () {
-            draftPageLimit = filtered.length;
-            renderModule3Drafts();
-          };
-        }
+        }).join('');
 
         grid.querySelectorAll('[data-pick-acc]').forEach(function (el) {
           el.onclick = function () {
@@ -2035,7 +2024,7 @@
             : '';
           return '<div class="draft-card" style="margin-bottom:8px;padding:9px 10px;">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
-              '<div style="min-width:0;"><strong>' + escapeHtml(clean) + '</strong> <span style="font-size:11px;color:var(--muted);">今日 <b>' + a.todayPublished + '/' + a.dailyLimit + '</b> 篇</span>' + maxDoneBadge + '</div>' +
+              '<div style="min-width:0;display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><strong>' + escapeHtml(clean) + '</strong> ' + fmtAdBadgeHtml(a) + ' <span style="font-size:11px;color:var(--muted);">今日 <b>' + a.todayPublished + '/' + a.dailyLimit + '</b> 篇</span>' + maxDoneBadge + '</div>' +
               '<button type="button" class="pill-btn ' + (isOn ? 'sage' : '') + '" style="padding:3px 9px;font-size:11px;" data-toggle-sched="' + escapeHtml(a.id) + '" data-sched-next="' + (isOn ? 'false' : 'true') + '">' +
                 (isOn ? '自动：开' : '自动：关') +
               '</button>' +
@@ -2047,20 +2036,7 @@
                 '</div>'
               : '<div style="font-size:11px;color:var(--ochre);margin-top:6px;">待扫码激活</div>') +
           '</div>';
-        }).join('') + loadMoreHtml;
-
-        if ($('btnLoadMoreDrafts')) {
-          $('btnLoadMoreDrafts').onclick = function () {
-            draftPageLimit += 8;
-            renderModule3Drafts();
-          };
-        }
-        if ($('btnLoadAllDrafts')) {
-          $('btnLoadAllDrafts').onclick = function () {
-            draftPageLimit = filtered.length;
-            renderModule3Drafts();
-          };
-        }
+        }).join('');
 
         list.querySelectorAll('[data-toggle-sched]').forEach(function (btn) {
           btn.onclick = function () {
@@ -3568,31 +3544,18 @@
 
           return '<div class="draft-card">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-              '<strong>' + escapeHtml(clean) + '</strong>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong>' + escapeHtml(clean) + '</strong> ' + fmtAdBadgeHtml(a) + '</div>' +
               '<span class="badge ' + stCls + '">' + stTxt + '</span>' +
             '</div>' +
             '<div class="health-grid">' +
               '<div class="health-kpi"><b>' + (h.creditScore !== null && h.creditScore !== undefined ? (h.creditScore + '分') : '--') + '</b>信用分</div>' +
-              '<div class="health-kpi"><b>' + (h.articleMonetization ? '✅ 已开' : '未开') + '</b>文章/微头条收益</div>' +
+              '<div class="health-kpi"><b>' + (h.articleMonetization ? '✅ 100%挂起' : (h.rightsFrozen ? '🔒 已冻结' : '⏳ 待解锁')) + '</b>广告创作收益</div>' +
               '<div class="health-kpi"><b>' + escapeHtml(h.balanceText || '--') + '</b>可提现余额</div>' +
             '</div>' +
             '<div style="font-size:11.5px;color:#475569;">🎁 图文赞赏：' + escapeHtml(h.appreciationHint || '--') + '</div>' +
             alertsHtml +
           '</div>';
-        }).join('') + loadMoreHtml;
-
-        if ($('btnLoadMoreDrafts')) {
-          $('btnLoadMoreDrafts').onclick = function () {
-            draftPageLimit += 8;
-            renderModule3Drafts();
-          };
-        }
-        if ($('btnLoadAllDrafts')) {
-          $('btnLoadAllDrafts').onclick = function () {
-            draftPageLimit = filtered.length;
-            renderModule3Drafts();
-          };
-        }
+        }).join('');
       }
 
       // MODULE 5: Daily 23:30 Trend Review & One-Click Strategy Adoption
@@ -3632,20 +3595,7 @@
             (a.nextActions && a.nextActions.length ? '<div style="font-size:11.5px;color:var(--primary-deep);margin-bottom:7px;">🎯 ' + escapeHtml(a.nextActions[0]) + '</div>' : '') +
             (winProvs ? '<button type="button" class="btn soft" style="width:100%;padding:6px 10px;" data-adopt-prov="' + escapeHtml(a.accountId) + '">✅ 一键采纳胜出省权重（' + escapeHtml(winProvs) + '）</button>' : '') +
           '</div>';
-        }).join('') + loadMoreHtml;
-
-        if ($('btnLoadMoreDrafts')) {
-          $('btnLoadMoreDrafts').onclick = function () {
-            draftPageLimit += 8;
-            renderModule3Drafts();
-          };
-        }
-        if ($('btnLoadAllDrafts')) {
-          $('btnLoadAllDrafts').onclick = function () {
-            draftPageLimit = filtered.length;
-            renderModule3Drafts();
-          };
-        }
+        }).join('');
 
         wrap.querySelectorAll('[data-adopt-prov]').forEach(function (btn) {
           btn.onclick = function () {

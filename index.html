@@ -11307,8 +11307,10 @@
             var sd0 = sa0.daily && todayKey ? sa0.daily[todayKey] : null;
             var isPendingAcc = sa0.status === 'pending_login' || sa0.status === 'NO_PROFILE';
             var isNeedLoginAcc = sa0.status === 'NEED_LOGIN';
+            var adM0 = sa0.adMonetization || null;
+            var adShort0 = adM0 ? (adM0.enabled ? (' · 广告挂起' + (adM0.rate || 100) + '%') : (adM0.creditScore && adM0.creditScore <= 60 ? ' · 60分无广告' : ' · 待解锁广告')) : '';
             var sTag = (!isPendingAcc && !isNeedLoginAcc)
-              ? ('今日 ' + (sd0 ? sd0.total : 0) + '/30 篇 · ' + fmtNum(sd0 ? sd0.reads : 0) + ' 读')
+              ? ('今日 ' + (sd0 ? sd0.total : 0) + '/' + (sa0.dailyLimit || 30) + ' 篇 · ' + fmtNum(sd0 ? sd0.reads : 0) + ' 读' + adShort0)
               : (isNeedLoginAcc ? '⚠️ 登录过期需重扫' : '待扫码绑定');
             selOpts += '<option value="' + escapeHtml(sa0.id) + '"' + (anSelectedAccount === sa0.id ? ' selected' : '') + '>' + escapeHtml(sClean + '（' + sTag + '）') + '</option>';
           }
@@ -11357,9 +11359,17 @@
             var lastPubTxt = a.lastPublishTimeToday ? ('最近 ' + a.lastPublishTimeToday) : (tCount > 0 ? '今日已发' : '今日未发');
             var slotsStr = Array.isArray(a.slots) && a.slots.length ? a.slots.join('/') : '--';
             var nextSlotTxt = a.nextSlot ? ('下档 ' + a.nextSlot) : ('排期 ' + slotsStr);
+            var adM = a.adMonetization || null;
+            var adPillHtml = adM
+              ? (adM.enabled
+                  ? '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:10px;font-weight:800;">💰 广告挂起 ' + (adM.rate || 100) + '%</span>'
+                  : (adM.creditScore && adM.creditScore <= 60
+                      ? '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:10px;font-weight:700;">🔒 60分无广告</span>'
+                      : '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fffbeb;border:1px solid #fde68a;color:#b45309;font-size:10px;font-weight:700;">⏳ 待解锁广告</span>'))
+              : '';
             return '<div class="an-acc-mini' + (isCur ? ' active' : '') + '" data-an-acc-card="' + escapeHtml(a.id) + '">' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;">' +
-                '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + ' <span style="font-weight:500;color:#64748b;font-size:10.5px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;flex-wrap:wrap;">' +
+                '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + adPillHtml + ' <span style="font-weight:500;color:#64748b;font-size:10px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
                 '<span class="an-status-pill ' + pillCls + '">' + pillTxt + '</span>' +
               '</div>' +
               '<div style="color:#475569;">今日 <b>' + tCount + '/' + (a.dailyLimit || 30) + '</b>篇 · 阅读 <b>' + fmtNum(tReads) + '</b> · 展现 <b>' + fmtNum(tImp) + '</b>' + (a.income ? (' · <span style="color:#15803d;">累¥' + Number(a.income.total || 0).toFixed(2) + '</span>') : '') + '</div>' +
@@ -11521,7 +11531,7 @@
         }
 
         var avgCtr = totals.impressions > 0 ? (totals.reads / totals.impressions * 100).toFixed(2) + '%' : '0.00%';
-        var incSum = (anStats && anStats.incomeSummary) || null;
+        var incSum = (analyticsData && analyticsData.incomeSummary) || null;
         var incKpiHtml = incSum
           ? ('<div class="an-kpi"><div class="an-kpi-val" style="color:#15803d;">¥' + Number(incSum.totalAllAccounts || 0).toFixed(2) + '</div><div class="an-kpi-lbl">累计总收益</div></div>' +
              '<div class="an-kpi"><div class="an-kpi-val" style="color:#1d4ed8;">¥' + Number(incSum.yesterdayAllAccounts || 0).toFixed(2) + '</div><div class="an-kpi-lbl">昨日收益(' + (incSum.yesterdayDate || '昨日').slice(5) + ')</div></div>')
@@ -11775,7 +11785,7 @@
             '</div>' +
             '<div style="font-size:11px;color:#64748b;margin-top:4px;">定位：' + escapeHtml(a.role || '') + ' · 排期：' + escapeHtml((a.slots || []).join(' / ')) + '</div>' +
             (isActive
-              ? ('<div style="font-size:11px;color:#475569;margin-top:4px;">今日发文：<strong>' + (todayObj ? todayObj.total : 0) + '/30</strong> · 已追踪：' + (a.totalTrackedArticles || 0) + '篇' + (topRegs ? ' · 主力省：' + escapeHtml(topRegs) : '') + '</div>')
+              ? ('<div style="font-size:11px;color:#475569;margin-top:4px;">今日发文：<strong>' + (todayObj ? todayObj.total : 0) + '/' + (a.dailyLimit || 30) + '</strong> · 已追踪：' + (a.totalTrackedArticles || 0) + '篇' + (topRegs ? ' · 主力省：' + escapeHtml(topRegs) : '') + '</div>')
               : sugHtml) +
           '</div>';
         }).join('');

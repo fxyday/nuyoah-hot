@@ -57,10 +57,11 @@
     }
     .topbar a {
       text-decoration: none; color: var(--muted); font-size: 12.5px; font-weight: 600;
-      padding: 6px 12px; border-radius: 999px; background: var(--card);
+      padding: 6px 13px; border-radius: 999px; background: var(--card);
       box-shadow: 0 0 0 1px rgba(34, 28, 23, 0.08);
+      white-space: nowrap; flex-shrink: 0;
     }
-    .topbar-badge { font-family: Georgia, serif; font-size: 11px; letter-spacing: 1.5px; color: var(--gold); font-weight: 700; }
+    .topbar-badge { font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 1.3px; color: var(--gold); font-weight: 700; text-align: right; }
 
     .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 16px; }
     .hero { margin-bottom: 18px; }
@@ -221,8 +222,9 @@
             ${t.outcomes.map((o, oi) => `
               <article class="res-card">
                 <div class="res-art">
-                  <img src="${o.img}" alt="${o.name}" loading="lazy" />
-                  <div class="res-art-veil"></div>
+                  ${o.img
+                    ? `<img src="${o.img}" alt="${o.name}" loading="lazy" /><div class="res-art-veil"></div>`
+                    : `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:#FAF8F4;color:#8E7F70;"><span style="font-family:Georgia,serif;font-size:10px;letter-spacing:2px;color:#B88B4A;margin-bottom:6px;">C.R.A.F.T. ZERO-DUPLICATE QUEUE</span><strong style="font-size:13.5px;color:#352C24;font-weight:600;">独立专属纯白水彩插画精绘排期中</strong><small style="font-size:11.5px;margin-top:4px;">严守零雷同红线，绝不复用其他结局配图</small></div>`}
                   <span class="res-no">RESULT ${String(oi + 1).padStart(2, '0')} / ${String(t.count).padStart(2, '0')}</span>
                 </div>
                 <div class="res-body">

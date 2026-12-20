@@ -1249,15 +1249,13 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
   function isCoupleTest(){ return /reunion|crush|lovebrain|attachment|houhui|couple/i.test(location.pathname + ' ' + document.title); }
 
   function pickWhiteArt(label){
-    var s = (location.pathname + ' ' + label).toLowerCase();
-    if(isCoupleTest()){
-      if(/慢|暖|治愈|炉|安全|稳|松弛|依恋|温柔/.test(s)) return { src:'./art/white-couple-cozy.jpg', cap:'水彩棉纸 · 午后茶香双人绘', gift:'拥有让人瞬间卸下防备的松弛陪伴感', rx:'留一点不急着解释的空白时间，轻轻握住彼此的手' };
-      return { src:'./art/white-couple-sweet.jpg', cap:'水彩棉纸 · 樱风暖金双人绘', gift:'对微小心动与善意极其敏锐，自带温柔感染力', rx:'把平时咽回心里的那句偏爱，今天大方说出口' };
-    }
-    if(/city|城市|自由|漫游|边界|山风|青苔|独立|清醒|探索/.test(s)){
-      return { src:'./art/white-solo-explorer.jpg', cap:'水彩棉纸 · 清风漫游单人绘', gift:'内心拥有清晰的秩序与不被裹挟的自由边界', rx:'允许自己偶尔放慢脚步，去没有计划的街角走走' };
-    }
-    return { src:'./art/white-solo-dreamer.jpg', cap:'水彩棉纸 · 晨光手记单人绘', gift:'细腻、审美敏锐，能从日常微光里读出深层诗意', rx:'今晚合上手机半小时，把一个只取悦自己的念头写进纸里' };
+    var s = String(label || '');
+    if(/炉火|烘焙/.test(s)) return { src:'./art/witch-01-hearth.jpg', cap:'唯一精绘 01/06 · 炉火烘焙女巫', gift:'擅长把平凡日子过出热气腾腾的治愈安全感', rx:'今天给自己烤一片吐司或泡一杯热茶，慢享十分钟暖意' };
+    if(/潮汐|星象/.test(s)) return { src:'./art/witch-02-tide.jpg', cap:'唯一精绘 02/06 · 潮汐星象女巫', gift:'直觉敏锐如星盘，总能在喧嚣前感知暗涌与温柔', rx:'不必替他人消化情绪，今晚留出独处时间听海风与轻音乐' };
+    if(/藏书|秘语/.test(s)) return { src:'./art/witch-03-archive.jpg', cap:'唯一精绘 03/06 · 藏书阁秘语女巫', gift:'深度思考与秩序感出众，一针见血看见事物本质', rx:'把脑海里反复琢磨的一个灵感落笔写进纸页，它会慢慢发芽' };
+    if(/山风|行旅/.test(s)) return { src:'./art/witch-04-wind.jpg', cap:'唯一精绘 04/06 · 山风行旅女巫', gift:'不被框架束缚的自由灵魂，自带清爽轻盈的生命力', rx:'周末换一条没走过的小路散步，允许意外风景闯进计划' };
+    if(/青苔|草药/.test(s)) return { src:'./art/witch-05-moss.jpg', cap:'唯一精绘 05/06 · 青苔草药女巫', gift:'沉静务实的疗愈力，像森林青苔一样温柔兜住身边人', rx:'照料别人之前，先给自己的小盆栽和内心浇一点清水' };
+    return { src:'./art/witch-06-dew.jpg', cap:'唯一精绘 06/06 · 晨露镜影女巫', gift:'通透清澈的审美洞察力，一眼看穿虚浮保留真诚', rx:'对镜子里的自己笑一下，你的坦诚本来就很闪耀' };
   }
 
   function injectWhiteEditorial(){

@@ -240,11 +240,6 @@
 
           <div id="popupBookCanvasHost"></div>
 
-          <div class="vocab-pop" id="vocabPop">
-            <strong id="vocabTitle">👆 旋转 3D 立体书，点击任意小物件</strong>
-            <small id="vocabDesc">小青鸟、红瓦木屋、大橡树、胡萝卜菜园、小木桶都可以点哦！</small>
-          </div>
-
           <div class="stage-hud-pill">
             <button type="button" class="hud-mini" id="hudOrbitBtn">环视</button>
             <button type="button" class="hud-mini" id="hudResetBtn">重置</button>
@@ -253,16 +248,31 @@
           </div>
         </div>
 
-        <!-- 右侧：温暖多语种朗读 + 儿童记忆力训练 -->
+        <!-- 右侧：温暖多语种朗读 + 儿童记忆力训练 + C.R.A.F.T. 匠心档案 -->
         <aside class="side-col">
+          <div class="panel-card" style="padding:13px 16px;">
+            <div style="font-size:11px;letter-spacing:1.6px;color:var(--gold);font-family:Georgia,serif;font-weight:700;margin-bottom:3px;">INTERACTIVE DISCOVERY · 3D 物件词卡</div>
+            <strong id="vocabTitle" style="display:block;font-size:14.5px;color:var(--ink);">旋转 3D 立体书，点击任意小物件听双语词卡</strong>
+            <small id="vocabDesc" style="display:block;font-size:12px;color:var(--muted);margin-top:3px;">当前展示 6 册精雕旗舰（已清除敷衍方块场景，其余 24 册按 C.R.A.F.T. 逐册复刻）</small>
+          </div>
+
           <div class="panel-card">
-            <div class="panel-kicker" id="panelSeriesNo">SERIES 01 · 4-LANGUAGE READING</div>
-            <h2 class="serif panel-title" id="panelTitle">纸上花园 · 红瓦木屋</h2>
+            <div class="panel-kicker" id="panelSeriesNo">MASTERWORK 01 · 4-LANGUAGE READING</div>
+            <h2 class="serif panel-title" id="panelTitle">01 · 雕花八音盒旋转木马</h2>
             <div class="story-lines" id="storyLines"></div>
             <div class="action-row">
-              <button type="button" class="btn-forest" id="readAllBtn">🔊 温暖朗读整页故事</button>
-              <button type="button" class="btn-warm" id="stopReadBtn">⏹ 停止</button>
+              <button type="button" class="btn-forest" id="readAllBtn">温暖朗读整页故事</button>
+              <button type="button" class="btn-warm" id="stopReadBtn">停止</button>
             </div>
+          </div>
+
+          <div class="panel-card" id="craftDossierCard" style="background:#FFFFFF;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;">
+              <div class="panel-kicker" style="margin:0;">C.R.A.F.T. DESIGN DOSSIER · 匠心自评档案</div>
+              <span id="craftScoreBadge" style="font-family:Georgia,serif;font-size:13px;font-weight:700;color:#1D4536;">自评 95 / 100</span>
+            </div>
+            <img id="craftCoverImg" src="../curator/assets/covers/cover-carousel-3d.jpg" alt="概念参考封面" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block;" />
+            <div id="craftBody" style="font-size:12px;color:#4B4239;line-height:1.68;display:grid;gap:5px;"></div>
           </div>
 
           <div class="panel-card">
@@ -583,7 +593,7 @@
         box.appendChild(btn);
       });
       const ub = document.getElementById('unlockBtn');
-      if (ub) ub.textContent = `全套 30 册已开放`;
+      if (ub) ub.textContent = `6 册精雕旗舰`;
     }
 
     function renderLangTabs() {
@@ -640,7 +650,21 @@
       document.getElementById('stageSeriesSub').textContent = `${s.seriesNo} · ${s.pageText.rightTitle.toUpperCase()}`;
       document.getElementById('panelSeriesNo').textContent = `${s.seriesNo} · ${m.tag}`;
       document.getElementById('panelTitle').textContent = m.name;
-      document.getElementById('memStars').textContent = `⭐ ${stars}`;
+      document.getElementById('memStars').textContent = `★ ${stars}`;
+      const uniq = getUniqueObjects(s);
+      document.getElementById('vocabTitle').textContent = `轻触 3D 模型探索：${uniq.map(([,o]) => o[curLang].word).join(' · ')}`;
+      document.getElementById('vocabDesc').textContent = `支持 360° 拖拽、合书零穿模与四语种真人音频朗读。`;
+      if (s.craft) {
+        document.getElementById('craftScoreBadge').textContent = `自评 ${s.craft.score} / 100`;
+        if (s.coverImg) document.getElementById('craftCoverImg').src = s.coverImg;
+        document.getElementById('craftBody').innerHTML = `
+          <div><strong>耗时：</strong>${s.craft.time}</div>
+          <div><strong>What（做的是什么）：</strong>${s.craft.what}</div>
+          <div><strong>Why（设计意义）：</strong>${s.craft.why}</div>
+          <div><strong>How（复刻流程）：</strong>${s.craft.how}</div>
+          <div><strong>细节密度：</strong>${s.craft.details}</div>
+        `;
+      }
 
       const linesBox = document.getElementById('storyLines');
       linesBox.innerHTML = '';

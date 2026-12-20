@@ -935,196 +935,189 @@ function buildBrickFireplaceDiorama() {
   return { root, animRefs };
 }
 
-function buildThemedChildrenDiorama(cfg) {
+// ============================================================================
+// 场景 05：《1:1 复刻封面级 · 雕花八音盒旋转木马》（12瓣粉白条纹顶棚 + 6匹多部位精雕木马 + 阶梯底座 + 4盏复古路灯 + 柔和玫瑰丛）
+// ============================================================================
+function buildSculptedCarouselHorse(coatHex, maneHex, saddleHex) {
+  const horse = new THREE.Group();
+  const coat = flatMat(coatHex, { roughness: 0.72 });
+  const mane = flatMat(maneHex, { roughness: 0.78 });
+  const gold = flatMat(saddleHex, { roughness: 0.38, metalness: 0.35 });
+  const hoof = flatMat(0x6e5440, { roughness: 0.8 });
+
+  // 1. 躯干（带胸膛与臀部弧度，绝非呆板方块）
+  const chest = new THREE.Mesh(new THREE.DodecahedronGeometry(0.145, 0), coat);
+  chest.scale.set(0.76, 0.88, 1.48); chest.position.set(0, 0.02, 0); horse.add(chest);
+  const croup = new THREE.Mesh(new THREE.DodecahedronGeometry(0.125, 0), coat);
+  croup.scale.set(0.74, 0.86, 1.05); croup.position.set(0, 0.03, -0.15); horse.add(croup);
+
+  // 2. 昂扬弯曲的马颈 + 精致多面体马首与吻部 + 双耳
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.092, 0.24, 6), coat);
+  neck.position.set(0, 0.16, 0.17); neck.rotation.x = 0.44; horse.add(neck);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.21, 5), coat);
+  head.position.set(0, 0.24, 0.27); head.rotation.x = 2.05; horse.add(head);
+  [-0.032, 0.032].forEach(ex => {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.055, 4), coat);
+    ear.position.set(ex, 0.31, 0.21); ear.rotation.x = -0.2; horse.add(ear);
+  });
+
+  // 3. 飘逸鬃毛与蓬松马尾
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.036, 0), mane);
+    m.position.set(0, 0.27 - i * 0.055, 0.19 - i * 0.035);
+    horse.add(m);
+  }
+  const tail1 = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.22, 5), mane);
+  tail1.position.set(0, -0.02, -0.28); tail1.rotation.x = -0.58; horse.add(tail1);
+
+  // 4. 金色雕花马鞍与鞍垫
+  const blanket = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.118, 0.18, 7), gold);
+  blanket.rotation.x = Math.PI / 2; blanket.scale.set(0.95, 1, 0.72); blanket.position.set(0, 0.055, -0.02);
+  horse.add(blanket);
+
+  // 5. 四条跃起奔跑姿态的马腿与马蹄
+  const legSpecs = [
+    [-0.062, -0.10, 0.14, -0.55], [0.062, -0.09, 0.12, -0.25],   // 前腿微抬跃起
+    [-0.062, -0.11, -0.16, 0.32], [0.062, -0.11, -0.14, 0.15]    // 后腿蹬伸
+  ];
+  legSpecs.forEach(([lx, ly, lz, rx]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.016, 0.24, 5), coat);
+    leg.position.set(lx, ly, lz); leg.rotation.x = rx;
+    const hf = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.022, 0.035, 5), hoof);
+    hf.position.set(lx, ly - 0.11, lz + Math.sin(rx) * 0.11);
+    horse.add(leg, hf);
+  });
+
+  return horse;
+}
+
+function buildMusicBoxCarouselDiorama() {
   const root = new THREE.Group();
-  const animRefs = { smokes: [] };
+  const animRefs = { smokes: [], carouselHorses: [] };
 
-  // 基地地形（草地 / 雪地 / 沙洲 / 水塘 / 森林）
-  const baseCol = cfg.ground || 0x8cb369;
-  const mound = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.85, 0.14, 14), flatMat(baseCol));
-  mound.position.set(0, 0.07, -0.08); mound.receiveShadow = true;
-  root.add(mound);
+  const creamMat = flatMat(0xfbf4e6, { roughness: 0.82 });
+  const pinkMat = flatMat(0xe5a0b0, { roughness: 0.78 });
+  const goldMat = flatMat(0xdcb878, { roughness: 0.36, metalness: 0.38 });
+  const bulbMat = flatMat(0xfff6cf, { emissive: 0xffc64a, emissiveIntensity: 1.5 });
 
-  if (cfg.water) {
-    const pond = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.15, 0.04, 14), flatMat(cfg.water, { roughness: 0.22, emissive: cfg.water, emissiveIntensity: 0.12 }));
-    pond.position.set(0, 0.14, 0.12);
-    root.add(pond);
-  }
+  // 1. 三级八角象牙金边旋转木马阶梯底座 + 左右纸雕小台阶（复刻封面）
+  const base1 = new THREE.Mesh(new THREE.CylinderGeometry(1.56, 1.64, 0.12, 12), creamMat); base1.position.set(0, 0.06, -0.16); base1.receiveShadow = true;
+  const trim1 = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.024, 5, 12), goldMat); trim1.rotation.x = Math.PI / 2; trim1.position.set(0, 0.12, -0.16);
+  const base2 = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.48, 0.14, 12), creamMat); base2.position.set(0, 0.18, -0.16); base2.receiveShadow = true;
+  const trim2 = new THREE.Mesh(new THREE.TorusGeometry(1.44, 0.024, 5, 12), goldMat); trim2.rotation.x = Math.PI / 2; trim2.position.set(0, 0.25, -0.16);
+  root.add(base1, trim1, base2, trim2);
 
-  const hero = new THREE.Group();
-  const bodyCol = cfg.body || 0xf4ead8;
-  const roofCol = cfg.roof || 0xb54334;
-  const trimCol = cfg.trim || 0x5c3e28;
-  const glowCol = cfg.glow || 0xffe29a;
-
-  if (cfg.archetype === 'cabin') {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(1.72, 1.12, 1.48), flatMat(bodyCol)); wall.position.set(0, 0.68, -0.25); wall.castShadow = true;
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.48, 0.96, 4), flatMat(roofCol)); roof.rotation.y = Math.PI / 4; roof.position.set(0, 1.66, -0.25); roof.castShadow = true;
-    const winL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.06), flatMat(glowCol, { emissive: glowCol, emissiveIntensity: 0.75 })); winL.position.set(-0.42, 0.74, 0.50);
-    const winR = winL.clone(); winR.position.x = 0.42;
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.62, 0.07), flatMat(trimCol)); door.position.set(0, 0.46, 0.50);
-    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.66, 0.28), flatMat(0x9a4c3a)); ch.position.set(0.46, 1.94, -0.38);
-    hero.add(wall, roof, winL, winR, door, ch);
-    if (cfg.snow) {
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(1.52, 0.52, 4), flatMat(0xf5f9ff)); cap.rotation.y = Math.PI / 4; cap.position.set(0, 1.94, -0.25);
-      hero.add(cap);
+  // 左右两侧迎宾三阶小台阶
+  [-1, 1].forEach(side => {
+    for (let s = 0; s < 3; s++) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.56 - s * 0.08), creamMat);
+      st.position.set(side * (1.62 + s * 0.14), 0.16 - s * 0.055, 0.42);
+      st.rotation.y = side * -0.45; st.receiveShadow = true;
+      root.add(st);
     }
-  } else if (cfg.archetype === 'treehouse') {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 1.65, 7), flatMat(0x6b452a)); trunk.position.set(0, 0.92, -0.22);
-    const plat = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.02, 0.14, 8), flatMat(0x8c5e3a)); plat.position.set(0, 1.38, -0.22);
-    const hut = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.82, 0.96), flatMat(bodyCol)); hut.position.set(0, 1.84, -0.22);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(0.96, 0.62, 6), flatMat(roofCol)); roof.position.set(0, 2.52, -0.22);
-    const win = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.30, 0.06), flatMat(glowCol, { emissive: glowCol, emissiveIntensity: 0.85 })); win.position.set(0, 1.86, 0.27);
-    hero.add(trunk, plat, hut, roof, win);
-    [[-0.95, 2.38, -0.55, 0.58], [0.95, 2.34, -0.45, 0.55], [0, 2.75, -0.78, 0.62]].forEach(([cx, cy, cz, r], i) => {
-      const cr = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), flatMat(i % 2 ? roofCol : (cfg.accent || 0xff9f38))); cr.position.set(cx, cy, cz);
-      hero.add(cr);
-    });
-  } else if (cfg.archetype === 'bridge') {
-    for (let i = 0; i < 9; i++) {
-      const t = (i / 8) - 0.5;
-      const arch = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.88), flatMat(roofCol));
-      arch.position.set(t * 2.5, 0.24 + Math.cos(t * Math.PI) * 0.62, 0.12);
-      arch.rotation.z = -Math.sin(t * Math.PI) * 0.58;
-      hero.add(arch);
-    }
-    [-1.45, 1.45].forEach((hx, hi) => {
-      const h = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.25 + hi * 0.2, 0.95), flatMat(hi ? 0xf6d59c : bodyCol));
-      h.position.set(hx, 0.78, -0.68);
-      const r = new THREE.Mesh(new THREE.ConeGeometry(0.78, 0.55, 4), flatMat(hi ? 0xd96b43 : roofCol)); r.rotation.y = Math.PI / 4; r.position.set(hx, 1.62 + hi * 0.1, -0.68);
-      hero.add(h, r);
-    });
-  } else if (cfg.archetype === 'windmill') {
-    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.72, 1.95, 8), flatMat(bodyCol)); tower.position.set(0, 1.08, -0.22);
-    const dome = new THREE.Mesh(new THREE.ConeGeometry(0.58, 0.56, 8), flatMat(roofCol)); dome.position.set(0, 2.32, -0.22);
-    const hub = new THREE.Group(); hub.position.set(0, 1.88, 0.28);
-    for (let i = 0; i < 4; i++) {
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.22, 0.04), flatMat(0xf5e5c4));
-      blade.position.set(Math.cos(i * Math.PI / 2) * 0.62, Math.sin(i * Math.PI / 2) * 0.62, 0);
-      blade.rotation.z = i * Math.PI / 2 + Math.PI / 2;
-      hub.add(blade);
-    }
-    hero.add(tower, dome, hub);
-  } else if (cfg.archetype === 'observatory') {
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 1.08, 1.06, 10), flatMat(bodyCol)); base.position.set(0, 0.64, -0.22);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.96, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.52), flatMat(roofCol)); dome.position.set(0, 1.15, -0.22);
-    const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 1.05, 8), flatMat(0xdcb878, { metalness: 0.4, roughness: 0.35 }));
-    scope.position.set(0.42, 1.68, 0.28); scope.rotation.x = 0.75; scope.rotation.z = -0.35;
-    const starRing = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.03, 5, 18), flatMat(glowCol, { emissive: glowCol, emissiveIntensity: 0.9 }));
-    starRing.rotation.x = 1.2; starRing.position.set(0, 1.72, -0.22);
-    hero.add(base, dome, scope, starRing);
-  } else if (cfg.archetype === 'balloon') {
-    const dock = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 0.95, 0.22, 8), flatMat(0x8c6240)); dock.position.set(0, 0.25, -0.2);
-    const basket = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.42), flatMat(0x9e6e42)); basket.position.set(0, 0.95, -0.2);
-    const env = new THREE.Mesh(new THREE.IcosahedronGeometry(0.78, 1), flatMat(roofCol)); env.scale.set(1, 1.16, 1); env.position.set(0, 2.08, -0.2);
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.07, 6, 14), flatMat(glowCol)); band.rotation.x = Math.PI / 2; band.position.set(0, 2.08, -0.2);
-    hero.add(dock, basket, env, band);
-    [[-1.3, 0.4, 0.3], [1.35, 0.52, -0.2], [0.2, 0.36, 1.0]].forEach(([x, y, z]) => {
-      const cl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), flatMat(0xfffdf8)); cl.scale.set(1.4, 0.65, 1.1); cl.position.set(x, y, z);
-      hero.add(cl);
-    });
-  } else if (cfg.archetype === 'carousel') {
-    const deck = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.42, 0.22, 12), flatMat(0xf5ebd8)); deck.position.set(0, 0.22, -0.2);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.65, 8), flatMat(0xdcb878)); pole.position.set(0, 1.08, -0.2);
-    const top = new THREE.Mesh(new THREE.ConeGeometry(1.42, 0.68, 12), flatMat(roofCol)); top.position.set(0, 2.18, -0.2);
-    hero.add(deck, pole, top);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.52, 5), flatMat(0xdcb878));
-      rod.position.set(Math.cos(a) * 0.96, 1.08, -0.2 + Math.sin(a) * 0.96);
-      const pony = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.44), flatMat(i % 2 ? 0xf6b7c6 : 0xfff4e0));
-      pony.position.set(Math.cos(a) * 0.96, 0.72 + (i % 2) * 0.16, -0.2 + Math.sin(a) * 0.96);
-      pony.rotation.y = -a;
-      hero.add(rod, pony);
-    }
-  } else if (cfg.archetype === 'train') {
-    const plat = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.22, 1.1), flatMat(0xd8cbb6)); plat.position.set(0, 0.22, -0.75);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.95), flatMat(roofCol)); roof.position.set(0, 1.38, -0.75);
-    const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.15, 8), flatMat(0x284b5c)); boiler.rotation.z = Math.PI / 2; boiler.position.set(-0.22, 0.58, 0.45);
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.84, 0.68), flatMat(roofCol)); cab.position.set(0.62, 0.74, 0.45);
-    const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.08, 0.42, 7), flatMat(0x2b2725)); stack.position.set(-0.62, 0.98, 0.45);
-    hero.add(plat, roof, boiler, cab, stack);
-  } else if (cfg.archetype === 'tent') {
-    const tent = new THREE.Mesh(new THREE.ConeGeometry(1.18, 1.35, 4), flatMat(bodyCol)); tent.rotation.y = Math.PI / 4; tent.position.set(-0.22, 0.78, -0.35);
-    const fire = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.48, 5), flatMat(0xff7a1a, { emissive: 0xff5a1f, emissiveIntensity: 1.3 })); fire.position.set(0.88, 0.36, 0.48);
-    const flLight = new THREE.PointLight(0xffa438, 1.8, 5); flLight.position.set(0.88, 0.62, 0.48);
-    hero.add(tent, fire, flLight);
-    if (cfg.aurora) {
-      const rib1 = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.09, 6, 18, Math.PI), flatMat(0x3ef0d0, { emissive: 0x3ef0d0, emissiveIntensity: 0.9, transparent: true, opacity: 0.72 }));
-      rib1.position.set(0, 1.45, -0.75);
-      const rib2 = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.07, 6, 18, Math.PI), flatMat(0xf6b7c6, { emissive: 0xf6b7c6, emissiveIntensity: 0.85, transparent: true, opacity: 0.65 }));
-      rib2.position.set(0.18, 1.62, -0.88);
-      hero.add(rib1, rib2);
-    }
-  } else {
-    // 海洋 / 极地 / 庭院 / 码头等自然主角造型
-    const main = new THREE.Mesh(new THREE.DodecahedronGeometry(0.86, 0), flatMat(bodyCol)); main.scale.set(1.3, 0.95, 1.1); main.position.set(0, 0.68, -0.25);
-    const accent = new THREE.Mesh(new THREE.ConeGeometry(0.68, 0.88, 6), flatMat(roofCol)); accent.position.set(0.75, 0.64, -0.52);
-    const lantern = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), flatMat(glowCol, { emissive: glowCol, emissiveIntensity: 1.3 })); lantern.position.set(-0.68, 1.18, 0.45);
-    hero.add(main, accent, lantern);
-  }
-  root.add(tagInteractive(hero, 'house'));
-
-  // 周边树丛 / 花簇 / 漂浮微缩点缀
-  const nature = new THREE.Group();
-  const treeCol = cfg.tree || 0x3d7d5e;
-  [[-1.68, 0.14, 0.25, 0.92], [1.68, 0.14, 0.18, 0.86], [-1.35, 0.14, -1.05, 1.04], [1.45, 0.14, -0.95, 0.96]].forEach(([tx, ty, tz, sc], idx) => {
-    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.42, 5), flatMat(0x6e4a2e)); tr.position.set(tx, ty + 0.20, tz);
-    const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.38 * sc, 0.72 * sc, 6), flatMat(idx % 2 ? treeCol : (cfg.tree2 || 0x4f9470))); c1.position.set(tx, ty + 0.64, tz);
-    const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.28 * sc, 0.56 * sc, 6), flatMat(cfg.tree2 || 0x5ca67c)); c2.position.set(tx, ty + 0.98, tz);
-    nature.add(tr, c1, c2);
   });
-  root.add(tagInteractive(nature, 'tree'));
 
-  const props = new THREE.Group();
-  const fCols = cfg.blooms || [0xf6b7c6, 0xffd93d, 0xff7a1a];
-  [[-1.02, 0.14, 0.88], [1.05, 0.14, 0.86], [0, 0.14, 1.18]].forEach(([px, py, pz], i) => {
-    props.add(buildLushFlowerBed(px, py, pz, [fCols[i % fCols.length], fCols[(i + 1) % fCols.length], 0xfff5e4], 0.78));
+  // 2. 缓慢旋转的八音盒主转盘组（中柱 + 12 瓣粉白条纹顶棚 + 6 匹精雕木马）
+  const rotor = new THREE.Group();
+  rotor.position.set(0, 0.25, -0.16);
+
+  // 2a. 香槟金浮雕八角中柱
+  const colCore = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 1.68, 8), creamMat); colCore.position.y = 0.84; rotor.add(colCore);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.68, 0.05), goldMat);
+    rib.position.set(Math.cos(a) * 0.34, 0.84, Math.sin(a) * 0.34); rib.rotation.y = -a;
+    rotor.add(rib);
+  }
+  const colCap = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.34, 0.14, 8), goldMat); colCap.position.y = 1.66; rotor.add(colCap);
+
+  // 2b. 12 瓣交替樱粉与象牙白条纹锥形大顶棚（逐瓣拼合，还原封面条纹！）
+  const segCount = 12;
+  const segArc = (Math.PI * 2) / segCount;
+  for (let i = 0; i < segCount; i++) {
+    const wedgeGeo = new THREE.ConeGeometry(1.56, 0.82, 2, 1, false, i * segArc, segArc);
+    const wedge = new THREE.Mesh(wedgeGeo, i % 2 === 0 ? pinkMat : creamMat);
+    wedge.position.y = 2.28; wedge.castShadow = true;
+    rotor.add(wedge);
+
+    // 檐口围裙与金色菱形浮雕徽章 + 暖琥珀小灯珠
+    const a = (i + 0.5) * segArc;
+    const valance = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.22, 0.05), i % 2 === 0 ? pinkMat : creamMat);
+    valance.position.set(Math.cos(a) * 1.48, 1.78, Math.sin(a) * 1.48);
+    valance.rotation.y = -a + Math.PI / 2;
+    rotor.add(valance);
+
+    const crest = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), goldMat);
+    crest.scale.set(0.65, 1.35, 0.45);
+    crest.position.set(Math.cos(i * segArc) * 1.54, 1.78, Math.sin(i * segArc) * 1.54);
+    crest.rotation.y = -i * segArc;
+    rotor.add(crest);
+
+    const bulb = new THREE.Mesh(new THREE.OctahedronGeometry(0.042, 0), bulbMat);
+    bulb.position.set(Math.cos(a) * 1.52, 1.68, Math.sin(a) * 1.52);
+    rotor.add(bulb);
+  }
+  const crownRing = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.036, 6, 24), goldMat);
+  crownRing.rotation.x = Math.PI / 2; crownRing.position.y = 1.90; rotor.add(crownRing);
+  const topSpire = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.34, 6), goldMat); topSpire.position.y = 2.82; rotor.add(topSpire);
+
+  // 顶部柔光点光源照亮 6 匹旋转木马
+  const canopyGlow = new THREE.PointLight(0xffd782, 1.8, 6.2); canopyGlow.position.set(0, 1.55, 0); rotor.add(canopyGlow);
+
+  // 2c. 6 匹不同柔和粉彩色精雕旋转木马（每匹 11 个独立解剖造型零件 + 独立上下起伏动画！）
+  const horsePalettes = [
+    [0xfffdf8, 0xe8d5b8, 0xdcb878], // 奶油白马
+    [0xf2b5c4, 0xfff0f4, 0xe8c474], // 樱花粉马
+    [0xcbb2e0, 0xf2e8fa, 0xdcb878], // 淡薰衣草马
+    [0xf7d9b8, 0xfff5e8, 0xd99b56], // 香槟奶糖马
+    [0xd2e6f2, 0xf4fafd, 0xdcb878], // 冰青微风马
+    [0xf4c4b4, 0xfff1eb, 0xe2b462]  // 蜜桃奶油马
+  ];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const rx = Math.cos(a) * 1.04;
+    const rz = Math.sin(a) * 1.04;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.72, 6), goldMat);
+    pole.position.set(rx, 0.86, rz);
+    rotor.add(pole);
+
+    const h = buildSculptedCarouselHorse(...horsePalettes[i]);
+    const baseY = 0.66 + (i % 2) * 0.14;
+    h.position.set(rx, baseY, rz);
+    h.rotation.y = -a; // 沿着切线方向奔跑！
+    rotor.add(h);
+    animRefs.carouselHorses.push({ mesh: h, baseY, phase: i * 1.05 });
+  }
+  animRefs.carouselRotor = rotor;
+  root.add(tagInteractive(rotor, 'house'));
+
+  // 3. 四角复古暖光公园路灯 + 柔和粉玫瑰花丛（复刻封面氛围）
+  const gardenGrp = new THREE.Group();
+  const lanternPos = [[-1.68, 0.06, 0.92], [-2.05, 0.06, 0.12], [1.68, 0.06, 0.92], [2.05, 0.06, 0.12]];
+  lanternPos.forEach(([lx, ly, lz]) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.036, 0.78, 6), flatMat(0x3a322d));
+    post.position.set(lx, ly + 0.39, lz);
+    const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), bulbMat);
+    lamp.position.set(lx, ly + 0.82, lz);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.09, 6), flatMat(0x3a322d));
+    cap.position.set(lx, ly + 0.90, lz);
+    gardenGrp.add(post, lamp, cap);
   });
-  root.add(tagInteractive(props, 'garden'));
+  [[-1.36, 0.05, 1.02], [-1.92, 0.05, -0.35], [1.36, 0.05, 1.02], [1.92, 0.05, -0.35]].forEach(([fx, fy, fz], i) => {
+    gardenGrp.add(buildLushFlowerBed(fx, fy, fz, [0xe694a4, 0xf7c5d0, 0xfff2e6], 0.94));
+  });
+  root.add(tagInteractive(gardenGrp, 'garden'));
 
   return { root, animRefs };
 }
 
-const EXTRA_SCENES = {
-  b01: { coverColor: 0x1d4536, coverHexStr: '#1D4536', build: buildCottageGardenDiorama },
-  b02: { coverColor: 0x264a3e, coverHexStr: '#264A3E', build: buildGlasshouseWeddingDiorama },
-  b03: { coverColor: 0x182b44, coverHexStr: '#182B44', build: () => buildThemedChildrenDiorama({ archetype:'cabin', ground:0xeaf4fc, body:0x8c5a3c, roof:0x4b6a8a, glow:0xffd966, snow:true, tree:0x2b5d5a, tree2:0x56a3b8, blooms:[0x56ccf2,0xf0f7ff,0xffd93d] }) },
-  b04: { coverColor: 0x6b2f1f, coverHexStr: '#6B2F1F', build: () => buildThemedChildrenDiorama({ archetype:'treehouse', ground:0x9c8248, body:0xe8cba2, roof:0xd95626, accent:0xffb91e, tree:0xc94e22, tree2:0xe69f24, blooms:[0xff7a1a,0xffd93d,0xef476f] }) },
-  b05: { coverColor: 0x5c3648, coverHexStr: '#5C3648', build: () => buildThemedChildrenDiorama({ archetype:'bridge', ground:0x7aa374, water:0x3ef0d0, body:0xfaf2e8, roof:0xe88ca2, tree:0xf6b7c6, tree2:0xffd4df, blooms:[0xf6b7c6,0xfff5f8,0xffd93d] }) },
-  b06: { coverColor: 0x1f3856, coverHexStr: '#1F3856', build: buildHarborLighthouseDiorama },
-  b07: { coverColor: 0x203952, coverHexStr: '#203952', build: () => buildThemedChildrenDiorama({ archetype:'cabin', ground:0xeef6fc, body:0x7a5035, roof:0xb54334, snow:true, tree:0x285948, tree2:0x3c7a62, blooms:[0x56ccf2,0xffd93d,0xfff8e2] }) },
-  b08: { coverColor: 0x174863, coverHexStr: '#174863', build: () => buildThemedChildrenDiorama({ archetype:'bridge', ground:0xd9ccb8, water:0x0ea5e9, body:0xf6b79c, roof:0xc8553d, tree:0x3b7a5e, tree2:0x529978, blooms:[0xff7a1a,0xffd93d,0xf6b7c6] }) },
-  b09: { coverColor: 0x735224, coverHexStr: '#735224', build: () => buildThemedChildrenDiorama({ archetype:'windmill', ground:0xa3ad58, body:0xf4e8d2, roof:0xb84a32, tree:0x4b7c47, tree2:0x689c52, blooms:[0xffd93d,0xe69f24,0xff7a1a] }) },
-  b10: { coverColor: 0x1f4536, coverHexStr: '#1F4536', build: () => buildThemedChildrenDiorama({ archetype:'carousel', ground:0xdcd3c4, roof:0x1f5c48, tree:0x487a52, tree2:0x64996b, blooms:[0xf6b7c6,0xffd93d,0xfff5e4] }) },
-  b11: { coverColor: 0x6b3343, coverHexStr: '#6B3343', build: buildBakeryBirthdayDiorama },
-  b12: { coverColor: 0x4a2a20, coverHexStr: '#4A2A20', build: buildBrickFireplaceDiorama },
-  b13: { coverColor: 0x6a3c4e, coverHexStr: '#6A3C4E', build: () => buildThemedChildrenDiorama({ archetype:'cabin', ground:0xd6cbb8, body:0xfff4e8, roof:0xd97a8b, tree:0x3c7d63, tree2:0x559c7f, blooms:[0xf6b7c6,0xffd93d,0xff7a1a,0x56ccf2] }) },
-  b14: { coverColor: 0x3b2c26, coverHexStr: '#3B2C26', build: () => buildThemedChildrenDiorama({ archetype:'train', ground:0x8da372, roof:0xb54334, tree:0x3c6e4b, tree2:0x5a8c62, blooms:[0xffd93d,0xe94e1b,0xf6b7c6] }) },
-  b15: { coverColor: 0x5c3c24, coverHexStr: '#5C3C24', build: () => buildThemedChildrenDiorama({ archetype:'cabin', ground:0x9eb372, body:0xf0dfc4, roof:0x2d6a78, tree:0x487d52, tree2:0x6aa368, blooms:[0xff7a1a,0xffd93d,0x56ccf2] }) },
-  b16: { coverColor: 0x131d38, coverHexStr: '#131D38', build: () => buildThemedChildrenDiorama({ archetype:'observatory', ground:0x253554, body:0xeae3d6, roof:0x1e3a6e, glow:0xffd93d, tree:0x1f4552, tree2:0x2f6373, blooms:[0xffd93d,0x56ccf2,0xf6b7c6] }) },
-  b17: { coverColor: 0x142c36, coverHexStr: '#142C36', build: () => buildThemedChildrenDiorama({ archetype:'tent', ground:0x2a5448, body:0xf7ecd8, tree:0x1b4238, tree2:0x2d6354, blooms:[0xffd93d,0xff7a1a,0x3ef0d0] }) },
-  b18: { coverColor: 0x0e2438, coverHexStr: '#0E2438', build: () => buildThemedChildrenDiorama({ archetype:'tent', ground:0xe4f3fc, body:0xf7fbff, aurora:true, tree:0x2b6270, tree2:0x4b8a99, blooms:[0x3ef0d0,0xf6b7c6,0x56ccf2] }) },
-  b19: { coverColor: 0x26486e, coverHexStr: '#26486E', build: () => buildThemedChildrenDiorama({ archetype:'balloon', ground:0xd6ecfa, roof:0xe94e1b, glow:0xffd93d, tree:0x56a3c8, tree2:0x82c4e6, blooms:[0xffd93d,0xf6b7c6,0x56ccf2] }) },
-  b20: { coverColor: 0x0a2e45, coverHexStr: '#0A2E45', build: () => buildThemedChildrenDiorama({ archetype:'nature', ground:0x0c4a6e, water:0x0bc5ea, body:0xffd93d, roof:0xef476f, glow:0x3ef0d0, tree:0x3ef0d0, tree2:0x0ea5e9, blooms:[0xef476f,0xffd93d,0x3ef0d0] }) },
-  b21: { coverColor: 0x143352, coverHexStr: '#143352', build: () => buildThemedChildrenDiorama({ archetype:'nature', ground:0x0ea5e9, water:0x38bdf8, body:0xf0f7ff, roof:0xa5f3fc, glow:0xffd93d, tree:0xcceeff, tree2:0xe6f7ff, blooms:[0x56ccf2,0xf0f7ff,0xffd93d] }) },
-  b22: { coverColor: 0x1d4736, coverHexStr: '#1D4736', build: () => buildThemedChildrenDiorama({ archetype:'cabin', ground:0x76a665, body:0xfaf6ee, roof:0x2b5942, tree:0x2f7d4c, tree2:0x4da362, blooms:[0xffd93d,0xf6b7c6,0xfff5e4] }) },
-  b23: { coverColor: 0x7d4e24, coverHexStr: '#7D4E24', build: () => buildThemedChildrenDiorama({ archetype:'tent', ground:0xe8c47c, water:0x0bc5ea, body:0xd96b43, tree:0x3d7d52, tree2:0x599c68, blooms:[0xff7a1a,0xffd93d,0x3ef0d0] }) },
-  b24: { coverColor: 0x523620, coverHexStr: '#523620', build: () => buildThemedChildrenDiorama({ archetype:'treehouse', ground:0x889e52, body:0xd9a773, roof:0x8c4a26, accent:0xe69f24, tree:0x597d3c, tree2:0x7d9e4a, blooms:[0xff7a1a,0xffd93d,0xf6b7c6] }) },
-  b25: { coverColor: 0x181c3a, coverHexStr: '#181C3A', build: () => buildThemedChildrenDiorama({ archetype:'bridge', ground:0x262c52, water:0xff7a1a, body:0xfffdf5, roof:0x4a4d7c, glow:0xffe57f, tree:0x283059, tree2:0x3d4678, blooms:[0xff7a1a,0xffe57f,0xf6b7c6] }) },
-  b26: { coverColor: 0x6b2f48, coverHexStr: '#6B2F48', build: () => buildThemedChildrenDiorama({ archetype:'carousel', ground:0xf0e4d2, roof:0xd96b84, tree:0x4f8c6e, tree2:0x6eb08c, blooms:[0xf6b7c6,0xffd93d,0x56ccf2] }) },
-  b27: { coverColor: 0x1e3a5c, coverHexStr: '#1E3A5C', build: () => buildThemedChildrenDiorama({ archetype:'observatory', ground:0x3a6e7c, water:0x0ea5e9, body:0xfaf2e4, roof:0xdcb878, glow:0xffe94a, tree:0x2a665e, tree2:0x3e887a, blooms:[0xffd93d,0x3ef0d0,0xf6b7c6] }) },
-  b28: { coverColor: 0x6e3b28, coverHexStr: '#6E3B28', build: () => buildThemedChildrenDiorama({ archetype:'cabin', ground:0xcbb494, body:0xf2e4cf, roof:0xc25838, tree:0x5c7c48, tree2:0x789c5e, blooms:[0xe94e1b,0xffb91e,0xf6b7c6] }) },
-  b29: { coverColor: 0x3b2c1a, coverHexStr: '#3B2C1A', build: () => buildThemedChildrenDiorama({ archetype:'cabin', ground:0xe8dcc8, body:0xfaf3e6, roof:0x3a4e73, glow:0xffd93d, tree:0x4d7d63, tree2:0x6ba382, blooms:[0xffd93d,0xf6b7c6,0x56ccf2] }) },
-  b30: { coverColor: 0x0f1833, coverHexStr: '#0F1833', build: () => buildThemedChildrenDiorama({ archetype:'bridge', ground:0x1b2b4a, water:0x0ea5e9, body:0xffe94a, roof:0xef476f, glow:0xffe94a, tree:0x1d4a4f, tree2:0x2b6e70, blooms:[0xffe94a,0xff88b4,0x3ef0d0] }) }
-};
-
 const DIORAMA_BUILDERS = {
-  cottage: { coverColor: 0x1d4536, coverHexStr: '#1D4536', build: buildCottageGardenDiorama },
-  lighthouse: { coverColor: 0x1f3856, coverHexStr: '#1F3856', build: buildHarborLighthouseDiorama },
-  bakery: { coverColor: 0x6b3343, coverHexStr: '#6B3343', build: buildBakeryBirthdayDiorama },
+  cottage:    { coverColor: 0x1d4536, coverHexStr: '#1D4536', build: buildCottageGardenDiorama },
   glasshouse: { coverColor: 0x264a3e, coverHexStr: '#264A3E', build: buildGlasshouseWeddingDiorama },
-  ...EXTRA_SCENES
+  fireplace:  { coverColor: 0x4a2a20, coverHexStr: '#4A2A20', build: buildBrickFireplaceDiorama },
+  carousel:   { coverColor: 0x6b2f44, coverHexStr: '#6B2F44', build: buildMusicBoxCarouselDiorama },
+  lighthouse: { coverColor: 0x1f3856, coverHexStr: '#1F3856', build: buildHarborLighthouseDiorama },
+  bakery:     { coverColor: 0x6b3343, coverHexStr: '#6B3343', build: buildBakeryBirthdayDiorama }
 };
 
 export function mountPopupBook3D(container, options = {}) {
@@ -1371,6 +1364,14 @@ export function mountPopupBook3D(container, options = {}) {
       }
       if (currentAnimRefs.flame) {
         currentAnimRefs.flame.scale.set(0.75 + Math.sin(t * 12) * 0.08, 1.35 + Math.cos(t * 10) * 0.18, 0.75);
+      }
+      if (currentAnimRefs.carouselRotor) {
+        currentAnimRefs.carouselRotor.rotation.y = t * 0.34;
+      }
+      if (currentAnimRefs.carouselHorses) {
+        currentAnimRefs.carouselHorses.forEach(h => {
+          h.mesh.position.y = h.baseY + Math.sin(t * 2.2 + h.phase) * 0.085;
+        });
       }
     }
 

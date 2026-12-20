@@ -1,85 +1,100 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="cream">
+<html lang="zh-CN" data-theme="ink">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>双人默契与雷区合盘 · 卡通形象互动测评</title>
   <style>
-    :root, [data-theme="cream"] {
-      --bg: #F6F2E9; --card: #FFFDF8; --soft: #EFE8DB; --line: #E2D7C5; --line-s: #CDBCA4;
-      --ink: #2E251E; --muted: #7C6E60; --accent: #1D4536; --gold: #B6884C; --rose: #C87482;
-      --btn: #1D4536; --btn-t: #FAF6EE; --shadow: 0 18px 46px rgba(72, 56, 38, 0.08);
+    :root, [data-theme="ink"] {
+      --bg: #0B1020; --card: rgba(19, 26, 46, 0.86); --soft: rgba(255, 255, 255, 0.045); --line: rgba(255,232,163,.12); --line-s: rgba(255,217,61,.32);
+      --ink: #FAF6EE; --muted: #A9B8D4; --accent: #3EF0D0; --gold: #FFD93D; --rose: #F6B7C6; --ember: #FF7A1A;
+      --btn: linear-gradient(125deg, #FF7A1A, #FFD93D); --btn-t: #1A120A;
+      --shadow: inset 0 0 0 1px rgba(255, 236, 179, 0.12), 0 12px 34px rgba(0, 0, 0, 0.45);
     }
-    [data-theme="ink"] {
-      --bg: #0F1726; --card: #162238; --soft: #1D2C47; --line: rgba(214,182,138,.22); --line-s: rgba(214,182,138,.42);
-      --ink: #F5F0E6; --muted: #A6B2C4; --accent: #DFBF8A; --gold: #DFBF8A; --rose: #E092A0;
-      --btn: #DFBF8A; --btn-t: #111928; --shadow: 0 22px 54px rgba(0,0,0,.42);
+    [data-theme="cream"] {
+      --bg: #F6F0E4; --card: #FFFDF8; --soft: rgba(255, 122, 26, 0.055); --line: rgba(31,69,54,.08); --line-s: rgba(230,159,36,.38);
+      --ink: #231C16; --muted: #76685B; --accent: #0B7A8C; --gold: #D97706; --rose: #D96B84; --ember: #E94E1B;
+      --btn: linear-gradient(125deg, #181C3A, #2C366B); --btn-t: #FFF8E7;
+      --shadow: 0 0 0 1px rgba(24,28,58,0.06), 0 4px 14px -2px rgba(24,28,58,0.06), 0 18px 44px rgba(48,36,24,0.08);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Songti SC", sans-serif;
-      background: var(--bg); color: var(--ink); min-height: 100vh;
+      background:
+        radial-gradient(90% 42% at 15% 4%, rgba(255, 122, 26, 0.16), transparent 60%),
+        radial-gradient(80% 38% at 88% 10%, rgba(62, 240, 208, 0.12), transparent 58%),
+        var(--bg);
+      color: var(--ink); min-height: 100vh;
       display: flex; flex-direction: column; align-items: center; padding: 18px 16px 46px; line-height: 1.65;
     }
     .hidden { display: none !important; }
-    .serif { font-family: Georgia, "Songti SC", "PingFang SC", serif; font-weight: 700; }
+    .serif { font-family: Georgia, "Songti SC", "PingFang SC", serif; font-weight: 700; text-wrap: balance; }
 
     .top-bar { width: 100%; max-width: 480px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .top-link, .theme-btn {
-      text-decoration: none; border: 1px solid var(--line-s); background: var(--card); color: var(--muted);
-      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      text-decoration: none; border: none; background: var(--card); color: var(--muted);
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      box-shadow: inset 0 0 0 1px var(--line-s);
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
     }
+    .top-link:active, .theme-btn:active { transform: scale(0.96); }
 
     .shell {
-      width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--line);
-      border-radius: 24px; padding: 28px 22px; box-shadow: var(--shadow);
+      width: 100%; max-width: 480px; background: var(--card); border: none;
+      border-radius: 24px; padding: 26px 22px; box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
     }
-    .kicker { font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2.4px; color: var(--gold); font-weight: 700; text-align: center; }
-    .title { font-size: 25px; text-align: center; margin: 8px 0 10px; line-height: 1.35; }
-    .desc { font-size: 13.5px; color: var(--muted); text-align: center; margin-bottom: 20px; }
+    .kicker { font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2.4px; color: var(--accent); font-weight: 700; text-align: center; }
+    .title { font-size: 24px; text-align: center; margin: 8px 0 10px; line-height: 1.35; }
+    .desc { font-size: 13.5px; color: var(--muted); text-align: center; margin-bottom: 20px; text-wrap: pretty; }
 
     .name-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
     .field label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
     .field input {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--line-s); border-radius: 12px;
+      width: 100%; padding: 10px 12px; border: none; border-radius: 12px;
       background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 700; text-align: center; outline: none;
+      box-shadow: inset 0 0 0 1px var(--line-s);
     }
     .btn-main {
       width: 100%; border: none; background: var(--btn); color: var(--btn-t);
       padding: 13px 18px; border-radius: 14px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
     }
+    .btn-main:active { transform: scale(0.98); }
     .btn-sub {
-      width: 100%; border: 1px solid var(--line-s); background: transparent; color: var(--ink);
+      width: 100%; border: none; background: var(--soft); color: var(--ink);
       padding: 11px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 600; cursor: pointer; margin-top: 9px;
+      box-shadow: inset 0 0 0 1px var(--line-s);
     }
 
     .turn-badge {
       display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: var(--soft); color: var(--accent); border: 1px solid var(--line); margin-bottom: 12px;
+      background: var(--soft); color: var(--gold); box-shadow: inset 0 0 0 1px var(--line-s); margin-bottom: 12px;
     }
     .prog-track { width: 100%; height: 4px; background: var(--soft); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
-    .prog-fill { height: 100%; background: var(--gold); transition: width .3s ease; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--ember), var(--gold), var(--accent)); transition: width .32s cubic-bezier(0.16, 1, 0.3, 1); }
     .q-text { font-size: 18px; line-height: 1.5; margin-bottom: 16px; }
     .opt-list { display: flex; flex-direction: column; gap: 9px; }
     .opt-btn {
-      text-align: left; border: 1px solid var(--line); background: var(--soft); color: var(--ink);
+      text-align: left; border: none; background: var(--soft); color: var(--ink);
       padding: 13px 15px; border-radius: 14px; font-size: 13.5px; line-height: 1.55; cursor: pointer;
-      transition: all .18s ease;
+      box-shadow: inset 0 0 0 1px var(--line);
+      transition: transform .18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .18s ease, background .18s ease;
     }
-    .opt-btn:hover { border-color: var(--gold); background: var(--card); transform: translateY(-1px); }
+    .opt-btn:hover { box-shadow: inset 0 0 0 1px var(--gold); transform: translateY(-1px); }
+    .opt-btn:active { transform: scale(0.985); }
 
-    /* 结果页双人 2D 卡通展区 */
-    .avatar-stage { display: flex; flex-direction: column; align-items: center; margin: 6px 0 12px; }
+    .avatar-stage { display: flex; flex-direction: column; align-items: center; margin: 4px 0 12px; }
     .score-line { text-align: center; font-family: Georgia, serif; font-size: 13px; color: var(--gold); font-weight: 700; letter-spacing: 1px; margin-bottom: 14px; }
     .dims { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-    .dim-box { background: var(--soft); border: 1px solid var(--line); border-radius: 13px; padding: 10px 12px; }
+    .dim-box { background: var(--soft); border-radius: 13px; padding: 10px 12px; box-shadow: inset 0 0 0 1px var(--line); }
     .dim-top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
-    .dim-bar { height: 5px; background: var(--line); border-radius: 99px; overflow: hidden; }
-    .dim-bar i { display: block; height: 100%; background: var(--gold); }
+    .dim-bar { height: 5px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+    .dim-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--ember), var(--gold)); }
 
-    .sec-card { background: var(--soft); border: 1px solid var(--line); border-radius: 15px; padding: 14px 15px; margin-bottom: 10px; }
+    .sec-card { background: var(--soft); border-radius: 15px; padding: 14px 15px; margin-bottom: 10px; box-shadow: inset 0 0 0 1px var(--line); }
     .sec-card h4 { font-size: 13px; color: var(--gold); margin-bottom: 5px; }
-    .sec-card p { font-size: 13px; color: var(--ink); line-height: 1.72; }
+    .sec-card p { font-size: 13px; color: var(--ink); line-height: 1.72; text-wrap: pretty; }
     .bob { animation: bob 3.8s ease-in-out infinite; }
     @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
   </style>
@@ -220,48 +235,82 @@
     };
 
     function drawCoupleSvg(mode, nameA, nameB) {
-      const ink = document.documentElement.getAttribute('data-theme') === 'ink';
-      const bg = ink ? '#1D2C47' : '#EFE7D8';
-      const sh = ink ? '#26385A' : '#E2D6C2';
-      const rose = ink ? '#E092A0' : '#D27A8A';
-      const forest = ink ? '#7AA688' : '#35614F';
-      const gold = ink ? '#DFBF8A' : '#C29354';
-      const skin = '#FCE3D2';
-      const x1 = mode === 'sweet' ? 92 : (mode === 'orbit' ? 80 : 86);
-      const x2 = mode === 'sweet' ? 148 : (mode === 'orbit' ? 160 : 154);
+      // 零呆板方块与纯圆：全部以有机贝塞尔手绘路径 + 七大光影油画色系构图
+      const themes = {
+        sweet:   { sky1: '#181C3A', sky2: '#3B2856', glow1: '#FFE57F', glow2: '#FF7A1A', accent: '#F6B7C6', coatA: '#E8738E', coatB: '#2E6F7A', scarfA: '#FFE57F', scarfB: '#F6B7C6' },
+        playful: { sky1: '#1D1812', sky2: '#4A3114', glow1: '#FFF7D6', glow2: '#FFD93D', accent: '#FF7A1A', coatA: '#E94E1B', coatB: '#1E40AF', scarfA: '#FFD93D', scarfB: '#3EF0D0' },
+        cozy:    { sky1: '#261E1B', sky2: '#4F2A1D', glow1: '#FFE94A', glow2: '#E94E1B', accent: '#5C9CE6', coatA: '#D97742', coatB: '#244A47', scarfA: '#FFF3C4', scarfB: '#FFB91E' },
+        orbit:   { sky1: '#061824', sky2: '#0B2F4A', glow1: '#A5F3FC', glow2: '#3EF0D0', accent: '#FFD166', coatA: '#0EA5E9', coatB: '#33417A', scarfA: '#3EF0D0', scarfB: '#FFD166' }
+      };
+      const pal = themes[mode] || themes.sweet;
+      const x1 = mode === 'sweet' ? 102 : (mode === 'orbit' ? 88 : 95);
+      const x2 = mode === 'sweet' ? 178 : (mode === 'orbit' ? 192 : 185);
+      const gid = 'g_' + mode;
 
-      const bridge = mode === 'sweet'
-        ? `<path d="M120 48 C120 40 109 38 109 45 C109 52 120 60 120 60 C120 60 131 52 131 45 C131 38 120 40 120 48 Z" fill="${rose}"/><path d="M${x1+14} 118 Q120 128 ${x2-14} 118" stroke="${gold}" stroke-width="2.4" fill="none"/>`
+      // 有机叙事桥接物（绝不使用基础圆或方块）
+      const motif = mode === 'sweet'
+        ? `<path d="M140 50 C136 39 122 39 124 50 C126 59 140 67 140 67 C140 67 154 59 156 50 C158 39 144 39 140 50 Z" fill="${pal.accent}" opacity="0.92"/>
+           <path d="M${x1+20} 122 C126 112 154 112 ${x2-20} 122 C154 128 126 128 ${x1+20} 122 Z" fill="${pal.glow1}" opacity="0.65"/>`
         : (mode === 'playful'
-          ? `<path d="M114 52 L117 44 L120 52 L128 55 L120 58 L117 66 L114 58 L106 55 Z" fill="${gold}"/><path d="M${x1+16} 114 Q120 104 ${x2-16} 114" stroke="${rose}" stroke-width="2" stroke-dasharray="4 3" fill="none"/>`
+          ? `<path d="M118 52 Q132 36 140 48 Q150 32 164 46 Q149 46 140 56 Q131 46 118 52 Z" fill="#FFFDF5"/>
+             <path d="M138 72 L141 64 L144 72 L152 75 L144 78 L141 86 L138 78 L130 75 Z" fill="${pal.glow2}"/>`
           : (mode === 'cozy'
-            ? `<rect x="111" y="106" width="18" height="15" rx="4" fill="#FFFDF8" stroke="${gold}" stroke-width="1.8"/><path d="M116 100 Q114 94 118 90 M123 100 Q121 94 125 90" stroke="${gold}" stroke-width="1.5" fill="none"/>`
-            : `<ellipse cx="120" cy="54" rx="22" ry="7" stroke="${gold}" stroke-width="1.6" fill="none"/><circle cx="120" cy="54" r="3.5" fill="${gold}"/>`));
+            ? `<path d="M128 134 C128 124 134 116 140 106 C146 116 152 124 152 134 C152 142 146 146 140 146 C134 146 128 142 128 134 Z" fill="${pal.glow2}"/>
+               <path d="M134 136 C134 130 137 124 140 118 C143 124 146 130 146 136 C146 141 143 144 140 144 C137 144 134 141 134 136 Z" fill="${pal.glow1}"/>`
+            : `<path d="M108 56 C126 42 156 42 174 56 C156 50 126 50 108 56 Z" fill="${pal.glow1}" opacity="0.85"/>
+               <path d="M140 38 L142.5 46 L150 48.5 L142.5 51 L140 59 L137.5 51 L130 48.5 L137.5 46 Z" fill="${pal.accent}"/>`));
 
-      return `<svg viewBox="0 0 240 176" width="232" height="170" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="120" cy="92" r="70" fill="${bg}"/>
-        <ellipse cx="120" cy="154" rx="68" ry="8" fill="${sh}"/>
+      return `<svg viewBox="0 0 280 194" width="272" height="188" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${gid}_sky" x1="0" y1="0" x2="280" y2="194" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="${pal.sky1}"/><stop offset="100%" stop-color="${pal.sky2}"/>
+          </linearGradient>
+          <radialGradient id="${gid}_aura" cx="50%" cy="54%" r="52%">
+            <stop offset="0%" stop-color="${pal.glow1}" stop-opacity="0.85"/>
+            <stop offset="45%" stop-color="${pal.glow2}" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="${pal.sky1}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- 有机油画云团剪影底（非圆非方） -->
+        <path d="M18 144 C6 92 22 34 78 20 C124 8 176 6 220 26 C266 48 274 102 258 148 C244 182 194 186 140 184 C84 182 28 184 18 144 Z" fill="url(#${gid}_sky)"/>
+        <path d="M44 138 C52 94 94 56 142 54 C194 52 232 88 238 134 C210 156 172 164 138 164 C98 164 64 156 44 138 Z" fill="url(#${gid}_aura)"/>
+        <!-- 印象派斜刷笔触光带 -->
+        <path d="M32 108 C76 92 128 86 184 96 C214 102 236 96 254 88 C236 106 206 114 172 110 C122 104 72 110 32 122 Z" fill="${pal.glow2}" opacity="0.24"/>
+        <path d="M48 64 C96 46 168 42 234 62 C188 54 118 56 48 74 Z" fill="${pal.accent}" opacity="0.22"/>
+
         <g class="bob">
-          <path d="M${x1-21} 72 C${x1-23} 50 ${x1+23} 50 ${x1+21} 72 L${x1+23} 102 C${x1+10} 106 ${x1-10} 106 ${x1-23} 102 Z" fill="#4B362A"/>
-          <path d="M${x1-21} 145 C${x1-19} 110 ${x1-11} 100 ${x1} 100 C${x1+11} 100 ${x1+19} 110 ${x1+21} 145 Z" fill="${rose}"/>
-          <circle cx="${x1}" cy="75" r="19.5" fill="${skin}"/>
-          <path d="M${x1-20} 71 Q${x1-7} 54 ${x1+6} 60 Q${x1+15} 56 ${x1+20} 71 Q${x1} 62 ${x1-20} 71 Z" fill="#4B362A"/>
-          <circle cx="${x1-6}" cy="75" r="2.2" fill="#35271F"/><circle cx="${x1+7}" cy="75" r="2.2" fill="#35271F"/>
-          <ellipse cx="${x1-11}" cy="81" rx="3.8" ry="2.2" fill="#F29E9E" opacity=".55"/>
-          <ellipse cx="${x1+12}" cy="81" rx="3.8" ry="2.2" fill="#F29E9E" opacity=".55"/>
-          <path d="M${x1-4} 84 Q${x1} 88 ${x1+4} 84" stroke="#5A3D32" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <!-- 左侧手绘人物：飘逸长发、有机下颌脸型、大衣与飘动围巾 -->
+          <path d="M${x1-24} 78 C${x1-28} 54 ${x1-10} 42 ${x1+4} 44 C${x1+20} 46 ${x1+27} 62 ${x1+24} 96 C${x1+22} 114 ${x1+14} 122 ${x1-12} 120 C${x1-26} 118 ${x1-28} 102 ${x1-24} 78 Z" fill="#2A1D24"/>
+          <path d="M${x1-25} 158 C${x1-22} 124 ${x1-16} 110 ${x1} 108 C${x1+16} 110 ${x1+23} 124 ${x1+25} 158 C${x1+10} 162 ${x1-10} 162 ${x1-25} 158 Z" fill="${pal.coatA}"/>
+          <path d="M${x1-10} 109 L${x1} 126 L${x1+10} 109 C${x1+4} 114 ${x1-4} 114 ${x1-10} 109 Z" fill="#FFFDF5" opacity="0.88"/>
+          <path d="M${x1-14} 108 C${x1-2} 116 ${x1+12} 114 ${x1+24} 106 C${x1+32} 112 ${x1+26} 120 ${x1+12} 120 C${x1-2} 122 ${x1-12} 118 ${x1-14} 108 Z" fill="${pal.scarfA}"/>
+          <!-- 有机脸型（非正圆） -->
+          <path d="M${x1-16} 76 C${x1-17} 60 ${x1+16} 58 ${x1+17} 76 C${x1+17} 92 ${x1+9} 101 ${x1} 102 C${x1-9} 101 ${x1-16} 92 ${x1-16} 76 Z" fill="#FDE5D4"/>
+          <path d="M${x1-18} 75 C${x1-12} 57 ${x1+4} 54 ${x1+18} 72 C${x1+10} 66 ${x1+2} 66 ${x1-4} 74 C${x1-10} 67 ${x1-14} 70 ${x1-18} 75 Z" fill="#2A1D24"/>
+          <path d="M${x1-9} 82 Q${x1-6} 79 ${x1-3} 82 M${x1+4} 82 Q${x1+7} 79 ${x1+10} 82" stroke="#2D1F1B" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M${x1-4} 91 Q${x1+1} 95 ${x1+5} 91" stroke="#8C4A47" stroke-width="1.5" stroke-linecap="round"/>
 
-          <path d="M${x2-21} 145 C${x2-19} 110 ${x2-11} 100 ${x2} 100 C${x2+11} 100 ${x2+19} 110 ${x2+21} 145 Z" fill="${forest}"/>
-          <circle cx="${x2}" cy="73" r="19.5" fill="${skin}"/>
-          <path d="M${x2-20} 71 C${x2-19} 48 ${x2+19} 48 ${x2+20} 71 Q${x2+8} 58 ${x2-4} 60 Q${x2-14} 58 ${x2-20} 71 Z" fill="#2D2520"/>
-          <circle cx="${x2-7}" cy="73" r="2.2" fill="#35271F"/><circle cx="${x2+6}" cy="73" r="2.2" fill="#35271F"/>
-          <ellipse cx="${x2-12}" cy="79" rx="3.5" ry="2" fill="#F29E9E" opacity=".45"/>
-          <ellipse cx="${x2+11}" cy="79" rx="3.5" ry="2" fill="#F29E9E" opacity=".45"/>
-          <path d="M${x2-4} 82 Q${x2} 86 ${x2+4} 82" stroke="#5A3D32" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-          ${bridge}
+          <!-- 右侧手绘人物：蓬松碎发、有机下颌轮廓、风衣翻领与围巾 -->
+          <path d="M${x2-26} 158 C${x2-24} 122 ${x2-16} 108 ${x2} 106 C${x2+16} 108 ${x2+24} 122 ${x2+26} 158 C${x2+10} 162 ${x2-10} 162 ${x2-26} 158 Z" fill="${pal.coatB}"/>
+          <path d="M${x2-11} 107 L${x2} 125 L${x2+11} 107 C${x2+4} 112 ${x2-4} 112 ${x2-11} 107 Z" fill="#FFFDF5" opacity="0.85"/>
+          <path d="M${x2-22} 108 C${x2-10} 116 ${x2+6} 116 ${x2+15} 108 C${x2+16} 118 ${x2+2} 122 ${x2-12} 120 C${x2-26} 119 ${x2-30} 113 ${x2-22} 108 Z" fill="${pal.scarfB}"/>
+          <path d="M${x2-16} 74 C${x2-17} 58 ${x2+17} 58 ${x2+16} 74 C${x2+16} 90 ${x2+8} 100 ${x2} 101 C${x2-8} 100 ${x2-16} 90 ${x2-16} 74 Z" fill="#FBE0CE"/>
+          <path d="M${x2-20} 75 C${x2-22} 52 ${x2-4} 42 ${x2+10} 46 C${x2+22} 50 ${x2+23} 64 ${x2+18} 76 C${x2+12} 65 ${x2+3} 63 ${x2-4} 69 C${x2-11} 64 ${x2-16} 68 ${x2-20} 75 Z" fill="#1E202C"/>
+          <path d="M${x2-10} 80 Q${x2-7} 77 ${x2-4} 80 M${x2+3} 80 Q${x2+6} 77 ${x2+9} 80" stroke="#231D1A" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M${x2-4} 89 Q${x2} 93 ${x2+4} 89" stroke="#7A4942" stroke-width="1.5" stroke-linecap="round"/>
+
+          ${motif}
         </g>
-        <text x="${x1}" y="169" text-anchor="middle" font-size="11" fill="${gold}" font-weight="700">${nameA}</text>
-        <text x="${x2}" y="169" text-anchor="middle" font-size="11" fill="${gold}" font-weight="700">${nameB}</text>
+
+        <!-- 前景发光小白猫剪影 + 暮色摇曳芒草剪影（致敬七大油画意象） -->
+        <path d="M126 164 C124 152 132 145 142 147 C148 148 152 152 157 150 C160 146 164 148 164 154 C165 160 160 166 154 166 C146 166 134 166 126 164 Z" fill="#FFFDF5" opacity="0.92"/>
+        <path d="M127 154 C118 147 118 136 125 135" stroke="#FFFDF5" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+        <path d="M24 176 Q34 146 42 132 M38 178 Q46 156 54 144 M236 176 Q228 150 220 136 M252 174 Q242 148 234 134" stroke="${pal.sky1}" stroke-width="2.4" stroke-linecap="round" opacity="0.88"/>
+        <!-- 细碎菱形星尘 -->
+        <path d="M58 44 L60 49 L65 51 L60 53 L58 58 L56 53 L51 51 L56 49 Z" fill="${pal.glow1}" opacity="0.82"/>
+        <path d="M222 40 L223.5 44 L227.5 45.5 L223.5 47 L222 51 L220.5 47 L216.5 45.5 L220.5 44 Z" fill="${pal.accent}" opacity="0.86"/>
+        <text x="${x1}" y="180" text-anchor="middle" font-size="11.5" fill="${pal.glow1}" font-weight="700">${nameA}</text>
+        <text x="${x2}" y="180" text-anchor="middle" font-size="11.5" fill="${pal.glow1}" font-weight="700">${nameB}</text>
       </svg>`;
     }
 

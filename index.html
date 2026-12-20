@@ -1905,17 +1905,28 @@
       margin-right: 5px;
     }
 
-    /* ==================== DESIGN SHOWROOM TAB (纸上美术馆 · 极简手工画册风) ==================== */
+    /* ==================== DESIGN SHOWROOM TAB (光影油画展厅 · 七大色板 DNA · 零初级几何框) ==================== */
+    #tabDesign {
+      background:
+        radial-gradient(95% 42% at 12% 2%, rgba(255, 122, 26, 0.16), transparent 58%),
+        radial-gradient(85% 36% at 88% 8%, rgba(62, 240, 208, 0.12), transparent 56%),
+        radial-gradient(75% 44% at 50% 96%, rgba(14, 165, 233, 0.14), transparent 62%),
+        #0B1020;
+      border-radius: 20px;
+      padding: 18px 14px 26px;
+      color: #F7F3EA;
+      box-shadow: 0 22px 54px rgba(7, 12, 28, 0.32);
+    }
     .ds-hero {
-      padding: 10px 4px 16px;
+      padding: 4px 4px 16px;
       margin-bottom: 14px;
-      border-bottom: 1px solid #E5DDD0;
+      box-shadow: inset 0 -1px 0 rgba(255, 232, 163, 0.12);
     }
     .ds-eyebrow {
       font-family: Georgia, serif;
       font-size: 10px;
       letter-spacing: 2.6px;
-      color: #8E7658;
+      color: #3EF0D0;
       font-weight: 600;
       margin-bottom: 6px;
     }
@@ -1924,28 +1935,69 @@
       font-size: 24px;
       font-weight: 700;
       letter-spacing: 0.6px;
-      color: #241E18;
+      color: #FFFDF7;
       margin-bottom: 6px;
+      text-wrap: balance;
     }
     .ds-sub {
       font-size: 12.5px;
-      color: #776A5E;
-      line-height: 1.65;
+      color: #B4C0D8;
+      line-height: 1.68;
+      text-wrap: pretty;
+    }
+    .ds-curator-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      text-decoration: none;
+      background: linear-gradient(120deg, rgba(255, 122, 26, 0.22), rgba(255, 217, 61, 0.14) 55%, rgba(62, 240, 208, 0.14));
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 217, 61, 0.36),
+        0 10px 26px rgba(0, 0, 0, 0.28);
+      color: #FFFDF7;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+    }
+    .ds-curator-cta:active { transform: scale(0.985); }
+    .ds-curator-cta strong {
+      display: block;
+      font-family: Georgia, "Songti SC", serif;
+      font-size: 14.5px;
+      color: #FFE57F;
+      margin-bottom: 2px;
+    }
+    .ds-curator-cta span {
+      font-size: 11.5px;
+      color: #CED8EB;
+    }
+    .ds-curator-cta em {
+      font-style: normal;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1A120A;
+      background: linear-gradient(125deg, #FF7A1A, #FFD93D);
+      padding: 6px 12px;
+      border-radius: 999px;
+      flex-shrink: 0;
     }
     .ds-filters {
       display: flex;
-      gap: 16px;
+      gap: 18px;
       overflow-x: auto;
-      padding: 2px 2px 10px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid #EDE6DA;
+      padding: 4px 2px 10px;
+      margin-bottom: 16px;
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
       scrollbar-width: none;
     }
     .ds-filters::-webkit-scrollbar { display: none; }
     .ds-chip {
       border: none;
       background: transparent;
-      color: #8B7E71;
+      color: #8290AD;
       padding: 4px 0 8px;
       font-size: 12.5px;
       font-weight: 600;
@@ -1955,48 +2007,62 @@
       transition: color .2s ease;
     }
     .ds-chip.active {
-      color: #1D4536;
+      color: #FFD93D;
     }
     .ds-chip.active::after {
       content: "";
       position: absolute;
       left: 0; right: 0; bottom: 0;
-      height: 1.5px;
-      background: #1D4536;
+      height: 2px;
+      background: linear-gradient(90deg, #FF7A1A, #FFD93D, #3EF0D0);
     }
     .ds-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(288px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(276px, 1fr));
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 8px;
     }
     .ds-card {
       text-decoration: none;
-      background: #FFFDF9;
-      border: 1px solid #E5DDD0;
-      border-radius: 14px;
+      background: rgba(19, 26, 46, 0.78);
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform .24s cubic-bezier(.22,1,.36,1), border-color .24s ease, box-shadow .24s ease;
-      box-shadow: 0 8px 24px rgba(60, 48, 34, 0.04);
+      transition: transform .24s cubic-bezier(.16,1,.3,1), box-shadow .24s ease;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 245, 220, 0.08),
+        0 4px 12px -2px rgba(0, 0, 0, 0.34),
+        0 14px 32px rgba(0, 0, 0, 0.3);
       color: inherit;
     }
     .ds-card:hover {
       transform: translateY(-3px);
-      border-color: #BFA888;
-      box-shadow: 0 16px 36px rgba(60, 48, 34, 0.08);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 217, 61, 0.34),
+        0 12px 30px rgba(0, 0, 0, 0.44);
     }
+    .ds-card:active { transform: scale(0.985); }
     .ds-art-thumb {
       width: 100%;
-      height: 148px;
-      background: #F6F2E9;
-      border-bottom: 1px solid #ECE4D7;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      height: 158px;
+      background: #090D1A;
       position: relative;
       overflow: hidden;
+    }
+    .ds-art-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .ds-card:hover .ds-art-thumb img { transform: scale(1.04); }
+    .ds-art-veil {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(11,16,32,0.42) 0%, transparent 34%, transparent 56%, rgba(11,16,32,0.88) 100%);
     }
     .ds-plate-no {
       position: absolute;
@@ -2005,23 +2071,32 @@
       font-family: Georgia, serif;
       font-size: 10px;
       letter-spacing: 1.8px;
-      color: #8E7A63;
+      color: rgba(255, 244, 214, 0.92);
       font-weight: 600;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
     }
     .ds-kind {
       position: absolute;
       top: 10px;
       right: 12px;
       font-size: 10px;
-      color: #1D4536;
-      background: rgba(255,253,249,0.88);
-      border: 1px solid #DDD3C2;
-      padding: 2px 8px;
+      color: #FFFDF7;
+      background: rgba(11, 16, 32, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+      padding: 2px 9px;
       border-radius: 999px;
       font-weight: 600;
     }
+    .ds-palette-bar {
+      height: 3px;
+      width: 100%;
+      display: flex;
+    }
+    .ds-palette-bar i { flex: 1; display: block; }
     .ds-body {
-      padding: 15px 16px 14px;
+      padding: 14px 16px 14px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -2031,27 +2106,29 @@
       font-family: Georgia, "Songti SC", serif;
       font-size: 16.5px;
       font-weight: 700;
-      color: #261F19;
+      color: #FAF6EE;
       line-height: 1.38;
+      text-wrap: balance;
     }
     .ds-card p {
       font-size: 12.2px;
-      color: #776A5E;
-      line-height: 1.62;
+      color: #AEBBD4;
+      line-height: 1.65;
+      text-wrap: pretty;
     }
     .ds-foot {
       margin-top: auto;
       padding-top: 10px;
-      border-top: 1px solid #EFE8DC;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 11.5px;
-      color: #8E7658;
+      color: #8E9DBA;
       font-weight: 600;
     }
     .ds-foot span:last-child {
-      color: #1D4536;
+      color: #FFE57F;
       letter-spacing: 0.4px;
     }
   </style>
@@ -2066,46 +2143,59 @@
   </div>
 
   <div class="container">
-    <!-- ==================== TAB 1: DESIGN SHOWROOM (纸上美术馆 · 手工感极简展厅) ==================== -->
+    <!-- ==================== TAB 1: DESIGN SHOWROOM (光影油画展厅 · X 博主打分库 + 全系成品) ==================== -->
     <div id="tabDesign" class="an-shell">
       <div class="ds-hero">
-        <div class="ds-eyebrow">ATELIER ARCHIVE · PAPER &amp; LOW-POLY 3D</div>
-        <h1 class="ds-title">纸上作品展厅</h1>
-        <div class="ds-sub">围绕风格化低多边形 3D 立体书与手绘卡通美学持续打磨的交互作品集，点击任意画册即可全屏验收。</div>
+        <div class="ds-eyebrow">ATELIER ARCHIVE · IMPRESSIONIST LIGHT &amp; LOW-POLY 3D</div>
+        <h1 class="ds-title">光影作品展厅</h1>
+        <div class="ds-sub">彻底剔除呆板方块与基础圆框，全面融入你钦定的七大光影油画色板（暮色橘紫、黎明熔金、秘境青碧、深海琉璃蓝）与风格化低多边形 3D 工艺。</div>
+        <a class="ds-curator-cta" href="./showcase/curator/">
+          <div>
+            <strong>X 博主设计图 &amp; 七大光影色板打分库</strong>
+            <span>18 条最新设计图与理念 · 勾选保留 / 1–5 星打分 / 一键导出喜好报告发给我</span>
+          </div>
+          <em>去打分 →</em>
+        </a>
       </div>
 
       <div class="ds-filters" id="dsFilterRow">
         <button type="button" class="ds-chip active" data-dcat="all">全部作品</button>
+        <button type="button" class="ds-chip" data-dcat="curator">X 灵感打分</button>
         <button type="button" class="ds-chip" data-dcat="lowpoly">3D 立体纸上系列</button>
-        <button type="button" class="ds-chip" data-dcat="mbti">2D 卡通测评</button>
+        <button type="button" class="ds-chip" data-dcat="mbti">手绘角色测评</button>
         <button type="button" class="ds-chip" data-dcat="gift">贺卡与请柬</button>
         <button type="button" class="ds-chip" data-dcat="play">小游戏与雷达</button>
       </div>
 
       <div class="ds-grid" id="dsCardGrid">
+        <!-- PLATE 00: X 博主灵感 & 七大色板打分库 -->
+        <a class="ds-card" data-dcat="curator" href="./showcase/curator/">
+          <div class="ds-art-thumb">
+            <img src="./showcase/curator/assets/palette-02-twilight-cat.jpg" alt="X 博主设计图与七大光影色板打分库" loading="lazy" />
+            <div class="ds-art-veil"></div>
+            <span class="ds-plate-no">PLATE 00 · CURATOR</span>
+            <span class="ds-kind">勾选打分</span>
+          </div>
+          <div class="ds-palette-bar"><i style="background:#181C3A"></i><i style="background:#FF7A1A"></i><i style="background:#FFE57F"></i><i style="background:#F6B7C6"></i></div>
+          <div class="ds-body">
+            <h3>X 博主灵感图 &amp; 光影色板打分库</h3>
+            <p>集中呈现全部 X 顶级设计博主原图、理念拆解与 7 大油画光影色板；支持点赞保留、淘汰、1–5 星评分与一键导出偏好报告。</p>
+            <div class="ds-foot"><span>每日 08:30 自动同步更新</span><span>进入打分 →</span></div>
+          </div>
+        </a>
+
         <!-- PLATE 01: 纸上花园 3D 立体绘本 -->
         <a class="ds-card" data-dcat="lowpoly" href="./showcase/story/">
           <div class="ds-art-thumb">
+            <img src="./showcase/curator/assets/ref-popup-lowpoly-garden.jpg" alt="纸上花园 3D 立体多语绘本" loading="lazy" />
+            <div class="ds-art-veil"></div>
             <span class="ds-plate-no">PLATE 01</span>
             <span class="ds-kind">3D 低多边形</span>
-            <svg viewBox="0 0 240 130" width="210" height="114" fill="none">
-              <path d="M22 104 L120 116 L218 104 L204 82 L120 92 L36 82 Z" fill="#1D4536"/>
-              <path d="M28 99 L120 110 L212 99 L198 79 L120 88 L42 79 Z" fill="#FAF5EB" stroke="#DCD1BE"/>
-              <polygon points="88,82 152,82 152,48 88,48" fill="#F2E9DA" stroke="#523724" stroke-width="1.6"/>
-              <polygon points="80,50 120,22 160,50" fill="#B54334" stroke="#7A281E" stroke-width="1.4"/>
-              <rect x="98" y="56" width="12" height="14" fill="#FFE29A" stroke="#523724" stroke-width="1.4"/>
-              <rect x="130" y="56" width="12" height="14" fill="#FFE29A" stroke="#523724" stroke-width="1.4"/>
-              <rect x="114" y="64" width="12" height="18" fill="#7D5232"/>
-              <circle cx="120" cy="18" r="5" fill="#1F7E86"/>
-              <polygon points="58,84 64,84 62,62 60,62" fill="#6E4A2D"/>
-              <polygon points="44,64 61,44 78,64" fill="#5D8F49"/>
-              <polygon points="49,54 61,38 73,54" fill="#74A859"/>
-              <circle cx="176" cy="79" r="5" fill="#E87332"/><circle cx="187" cy="82" r="4" fill="#6DA652"/>
-            </svg>
           </div>
+          <div class="ds-palette-bar"><i style="background:#1F4536"></i><i style="background:#B54334"></i><i style="background:#FFE29A"></i><i style="background:#5D8F49"></i></div>
           <div class="ds-body">
             <h3>纸上花园 · 3D 立体多语绘本</h3>
-            <p>已修复零穿模合书动画。含红瓦木屋、海风灯塔、月光烘焙屋 3 大系列，配四语种温暖朗读与记忆力寻宝。</p>
+            <p>零穿模两段式折纸合书动画。含红瓦木屋、海风灯塔、月光烘焙屋 3 大微缩世界，配四语种温暖朗读与记忆力寻宝。</p>
             <div class="ds-foot"><span>体验解锁码 KID888</span><span>进入体验 →</span></div>
           </div>
         </a>
@@ -2113,104 +2203,76 @@
         <!-- PLATE 02: 3D 立体低多边形贺卡 -->
         <a class="ds-card" data-dcat="lowpoly gift" href="./showcase/cards-foil/">
           <div class="ds-art-thumb">
+            <img src="./showcase/curator/assets/ref-ann-bubbbly.jpg" alt="纸上礼赠 3D 立体与法式压花贺卡" loading="lazy" />
+            <div class="ds-art-veil"></div>
             <span class="ds-plate-no">PLATE 02</span>
             <span class="ds-kind">3D 立体 + 压花</span>
-            <svg viewBox="0 0 240 130" width="210" height="114" fill="none">
-              <path d="M28 106 L120 116 L212 106 L200 84 L120 92 L40 84 Z" fill="#6B3343"/>
-              <path d="M34 101 L120 110 L206 101 L195 81 L120 88 L45 81 Z" fill="#FFFDF8" stroke="#E2D5C3"/>
-              <rect x="92" y="54" width="56" height="34" fill="#FFF4E6" stroke="#8C624A" stroke-width="1.3"/>
-              <polygon points="86,55 120,30 154,55" fill="#D97A8B"/>
-              <rect x="108" y="64" width="24" height="16" fill="#FFE6A3" stroke="#8C624A" stroke-width="1.2"/>
-              <circle cx="170" cy="76" r="11" fill="#FFD9E2" stroke="#C88D55" stroke-width="1.2"/>
-              <rect x="168.5" y="58" width="3" height="9" fill="#FFE29A"/><circle cx="170" cy="54" r="3" fill="#FFAE38"/>
-              <circle cx="64" cy="58" r="14" fill="#F6B8C8"/><rect x="62" y="70" width="4" height="16" fill="#7A5236"/>
-            </svg>
           </div>
+          <div class="ds-palette-bar"><i style="background:#FAF5E8"></i><i style="background:#D4AF37"></i><i style="background:#F399B2"></i><i style="background:#1F4536"></i></div>
           <div class="ds-body">
             <h3>纸上礼赠 · 3D 立体低多边形贺卡</h3>
-            <p>支持红瓦花园、蛋糕屋、玻璃花房、海风灯塔 4 套 3D 立体贺卡，自定义姓名实时印于书页，亦可切换压花浮雕。</p>
+            <p>内置红瓦花园、蛋糕屋、玻璃花房、海风灯塔 4 套 3D 立体贺卡，自定义姓名实时印于书页，亦可切换法式压花浮雕。</p>
             <div class="ds-foot"><span>支持单文件离线导出</span><span>进入体验 →</span></div>
           </div>
         </a>
 
-        <!-- PLATE 03: 纸上壁炉情绪焚化炉（雷达精选落地新品） -->
+        <!-- PLATE 03: 纸上壁炉情绪焚化炉 -->
         <a class="ds-card" data-dcat="lowpoly" href="./showcase/burner/">
           <div class="ds-art-thumb">
+            <img src="./showcase/curator/assets/palette-05-afterglow-ember.jpg" alt="纸上壁炉 深夜情绪焚化炉" loading="lazy" />
+            <div class="ds-art-veil"></div>
             <span class="ds-plate-no">PLATE 03 · NEW</span>
-            <span class="ds-kind">3D 低多边形疗愈</span>
-            <svg viewBox="0 0 240 130" width="210" height="114" fill="none">
-              <rect x="52" y="96" width="136" height="12" rx="3" fill="#283E35"/>
-              <rect x="58" y="90" width="124" height="9" rx="2" fill="#F5EEE2"/>
-              <rect x="78" y="42" width="84" height="50" fill="#EFE6D6" stroke="#8A6E56" stroke-width="1.4"/>
-              <rect x="72" y="37" width="96" height="7" rx="2" fill="#6E4A2F"/>
-              <rect x="98" y="20" width="44" height="18" fill="#EAE0CE" stroke="#8A6E56" stroke-width="1.2"/>
-              <rect x="98" y="56" width="44" height="36" rx="4" fill="#46342E"/>
-              <polygon points="120,62 108,86 132,86" fill="#F07B38"/>
-              <polygon points="120,70 113,86 127,86" fill="#FFE07A"/>
-              <circle cx="88" cy="29" r="7" fill="#5A864F"/><rect x="84" y="33" width="8" height="5" fill="#C67452"/>
-            </svg>
+            <span class="ds-kind">3D 炽橘余晖</span>
           </div>
+          <div class="ds-palette-bar"><i style="background:#261E1B"></i><i style="background:#E94E1B"></i><i style="background:#FFB91E"></i><i style="background:#5C9CE6"></i></div>
           <div class="ds-body">
             <h3>纸上壁炉 · 深夜情绪焚化炉</h3>
-            <p>雷达精选新品。把心事写在棉纸上投入 3D 低多边形微缩壁炉，化作金色余烬与一封温柔回信，纯本地销毁。</p>
+            <p>把心事写在棉纸上投入 3D 低多边形微缩壁炉，化作炽橘余烬与一封温柔回信，纯本地销毁零痕迹。</p>
             <div class="ds-foot"><span>零服务器 · 情绪释放</span><span>进入体验 →</span></div>
           </div>
         </a>
 
-        <!-- PLATE 04: 双人默契合盘（2D 卡通双人形象新品） -->
+        <!-- PLATE 04: 双人默契合盘 -->
         <a class="ds-card" data-dcat="mbti" href="./showcase/tests/13-couple-match-test.html">
           <div class="ds-art-thumb">
+            <img src="./showcase/curator/assets/palette-01-life-gold.jpg" alt="双人默契与雷区合盘" loading="lazy" />
+            <div class="ds-art-veil"></div>
             <span class="ds-plate-no">PLATE 04 · NEW</span>
-            <span class="ds-kind">双人 2D 卡通</span>
-            <svg viewBox="0 0 240 130" width="210" height="114" fill="none">
-              <circle cx="120" cy="68" r="46" fill="#ECE3D2"/>
-              <circle cx="94" cy="56" r="14" fill="#FCE3D2"/><path d="M80 54 Q94 38 108 54 Q94 46 80 54Z" fill="#4A352A"/>
-              <path d="M78 104 C80 78 86 72 94 72 C102 72 108 78 110 104 Z" fill="#D27A8A"/>
-              <circle cx="146" cy="55" r="14" fill="#FCE3D2"/><path d="M132 53 C133 38 159 38 160 53 Q146 44 132 53Z" fill="#2E2622"/>
-              <path d="M130 104 C132 78 138 72 146 72 C154 72 160 78 162 104 Z" fill="#35614F"/>
-              <path d="M120 38 C120 33 113 31 113 36 C113 41 120 46 120 46 C120 46 127 41 127 36 C127 31 120 33 120 38Z" fill="#D27A8A"/>
-            </svg>
+            <span class="ds-kind">双人手绘插画</span>
           </div>
+          <div class="ds-palette-bar"><i style="background:#0F1116"></i><i style="background:#FFE94A"></i><i style="background:#FF88B4"></i><i style="background:#5F8BFF"></i></div>
           <div class="ds-body">
-            <h3>双人默契与雷区合盘 · 卡通版</h3>
-            <p>雷达精选新品。两人轮流答完 6 道日常细节题，绘制专属双人 2D 卡通角色画像、四维契合度与翻译错频指南。</p>
+            <h3>双人默契与雷区合盘 · 手绘插画版</h3>
+            <p>已重写为有机光影双人手绘插画（彻底剥离僵硬圆框与方块），两人轮流答完 6 题生成四维契合图谱与温柔翻译指南。</p>
             <div class="ds-foot"><span>无转发杂音 · 净版档案</span><span>进入体验 →</span></div>
           </div>
         </a>
 
-        <!-- PLATE 05: 13 合 1 心理自测馆（已升级 2D MBTI 卡通角色） -->
+        <!-- PLATE 05: 13 合 1 心理自测馆 -->
         <a class="ds-card" data-dcat="mbti" href="./showcase/tests/">
           <div class="ds-art-thumb">
+            <img src="./showcase/curator/assets/palette-07-reflection-azure.jpg" alt="拾光心理自测馆" loading="lazy" />
+            <div class="ds-art-veil"></div>
             <span class="ds-plate-no">PLATE 05</span>
-            <span class="ds-kind">13 套 · 2D 角色</span>
-            <svg viewBox="0 0 240 130" width="210" height="114" fill="none">
-              <circle cx="120" cy="68" r="44" fill="#ECE3D2"/>
-              <path d="M98 46 L120 18 L142 46 Z" fill="#364B6E"/><ellipse cx="120" cy="46" rx="28" ry="6" fill="#364B6E"/>
-              <circle cx="120" cy="60" r="15" fill="#FCE3D2"/>
-              <circle cx="114" cy="60" r="1.8" fill="#2E251E"/><circle cx="126" cy="60" r="1.8" fill="#2E251E"/>
-              <path d="M102 104 C104 80 110 75 120 75 C130 75 136 80 138 104 Z" fill="#587E62"/>
-              <circle cx="156" cy="78" r="9" fill="#FFFDF8" stroke="#C29354" stroke-width="1.6"/>
-            </svg>
+            <span class="ds-kind">13 套 · 琉璃光影</span>
           </div>
+          <div class="ds-palette-bar"><i style="background:#07142E"></i><i style="background:#1E40AF"></i><i style="background:#0EA5E9"></i><i style="background:#A5F3FC"></i></div>
           <div class="ds-body">
-            <h3>拾光心理自测馆 · 卡通角色升级版</h3>
-            <p>全系列 13 套独立测试已接入 MBTI 风格 2D 卡通小人物（关系类配双人卡通），并彻底移除转发朋友圈字样。</p>
-            <div class="ds-foot"><span>米白 / 深墨蓝双主题</span><span>进入体验 →</span></div>
+            <h3>拾光心理自测馆 · 13 套角色升级版</h3>
+            <p>全系列 13 套独立测评已全面去除初级圆块拼凑与转发杂音，结果页融入七大光影油画色系与有机手绘角色立绘。</p>
+            <div class="ds-foot"><span>光影深蓝 / 暖纸双主题</span><span>进入体验 →</span></div>
           </div>
         </a>
 
         <!-- PLATE 06: 一稿双版婚礼请柬 -->
         <a class="ds-card" data-dcat="gift" href="./showcase/invite-pro/">
           <div class="ds-art-thumb">
+            <img src="./showcase/curator/assets/palette-04-dawn-gold.jpg" alt="一稿双版极简高定婚礼请柬" loading="lazy" />
+            <div class="ds-art-veil"></div>
             <span class="ds-plate-no">PLATE 06</span>
-            <span class="ds-kind">一稿双版请柬</span>
-            <svg viewBox="0 0 240 130" width="210" height="114" fill="none">
-              <rect x="60" y="28" width="66" height="84" rx="6" fill="#FFFDF8" stroke="#D5C6B0" stroke-width="1.4"/>
-              <circle cx="93" cy="66" r="11" fill="#C49A62"/><text x="93" y="70" text-anchor="middle" font-size="10" fill="#fff" font-family="Georgia">V</text>
-              <rect x="114" y="22" width="66" height="84" rx="6" fill="#8C1E24" stroke="#D9AE62" stroke-width="1.4"/>
-              <circle cx="147" cy="60" r="12" fill="#D9AE62"/><text x="147" y="64" text-anchor="middle" font-size="11" fill="#8C1E24" font-weight="700">囍</text>
-            </svg>
+            <span class="ds-kind">破晓鎏金请柬</span>
           </div>
+          <div class="ds-palette-bar"><i style="background:#1D1812"></i><i style="background:#E69F24"></i><i style="background:#FFD93D"></i><i style="background:#FFF7D6"></i></div>
           <div class="ds-body">
             <h3>一稿双版 · 极简高定电子婚礼请柬</h3>
             <p>填一次资料同步导出「发朋友静奢极简版（含 Linear 细线风）」与「发长辈朱砂大字喜庆版」，无广告微信直发。</p>
@@ -2221,17 +2283,12 @@
         <!-- PLATE 07: 奶油果冻物理合成游戏 -->
         <a class="ds-card" data-dcat="play" href="./showcase/game/">
           <div class="ds-art-thumb">
+            <img src="./showcase/curator/assets/palette-06-roaming-turquoise.jpg" alt="MOCHI & JELLY 奶油果冻合成" loading="lazy" />
+            <div class="ds-art-veil"></div>
             <span class="ds-plate-no">PLATE 07</span>
-            <span class="ds-kind">物理小游戏</span>
-            <svg viewBox="0 0 240 130" width="210" height="114" fill="none">
-              <ellipse cx="120" cy="102" rx="46" ry="9" fill="#E6DAC7"/>
-              <path d="M88 96 C86 68 96 46 104 42 L136 42 C144 46 154 68 152 96 Z" fill="#80C852"/>
-              <ellipse cx="120" cy="41" rx="18" ry="7" fill="#FFFDF8"/>
-              <circle cx="120" cy="31" r="7.5" fill="#E04252"/>
-              <circle cx="111" cy="70" r="2.2" fill="#2E251E"/><circle cx="129" cy="70" r="2.2" fill="#2E251E"/>
-              <path d="M116 76 Q120 80 124 76" stroke="#2E251E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-            </svg>
+            <span class="ds-kind">秘境青碧游戏</span>
           </div>
+          <div class="ds-palette-bar"><i style="background:#061824"></i><i style="background:#0BC5EA"></i><i style="background:#3EF0D0"></i><i style="background:#FFD166"></i></div>
           <div class="ds-body">
             <h3>MOCHI &amp; JELLY · 奶油果冻合成</h3>
             <p>Q 弹软体挤压物理与 9 阶甜品合成图鉴，已预留海外平台激励广告桥接，适合上架 Poki / Playgama / CrazyGames。</p>
@@ -2242,19 +2299,12 @@
         <!-- PLATE 08: 双人电子回忆馆 -->
         <a class="ds-card" data-dcat="gift" href="./showcase/memory/">
           <div class="ds-art-thumb">
+            <img src="./showcase/curator/assets/palette-03-winter-snow.jpg" alt="OUR ARCHIVE 双人电子回忆馆" loading="lazy" />
+            <div class="ds-art-veil"></div>
             <span class="ds-plate-no">PLATE 08</span>
-            <span class="ds-kind">双轨定制</span>
-            <svg viewBox="0 0 240 130" width="210" height="114" fill="none">
-              <g transform="rotate(-6 102 68)">
-                <rect x="68" y="26" width="66" height="82" rx="4" fill="#FFFDF8" stroke="#D8CBB8" stroke-width="1.3"/>
-                <rect x="74" y="33" width="54" height="52" fill="#EFE4D4"/>
-              </g>
-              <g transform="rotate(6 142 66)">
-                <rect x="108" y="24" width="66" height="82" rx="4" fill="#FFFDF8" stroke="#D8CBB8" stroke-width="1.3"/>
-                <rect x="114" y="31" width="54" height="52" fill="#E6D5C8"/>
-              </g>
-            </svg>
+            <span class="ds-kind">冬雪冰青回忆</span>
           </div>
+          <div class="ds-palette-bar"><i style="background:#0E131D"></i><i style="background:#1D4ED8"></i><i style="background:#56CCF2"></i><i style="background:#F0F7FF"></i></div>
           <div class="ds-body">
             <h3>OUR ARCHIVE · 双人电子回忆馆</h3>
             <p>专属暗号密码门、3D 翻转拍立得墙、火漆打字机长信与 .json 周年续更存档，支持一键导出纯净离线成品。</p>
@@ -2263,21 +2313,17 @@
         </a>
 
         <!-- PLATE 09: 每日灵感雷达 -->
-        <a class="ds-card" data-dcat="play" href="./showcase/radar/">
+        <a class="ds-card" data-dcat="play curator" href="./showcase/radar/">
           <div class="ds-art-thumb">
+            <img src="./showcase/curator/assets/ref-prompt-motion.jpg" alt="每日灵感雷达 跨平台选品看板" loading="lazy" />
+            <div class="ds-art-veil"></div>
             <span class="ds-plate-no">PLATE 09</span>
-            <span class="ds-kind">每日选品</span>
-            <svg viewBox="0 0 240 130" width="210" height="114" fill="none">
-              <circle cx="120" cy="65" r="40" stroke="#C5B091" stroke-width="1.1"/>
-              <ellipse cx="120" cy="65" rx="40" ry="15" stroke="#C5B091" stroke-width="1" stroke-dasharray="3 3"/>
-              <ellipse cx="120" cy="65" rx="16" ry="40" stroke="#C5B091" stroke-width="1"/>
-              <circle cx="120" cy="65" r="4" fill="#1D4536"/>
-              <circle cx="146" cy="48" r="3" fill="#B54334"/>
-            </svg>
+            <span class="ds-kind">每日 08:00 选品</span>
           </div>
+          <div class="ds-palette-bar"><i style="background:#0B0B0D"></i><i style="background:#FF5A1F"></i><i style="background:#F59E0B"></i><i style="background:#F4F3EE"></i></div>
           <div class="ds-body">
             <h3>每日灵感雷达 · 跨平台选品看板</h3>
-            <p>汇总每日自动巡检的小红书、抖音与海外心理痛点选题，方便持续审核并转化为下一个爆款作品。</p>
+            <p>已更新今日 2026-12-20 冬至/跨年 7 大零版权爆款选题（纸上雪屋、2026 精神状态自测、记忆行李箱等）。</p>
             <div class="ds-foot"><span>按时间与种类归档</span><span>进入查看 →</span></div>
           </div>
         </a>

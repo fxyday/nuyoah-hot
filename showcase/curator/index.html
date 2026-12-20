@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>美学喜好打分库 · X 设计博主 &amp; 七大光影色板</title>
+  <style>
+    :root {
+      --bg-abyss: #0B1020;
+      --bg-twilight: #12182C;
+      --bg-card: rgba(20, 27, 48, 0.76);
+      --ink-light: #F7F3EA;
+      --ink-soft: #B8C2D8;
+      --ink-muted: #7F8CA8;
+      --gold: #FFD93D;
+      --persimmon: #FF7A1A;
+      --turquoise: #3EF0D0;
+      --cerulean: #56CCF2;
+      --sakura: #F6B7C6;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+      background:
+        radial-gradient(90% 45% at 15% 4%, rgba(255, 122, 26, 0.16), transparent 60%),
+        radial-gradient(80% 40% at 88% 12%, rgba(62, 240, 208, 0.12), transparent 58%),
+        radial-gradient(70% 50% at 50% 95%, rgba(14, 165, 233, 0.14), transparent 65%),
+        var(--bg-abyss);
+      color: var(--ink-light);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding-bottom: 104px;
+    }
+    .serif { font-family: Georgia, "Songti SC", "Noto Serif SC", serif; }
+
+    /* 顶部轻盈导航 */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 16, 32, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 1px 0 rgba(255, 233, 160, 0.08), 0 10px 30px rgba(0, 0, 0, 0.28);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .back-link {
+      color: var(--ink-soft); text-decoration: none; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: color 0.2s var(--ease);
+    }
+    .back-link:hover { color: var(--gold); }
+    .top-meta {
+      font-family: Georgia, serif; font-size: 11px; letter-spacing: 1.4px;
+      color: var(--gold); opacity: 0.88;
+    }
+
+    .wrap { max-width: 960px; margin: 0 auto; padding: 20px 14px 24px; }
+
+    /* 卷首引言：无框、靠光影与字体排印说话 */
+    .hero { padding: 8px 4px 18px; }
+    .hero-eyebrow {
+      font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2.4px;
+      color: var(--turquoise); text-transform: uppercase; margin-bottom: 6px;
+    }
+    .hero h1 {
+      font-size: 26px; font-weight: 700; letter-spacing: 0.4px;
+      color: var(--ink-light); text-wrap: balance; line-height: 1.3;
+    }
+    .hero p {
+      margin-top: 8px; font-size: 13px; color: var(--ink-soft);
+      max-width: 640px; text-wrap: pretty;
+    }
+
+    /* 细线筛选栏（无堆砌彩色胶囊） */
+    .filter-row {
+      display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none;
+      padding: 6px 4px 12px; margin-bottom: 18px;
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.09);
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .f-tab {
+      background: none; border: none; color: var(--ink-muted);
+      font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+      padding: 4px 2px 8px; position: relative;
+      transition: color 0.2s var(--ease);
+    }
+    .f-tab.active { color: var(--gold); }
+    .f-tab.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+      background: linear-gradient(90deg, var(--persimmon), var(--gold), var(--turquoise));
+    }
+
+    /* 灵感网格 */
+    .grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
+    }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; gap: 16px; } }
+
+    /* 卡片：Jakub Krehel 三层透明光影，无生硬实线边框 */
+    .card {
+      background: var(--bg-card);
+      border-radius: 18px; overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 245, 220, 0.08),
+        0 4px 14px -2px rgba(0, 0, 0, 0.36),
+        0 16px 38px rgba(0, 0, 0, 0.32);
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), opacity 0.25s var(--ease);
+    }
+    .card.is-liked {
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 217, 61, 0.45),
+        0 8px 28px rgba(255, 122, 26, 0.16),
+        0 18px 42px rgba(0, 0, 0, 0.38);
+    }
+    .card.is-rejected { opacity: 0.48; filter: saturate(0.45); }
+
+    /* 视觉区：真实设计图 或 印象派程序光影画布 */
+    .visual-box {
+      position: relative; width: 100%; aspect-ratio: 16 / 10;
+      overflow: hidden; background: #0A0E1B; cursor: zoom-in;
+    }
+    .visual-box img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.45s var(--ease);
+    }
+    .card:hover .visual-box img { transform: scale(1.03); }
+    .visual-box canvas { width: 100%; height: 100%; display: block; }
+    .visual-grad {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(11,16,32,0.34) 0%, transparent 32%, transparent 65%, rgba(11,16,32,0.78) 100%);
+    }
+    .v-badge-l {
+      position: absolute; top: 10px; left: 12px;
+      font-family: Georgia, serif; font-size: 10px; letter-spacing: 1.5px;
+      color: rgba(255, 248, 226, 0.9); text-shadow: 0 1px 6px rgba(0,0,0,0.75);
+    }
+    .v-badge-r {
+      position: absolute; top: 10px; right: 12px;
+      font-size: 10.5px; color: var(--ink-light);
+      background: rgba(11, 16, 32, 0.62); backdrop-filter: blur(8px);
+      padding: 2px 9px; border-radius: 999px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14);
+    }
+    .v-zoom-hint {
+      position: absolute; bottom: 8px; right: 10px;
+      font-size: 10px; color: rgba(255,255,255,0.72);
+      letter-spacing: 0.6px; pointer-events: none;
+    }
+
+    /* 流光色带（展示该灵感/油画的真实色阶，非呆板圆点方块） */
+    .swatch-ribbon {
+      height: 5px; width: 100%; display: flex;
+    }
+    .swatch-ribbon i { flex: 1; display: block; }
+
+    .body { padding: 15px 16px 14px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+    .creator-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; color: var(--turquoise);
+    }
+    .creator-row a {
+      color: var(--cerulean); text-decoration: none; font-size: 11px;
+      border-bottom: 1px dashed rgba(86, 204, 242, 0.45);
+    }
+    .card h2 {
+      font-size: 16.5px; font-weight: 700; color: var(--ink-light);
+      line-height: 1.38; text-wrap: balance;
+    }
+    .note-block { font-size: 12.4px; color: var(--ink-soft); line-height: 1.65; text-wrap: pretty; }
+    .note-block strong { color: var(--gold); font-weight: 600; }
+    .swatch-codes {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: var(--ink-muted);
+    }
+    .swatch-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 7px; border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+    .swatch-chip b {
+      width: 12px; height: 6px; border-radius: 99px; display: inline-block;
+    }
+
+    /* 交互打分与勾选区 */
+    .rate-zone {
+      margin-top: auto; padding-top: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .decision-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .toggle-pair { display: flex; gap: 7px; }
+    .dec-btn {
+      border: none; border-radius: 10px; padding: 6px 12px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      background: rgba(255, 255, 255, 0.05); color: var(--ink-soft);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+      transition: transform 0.16s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+    }
+    .dec-btn:active { transform: scale(0.96); }
+    .dec-btn.like.on {
+      background: linear-gradient(120deg, rgba(255, 122, 26, 0.26), rgba(255, 217, 61, 0.26));
+      color: var(--gold);
+      box-shadow: inset 0 0 0 1px rgba(255, 217, 61, 0.52);
+    }
+    .dec-btn.reject.on {
+      background: rgba(239, 71, 111, 0.2); color: #FF94AC;
+      box-shadow: inset 0 0 0 1px rgba(239, 71, 111, 0.48);
+    }
+
+    .stars { display: inline-flex; gap: 3px; }
+    .star-btn {
+      background: none; border: none; font-size: 20px; line-height: 1;
+      color: rgba(255, 255, 255, 0.18); cursor: pointer; padding: 2px;
+      transition: transform 0.16s var(--ease), color 0.18s var(--ease);
+    }
+    .star-btn.lit { color: var(--gold); text-shadow: 0 0 12px rgba(255, 217, 61, 0.45); }
+    .star-btn:active { transform: scale(1.24); }
+
+    .memo-input {
+      width: 100%; border: none; border-radius: 10px;
+      background: rgba(7, 11, 24, 0.56); color: var(--ink-light);
+      padding: 8px 11px; font-size: 12px; outline: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+      transition: box-shadow 0.2s var(--ease);
+    }
+    .memo-input::placeholder { color: var(--ink-muted); }
+    .memo-input:focus { box-shadow: inset 0 0 0 1px rgba(62, 240, 208, 0.5); }
+
+    /* 底部悬浮汇总与一键导出条 */
+    .dock {
+      position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 50;
+      max-width: 720px; margin: 0 auto;
+      background: rgba(15, 21, 40, 0.88);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-radius: 16px; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 232, 163, 0.16),
+        0 14px 36px rgba(0, 0, 0, 0.52);
+    }
+    .dock-stat { font-size: 12px; color: var(--ink-soft); line-height: 1.35; }
+    .dock-stat strong { color: var(--gold); }
+    .dock-btn {
+      border: none; border-radius: 11px; padding: 9px 15px;
+      background: linear-gradient(125deg, var(--persimmon), var(--gold));
+      color: #1A120A; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
+      box-shadow: 0 6px 20px rgba(255, 122, 26, 0.32);
+      transition: transform 0.16s var(--ease);
+    }
+    .dock-btn:active { transform: scale(0.97); }
+
+    /* 全屏看图 Lightbox & 导出弹窗 */
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(5, 8, 18, 0.88); backdrop-filter: blur(12px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-mask.show { display: flex; }
+    .lightbox-img {
+      max-width: 100%; max-height: 86vh; border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+    .export-box {
+      width: 100%; max-width: 540px; background: #12182C; border-radius: 18px; padding: 18px;
+      box-shadow: inset 0 0 0 1px rgba(255, 217, 61, 0.22), 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .export-box h3 { font-size: 16px; color: var(--gold); margin-bottom: 6px; }
+    .export-box p { font-size: 12px; color: var(--ink-soft); margin-bottom: 10px; }
+    .export-box textarea {
+      width: 100%; height: 220px; border-radius: 12px; border: none; padding: 11px;
+      background: #0A0F1E; color: var(--ink-light); font-size: 12px; line-height: 1.6;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); resize: none;
+    }
+    .export-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+    .ghost-btn {
+      border: none; border-radius: 10px; padding: 8px 14px;
+      background: rgba(255,255,255,0.07); color: var(--ink-light); font-size: 12.5px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-link" href="../../?tab=design">← 返回作品展厅</a>
+    <span class="top-meta" id="updatedLabel">CURATOR · 2026-12-20</span>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-eyebrow">TASTE CALIBRATION · X DESIGNERS &amp; COLOR DNA</div>
+      <h1 class="serif">X 博主灵感 &amp; 光影色板打分库</h1>
+      <p>逐条勾选「喜欢保留 / 淘汰」并打出 1–5 星，写下哪怕三个字的直觉批注；点击底部导出并粘贴发给我，以后每一款新设计都会精准贴合你的审美 DNA。</p>
+    </section>
+
+    <nav class="filter-row" id="filterRow">
+      <button type="button" class="f-tab active" data-f="all">全部灵感</button>
+      <button type="button" class="f-tab" data-f="x-designer">X 博主案例</button>
+      <button type="button" class="f-tab" data-f="palette">七大光影色板</button>
+      <button type="button" class="f-tab" data-f="liked">已保留</button>
+      <button type="button" class="f-tab" data-f="unrated">待打分</button>
+    </nav>
+
+    <section class="grid" id="cardGrid"></section>
+  </main>
+
+  <div class="dock">
+    <div class="dock-stat" id="dockStat">已评分 <strong>0</strong> 项 · 保留 <strong>0</strong> · 淘汰 <strong>0</strong></div>
+    <button type="button" class="dock-btn" id="exportBtn">复制喜好报告发给 AI</button>
+  </div>
+
+  <!-- 大图预览 -->
+  <div class="modal-mask" id="lightboxModal">
+    <img class="lightbox-img" id="lightboxImg" alt="灵感大图预览" />
+  </div>
+
+  <!-- 导出反馈弹窗 -->
+  <div class="modal-mask" id="exportModal">
+    <div class="export-box" onclick="event.stopPropagation()">
+      <h3 class="serif">你的审美偏好反馈单</h3>
+      <p id="copyStatus">已整理好你的勾选、打分与批注，直接复制粘贴发给我即可同步进长期审美规则。</p>
+      <textarea id="exportText" readonly></textarea>
+      <div class="export-actions">
+        <button type="button" class="ghost-btn" id="closeExportBtn">关闭</button>
+        <button type="button" class="dock-btn" id="copyAgainBtn">再次复制全部</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./curator-data.js"></script>
+  <script>
+    const STORE_KEY = 'nuyoah_taste_curator_v1';
+    const DATA = window.CURATOR_DATA || { updatedAt: '', items: [] };
+    if (DATA.updatedAt) {
+      document.getElementById('updatedLabel').textContent = 'UPDATED · ' + DATA.updatedAt;
+    }
+
+    function loadRatings() {
+      try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveRatings(map) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(map)); } catch {}
+    }
+
+    let ratings = loadRatings();
+    let currentFilter = 'all';
+
+    // 印象派油画笔触 & 光影程序画布（用于纯代码/交互类 X 博主案例，零呆板方块与纯圆）
+    function paintImpressionistCanvas(canvas, type) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = 560;
+      const h = canvas.height = 350;
+      let seed = 1337;
+      for (let i = 0; i < type.length; i++) seed = (seed * 31 + type.charCodeAt(i)) % 99991;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+      const configs = {
+        'twilight-depth': { bg1: '#0D1020', bg2: '#1C224A', glows: ['#FF7A1A', '#FFE57F', '#F6B7C6'], motif: 'cat-water' },
+        'roaming-flow':   { bg1: '#051520', bg2: '#0B3548', glows: ['#3EF0D0', '#0BC5EA', '#FFD166', '#EF476F'], motif: 'canopy' },
+        'afterglow-embers': { bg1: '#1E1513', bg2: '#3B2219', glows: ['#E94E1B', '#FFB91E', '#5C9CE6'], motif: 'embers' },
+        'reflection-ripples': { bg1: '#050F24', bg2: '#0E2E68', glows: ['#0EA5E9', '#A5F3FC', '#38BDF8'], motif: 'ripples' },
+        'dawn-beams':     { bg1: '#18130D', bg2: '#3E2E16', glows: ['#FFD93D', '#E69F24', '#FFF7D6'], motif: 'dawn' }
+      };
+      const cfg = configs[type] || configs['twilight-depth'];
+
+      // 1. 深邃有色相暗影底
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, cfg.bg1);
+      bg.addColorStop(1, cfg.bg2);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. 印象派油画笔触肌理（有机弧线刮刀笔触，非几何图形）
+      for (let i = 0; i < 190; i++) {
+        const col = cfg.glows[Math.floor(rand() * cfg.glows.length)];
+        const x = rand() * w;
+        const y = rand() * h;
+        const len = 34 + rand() * 110;
+        const ang = (cfg.motif === 'dawn' ? -0.45 : (cfg.motif === 'ripples' ? 0.04 : (rand() - 0.5) * 0.7));
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(ang);
+        ctx.globalAlpha = 0.06 + rand() * 0.16;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3 + rand() * 14;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.5, 0);
+        ctx.quadraticCurveTo(0, (rand() - 0.5) * 26, len * 0.5, (rand() - 0.5) * 10);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. 叙事光影焦点与有机剪影
+      if (cfg.motif === 'cat-water') {
+        const g = ctx.createRadialGradient(w * 0.48, h * 0.54, 6, w * 0.48, h * 0.54, 190);
+        g.addColorStop(0, 'rgba(255,253,245,0.92)');
+        g.addColorStop(0.28, 'rgba(255,229,127,0.68)');
+        g.addColorStop(0.65, 'rgba(255,122,26,0.34)');
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        // 发光小猫有机贝塞尔剪影
+        ctx.save();
+        ctx.fillStyle = '#FFFDF5';
+        ctx.shadowColor = '#FFE57F'; ctx.shadowBlur = 22;
+        ctx.beginPath();
+        ctx.moveTo(250, 196);
+        ctx.bezierCurveTo(244, 166, 260, 148, 286, 152);
+        ctx.bezierCurveTo(304, 154, 314, 164, 326, 162);
+        ctx.bezierCurveTo(334, 152, 342, 154, 344, 168);
+        ctx.bezierCurveTo(348, 178, 340, 196, 328, 198);
+        ctx.bezierCurveTo(318, 199, 314, 186, 304, 186);
+        ctx.bezierCurveTo(290, 186, 286, 198, 276, 198);
+        ctx.bezierCurveTo(266, 198, 262, 188, 250, 196);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFDF5'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(252, 168); ctx.bezierCurveTo(232, 148, 232, 122, 248, 120); ctx.stroke();
+        ctx.restore();
+      } else if (cfg.motif === 'canopy') {
+        // 深林枝桠有机分叉剪影 + 荧光透叶
+        ctx.save();
+        ctx.strokeStyle = '#040F17'; ctx.lineCap = 'round';
+        function branch(x, y, len, angle, width, depth) {
+          if (depth <= 0) return;
+          const x2 = x + Math.cos(angle) * len;
+          const y2 = y + Math.sin(angle) * len;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo((x + x2) / 2 + (rand() - 0.5) * 18, (y + y2) / 2, x2, y2);
+          ctx.stroke();
+          branch(x2, y2, len * 0.72, angle - 0.34 + rand() * 0.14, width * 0.66, depth - 1);
+          branch(x2, y2, len * 0.68, angle + 0.28 + rand() * 0.14, width * 0.64, depth - 1);
+        }
+        branch(60, h + 10, 115, -1.05, 11, 5);
+        branch(w - 40, h + 20, 110, -2.05, 10, 5);
+        ctx.restore();
+      } else if (cfg.motif === 'embers') {
+        // 炽橘火星拖尾 + 水洼冷蓝倒影带
+        for (let i = 0; i < 42; i++) {
+          const sx = 90 + rand() * 380, sy = 70 + rand() * 220;
+          ctx.strokeStyle = i % 5 === 0 ? '#5C9CE6' : (i % 2 === 0 ? '#FFB91E' : '#FFF4C2');
+          ctx.globalAlpha = 0.45 + rand() * 0.5;
+          ctx.lineWidth = 1.6 + rand() * 2.4;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo(sx + 18, sy - 14, sx + 38 + rand() * 28, sy - 24 - rand() * 18);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      } else if (cfg.motif === 'ripples') {
+        // 流动水镜长波纹
+        for (let y = 30; y < h; y += 14) {
+          ctx.strokeStyle = y % 28 === 0 ? 'rgba(165,243,252,0.42)' : 'rgba(14,165,233,0.34)';
+          ctx.lineWidth = 2 + rand() * 4;
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 28) {
+            const dy = Math.sin(x * 0.02 + y * 0.1) * 7 + (rand() - 0.5) * 4;
+            if (x === 0) ctx.moveTo(x, y + dy); else ctx.lineTo(x, y + dy);
+          }
+          ctx.stroke();
+        }
+      } else {
+        // 黎明斜光束 + 掠过白鸟剪影
+        const beam = ctx.createLinearGradient(80, h, w - 60, 20);
+        beam.addColorStop(0, 'rgba(255,217,61,0.55)');
+        beam.addColorStop(0.5, 'rgba(255,247,214,0.82)');
+        beam.addColorStop(1, 'rgba(230,159,36,0.18)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(40, h); ctx.lineTo(280, h); ctx.lineTo(w, 60); ctx.lineTo(w - 190, 0); ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#FFFDF5'; ctx.shadowColor = '#FFD93D'; ctx.shadowBlur = 16;
+        [[210, 170, 1.1], [295, 130, 0.8], [350, 165, 0.65]].forEach(([bx, by, sc]) => {
+          ctx.save(); ctx.translate(bx, by); ctx.scale(sc, sc);
+          ctx.beginPath();
+          ctx.moveTo(-26, 6); ctx.quadraticCurveTo(-8, -14, 0, 2);
+          ctx.quadraticCurveTo(10, -16, 28, -2); ctx.quadraticCurveTo(10, -4, 0, 8);
+          ctx.quadraticCurveTo(-10, -2, -26, 6); ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      // 4. 细腻画布光尘
+      for (let i = 0; i < 65; i++) {
+        ctx.fillStyle = cfg.glows[Math.floor(rand() * cfg.glows.length)];
+        ctx.globalAlpha = 0.25 + rand() * 0.6;
+        const px = rand() * w, py = rand() * h, s = 1.2 + rand() * 2.2;
+        ctx.beginPath();
+        ctx.moveTo(px, py - s * 1.4); ctx.lineTo(px + s, py); ctx.lineTo(px, py + s * 1.4); ctx.lineTo(px - s, py);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function updateDock() {
+      let rated = 0, liked = 0, rejected = 0;
+      DATA.items.forEach(it => {
+        const r = ratings[it.id] || {};
+        if (r.stars || r.status || (r.memo && r.memo.trim())) rated++;
+        if (r.status === 'like') liked++;
+        if (r.status === 'reject') rejected++;
+      });
+      document.getElementById('dockStat').innerHTML =
+        `已评 <strong>${rated}</strong>/${DATA.items.length} · 保留 <strong>${liked}</strong> · 淘汰 <strong>${rejected}</strong>`;
+    }
+
+    function render() {
+      const grid = document.getElementById('cardGrid');
+      const filtered = DATA.items.filter(it => {
+        const r = ratings[it.id] || {};
+        if (currentFilter === 'x-designer') return it.group === 'x-designer';
+        if (currentFilter === 'palette') return it.group === 'palette';
+        if (currentFilter === 'liked') return r.status === 'like';
+        if (currentFilter === 'unrated') return !r.stars && !r.status;
+        return true;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--ink-muted);font-size:13.5px;">当前筛选下暂无条目，可切换到「全部灵感」继续勾选打分。</div>';
+        updateDock();
+        return;
+      }
+
+      grid.innerHTML = filtered.map((it, idx) => {
+        const r = ratings[it.id] || { status: '', stars: 0, memo: '' };
+        const cls = r.status === 'like' ? 'is-liked' : (r.status === 'reject' ? 'is-rejected' : '');
+        const ribbon = (it.swatches || []).map(c => `<i style="background:${c}"></i>`).join('');
+        const codes = (it.swatches || []).map(c => `<span class="swatch-chip"><b style="background:${c}"></b>${c}</span>`).join('');
+        const starsHtml = [1, 2, 3, 4, 5].map(n =>
+          `<button type="button" class="star-btn ${n <= (r.stars || 0) ? 'lit' : ''}" data-act="star" data-id="${it.id}" data-val="${n}" aria-label="${n}星">★</button>`
+        ).join('');
+
+        return `
+          <article class="card ${cls}" data-id="${it.id}">
+            <div class="visual-box" data-zoom="${it.image || ''}" data-canvas-id="cv-${it.id}">
+              ${it.image
+                ? `<img src="${it.image}" alt="${it.title}" loading="lazy" />`
+                : `<canvas id="cv-${it.id}" data-shader="${it.shaderType}"></canvas>`}
+              <div class="visual-grad"></div>
+              <span class="v-badge-l">${it.group === 'palette' ? 'COLOR DNA' : 'X INSPIRATION'} · ${String(idx + 1).padStart(2, '0')}</span>
+              <span class="v-badge-r">${it.date}</span>
+              ${it.image ? '<span class="v-zoom-hint">轻触放大原图</span>' : ''}
+            </div>
+            <div class="swatch-ribbon">${ribbon}</div>
+            <div class="body">
+              <div class="creator-row">
+                <span>${it.creator} · ${it.handle}</span>
+                ${it.url ? `<a href="${it.url}" target="_blank" rel="noopener">访问原站 ↗</a>` : ''}
+              </div>
+              <h2 class="serif">${it.title}</h2>
+              <p class="note-block"><strong>理念：</strong>${it.philosophy}</p>
+              <p class="note-block"><strong>工艺：</strong>${it.craft}</p>
+              <p class="note-block"><strong>复用：</strong>${it.application}</p>
+              <div class="swatch-codes">${codes}</div>
+
+              <div class="rate-zone">
+                <div class="decision-row">
+                  <div class="toggle-pair">
+                    <button type="button" class="dec-btn like ${r.status === 'like' ? 'on' : ''}" data-act="status" data-id="${it.id}" data-val="like">✓ 喜欢保留</button>
+                    <button type="button" class="dec-btn reject ${r.status === 'reject' ? 'on' : ''}" data-act="status" data-id="${it.id}" data-val="reject">× 淘汰</button>
+                  </div>
+                  <div class="stars">${starsHtml}</div>
+                </div>
+                <input class="memo-input" type="text" data-memo="${it.id}" value="${(r.memo || '').replace(/"/g, '&quot;')}" placeholder="写一句直觉批注（如：最爱这个橘紫光感 / 动效太克制想要更梦幻）" />
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('canvas[data-shader]').forEach(cv => {
+        paintImpressionistCanvas(cv, cv.dataset.shader);
+      });
+      updateDock();
+    }
+
+    document.getElementById('filterRow').addEventListener('click', e => {
+      const btn = e.target.closest('.f-tab');
+      if (!btn) return;
+      currentFilter = btn.dataset.f;
+      document.querySelectorAll('.f-tab').forEach(b => b.classList.toggle('active', b === btn));
+      render();
+    });
+
+    document.getElementById('cardGrid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-act]');
+      if (btn) {
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        const cur = ratings[id] || { status: '', stars: 0, memo: '' };
+        if (act === 'status') {
+          cur.status = cur.status === btn.dataset.val ? '' : btn.dataset.val;
+          if (cur.status === 'like' && !cur.stars) cur.stars = 5;
+        } else if (act === 'star') {
+          cur.stars = Number(btn.dataset.val);
+          if (cur.stars >= 4 && !cur.status) cur.status = 'like';
+          if (cur.stars <= 2 && !cur.status) cur.status = 'reject';
+        }
+        ratings[id] = cur;
+        saveRatings(ratings);
+        render();
+        return;
+      }
+
+      const vbox = e.target.closest('.visual-box');
+      if (vbox && vbox.dataset.zoom) {
+        document.getElementById('lightboxImg').src = vbox.dataset.zoom;
+        document.getElementById('lightboxModal').classList.add('show');
+      }
+    });
+
+    document.getElementById('cardGrid').addEventListener('input', e => {
+      const inp = e.target.closest('input[data-memo]');
+      if (!inp) return;
+      const id = inp.dataset.memo;
+      const cur = ratings[id] || { status: '', stars: 0, memo: '' };
+      cur.memo = inp.value;
+      ratings[id] = cur;
+      saveRatings(ratings);
+      updateDock();
+    });
+
+    document.getElementById('lightboxModal').addEventListener('click', () => {
+      document.getElementById('lightboxModal').classList.remove('show');
+    });
+
+    function buildReport() {
+      const liked = [], rejected = [], others = [];
+      DATA.items.forEach(it => {
+        const r = ratings[it.id];
+        if (!r || (!r.status && !r.stars && !(r.memo && r.memo.trim()))) return;
+        const stars = r.stars ? '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars) : '未打星';
+        const line = `- [${stars}] ${it.title}（${it.creator}）${r.memo ? '｜批注：' + r.memo.trim() : ''}`;
+        if (r.status === 'like') liked.push({ s: r.stars || 0, line });
+        else if (r.status === 'reject') rejected.push({ s: r.stars || 0, line });
+        else others.push({ s: r.stars || 0, line });
+      });
+      liked.sort((a, b) => b.s - a.s);
+      const parts = [
+        `【我的审美喜好打分反馈 · ${new Date().toISOString().slice(0, 10)}】`,
+        '',
+        '## ✅ 喜欢并保留（按星级排序，以后重点学习与复用）',
+        liked.length ? liked.map(x => x.line).join('\n') : '- 暂未勾选喜欢项',
+        '',
+        '## ❌ 淘汰不喜欢（以后避开这类风格）',
+        rejected.length ? rejected.map(x => x.line).join('\n') : '- 暂无淘汰项'
+      ];
+      if (others.length) {
+        parts.push('', '## 📝 仅打分/批注', others.map(x => x.line).join('\n'));
+      }
+      return parts.join('\n');
+    }
+
+    async function copyReport(text) {
+      const st = document.getElementById('copyStatus');
+      try {
+        await navigator.clipboard.writeText(text);
+        st.textContent = '已自动复制到剪贴板！直接切回聊天框粘贴发给我即可。';
+      } catch {
+        st.textContent = '请长按下方文本框全选复制，粘贴发给我即可。';
+      }
+    }
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const txt = buildReport();
+      document.getElementById('exportText').value = txt;
+      document.getElementById('exportModal').classList.add('show');
+      copyReport(txt);
+    });
+    document.getElementById('copyAgainBtn').addEventListener('click', () => {
+      copyReport(document.getElementById('exportText').value);
+    });
+    document.getElementById('closeExportBtn').addEventListener('click', () => {
+      document.getElementById('exportModal').classList.remove('show');
+    });
+    document.getElementById('exportModal').addEventListener('click', () => {
+      document.getElementById('exportModal').classList.remove('show');
+    });
+
+    render();
+  </script>
+</body>
+</html>

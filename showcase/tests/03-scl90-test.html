@@ -759,130 +759,177 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
 
 <!-- MBTI_AVATAR_EMBED_START -->
 <style>
-  .mbti-stage{margin:4px auto 14px;width:100%;max-width:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:mbtiPop .55s cubic-bezier(.22,1,.36,1);}
-  @keyframes mbtiPop{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
-  .mbti-svg-box{width:236px;height:178px;display:flex;align-items:center;justify-content:center;}
-  .mbti-caption{font-size:11px;letter-spacing:1.4px;color:var(--muted);margin-top:2px;font-family:Georgia,serif;}
-  .mbti-bob{animation:mbtiBob 3.8s ease-in-out infinite;transform-origin:center bottom}
-  @keyframes mbtiBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-  #copyBtn,#copyQuoteBtn,.share-hint,.quote-tip{display:none!important}
+  .mbti-stage{margin:4px auto 14px;width:100%;max-width:304px;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:mbtiPop .55s cubic-bezier(.16,1,.3,1);}
+  @keyframes mbtiPop{from{opacity:0;transform:translateY(10px) scale(.96);}to{opacity:1;transform:none;}}
+  .mbti-stage svg{width:268px;height:186px;overflow:visible;filter:drop-shadow(0 14px 28px rgba(7,12,28,.24));}
+  .mbti-bob{animation:mbtiBob 3.8s ease-in-out infinite;transform-origin:center;}
+  @keyframes mbtiBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+  .mbti-caption{margin-top:4px;font-family:Georgia,"Songti SC",serif;font-size:11px;letter-spacing:1.8px;color:var(--accent,#FFD93D);opacity:.88;}
+  #copyBtn,#copyQuoteBtn,.share-copy-btn{display:none !important;}
 </style>
 <script>
 (function(){
-  const PAL = {
-    cream: { halo:"#F3E7D3", halo2:"#EDE0CC", ink:"#2F2620", skin:"#FCE4D4", blush:"#F2A5A5", gold:"#C49456", green:"#587E62", rose:"#D47E8C", navy:"#364B6E", coat:"#E5D6C0", hair:"#3D2D24" },
-    ink:   { halo:"#1D2D49", halo2:"#263959", ink:"#F4EEE4", skin:"#F8DCC8", blush:"#EA9B9B", gold:"#DFBF8A", green:"#7EA888", rose:"#E095A2", navy:"#6E91C4", coat:"#2C4064", hair:"#1F1B18" }
-  };
-  function drawSinglePerson(cfg, p){
-    const hair = cfg.hair || p.hair, outfit = cfg.outfit || p.green, accent = cfg.accent || p.gold, prop = cfg.prop || "tea", hat = cfg.hat || "none", mood = cfg.mood || "gentle";
-    let hatSvg = "";
-    if(hat === "witch") hatSvg = "<path d=\"M90 54 L120 14 L150 54 Z\" fill=\""+outfit+"\"/><ellipse cx=\"120\" cy=\"54\" rx=\"40\" ry=\"9\" fill=\""+outfit+"\"/><path d=\"M100 48 Q120 53 140 48\" stroke=\""+accent+"\" stroke-width=\"3.5\" fill=\"none\"/>";
-    else if(hat === "crown") hatSvg = "<path d=\"M102 44 L108 26 L120 36 L132 26 L138 44 Z\" fill=\""+accent+"\" stroke=\""+p.ink+"\" stroke-width=\"1.2\"/>";
-    else if(hat === "beret") hatSvg = "<path d=\"M90 50 Q114 26 148 44 Q142 56 94 54 Z\" fill=\""+accent+"\"/><line x1=\"120\" y1=\"30\" x2=\"122\" y2=\"23\" stroke=\""+p.ink+"\" stroke-width=\"2\" stroke-linecap=\"round\"/>";
-    else if(hat === "hairpin") hatSvg = "<circle cx=\"120\" cy=\"36\" r=\"10\" fill=\""+hair+"\"/><line x1=\"98\" y1=\"34\" x2=\"144\" y2=\"30\" stroke=\""+accent+"\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"145\" cy=\"30\" r=\"3.5\" fill=\""+p.rose+"\"/>";
-    const eyesSvg = mood === "cool"
-      ? "<rect x=\"103\" y=\"68\" width=\"14\" height=\"8\" rx=\"4\" fill=\"#2A2420\"/><rect x=\"123\" y=\"68\" width=\"14\" height=\"8\" rx=\"4\" fill=\"#2A2420\"/><line x1=\"117\" y1=\"71\" x2=\"123\" y2=\"71\" stroke=\"#2A2420\" stroke-width=\"2\"/>"
-      : (mood === "shy"
-        ? "<path d=\"M106 72 Q110 68 114 72\" stroke=\"#362820\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M126 72 Q130 68 134 72\" stroke=\"#362820\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/>"
-        : "<circle cx=\"110\" cy=\"72\" r=\"2.6\" fill=\"#362820\"/><circle cx=\"130\" cy=\"72\" r=\"2.6\" fill=\"#362820\"/>");
-    const mouthSvg = mood === "cool"
-      ? "<path d=\"M116 83 Q121 85 126 82\" stroke=\"#5A3D32\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/>"
-      : "<path d=\"M115 82 Q120 87 125 82\" stroke=\"#5A3D32\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/>";
-    let propSvg = "";
-    if(prop === "tea") propSvg = "<rect x=\"148\" y=\"108\" width=\"22\" height=\"18\" rx=\"5\" fill=\"#FFFDF8\" stroke=\""+accent+"\" stroke-width=\"1.8\"/><path d=\"M170 112 Q177 112 177 117 Q177 122 170 122\" stroke=\""+accent+"\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M155 102 Q153 95 157 91 M163 102 Q161 95 165 91\" stroke=\""+accent+"\" stroke-width=\"1.5\" fill=\"none\" opacity=\".7\"/>";
-    else if(prop === "heart") propSvg = "<path d=\"M160 100 C160 94 151 92 151 98 C151 104 160 110 160 110 C160 110 169 104 169 98 C169 92 160 94 160 100 Z\" fill=\""+p.rose+"\"/>";
-    else if(prop === "staff") propSvg = "<line x1=\"164\" y1=\"60\" x2=\"156\" y2=\"148\" stroke=\""+accent+"\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M168 48 A11 11 0 1 0 168 68 A8 8 0 1 1 168 48 Z\" fill=\""+accent+"\"/>";
-    else if(prop === "compass") propSvg = "<circle cx=\"164\" cy=\"112\" r=\"14\" fill=\"#FFFDF8\" stroke=\""+accent+"\" stroke-width=\"2.2\"/><polygon points=\"164,102 168,112 164,122 160,112\" fill=\""+p.rose+"\"/>";
-    else if(prop === "book") propSvg = "<rect x=\"146\" y=\"102\" width=\"28\" height=\"22\" rx=\"3\" fill=\""+accent+"\"/><line x1=\"160\" y1=\"102\" x2=\"160\" y2=\"124\" stroke=\"#FFFDF8\" stroke-width=\"1.8\"/>";
-    else if(prop === "shield") propSvg = "<path d=\"M152 100 L164 95 L176 100 L174 118 L164 126 L154 118 Z\" fill=\""+p.green+"\" stroke=\""+accent+"\" stroke-width=\"1.8\"/><path d=\"M159 110 L163 114 L170 106\" stroke=\"#FFFDF8\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/>";
-    return "<svg viewBox=\"0 0 240 180\" width=\"236\" height=\"178\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">"
-      + "<circle cx=\"120\" cy=\"96\" r=\"68\" fill=\""+p.halo+"\" opacity=\"0.88\"/>"
-      + "<circle cx=\"120\" cy=\"96\" r=\"56\" stroke=\""+accent+"\" stroke-width=\"1\" stroke-dasharray=\"4 5\" opacity=\"0.55\"/>"
-      + "<ellipse cx=\"120\" cy=\"158\" rx=\"44\" ry=\"8\" fill=\""+p.halo2+"\"/>"
-      + "<g class=\"mbti-bob\">"
-      + "<path d=\"M88 68 C86 42 154 42 152 68 L155 102 C142 108 98 108 85 102 Z\" fill=\""+hair+"\"/>"
-      + "<path d=\"M90 148 C92 108 102 98 120 98 C138 98 148 108 150 148 Z\" fill=\""+outfit+"\"/>"
-      + "<path d=\"M111 98 L120 116 L129 98\" fill=\"#FFFDF8\" opacity=\"0.9\"/>"
-      + "<circle cx=\"120\" cy=\"72\" r=\"25\" fill=\""+p.skin+"\"/>"
-      + "<path d=\"M95 66 Q108 46 126 52 Q138 48 145 66 Q134 56 120 58 Q106 56 95 66 Z\" fill=\""+hair+"\"/>"
-      + eyesSvg
-      + "<ellipse cx=\"103\" cy=\"79\" rx=\"4.5\" ry=\"2.6\" fill=\""+p.blush+"\" opacity=\"0.55\"/>"
-      + "<ellipse cx=\"137\" cy=\"79\" rx=\"4.5\" ry=\"2.6\" fill=\""+p.blush+"\" opacity=\"0.55\"/>"
-      + mouthSvg + hatSvg
-      + "<path d=\"M64 56 L66 62 L72 64 L66 66 L64 72 L62 66 L56 64 L62 62 Z\" fill=\""+accent+"\" opacity=\"0.75\"/>"
-      + propSvg + "</g></svg>";
+  if(window.__MBTI_AVATAR_READY__) return;
+  window.__MBTI_AVATAR_READY__ = true;
+
+  var PALETTES = [
+    { name:'twilight', sky1:'#181C3A', sky2:'#382754', g1:'#FFE57F', g2:'#FF7A1A', acc:'#F6B7C6', coat1:'#E46B88', coat2:'#276775', scarf:'#FFE57F' },
+    { name:'roaming',  sky1:'#061824', sky2:'#0B3548', g1:'#ECFEFF', g2:'#3EF0D0', acc:'#FFD166', coat1:'#0EA5E9', coat2:'#2D5A52', scarf:'#FFD166' },
+    { name:'dawn',     sky1:'#1D1812', sky2:'#473014', g1:'#FFF7D6', g2:'#FFD93D', acc:'#E69F24', coat1:'#D97736', coat2:'#2E4259', scarf:'#FFF7D6' },
+    { name:'afterglow',sky1:'#261E1B', sky2:'#52281A', g1:'#FFB91E', g2:'#E94E1B', acc:'#5C9CE6', coat1:'#D65432', coat2:'#283C5C', scarf:'#FFB91E' },
+    { name:'reflection',sky1:'#07142E',sky2:'#13367A', g1:'#A5F3FC', g2:'#0EA5E9', acc:'#FFE94A', coat1:'#2B6CB0', coat2:'#4C3B6E', scarf:'#A5F3FC' },
+    { name:'winter',   sky1:'#0E131D', sky2:'#1F3457', g1:'#F0F7FF', g2:'#56CCF2', acc:'#FFD93D', coat1:'#3B6EA5', coat2:'#5B4666', scarf:'#F0F7FF' },
+    { name:'life',     sky1:'#0F1116', sky2:'#2E2318', g1:'#FFF8E2', g2:'#FFE94A', acc:'#FF88B4', coat1:'#C86B85', coat2:'#295A4C', scarf:'#FFE94A' }
+  ];
+
+  function hash(s){ var h=0; s=String(s||''); for(var i=0;i<s.length;i++) h=((h<<5)-h)+s.charCodeAt(i); return Math.abs(h); }
+
+  function pickPalette(text){
+    var s = (location.pathname + ' ' + text).toLowerCase();
+    if(/witch|女巫|夜|暗|shadow|倒影|镜|scl/.test(s)) return PALETTES[4];
+    if(/reunion|复合|crush|暗恋|love|恋爱|伴侣|前任/.test(s)) return PALETTES[0];
+    if(/city|城市|自由|漫游|松弛|自然|forest/.test(s)) return PALETTES[1];
+    if(/burnout|倦怠|内耗|boundary|边界|清醒/.test(s)) return PALETTES[5];
+    if(/wealth|财富|金|history|历史|dawn|破晓/.test(s)) return PALETTES[2];
+    if(/houhui|友|火|热|余晖/.test(s)) return PALETTES[3];
+    return PALETTES[hash(s) % PALETTES.length];
   }
-  function drawCouple(mode, p){
-    const close = mode === "sweet", back = mode === "distance";
-    const x1 = close ? 94 : (back ? 82 : 88), x2 = close ? 146 : (back ? 158 : 152);
-    const midSvg = close
-      ? "<path d=\"M120 52 C120 44 109 42 109 49 C109 56 120 64 120 64 C120 64 131 56 131 49 C131 42 120 44 120 52 Z\" fill=\""+p.rose+"\"/><path d=\"M96 116 Q120 124 144 116\" stroke=\""+p.gold+"\" stroke-width=\"2.2\" fill=\"none\"/>"
-      : (back
-        ? "<path d=\"M98 118 Q120 106 142 118\" stroke=\""+p.gold+"\" stroke-width=\"1.6\" stroke-dasharray=\"4 4\" fill=\"none\"/><path d=\"M120 44 A9 9 0 1 0 120 62 A6.5 6.5 0 1 1 120 44 Z\" fill=\""+p.gold+"\" opacity=\".8\"/>"
-        : "<path d=\"M120 56 C120 50 112 48 112 54 C112 59 120 65 120 65 C120 65 128 59 128 54 C128 48 120 50 120 56 Z\" fill=\""+p.rose+"\" opacity=\".85\"/><path d=\"M100 116 Q120 130 140 116\" stroke=\""+p.rose+"\" stroke-width=\"1.8\" stroke-dasharray=\"3 3\" fill=\"none\"/>");
-    return "<svg viewBox=\"0 0 240 180\" width=\"236\" height=\"178\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">"
-      + "<circle cx=\"120\" cy=\"96\" r=\"70\" fill=\""+p.halo+"\" opacity=\"0.88\"/>"
-      + "<ellipse cx=\"120\" cy=\"158\" rx=\"64\" ry=\"8\" fill=\""+p.halo2+"\"/>"
-      + "<g class=\"mbti-bob\">"
-      + "<path d=\"M"+(x1-22)+" 72 C"+(x1-24)+" 50 "+(x1+24)+" 50 "+(x1+22)+" 72 L"+(x1+24)+" 102 C"+(x1+10)+" 106 "+(x1-10)+" 106 "+(x1-24)+" 102 Z\" fill=\"#4A352A\"/>"
-      + "<path d=\"M"+(x1-22)+" 148 C"+(x1-20)+" 112 "+(x1-12)+" 102 "+x1+" 102 C"+(x1+12)+" 102 "+(x1+20)+" 112 "+(x1+22)+" 148 Z\" fill=\""+p.rose+"\"/>"
-      + "<circle cx=\""+x1+"\" cy=\"76\" r=\"20\" fill=\""+p.skin+"\"/>"
-      + "<path d=\"M"+(x1-20)+" 72 Q"+(x1-8)+" 54 "+(x1+6)+" 60 Q"+(x1+16)+" 56 "+(x1+20)+" 72 Q"+x1+" 62 "+(x1-20)+" 72 Z\" fill=\"#4A352A\"/>"
-      + "<circle cx=\""+(x1-6)+"\" cy=\"76\" r=\"2.2\" fill=\"#362820\"/><circle cx=\""+(x1+7)+"\" cy=\"76\" r=\"2.2\" fill=\"#362820\"/>"
-      + "<ellipse cx=\""+(x1-11)+"\" cy=\"82\" rx=\"3.8\" ry=\"2.2\" fill=\""+p.blush+"\" opacity=\"0.58\"/><ellipse cx=\""+(x1+12)+"\" cy=\"82\" rx=\"3.8\" ry=\"2.2\" fill=\""+p.blush+"\" opacity=\"0.58\"/>"
-      + "<path d=\"M"+(x1-4)+" 85 Q"+x1+" 89 "+(x1+4)+" 85\" stroke=\"#5A3D32\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/>"
-      + "<path d=\"M"+(x2-22)+" 148 C"+(x2-20)+" 112 "+(x2-12)+" 102 "+x2+" 102 C"+(x2+12)+" 102 "+(x2+20)+" 112 "+(x2+22)+" 148 Z\" fill=\""+p.navy+"\"/>"
-      + "<circle cx=\""+x2+"\" cy=\"74\" r=\"20\" fill=\""+p.skin+"\"/>"
-      + "<path d=\"M"+(x2-21)+" 72 C"+(x2-20)+" 48 "+(x2+20)+" 48 "+(x2+21)+" 72 Q"+(x2+8)+" 58 "+(x2-4)+" 61 Q"+(x2-14)+" 58 "+(x2-21)+" 72 Z\" fill=\"#2E2622\"/>"
-      + "<circle cx=\""+(x2-7)+"\" cy=\"74\" r=\"2.2\" fill=\"#362820\"/><circle cx=\""+(x2+6)+"\" cy=\"74\" r=\"2.2\" fill=\"#362820\"/>"
-      + "<ellipse cx=\""+(x2-12)+"\" cy=\"80\" rx=\"3.5\" ry=\"2\" fill=\""+p.blush+"\" opacity=\"0.45\"/><ellipse cx=\""+(x2+11)+"\" cy=\"80\" rx=\"3.5\" ry=\"2\" fill=\""+p.blush+"\" opacity=\"0.45\"/>"
-      + "<path d=\"M"+(x2-4)+" 83 Q"+x2+" 87 "+(x2+4)+" 83\" stroke=\"#5A3D32\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/>"
-      + midSvg + "</g></svg>";
+
+  function isCoupleTest(){
+    return /reunion|crush|lovebrain|attachment|houhui|couple/i.test(location.pathname + ' ' + document.title);
   }
-  function renderMbtiCharacter(){
-    const rv = document.getElementById("resultView");
-    if(!rv || rv.classList.contains("hidden")) return;
-    const titleEl = rv.querySelector("#resName, #resTitle, .res-title, .result-title, h2");
-    const title = (titleEl && titleEl.textContent || "").trim();
-    const pageTitle = document.title || "";
-    const isInk = document.documentElement.getAttribute("data-theme") === "ink";
-    const p = isInk ? PAL.ink : PAL.cream;
-    let stage = document.getElementById("mbtiAvatarStage");
+
+  function drawOrganicBackdrop(pal, uid){
+    return [
+      '<defs>',
+        '<linearGradient id="sk_',uid,'" x1="0" y1="0" x2="280" y2="194" gradientUnits="userSpaceOnUse">',
+          '<stop offset="0%" stop-color="',pal.sky1,'"/><stop offset="100%" stop-color="',pal.sky2,'"/>',
+        '</linearGradient>',
+        '<radialGradient id="au_',uid,'" cx="50%" cy="52%" r="54%">',
+          '<stop offset="0%" stop-color="',pal.g1,'" stop-opacity="0.82"/>',
+          '<stop offset="46%" stop-color="',pal.g2,'" stop-opacity="0.34"/>',
+          '<stop offset="100%" stop-color="',pal.sky1,'" stop-opacity="0"/>',
+        '</radialGradient>',
+      '</defs>',
+      '<path d="M18 144 C6 92 22 34 78 20 C124 8 176 6 220 26 C266 48 274 102 258 148 C244 182 194 186 140 184 C84 182 28 184 18 144 Z" fill="url(#sk_',uid,')"/>',
+      '<path d="M44 140 C52 94 94 54 142 52 C194 50 232 88 238 136 C210 158 172 166 138 166 C98 166 64 158 44 140 Z" fill="url(#au_',uid,')"/>',
+      '<path d="M30 108 C76 90 128 84 186 96 C214 102 238 94 256 86 C238 106 208 114 172 110 C122 104 72 110 30 122 Z" fill="',pal.g2,'" opacity="0.24"/>',
+      '<path d="M48 60 C96 42 168 38 236 58 C188 50 118 52 48 70 Z" fill="',pal.acc,'" opacity="0.22"/>'
+    ].join('');
+  }
+
+  function drawForegroundAccents(pal){
+    return [
+      '<path d="M24 176 Q34 146 42 132 M38 178 Q46 156 54 144 M236 176 Q228 150 220 136 M252 174 Q242 148 234 134" stroke="',pal.sky1,'" stroke-width="2.4" stroke-linecap="round" opacity="0.88"/>',
+      '<path d="M56 44 L58 49 L63 51 L58 53 L56 58 L54 53 L49 51 L54 49 Z" fill="',pal.g1,'" opacity="0.84"/>',
+      '<path d="M224 40 L225.5 44 L229.5 45.5 L225.5 47 L224 51 L222.5 47 L218.5 45.5 L222.5 44 Z" fill="',pal.acc,'" opacity="0.88"/>'
+    ].join('');
+  }
+
+  function drawSingleFigure(text){
+    var pal = pickPalette(text);
+    var uid = 's' + (hash(text) % 9999);
+    var isWitch = /witch|女巫|夜|月|秘/.test(location.pathname + ' ' + text);
+    var isCrown = /history|历史|王|帝|权|wealth|财/.test(location.pathname + ' ' + text);
+    var isBird = /city|城市|自由|漫游|边界/.test(location.pathname + ' ' + text);
+
+    var headAccessory = isWitch
+      ? '<path d="M108 58 L140 16 L172 58 C154 53 126 53 108 58 Z" fill="' + pal.sky1 + '"/><path d="M98 59 C118 52 162 52 182 59 C162 65 118 65 98 59 Z" fill="' + pal.sky2 + '"/><path d="M122 50 Q140 45 158 50" stroke="' + pal.g1 + '" stroke-width="2.2" stroke-linecap="round"/>'
+      : (isCrown
+        ? '<path d="M116 55 L122 36 L133 47 L140 31 L147 47 L158 36 L164 55 C148 52 132 52 116 55 Z" fill="' + pal.g1 + '"/>'
+        : '<path d="M104 60 Q116 44 134 48 Q144 38 158 46 Q172 50 176 62 C160 54 122 54 104 60 Z" fill="' + pal.acc + '" opacity="0.9"/>');
+
+    var prop = isBird
+      ? '<path d="M178 72 Q192 56 202 68 Q212 52 226 66 Q211 66 202 76 Q191 66 178 72 Z" fill="#FFFDF5"/>'
+      : '<path d="M178 134 C178 122 184 114 190 104 C196 114 202 122 202 134 C202 142 196 146 190 146 C184 146 178 142 178 134 Z" fill="' + pal.g2 + '"/><path d="M184 136 C184 130 187 124 190 118 C193 124 196 130 196 136 C196 141 193 144 190 144 C187 144 184 141 184 136 Z" fill="' + pal.g1 + '"/>';
+
+    return [
+      '<svg viewBox="0 0 280 194" fill="none" xmlns="http://www.w3.org/2000/svg">',
+        drawOrganicBackdrop(pal, uid),
+        '<g class="mbti-bob">',
+          // 飘逸长发剪影
+          '<path d="M112 78 C108 50 128 38 144 40 C162 42 172 58 168 96 C166 116 156 124 126 122 C110 120 108 104 112 78 Z" fill="#251C24"/>',
+          // 风衣与披肩剪影
+          '<path d="M108 162 C112 124 120 108 140 106 C160 108 168 124 172 162 C154 166 126 166 108 162 Z" fill="',pal.coat1,'"/>',
+          '<path d="M128 108 L140 128 L152 108 C145 113 135 113 128 108 Z" fill="#FFFDF5" opacity="0.88"/>',
+          '<path d="M124 106 C138 116 154 114 170 104 C178 112 170 122 152 122 C136 124 124 118 124 106 Z" fill="',pal.scarf,'"/>',
+          // 有机手绘脸型轮廓（零基础圆形）
+          '<path d="M122 76 C121 58 159 58 158 76 C158 94 149 104 140 105 C131 104 122 94 122 76 Z" fill="#FDE5D4"/>',
+          '<path d="M120 75 C126 55 144 52 160 72 C152 65 143 65 136 74 C130 66 125 69 120 75 Z" fill="#251C24"/>',
+          '<path d="M130 82 Q133 79 136 82 M144 82 Q147 79 150 82" stroke="#2D1F1B" stroke-width="1.8" stroke-linecap="round"/>',
+          '<path d="M136 92 Q140 96 144 92" stroke="#8C4A47" stroke-width="1.6" stroke-linecap="round"/>',
+          headAccessory,
+          prop,
+        '</g>',
+        // 发光小白猫剪影陪伴
+        '<path d="M78 162 C76 150 84 144 94 146 C100 147 104 151 109 149 C112 145 116 147 116 153 C117 159 112 165 106 165 C98 165 86 165 78 162 Z" fill="#FFFDF5" opacity="0.9"/>',
+        '<path d="M79 152 C70 145 70 135 77 134" stroke="#FFFDF5" stroke-width="2.4" stroke-linecap="round" opacity="0.88"/>',
+        drawForegroundAccents(pal),
+      '</svg>'
+    ].join('');
+  }
+
+  function drawCoupleFigure(text){
+    var pal = pickPalette(text);
+    var uid = 'c' + (hash(text) % 9999);
+    var close = /高|稳|双向|安全|热|默契|同频/.test(text);
+    var x1 = close ? 102 : 90, x2 = close ? 178 : 190;
+    var bridge = close
+      ? '<path d="M140 50 C136 39 122 39 124 50 C126 59 140 67 140 67 C140 67 154 59 156 50 C158 39 144 39 140 50 Z" fill="' + pal.acc + '" opacity="0.94"/>'
+      : '<path d="M118 52 Q132 36 140 48 Q150 32 164 46 Q149 46 140 56 Q131 46 118 52 Z" fill="#FFFDF5"/>';
+
+    return [
+      '<svg viewBox="0 0 280 194" fill="none" xmlns="http://www.w3.org/2000/svg">',
+        drawOrganicBackdrop(pal, uid),
+        '<g class="mbti-bob">',
+          '<path d="M',(x1-24),' 78 C',(x1-28),' 54 ',(x1-10),' 42 ',(x1+4),' 44 C',(x1+20),' 46 ',(x1+27),' 62 ',(x1+24),' 96 C',(x1+22),' 114 ',(x1+14),' 122 ',(x1-12),' 120 C',(x1-26),' 118 ',(x1-28),' 102 ',(x1-24),' 78 Z" fill="#2A1D24"/>',
+          '<path d="M',(x1-25),' 160 C',(x1-22),' 124 ',(x1-16),' 110 ',x1,' 108 C',(x1+16),' 110 ',(x1+23),' 124 ',(x1+25),' 160 C',(x1+10),' 164 ',(x1-10),' 164 ',(x1-25),' 160 Z" fill="',pal.coat1,'"/>',
+          '<path d="M',(x1-14),' 108 C',(x1-2),' 116 ',(x1+12),' 114 ',(x1+24),' 106 C',(x1+32),' 112 ',(x1+26),' 120 ',(x1+12),' 120 C',(x1-2),' 122 ',(x1-12),' 118 ',(x1-14),' 108 Z" fill="',pal.scarf,'"/>',
+          '<path d="M',(x1-16),' 76 C',(x1-17),' 60 ',(x1+16),' 58 ',(x1+17),' 76 C',(x1+17),' 92 ',(x1+9),' 101 ',x1,' 102 C',(x1-9),' 101 ',(x1-16),' 92 ',(x1-16),' 76 Z" fill="#FDE5D4"/>',
+          '<path d="M',(x1-18),' 75 C',(x1-12),' 57 ',(x1+4),' 54 ',(x1+18),' 72 C',(x1+10),' 66 ',(x1+2),' 66 ',(x1-4),' 74 C',(x1-10),' 67 ',(x1-14),' 70 ',(x1-18),' 75 Z" fill="#2A1D24"/>',
+          '<path d="M',(x1-9),' 82 Q',(x1-6),' 79 ',(x1-3),' 82 M',(x1+4),' 82 Q',(x1+7),' 79 ',(x1+10),' 82" stroke="#2D1F1B" stroke-width="1.8" stroke-linecap="round"/>',
+          '<path d="M',(x1-4),' 91 Q',(x1+1),' 95 ',(x1+5),' 91" stroke="#8C4A47" stroke-width="1.5" stroke-linecap="round"/>',
+
+          '<path d="M',(x2-26),' 160 C',(x2-24),' 122 ',(x2-16),' 108 ',x2,' 106 C',(x2+16),' 108 ',(x2+24),' 122 ',(x2+26),' 160 C',(x2+10),' 164 ',(x2-10),' 164 ',(x2-26),' 160 Z" fill="',pal.coat2,'"/>',
+          '<path d="M',(x2-22),' 108 C',(x2-10),' 116 ',(x2+6),' 116 ',(x2+15),' 108 C',(x2+16),' 118 ',(x2+2),' 122 ',(x2-12),' 120 C',(x2-26),' 119 ',(x2-30),' 113 ',(x2-22),' 108 Z" fill="',pal.acc,'"/>',
+          '<path d="M',(x2-16),' 74 C',(x2-17),' 58 ',(x2+17),' 58 ',(x2+16),' 74 C',(x2+16),' 90 ',(x2+8),' 100 ',x2,' 101 C',(x2-8),' 100 ',(x2-16),' 90 ',(x2-16),' 74 Z" fill="#FBE0CE"/>',
+          '<path d="M',(x2-20),' 75 C',(x2-22),' 52 ',(x2-4),' 42 ',(x2+10),' 46 C',(x2+22),' 50 ',(x2+23),' 64 ',(x2+18),' 76 C',(x2+12),' 65 ',(x2+3),' 63 ',(x2-4),' 69 C',(x2-11),' 64 ',(x2-16),' 68 ',(x2-20),' 75 Z" fill="#1E202C"/>',
+          '<path d="M',(x2-10),' 80 Q',(x2-7),' 77 ',(x2-4),' 80 M',(x2+3),' 80 Q',(x2+6),' 77 ',(x2+9),' 80" stroke="#231D1A" stroke-width="1.8" stroke-linecap="round"/>',
+          '<path d="M',(x2-4),' 89 Q',x2,' 93 ',(x2+4),' 89" stroke="#7A4942" stroke-width="1.5" stroke-linecap="round"/>',
+          bridge,
+        '</g>',
+        '<path d="M126 165 C124 153 132 146 142 148 C148 149 152 153 157 151 C160 147 164 149 164 155 C165 161 160 167 154 167 C146 167 134 167 126 165 Z" fill="#FFFDF5" opacity="0.9"/>',
+        '<path d="M127 155 C118 148 118 137 125 136" stroke="#FFFDF5" stroke-width="2.4" stroke-linecap="round" opacity="0.88"/>',
+        drawForegroundAccents(pal),
+      '</svg>'
+    ].join('');
+  }
+
+  function injectAvatar(){
+    var res = document.getElementById('result') || document.getElementById('resultView') || document.querySelector('.result-view');
+    if(!res || res.classList.contains('hidden')) return;
+    var titleEl = res.querySelector('h1, h2, .res-title, .result-title');
+    if(!titleEl) return;
+    var label = (titleEl.textContent || '').trim();
+    if(!label) return;
+    var stage = res.querySelector('.mbti-stage');
     if(!stage){
-      stage = document.createElement("div");
-      stage.id = "mbtiAvatarStage";
-      stage.className = "mbti-stage";
-      if(titleEl && titleEl.parentNode) titleEl.parentNode.insertBefore(stage, titleEl);
-      else rv.prepend(stage);
+      stage = document.createElement('div');
+      stage.className = 'mbti-stage';
+      titleEl.parentNode.insertBefore(stage, titleEl);
     }
-    const isCouplePage = /前任|暗恋|依恋|恋爱脑|后会友期|双人|合盘/.test(pageTitle);
-    let svgHtml = "";
-    if(isCouplePage && !/清醒|独美|大女主|放手/.test(title)){
-      const mode = /高|双向|安全|热恋|太阳|甜|回温/.test(title) ? "sweet" : (/冷|低|回避|独立|克制|放下/.test(title) ? "distance" : "blush");
-      svgHtml = drawCouple(mode, p);
-    } else if(/女巫/.test(pageTitle)){
-      const prop = /星|月|潮/.test(title) ? "staff" : (/书|秘|学者/.test(title) ? "book" : "tea");
-      svgHtml = drawSinglePerson({ hat:"witch", outfit:p.navy, prop:prop, mood:"gentle" }, p);
-    } else if(/历史/.test(pageTitle)){
-      svgHtml = drawSinglePerson({ hat:"hairpin", outfit:p.rose, prop:"book", mood:"cool" }, p);
-    } else if(/城市/.test(pageTitle)){
-      svgHtml = drawSinglePerson({ hat:"beret", outfit:p.green, prop:"compass", mood:"gentle" }, p);
-    } else if(/搞钱/.test(pageTitle)){
-      svgHtml = drawSinglePerson({ hat:"crown", outfit:p.navy, prop:"compass", mood:"cool" }, p);
-    } else if(/清醒|大女主|独美/.test(title)){
-      svgHtml = drawSinglePerson({ hat:"crown", outfit:p.navy, prop:"tea", mood:"cool" }, p);
-    } else if(/边界|内耗|SCL|自评|讨好/.test(pageTitle)){
-      svgHtml = drawSinglePerson({ hat:"none", outfit:p.green, prop:"shield", mood:"shy" }, p);
-    } else {
-      svgHtml = drawSinglePerson({ hat:"beret", outfit:p.rose, prop:"heart", mood:"gentle" }, p);
-    }
-    stage.innerHTML = "<div class=\"mbti-svg-box\">" + svgHtml + "</div><div class=\"mbti-caption\">CHARACTER · " + (title || "ARCHETYPE") + "</div>";
+    var couple = isCoupleTest();
+    var key = (couple ? 'C:' : 'S:') + label;
+    if(stage.dataset.renderedKey === key) return;
+    stage.dataset.renderedKey = key;
+    stage.innerHTML = (couple ? drawCoupleFigure(label) : drawSingleFigure(label)) +
+      '<div class="mbti-caption">' + (couple ? 'COUPLE PORTRAIT · 双人手绘插画' : 'ARCHETYPE PORTRAIT · 专属手绘角色') + '</div>';
   }
-  const rv = document.getElementById("resultView");
-  if(rv && "MutationObserver" in window){
-    new MutationObserver(function(){ if(!rv.classList.contains("hidden")) setTimeout(renderMbtiCharacter, 30); }).observe(rv, { attributes:true, attributeFilter:["class"] });
-  }
-  new MutationObserver(renderMbtiCharacter).observe(document.documentElement, { attributes:true, attributeFilter:["data-theme"] });
+
+  var obs = new MutationObserver(function(){ setTimeout(injectAvatar, 60); });
+  obs.observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['class','style','data-theme'] });
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(injectAvatar, 120); });
+  setTimeout(injectAvatar, 260);
 })();
 </script>
 <!-- MBTI_AVATAR_EMBED_END -->

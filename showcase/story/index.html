@@ -212,7 +212,7 @@
       <a href="../" class="pill">← 展厅</a>
       <button type="button" class="pill active" id="modeBookBtn">立体绘本</button>
       <button type="button" class="pill" id="modeGardenBtn">自律花园</button>
-      <button type="button" class="pill gold" id="unlockBtn">解锁 (KID888)</button>
+      <button type="button" class="pill gold" id="modeSalesBtn">分龄售卖方案</button>
     </div>
   </header>
 
@@ -221,10 +221,12 @@
     <section id="bookModeSection">
       <div class="bar-row" style="flex-direction:column;align-items:stretch;gap:8px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <div class="series-tabs" id="catTabs" style="gap:6px;"></div>
+          <div class="series-tabs" id="ageTabs" style="gap:6px;"></div>
           <div class="lang-tabs" id="langTabs"></div>
         </div>
-        <div class="series-tabs" id="seriesTabs" style="max-height:84px;overflow-y:auto;padding-bottom:4px;"></div>
+        <div id="ageTierDesc" style="font-size:12px;color:#5D5348;background:#FAF6EE;border:1px solid rgba(194,150,86,0.28);border-radius:12px;padding:8px 12px;line-height:1.55;"></div>
+        <div class="series-tabs" id="catTabs" style="gap:6px;"></div>
+        <div class="series-tabs" id="seriesTabs" style="max-height:92px;overflow-y:auto;padding-bottom:4px;"></div>
       </div>
 
       <div class="book-layout">
@@ -257,8 +259,12 @@
           </div>
 
           <div class="panel-card">
-            <div class="panel-kicker" id="panelSeriesNo">MASTERWORK 01 · 4-LANGUAGE READING</div>
-            <h2 class="serif panel-title" id="panelTitle">01 · 雕花八音盒旋转木马</h2>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <div class="panel-kicker" id="panelSeriesNo" style="margin:0;">LV.1 INFANT 01 · 4-LANGUAGE READING</div>
+              <span id="bookLevelBadge" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#1D4536;color:#FFFDF8;">Lv.1 萌芽 · 0–1 岁</span>
+            </div>
+            <h2 class="serif panel-title" id="panelTitle">Lv.1-01 · 黑白红太阳月亮床铃</h2>
+            <div id="parentTipBox" style="font-size:12px;color:#5F4E3A;background:#FAF5EA;border-left:3px solid #C29656;border-radius:8px;padding:8px 11px;margin:8px 0 10px;line-height:1.6;"></div>
             <div class="story-lines" id="storyLines"></div>
             <div class="action-row">
               <button type="button" class="btn-forest" id="readAllBtn">温暖朗读整页故事</button>
@@ -321,6 +327,27 @@
           <button type="button" class="btn-forest" style="width:auto;padding:11px 22px;border-radius:999px;" id="exportCertBtn">🏆 一键生成 A4 可打印荣誉奖状 (.png)</button>
         </div>
       </div>
+    <!-- 模式三：分龄 3D 绘本小红书阶梯售卖方案（主理人商业策划） -->
+    <section id="salesModeSection" class="hidden">
+      <div class="panel-card" style="background:#FFFFFF;padding:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <div class="panel-kicker" style="margin:0;">MONETIZATION BLUEPRINT · 小红书分龄售卖方案</div>
+            <h2 class="serif" style="font-size:21px;margin-top:4px;">0–6 岁 3D 立体绘本 · 阶梯难度与自动发货定价矩阵</h2>
+          </div>
+          <span style="font-size:12px;color:#1D4536;font-weight:700;background:#EEF5F0;padding:5px 12px;border-radius:999px;">零版权风险 · 免人工改稿 · 24h 自动发解锁码</span>
+        </div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.75;margin-bottom:16px;">
+          结合蒙台梭利儿童视听认知发展规律，将全套 34 册拆为 <strong>0–1 岁（未满一岁黑白红追视）</strong>、<strong>1–3 岁（具象词汇生活）</strong>、<strong>3 岁+（逻辑奇境与工作记忆）</strong> 三个清晰梯度，家长按月龄精准对号入座，用 ¥9.9 低门槛引流款带出 ¥39.9 全龄终身礼盒高转化！
+        </p>
+        <div id="salesSkuGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;"></div>
+        <div style="margin-top:18px;padding:15px 16px;border-radius:14px;background:#FAF6EE;border:1px solid rgba(194,150,86,0.32);font-size:12.5px;color:#4B4035;line-height:1.78;">
+          <strong style="display:block;color:#1D4536;margin-bottom:4px;">小红书自动成交闭环（不介绍产品、活人感种草打法）：</strong>
+          1. <b>0–1 岁引流钩子</b>：拍手机/平板平放在床边慢转《黑白红太阳月亮床铃》的视频，配文「月子里终于不用手举黑白卡举到胳膊酸了，娃盯着转圈能安安静静看十分钟」；<br/>
+          2. <b>1–3 岁引流钩子</b>：录娃自己用小手 360° 转动《橘猫渔港》听中英法语朗读，配文「戒掉无脑动画片后，每天睡前就指着要听 3D 小猫和熊猫故事」；<br/>
+          3. <b>自动交付零售后</b>：小红书店铺上架 4 个 SKU，拍下自动发「专属永久链接 + 体验解锁码 + 伴读清单」，一单不用手动改图改字。
+        </div>
+      </div>
     </section>
   </main>
 
@@ -341,15 +368,16 @@
 
   <script type="module">
     import { mountPopupBook3D } from './js/popupBook3d.js';
-    import { STORY_SERIES, STORY_CATEGORIES, LANG_META } from './js/storyData.js';
+    import { STORY_SERIES, STORY_CATEGORIES, AGE_TIERS, SALES_PLAN, LANG_META } from './js/storyData.js';
 
     const UNLOCK_KEY = 'popup_story_unlocked_v2';
     const STARS_KEY = 'popup_story_stars_v2';
     const HABIT_KEY = 'story_comet_habits_v1';
 
-    let isUnlocked = true; // 全部 30 套儿童学习绘本默认开放验收试读
+    let isUnlocked = true; // 全套 34 册分龄儿童学习绘本默认开放验收试读
     let stars = Number(localStorage.getItem(STARS_KEY) || 0);
     let doneHabits = new Set(JSON.parse(localStorage.getItem(HABIT_KEY) || '[]'));
+    let curAgeTier = 'all';
     let curCategory = 'all';
     let curSeriesIdx = 0;
     let curLang = 'zh';
@@ -562,6 +590,31 @@
     }
 
     function renderSeriesTabs() {
+      const ageBox = document.getElementById('ageTabs');
+      const ageDesc = document.getElementById('ageTierDesc');
+      if (ageBox) {
+        ageBox.innerHTML = '';
+        AGE_TIERS.forEach(a => {
+          const ab = document.createElement('button');
+          ab.type = 'button';
+          ab.className = 's-btn' + (a.key === curAgeTier ? ' active' : '');
+          ab.textContent = a.label;
+          ab.addEventListener('click', () => {
+            curAgeTier = a.key;
+            curCategory = 'all';
+            const firstMatch = STORY_SERIES.findIndex(s => curAgeTier === 'all' || s.ageTier === curAgeTier);
+            if (firstMatch >= 0 && firstMatch !== curSeriesIdx) {
+              curSeriesIdx = firstMatch;
+              discovered.clear(); memMode = 'idle'; stopReading();
+              book3d.loadScene(STORY_SERIES[curSeriesIdx].id, STORY_SERIES[curSeriesIdx].pageText);
+            }
+            renderAllUI();
+          });
+          ageBox.appendChild(ab);
+        });
+        const curMeta = AGE_TIERS.find(x => x.key === curAgeTier) || AGE_TIERS[0];
+        if (ageDesc) ageDesc.innerHTML = `<strong>${curMeta.badge}</strong> · ${curMeta.desc}`;
+      }
       const catBox = document.getElementById('catTabs');
       if (catBox) {
         catBox.innerHTML = '';
@@ -577,6 +630,7 @@
       const box = document.getElementById('seriesTabs');
       box.innerHTML = '';
       STORY_SERIES.forEach((s, idx) => {
+        if (curAgeTier !== 'all' && s.ageTier !== curAgeTier) return;
         if (curCategory !== 'all' && s.category !== curCategory) return;
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -593,8 +647,6 @@
         });
         box.appendChild(btn);
       });
-      const ub = document.getElementById('unlockBtn');
-      if (ub) ub.textContent = `全套 ${STORY_SERIES.length} 册精雕`;
     }
 
     function renderLangTabs() {
@@ -651,6 +703,10 @@
       document.getElementById('stageSeriesSub').textContent = `${s.seriesNo} · ${s.pageText.rightTitle.toUpperCase()}`;
       document.getElementById('panelSeriesNo').textContent = `${s.seriesNo} · ${m.tag}`;
       document.getElementById('panelTitle').textContent = m.name;
+      const lvlEl = document.getElementById('bookLevelBadge');
+      if (lvlEl) lvlEl.textContent = s.levelLabel || 'Lv.2 探索 · 1–3 岁';
+      const tipEl = document.getElementById('parentTipBox');
+      if (tipEl) tipEl.textContent = s.parentTip || '引导孩子旋转 3D 立体书页并跟读温暖四语故事。';
       document.getElementById('memStars').textContent = `★ ${stars}`;
       const uniq = getUniqueObjects(s);
       document.getElementById('vocabTitle').textContent = `轻触 3D 模型探索：${uniq.map(([,o]) => o[curLang].word).join(' · ')}`;
@@ -756,11 +812,50 @@
     document.getElementById('readAllBtn').addEventListener('click', readWholeStory);
     document.getElementById('stopReadBtn').addEventListener('click', stopReading);
 
-    // 解锁弹窗
-    document.getElementById('unlockBtn').addEventListener('click', () => {
-      if (isUnlocked) { showToast('🌟 全部 3D 立体多语绘本系列均已解锁！'); return; }
-      document.getElementById('unlockModal').classList.remove('hidden');
-    });
+    // 渲染分龄售卖方案
+    function renderSalesPlan() {
+      const box = document.getElementById('salesSkuGrid');
+      if (!box) return;
+      box.innerHTML = '';
+      SALES_PLAN.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.style.cssText = 'border:1px solid rgba(194,150,86,0.32);border-radius:16px;padding:16px;background:' + (idx === 3 ? '#FFFDF6' : '#FAF8F3') + ';display:flex;flex-direction:column;justify-content:space-between;gap:10px;';
+        card.innerHTML = `
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#8F6836;letter-spacing:1px;">${item.age}</div>
+            <h3 class="serif" style="font-size:16px;color:#221C17;margin:4px 0 8px;">${item.sku}</h3>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px;">
+              <strong style="font-size:24px;color:#B54334;font-family:Georgia,serif;">${item.price}</strong>
+              <span style="font-size:12px;color:#8A7E71;text-decoration:line-through;">${item.costPrice}</span>
+            </div>
+            <div style="font-size:12px;color:#4B4035;line-height:1.65;"><strong>精准人群：</strong>${item.target}</div>
+            <div style="font-size:12px;color:#4B4035;line-height:1.65;margin-top:4px;"><strong>交付内容：</strong>${item.content}</div>
+            <div style="font-size:12px;color:#1D4536;background:#EEF5F0;border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.6;"><strong>小红书活人感钩子：</strong>${item.hook}</div>
+          </div>
+          <button type="button" class="btn-warm" style="width:100%;font-size:12px;" data-copy-hook="${idx}">一键复制该档位种草卖点</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          const txt = `${item.sku}（${item.price}）\n适龄：${item.age}\n人群：${item.target}\n内容：${item.content}\n钩子：${item.hook}`;
+          navigator.clipboard?.writeText(txt).then(() => showToast('已复制该档位售卖方案！'));
+        });
+        box.appendChild(card);
+      });
+    }
+
+    // 三模式切换：3D 立体绘本 / 自律花园 / 分龄售卖方案
+    function switchStoryMode(mode) {
+      document.getElementById('bookModeSection').classList.toggle('hidden', mode !== 'book');
+      document.getElementById('gardenModeSection').classList.toggle('hidden', mode !== 'garden');
+      document.getElementById('salesModeSection').classList.toggle('hidden', mode !== 'sales');
+      document.getElementById('modeBookBtn').classList.toggle('active', mode === 'book');
+      document.getElementById('modeGardenBtn').classList.toggle('active', mode === 'garden');
+      document.getElementById('modeSalesBtn').classList.toggle('active', mode === 'sales');
+    }
+    document.getElementById('modeBookBtn').addEventListener('click', () => switchStoryMode('book'));
+    document.getElementById('modeGardenBtn').addEventListener('click', () => switchStoryMode('garden'));
+    document.getElementById('modeSalesBtn').addEventListener('click', () => { renderSalesPlan(); switchStoryMode('sales'); });
+    if (new URLSearchParams(location.search).get('sales') === '1') { renderSalesPlan(); switchStoryMode('sales'); }
+
     document.getElementById('cancelUnlockBtn').addEventListener('click', () => document.getElementById('unlockModal').classList.add('hidden'));
     document.getElementById('confirmUnlockBtn').addEventListener('click', () => {
       const code = document.getElementById('unlockInput').value.trim().toUpperCase();
@@ -768,24 +863,10 @@
         isUnlocked = true; localStorage.setItem(UNLOCK_KEY, '1');
         document.getElementById('unlockModal').classList.add('hidden');
         renderAllUI(); playChime(784);
-        showToast('🎉 解锁成功！现在可以畅读全部 3D 立体多语系列啦！');
+        showToast('全部 34 册分龄 3D 立体绘本已就绪！');
       } else {
         showToast('解锁码不对哦，测试请填 KID888');
       }
-    });
-
-    // 模式切换：3D 绘本 vs 宝宝自律贴纸花园
-    document.getElementById('modeBookBtn').addEventListener('click', () => {
-      document.getElementById('bookModeSection').classList.remove('hidden');
-      document.getElementById('gardenModeSection').classList.add('hidden');
-      document.getElementById('modeBookBtn').classList.add('active');
-      document.getElementById('modeGardenBtn').classList.remove('active');
-    });
-    document.getElementById('modeGardenBtn').addEventListener('click', () => {
-      document.getElementById('gardenModeSection').classList.remove('hidden');
-      document.getElementById('bookModeSection').classList.add('hidden');
-      document.getElementById('modeGardenBtn').classList.add('active');
-      document.getElementById('modeBookBtn').classList.remove('active');
     });
 
     // 宝宝自律贴纸花园 & 奖状打印

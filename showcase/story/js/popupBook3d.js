@@ -9,6 +9,12 @@
 
 import * as THREE from '../../vendor/three.module.js';
 import {
+  buildInfantSunMoonDiorama,
+  buildInfantWhaleDiorama,
+  buildInfantLadybugDiorama,
+  buildInfantBearBlocksDiorama
+} from './dioramasInfant.js';
+import {
   buildSakuraBridgeDiorama,
   buildSunflowerMillDiorama,
   buildMapleTreehouseDiorama,
@@ -1144,6 +1150,11 @@ function buildMusicBoxCarouselDiorama() {
 }
 
 const DIORAMA_BUILDERS = {
+  // 0–1 岁 · Lv.1 蒙氏黑白红视觉追视启蒙 4 册
+  infant_sun_moon:    { coverColor: 0x1a1a1c, coverHexStr: '#1A1A1C', build: buildInfantSunMoonDiorama },
+  infant_whale:       { coverColor: 0x1a1a1c, coverHexStr: '#1A1A1C', build: buildInfantWhaleDiorama },
+  infant_ladybug:     { coverColor: 0x8f221c, coverHexStr: '#8F221C', build: buildInfantLadybugDiorama },
+  infant_bear_blocks: { coverColor: 0x1a1a1c, coverHexStr: '#1A1A1C', build: buildInfantBearBlocksDiorama },
   // 已精雕旗舰 01–06
   carousel:        { coverColor: 0x6b2f44, coverHexStr: '#6B2F44', build: buildMusicBoxCarouselDiorama },
   glasshouse:      { coverColor: 0x264a3e, coverHexStr: '#264A3E', build: buildGlasshouseWeddingDiorama },

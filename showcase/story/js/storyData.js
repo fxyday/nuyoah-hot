@@ -13,8 +13,55 @@ export const LANG_META = {
   fr: { code: 'fr-FR', youdaoLe: 'fr',  label: 'Français', voiceHints: ['Denise', 'Amelie', 'Audrey', 'Google français'] }
 };
 
+export const AGE_TIERS = [
+  { key: 'all',  label: '全龄阶梯 (34 册)', badge: '0–6 岁完整成长线', desc: '从新生儿黑白红视觉追视，到幼儿具象词汇，再到学龄前科学逻辑与记忆力训练。' },
+  { key: '0-1',  label: '0–1 岁 · Lv.1 萌芽 (4)', badge: 'Lv.1 · 未满一岁视觉追视', desc: '严守蒙氏 0–12 月龄科学标准：纯黑 / 奶白 / 朱红高对比大轮廓、零杂乱背景、慢速追视动效与柔和叠词韵律。' },
+  { key: '1-3',  label: '1–3 岁 · Lv.2 探索 (15)', badge: 'Lv.2 · 1–3 岁具象词汇', desc: '贴合幼儿具象认知期：聚焦四季自然、真实小动物、日常食物与交通工具，配合短句朗读与单步听音寻宝。' },
+  { key: '3+',   label: '3 岁+ · Lv.3 跃升 (15)', badge: 'Lv.3 · 3 岁以上逻辑奇境', desc: '进阶探索天文公转、机械齿轮、陶艺折纸与世界地理，配合四语完整情景句与 3 步顺序工作记忆挑战。' }
+];
+
+export const SALES_PLAN = [
+  {
+    sku: 'SKU 01 · 新生儿黑白红追视卡',
+    age: '0–1 岁（未满一岁）· Lv.1 萌芽级',
+    price: '¥9.9',
+    costPrice: '原价 ¥29',
+    target: '孕晚期囤货妈妈 / 0–10 个月月子期新手爸妈',
+    content: '4 册蒙氏黑白红 3D 追视立体书（太阳月亮床铃 / 微笑大鲸鱼 / 七星红瓢虫 / 棋盘小熊）+ 慢速柔声哄睡韵律',
+    hook: '“买纸质黑白卡宝宝总撕坏？手机平板平放就能慢转追视的 3D 黑白红立体卡，月龄妈妈一眼心动！”'
+  },
+  {
+    sku: 'SKU 02 · 幼儿双语启蒙生活包',
+    age: '1–3 岁 · Lv.2 探索级',
+    price: '¥19.9',
+    costPrice: '原价 ¥59',
+    target: '1–3 岁语言爆发期 / 戒动画片找高质量早教资源的宝妈',
+    content: '15 册具象生活与动物 3D 立体绘本 + 中英日法 4 语种真人朗读 + 听音寻宝小游戏 + 宝宝自律贴纸花园',
+    hook: '“不想让 2 岁娃刷无脑短视频，这套可以 360° 自己转着找小动物的双语 3D 绘本，一次看半小时超专注！”'
+  },
+  {
+    sku: 'SKU 03 · 学龄前逻辑与世界奇境包',
+    age: '3 岁以上 · Lv.3 跃升级',
+    price: '¥24.9',
+    costPrice: '原价 ¥69',
+    target: '3–7 岁幼儿园中大班 / 幼小衔接专注力与记忆力培养家长',
+    content: '15 册天文 / 潜艇 / 陶艺 / 折纸 / 威尼斯 / 钟楼城堡精雕 3D 书 + 3 步顺序工作记忆挑战 + 科学原理讲解',
+    hook: '“把太阳系公转和齿轮钟楼装进 3D 立体书！边玩 3 步顺序记忆边练英文语感，幼小衔接省心神器！”'
+  },
+  {
+    sku: 'SKU 04 · 0–6 岁全龄 34 册终身礼盒（主推爆款）',
+    age: '全龄段 Lv.1–Lv.3 · 34 册全家桶',
+    price: '¥39.9',
+    costPrice: '原价 ¥129 · 省 ¥89',
+    target: '追求一步到位 / 二胎家庭 / 送闺蜜满月周岁数字伴手礼',
+    content: '全部 34 册 3D 立体书永久解锁码 + 宝宝不吼娃自律花园 + 可打印 A4 荣誉奖状 + 后续新册免费更新',
+    hook: '“一杯精品咖啡钱搞定 0 到 6 岁全部立体早教书！小红书自动发解锁码免改稿，真正睡后变现爆品！”'
+  }
+];
+
 export const STORY_CATEGORIES = [
-  { key: 'all',       label: '全部精雕 (30 册)' },
+  { key: 'infant',    label: '0–1岁黑白红 (4)' },
+  { key: 'all',       label: '全部主题 (34 册)' },
   { key: 'seasons',   label: '四季自然 (5)' },
   { key: 'aesthetic', label: '生活美育 (5)' },
   { key: 'explore',   label: '探索星海 (5)' },
@@ -25,8 +72,151 @@ export const STORY_CATEGORIES = [
 
 export const STORY_SERIES = [
   {
+    id: 'infant_sun_moon',
+    category: 'infant',
+    ageTier: '0-1',
+    levelLabel: 'Lv.1 萌芽 · 0–1 岁',
+    parentTip: '【0–6 月龄追视指引】建议将屏幕置于宝宝眼前 25–30cm，点击右下角「环视」让黑白红太阳月亮缓缓转动，引导宝宝眼睛平稳跟随。',
+    free: true,
+    seriesNo: 'LV.1 INFANT 01 · HIGH-CONTRAST MOBILE',
+    coverImg: '',
+    craft: {
+      time: '蒙氏新生儿视觉科学拆解 6 分钟 · 黑白同心圆与黑白红太阳月亮床铃精雕 12 分钟',
+      what: '专为未满 1 岁宝宝打造的《黑白红·太阳月亮追视床铃》蒙氏 3D 启蒙立体书。',
+      why: '0–12 个月婴儿视网膜最先分辨强烈黑白对比与鲜明朱红色；剔除杂乱背景，只留居中单一旋转床铃，真正科学护眼启蒙。',
+      how: '5 层黑白同心靶心圆盘 + 拱形床铃架 + 慢速自转十字吊臂（朱红太阳 + 黑白弯月 + 红黑波点铃球）。',
+      details: '纯黑 #1A1A1C / 奶白 #FDFCF9 / 朱红 #D9382E 蒙氏经典三原高对比色；低速恒定自转保护婴儿追视节律。',
+      score: 96
+    },
+    pageText: { leftPlate: 'LV.1 · 0–12 MONTHS', leftTitle: 'Sun & Moon Mobile', leftSub: '黑白红高对比 · 追视启蒙', rightPlate: 'MONTESSORI · 96', rightTitle: '太阳月亮追视床铃', rightSub: '单主角零干扰 · 慢速旋转' },
+    meta: {
+      zh: { name: 'Lv.1-01 · 黑白红太阳月亮床铃', tag: '0–1岁 · 黑白红追视' },
+      en: { name: 'Lv.1-01 · B&W Sun & Moon Mobile', tag: '0–12m · Visual Tracking' },
+      ja: { name: 'Lv.1-01 · 白黒赤・太陽と月メリー', tag: '0歳・視線追従' },
+      fr: { name: 'Lv.1-01 · Mobile Soleil et Lune', tag: '0–1 an · Contraste' }
+    },
+    sentences: {
+      zh: ['转呀转，红太阳亮晶晶。', '摇呀摇，白月亮笑弯弯。', '黑白圆圈慢慢转，宝宝眼睛跟着看。'],
+      en: ['Spin, spin, bright red sun.', 'Sway, sway, white crescent moon.', 'Black and white circles turn nice and slow.'],
+      ja: ['くるくる、赤いおひさま。', 'ゆらゆら、白いおつきさま。', '白と黒のまる、ゆっくり見てね。'],
+      fr: ['Tourne, tourne, joli soleil rouge.', 'Douce lune blanche qui se balance.', 'Noir et blanc tournent tout doucement.']
+    },
+    objects: {
+      house: { zh:{word:'红太阳与白月亮床铃',tip:'缓慢旋转的高对比黑白红床铃，轻轻摇晃陪伴宝宝追视！'}, en:{word:'Sun & Moon Mobile',tip:'Slowly turning black, white, and red baby mobile.'}, ja:{word:'太陽と月のメリー',tip:'ゆっくり回る白黒赤のメリーだよ。'}, fr:{word:'Mobile Soleil-Lune',tip:'Un mobile contrasté qui tourne doucement.'} },
+      garden: { zh:{word:'黑白同心圆盘',tip:'经典蒙氏黑白同心圆纹，温柔刺激小宝宝视觉聚焦。'}, en:{word:'Concentric Rings',tip:'Classic Montessori black-and-white focus rings.'}, ja:{word:'白黒のまる模様',tip:'赤ちゃんが見つめやすい白と黒の輪。'}, fr:{word:'Cercles Noir et Blanc',tip:'Des anneaux contrastés pour éveiller la vue.'} }
+    }
+  },
+  {
+    id: 'infant_whale',
+    category: 'infant',
+    ageTier: '0-1',
+    levelLabel: 'Lv.1 萌芽 · 0–1 岁',
+    parentTip: '【3–10 月龄聚焦指引】轻点大鲸鱼让它轻轻弹跳并朗读叠词“呼噜呼噜、哗啦哗啦”，同时锻炼听觉定位与微笑回应。',
+    free: true,
+    seriesNo: 'LV.1 INFANT 02 · HIGH-CONTRAST WHALE',
+    coverImg: '',
+    craft: {
+      time: '婴儿大轮廓动物轮廓研究 5 分钟 · 黑白微笑大鲸鱼与朱红水滴喷泉精雕 12 分钟',
+      what: '专为 0–1 岁宝宝设计的《黑白红·微笑大鲸鱼喷水》高对比拟声启蒙 3D 书。',
+      why: '超大圆润黑白鲸鱼身体与鲜明朱红腮红、弹跳红水滴，符合小月龄对“人脸大眼睛 + 节奏弹跳”的天然喜爱。',
+      how: '4 层黑白交替极简波浪圆盘 + 居中大轮廓黑白大眼鲸鱼 + 顶部三颗节拍弹跳的朱红/纯白喷水球。',
+      details: '大轮廓黑背白腹对比、清晰黑白瞳孔与红腮红、柔和波浪上下律动。',
+      score: 95
+    },
+    pageText: { leftPlate: 'LV.1 · 0–12 MONTHS', leftTitle: 'Smiling Contrast Whale', leftSub: '大轮廓动物 · 拟声韵律', rightPlate: 'MONTESSORI · 95', rightTitle: '黑白红微笑大鲸鱼', rightSub: '波浪浮沉 · 朱红喷水滴' },
+    meta: {
+      zh: { name: 'Lv.1-02 · 黑白红微笑大鲸鱼', tag: '0–1岁 · 大轮廓拟声' },
+      en: { name: 'Lv.1-02 · High-Contrast Whale', tag: '0–12m · Bold Silhouette' },
+      ja: { name: 'Lv.1-02 · 白黒赤・にっこりクジラ', tag: '0歳・おおきな形' },
+      fr: { name: 'Lv.1-02 · Baleine Noir et Blanc', tag: '0–1 an · Silhouettes' }
+    },
+    sentences: {
+      zh: ['大鲸鱼，黑背白肚肚。', '噗噗噗，喷出红水珠！', '哗啦哗啦摇呀摇，宝宝笑眯眯。'],
+      en: ['Big whale, black back, white belly.', 'Splash, splash, red water drops!', 'Rocking gently on the waves.'],
+      ja: ['おおきなクジラ、ぷかぷか泳ぐよ。', 'ぴゅーっ、赤いみずしぶき！', 'ゆらゆら波の上、にっこり笑顔。'],
+      fr: ['Grande baleine noire et blanche.', 'Plouf, plouf, petites gouttes rouges !', 'Elle se balance sur les vagues douces.']
+    },
+    objects: {
+      house: { zh:{word:'黑白微笑大鲸鱼',tip:'黑背白肚、顶着三颗弹跳红水珠的大轮廓微笑鲸鱼。'}, en:{word:'Big Contrast Whale',tip:'Bold black-and-white whale spouting bouncing red drops.'}, ja:{word:'白黒のクジラ',tip:'赤い水玉がはずむ大きなクジラ。'}, fr:{word:'La Grande Baleine',tip:'Une baleine noir et blanc aux gouttes rouges.'} },
+      garden: { zh:{word:'黑白波浪圆盘',tip:'四层黑白交替的极简同心海浪底托。'}, en:{word:'B&W Wave Base',tip:'Simple alternating black-and-white wave rings.'}, ja:{word:'白黒の波もよう',tip:'白と黒のシンプルな波の輪。'}, fr:{word:'Vagues Contrastées',tip:'Des vagues rondes en noir et blanc.'} }
+    }
+  },
+  {
+    id: 'infant_ladybug',
+    category: 'infant',
+    ageTier: '0-1',
+    levelLabel: 'Lv.1 萌芽 · 0–1 岁',
+    parentTip: '【6–12 月龄色彩启蒙指引】鲜明朱红与大黑波点是 6 个月后宝宝最易辨识的色彩组合，可边指着圆点边轻声数“一、二、三”。',
+    free: true,
+    seriesNo: 'LV.1 INFANT 03 · RED DOT LADYBUG',
+    coverImg: '',
+    craft: {
+      time: '6–12 月龄红黑波点视知觉拆解 5 分钟 · 呼吸开合翅鞘七星瓢虫精雕 12 分钟',
+      what: '面向 6–12 个月宝宝的《黑白红·七星红瓢虫大叶片》红黑波点启蒙 3D 立体书。',
+      why: '鲜红色弧面背壳配 7 颗大号纯黑圆点，是最经典的婴幼儿色彩激活视觉图式。',
+      how: '纯白黑脉极简大叶片 + 居中硕大朱红七星瓢虫（双白眼 + 红色触角球 + 缓缓呼吸开合的左右红黑波点翅鞘）。',
+      details: '左右翅鞘柔和张合动画、7 颗高对比大黑点、清晰叶脉线条。',
+      score: 96
+    },
+    pageText: { leftPlate: 'LV.1 · 6–12 MONTHS', leftTitle: 'Seven-Dot Ladybug', leftSub: '朱红激活 · 波点数数', rightPlate: 'MONTESSORI · 96', rightTitle: '黑白红七星红瓢虫', rightSub: '开合翅鞘 · 黑白大叶脉' },
+    meta: {
+      zh: { name: 'Lv.1-03 · 黑白红七星红瓢虫', tag: '0–1岁 · 朱红波点' },
+      en: { name: 'Lv.1-03 · Red Dot Ladybug', tag: '6–12m · Red Contrast' },
+      ja: { name: 'Lv.1-03 · 赤黒てんとう虫', tag: '0歳・赤色デビュー' },
+      fr: { name: 'Lv.1-03 · Coccinelle Rouge', tag: '6–12m · Couleur Rouge' }
+    },
+    sentences: {
+      zh: ['红瓢虫，趴在白叶子上。', '一二三，背上黑圆点！', '拍拍小翅膀，轻轻飞起来。'],
+      en: ['Bright red ladybug on a crisp white leaf.', 'One, two, three big black dots!', 'Open little wings, gentle and slow.'],
+      ja: ['赤いテントウムシ、白い葉っぱの上。', 'いち、に、さん、黒い水玉！', '羽をひらいて、パタパタ楽しいね。'],
+      fr: ['Coccinelle rouge sur la feuille blanche.', 'Un, deux, trois gros points noirs !', 'Elle ouvre doucement ses petites ailes.']
+    },
+    objects: {
+      house: { zh:{word:'七星红瓢虫',tip:'红背黑点、会轻轻张开又合上翅膀的大瓢虫！'}, en:{word:'Red Ladybug',tip:'Bright red ladybug with bold black spots and moving wings.'}, ja:{word:'赤いテントウムシ',tip:'羽がゆっくり開く赤黒テントウムシ。'}, fr:{word:'La Coccinelle',tip:'Une coccinelle rouge aux gros points noirs.'} },
+      garden: { zh:{word:'黑白叶脉大叶片',tip:'纯白底面配清晰黑色叶脉线条的极简叶片。'}, en:{word:'Striped Leaf',tip:'High-contrast white leaf with crisp black veins.'}, ja:{word:'白黒の大きな葉',tip:'はっきりした黒い線の大きな葉っぱ。'}, fr:{word:'Feuille Contrastée',tip:'Une grande feuille blanche aux nervures noires.'} }
+    }
+  },
+  {
+    id: 'infant_bear_blocks',
+    category: 'infant',
+    ageTier: '0-1',
+    levelLabel: 'Lv.1 萌芽 · 0–1 岁',
+    parentTip: '【8–12 月龄因果互动指引】握着宝宝小手轻点屏幕里的黑白红不倒翁小熊，听见清脆音符并观察小熊摇摆，建立“点一点就会响”的早期因果认知。',
+    free: true,
+    seriesNo: 'LV.1 INFANT 04 · TUMBLER BEAR',
+    coverImg: '',
+    craft: {
+      time: '蒙氏黑白棋盘格视觉研究 5 分钟 · 黑白棋盘不倒翁小熊精雕 12 分钟',
+      what: '面向 8–12 个月宝宝的《黑白红·几何棋盘不倒翁小熊》因果互动 3D 书。',
+      why: '4×4 大号黑白棋盘格是新生儿最爱的视觉刺激图样，搭配左右摇摆的红鼻圆耳不倒翁小熊，逗笑率极高。',
+      how: '4×4 黑白棋盘格立体底座 + 居中不倒翁圆身小熊（白肚红腰带 + 黑头红鼻红耳心 + 恒定节拍左右摇摆）。',
+      details: '清晰大格黑白棋盘、红鼻圆耳立体辨识、左右节拍不倒翁摇摆。',
+      score: 95
+    },
+    pageText: { leftPlate: 'LV.1 · 8–12 MONTHS', leftTitle: 'Checkerboard Bear', leftSub: '棋盘刺激 · 因果摇摆', rightPlate: 'MONTESSORI · 95', rightTitle: '黑白红棋盘小熊摇铃', rightSub: '4×4 棋盘 · 摇摆不倒翁' },
+    meta: {
+      zh: { name: 'Lv.1-04 · 黑白红棋盘不倒翁小熊', tag: '0–1岁 · 棋盘因果' },
+      en: { name: 'Lv.1-04 · Checkerboard Bear', tag: '8–12m · Cause & Effect' },
+      ja: { name: 'Lv.1-04 · 白黒チェックおきあがり熊', tag: '0歳・ゆらゆら遊び' },
+      fr: { name: 'Lv.1-04 · Ours Culbuto Damier', tag: '8–12m · Éveil Doux' }
+    },
+    sentences: {
+      zh: ['摇摇摇，不倒翁小熊点点头。', '红鼻子，黑耳朵，白肚肚系红带。', '小手点一点，叮咚响起来！'],
+      en: ['Rock, rock, little tumbler bear nods hello.', 'Red nose, round black ears, and red stripe.', 'Tap gently to hear a happy chime!'],
+      ja: ['ゆらゆら、おきあがりこぼしのクマさん。', '赤いお鼻に丸いお耳、とってもかわいいね。', 'そっとタッチすると音が鳴るよ！'],
+      fr: ['Balançons, balançons le petit ours culbuto.', 'Nez rouge, oreilles rondes et joli ruban.', 'Touche doucement pour entendre la petite note !']
+    },
+    objects: {
+      house: { zh:{word:'黑白红不倒翁小熊',tip:'左右轻轻摇摆的红鼻圆耳不倒翁小熊，点一下听叮咚声！'}, en:{word:'Tumbler Bear',tip:'Gentle swaying black-white-red bear with a chime.'}, ja:{word:'ゆらゆらクマさん',tip:'左右に揺れる白黒赤のおきあがり熊。'}, fr:{word:'L’Ours Culbuto',tip:'Un petit ours contrasté qui se balance.'} },
+      garden: { zh:{word:'4×4 黑白棋盘底盘',tip:'经典高对比黑白大格子底盘，助力视觉空间分辨。'}, en:{word:'Checkerboard Base',tip:'Classic 4x4 black-and-white high-contrast tiles.'}, ja:{word:'白黒チェックの土台',tip:'くっきり見える白黒の格子模様。'}, fr:{word:'Damier Noir et Blanc',tip:'Un damier géométrique très contrasté.'} }
+    }
+  },
+  {
     id: 'carousel',
     category: 'art',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 01 / 30 · MUSIC-BOX CAROUSEL',
     coverImg: '../curator/assets/covers/cover-carousel-3d.jpg',
@@ -59,6 +249,9 @@ export const STORY_SERIES = [
   {
     id: 'glasshouse',
     category: 'aesthetic',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 02 / 30 · VICTORIAN GLASSHOUSE',
     coverImg: '../curator/assets/covers/cover-cards-3d.jpg',
@@ -91,6 +284,9 @@ export const STORY_SERIES = [
   {
     id: 'fireplace',
     category: 'aesthetic',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 03 / 30 · PAPER BRICK HEARTH',
     coverImg: '../curator/assets/covers/cover-burner-3d.jpg',
@@ -123,6 +319,9 @@ export const STORY_SERIES = [
   {
     id: 'cottage',
     category: 'seasons',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 04 / 30 · THE PAPER GARDEN',
     coverImg: '../curator/assets/covers/cover-story-garden.jpg',
@@ -157,6 +356,9 @@ export const STORY_SERIES = [
   {
     id: 'lighthouse',
     category: 'explore',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 05 / 30 · HARBOR LIGHTHOUSE',
     coverImg: '../curator/assets/covers/cover-book-05.jpg',
@@ -189,6 +391,9 @@ export const STORY_SERIES = [
   {
     id: 'bakery',
     category: 'aesthetic',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 06 / 30 · MOONLIGHT BAKERY',
     coverImg: '../curator/assets/covers/cover-book-06.jpg',
@@ -222,6 +427,9 @@ export const STORY_SERIES = [
   {
     id: 'sakura_bridge',
     category: 'seasons',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 07 / 30 · SPRING SAKURA BRIDGE',
     coverImg: '../curator/assets/covers/cover-book-07.jpg',
@@ -254,6 +462,9 @@ export const STORY_SERIES = [
   {
     id: 'sunflower_mill',
     category: 'seasons',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 08 / 30 · SUNFLOWER WINDMILL',
     coverImg: '../curator/assets/covers/cover-book-08.jpg',
@@ -286,6 +497,9 @@ export const STORY_SERIES = [
   {
     id: 'maple_treehouse',
     category: 'seasons',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 09 / 30 · AUTUMN MAPLE TREEHOUSE',
     coverImg: '../curator/assets/covers/cover-book-09.jpg',
@@ -318,6 +532,9 @@ export const STORY_SERIES = [
   {
     id: 'snow_cabin',
     category: 'seasons',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 10 / 30 · WINTER SNOW CABIN',
     coverImg: '../curator/assets/covers/cover-book-10.jpg',
@@ -350,6 +567,9 @@ export const STORY_SERIES = [
   {
     id: 'teahouse_garden',
     category: 'aesthetic',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 11 / 30 · CELADON TEAHOUSE',
     coverImg: '../curator/assets/covers/cover-book-11.jpg',
@@ -382,6 +602,9 @@ export const STORY_SERIES = [
   {
     id: 'flower_cart',
     category: 'aesthetic',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 12 / 30 · PARISIAN FLOWER CART',
     coverImg: '../curator/assets/covers/cover-book-12.jpg',
@@ -414,6 +637,9 @@ export const STORY_SERIES = [
   {
     id: 'steam_train',
     category: 'explore',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 13 / 30 · VINTAGE STEAM STATION',
     coverImg: '../curator/assets/covers/cover-book-13.jpg',
@@ -446,6 +672,9 @@ export const STORY_SERIES = [
   {
     id: 'hot_air_balloon',
     category: 'explore',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 14 / 30 · CLOUD VALLEY BALLOON',
     coverImg: '../curator/assets/covers/cover-book-14.jpg',
@@ -478,6 +707,9 @@ export const STORY_SERIES = [
   {
     id: 'star_observatory',
     category: 'explore',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 15 / 30 · HILLTOP OBSERVATORY',
     coverImg: '../curator/assets/covers/cover-book-15.jpg',
@@ -510,6 +742,9 @@ export const STORY_SERIES = [
   {
     id: 'coral_submarine',
     category: 'explore',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 16 / 30 · CORAL REEF SUBMARINE',
     coverImg: '../curator/assets/covers/cover-book-16.jpg',
@@ -542,6 +777,9 @@ export const STORY_SERIES = [
   {
     id: 'panda_bamboo',
     category: 'animals',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 17 / 30 · PANDA BAMBOO PAVILION',
     coverImg: '../curator/assets/covers/cover-book-17.jpg',
@@ -574,6 +812,9 @@ export const STORY_SERIES = [
   {
     id: 'penguin_iceberg',
     category: 'animals',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 18 / 30 · PENGUIN ICEBERG STATION',
     coverImg: '../curator/assets/covers/cover-book-18.jpg',
@@ -606,6 +847,9 @@ export const STORY_SERIES = [
   {
     id: 'bee_apiary',
     category: 'animals',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 19 / 30 · HONEYBEE ORCHARD',
     coverImg: '../curator/assets/covers/cover-book-19.jpg',
@@ -638,6 +882,9 @@ export const STORY_SERIES = [
   {
     id: 'cat_pier',
     category: 'animals',
+    ageTier: '1-3',
+    levelLabel: 'Lv.2 探索 · 1–3 岁',
+    parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 20 / 30 · GINGER CAT PIER',
     coverImg: '../curator/assets/covers/cover-book-20.jpg',
@@ -670,6 +917,9 @@ export const STORY_SERIES = [
   {
     id: 'owl_library',
     category: 'animals',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 21 / 30 · OWL HOLLOW LIBRARY',
     coverImg: '../curator/assets/covers/cover-book-21.jpg',
@@ -702,6 +952,9 @@ export const STORY_SERIES = [
   {
     id: 'violin_stage',
     category: 'art',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 22 / 30 · FOREST CONCERT SHELL',
     coverImg: '../curator/assets/covers/cover-book-22.jpg',
@@ -734,6 +987,9 @@ export const STORY_SERIES = [
   {
     id: 'pottery_kiln',
     category: 'art',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 23 / 30 · CELADON POTTERY KILN',
     coverImg: '../curator/assets/covers/cover-book-23.jpg',
@@ -766,6 +1022,9 @@ export const STORY_SERIES = [
   {
     id: 'origami_crane',
     category: 'art',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 24 / 30 · ORIGAMI CRANE HOUSE',
     coverImg: '../curator/assets/covers/cover-book-24.jpg',
@@ -798,6 +1057,9 @@ export const STORY_SERIES = [
   {
     id: 'painter_atelier',
     category: 'world',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 25 / 30 · SEINE PAINTER ATELIER',
     coverImg: '../curator/assets/covers/cover-book-25.jpg',
@@ -830,6 +1092,9 @@ export const STORY_SERIES = [
   {
     id: 'venice_canal',
     category: 'world',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 26 / 30 · VENICE CANAL BRIDGE',
     coverImg: '../curator/assets/covers/cover-book-26.jpg',
@@ -862,6 +1127,9 @@ export const STORY_SERIES = [
   {
     id: 'nordic_aurora',
     category: 'world',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 27 / 30 · NORDIC AURORA DOME',
     coverImg: '../curator/assets/covers/cover-book-27.jpg',
@@ -894,6 +1162,9 @@ export const STORY_SERIES = [
   {
     id: 'desert_oasis',
     category: 'world',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 28 / 30 · SILK ROAD OASIS',
     coverImg: '../curator/assets/covers/cover-book-28.jpg',
@@ -926,6 +1197,9 @@ export const STORY_SERIES = [
   {
     id: 'lantern_street',
     category: 'world',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 29 / 30 · LANTERN FESTIVAL STAGE',
     coverImg: '../curator/assets/covers/cover-book-29.jpg',
@@ -958,6 +1232,9 @@ export const STORY_SERIES = [
   {
     id: 'castle_clock',
     category: 'world',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 30 / 30 · CLOCKWORK FAIRY CASTLE',
     coverImg: '../curator/assets/covers/cover-book-30.jpg',

@@ -460,7 +460,8 @@
               '<div class="btn-row">' +
                 (canPlay && !isLocal ? '<a class="btn btn-emerald" href="' + escapeHtml(lanUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">🚀 局域网秒下 (同Wi-Fi)</a>' : '') +
                 (canPlay ? '<a class="btn ' + (isLocal ? 'btn-emerald' : 'btn-outline') + '" href="' + escapeHtml(v.videoUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">' + (isLocal ? '🚀 极速下载配乐版 (' + v.sizeMb + 'MB)' : '📥 外网下载配乐版 (' + v.sizeMb + 'MB)') + '</a>' : '') +
-                (canPlay && hasSilent ? '<a class="btn btn-navy" style="flex:1 1 100%;" href="' + escapeHtml(isLocal ? v.silentVideoUrl : v.silentVideoUrl) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '">🔇 下载无配乐纯净版（去视频号配热门BGM · ' + (v.silentSizeMb || v.sizeMb) + 'MB）</a>' : '') +
+                (canPlay && hasSilent && !isLocal ? '<a class="btn btn-navy" href="' + escapeHtml(silentLanUrl) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '">🚀 局域网秒下无配乐版 (配热歌)</a>' : '') +
+                (canPlay && hasSilent ? '<a class="btn ' + (isLocal ? 'btn-navy' : 'btn-outline') + '"' + (isLocal ? ' style="flex:1 1 100%;"' : '') + ' href="' + escapeHtml(v.silentVideoUrl) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '">' + (isLocal ? '🔇 极速下载无配乐纯净版（去视频号配热歌 · ' + (v.silentSizeMb || v.sizeMb) + 'MB）' : '🔇 外网下载无配乐版 (' + (v.silentSizeMb || v.sizeMb) + 'MB)') + '</a>' : '') +
               '</div>' +
             '</div>' +
           '</div>' +

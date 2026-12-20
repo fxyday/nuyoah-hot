@@ -1845,13 +1845,16 @@
         var enabled = ad ? !!ad.enabled : !!(h && (h.articleMonetization || h.hasAdSwitch) && !h.rightsFrozen);
         var frozen = ad ? (ad.creditScore && ad.creditScore <= 60 && !ad.enabled) : !!(h && (h.rightsFrozen || (h.creditScore !== null && h.creditScore !== undefined && h.creditScore <= 60)));
         var rate = (ad && typeof ad.rate === 'number') ? ad.rate : (enabled ? 100 : 0);
-        if (enabled) {
-          return '<span class="badge ok" style="font-size:10px;padding:1px 6px;">💰 广告挂起 ' + rate + '%</span>';
-        }
-        if (frozen) {
-          return '<span class="badge warn" style="font-size:10px;padding:1px 6px;">🔒 60分无广告</span>';
-        }
-        return '<span class="badge wait" style="font-size:10px;padding:1px 6px;">⏳ 待解锁广告</span>';
+        var fpRate = (a && typeof a.firstPubRateToday === 'number') ? a.firstPubRateToday : 0;
+        var adHtml = enabled
+          ? '<span class="badge ok" style="font-size:10px;padding:1px 6px;">💰 广告挂起 ' + rate + '%</span>'
+          : (frozen
+              ? '<span class="badge warn" style="font-size:10px;padding:1px 6px;">🔒 60分无广告</span>'
+              : '<span class="badge wait" style="font-size:10px;padding:1px 6px;">⏳ 待解锁广告</span>');
+        var fpHtml = fpRate === 0
+          ? ' <span class="badge blue" style="font-size:10px;padding:1px 6px;">🛡️ 0首发</span>'
+          : ' <span class="badge warn" style="font-size:10px;padding:1px 6px;">⚠️ 首发' + fpRate + '%</span>';
+        return adHtml + fpHtml;
       }
 
       // MODULE 1: Multi-Account Sandbox & QR Login

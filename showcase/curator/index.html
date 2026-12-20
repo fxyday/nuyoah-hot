@@ -6,26 +6,25 @@
   <title>美学喜好打分库 · X 设计博主 &amp; 七大光影色板</title>
   <style>
     :root {
-      --bg-abyss: #0B1020;
-      --bg-twilight: #12182C;
-      --bg-card: rgba(20, 27, 48, 0.76);
-      --ink-light: #F7F3EA;
-      --ink-soft: #B8C2D8;
-      --ink-muted: #7F8CA8;
-      --gold: #FFD93D;
-      --persimmon: #FF7A1A;
-      --turquoise: #3EF0D0;
-      --cerulean: #56CCF2;
-      --sakura: #F6B7C6;
+      --bg-abyss: #FAF9F6;
+      --bg-twilight: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --ink-light: #1E1A16;
+      --ink-soft: #5C5248;
+      --ink-muted: #8C8074;
+      --gold: #A67C42;
+      --persimmon: #C86A36;
+      --turquoise: #2D7A6E;
+      --cerulean: #2C6E91;
+      --sakura: #C96A84;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
       background:
-        radial-gradient(90% 45% at 15% 4%, rgba(255, 122, 26, 0.16), transparent 60%),
-        radial-gradient(80% 40% at 88% 12%, rgba(62, 240, 208, 0.12), transparent 58%),
-        radial-gradient(70% 50% at 50% 95%, rgba(14, 165, 233, 0.14), transparent 65%),
+        radial-gradient(85% 40% at 12% 0%, rgba(250, 244, 232, 0.9), transparent 60%),
+        radial-gradient(75% 38% at 90% 10%, rgba(244, 246, 250, 0.7), transparent 58%),
         var(--bg-abyss);
       color: var(--ink-light);
       min-height: 100vh;
@@ -34,13 +33,13 @@
     }
     .serif { font-family: Georgia, "Songti SC", "Noto Serif SC", serif; }
 
-    /* 顶部轻盈导航 */
+    /* 顶部轻盈纯白导航 */
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(11, 16, 32, 0.82);
+      background: rgba(255, 255, 255, 0.90);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 1px 0 rgba(255, 233, 160, 0.08), 0 10px 30px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 1px 0 rgba(30, 26, 22, 0.07), 0 8px 24px rgba(30, 26, 22, 0.04);
       padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
@@ -52,16 +51,16 @@
     .back-link:hover { color: var(--gold); }
     .top-meta {
       font-family: Georgia, serif; font-size: 11px; letter-spacing: 1.4px;
-      color: var(--gold); opacity: 0.88;
+      color: var(--gold); font-weight: 700;
     }
 
     .wrap { max-width: 960px; margin: 0 auto; padding: 20px 14px 24px; }
 
-    /* 卷首引言：无框、靠光影与字体排印说话 */
+    /* 卷首引言：纯净留白画册风 */
     .hero { padding: 8px 4px 18px; }
     .hero-eyebrow {
       font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2.4px;
-      color: var(--turquoise); text-transform: uppercase; margin-bottom: 6px;
+      color: var(--gold); text-transform: uppercase; margin-bottom: 6px; font-weight: 700;
     }
     .hero h1 {
       font-size: 26px; font-weight: 700; letter-spacing: 0.4px;
@@ -72,11 +71,11 @@
       max-width: 640px; text-wrap: pretty;
     }
 
-    /* 细线筛选栏（无堆砌彩色胶囊） */
+    /* 细线筛选栏 */
     .filter-row {
       display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none;
       padding: 6px 4px 12px; margin-bottom: 18px;
-      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 -1px 0 rgba(30, 26, 22, 0.08);
     }
     .filter-row::-webkit-scrollbar { display: none; }
     .f-tab {
@@ -85,10 +84,10 @@
       padding: 4px 2px 8px; position: relative;
       transition: color 0.2s var(--ease);
     }
-    .f-tab.active { color: var(--gold); }
+    .f-tab.active { color: var(--ink-light); }
     .f-tab.active::after {
       content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-      background: linear-gradient(90deg, var(--persimmon), var(--gold), var(--turquoise));
+      background: #1E1A16;
     }
 
     /* 灵感网格 */
@@ -97,29 +96,29 @@
     }
     @media (max-width: 720px) { .grid { grid-template-columns: 1fr; gap: 16px; } }
 
-    /* 卡片：Jakub Krehel 三层透明光影，无生硬实线边框 */
+    /* 卡片：纯白棉纸 + 三层透明微影 */
     .card {
       background: var(--bg-card);
       border-radius: 18px; overflow: hidden;
       display: flex; flex-direction: column;
       box-shadow:
-        inset 0 0 0 1px rgba(255, 245, 220, 0.08),
-        0 4px 14px -2px rgba(0, 0, 0, 0.36),
-        0 16px 38px rgba(0, 0, 0, 0.32);
+        0 0 0 1px rgba(30, 26, 22, 0.065),
+        0 3px 10px -2px rgba(30, 26, 22, 0.045),
+        0 14px 32px rgba(30, 26, 22, 0.055);
       transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), opacity 0.25s var(--ease);
     }
     .card.is-liked {
       box-shadow:
-        inset 0 0 0 1px rgba(255, 217, 61, 0.45),
-        0 8px 28px rgba(255, 122, 26, 0.16),
-        0 18px 42px rgba(0, 0, 0, 0.38);
+        0 0 0 1.5px rgba(166, 124, 66, 0.55),
+        0 8px 24px rgba(166, 124, 66, 0.12),
+        0 16px 36px rgba(30, 26, 22, 0.07);
     }
     .card.is-rejected { opacity: 0.48; filter: saturate(0.45); }
 
-    /* 视觉区：真实设计图 或 印象派程序光影画布 */
+    /* 视觉区 */
     .visual-box {
       position: relative; width: 100%; aspect-ratio: 16 / 10;
-      overflow: hidden; background: #0A0E1B; cursor: zoom-in;
+      overflow: hidden; background: #F5F1E9; cursor: zoom-in;
     }
     .visual-box img {
       width: 100%; height: 100%; object-fit: cover; display: block;
@@ -129,40 +128,38 @@
     .visual-box canvas { width: 100%; height: 100%; display: block; }
     .visual-grad {
       position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(180deg, rgba(11,16,32,0.34) 0%, transparent 32%, transparent 65%, rgba(11,16,32,0.78) 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 35%, transparent 72%, rgba(255,255,255,0.88) 100%);
     }
     .v-badge-l {
       position: absolute; top: 10px; left: 12px;
-      font-family: Georgia, serif; font-size: 10px; letter-spacing: 1.5px;
-      color: rgba(255, 248, 226, 0.9); text-shadow: 0 1px 6px rgba(0,0,0,0.75);
+      font-family: Georgia, serif; font-size: 10px; letter-spacing: 1.4px;
+      color: #6B5230; background: rgba(255,255,255,0.90); padding: 2px 9px; border-radius: 999px;
+      box-shadow: 0 1px 4px rgba(30,26,22,0.08); font-weight: 700;
     }
     .v-badge-r {
       position: absolute; top: 10px; right: 12px;
-      font-size: 10.5px; color: var(--ink-light);
-      background: rgba(11, 16, 32, 0.62); backdrop-filter: blur(8px);
+      font-size: 10.5px; color: #2B241D;
+      background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(8px);
       padding: 2px 9px; border-radius: 999px;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14);
+      box-shadow: 0 1px 4px rgba(30,26,22,0.08); font-weight: 600;
     }
     .v-zoom-hint {
       position: absolute; bottom: 8px; right: 10px;
-      font-size: 10px; color: rgba(255,255,255,0.72);
-      letter-spacing: 0.6px; pointer-events: none;
+      font-size: 10px; color: #6B6156; background: rgba(255,255,255,0.85);
+      padding: 2px 7px; border-radius: 999px; letter-spacing: 0.4px; pointer-events: none;
     }
 
-    /* 流光色带（展示该灵感/油画的真实色阶，非呆板圆点方块） */
-    .swatch-ribbon {
-      height: 5px; width: 100%; display: flex;
-    }
+    .swatch-ribbon { height: 5px; width: 100%; display: flex; }
     .swatch-ribbon i { flex: 1; display: block; }
 
     .body { padding: 15px 16px 14px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
     .creator-row {
       display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-      font-size: 11.5px; color: var(--turquoise);
+      font-size: 11.5px; color: var(--turquoise); font-weight: 600;
     }
     .creator-row a {
       color: var(--cerulean); text-decoration: none; font-size: 11px;
-      border-bottom: 1px dashed rgba(86, 204, 242, 0.45);
+      border-bottom: 1px dashed rgba(44, 110, 145, 0.45);
     }
     .card h2 {
       font-size: 16.5px; font-weight: 700; color: var(--ink-light);
@@ -177,17 +174,15 @@
     .swatch-chip {
       display: inline-flex; align-items: center; gap: 5px;
       padding: 2px 7px; border-radius: 6px;
-      background: rgba(255, 255, 255, 0.04);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      background: #F7F4EE;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.06);
     }
-    .swatch-chip b {
-      width: 12px; height: 6px; border-radius: 99px; display: inline-block;
-    }
+    .swatch-chip b { width: 12px; height: 6px; border-radius: 99px; display: inline-block; }
 
     /* 交互打分与勾选区 */
     .rate-zone {
       margin-top: auto; padding-top: 12px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 1px 0 rgba(30, 26, 22, 0.07);
       display: flex; flex-direction: column; gap: 10px;
     }
     .decision-row {
@@ -197,60 +192,57 @@
     .dec-btn {
       border: none; border-radius: 10px; padding: 6px 12px;
       font-size: 12px; font-weight: 600; cursor: pointer;
-      background: rgba(255, 255, 255, 0.05); color: var(--ink-soft);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+      background: #F6F3EC; color: var(--ink-soft);
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.08);
       transition: transform 0.16s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
     }
     .dec-btn:active { transform: scale(0.96); }
     .dec-btn.like.on {
-      background: linear-gradient(120deg, rgba(255, 122, 26, 0.26), rgba(255, 217, 61, 0.26));
-      color: var(--gold);
-      box-shadow: inset 0 0 0 1px rgba(255, 217, 61, 0.52);
+      background: #FFF6E4; color: #8A5E22;
+      box-shadow: inset 0 0 0 1px rgba(166, 124, 66, 0.55);
     }
     .dec-btn.reject.on {
-      background: rgba(239, 71, 111, 0.2); color: #FF94AC;
-      box-shadow: inset 0 0 0 1px rgba(239, 71, 111, 0.48);
+      background: #FFF0F3; color: #C23B58;
+      box-shadow: inset 0 0 0 1px rgba(194, 59, 88, 0.45);
     }
 
     .stars { display: inline-flex; gap: 3px; }
     .star-btn {
       background: none; border: none; font-size: 20px; line-height: 1;
-      color: rgba(255, 255, 255, 0.18); cursor: pointer; padding: 2px;
+      color: rgba(30, 26, 22, 0.16); cursor: pointer; padding: 2px;
       transition: transform 0.16s var(--ease), color 0.18s var(--ease);
     }
-    .star-btn.lit { color: var(--gold); text-shadow: 0 0 12px rgba(255, 217, 61, 0.45); }
+    .star-btn.lit { color: #D49B35; }
     .star-btn:active { transform: scale(1.24); }
 
     .memo-input {
       width: 100%; border: none; border-radius: 10px;
-      background: rgba(7, 11, 24, 0.56); color: var(--ink-light);
+      background: #F8F6F1; color: var(--ink-light);
       padding: 8px 11px; font-size: 12px; outline: none;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.08);
       transition: box-shadow 0.2s var(--ease);
     }
     .memo-input::placeholder { color: var(--ink-muted); }
-    .memo-input:focus { box-shadow: inset 0 0 0 1px rgba(62, 240, 208, 0.5); }
+    .memo-input:focus { box-shadow: inset 0 0 0 1px rgba(166, 124, 66, 0.55); background: #FFFFFF; }
 
     /* 底部悬浮汇总与一键导出条 */
     .dock {
       position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 50;
       max-width: 720px; margin: 0 auto;
-      background: rgba(15, 21, 40, 0.88);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border-radius: 16px; padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       box-shadow:
-        inset 0 0 0 1px rgba(255, 232, 163, 0.16),
-        0 14px 36px rgba(0, 0, 0, 0.52);
+        0 0 0 1px rgba(30, 26, 22, 0.08),
+        0 14px 36px rgba(30, 26, 22, 0.12);
     }
     .dock-stat { font-size: 12px; color: var(--ink-soft); line-height: 1.35; }
-    .dock-stat strong { color: var(--gold); }
+    .dock-stat strong { color: #1E1A16; }
     .dock-btn {
       border: none; border-radius: 11px; padding: 9px 15px;
-      background: linear-gradient(125deg, var(--persimmon), var(--gold));
-      color: #1A120A; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      background: #1E1A16; color: #FFFFFF; font-size: 12.5px; font-weight: 700; cursor: pointer;
       white-space: nowrap; flex-shrink: 0;
-      box-shadow: 0 6px 20px rgba(255, 122, 26, 0.32);
       transition: transform 0.16s var(--ease);
     }
     .dock-btn:active { transform: scale(0.97); }

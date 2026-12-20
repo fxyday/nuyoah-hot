@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeCoding 9:16 高级展示视频剧场</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --ink: #1C1917;
+      --muted: #786D62;
+      --gold: #A67C42;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #F4F2EE; color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .serif { font-family: Georgia, "Songti SC", "STSong", serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, Consolas, monospace; }
+
+    /* 9:16 电影级竖屏舞台 (540x960 @ 2x = 1080x1920) */
+    #stage {
+      width: 540px; height: 960px; position: relative; overflow: hidden;
+      background:
+        radial-gradient(90% 45% at 15% 8%, rgba(255, 244, 224, 0.85), transparent 60%),
+        radial-gradient(85% 45% at 88% 92%, rgba(236, 244, 248, 0.72), transparent 62%),
+        #FAF9F6;
+      box-shadow: 0 24px 80px rgba(28, 25, 23, 0.14);
+    }
+    /* 极细建筑网格底纹（高级设计工作室质感） */
+    .grid-bg {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.42;
+      background-image:
+        linear-gradient(to right, rgba(30,26,22,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30,26,22,0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* 顶部极简状态栏 */
+    .vc-top {
+      position: absolute; top: 34px; left: 30px; right: 30px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; letter-spacing: 1.8px; color: var(--muted); font-weight: 600;
+    }
+    .vc-dot {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,0.88); backdrop-filter: blur(12px);
+      padding: 6px 13px; border-radius: 999px;
+      box-shadow: 0 0 0 1px rgba(30,26,22,0.07), 0 4px 12px rgba(30,26,22,0.05);
+      color: var(--ink);
+    }
+    .vc-dot i {
+      width: 7px; height: 7px; border-radius: 50%; background: #22A06B;
+      box-shadow: 0 0 10px rgba(34,160,107,0.65); display: inline-block;
+    }
+
+    /* 1) VibeCoding 代码提示词浮窗（macOS 毛玻璃极简终端） */
+    .prompt-win {
+      position: absolute; left: 32px; right: 32px; top: 270px; z-index: 25;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(22px);
+      border-radius: 22px; padding: 20px 22px 22px;
+      box-shadow:
+        0 0 0 1px rgba(30,26,22,0.08),
+        0 18px 50px rgba(30,26,22,0.10);
+      transition: none;
+    }
+    .win-dots { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .win-dots span { display: inline-flex; gap: 6px; }
+    .win-dots i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+    .win-label { font-size: 10.5px; color: #9C9184; letter-spacing: 1.2px; }
+    .code-line {
+      font-size: 14.5px; line-height: 1.75; color: #1E1A16; min-height: 52px; white-space: pre-wrap;
+    }
+    .code-line .kw { color: #A67C42; font-weight: 700; }
+    .cursor {
+      display: inline-block; width: 8px; height: 16px; background: #1E1A16;
+      vertical-align: -2px; margin-left: 3px;
+    }
+    .build-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .b-pill {
+      font-size: 11.5px; font-weight: 600; color: #1E5A42; background: #ECF7F1;
+      border: 1px solid rgba(30,90,66,0.14); padding: 4px 10px; border-radius: 999px;
+      opacity: 0; transform: translateY(6px);
+    }
+
+    /* 2) 中央 3D WebGL 实时渲染舞台 */
+    #glLayer {
+      position: absolute; inset: 0; z-index: 5; opacity: 0;
+    }
+    #glHost { width: 100%; height: 100%; }
+
+    /* 3) 底部高定浮标信息卡（随产品切换平滑更新） */
+    .caption-card {
+      position: absolute; left: 30px; right: 30px; bottom: 52px; z-index: 22;
+      background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(18px);
+      border-radius: 20px; padding: 18px 20px;
+      box-shadow: 0 0 0 1px rgba(30,26,22,0.07), 0 14px 36px rgba(30,26,22,0.08);
+      opacity: 0; transform: translateY(20px);
+    }
+    .cap-k { font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2px; color: var(--gold); font-weight: 700; }
+    .cap-t { font-size: 23px; font-weight: 700; color: var(--ink); margin: 4px 0 4px; }
+    .cap-s { font-size: 13px; color: var(--muted); }
+    .cap-bar { margin-top: 12px; height: 3px; border-radius: 99px; background: rgba(30,26,22,0.08); overflow: hidden; }
+    .cap-bar-fill { height: 100%; width: 0%; background: #1E1A16; }
+
+    /* 4) 心理测试专属 3D 透视票根展示层 */
+    #testsShowcase {
+      position: absolute; inset: 0; z-index: 12; display: none;
+      align-items: center; justify-content: center; flex-direction: column; padding: 96px 32px 150px;
+    }
+    .ticket-3d {
+      width: 356px; background: #FFFFFF; border-radius: 20px; overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(30,26,22,0.07), 0 28px 65px rgba(30,26,22,0.14);
+      transform-style: preserve-3d;
+    }
+    .t-top { display: flex; justify-content: space-between; padding: 14px 18px 8px; font-family: Georgia, serif; font-size: 10px; letter-spacing: 1.8px; color: var(--gold); font-weight: 700; }
+    .t-img { width: 100%; height: 270px; object-fit: cover; display: block; }
+    .t-body { padding: 14px 20px 16px; text-align: center; }
+    .t-pre { font-size: 11.5px; color: #8A7A6B; letter-spacing: 1.4px; }
+    .t-main { font-family: Georgia, "Songti SC", serif; font-size: 26px; font-weight: 700; margin: 5px 0 10px; color: #1E1A16; }
+    .t-main span { color: #9E6E38; }
+    .t-tags { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+    .t-tags i { font-style: normal; font-size: 11px; color: #6E6154; background: #F5EFE5; padding: 3px 10px; border-radius: 999px; }
+    .t-tear { border-top: 1.5px dashed rgba(166,124,66,0.42); margin: 8px 18px; }
+    .t-foot { display: flex; justify-content: space-between; align-items: center; padding: 8px 18px 14px; font-size: 11px; color: #8A7C6E; }
+    .t-bc { width: 78px; height: 18px; background: repeating-linear-gradient(90deg,#1E1A16 0 2px,transparent 2px 4px,#1E1A16 4px 5px,transparent 5px 8px); opacity: .65; }
+    .wx-float {
+      margin-top: 18px; width: 356px; background: rgba(255,255,255,0.95); border-radius: 16px;
+      padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 0 0 1px rgba(30,26,22,0.07), 0 14px 32px rgba(30,26,22,0.09);
+    }
+    .wx-float img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+
+    /* 5) 片尾极简定格落版 */
+    #outro {
+      position: absolute; inset: 0; z-index: 30; background: rgba(250, 249, 246, 0.96);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 40px; opacity: 0; pointer-events: none;
+    }
+    .outro-k { font-family: Georgia, serif; font-size: 11px; letter-spacing: 3px; color: var(--gold); font-weight: 700; margin-bottom: 14px; }
+    .outro-h { font-size: 32px; font-weight: 700; line-height: 1.38; color: var(--ink); margin-bottom: 12px; }
+    .outro-s { font-size: 15px; color: var(--muted); margin-bottom: 26px; }
+    .outro-pill {
+      background: #1E1A16; color: #FAF9F6; padding: 11px 24px; border-radius: 999px;
+      font-size: 13.5px; font-weight: 700; letter-spacing: 0.6px;
+    }
+
+    /* 浏览器预览模式切换栏（录制模式 ?rec=1 自动隐藏） */
+    .preview-bar {
+      position: fixed; top: 14px; left: 14px; z-index: 99; display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .preview-bar a, .preview-bar button {
+      border: 1px solid rgba(30,26,22,0.14); background: #FFFFFF; color: #1E1A16; text-decoration: none;
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .preview-bar a.active { background: #1E1A16; color: #FFFFFF; }
+  </style>
+</head>
+<body>
+  <div class="preview-bar" id="previewBar">
+    <a href="?scene=story" id="lnkStory">视频 01 · 3D 绘本</a>
+    <a href="?scene=cakes" id="lnkCakes">视频 02 · 20 款 3D 蛋糕</a>
+    <a href="?scene=tests" id="lnkTests">视频 03 · 心理测试票根</a>
+    <button type="button" id="replayBtn">重播 12s</button>
+  </div>
+
+  <div id="stage">
+    <div class="grid-bg"></div>
+    <div class="vc-top">
+      <div class="vc-dot"><i></i><span class="mono" id="topStatus">VIBECODING · LIVE BUILD</span></div>
+      <span class="mono" id="topTimer">00:00.0</span>
+    </div>
+
+    <!-- VibeCoding 毛玻璃提示词窗口 -->
+    <div class="prompt-win" id="promptWin">
+      <div class="win-dots">
+        <span><i style="background:#EE6A5F"></i><i style="background:#F4BF4F"></i><i style="background:#61C554"></i></span>
+        <span class="mono win-label" id="winLabel">craft-engine.ts · Three.js</span>
+      </div>
+      <div class="mono code-line" id="codeLine"></div>
+      <div class="build-pills" id="buildPills"></div>
+    </div>
+
+    <!-- Live 3D WebGL 舞台 -->
+    <div id="glLayer"><div id="glHost"></div></div>
+
+    <!-- 心理测试专属 3D 票根展示 -->
+    <div id="testsShowcase">
+      <div class="ticket-3d" id="ticketCard">
+        <div class="t-top"><span>EXHIBITION PASS · 2026</span><span id="tkTestName">女巫测试</span></div>
+        <img class="t-img" id="tkImg" src="../tests/art/witch-01-hearth.jpg" alt="" />
+        <div class="t-body">
+          <div class="t-pre">MY ARCHETYPE CARD</div>
+          <div class="t-main">我是<span id="tkType">「炉火烘焙女巫型」</span></div>
+          <div class="t-tags" id="tkTags"><i>#温柔治愈力</i><i>#生活魔法师</i><i>#极高松弛感</i></div>
+        </div>
+        <div class="t-tear"></div>
+        <div class="t-foot"><span>拾光心理自测馆 · 测测你是哪一型</span><div class="t-bc"></div></div>
+      </div>
+      <div class="wx-float" id="wxFloat">
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:10px;color:#8C7C6D;">微信转发链接外表预览</div>
+          <div style="font-size:14px;font-weight:700;color:#1E1A16;" id="wxTitle">我是「炉火烘焙女巫型」</div>
+          <div style="font-size:11.5px;color:#76695D;">点击测测你是哪一型 · 64 种纯白水彩结局</div>
+        </div>
+        <img id="wxThumb" src="../tests/art/witch-01-hearth.jpg" alt="" />
+      </div>
+    </div>
+
+    <!-- 底部极简说明浮卡 -->
+    <div class="caption-card" id="captionCard">
+      <div class="cap-k" id="capK">BOOK 35 / 50 · THREE.JS POP-UP</div>
+      <div class="cap-t serif" id="capT">珍珠贝壳海底屋</div>
+      <div class="cap-s" id="capS">9 褶放射粉扇贝 · 折纸海浪 · 四语语音朗读</div>
+      <div class="cap-bar"><div class="cap-bar-fill" id="capFill"></div></div>
+    </div>
+
+    <!-- 片尾定格卡 -->
+    <div id="outro">
+      <div class="outro-k" id="outroK">VIBECODING × DIGITAL CRAFT</div>
+      <div class="outro-h serif" id="outroH">50 座纸上微缩世界<br/>装进手机随时玩</div>
+      <div class="outro-s" id="outroS">0–6 岁四语启蒙 · 纯网页免下载 · 零广告</div>
+      <div class="outro-pill" id="outroPill">一只鹿的数字小手作 🦌</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from '../vendor/three.module.js';
+    import { buildMermaidShellDiorama, buildFoxMushroomTeaDiorama } from '../story/js/dioramasExpandA.js';
+    import { buildTulipHollandDiorama } from '../story/js/dioramasExpandB.js';
+    import { buildPenguinPostDiorama } from '../story/js/dioramasExpandC.js';
+    import { buildBirthdayCakeById, CAKE_CATALOG } from '../cards-foil/js/cakeCatalog20.js';
+
+    const qs = new URLSearchParams(location.search);
+    const sceneMode = qs.get('scene') || 'story';
+    const isRec = qs.get('rec') === '1';
+    if (isRec) document.getElementById('previewBar').style.display = 'none';
+    document.getElementById(sceneMode === 'cakes' ? 'lnkCakes' : (sceneMode === 'tests' ? 'lnkTests' : 'lnkStory'))?.classList.add('active');
+
+    const CONFIGS = {
+      story: {
+        winLabel: 'story-diorama.ts · Three.js WebGL',
+        prompt: '> prompt: 50 low-poly 3D pop-up books\n  craft: origami waves · zero-black · 4 langs',
+        pills: ['✓ 50 册独立建模', '✓ 中英日法四语', '✓ 手机 360° 交互'],
+        outroK: '50 BOOKS · ZERO-BLACK CRAFT',
+        outroH: '50 座纸上微缩世界<br/>装进手机随时看',
+        outroS: '0–6 岁全龄立体双语绘本 · 免下载零广告',
+        outroPill: '手机点开即玩 · 360° 折纸立体书'
+      },
+      cakes: {
+        winLabel: 'cake-atelier-20.ts · Three.js WebGL',
+        prompt: '> prompt: 20 bespoke 3D birthday cakes\n  style: ballet · lambeth · oriental · teddy',
+        pills: ['✓ 20 款爆款蛋糕', '✓ 自由改字祝福', '✓ 一键发微信拆盒'],
+        outroK: '20 BESPOKE 3D CAKES · COTTON CARD',
+        outroH: '20 款爆款 3D 蛋糕<br/>发微信直接拆礼盒',
+        outroS: '芭蕾丝带 · 复古心形 · 新中式折扇 · 奶油小熊',
+        outroPill: '350g 棉纸立卡 × 丝带礼盒 × 手提袋'
+      },
+      tests: {
+        winLabel: 'archetype-card.ts · 64 Watercolors',
+        prompt: '> prompt: 13 pure-white watercolor tests\n  share: exhibition pass · "我是xxx型"',
+        pills: ['✓ 64 幅孤品水彩', '✓ 3 套转发名片', '✓ 纯本地零广告'],
+        outroK: '13 TESTS · 64 WATERCOLOR OUTCOMES',
+        outroH: '测完直接生成<br/>「我是 xxx 型」票根',
+        outroS: '女巫 · 内耗 · 前任 · 暗恋 · 双人合盘全含',
+        outroPill: '纯白水彩自测馆 · 转发微信邀好友测'
+      }
+    };
+    const cfg = CONFIGS[sceneMode] || CONFIGS.story;
+    document.getElementById('winLabel').textContent = cfg.winLabel;
+    document.getElementById('outroK').textContent = cfg.outroK;
+    document.getElementById('outroH').innerHTML = cfg.outroH;
+    document.getElementById('outroS').textContent = cfg.outroS;
+    document.getElementById('outroPill').textContent = cfg.outroPill;
+    document.getElementById('buildPills').innerHTML = cfg.pills.map(p => `<span class="b-pill">${p}</span>`).join('');
+
+    // Three.js 暖光无影棚（用于 story 和 cakes 模式）
+    let renderer, scene, camera, stageRoot, activeBuilderTick = null, activeIndex = -1;
+    const STORY_SHOWS = [
+      { k: 'BOOK 35 / 50 · THREE.JS ORIGAMI', t: '珍珠贝壳海底屋', s: '9 褶珠光粉扇贝 · 折纸卷浪 · 海马与双热带鱼', fn: buildMermaidShellDiorama, bookCol: 0x1d4f52 },
+      { k: 'BOOK 38 / 50 · THREE.JS ORIGAMI', t: '荷兰郁金香花船河', s: '5 栋阿姆斯特丹山墙楼 · 40 株郁金香 · 运河花船', fn: buildTulipHollandDiorama, bookCol: 0x264860 },
+      { k: 'BOOK 43 / 50 · THREE.JS ORIGAMI', t: '小企鹅蓝顶邮局', s: '覆雪蓝顶邮局 · 送信双企鹅 · 包裹木滑橇', fn: buildPenguinPostDiorama, bookCol: 0x284e68 }
+    ];
+    const CAKE_SHOWS = [
+      'cake_02_ballet_bow', 'cake_03_lambeth', 'cake_10_persimmon', 'cake_13_teddy', 'cake_20_sunflower_tart'
+    ].map(id => CAKE_CATALOG.find(x => x.id === id));
+
+    const TEST_SHOWS = [
+      { test: '女巫测试', type: '「炉火烘焙女巫型」', img: '../tests/art/witch-01-hearth.jpg', tags: ['#温柔治愈力', '#生活魔法师', '#极高松弛感'], s: '美术馆票根样式 · 测完直接发微信群' },
+      { test: '历史人格', type: '「盛唐执棋破局型」', img: '../tests/art/hist-01-tang.jpg', tags: ['#大局掌控感', '#越乱越清醒', '#天生破局者'], s: '64 种结局 100% 独立纯白水彩孤品插画' },
+      { test: '双人合盘', type: '「同频慢热治愈型」', img: '../tests/art/white-couple-cozy.jpg', tags: ['#双向奔赴', '#默契翻译官', '#高安全感'], s: '支持好友打开链接看你的名片并接着开测' }
+    ];
+
+    function init3D() {
+      const host = document.getElementById('glHost');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xfaf9f6);
+      camera = new THREE.PerspectiveCamera(34, 540 / 960, 0.1, 80);
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 2, 2));
+      renderer.setSize(540, 960, false);
+      renderer.domElement.style.cssText = 'width:100%;height:100%;display:block;';
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      host.appendChild(renderer.domElement);
+
+      scene.add(new THREE.HemisphereLight(0xfffef8, 0xe2d8c8, 0.98));
+      const sun = new THREE.DirectionalLight(0xfff4e0, 1.52);
+      sun.position.set(5.5, 9.2, 5.5);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.camera.left = -5.5; sun.shadow.camera.right = 5.5;
+      sun.shadow.camera.top = 5.5; sun.shadow.camera.bottom = -5.5;
+      scene.add(sun);
+      const fill = new THREE.DirectionalLight(0xeef5ff, 0.45);
+      fill.position.set(-5, 4, -4);
+      scene.add(fill);
+
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(32, 32), new THREE.ShadowMaterial({ opacity: 0.12 }));
+      floor.rotation.x = -Math.PI / 2; floor.position.y = -0.05; floor.receiveShadow = true;
+      scene.add(floor);
+
+      stageRoot = new THREE.Group();
+      scene.add(stageRoot);
+    }
+
+    function clearRoot() {
+      while (stageRoot.children.length) stageRoot.remove(stageRoot.children[0]);
+      activeBuilderTick = null;
+    }
+
+    function loadStoryItem(idx) {
+      if (activeIndex === idx) return;
+      activeIndex = idx;
+      clearRoot();
+      const item = STORY_SHOWS[idx];
+      // 精装硬壳翻开书本底座
+      const cover = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.12, 4.3), new THREE.MeshStandardMaterial({ color: item.bookCol, roughness: 0.78 }));
+      cover.position.y = 0.06; cover.receiveShadow = true; cover.castShadow = true; stageRoot.add(cover);
+      const pages = new THREE.Mesh(new THREE.BoxGeometry(6.45, 0.14, 3.98), new THREE.MeshStandardMaterial({ color: 0xf7f2e6, roughness: 0.90 }));
+      pages.position.y = 0.16; pages.receiveShadow = true; stageRoot.add(pages);
+      const spine = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.15, 4.0), new THREE.MeshStandardMaterial({ color: 0xc8a464, roughness: 0.5 }));
+      spine.position.y = 0.165; stageRoot.add(spine);
+
+      const built = item.fn();
+      built.root.position.y = 0.23;
+      built.root.scale.setScalar(1.06);
+      stageRoot.add(built.root);
+      activeBuilderTick = built.animRefs?.onTick || null;
+
+      document.getElementById('capK').textContent = item.k;
+      document.getElementById('capT').textContent = item.t;
+      document.getElementById('capS').textContent = item.s;
+    }
+
+    function loadCakeItem(idx) {
+      if (activeIndex === idx) return;
+      activeIndex = idx;
+      clearRoot();
+      const meta = CAKE_SHOWS[idx];
+      // 350g 棉纸对折立卡舞台
+      const base = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.03, 2.7), new THREE.MeshStandardMaterial({ color: 0xfffdf8, roughness: 0.86 }));
+      base.position.set(0, 0.015, 0.45); base.receiveShadow = true; base.castShadow = true; stageRoot.add(base);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.55, 0.03), new THREE.MeshStandardMaterial({ color: 0xf6efe3, roughness: 0.86 }));
+      back.position.set(0, 1.28, -0.92); back.rotation.x = -0.14; back.receiveShadow = true; back.castShadow = true; stageRoot.add(back);
+
+      const built = buildBirthdayCakeById(meta.id);
+      built.grp.position.set(0, 0.04, 0.35);
+      built.grp.scale.setScalar(1.32);
+      built.grp.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } });
+      stageRoot.add(built.grp);
+      activeBuilderTick = (t) => {
+        built.anim.flames?.forEach(f => f.mesh.scale.set(0.78 + Math.sin(t * 11 + f.phase) * 0.08, 1.4 + Math.cos(t * 10 + f.phase) * 0.16, 0.78));
+        built.anim.balloons?.forEach(b => { b.grp.position.y = b.baseY + Math.sin(t * 2.2 + b.phase) * 0.06; });
+      };
+
+      document.getElementById('capK').textContent = `CAKE NO.${meta.no} / 20 · ${meta.en}`;
+      document.getElementById('capT').textContent = meta.name;
+      document.getElementById('capS').textContent = meta.craftNote;
+    }
+
+    if (sceneMode === 'tests') {
+      document.getElementById('testsShowcase').style.display = 'flex';
+    } else {
+      init3D();
+    }
+
+    const easeOut = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+
+    // 确定性帧级时间轴控制（0.0s .. 12.0s）
+    window.setVideoTime = function (sec) {
+      const t = Math.max(0, Math.min(12, sec));
+      document.getElementById('topTimer').textContent = `00:${t < 10 ? '0' : ''}${t.toFixed(1)}`;
+      document.getElementById('capFill').style.width = `${(t / 12) * 100}%`;
+
+      // 阶段 1：0.0s–2.8s VibeCoding 打字与构建徽章
+      const promptWin = document.getElementById('promptWin');
+      const typedLen = Math.floor(Math.min(1, t / 1.55) * cfg.prompt.length);
+      const typed = cfg.prompt.slice(0, typedLen).replace('> prompt:', '<span class="kw">&gt; prompt:</span>');
+      document.getElementById('codeLine').innerHTML = typed + (t < 2.7 ? '<span class="cursor"></span>' : '');
+
+      const pills = document.querySelectorAll('#buildPills .b-pill');
+      pills.forEach((p, i) => {
+        const pt = easeOut((t - (1.45 + i * 0.24)) / 0.35);
+        p.style.opacity = pt;
+        p.style.transform = `translateY(${(1 - pt) * 8}px)`;
+      });
+
+      // 2.6s–3.3s 提示词窗上移淡出，主角 3D/票根华丽入场！
+      const hidePrompt = easeOut((t - 2.55) / 0.65);
+      promptWin.style.opacity = 1 - hidePrompt;
+      promptWin.style.transform = `translateY(${-hidePrompt * 95}px) scale(${1 - hidePrompt * 0.06})`;
+
+      const showMain = easeOut((t - 2.65) / 0.75);
+      const showOutro = easeOut((t - 9.75) / 0.65);
+
+      const capCard = document.getElementById('captionCard');
+      capCard.style.opacity = showMain * (1 - showOutro);
+      capCard.style.transform = `translateY(${(1 - showMain) * 24}px)`;
+
+      if (sceneMode === 'story' || sceneMode === 'cakes') {
+        document.getElementById('glLayer').style.opacity = showMain;
+        if (sceneMode === 'story') {
+          const idx = t < 5.3 ? 0 : (t < 7.6 ? 1 : 2);
+          loadStoryItem(idx);
+          const localPop = easeOut((t - (idx === 0 ? 2.65 : (idx === 1 ? 5.3 : 7.6))) / 0.55);
+          stageRoot.scale.set(0.76 + localPop * 0.24, Math.max(0.05, localPop), 0.76 + localPop * 0.24);
+          const yaw = -0.45 + (t - 2.6) * 0.24;
+          const dist = 12.6 - Math.sin(Math.min(1, (t - 2.6) / 7) * Math.PI) * 1.4;
+          camera.position.set(Math.sin(yaw) * dist, 5.9, Math.cos(yaw) * dist);
+          camera.lookAt(0, 0.9, 0);
+        } else {
+          const slice = (t - 2.65) / 1.42;
+          const idx = Math.max(0, Math.min(CAKE_SHOWS.length - 1, Math.floor(slice)));
+          loadCakeItem(idx);
+          const localPop = easeOut((t - (2.65 + idx * 1.42)) / 0.36);
+          stageRoot.scale.setScalar(0.84 + localPop * 0.16);
+          const yaw = -0.35 + (t - 2.6) * 0.30;
+          camera.position.set(Math.sin(yaw) * 8.4, 3.8, Math.cos(yaw) * 8.4);
+          camera.lookAt(0, 1.05, 0.1);
+        }
+        if (activeBuilderTick) activeBuilderTick(t);
+        renderer.render(scene, camera);
+      } else {
+        // 心理测试 3D 透视票根展示
+        const ts = document.getElementById('testsShowcase');
+        ts.style.opacity = showMain * (1 - showOutro);
+        const idx = t < 5.2 ? 0 : (t < 7.5 ? 1 : 2);
+        const item = TEST_SHOWS[idx];
+        document.getElementById('tkTestName').textContent = item.test;
+        document.getElementById('tkType').textContent = item.type;
+        document.getElementById('tkImg').src = item.img;
+        document.getElementById('wxThumb').src = item.img;
+        document.getElementById('wxTitle').textContent = `我是${item.type}`;
+        document.getElementById('tkTags').innerHTML = item.tags.map(g => `<i>${g}</i>`).join('');
+        document.getElementById('capK').textContent = `ARCHETYPE 0${idx + 1} / 64 · VIRAL PASS`;
+        document.getElementById('capT').textContent = `我是${item.type}`;
+        document.getElementById('capS').textContent = item.s;
+
+        const rotY = Math.sin((t - 2.6) * 1.4) * 7;
+        const rotX = Math.cos((t - 2.6) * 1.1) * 3;
+        document.getElementById('ticketCard').style.transform = `perspective(900px) rotateY(${rotY}deg) rotateX(${rotX}deg) translateY(${(1 - showMain) * 30}px)`;
+      }
+
+      document.getElementById('outro').style.opacity = showOutro;
+    };
+
+    // 浏览器直接打开时自动循环播放
+    let startTs = performance.now();
+    function loop(now) {
+      if (!isRec) {
+        const elapsed = ((now - startTs) / 1000) % 12.6;
+        window.setVideoTime(Math.min(12, elapsed));
+        requestAnimationFrame(loop);
+      }
+    }
+    if (!isRec) requestAnimationFrame(loop);
+    else window.setVideoTime(0);
+
+    document.getElementById('replayBtn').addEventListener('click', () => { startTs = performance.now(); });
+  </script>
+</body>
+</html>

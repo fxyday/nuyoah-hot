@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小红书「挖到宝极速安利」3:4 封面工坊 · 纯白高转化版</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --paper: #FAF9F6;
+      --ink: #1E1A16;
+      --muted: #766B60;
+      --accent: #C84B31;
+      --gold: #A67C42;
+      --line: rgba(30, 26, 22, 0.08);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+      background: #FAF9F7; color: var(--ink); min-height: 100vh; line-height: 1.6; padding-bottom: 56px;
+    }
+    .serif { font-family: Georgia, "Songti SC", "STSong", serif; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line); padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar h1 { font-size: 15px; font-weight: 700; }
+    .topbar p { font-size: 11px; color: var(--muted); }
+    .pill-link {
+      text-decoration: none; border: 1px solid rgba(30,26,22,0.14); background: #FFFFFF; color: var(--ink);
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+
+    .layout {
+      max-width: 1180px; margin: 20px auto 0; padding: 0 16px;
+      display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 24px; align-items: start;
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+    .stage-col { position: sticky; top: 68px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    @media (max-width: 900px) { .stage-col { position: static; } }
+
+    /* 3:4 小红书封面主画布 (414 x 552 -> 导出 3x = 1242 x 1656) */
+    .xhs-cover {
+      width: 414px; height: 552px; max-width: 100%;
+      background: #FFFFFF; border-radius: 22px; overflow: hidden; position: relative;
+      box-shadow: 0 0 0 1px rgba(30,26,22,0.07), 0 18px 46px rgba(30,26,22,0.10);
+      display: flex; flex-direction: column;
+    }
+    @media (max-width: 450px) { .xhs-cover { transform: scale(0.86); transform-origin: top center; margin-bottom: -70px; } }
+
+    /* ===== 样式 1：急迫安利 · 白底大字报 + 实景画窗 ===== */
+    .xhs-cover.tpl-rush { background: #FFFFFF; padding: 28px 26px 24px; justify-content: space-between; }
+    .rush-top { display: flex; align-items: center; justify-content: space-between; }
+    .rush-stamp {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #FFF1EE; color: #C8412B; border: 1px solid rgba(200,65,43,0.22);
+      padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.4px;
+    }
+    .rush-no { font-family: Georgia, serif; font-size: 11px; color: #A69A8E; letter-spacing: 1.6px; font-weight: 700; }
+    .rush-headline {
+      margin: 14px 0 8px; font-size: 31px; font-weight: 800; line-height: 1.28; letter-spacing: -0.3px;
+      color: #1A1613; text-wrap: balance;
+    }
+    .xhs-cover mark {
+      background: linear-gradient(180deg, transparent 58%, rgba(255, 218, 120, 0.72) 58%);
+      color: inherit; padding: 0 3px;
+    }
+    .rush-sub { font-size: 13.5px; color: #6F6459; margin-bottom: 14px; font-weight: 500; }
+    .rush-frame {
+      flex: 1; min-height: 0; border-radius: 18px; overflow: hidden; position: relative;
+      background: #F8F5EE; box-shadow: 0 0 0 1px rgba(30,26,22,0.06), 0 10px 26px rgba(30,26,22,0.08);
+    }
+    .rush-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rush-note-pill {
+      position: absolute; bottom: 12px; right: 12px;
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(8px);
+      color: #1E1A16; padding: 6px 12px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .rush-foot {
+      margin-top: 12px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; color: #968A7E; font-weight: 600;
+    }
+
+    /* ===== 样式 2：苹果备忘录速记安利风 ===== */
+    .xhs-cover.tpl-memo {
+      background:
+        repeating-linear-gradient(180deg, #FFFDF8 0px, #FFFDF8 33px, rgba(166,124,66,0.08) 34px);
+      padding: 24px 26px; justify-content: space-between;
+    }
+    .memo-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: #C58C2A; font-weight: 700; padding-bottom: 10px;
+      border-bottom: 1px solid rgba(197,140,42,0.18);
+    }
+    .memo-date { font-size: 11px; color: #A89E92; font-weight: 500; }
+    .memo-head {
+      margin-top: 12px; font-size: 29px; font-weight: 800; line-height: 1.32; color: #1E1A16;
+    }
+    .memo-bubble {
+      margin: 10px 0 14px; font-size: 13.5px; color: #544A40; background: #FFF6D6;
+      padding: 9px 13px; border-radius: 10px; border-left: 3.5px solid #D99B26; font-weight: 600;
+    }
+    .memo-polaroid {
+      flex: 1; min-height: 0; background: #FFFFFF; padding: 10px 10px 26px; border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(30,26,22,0.10), 0 0 0 1px rgba(30,26,22,0.06);
+      transform: rotate(-1.2deg); display: flex; flex-direction: column;
+    }
+    .memo-polaroid img { width: 100%; flex: 1; min-height: 0; object-fit: cover; border-radius: 6px; }
+    .memo-polaroid span {
+      margin-top: 6px; text-align: center; font-family: Georgia, "Songti SC", serif;
+      font-size: 11.5px; color: #7C7064; font-weight: 600;
+    }
+
+    /* ===== 样式 3：发给闺蜜的微信/聊天急迫安利风 ===== */
+    .xhs-cover.tpl-chat { background: #F7F7F5; padding: 24px 22px; justify-content: space-between; }
+    .chat-header {
+      text-align: center; font-size: 12px; color: #8A8279; font-weight: 600;
+      padding-bottom: 10px; border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+    .chat-stream { display: flex; flex-direction: column; gap: 9px; margin: 12px 0; }
+    .chat-row { display: flex; gap: 8px; align-items: flex-start; }
+    .chat-row.me { justify-content: flex-end; }
+    .chat-b {
+      max-width: 84%; padding: 9px 13px; border-radius: 14px; font-size: 13px; line-height: 1.48; font-weight: 600;
+      background: #FFFFFF; color: #1E1A16; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .chat-row.me .chat-b { background: #95EC69; color: #162410; }
+    .chat-img-card {
+      flex: 1; min-height: 0; background: #FFFFFF; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08); display: flex; flex-direction: column;
+    }
+    .chat-img-card img { width: 100%; flex: 1; min-height: 0; object-fit: cover; object-position: center 22%; }
+    .chat-big-title {
+      padding: 13px 15px; background: #FFFFFF; font-size: 21px; font-weight: 800; line-height: 1.3;
+      color: #1E1A16; border-top: 1px solid rgba(0,0,0,0.05);
+    }
+
+    /* 控件区 */
+    .ctrl-col { display: flex; flex-direction: column; gap: 16px; }
+    .card-box {
+      background: #FFFFFF; border-radius: 18px; padding: 18px;
+      box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(30,26,22,0.04);
+    }
+    .kicker { font-family: Georgia, serif; font-size: 10px; letter-spacing: 2px; color: var(--gold); font-weight: 700; margin-bottom: 4px; }
+    .sec-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+    .tpl-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tpl-btn {
+      border: 1px solid rgba(30,26,22,0.12); background: #FAF9F6; color: var(--muted);
+      padding: 9px 8px; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tpl-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    .preset-grid { display: grid; grid-template-columns: 1fr; gap: 8px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+    .preset-item {
+      display: flex; align-items: center; gap: 10px; text-align: left;
+      border: 1px solid var(--line); background: #FCFBFA; padding: 9px 11px; border-radius: 12px; cursor: pointer;
+    }
+    .preset-item.active { border-color: var(--gold); background: #FFFBF2; box-shadow: inset 0 0 0 1px var(--gold); }
+    .preset-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .preset-cat { font-size: 10px; color: var(--gold); font-weight: 700; }
+    .preset-h { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .preset-s { font-size: 11px; color: var(--muted); }
+
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .field input {
+      width: 100%; border: 1px solid rgba(30,26,22,0.14); border-radius: 10px; padding: 9px 11px;
+      font-size: 13px; outline: none; background: #FCFBFA;
+    }
+    .btn-primary {
+      width: 100%; border: none; background: var(--ink); color: #FFFFFF;
+      padding: 12px 16px; border-radius: 13px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 414px; max-width: 100%; }
+    .btn-soft {
+      border: 1px solid rgba(30,26,22,0.16); background: #FFFFFF; color: var(--ink);
+      padding: 11px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 class="serif">小红书「挖到宝极速安利」3:4 封面工坊</h1>
+      <p>12 组零雷同急迫分享文案 · 3 种爆款纯白排版 · 一键导出 1242×1656 高清封面</p>
+    </div>
+    <a class="pill-link" href="../">← 返回展厅</a>
+  </header>
+
+  <main class="layout">
+    <section class="stage-col">
+      <div class="xhs-cover tpl-rush" id="coverCanvas"></div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="downloadPngBtn">保存 3:4 高清封面 PNG</button>
+        <button type="button" class="btn-soft" id="copyCopyBtn">复制这组标题文案</button>
+      </div>
+    </section>
+
+    <aside class="ctrl-col">
+      <div class="card-box">
+        <div class="kicker">01 · COVER AESTHETIC</div>
+        <div class="sec-title">切换 3 种「急迫安利给身边人」爆款封面样式</div>
+        <div class="tpl-row" id="tplRow">
+          <button type="button" class="tpl-btn active" data-tpl="rush">急迫白底大字报</button>
+          <button type="button" class="tpl-btn" data-tpl="memo">苹果备忘录速记</button>
+          <button type="button" class="tpl-btn" data-tpl="chat">发闺蜜微信安利</button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="kicker">02 · 12 ZERO-REPEAT URGENT SHARE PRESETS</div>
+        <div class="sec-title">12 组零雷同「刚发现好东西忍不住分享」文案与实图</div>
+        <div class="preset-grid" id="presetGrid"></div>
+      </div>
+
+      <div class="card-box">
+        <div class="kicker">03 · QUICK EDIT</div>
+        <div class="sec-title">微调大字标题与副标批注</div>
+        <div class="field">
+          <label>主标题（≤ 20 字，用 *高亮词* 可自动加荧光笔底纹）</label>
+          <input type="text" id="inHead" />
+        </div>
+        <div class="field">
+          <label>极速分享口语补充（小字批注 / 聊天第 1 句）</label>
+          <input type="text" id="inSub" />
+        </div>
+        <div class="field">
+          <label>角标小贴纸（如：刚挖到的宝 / 别划走快存）</label>
+          <input type="text" id="inStamp" />
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const PRESETS = [
+      {
+        id: 'story_01', cat: '3D 立体绘本', stamp: '刚挖到的宝',
+        head: '救命！这50本*3D立体书*娃能安静看半小时',
+        sub: '手机平板直接转着玩，终于不用求着娃别看动画片了',
+        chat1: '姐快给你家娃存下！我刚发现一套手机上能360度转的3D书',
+        chat2: '点一下还会读中英日法四语，我家娃刚才安静玩了半小时！！',
+        pill: '50 册全龄 · 手机直开', img: './assets/story-shell.png'
+      },
+      {
+        id: 'story_02', cat: '3D 立体绘本', stamp: '快给娃存下',
+        head: '后悔现在才发现！这*3D贝壳绘本*居然会读四语',
+        sub: '书页合上再弹起那一瞬间，连我这个大人都看呆了',
+        chat1: '你快看这个珍珠贝壳海底屋，打开直接从纸页弹出来',
+        chat2: '居然完全没有广告，点海马小鱼还会读双语发音，绝了',
+        pill: '35 · 珍珠贝壳海底屋', img: './assets/story-tulip.png'
+      },
+      {
+        id: 'story_03', cat: '3D 立体绘本', stamp: '宝妈群都在问',
+        head: '挖到宝了！*0到6岁零黑色*3D立体书，护眼不费妈',
+        sub: '柔和奶油暖色系，未满一岁就能平放床边追视',
+        chat1: '找了好久终于找到不是黑白冷冰冰的婴儿追视绘本了',
+        chat2: '云端彩虹秋千会慢慢摇，宝宝盯着看眼睛都不眨哈哈哈',
+        pill: '0–1 岁零黑色童真', img: './assets/story-rainbow.png'
+      },
+      {
+        id: 'story_04', cat: '3D 立体绘本', stamp: '忍不住马上分享',
+        head: '把*荷兰郁金香和企鹅邮局*装进手机，娃看入迷了',
+        sub: '不用买占地方的纸质立体书，50 个微缩世界随身带',
+        chat1: '坐高铁哄娃神器被我挖到了！50本3D折纸书在手机里',
+        chat2: '小企鹅还会晃着送信，娃一路安安静静没闹腾',
+        pill: '43 · 小企鹅蓝顶邮局', img: './assets/story-penguin.png'
+      },
+      {
+        id: 'cake_01', cat: '20 款 3D 生日蛋糕', stamp: '闺蜜直接尖叫',
+        head: '刚挖到的*20款3D蛋糕卡*，闺蜜拆完直接尖叫',
+        sub: '点开先拆丝带礼盒再弹出芭蕾蝴蝶结蛋糕，还能改名字！',
+        chat1: '姐妹快存！！下次谁过生日直接发这个3D电子蛋糕礼盒',
+        chat2: '我刚给林林发了芭蕾丝带款，她录屏发朋友圈夸了一晚上',
+        pill: 'No.02 芭蕾丝带蝴蝶结', img: './assets/cake-ballet.png'
+      },
+      {
+        id: 'cake_02', cat: '20 款 3D 生日蛋糕', stamp: '别买土味贺卡了',
+        head: '别买塑料电子贺卡了！这个能*自己拆丝带礼盒*',
+        sub: '350g 棉纸对折质感，填完祝福一键生成微信互动链接',
+        chat1: '之前发普通图片祝福总觉得太敷衍，刚找到这个绝了',
+        chat2: '20款市面爆款蛋糕任挑，还能一键模拟拆袋→解丝带→展卡',
+        pill: 'No.03 美式复古心形', img: './assets/cake-lambeth.png'
+      },
+      {
+        id: 'cake_03', cat: '20 款 3D 生日蛋糕', stamp: '马上存着备用',
+        head: '马上存！送长辈的*新中式折扇3D蛋糕*绝美',
+        sub: '朱红折扇配柿柿如意，发给爸妈和长辈比发红包还有心意',
+        chat1: '快看我挖到的新中式折扇柿子蛋糕卡，高级感拉满',
+        chat2: '妈妈生日发她这个，字都能自己写，她高兴坏了',
+        pill: 'No.10 折扇柿柿如意', img: './assets/cake-persimmon.png'
+      },
+      {
+        id: 'cake_04', cat: '20 款 3D 生日蛋糕', stamp: '异地送礼封神',
+        head: '谁懂啊！*20款爆款蛋糕*都能改字发微信吹蜡烛',
+        sub: '奶油小熊、巴斯克、抹茶提拉米苏、向日葵柠檬塔全都有',
+        chat1: '异地过生日别只发“生快”了！发这个奶油小熊3D蛋糕',
+        chat2: '打开还能360度转着看蜡烛火苗在晃，真的太可爱了',
+        pill: 'No.13 奶油小熊立体款', img: './assets/cake-teddy.png'
+      },
+      {
+        id: 'test_01', cat: '13 套心理自测馆', stamp: '准到起鸡皮疙瘩',
+        head: '昨晚和闺蜜测到凌晨两点，*准到起鸡皮疙瘩*',
+        sub: '13 套纯白水彩测评，测完直接出「我是 xxx 型」票根发微信',
+        chat1: '快去测！！刚测完女巫和精神内耗，每句话像在我床头装监控',
+        chat2: '而且结果卡片美到像美术馆门票，我已经发朋友圈了哈哈',
+        pill: '「我是炉火烘焙女巫型」', img: './assets/test-ticket.png'
+      },
+      {
+        id: 'test_02', cat: '13 套心理自测馆', stamp: '全群都在要链接',
+        head: '刚把*「我是炉火女巫型」*发群里，全员来要链接',
+        sub: '自带票根 / 拍立得 / 杂志封面 3 套转发卡，好友点开就能接着测',
+        chat1: '救命，我随手把测试票根甩闺蜜群，五分钟全员开始狂测',
+        chat2: '居然有64种纯白水彩插画结局，我们宿舍六个人全没重样',
+        pill: '3 套转发卡片一键切换', img: './assets/test-panel.png'
+      },
+      {
+        id: 'test_03', cat: '13 套心理自测馆', stamp: '找了好久终于挖到',
+        head: '终于找到*无广的SCL-90*和内耗体检，先马住！',
+        sub: '纯本地算分不收手机号不弹广告，深夜情绪低落时测完超治愈',
+        chat1: '之前网上找心理测试最后都要扫码付费还弹广告气死我',
+        chat2: '这个13套全套干净纯白风，连前任复合和双人合盘都有！',
+        pill: '13 套合集 · 64 结局', img: './assets/test-atlas.png'
+      },
+      {
+        id: 'story_05', cat: '3D 立体绘本', stamp: '颜值高到离谱',
+        head: '忍不住立刻安利！这本*小狐狸蘑菇茶会*太治愈了',
+        sub: '两只折纸小狐狸坐木凳喝茶，点一下茶杯还有音效和英文朗读',
+        chat1: '你看这3D折纸质感，比我花两百块买的实体立体书还精致',
+        chat2: '手机随时打开随时玩，我一个大人自己都玩了好久哈哈',
+        pill: '33 · 小狐狸蘑菇茶会', img: './assets/story-fox.png'
+      }
+    ];
+
+    let curTpl = 'rush';
+    let curPreset = PRESETS[0];
+
+    function fmtHighlight(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*([^*]+)\*/g, '<mark>$1</mark>');
+    }
+
+    function renderCover() {
+      const host = document.getElementById('coverCanvas');
+      host.className = `xhs-cover tpl-${curTpl}`;
+      const headHtml = fmtHighlight(curPreset.head);
+      if (curTpl === 'rush') {
+        host.innerHTML = `
+          <div>
+            <div class="rush-top">
+              <span class="rush-stamp">✦ ${curPreset.stamp}</span>
+              <span class="rush-no">${curPreset.cat}</span>
+            </div>
+            <div class="rush-headline">${headHtml}</div>
+            <div class="rush-sub">${curPreset.sub}</div>
+          </div>
+          <div class="rush-frame">
+            <img src="${curPreset.img}" alt="" />
+            <span class="rush-note-pill">${curPreset.pill}</span>
+          </div>
+          <div class="rush-foot">
+            <span>实机录屏直出 · 手机点开即用</span>
+            <span>一只鹿的日常分享 🦌</span>
+          </div>
+        `;
+      } else if (curTpl === 'memo') {
+        host.innerHTML = `
+          <div>
+            <div class="memo-bar"><span>← 备忘录 · 挖宝速记</span><span class="memo-date">刚刚编辑</span></div>
+            <div class="memo-head">${headHtml}</div>
+            <div class="memo-bubble">${curPreset.sub}</div>
+          </div>
+          <div class="memo-polaroid">
+            <img src="${curPreset.img}" alt="" />
+            <span>${curPreset.pill} · 忍不住立刻发给身边人</span>
+          </div>
+        `;
+      } else {
+        host.innerHTML = `
+          <div class="chat-header">闺蜜 / 宝妈群（刚刚）</div>
+          <div class="chat-stream">
+            <div class="chat-row me"><div class="chat-b">${curPreset.chat1}</div></div>
+            <div class="chat-row me"><div class="chat-b">${curPreset.chat2}</div></div>
+            <div class="chat-row"><div class="chat-b">快把入口发我！！我马上存下来！！</div></div>
+          </div>
+          <div class="chat-img-card">
+            <img src="${curPreset.img}" alt="" />
+            <div class="chat-big-title">${curPreset.head.replace(/\*/g, '')}</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderPresets() {
+      const grid = document.getElementById('presetGrid');
+      grid.innerHTML = PRESETS.map(p => `
+        <button type="button" class="preset-item ${p.id === curPreset.id ? 'active' : ''}" data-id="${p.id}">
+          <img class="preset-thumb" src="${p.img}" alt="" />
+          <div>
+            <div class="preset-cat">${p.cat} · ${p.stamp}</div>
+            <div class="preset-h">${p.head.replace(/\*/g, '')}</div>
+            <div class="preset-s">${p.sub}</div>
+          </div>
+        </button>
+      `).join('');
+      grid.querySelectorAll('.preset-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          curPreset = { ...PRESETS.find(x => x.id === btn.dataset.id) };
+          syncInputs(); renderPresets(); renderCover();
+        });
+      });
+    }
+
+    function syncInputs() {
+      document.getElementById('inHead').value = curPreset.head;
+      document.getElementById('inSub').value = curPreset.sub;
+      document.getElementById('inStamp').value = curPreset.stamp;
+    }
+
+    document.querySelectorAll('#tplRow .tpl-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#tplRow .tpl-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        curTpl = b.dataset.tpl;
+        renderCover();
+      });
+    });
+
+    ['inHead', 'inSub', 'inStamp'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        curPreset.head = document.getElementById('inHead').value;
+        curPreset.sub = document.getElementById('inSub').value;
+        curPreset.stamp = document.getElementById('inStamp').value;
+        renderCover();
+      });
+    });
+
+    document.getElementById('copyCopyBtn').addEventListener('click', () => {
+      const txt = `${curPreset.head.replace(/\*/g, '')}\n${curPreset.sub}`;
+      navigator.clipboard?.writeText(txt).then(() => alert('已复制标题与口语文案！'));
+    });
+
+    // 原生高分辨率 Canvas 导出 1242x1656 (3:4) 封面 PNG
+    document.getElementById('downloadPngBtn').addEventListener('click', () => {
+      const W = 1242, H = 1656;
+      const cvs = document.createElement('canvas'); cvs.width = W; cvs.height = H;
+      const ctx = cvs.getContext('2d');
+      const bg = curTpl === 'memo' ? '#FFFDF8' : (curTpl === 'chat' ? '#F7F7F5' : '#FFFFFF');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      if (curTpl === 'memo') {
+        ctx.fillStyle = 'rgba(166,124,66,0.09)';
+        for (let y = 100; y < H; y += 98) ctx.fillRect(0, y, W, 3);
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        // 顶部标签
+        ctx.fillStyle = '#FFF1EE';
+        ctx.beginPath(); ctx.roundRect(78, 84, 300, 62, 31); ctx.fill();
+        ctx.fillStyle = '#C8412B'; ctx.font = '700 32px "PingFang SC", sans-serif';
+        ctx.fillText('✦ ' + curPreset.stamp, 108, 126);
+
+        ctx.textAlign = 'right'; ctx.fillStyle = '#A69A8E'; ctx.font = '700 28px Georgia, serif';
+        ctx.fillText(curPreset.cat, W - 78, 124);
+        ctx.textAlign = 'left';
+
+        // 主标题折行
+        const cleanHead = curPreset.head.replace(/\*/g, '');
+        ctx.fillStyle = '#1A1613'; ctx.font = '800 88px "PingFang SC", sans-serif';
+        let ln = '', y = 278;
+        for (const ch of Array.from(cleanHead)) {
+          if (ctx.measureText(ln + ch).width > W - 156 && ln) {
+            ctx.fillText(ln, 78, y); y += 116; ln = ch;
+          } else ln += ch;
+        }
+        if (ln) { ctx.fillText(ln, 78, y); y += 84; }
+
+        // 副标口语
+        ctx.fillStyle = '#6F6459'; ctx.font = '500 38px "PingFang SC", sans-serif';
+        let sl = '';
+        for (const ch of Array.from(curPreset.sub)) {
+          if (ctx.measureText(sl + ch).width > W - 156 && sl) {
+            ctx.fillText(sl, 78, y); y += 56; sl = ch;
+          } else sl += ch;
+        }
+        if (sl) { ctx.fillText(sl, 78, y); y += 54; }
+
+        // 实景成品图框
+        const fx = 78, fy = Math.max(y + 12, 620), fw = W - 156, fh = H - fy - 120;
+        ctx.save();
+        ctx.shadowColor = 'rgba(30,26,22,0.12)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
+        ctx.fillStyle = '#F8F5EE';
+        ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 46); ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 46); ctx.clip();
+        const sc = Math.max(fw / img.width, fh / img.height);
+        const dw = img.width * sc, dh = img.height * sc;
+        ctx.drawImage(img, fx + (fw - dw) / 2, fy + (fh - dh) / 2, dw, dh);
+        ctx.restore();
+
+        // 右下角胶囊
+        ctx.fillStyle = 'rgba(255,255,255,0.94)';
+        ctx.beginPath(); ctx.roundRect(fx + fw - 440, fy + fh - 96, 408, 66, 33); ctx.fill();
+        ctx.fillStyle = '#1E1A16'; ctx.font = '700 30px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(curPreset.pill, fx + fw - 236, fy + fh - 52);
+
+        ctx.textAlign = 'left'; ctx.fillStyle = '#968A7E'; ctx.font = '600 30px "PingFang SC", sans-serif';
+        ctx.fillText('实机录屏直出 · 手机点开即用', 78, H - 48);
+        ctx.textAlign = 'right';
+        ctx.fillText('一只鹿的日常分享 🦌', W - 78, H - 48);
+
+        const a = document.createElement('a');
+        a.download = `小红书封面_${curPreset.id}_${curTpl}.png`;
+        a.href = cvs.toDataURL('image/png');
+        a.click();
+      };
+      img.src = curPreset.img;
+    });
+
+    // URL 参数支持批量自动渲染导出
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('preset')) {
+      const f = PRESETS.find(x => x.id === qs.get('preset'));
+      if (f) curPreset = { ...f };
+    }
+    if (qs.get('tpl')) curTpl = qs.get('tpl');
+    syncInputs(); renderPresets(); renderCover();
+  </script>
+</body>
+</html>

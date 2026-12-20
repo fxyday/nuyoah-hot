@@ -1905,43 +1905,45 @@
       margin-right: 5px;
     }
 
-    /* ==================== DESIGN SHOWROOM TAB (光影油画展厅 · 七大色板 DNA · 零初级几何框) ==================== */
+    /* ==================== DESIGN SHOWROOM TAB (纯白棉纸美术馆展厅 · C.R.A.F.T. 白色系升级版) ==================== */
     #tabDesign {
       background:
-        radial-gradient(95% 42% at 12% 2%, rgba(255, 122, 26, 0.16), transparent 58%),
-        radial-gradient(85% 36% at 88% 8%, rgba(62, 240, 208, 0.12), transparent 56%),
-        radial-gradient(75% 44% at 50% 96%, rgba(14, 165, 233, 0.14), transparent 62%),
-        #0B1020;
-      border-radius: 20px;
-      padding: 18px 14px 26px;
-      color: #F7F3EA;
-      box-shadow: 0 22px 54px rgba(7, 12, 28, 0.32);
+        radial-gradient(90% 40% at 12% 0%, rgba(250, 245, 236, 0.85), transparent 60%),
+        radial-gradient(80% 36% at 88% 4%, rgba(244, 246, 250, 0.72), transparent 58%),
+        #FFFFFF;
+      border-radius: 22px;
+      padding: 20px 16px 28px;
+      color: #1E1A16;
+      box-shadow:
+        0 0 0 1px rgba(30, 26, 22, 0.06),
+        0 4px 14px -2px rgba(30, 26, 22, 0.045),
+        0 18px 42px rgba(30, 26, 22, 0.055);
     }
     .ds-hero {
       padding: 4px 4px 16px;
       margin-bottom: 14px;
-      box-shadow: inset 0 -1px 0 rgba(255, 232, 163, 0.12);
+      box-shadow: inset 0 -1px 0 rgba(30, 26, 22, 0.08);
     }
     .ds-eyebrow {
       font-family: Georgia, serif;
       font-size: 10px;
       letter-spacing: 2.6px;
-      color: #3EF0D0;
-      font-weight: 600;
+      color: #A67C42;
+      font-weight: 700;
       margin-bottom: 6px;
     }
     .ds-title {
       font-family: Georgia, "Songti SC", "STSong", serif;
       font-size: 24px;
       font-weight: 700;
-      letter-spacing: 0.6px;
-      color: #FFFDF7;
+      letter-spacing: 0.5px;
+      color: #1E1A16;
       margin-bottom: 6px;
       text-wrap: balance;
     }
     .ds-sub {
       font-size: 12.5px;
-      color: #B4C0D8;
+      color: #6B6156;
       line-height: 1.68;
       text-wrap: pretty;
     }
@@ -1951,36 +1953,42 @@
       justify-content: space-between;
       gap: 12px;
       margin-top: 14px;
-      padding: 12px 15px;
+      padding: 13px 16px;
       border-radius: 14px;
       text-decoration: none;
-      background: linear-gradient(120deg, rgba(255, 122, 26, 0.22), rgba(255, 217, 61, 0.14) 55%, rgba(62, 240, 208, 0.14));
+      background: #FAF8F4;
       box-shadow:
-        inset 0 0 0 1px rgba(255, 217, 61, 0.36),
-        0 10px 26px rgba(0, 0, 0, 0.28);
-      color: #FFFDF7;
+        inset 0 0 0 1px rgba(166, 124, 66, 0.24),
+        0 4px 14px rgba(30, 26, 22, 0.04);
+      color: #1E1A16;
       transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+    }
+    .ds-curator-cta:hover {
+      background: #FFFDF8;
+      box-shadow:
+        inset 0 0 0 1px rgba(166, 124, 66, 0.44),
+        0 8px 22px rgba(30, 26, 22, 0.07);
     }
     .ds-curator-cta:active { transform: scale(0.985); }
     .ds-curator-cta strong {
       display: block;
       font-family: Georgia, "Songti SC", serif;
       font-size: 14.5px;
-      color: #FFE57F;
+      color: #1E1A16;
       margin-bottom: 2px;
     }
     .ds-curator-cta span {
       font-size: 11.5px;
-      color: #CED8EB;
+      color: #706458;
     }
     .ds-curator-cta em {
       font-style: normal;
       white-space: nowrap;
       font-size: 12px;
       font-weight: 700;
-      color: #1A120A;
-      background: linear-gradient(125deg, #FF7A1A, #FFD93D);
-      padding: 6px 12px;
+      color: #FFFFFF;
+      background: #1E1A16;
+      padding: 7px 13px;
       border-radius: 999px;
       flex-shrink: 0;
     }
@@ -1990,14 +1998,14 @@
       overflow-x: auto;
       padding: 4px 2px 10px;
       margin-bottom: 16px;
-      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 -1px 0 rgba(30, 26, 22, 0.08);
       scrollbar-width: none;
     }
     .ds-filters::-webkit-scrollbar { display: none; }
     .ds-chip {
       border: none;
       background: transparent;
-      color: #8290AD;
+      color: #7E7368;
       padding: 4px 0 8px;
       font-size: 12.5px;
       font-weight: 600;
@@ -2007,14 +2015,14 @@
       transition: color .2s ease;
     }
     .ds-chip.active {
-      color: #FFD93D;
+      color: #1E1A16;
     }
     .ds-chip.active::after {
       content: "";
       position: absolute;
       left: 0; right: 0; bottom: 0;
       height: 2px;
-      background: linear-gradient(90deg, #FF7A1A, #FFD93D, #3EF0D0);
+      background: #1E1A16;
     }
     .ds-grid {
       display: grid;
@@ -2024,29 +2032,29 @@
     }
     .ds-card {
       text-decoration: none;
-      background: rgba(19, 26, 46, 0.78);
+      background: #FFFFFF;
       border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       transition: transform .24s cubic-bezier(.16,1,.3,1), box-shadow .24s ease;
       box-shadow:
-        inset 0 0 0 1px rgba(255, 245, 220, 0.08),
-        0 4px 12px -2px rgba(0, 0, 0, 0.34),
-        0 14px 32px rgba(0, 0, 0, 0.3);
+        0 0 0 1px rgba(30, 26, 22, 0.065),
+        0 3px 10px -2px rgba(30, 26, 22, 0.045),
+        0 14px 30px rgba(30, 26, 22, 0.055);
       color: inherit;
     }
     .ds-card:hover {
       transform: translateY(-3px);
       box-shadow:
-        inset 0 0 0 1px rgba(255, 217, 61, 0.34),
-        0 12px 30px rgba(0, 0, 0, 0.44);
+        0 0 0 1px rgba(166, 124, 66, 0.34),
+        0 10px 28px rgba(30, 26, 22, 0.10);
     }
     .ds-card:active { transform: scale(0.985); }
     .ds-art-thumb {
       width: 100%;
-      height: 158px;
-      background: #090D1A;
+      height: 164px;
+      background: #FAF8F4;
       position: relative;
       overflow: hidden;
     }
@@ -2062,7 +2070,7 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(180deg, rgba(11,16,32,0.42) 0%, transparent 34%, transparent 56%, rgba(11,16,32,0.88) 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, transparent 40%, transparent 72%, rgba(255,255,255,0.92) 100%);
     }
     .ds-plate-no {
       position: absolute;
@@ -2070,21 +2078,26 @@
       left: 12px;
       font-family: Georgia, serif;
       font-size: 10px;
-      letter-spacing: 1.8px;
-      color: rgba(255, 244, 214, 0.92);
-      font-weight: 600;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+      letter-spacing: 1.5px;
+      color: #6B5230;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 2px 9px;
+      border-radius: 999px;
+      box-shadow: 0 1px 4px rgba(30, 26, 22, 0.08);
+      font-weight: 700;
     }
     .ds-kind {
       position: absolute;
       top: 10px;
       right: 12px;
       font-size: 10px;
-      color: #FFFDF7;
-      background: rgba(11, 16, 32, 0.62);
+      color: #2B241D;
+      background: rgba(255, 255, 255, 0.90);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+      box-shadow: 0 1px 4px rgba(30, 26, 22, 0.08);
       padding: 2px 9px;
       border-radius: 999px;
       font-weight: 600;
@@ -2096,7 +2109,7 @@
     }
     .ds-palette-bar i { flex: 1; display: block; }
     .ds-body {
-      padding: 14px 16px 14px;
+      padding: 14px 16px 15px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -2106,29 +2119,29 @@
       font-family: Georgia, "Songti SC", serif;
       font-size: 16.5px;
       font-weight: 700;
-      color: #FAF6EE;
+      color: #1E1A16;
       line-height: 1.38;
       text-wrap: balance;
     }
     .ds-card p {
       font-size: 12.2px;
-      color: #AEBBD4;
+      color: #655B50;
       line-height: 1.65;
       text-wrap: pretty;
     }
     .ds-foot {
       margin-top: auto;
       padding-top: 10px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 1px 0 rgba(30, 26, 22, 0.07);
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 11.5px;
-      color: #8E9DBA;
+      color: #82766A;
       font-weight: 600;
     }
     .ds-foot span:last-child {
-      color: #FFE57F;
+      color: #9A6F36;
       letter-spacing: 0.4px;
     }
   </style>
@@ -2341,6 +2354,38 @@
             <h3>奶油便当工坊 · Pastel Bento Chef</h3>
             <p>汲取《Bento Blocks》治愈拼盘理念：6 关桧木便当盒（3×3 至 5×4）零空隙空间拼图，8 种手绘 SVG 日式美食支持单手旋转 90° 落盒与米其林童话便当卡导出。</p>
             <div class="ds-foot"><span>零软著出海 H5 · 亲子/解压</span><span>进入试玩 →</span></div>
+          </div>
+        </a>
+
+        <!-- PLATE 11: 小红书极速安利 3:4 封面工坊 -->
+        <a class="ds-card" data-dcat="curator gift" href="./showcase/xiaohongshu-covers/">
+          <div class="ds-art-thumb">
+            <img src="./showcase/xiaohongshu-covers/assets/story-shell.png" alt="小红书极速安利 3:4 封面工坊" loading="lazy" />
+            <div class="ds-art-veil"></div>
+            <span class="ds-plate-no">PLATE 11 · 运营工具</span>
+            <span class="ds-kind">3:4 急迫安利封面</span>
+          </div>
+          <div class="ds-palette-bar"><i style="background:#FFFFFF"></i><i style="background:#C8412B"></i><i style="background:#FFE082"></i><i style="background:#1E1A16"></i></div>
+          <div class="ds-body">
+            <h3>小红书「挖到宝极速安利」3:4 封面工坊</h3>
+            <p>12 组零雷同急迫安利文案（急迫白底大字报 / 苹果备忘录速记 / 发闺蜜微信聊天风），内置实机 3D 成品图，支持改字并一键导出 1242×1656 高清封面。</p>
+            <div class="ds-foot"><span>3 套爆款排版 · 12 组预设</span><span>打开制作 →</span></div>
+          </div>
+        </a>
+
+        <!-- PLATE 12: VibeCoding 9:16 展示视频剧场 -->
+        <a class="ds-card" data-dcat="lowpoly curator" href="./showcase/video-studio/?scene=story">
+          <div class="ds-art-thumb">
+            <img src="./showcase/xiaohongshu-covers/assets/cake-ballet.png" alt="VibeCoding 9:16 展示视频剧场" loading="lazy" />
+            <div class="ds-art-veil"></div>
+            <span class="ds-plate-no">PLATE 12 · 视频剧场</span>
+            <span class="ds-kind">VibeCoding 9:16</span>
+          </div>
+          <div class="ds-palette-bar"><i style="background:#FAF9F6"></i><i style="background:#A67C42"></i><i style="background:#22A06B"></i><i style="background:#1E1A16"></i></div>
+          <div class="ds-body">
+            <h3>VibeCoding 9:16 展示视频剧场</h3>
+            <p>毛玻璃终端实时打字提示词 → 无缝切换实机 3D 立体书、20 款 3D 生日蛋糕轮播与「我是 xxx 型」透视票根，支持预览重播与 1080×1920 电影级竖屏渲染。</p>
+            <div class="ds-foot"><span>3 条成品 MP4 已生成</span><span>在线预览 →</span></div>
           </div>
         </a>
       </div>
@@ -2967,11 +3012,11 @@
               <input id="dmSubNotes" type="text" class="input" placeholder="选填备注（例：开头很炸 / 手机实测可挂）" />
             </div>
             <div class="btn-row">
-              <button id="btnDmSyncFavorites" type="button" class="btn btn-primary" style="background:#15803d;border-color:#15803d;font-weight:700;">✅ 我已完成收藏 · 一键同步可挂载链接</button>
+              <button id="btnDmVerifyApproved" type="button" class="btn btn-primary" style="background:#15803d;border-color:#15803d;font-weight:700;">🔍 免收藏 · 全量自检剧名并转绿灯</button>
               <button id="btnDmManualSubmit" type="button" class="btn btn-primary">📤 上传自选短剧并 AI 筛选</button>
-              <button id="btnDmVerifyApproved" type="button" class="btn btn-navy">🔍 1.审后查可挂载</button>
-              <button id="btnDmExportUncollected" type="button" class="btn btn-soft" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:700;">📋 导出未收藏剧名</button>
-              <button id="btnDmVerifyFavAndPrune" type="button" class="btn btn-soft" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;">⭐ 2.收藏后查挂载·删不可挂</button>
+              <button id="btnDmVerifyFavAndPrune" type="button" class="btn btn-soft" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;">🧹 全量复查·删不可挂</button>
+              <button id="btnDmExportUncollected" type="button" class="btn btn-soft" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:700;">📋 导出暂未命中剧名</button>
+              <button id="btnDmSyncFavorites" type="button" class="btn btn-soft" style="color:#475569;">⭐ 可选：同步快手收藏</button>
             </div>
             <div id="dmManualSubmitResult" class="card-hint hidden" style="margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--dm-soft);border:1px solid var(--dm-border-s);color:var(--dm-deep);line-height:1.55;"></div>
           </div>
@@ -3292,8 +3337,8 @@
           <div style="width:100%;max-width:560px;background:#fff;border-radius:14px;padding:16px;box-shadow:0 20px 45px rgba(15,23,42,.25);max-height:88vh;overflow-y:auto;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">
               <div>
-                <div style="font-size:15px;font-weight:800;color:#0f172a;">📋 未收藏待添加短剧名称清单（已去重）</div>
-                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">复制或导出后去快手App逐个搜索收藏，收完点「⭐ 2.收藏后查挂载·删不可挂」即可转绿灯</div>
+                <div style="font-size:15px;font-weight:800;color:#0f172a;">📋 暂未命中PC通栏剧名清单（已去重）</div>
+                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">无需去手机收藏！可先核对以下剧名是否有错别字/漏字，修改后点「🔍 免收藏 · 全量自检剧名并转绿灯」自动匹配</div>
               </div>
               <button id="btnDmCloseExportModal" type="button" class="d-collapse-btn">✕</button>
             </div>
@@ -10110,27 +10155,27 @@
               })
               .finally(function () {
                 btn.disabled = false;
-                btn.textContent = '⭐ 2.收藏后查挂载·删不可挂';
+                btn.textContent = '🧹 全量复查·删不可挂';
               });
             return;
           }
           if (getSavedGhToken()) {
             pushReviewsToGitHubCloud(false, function (ok, msg) {
               btn.disabled = false;
-              btn.textContent = '⭐ 2.收藏后查挂载·删不可挂';
-              showDramaStatusBox('dmManualSubmitResult', ok ? '☁️ 已下发「收藏后查挂载·删不可挂」指令！电脑 30 秒内完成收藏核验、转绿灯并自动清理不可挂短剧。' : ('⚠️ 失败：' + msg));
+              btn.textContent = '🧹 全量复查·删不可挂';
+              showDramaStatusBox('dmManualSubmitResult', ok ? '☁️ 已下发「PC全量复查+错字自检」指令！无需收藏，电脑 30 秒内完成全量核验、自动纠错转绿灯并清理不可挂短剧。' : ('⚠️ 失败：' + msg));
               if (ok) setTimeout(function () { fetchDramaDashboard(false, true); }, 35000);
             }, {
               requestVerifyApproved: true,
               verifyApprovedRequestedAt: new Date().toISOString(),
               verifyApprovedAccountId: 1,
-              verifySyncFavorites: true,
+              verifySyncFavorites: false,
               verifyPruneMissing: true
             });
             return;
           }
           btn.disabled = false;
-          btn.textContent = '⭐ 2.收藏后查挂载·删不可挂';
+          btn.textContent = '🧹 全量复查·删不可挂';
           showDramaStatusBox('dmManualSubmitResult', '⚠️ 手机 4G 远程触发请先点上方「☁️ 手机↔电脑同步」配置一次 GitHub Token。');
         };
       }

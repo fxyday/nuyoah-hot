@@ -3224,6 +3224,7 @@
                 <option value="all">全部时间</option>
               </select>
               <button id="btnToggleRadAdv" type="button" class="d-collapse-btn" style="white-space:nowrap;padding:7px 10px;">⚙️ 更多筛选 ▾</button>
+              <button id="btnToggleAllRadCards" type="button" class="d-collapse-btn" style="white-space:nowrap;padding:7px 10px;">↕️ 全部折叠</button>
             </div>
             <!-- Collapsible Advanced Filter Drawer (Cleanly hidden by default!) -->
             <div id="dRadAdvDrawer" class="hidden" style="margin-bottom:10px;padding:10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
@@ -7823,11 +7824,22 @@
           var recentAuto = Array.isArray(autoLive.recentTasks) ? autoLive.recentTasks : [];
           var todayAuto = Array.isArray(autoLive.todayTasks) ? autoLive.todayTasks : [];
           var topCand = bundle.topReadyCandidate || null;
+          var secondCand = bundle.secondReadyCandidate || null;
+          var prebakedNext = autoLive.prebakedNext || null;
           var panelEl = $('dramaAutoPublishPanel');
           var fmtFansShort = function (f) {
             var n = Number(f || 0);
             if (!n) return '';
             return n >= 10000 ? ((n / 10000).toFixed(1) + '万粉') : (dFmtNum(n) + '粉');
+          };
+          var buildSecondCandHtml = function (sc) {
+            if (!sc || !sc.drama_name) return '';
+            var hasSUrl = /^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(sc.source_url || ''));
+            return '<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:11.5px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">'
+              + '<span><b>🥈 候选第 2 名：</b>《' + escapeHtml(sc.drama_name) + '》（' + (sc.match_score || 0) + '分'
+              + (sc.source_author_followers ? (' · 原博主 ' + fmtFansShort(sc.source_author_followers)) : '') + '）</span>'
+              + (hasSUrl ? ('<button type="button" class="btn btn-soft d-ks-app-link" style="padding:3px 8px;font-size:11px;white-space:nowrap;" data-ks-url="' + escapeHtml(sc.source_url) + '" data-ks-pid="' + escapeHtml(sc.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(sc.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(sc.drama_name) + '">▶ 预看原片</button>') : '')
+              + '</div>';
           };
           if (isAutoAcc) {
             panelEl.style.border = '1.5px solid #6ee7b7';
@@ -7861,7 +7873,7 @@
               + '<span class="card-title" style="color:#065f46;">🤖 ' + escapeHtml(acc.nickname) + ' · 自动发片透明看板（无音乐去重）</span>'
               + '<span class="d-badge d-badge-green" style="font-weight:800;">今日 ' + (gate.todayPublishedCount || 0) + '/' + (gate.maxDailyPosts || 8) + ' 条 · 近10分+' + gain10Val + '播</span>'
               + '</div>'
-              + '<div class="card-hint" style="margin-bottom:8px;color:#047857;">规则：电脑端自动去重发片（不加背景音乐）｜从发布后计每10分钟增速，降为个位数(≤9)即自动发下条｜每日最多8条｜只抓百粉/千粉小号与你收藏的剧｜出现≥5000播爆剧自动连打至流量减少。</div>';
+              + '<div class="card-hint" style="margin-bottom:8px;color:#047857;">规则：电脑端无音乐自动去重发片｜发布后每10分钟增量≤9个位数立刻发下一部｜发完自动提前去重备好下一步｜每日最多8条｜≥5000播爆剧自动连打至流量减少。</div>';
 
             if (repHot && repHot.dramaName) {
               apHtml += '<div style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:12px;font-weight:700;line-height:1.5;">'
@@ -7879,25 +7891,32 @@
                 + (curShow.workTitle ? ('<div><b>📝 发布标题：</b>' + escapeHtml(curShow.workTitle) + '</div>') : '')
                 + (curShow.sourceAuthor ? ('<div><b>👤 去重原片博主：</b>' + escapeHtml(curShow.sourceAuthor) + (curShow.sourceAuthorFollowers ? ('（' + fmtFansShort(curShow.sourceAuthorFollowers) + '）') : '') + '</div>') : '')
                 + (hasCurUrl ? ('<div style="word-break:break-all;"><b>🔗 去重来源原片链接：</b><span style="color:#0369a1;">' + escapeHtml(curShow.sourceUrl) + '</span></div>') : '')
-                + '<div class="btn-row" style="margin-top:6px;">'
-                + (hasCurUrl ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:5px 10px;font-size:11.5px;" data-ks-url="' + escapeHtml(curShow.sourceUrl) + '" data-ks-pid="' + escapeHtml(curShow.sourcePhotoId || '') + '" data-ks-npid="' + escapeHtml(curShow.numericPhotoId || '') + '" data-ks-name="' + escapeHtml(curShow.dramaName) + '">▶ 快手正式版看去重原片</button>') : '')
-                + (hasCurUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:5px 9px;font-size:11.5px;" data-url="' + escapeHtml(curShow.sourceUrl) + '">📋 复制去重原链</button>') : '')
-                + '<button type="button" class="btn btn-soft d-rad-copy-name" style="padding:5px 9px;font-size:11.5px;" data-name="' + escapeHtml(curShow.dramaName) + '">📌 复制剧名</button>'
+                + '<div class="btn-row" style="margin-top:6px;flex-wrap:wrap;">'
+                + (hasCurUrl ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:5px 10px;font-size:11.5px;white-space:nowrap;" data-ks-url="' + escapeHtml(curShow.sourceUrl) + '" data-ks-pid="' + escapeHtml(curShow.sourcePhotoId || '') + '" data-ks-npid="' + escapeHtml(curShow.numericPhotoId || '') + '" data-ks-name="' + escapeHtml(curShow.dramaName) + '">▶ 快手正式版看去重原片</button>') : '')
+                + (hasCurUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:5px 9px;font-size:11.5px;white-space:nowrap;" data-url="' + escapeHtml(curShow.sourceUrl) + '">📋 复制去重原链</button>') : '')
+                + '<button type="button" class="btn btn-soft d-rad-copy-name" style="padding:5px 9px;font-size:11.5px;white-space:nowrap;" data-name="' + escapeHtml(curShow.dramaName) + '">📌 复制剧名</button>'
                 + '</div>'
                 + '</div>';
             }
 
             if (topCand && topCand.drama_name) {
               var hasNextUrl = /^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(topCand.source_url || ''));
-              apHtml += '<div style="padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px dashed #94a3b8;font-size:12px;line-height:1.55;">'
-                + '<div style="font-weight:700;color:#0f172a;margin-bottom:3px;">⏭️ 下一部即将自动去重发布：《' + escapeHtml(topCand.drama_name) + '》（' + (topCand.match_score || 0) + '分' + (topCand.source_author_followers ? (' · 原博主 ' + fmtFansShort(topCand.source_author_followers)) : '') + '）</div>'
+              var isPrebakedMatch = Boolean(prebakedNext && prebakedNext.dramaName === topCand.drama_name);
+              apHtml += '<div style="padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;font-size:12px;line-height:1.55;">'
+                + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">'
+                + '<span style="font-weight:800;color:#0f172a;">🥇 候选第 1 名（下次自动发）：《' + escapeHtml(topCand.drama_name) + '》（' + (topCand.match_score || 0) + '分' + (topCand.source_author_followers ? (' · ' + fmtFansShort(topCand.source_author_followers)) : '') + '）</span>'
+                + (isPrebakedMatch ? '<span class="d-badge d-badge-green" style="font-weight:700;">✅ 已提前去重备好·秒发</span>' : '<span class="d-badge d-badge-blue">🎞️ 后台预备去重中</span>')
+                + '</div>'
+                + (topCand.recommended_title ? ('<div><b>📝 拟发标题：</b>' + escapeHtml(topCand.recommended_title) + '</div>') : '')
                 + (hasNextUrl ? ('<div style="word-break:break-all;font-size:11.5px;color:#0369a1;margin-bottom:5px;">🔗 ' + escapeHtml(topCand.source_url) + '</div>') : '')
-                + '<div class="btn-row" style="margin-top:0;">'
-                + (hasNextUrl ? ('<button type="button" class="btn btn-soft d-ks-app-link" style="padding:4px 9px;font-size:11.5px;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;" data-ks-url="' + escapeHtml(topCand.source_url) + '" data-ks-pid="' + escapeHtml(topCand.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(topCand.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(topCand.drama_name) + '">▶ 快手正式版预看原片</button>') : '')
-                + (hasNextUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:4px 9px;font-size:11.5px;" data-url="' + escapeHtml(topCand.source_url) + '">📋 复制链接</button>') : '')
+                + '<div class="btn-row" style="margin-top:0;flex-wrap:wrap;">'
+                + (hasNextUrl ? ('<button type="button" class="btn btn-soft d-ks-app-link" style="padding:4px 9px;font-size:11.5px;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;white-space:nowrap;" data-ks-url="' + escapeHtml(topCand.source_url) + '" data-ks-pid="' + escapeHtml(topCand.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(topCand.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(topCand.drama_name) + '">▶ 快手正式版预看原片</button>') : '')
+                + (hasNextUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:4px 9px;font-size:11.5px;white-space:nowrap;" data-url="' + escapeHtml(topCand.source_url) + '">📋 复制链接</button>') : '')
                 + '</div>'
                 + '</div>';
             }
+
+            apHtml += buildSecondCandHtml(secondCand);
 
             if (todayAuto.length > 0) {
               apHtml += '<div style="margin-top:8px;font-size:11.5px;color:#334155;">'
@@ -7908,7 +7927,7 @@
                 apHtml += '<div style="padding:5px 8px;margin-bottom:4px;border-radius:6px;background:#fff;border:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">'
                   + '<span><b>' + (tai + 1) + '. 《' + escapeHtml(tat.drama_name) + '》</b> · ' + escapeHtml(String(tat.actual_publish_time || '').slice(11, 16))
                   + (tat.live_views != null ? (' · <b>' + dFmtNum(tat.live_views) + '播</b>') : '') + '</span>'
-                  + (hasTUrl ? ('<button type="button" class="btn btn-soft d-ks-app-link" style="padding:2px 7px;font-size:11px;" data-ks-url="' + escapeHtml(tat.source_url) + '" data-ks-pid="' + escapeHtml(tat.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(tat.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(tat.drama_name) + '">▶ 看去重原片</button>') : '')
+                  + (hasTUrl ? ('<button type="button" class="btn btn-soft d-ks-app-link" style="padding:2px 7px;font-size:11px;white-space:nowrap;" data-ks-url="' + escapeHtml(tat.source_url) + '" data-ks-pid="' + escapeHtml(tat.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(tat.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(tat.drama_name) + '">▶ 看去重原片</button>') : '')
                   + '</div>';
               }
               apHtml += '</div>';
@@ -7918,46 +7937,69 @@
             panelEl.style.border = '1.5px solid #bfdbfe';
             panelEl.style.background = 'linear-gradient(180deg,#eff6ff 0%,#ffffff 100%)';
             var hasMUrl = topCand && /^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(topCand.source_url || ''));
+            var mTitle = (topCand && topCand.recommended_title) || (topCand && topCand.drama_name ? ('#快来看短剧 #快嘴唠唠剧 ' + topCand.drama_name) : '');
+            var mComment = (topCand && topCand.recommended_comment) || '这段剧情节奏很稳，人物情绪表达非常真实，大家对这一段有什么看法？';
             var mHtml = '<div class="card-head" style="margin-bottom:6px;">'
               + '<span class="card-title" style="color:#1e40af;">👆 ' + escapeHtml(acc.nickname) + ' · 手动发片推荐（百粉/千粉高分直链）</span>'
               + '<span class="d-badge d-badge-blue">今日 ' + (gate.todayPublishedCount || 0) + '/' + (gate.maxDailyPosts || 8) + ' 条</span>'
               + '</div>'
-              + '<div class="card-hint" style="margin-bottom:8px;color:#1d4ed8;">本号由你手动点「🚀 立即发第1」自选发布，系统只推高分百粉/千粉小号原片链接（已屏蔽百万大号），不自动代发。</div>';
+              + '<div class="card-hint" style="margin-bottom:8px;color:#1d4ed8;">本号由你手动自选发布（不自动代发），直接展示候选第 1 名全套剧名、标题、文案与 19 位 APP 直链，一键复制即可发片。</div>';
             if (topCand && topCand.drama_name) {
-              mHtml += '<div style="padding:9px 11px;border-radius:10px;background:#ffffff;border:1px solid #bfdbfe;font-size:12px;line-height:1.6;">'
-                + '<div style="font-weight:800;color:#0f172a;margin-bottom:3px;">🎯 当前最高分推荐：《' + escapeHtml(topCand.drama_name) + '》（' + (topCand.match_score || 0) + '分' + (topCand.source_author_followers ? (' · 原博主 ' + fmtFansShort(topCand.source_author_followers)) : '') + '）</div>'
-                + (hasMUrl ? ('<div style="word-break:break-all;color:#0369a1;margin-bottom:6px;">🔗 ' + escapeHtml(topCand.source_url) + '</div>') : '')
-                + '<div class="btn-row" style="margin-top:0;">'
-                + (hasMUrl ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:6px 11px;font-size:12px;" data-ks-url="' + escapeHtml(topCand.source_url) + '" data-ks-pid="' + escapeHtml(topCand.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(topCand.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(topCand.drama_name) + '">▶ 快手正式版看原片</button>') : '')
-                + (hasMUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:6px 10px;font-size:11.5px;" data-url="' + escapeHtml(topCand.source_url) + '">📋 复制原视频链接</button>') : '')
-                + '<button type="button" class="btn btn-soft d-rad-copy-name" style="padding:6px 10px;font-size:11.5px;" data-name="' + escapeHtml(topCand.drama_name) + '">📌 复制剧名</button>'
+              mHtml += '<div style="padding:10px 11px;border-radius:10px;background:#ffffff;border:1px solid #bfdbfe;font-size:12px;line-height:1.65;">'
+                + '<div style="font-weight:800;color:#0f172a;margin-bottom:4px;font-size:13px;">🥇 候选第 1 名：《' + escapeHtml(topCand.drama_name) + '》（' + (topCand.match_score || 0) + '分' + (topCand.source_author_followers ? (' · 原博主 ' + fmtFansShort(topCand.source_author_followers)) : '') + (topCand.duration_sec ? (' · ' + (topCand.duration_sec / 60).toFixed(1) + '分') : '') + '）</div>'
+                + '<div><b>📌 挂载剧名：</b>' + escapeHtml(topCand.drama_name) + '</div>'
+                + '<div><b>📝 发布标题：</b>' + escapeHtml(mTitle) + '</div>'
+                + '<div><b>💬 推荐文案/评论：</b>' + escapeHtml(mComment) + '</div>'
+                + (hasMUrl ? ('<div style="word-break:break-all;margin-bottom:8px;"><b>🔗 原视频链接：</b><span style="color:#0369a1;">' + escapeHtml(topCand.source_url) + '</span></div>') : '')
+                + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">'
+                + (hasMUrl ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:7px 11px;font-size:12px;white-space:nowrap;" data-ks-url="' + escapeHtml(topCand.source_url) + '" data-ks-pid="' + escapeHtml(topCand.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(topCand.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(topCand.drama_name) + '">▶ 快手正式版看原片</button>') : '')
+                + (hasMUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" data-url="' + escapeHtml(topCand.source_url) + '">📋 复制原片链接</button>') : '')
+                + '<button type="button" class="btn btn-soft d-rad-copy-title" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" data-title="' + escapeHtml(mTitle) + '">📝 复制标题</button>'
+                + '<button type="button" class="btn btn-soft d-rad-copy-name" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" data-name="' + escapeHtml(topCand.drama_name) + '">📌 复制剧名</button>'
+                + '<button type="button" class="btn btn-soft d-rad-copy-comment" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" data-comment="' + escapeHtml(mComment) + '">💬 复制文案</button>'
+                + (hasMUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-all" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;" data-name="' + escapeHtml(topCand.drama_name) + '" data-title="' + escapeHtml(mTitle) + '" data-comment="' + escapeHtml(mComment) + '" data-url="' + escapeHtml(topCand.source_url) + '">📦 一键复制全套</button>') : '')
                 + '</div>'
                 + '</div>';
             }
+            mHtml += buildSecondCandHtml(secondCand);
             panelEl.innerHTML = mHtml;
           }
-          // Wire copy buttons inside #dramaAutoPublishPanel
+          // Wire ALL copy buttons inside #dramaAutoPublishPanel
           var apCopyUrls = panelEl.querySelectorAll('.d-rad-copy-url');
           for (var acu = 0; acu < apCopyUrls.length; acu++) {
             (function (btn) {
-              btn.onclick = function () {
-                var u = btn.getAttribute('data-url') || '';
-                if (!u) return;
-                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).catch(function () {});
-                showToast('📋 已复制去重原片链接');
-              };
+              btn.onclick = function () { copyText(btn.getAttribute('data-url') || '', '📋 已复制原视频链接'); };
             })(apCopyUrls[acu]);
           }
           var apCopyNames = panelEl.querySelectorAll('.d-rad-copy-name');
           for (var acn = 0; acn < apCopyNames.length; acn++) {
             (function (btn) {
-              btn.onclick = function () {
-                var nm = btn.getAttribute('data-name') || '';
-                if (!nm) return;
-                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(nm).catch(function () {});
-                showToast('📌 已复制剧名：《' + nm + '》');
-              };
+              btn.onclick = function () { copyText(btn.getAttribute('data-name') || '', '📌 已复制剧名：《' + (btn.getAttribute('data-name') || '') + '》'); };
             })(apCopyNames[acn]);
+          }
+          var apCopyTitles = panelEl.querySelectorAll('.d-rad-copy-title');
+          for (var act = 0; act < apCopyTitles.length; act++) {
+            (function (btn) {
+              btn.onclick = function () { copyText(btn.getAttribute('data-title') || '', '📝 已复制发布标题！'); };
+            })(apCopyTitles[act]);
+          }
+          var apCopyCmts = panelEl.querySelectorAll('.d-rad-copy-comment');
+          for (var acc2 = 0; acc2 < apCopyCmts.length; acc2++) {
+            (function (btn) {
+              btn.onclick = function () { copyText(btn.getAttribute('data-comment') || '', '💬 已复制推荐文案/置顶评论！'); };
+            })(apCopyCmts[acc2]);
+          }
+          var apCopyAlls = panelEl.querySelectorAll('.d-rad-copy-all');
+          for (var aca = 0; aca < apCopyAlls.length; aca++) {
+            (function (btn) {
+              btn.onclick = function () {
+                var pack = '短剧挂载名称：' + (btn.getAttribute('data-name') || '')
+                  + '\n发布标题：' + (btn.getAttribute('data-title') || '')
+                  + '\n推荐文案/评论：' + (btn.getAttribute('data-comment') || '')
+                  + '\n原视频链接：' + (btn.getAttribute('data-url') || '');
+                copyText(pack, '📦 已一键复制全套发片信息（剧名 + 标题 + 文案 + 链接）！');
+              };
+            })(apCopyAlls[aca]);
           }
         }
 
@@ -9613,14 +9655,22 @@
             : 'background:var(--dm-ok-soft);color:var(--dm-ok);font-weight:700;';
           var approveBtnLabel = info2.isApproved ? '✅ 已检查视频内容' : '✅ 已检查视频内容';
 
+          window.__dramaCardCollapsedMap = window.__dramaCardCollapsedMap || {};
+          var cardKey = (useDateGrouping ? 'rad_' : 'ov_') + pid;
+          var isCollapsedCard = Boolean(window.__dramaCardCollapsedMap[cardKey]);
+
           return '<div class="d-item-card" style="margin:6px 4px;">'
-            + '<div class="card-head" style="margin-bottom:5px;">'
-            + '<span style="font-weight:800;font-size:13.5px;">' + (dispName ? escapeHtml(dispName) : ('同行：' + escapeHtml(item.source_author || '快手短剧'))) + '</span>'
+            + '<div class="card-head d-rad-card-head" data-card-key="' + escapeHtml(cardKey) + '" style="margin-bottom:' + (isCollapsedCard ? '2px' : '5px') + ';cursor:pointer;">'
+            + '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex:1;min-width:0;">'
+            + '<span style="font-weight:800;font-size:13.5px;">' + (item.is_top_pick ? '🥇 ' : (item.is_second_pick ? '🥈 ' : '')) + (dispName ? escapeHtml(dispName) : ('同行：' + escapeHtml(item.source_author || '快手短剧'))) + '</span>'
             + stBadge
             + '</div>'
-            + '<div style="font-size:12px;margin-bottom:5px;">'
+            + '<button type="button" class="d-collapse-btn d-rad-card-fold" data-card-key="' + escapeHtml(cardKey) + '" style="flex-shrink:0;padding:3px 8px;font-size:11px;white-space:nowrap;">' + (isCollapsedCard ? '展开 ▾' : '收起 ▴') + '</button>'
+            + '</div>'
+            + '<div style="font-size:12px;margin-bottom:' + (isCollapsedCard ? '0' : '5px') + ';color:#334155;">'
             + '<b>' + dFmtNum(item.likes) + ' 赞</b>' + lphTxt + ' · 契合 <b>' + (item.match_score || 0) + '分</b> · 发布于 <b>' + escapeHtml(String(item.published_at || '').slice(5, 16)) + '</b>（' + Number(item.age_days || 0).toFixed(1) + '天前） · 作者：' + escapeHtml(item.source_author || '-') + afansTxt
             + '</div>'
+            + '<div class="d-rad-card-body' + (isCollapsedCard ? ' hidden' : '') + '" data-card-body="' + escapeHtml(cardKey) + '">'
             + '<div class="card-hint" style="margin-bottom:6px;">' + escapeHtml(item.raw_title || '') + '</div>'
             + (isValidKsUrl
               ? ('<div style="margin:6px 0;padding:8px 9px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;font-size:11.5px;line-height:1.55;">'
@@ -9631,13 +9681,13 @@
                 + '<div style="word-break:break-all;"><b>🔗 原视频链接：</b><span style="color:#0369a1;">' + ksUrlAttr + '</span></div>'
                 + '</div>')
               : '')
-            + '<div class="btn-row" style="margin-top:0;margin-bottom:6px;">'
-            + (isValidKsUrl ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:7px 11px;font-size:12px;" data-ks-url="' + ksUrlAttr + '" data-ks-pid="' + ksPidAttr + '" data-ks-npid="' + ksNpidAttr + '" data-ks-name="' + ksNameAttr + '">▶ 快手正式版看原片</button>') : '')
-            + (isValidKsUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:7px 10px;font-size:11.5px;" data-url="' + ksUrlAttr + '">📋 复制原视频链接</button>') : '')
-            + '<button type="button" class="btn btn-soft d-rad-copy-title" style="padding:7px 10px;font-size:11.5px;" data-pid="' + escapeHtml(pid) + '" data-title="' + escapeHtml(kitTitle) + '">📝 复制标题</button>'
-            + (kitMountName ? ('<button type="button" class="btn btn-soft d-rad-copy-name" style="padding:7px 10px;font-size:11.5px;" data-pid="' + escapeHtml(pid) + '" data-name="' + escapeHtml(kitMountName) + '">📌 复制剧名</button>') : '')
-            + '<button type="button" class="btn btn-soft d-rad-copy-comment" style="padding:7px 10px;font-size:11.5px;" data-comment="' + escapeHtml(kitComment) + '">💬 复制文案</button>'
-            + (isValidKsUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-all" style="padding:7px 10px;font-size:11.5px;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;" data-pid="' + escapeHtml(pid) + '" data-name="' + escapeHtml(kitMountName) + '" data-title="' + escapeHtml(kitTitle) + '" data-comment="' + escapeHtml(kitComment) + '" data-url="' + ksUrlAttr + '">📦 一键复制全套</button>') : '')
+            + '<div class="btn-row" style="margin-top:0;margin-bottom:6px;flex-wrap:wrap;">'
+            + (isValidKsUrl ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:7px 11px;font-size:12px;white-space:nowrap;" data-ks-url="' + ksUrlAttr + '" data-ks-pid="' + ksPidAttr + '" data-ks-npid="' + ksNpidAttr + '" data-ks-name="' + ksNameAttr + '">▶ 快手正式版看原片</button>') : '')
+            + (isValidKsUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" data-url="' + ksUrlAttr + '">📋 复制原视频链接</button>') : '')
+            + '<button type="button" class="btn btn-soft d-rad-copy-title" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" data-pid="' + escapeHtml(pid) + '" data-title="' + escapeHtml(kitTitle) + '">📝 复制标题</button>'
+            + (kitMountName ? ('<button type="button" class="btn btn-soft d-rad-copy-name" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" data-pid="' + escapeHtml(pid) + '" data-name="' + escapeHtml(kitMountName) + '">📌 复制剧名</button>') : '')
+            + '<button type="button" class="btn btn-soft d-rad-copy-comment" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" data-comment="' + escapeHtml(kitComment) + '">💬 复制文案</button>'
+            + (isValidKsUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-all" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;" data-pid="' + escapeHtml(pid) + '" data-name="' + escapeHtml(kitMountName) + '" data-title="' + escapeHtml(kitTitle) + '" data-comment="' + escapeHtml(kitComment) + '" data-url="' + ksUrlAttr + '">📦 一键复制全套</button>') : '')
             + '</div>'
             + '<div class="d-review-bar">'
             + '<div style="width:100%;font-size:11px;font-weight:700;color:var(--dm-deep);">挂载短剧名称（确认视频内容没问题后，点「已检查视频内容」通过）：</div>'
@@ -9650,6 +9700,7 @@
             + '</select>'
             + '<button type="button" class="btn btn-soft d-rad-approve" data-pid="' + escapeHtml(pid) + '" style="' + approveBtnStyle + '">' + approveBtnLabel + '</button>'
             + '<button type="button" class="btn btn-soft d-rad-reject" data-pid="' + escapeHtml(pid) + '">❌ 淘汰</button>'
+            + '</div>'
             + '</div>'
             + '</div>';
         };
@@ -9709,6 +9760,27 @@
           (function (b) {
             b.onclick = function () { copyText(b.getAttribute('data-url'), '📋 已复制快手原视频链接！直接粘贴下载即可'); };
           })(urlBtns[u]);
+        }
+        // Per-card collapse/expand toggle (click button or card title bar!)
+        var toggleSingleCard = function (ck) {
+          if (!ck) return;
+          window.__dramaCardCollapsedMap = window.__dramaCardCollapsedMap || {};
+          var nextC = !Boolean(window.__dramaCardCollapsedMap[ck]);
+          window.__dramaCardCollapsedMap[ck] = nextC;
+          var bodyEl = el.querySelector('[data-card-body="' + ck + '"]');
+          var btnEl = el.querySelector('.d-rad-card-fold[data-card-key="' + ck + '"]');
+          if (bodyEl) bodyEl.classList.toggle('hidden', nextC);
+          if (btnEl) btnEl.textContent = nextC ? '展开 ▾' : '收起 ▴';
+        };
+        var foldHeads = el.querySelectorAll('.d-rad-card-head');
+        for (var fh = 0; fh < foldHeads.length; fh++) {
+          (function (hd) {
+            hd.onclick = function (ev) {
+              var btn = ev.target && ev.target.closest ? ev.target.closest('.d-rad-card-fold') : null;
+              if (btn) ev.stopPropagation();
+              toggleSingleCard(hd.getAttribute('data-card-key'));
+            };
+          })(foldHeads[fh]);
         }
         var titleBtns = el.querySelectorAll('.d-rad-copy-title');
         for (var tb = 0; tb < titleBtns.length; tb++) {
@@ -10220,45 +10292,51 @@
         if ($('dmPubModalMsg') && opts.message) {
           $('dmPubModalMsg').textContent = opts.message;
         }
-        if ($('dmPubModalTopDrama')) $('dmPubModalTopDrama').textContent = '🎯 排名第1高分候选：' + dmPickTopCandidateText(accObj);
+        // Bottom info box: ALWAYS show 候选第 2 名 (since top box ALWAYS displays 候选第 1 名 — 100% consistent!)
+        var secCand = accObj && accObj.secondReadyCandidate ? accObj.secondReadyCandidate : null;
+        if ($('dmPubModalTopDrama')) {
+          if (secCand && secCand.drama_name) {
+            var secFans = Number(secCand.source_author_followers || 0);
+            var secFansTxt = secFans > 0 ? (' · ' + (secFans >= 10000 ? ((secFans / 10000).toFixed(1) + '万粉') : (dFmtNum(secFans) + '粉'))) : '';
+            $('dmPubModalTopDrama').textContent = '🥈 候选第 2 名：「' + secCand.drama_name + '」（' + (secCand.match_score || 0) + '分' + secFansTxt + (secCand.genre ? (' · ' + secCand.genre) : '') + '）';
+          } else {
+            $('dmPubModalTopDrama').textContent = '🥈 候选第 2 名：暂无更多候选（可先去爆款库补充）';
+          }
+        }
         if ($('dmPubModalLastTask')) $('dmPubModalLastTask').textContent = '📋 最近任务状态：' + dmPickLastTaskText(accObj);
         if ($('dmPubModalUpdatedAt')) $('dmPubModalUpdatedAt').textContent = '数据同步时间：' + ((dramaData && dramaData.updatedAt) || '-') + '（操作时间：' + new Date().toLocaleTimeString() + '）';
         if ($('dmPubModalTokenBox')) {
           $('dmPubModalTokenBox').classList.toggle('hidden', !opts.showTokenInput);
         }
-        // Render instant link + title + mount name card whenever a READY_FOR_MANUAL recommendation is pushed!
+        // ALWAYS unify top green recommendation box with 候选第 1 名 (topReadyCandidate) — NEVER let stale READY_FOR_MANUAL tasks override #1!
         var dlBox = $('dmPubModalDownloadBox');
         if (dlBox) {
           var jobNow = accObj && accObj.forcePublishJob;
-          var manualTask = null;
-          var allT = (accObj && accObj.tasks) ? accObj.tasks : [];
-          for (var mi = 0; mi < allT.length; mi++) {
-            if (allT[mi] && allT[mi].status === 'READY_FOR_MANUAL') {
-              manualTask = allT[mi];
-              break;
-            }
-          }
           var isValidShortUrl = function (u) {
             return /^https:\/\/www\.kuaishou\.com\/short-video\/3x[a-zA-Z0-9_-]{8,}$/i.test(String(u || '').trim());
           };
-          var useJob = Boolean(jobNow && jobNow.preparedForManual && jobNow.taskId && isValidShortUrl(jobNow.sourceUrl));
-          var validManualTask = (manualTask && isValidShortUrl(manualTask.source_url)) ? manualTask : null;
-          var topCandFallback = (accObj && accObj.topReadyCandidate && isValidShortUrl(accObj.topReadyCandidate.source_url)) ? accObj.topReadyCandidate : null;
-          var dlTaskId = useJob ? jobNow.taskId : (validManualTask ? validManualTask.id : (topCandFallback ? ('cand_' + topCandFallback.id) : null));
-          var dlDrama = useJob ? jobNow.dramaName : (validManualTask ? String(validManualTask.drama_name || '').replace(/[《》]/g, '') : (topCandFallback ? topCandFallback.drama_name : ''));
-          var dlMountName = useJob ? (jobNow.promoDramaName || jobNow.dramaName) : (validManualTask ? String(validManualTask.promo_drama_name || validManualTask.drama_name || '').replace(/[《》]/g, '') : dlDrama);
-          var dlScore = useJob && jobNow.score != null ? jobNow.score : (topCandFallback ? topCandFallback.match_score : null);
-          var dlTitleText = useJob ? (jobNow.workTitle || '') : (validManualTask ? (validManualTask.work_title || '') : (dlDrama ? ('#快来看短剧 #快嘴唠唠剧 ' + dlDrama) : ''));
-          var dlCommentText = useJob ? (jobNow.pinnedComment || '') : (validManualTask ? (validManualTask.pinned_comment || '') : '这段剧情节奏很稳，人物情绪表达非常真实，大家对这一段有什么看法？');
-          var dlSourceUrl = useJob ? jobNow.sourceUrl : (validManualTask ? validManualTask.source_url : (topCandFallback ? topCandFallback.source_url : ''));
-          var dlSourcePid = useJob ? (jobNow.sourcePhotoId || '') : (validManualTask ? (validManualTask.source_photo_id || '') : (topCandFallback ? topCandFallback.source_photo_id : ''));
-          var dlSourceNpid = useJob ? (jobNow.numericPhotoId || '') : (validManualTask ? (validManualTask.numeric_photo_id || '') : (topCandFallback ? (topCandFallback.numeric_photo_id || '') : ''));
+          var topCand = (accObj && accObj.topReadyCandidate && isValidShortUrl(accObj.topReadyCandidate.source_url)) ? accObj.topReadyCandidate : null;
+          var useJob = Boolean(
+            jobNow &&
+            jobNow.preparedForManual &&
+            isValidShortUrl(jobNow.sourceUrl) &&
+            (!topCand || String(jobNow.dramaName || '').replace(/[《》]/g, '') === String(topCand.drama_name || '').replace(/[《》]/g, ''))
+          );
+          var dlTaskId = useJob ? jobNow.taskId : (topCand ? ('cand_' + topCand.id) : null);
+          var dlDrama = useJob ? jobNow.dramaName : (topCand ? topCand.drama_name : '');
+          var dlMountName = useJob ? (jobNow.promoDramaName || jobNow.dramaName) : dlDrama;
+          var dlScore = useJob && jobNow.score != null ? jobNow.score : (topCand ? topCand.match_score : null);
+          var dlTitleText = useJob ? (jobNow.workTitle || '') : ((topCand && topCand.recommended_title) || (dlDrama ? ('#快来看短剧 #快嘴唠唠剧 ' + dlDrama) : ''));
+          var dlCommentText = useJob ? (jobNow.pinnedComment || '') : ((topCand && topCand.recommended_comment) || '这段剧情节奏很稳，人物情绪表达非常真实，大家对这一段有什么看法？');
+          var dlSourceUrl = useJob ? jobNow.sourceUrl : (topCand ? topCand.source_url : '');
+          var dlSourcePid = useJob ? (jobNow.sourcePhotoId || '') : (topCand ? topCand.source_photo_id : '');
+          var dlSourceNpid = useJob ? (jobNow.numericPhotoId || '') : (topCand ? (topCand.numeric_photo_id || '') : '');
           if (dlTaskId) {
             var baseDl = getManualMediaDownloadBase();
             var canPromo = Boolean(accObj && accObj.account && accObj.account.can_promote_drama);
             dlBox.classList.remove('hidden');
             if ($('dmPubModalDlTitle')) {
-              $('dmPubModalDlTitle').textContent = '🎯 评分第1短剧推荐：「' + (dlDrama || ('任务#' + dlTaskId)) + '」' + (dlScore != null ? ('（' + dlScore + '分）') : '');
+              $('dmPubModalDlTitle').textContent = '🥇 候选第 1 名推荐：「' + (dlDrama || ('任务#' + dlTaskId)) + '」' + (dlScore != null ? ('（' + dlScore + '分）') : '');
             }
             if ($('dmPubModalDlCopyPreview')) {
               $('dmPubModalDlCopyPreview').innerHTML =
@@ -10896,6 +10974,26 @@
           if (!dr) return;
           var nowHidden = dr.classList.toggle('hidden');
           $('btnToggleRadAdv').textContent = nowHidden ? '⚙️ 更多筛选 ▾' : '⚙️ 收起筛选 ▴';
+        };
+      }
+      if ($('btnToggleAllRadCards')) {
+        $('btnToggleAllRadCards').onclick = function () {
+          window.__dramaCardCollapsedMap = window.__dramaCardCollapsedMap || {};
+          var bodies = document.querySelectorAll('#dramaRadarList [data-card-body]');
+          var anyOpen = false;
+          for (var bi = 0; bi < bodies.length; bi++) {
+            if (!bodies[bi].classList.contains('hidden')) { anyOpen = true; break; }
+          }
+          var nextCollapse = anyOpen;
+          for (var bi2 = 0; bi2 < bodies.length; bi2++) {
+            var ck = bodies[bi2].getAttribute('data-card-body');
+            if (!ck) continue;
+            window.__dramaCardCollapsedMap[ck] = nextCollapse;
+            bodies[bi2].classList.toggle('hidden', nextCollapse);
+            var bEl = document.querySelector('#dramaRadarList .d-rad-card-fold[data-card-key="' + ck + '"]');
+            if (bEl) bEl.textContent = nextCollapse ? '展开 ▾' : '收起 ▴';
+          }
+          $('btnToggleAllRadCards').textContent = nextCollapse ? '↕️ 全部展开' : '↕️ 全部折叠';
         };
       }
       if ($('btnToggleOvRadAdv')) {

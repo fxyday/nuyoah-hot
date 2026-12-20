@@ -588,6 +588,39 @@ function analyzeAccount(acc, targetDate, articlesIndex) {
 
   const selfLearning = buildSingleAccountLearningProfile(acc, targetDate);
 
+  // Attach live previous-slot trend snapshot so next slot's harvester routes the best-matching articles to THIS account!
+  const todayHotProvs = provRanked
+    .filter(p => p.province && p.province !== '全国/其他' && (p.reads >= 20 || p.impressions >= 200))
+    .slice(0, 4)
+    .map(p => p.province);
+  const todayColdProvs = provRanked
+    .filter(p => p.province && p.province !== '全国/其他' && p.reads === 0 && p.impressions <= 5)
+    .map(p => p.province);
+  const hotTopicsToday = [];
+  for (const a of sortedByReads.slice(0, 5)) {
+    if ((a.reads || 0) < 15 && (a.impressions || 0) < 150) continue;
+    const t = String(a.title || '');
+    if (/雪|冻雨|结冰|暗冰/.test(t)) hotTopicsToday.push('暴雪结冰');
+    if (/预警|寒潮|大风/.test(t)) hotTopicsToday.push('预警寒潮');
+    if (/降温|冷空气|零下|跌至|℃/.test(t)) hotTopicsToday.push('强降温');
+    if (/NBA|CBA|国乒|英超|西甲|斯诺克|羽毛球|网球|男篮|女篮|足球/.test(t)) hotTopicsToday.push('高热体育');
+  }
+  selfLearning.lastSlotTrend = {
+    date: targetDate,
+    todayPublished: today.total,
+    todayReads: today.reads,
+    todayImpressions: today.impressions,
+    todayCtr: today.ctr,
+    hotProvinces: [...new Set(todayHotProvs)],
+    coldProvinces: [...new Set(todayColdProvs)],
+    hotTopics: [...new Set(hotTopicsToday)],
+    summary: today.total === 0
+      ? '上一档暂无已发稿件，按近7天高转基因匹配'
+      : (today.reads > 0
+          ? `上一档已出流（${today.reads}读/${today.impressions}展/CTR ${today.ctr}%），优先匹配${todayHotProvs.length ? todayHotProvs.join('、') : '同基因高热'}方向`
+          : `上一档暂未起量（${today.total}篇/${today.impressions}展），下档自动切换高热天气预警与反差标题方向`),
+  };
+
   return {
     accountId: acc.id,
     accountName: acc.name,
@@ -639,8 +672,9 @@ async function main() {
   const nowInfo = getBeijingNow();
 
   if (doSync) {
-    console.log('[nightly-review] Running sync-account-stats.mjs --pages=12 first...');
-    execSync('node sync-account-stats.mjs --pages=12', { cwd: __dirname, stdio: 'inherit' });
+    const syncPages = String(args.phase || '').toLowerCase() === 'pre_slot' ? 2 : 12;
+    console.log(`[nightly-review] Running sync-account-stats.mjs --pages=${syncPages} first...`);
+    execSync(`node sync-account-stats.mjs --pages=${syncPages}`, { cwd: __dirname, stdio: 'inherit' });
   }
 
   if (!fs.existsSync(STATS_PATH)) {
@@ -675,8 +709,8 @@ async function main() {
   const overallTrend = anyGrowing && !anyDeclining ? 'GROWING' : (anyDeclining ? 'DECLINING' : (allTodayArts > 0 ? 'FLAT' : 'NO_DATA'));
 
   const phaseRaw = String(args.phase || '').toLowerCase();
-  const phase = phaseRaw === 'midday' ? 'midday' : 'nightly';
-  const phaseLabel = phase === 'midday' ? '☀️ 午间巡检复盘' : '🌙 晚间总复盘';
+  const phase = phaseRaw === 'midday' ? 'midday' : (phaseRaw === 'pre_slot' ? 'pre_slot' : 'nightly');
+  const phaseLabel = phase === 'midday' ? '☀️ 午间巡检复盘' : (phase === 'pre_slot' ? '📊 档前实时走势复盘' : '🌙 晚间总复盘');
 
   const reviewEntry = {
     date: targetDate,

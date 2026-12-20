@@ -1212,11 +1212,11 @@ async function main() {
       }
 
       const ageHours = pubTs ? Number(((nowSec - pubTs) / 3600).toFixed(2)) : 999;
-      const effMaxAge = isWeatherMatch ? maxFreshHours : Math.max(maxFreshHours, 20);
+      const effMaxAge = isWeatherMatch ? maxFreshHours : Math.max(maxFreshHours, 16);
       if (!pubTs || ageHours > effMaxAge || ageHours < 0) return;
 
-      // Sports fallback accepts >= 500 reads (or >= 8,000 showCount) into candidate pool, strictly ranked Tier1 >=10,000 -> Tier2 >=5,000 -> Tier3 >=1,500 -> Tier4 >=500 ONLY for remaining shortfall!
-      if (!isWeatherMatch && readCount < 500 && showCount < 8000) return;
+      // Tier-3 Sports fallback STRICTLY requires personal account + >= 10,000 reads!
+      if (!isWeatherMatch && readCount < minSportsFallbackReads) return;
 
       const imgs = [];
       for (const im of (it.image_list || [])) {
@@ -1586,16 +1586,19 @@ async function main() {
         } catch {}
       }
 
-      // Load strictly per-account self-learning profiles (each account ONLY learns from ITS OWN past winners & error lessons!)
+      // Load strictly per-account self-learning profiles + live previous-slot trends!
       const learningStore = readJsonSafe(LEARNING_PROFILES_PATH, { profiles: {} });
       const learningProfiles = (learningStore && learningStore.profiles) || {};
 
-      // V9 EXCLUSIVE PER-ACCOUNT STORY ALLOCATION (ZERO cross-account story/image collision!):
-      // Phase A: Pure weather stories FIRST (boosting EACH account's own learned winning provinces!)
-      // Phase B: STRICT DEFICIT-ONLY fallback — ONLY when pure weather cannot fill remaining quota, top up with >=10,000-read safe personal sports!
+      // V10 3-TIER EXCLUSIVE WATERFALL (ZERO cross-account article/image duplication!):
+      //   Rule: Single account publishes each province at most ONCE/day; multiple accounts CAN cover the same province with DIFFERENT exclusive articles!
+      //   Tier 1 (Phase A): Personal-account Toutiao pure weather viral articles -> SMART-MATCHED to best-fit account via previous-slot live trend + 7-day learning profile!
+      //   Tier 2 (Phase B): Live weather-website crawling & 100% original generation (auto-generate-weather.py: NMC live warnings + 31-province observations/7-day forecasts, NEVER checks First-Publish!)
+      //   Tier 3 (Phase C): STRICT >= 10,000-read personal-account safe sports fallback ONLY if Tier 1 + Tier 2 STILL have remaining quota!
       const selectedAssignments = []; // [{ item, accs: [acc] }]
       const pickedIds = new Set();
       const selectedTitles = [];
+      let tier2CreatedArticles = [];
 
       if (multiCreation) {
         const usedProvStory = new Set();
@@ -1620,20 +1623,39 @@ async function main() {
       } else {
         const accRemain = new Map(perAccQuotas.map(x => [x.acc.id, x.quota]));
         const accProvsUsed = new Map(activeAccounts.map(a => [a.id, new Set(todayPendingProvByAcc[a.id] || [])]));
-        const pickBestForAcc = (acc, strictProv, sourcePool) => {
+
+        const calcAccountFitScore = (c, acc) => {
           const accProfile = learningProfiles[acc.id] || null;
+          const lastTrend = (accProfile && accProfile.lastSlotTrend) || null;
+          const lastHotProvs = new Set((lastTrend && lastTrend.hotProvinces) || []);
+          const lastHotTopics = new Set((lastTrend && lastTrend.hotTopics) || []);
           const learnedProvs = new Set((accProfile && accProfile.preferredProvinceNames) || []);
           const prefs = new Set(acc.preferredProvinces || []);
+          let bonus = 0;
+          if (lastHotProvs.has(c.province)) bonus += 26000000; // Strongest boost: previous-slot live hot province for THIS account!
+          if (learnedProvs.has(c.province)) bonus += 18000000; // 7-day winning province for THIS account
+          if (prefs.has(c.province)) bonus += 8000000;
+          const hay = `${c.title || ''} ${c.topicTag || ''}`;
+          if (lastHotTopics.has('暴雪结冰') && /雪|冻雨|结冰|暗冰/.test(hay)) bonus += 12000000;
+          if (lastHotTopics.has('预警寒潮') && /预警|寒潮|大风/.test(hay)) bonus += 12000000;
+          if (lastHotTopics.has('强降温') && /降温|冷空气|零下|跌至|℃/.test(hay)) bonus += 9000000;
+          if (lastHotTopics.has('高热体育') && c.isSportsFallback) bonus += 12000000;
+          // Title gene fit from single-account learning profile
+          bonus += scoreTitleForAccountLearning(c.title || '', accProfile) * 250000;
+          return c.viralScore + bonus;
+        };
+
+        const pickBestForAcc = (acc, strictProv, sourcePool) => {
           const usedP = accProvsUsed.get(acc.id) || new Set();
           let best = null;
           let bestRank = -1e15;
           for (const c of sourcePool) {
             if (pickedIds.has(c.id)) continue;
-            if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.40)) continue;
+            // Allow DIFFERENT articles from the SAME hot province across different accounts (only block near-identical repost titles >= 0.62!)
+            if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.62)) continue;
+            // Strictly enforce per-account 1-province-once rule (never repeat same province on the SAME account!)
             if (strictProv && !c.isSportsFallback && c.province !== '全国' && usedP.has(c.province)) continue;
-            const learnedBonus = learnedProvs.has(c.province) ? 18000000 : 0; // Strong per-account self-learning province boost!
-            const prefBonus = prefs.has(c.province) ? 8000000 : 0;
-            const rank = c.viralScore + learnedBonus + prefBonus;
+            const rank = calcAccountFitScore(c, acc);
             if (rank > bestRank) {
               bestRank = rank;
               best = c;
@@ -1642,31 +1664,74 @@ async function main() {
           return best;
         };
 
-        // Phase A: Fill with PURE WEATHER FIRST!
-        let madeProgress = true;
-        while (madeProgress) {
-          madeProgress = false;
+        // Phase A (Tier 1): Smart-match PURE WEATHER viral stories FIRST (each candidate goes to the account with highest live-trend fit!)
+        // Sort weather candidates descending by viralScore, and for each candidate pick the highest-fit eligible account with remaining quota!
+        const sortedWeather = [...enriched].sort((a, b) => b.viralScore - a.viralScore);
+        for (const c of sortedWeather) {
+          if (pickedIds.has(c.id)) continue;
+          if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.62)) continue;
+          let bestAcc = null;
+          let bestFit = -1e15;
           for (const { acc } of perAccQuotas) {
             const rem = accRemain.get(acc.id) || 0;
             if (rem <= 0) continue;
-            const chosen = pickBestForAcc(acc, true, enriched) || pickBestForAcc(acc, false, enriched);
-            if (!chosen) continue;
-            pickedIds.add(chosen.id);
-            selectedTitles.push(chosen.title);
-            if (chosen.province !== '全国') accProvsUsed.get(acc.id).add(chosen.province);
-            accRemain.set(acc.id, rem - 1);
-            selectedAssignments.push({ item: chosen, accs: [acc] });
-            madeProgress = true;
+            const usedP = accProvsUsed.get(acc.id) || new Set();
+            // Strictly 1 province once per account! (Other accounts can still take a DIFFERENT article in the same province!)
+            if (c.province !== '全国' && usedP.has(c.province)) continue;
+            const fit = calcAccountFitScore(c, acc) + rem * 1500000; // Gentle load balance toward accounts with higher remaining quota
+            if (fit > bestFit) {
+              bestFit = fit;
+              bestAcc = acc;
+            }
+          }
+          if (!bestAcc) continue;
+          pickedIds.add(c.id);
+          selectedTitles.push(c.title);
+          if (c.province !== '全国') accProvsUsed.get(bestAcc.id).add(c.province);
+          accRemain.set(bestAcc.id, (accRemain.get(bestAcc.id) || 1) - 1);
+          selectedAssignments.push({ item: c, accs: [bestAcc] });
+        }
+
+        // Phase B (Tier 2): LIVE WEATHER-SITE CRAWLING & 100% ORIGINAL WEATHER GENERATION (auto-generate-weather.py)
+        // Whenever Tier 1 pure weather viral articles didn't fill an account's quota, crawl live NMC weather warnings & 31-province forecasts to craft original articles (NEVER First-Publish)!
+        const deficitAfterTier1 = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
+        if (!dryRun && deficitAfterTier1 > 0) {
+          const pyBin = resolvePythonBin();
+          for (const { acc } of perAccQuotas) {
+            const rem = accRemain.get(acc.id) || 0;
+            if (rem <= 0) continue;
+            const exclProvs = [...(accProvsUsed.get(acc.id) || new Set())].join(',');
+            try {
+              const pyOut = execFileSync(pyBin, [
+                path.join(__dirname, 'auto-generate-weather.py'),
+                '--account', acc.id,
+                '--count', String(rem),
+                '--slot', String(slotLabel),
+                '--exclude-provinces', exclProvs,
+              ], {
+                cwd: __dirname,
+                timeout: 180000,
+                windowsHide: true,
+                encoding: 'utf8',
+              });
+              const jPos = pyOut.indexOf('{');
+              const parsedPy = jPos >= 0 ? JSON.parse(pyOut.slice(jPos)) : null;
+              if (parsedPy && parsedPy.ok && Array.isArray(parsedPy.articles)) {
+                for (const pa of parsedPy.articles) tier2CreatedArticles.push(pa);
+                for (const pr of (parsedPy.provincesUsed || [])) accProvsUsed.get(acc.id).add(pr);
+                accRemain.set(acc.id, Math.max(0, rem - (parsedPy.createdCount || 0)));
+              }
+            } catch (e) {
+              console.warn(`[Tier2WeatherSite] ${acc.id} warning:`, e.message);
+            }
           }
         }
 
-        // Phase B: STRICT DEFICIT-ONLY fallback — ONLY when pure weather fell short, ACTIVELY discover & fill ONLY the shortfall with >=10,000-read safe personal sports!
+        // Phase C (Tier 3): STRICT >= 10,000-READ PERSONAL-ACCOUNT SPORTS FALLBACK — ONLY if Tier 1 + Tier 2 STILL have remaining deficit!
         const remainingDeficit = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
         if (allowSportsFallback && remainingDeficit > 0) {
-          // Actively pull Toutiao Sports channel + 200 personal sports creator feeds ONLY when pure weather has a real deficit!
-          // Skip slow so.toutiao.com sports search navigations once sports-author-seeds.json already has >= 160 verified personal sports creators (~60s speedup!)
           const existingFreshSportsCnt = [...sportsById.values()].filter(x => x.readCount >= minSportsFallbackReads && !usedOriginIds.has(x.id) && !usedOriginUrls.has(x.url)).length;
-          if (existingFreshSportsCnt < remainingDeficit + 8) {
+          if (existingFreshSportsCnt < remainingDeficit + 6) {
             if (sportsTokenMap.size < 160) {
               const sportsQueries = [
                 'NBA 常规赛 战报', 'CBA 常规赛 战报', '国乒 孙颖莎 王楚钦', '英超 欧冠 战报',
@@ -1719,7 +1784,6 @@ async function main() {
               await page.waitForTimeout(450);
             }
 
-            // Pull 55 pages of Toutiao PC Sports channel (3189398957) + parallel scan up to 220 personal sports authors!
             const spFeedItems = await page.evaluate(async (toks) => {
               const out = [];
               let mb = 0;
@@ -1749,13 +1813,12 @@ async function main() {
             }, [...sportsTokenMap.keys()].slice(-220)).catch(() => []);
             for (const it of spFeedItems) ingest(it, 'sports_deficit_fill');
 
-            // Snowball high-read (>=3k) personal sports authors discovered from Sports Channel!
             const freshHighSpToks = [];
             for (const it of spFeedItems) {
               const tk = it?.user_info?.token;
               const rc = Number(it?.read_count || it?.go_detail_count || 0);
               const src = String(it?.source || it?.user_info?.name || '').trim();
-              if (tk && rc >= 3000 && !isOfficialOrMediaAccount(it, src) && !sportsTokenMap.has(tk)) {
+              if (tk && rc >= 5000 && !isOfficialOrMediaAccount(it, src) && !sportsTokenMap.has(tk)) {
                 sportsTokenMap.set(tk, src || 'sp_ch_snowball');
                 freshHighSpToks.push(tk);
               }
@@ -1782,19 +1845,19 @@ async function main() {
             writeJsonSafe(SPORTS_SEEDS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveSToks).length, tokens: saveSToks });
           }
 
-          // Strict read-count priority order: Tier 1 (>=10,000 reads FIRST) -> Tier 2 (>=5,000) -> Tier 3 (>=1,500) -> Tier 4 (>=500 ONLY if deficit still remains!)
+          // STRICT >= 10,000-read personal-account sports ONLY!
           const sportsPool = [...sportsById.values()]
             .filter(x => {
-              if (x.readCount < 500 && x.showCount < 8000) return false;
+              if (x.readCount < minSportsFallbackReads) return false;
               if (usedOriginIds.has(x.id) || usedOriginUrls.has(x.url)) return false;
               if (recentTitles24h.some(prevT => titleSimilarity(x.title, prevT) >= 0.45)) return false;
               return true;
             })
-            .sort((a, b) => (b.readCount - a.readCount) || (b.showCount - a.showCount));
+            .sort((a, b) => b.readCount - a.readCount);
 
           const enrichedSports = [];
-          for (const cand of sportsPool.slice(0, Math.min(sportsPool.length, remainingDeficit * 2 + 24))) {
-            if (enrichedSports.length >= remainingDeficit + 12) break;
+          for (const cand of sportsPool.slice(0, Math.min(sportsPool.length, remainingDeficit * 2 + 16))) {
+            if (enrichedSports.length >= remainingDeficit + 8) break;
             try {
               await page.goto(cand.url, { waitUntil: 'domcontentloaded', timeout: 11000 }).catch(() => {});
               await page.waitForTimeout(380);
@@ -1984,16 +2047,18 @@ async function main() {
         scannedCount: byId.size,
         enrichedCount: enriched.length,
         createdArticles,
+        tier2CreatedArticles,
         hotBoardTitles: hotInfo.titles,
       };
     } finally {
       await ctx.close();
     }
-  }, { timeoutMs: 210000 });
+  }, { timeoutMs: 360000 });
 
   const newArts = harvestResult.createdArticles || [];
+  const tier2Arts = harvestResult.tier2CreatedArticles || [];
   if (!dryRun && newArts.length > 0) {
-    // Prepend newly harvested viral articles into articles.json
+    // Prepend newly harvested viral articles into articles.json (preserving Tier-2 weather-site originals already appended!)
     const freshData = readJsonSafe(ARTICLES_PATH, { updatedAt: '', articles: [] });
     freshData.articles = [...newArts, ...(freshData.articles || [])];
     freshData.updatedAt = now.fullStr.slice(0, 16);
@@ -2009,7 +2074,6 @@ async function main() {
           windowsHide: true,
           stdio: 'pipe',
         });
-        // V8 export-dedup-images.py already cleans all 4 corners + applies editorial filter + writes fast progressive images_review/<id>/!
         const dDir = path.join(__dirname, 'images_dedup', a.id);
         const rDir = path.join(__dirname, 'images_review', a.id);
         if (fs.existsSync(dDir) && !fs.existsSync(path.join(rDir, 'img_1.jpg'))) {
@@ -2022,7 +2086,29 @@ async function main() {
         console.warn(`[HarvestV6] export warning for ${a.id}:`, e.message);
       }
     }
+  }
 
+  const allCreatedSummary = [
+    ...newArts.map(a => ({
+      id: a.id,
+      targetAccountId: a.targetAccountId,
+      category: a.category,
+      titleStyle: a.titleStyle,
+      title: a.titles[0],
+      wordCount: a.wordCount,
+      images: a.images.length,
+      source: a.sourceName,
+      sourceReadCount: a.sourceReadCount,
+      sourceShowCount: a.sourceShowCount,
+      tier: a.isSportsFallback ? 'tier3_sports_10k' : 'tier1_viral_weather',
+    })),
+    ...tier2Arts.map(a => ({
+      ...a,
+      tier: 'tier2_weather_site_original',
+    })),
+  ];
+
+  if (!dryRun && allCreatedSummary.length > 0) {
     // Record in harvest-ledger.json so the same slot won't double-run and same sources won't repeat
     const hl = readJsonSafe(HARVEST_LEDGER_PATH, { runs: [], harvestedOriginIds: [] });
     const idSet = new Set(hl.harvestedOriginIds || []);
@@ -2033,9 +2119,12 @@ async function main() {
         date: now.dateStr,
         slot: slotLabel,
         executedAt: now.fullStr,
-        count: newArts.length,
-        byAccount: newArts.reduce((m, a) => { m[a.targetAccountId] = (m[a.targetAccountId] || 0) + 1; return m; }, {}),
-        articleIds: newArts.map(a => a.id),
+        count: allCreatedSummary.length,
+        tier1Count: newArts.filter(x => !x.isSportsFallback).length,
+        tier2WeatherOriginalCount: tier2Arts.length,
+        tier3Sports10kCount: newArts.filter(x => x.isSportsFallback).length,
+        byAccount: allCreatedSummary.reduce((m, a) => { m[a.targetAccountId] = (m[a.targetAccountId] || 0) + 1; return m; }, {}),
+        articleIds: allCreatedSummary.map(a => a.id),
       },
       ...(hl.runs || []),
     ].slice(0, 120);
@@ -2049,20 +2138,14 @@ async function main() {
     slot: slotLabel,
     scannedViralPool: harvestResult.scannedCount,
     enrichedCandidates: harvestResult.enrichedCount,
-    createdCount: newArts.length,
-    byAccount: newArts.reduce((m, a) => { m[a.targetAccountId] = (m[a.targetAccountId] || 0) + 1; return m; }, {}),
-    articles: newArts.map(a => ({
-      id: a.id,
-      targetAccountId: a.targetAccountId,
-      category: a.category,
-      titleStyle: a.titleStyle,
-      title: a.titles[0],
-      wordCount: a.wordCount,
-      images: a.images.length,
-      source: a.sourceName,
-      sourceReadCount: a.sourceReadCount,
-      sourceShowCount: a.sourceShowCount,
-    })),
+    createdCount: allCreatedSummary.length,
+    tierBreakdown: {
+      tier1ViralWeather: newArts.filter(x => !x.isSportsFallback).length,
+      tier2WeatherSiteOriginal: tier2Arts.length,
+      tier3Sports10k: newArts.filter(x => x.isSportsFallback).length,
+    },
+    byAccount: allCreatedSummary.reduce((m, a) => { m[a.targetAccountId] = (m[a.targetAccountId] || 0) + 1; return m; }, {}),
+    articles: allCreatedSummary,
   }, null, 2));
 }
 

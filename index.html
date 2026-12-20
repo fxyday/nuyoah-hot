@@ -7879,7 +7879,7 @@
               + '<div class="btn-row" style="margin-top:8px;">'
               + (t2.status === 'READY_FOR_MANUAL'
                   ? ((t2.source_url ? ('<button type="button" class="btn btn-primary drama-copy-btn" data-copy="' + escapeHtml(t2.source_url) + '">📋 复制原视频链接</button>') : '')
-                    + (t2.source_url ? ('<button type="button" class="btn btn-soft d-ks-app-link" data-ks-url="' + escapeHtml(t2.source_url) + '" data-ks-pid="' + escapeHtml(t2.source_photo_id || '') + '" data-ks-name="' + escapeHtml(String(t2.drama_name || '').replace(/[《》]/g, '')) + '">▶ 快手正式版打开</button>') : '')
+                    + (t2.source_url ? ('<button type="button" class="btn btn-soft d-ks-app-link" data-ks-url="' + escapeHtml(t2.source_url) + '" data-ks-pid="' + escapeHtml(t2.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(t2.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(String(t2.drama_name || '').replace(/[《》]/g, '')) + '">▶ 快手正式版打开</button>') : '')
                     + '<button type="button" class="btn btn-soft drama-copy-btn" data-copy="' + escapeHtml(String(t2.promo_drama_name || t2.drama_name || '').replace(/[《》]/g, '')) + '">📌 复制挂载剧名</button>'
                     + '<button type="button" class="btn btn-navy drama-mark-manual-btn" data-tid="' + t2.id + '" data-dname="' + escapeHtml(String(t2.drama_name || '').replace(/[《》]/g, '')) + '">✅ 我已手动发完</button>')
                   : '')
@@ -8252,98 +8252,129 @@
           'Accept': 'application/vnd.github+json',
           'Content-Type': 'application/json'
         };
-        fetchWithAbort(apiUrl + '?t=' + Date.now(), { headers: headers, cache: 'no-store' }, 15000)
-          .then(function (r) {
-            if (r.status === 401 || r.status === 403) throw new Error('Token 无效或无写入权限 (HTTP ' + r.status + ')');
-            return r.ok ? r.json() : {};
-          })
-          .then(function (meta) {
-            var existingReviews = {};
-            var existingManualSubs = [];
-            var existingHandledIds = [];
-            if (meta && meta.content) {
-              try {
-                var parsed = JSON.parse(base64ToUtf8(String(meta.content).replace(/\s+/g, '')));
-                if (parsed && parsed.reviews) existingReviews = parsed.reviews;
-                if (parsed && Array.isArray(parsed.manualSubmissions)) existingManualSubs = parsed.manualSubmissions.slice();
-                if (parsed && Array.isArray(parsed.handledManualIds)) existingHandledIds = parsed.handledManualIds.slice();
-              } catch (e) {}
-            }
-            if (extraCmd && extraCmd.appendManualSubmission) {
-              existingManualSubs.push(extraCmd.appendManualSubmission);
-            }
-            var merged = {};
-            for (var k in existingReviews) {
-              if (Object.prototype.hasOwnProperty.call(existingReviews, k)) merged[k] = existingReviews[k];
-            }
-            for (var k2 in dramaReviewMap) {
-              if (Object.prototype.hasOwnProperty.call(dramaReviewMap, k2) && dramaReviewMap[k2] && dramaReviewMap[k2].decision) {
-                merged[k2] = {
-                  decision: dramaReviewMap[k2].decision,
-                  dramaName: dramaReviewMap[k2].dramaName || '',
-                  genre: dramaReviewMap[k2].genre || '年代农村亲情',
-                  updatedAt: dramaReviewMap[k2].updatedAt || new Date().toISOString(),
-                  source: 'mobile_cloud'
-                };
+        var maxAttempts = 4;
+
+        function runAttempt(tryNum) {
+          fetchWithAbort(apiUrl + '?t=' + Date.now() + '&r=' + tryNum, { headers: headers, cache: 'no-store' }, 15000)
+            .then(function (r) {
+              if (r.status === 401 || r.status === 403) {
+                var authErr = new Error('Token 无效或无写入权限 (HTTP ' + r.status + ')');
+                authErr.isAuthError = true;
+                throw authErr;
               }
-            }
-            var bodyObj = {
-              updatedAt: new Date().toISOString(),
-              requestAutoPublish: Boolean(requestAutoPublish),
-              requestRefreshRadar: Boolean(extraCmd && extraCmd.requestRefreshRadar),
-              refreshRequestedAt: (extraCmd && extraCmd.refreshRequestedAt) ? extraCmd.refreshRequestedAt : '',
-              refreshAccountId: (extraCmd && extraCmd.refreshAccountId) ? Number(extraCmd.refreshAccountId) : 1,
-              requestSyncViewsOnly: Boolean(extraCmd && extraCmd.requestSyncViewsOnly),
-              syncViewsRequestedAt: (extraCmd && extraCmd.syncViewsRequestedAt) ? extraCmd.syncViewsRequestedAt : '',
-              requestSyncToutiaoStats: Boolean(extraCmd && extraCmd.requestSyncToutiaoStats),
-              syncToutiaoRequestedAt: (extraCmd && extraCmd.syncToutiaoRequestedAt) ? extraCmd.syncToutiaoRequestedAt : '',
-              requestPublishAllDue: Boolean(extraCmd && extraCmd.requestPublishAllDue),
-              publishAllRequestedAt: (extraCmd && extraCmd.publishAllRequestedAt) ? extraCmd.publishAllRequestedAt : '',
-              requestForcePublishTop: Boolean(extraCmd && extraCmd.requestForcePublishTop),
-              forcePublishTopRequestedAt: (extraCmd && extraCmd.forcePublishTopRequestedAt) ? extraCmd.forcePublishTopRequestedAt : '',
-              forcePublishTopAccountId: (extraCmd && extraCmd.forcePublishTopAccountId) ? Number(extraCmd.forcePublishTopAccountId) : 1,
-              requestCancelForcePublishTop: Boolean(extraCmd && extraCmd.requestCancelForcePublishTop),
-              cancelForcePublishRequestedAt: (extraCmd && extraCmd.cancelForcePublishRequestedAt) ? extraCmd.cancelForcePublishRequestedAt : '',
-              cancelForcePublishAccountId: (extraCmd && extraCmd.cancelForcePublishAccountId) ? Number(extraCmd.cancelForcePublishAccountId) : 1,
-              requestSyncFavorites: Boolean(extraCmd && extraCmd.requestSyncFavorites),
-              syncFavoritesRequestedAt: (extraCmd && extraCmd.syncFavoritesRequestedAt) ? extraCmd.syncFavoritesRequestedAt : '',
-              syncFavoritesAccountId: (extraCmd && extraCmd.syncFavoritesAccountId) ? Number(extraCmd.syncFavoritesAccountId) : 1,
-              requestVerifyApproved: Boolean(extraCmd && extraCmd.requestVerifyApproved),
-              verifyApprovedRequestedAt: (extraCmd && extraCmd.verifyApprovedRequestedAt) ? extraCmd.verifyApprovedRequestedAt : '',
-              verifyApprovedAccountId: (extraCmd && extraCmd.verifyApprovedAccountId) ? Number(extraCmd.verifyApprovedAccountId) : 1,
-              verifySyncFavorites: Boolean(extraCmd && extraCmd.verifySyncFavorites),
-              verifyPruneMissing: Boolean(extraCmd && extraCmd.verifyPruneMissing),
-              handledManualIds: existingHandledIds,
-              manualSubmissions: existingManualSubs,
-              reviews: merged
-            };
-            var putPayload = {
-              message: (extraCmd && extraCmd.requestSyncToutiaoStats)
-                ? 'chore(mobile-cmd): request live toutiao read stats sync from mobile'
-                : ((extraCmd && extraCmd.requestPublishAllDue)
-                ? 'chore(mobile-cmd): request multi-account parallel publish from mobile'
-                : ((extraCmd && extraCmd.requestSyncViewsOnly)
-                ? 'chore(mobile-cmd): request fast dual-account view sync from mobile'
-                : ((extraCmd && extraCmd.requestRefreshRadar)
-                    ? 'chore(mobile-cmd): request remote viral drama refresh from mobile'
-                    : 'chore(mobile-review): sync drama review decisions from mobile'))),
-              content: utf8ToBase64(JSON.stringify(bodyObj, null, 2)),
-              branch: 'main'
-            };
-            if (meta && meta.sha) putPayload.sha = meta.sha;
-            return fetchWithAbort(apiUrl, {
-              method: 'PUT',
-              headers: headers,
-              body: JSON.stringify(putPayload)
-            }, 15000);
-          })
-          .then(function (putRes) {
-            if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
-            if (onDone) onDone(true, '☁️ 已实时同步至云端！电脑端 30 秒内自动响应');
-          })
-          .catch(function (err) {
-            if (onDone) onDone(false, '云端同步失败（请检查 Token 是否有 fxyday/nuyoah-hot 仓库 Contents 读写权限）：' + (err && err.message ? err.message : ''));
-          });
+              return r.ok ? r.json() : {};
+            })
+            .then(function (meta) {
+              var existingReviews = {};
+              var existingManualSubs = [];
+              var existingHandledIds = [];
+              if (meta && meta.content) {
+                try {
+                  var parsed = JSON.parse(base64ToUtf8(String(meta.content).replace(/\s+/g, '')));
+                  if (parsed && parsed.reviews) existingReviews = parsed.reviews;
+                  if (parsed && Array.isArray(parsed.manualSubmissions)) existingManualSubs = parsed.manualSubmissions.slice();
+                  if (parsed && Array.isArray(parsed.handledManualIds)) existingHandledIds = parsed.handledManualIds.slice();
+                } catch (e) {}
+              }
+              if (extraCmd && extraCmd.appendManualSubmission) {
+                var subToAdd = extraCmd.appendManualSubmission;
+                var alreadyHasSub = existingManualSubs.some(function (x) {
+                  return x && ((subToAdd.id && x.id === subToAdd.id) || (subToAdd.submittedAt && x.submittedAt === subToAdd.submittedAt));
+                });
+                if (!alreadyHasSub) existingManualSubs.push(subToAdd);
+              }
+              var merged = {};
+              for (var k in existingReviews) {
+                if (Object.prototype.hasOwnProperty.call(existingReviews, k)) merged[k] = existingReviews[k];
+              }
+              for (var k2 in dramaReviewMap) {
+                if (Object.prototype.hasOwnProperty.call(dramaReviewMap, k2) && dramaReviewMap[k2] && dramaReviewMap[k2].decision) {
+                  merged[k2] = {
+                    decision: dramaReviewMap[k2].decision,
+                    dramaName: dramaReviewMap[k2].dramaName || '',
+                    genre: dramaReviewMap[k2].genre || '年代农村亲情',
+                    updatedAt: dramaReviewMap[k2].updatedAt || new Date().toISOString(),
+                    source: 'mobile_cloud'
+                  };
+                }
+              }
+              var bodyObj = {
+                updatedAt: new Date().toISOString(),
+                requestAutoPublish: Boolean(requestAutoPublish),
+                requestRefreshRadar: Boolean(extraCmd && extraCmd.requestRefreshRadar),
+                refreshRequestedAt: (extraCmd && extraCmd.refreshRequestedAt) ? extraCmd.refreshRequestedAt : '',
+                refreshAccountId: (extraCmd && extraCmd.refreshAccountId) ? Number(extraCmd.refreshAccountId) : 1,
+                requestSyncViewsOnly: Boolean(extraCmd && extraCmd.requestSyncViewsOnly),
+                syncViewsRequestedAt: (extraCmd && extraCmd.syncViewsRequestedAt) ? extraCmd.syncViewsRequestedAt : '',
+                requestSyncToutiaoStats: Boolean(extraCmd && extraCmd.requestSyncToutiaoStats),
+                syncToutiaoRequestedAt: (extraCmd && extraCmd.syncToutiaoRequestedAt) ? extraCmd.syncToutiaoRequestedAt : '',
+                requestPublishAllDue: Boolean(extraCmd && extraCmd.requestPublishAllDue),
+                publishAllRequestedAt: (extraCmd && extraCmd.publishAllRequestedAt) ? extraCmd.publishAllRequestedAt : '',
+                requestForcePublishTop: Boolean(extraCmd && extraCmd.requestForcePublishTop),
+                forcePublishTopRequestedAt: (extraCmd && extraCmd.forcePublishTopRequestedAt) ? extraCmd.forcePublishTopRequestedAt : '',
+                forcePublishTopAccountId: (extraCmd && extraCmd.forcePublishTopAccountId) ? Number(extraCmd.forcePublishTopAccountId) : 1,
+                requestCancelForcePublishTop: Boolean(extraCmd && extraCmd.requestCancelForcePublishTop),
+                cancelForcePublishRequestedAt: (extraCmd && extraCmd.cancelForcePublishRequestedAt) ? extraCmd.cancelForcePublishRequestedAt : '',
+                cancelForcePublishAccountId: (extraCmd && extraCmd.cancelForcePublishAccountId) ? Number(extraCmd.cancelForcePublishAccountId) : 1,
+                requestSyncFavorites: Boolean(extraCmd && extraCmd.requestSyncFavorites),
+                syncFavoritesRequestedAt: (extraCmd && extraCmd.syncFavoritesRequestedAt) ? extraCmd.syncFavoritesRequestedAt : '',
+                syncFavoritesAccountId: (extraCmd && extraCmd.syncFavoritesAccountId) ? Number(extraCmd.syncFavoritesAccountId) : 1,
+                requestVerifyApproved: Boolean(extraCmd && extraCmd.requestVerifyApproved),
+                verifyApprovedRequestedAt: (extraCmd && extraCmd.verifyApprovedRequestedAt) ? extraCmd.verifyApprovedRequestedAt : '',
+                verifyApprovedAccountId: (extraCmd && extraCmd.verifyApprovedAccountId) ? Number(extraCmd.verifyApprovedAccountId) : 1,
+                verifySyncFavorites: Boolean(extraCmd && extraCmd.verifySyncFavorites),
+                verifyPruneMissing: Boolean(extraCmd && extraCmd.verifyPruneMissing),
+                handledManualIds: existingHandledIds,
+                manualSubmissions: existingManualSubs,
+                reviews: merged
+              };
+              var putPayload = {
+                message: (extraCmd && extraCmd.requestSyncToutiaoStats)
+                  ? 'chore(mobile-cmd): request live toutiao read stats sync from mobile'
+                  : ((extraCmd && extraCmd.requestPublishAllDue)
+                  ? 'chore(mobile-cmd): request multi-account parallel publish from mobile'
+                  : ((extraCmd && extraCmd.requestSyncViewsOnly)
+                  ? 'chore(mobile-cmd): request fast dual-account view sync from mobile'
+                  : ((extraCmd && extraCmd.requestRefreshRadar)
+                      ? 'chore(mobile-cmd): request remote viral drama refresh from mobile'
+                      : 'chore(mobile-review): sync drama review decisions from mobile'))),
+                content: utf8ToBase64(JSON.stringify(bodyObj, null, 2)),
+                branch: 'main'
+              };
+              if (meta && meta.sha) putPayload.sha = meta.sha;
+              return fetchWithAbort(apiUrl, {
+                method: 'PUT',
+                headers: headers,
+                body: JSON.stringify(putPayload)
+              }, 15000);
+            })
+            .then(function (putRes) {
+              if (putRes.ok) {
+                if (onDone) onDone(true, '☁️ 已实时同步至云端！电脑端 30 秒内自动响应');
+                return;
+              }
+              if ((putRes.status === 409 || putRes.status === 422 || putRes.status >= 500) && tryNum < maxAttempts) {
+                setTimeout(function () { runAttempt(tryNum + 1); }, 550 * tryNum);
+                return;
+              }
+              var httpErr = new Error('HTTP ' + putRes.status);
+              httpErr.httpStatus = putRes.status;
+              if (putRes.status === 401 || putRes.status === 403) httpErr.isAuthError = true;
+              throw httpErr;
+            })
+            .catch(function (err) {
+              if (!onDone) return;
+              if (err && err.httpStatus === 409) {
+                onDone(false, '云端正在与电脑并发同步（HTTP 409），自动重试仍冲突，请 2 秒后再点一次即可');
+              } else if (err && err.isAuthError) {
+                onDone(false, '云端同步失败（请检查 Token 是否有 fxyday/nuyoah-hot 仓库 Contents 读写权限）：' + (err.message || ''));
+              } else {
+                onDone(false, '云端同步失败（请稍后重试）：' + (err && err.message ? err.message : ''));
+              }
+            });
+        }
+
+        runAttempt(1);
       }
 
       function buildAllReviewPayloadArray() {
@@ -8596,21 +8627,26 @@
         grpWrap.innerHTML = gHtml;
       }
 
-      // Open Kuaishou links in Standard Kuaishou App (com.smile.gifmaker, kwai://) on Android instead of being hijacked to 极速版!
+      // Open Kuaishou links in Standard Kuaishou App (com.smile.gifmaker, kwai://) on Android!
+      // CRITICAL: kwai://work/{id} ONLY accepts the 19-digit numeric photoId (e.g. 5235716260941280026).
+      // Passing a web string EID (3x...) into kwai://work/ causes "该作品不存在"!
       function openKuaishouStandardApp(opts) {
         opts = opts || {};
         var webUrl = String(opts.url || '').trim();
         var pid = String(opts.photoId || '').trim();
+        var npid = String(opts.numericPhotoId || '').trim();
         var eid = String(opts.profileEid || '').trim();
         var dramaName = String(opts.dramaName || '').replace(/[《》]/g, '').trim();
         if (!pid && webUrl) {
           var mPid = webUrl.match(/(?:short-video|fw\/photo)\/([a-zA-Z0-9_-]+)/i);
           if (mPid && mPid[1]) pid = mPid[1];
         }
+        if (!npid && /^\d{12,22}$/.test(pid)) npid = pid;
         if (!eid && webUrl) {
           var mEid = webUrl.match(/profile\/([a-zA-Z0-9_-]+)/i);
           if (mEid && mEid[1]) eid = mEid[1];
         }
+        var isNumericPid = /^\d{12,22}$/.test(npid);
         var isRealPid = pid && !/^phone_/i.test(pid) && /^[a-zA-Z0-9_-]{8,}$/.test(pid);
         var mobileFallbackUrl = isRealPid
           ? ('https://m.kuaishou.com/fw/photo/' + encodeURIComponent(pid))
@@ -8625,12 +8661,20 @@
           return;
         }
 
-        // Build kwai:// scheme (strictly targets 快手正式版, NEVER ksnebula:// 极速版!)
+        // If we have a 3x... web ID without its 19-digit numeric photoId, NEVER pass 3x... to kwai://work/!
+        // Open official m.kuaishou.com/fw/photo/{pid} directly so Kuaishou's page plays & jumps with its real internal ID!
+        if (isRealPid && !isNumericPid) {
+          showToast('▶ 正在打开快手官方原片页' + (dramaName ? ('《' + dramaName + '》') : '') + '...');
+          window.open(mobileFallbackUrl, '_blank', 'noopener');
+          return;
+        }
+
+        // Build kwai:// scheme using ONLY the 19-digit numeric photoId for works!
         var kwaiScheme = '';
         var intentPath = '';
-        if (isRealPid) {
-          kwaiScheme = 'kwai://work/' + encodeURIComponent(pid);
-          intentPath = 'work/' + encodeURIComponent(pid);
+        if (isNumericPid) {
+          kwaiScheme = 'kwai://work/' + encodeURIComponent(npid);
+          intentPath = 'work/' + encodeURIComponent(npid);
         } else if (eid) {
           kwaiScheme = 'kwai://profile/' + encodeURIComponent(eid);
           intentPath = 'profile/' + encodeURIComponent(eid);
@@ -8642,6 +8686,14 @@
           intentPath = 'home';
         }
 
+        var intentUrl = (isAndroid && intentPath)
+          ? ('intent://' + intentPath + '#Intent;scheme=kwai;package=com.smile.gifmaker;S.browser_fallback_url=' + encodeURIComponent(mobileFallbackUrl) + ';end')
+          : '';
+        // Chrome / Edge / Samsung natively handle package-pinned intent:// (strictly opens 快手正式版 instead of 极速版)
+        var preferIntentFirst = isAndroid && Boolean(intentUrl)
+          && /(Chrome|EdgA|SamsungBrowser)/i.test(ua)
+          && !/(Quark|UCBrowser|VivoBrowser|HeyTapBrowser|HuaweiBrowser|MiuiBrowser|MicroMessenger|QQ\/)/i.test(ua);
+
         var leftPage = false;
         var onVis = function () {
           if (document.hidden) leftPage = true;
@@ -8649,29 +8701,37 @@
         document.addEventListener('visibilitychange', onVis);
         window.addEventListener('pagehide', onVis, { once: true });
 
+        var triggerHref = function (href) {
+          try {
+            var tmpA = document.createElement('a');
+            tmpA.href = href;
+            tmpA.style.display = 'none';
+            document.body.appendChild(tmpA);
+            tmpA.click();
+            setTimeout(function () { if (tmpA.parentNode) tmpA.parentNode.removeChild(tmpA); }, 200);
+          } catch (e) {
+            try { window.location.href = href; } catch (e2) {}
+          }
+        };
+
         showToast('▶ 正在唤起「快手正式版」打开' + (dramaName ? ('《' + dramaName + '》') : '原视频') + '...');
-        try {
-          var tmpA = document.createElement('a');
-          tmpA.href = kwaiScheme;
-          tmpA.style.display = 'none';
-          document.body.appendChild(tmpA);
-          tmpA.click();
-          setTimeout(function () { if (tmpA.parentNode) tmpA.parentNode.removeChild(tmpA); }, 200);
-        } catch (e) {
-          try { window.location.href = kwaiScheme; } catch (e2) {}
+        if (preferIntentFirst) {
+          triggerHref(intentUrl);
+        } else {
+          triggerHref(kwaiScheme);
         }
 
-        // Step 2 fallback at 750ms: try Android package-pinned intent:// if still on page
+        // Step 2 fallback at 700ms: try the alternate scheme if still on page
         setTimeout(function () {
           if (leftPage || document.hidden) return;
-          if (isAndroid && intentPath) {
-            try {
-              window.location.href = 'intent://' + intentPath + '#Intent;scheme=kwai;package=com.smile.gifmaker;S.browser_fallback_url=' + encodeURIComponent(mobileFallbackUrl) + ';end';
-            } catch (e3) {}
+          if (preferIntentFirst) {
+            triggerHref(kwaiScheme);
+          } else if (intentUrl) {
+            triggerHref(intentUrl);
           }
-        }, 750);
+        }, 700);
 
-        // Step 3 fallback at 1800ms: auto-copy drama name/link and open mobile web page so button NEVER feels dead!
+        // Step 3 fallback at 1750ms: open official mobile web page so button NEVER feels dead!
         setTimeout(function () {
           document.removeEventListener('visibilitychange', onVis);
           if (leftPage || document.hidden) return;
@@ -8682,7 +8742,7 @@
               : '⚠️ 浏览器限制直跳快手，已为您打开快手网页版');
           }
           window.open(mobileFallbackUrl, '_blank', 'noopener');
-        }, 1800);
+        }, 1750);
       }
       window.openKuaishouStandardApp = openKuaishouStandardApp;
 
@@ -8695,6 +8755,7 @@
           openKuaishouStandardApp({
             url: el.getAttribute('data-ks-url') || el.getAttribute('href') || '',
             photoId: el.getAttribute('data-ks-pid') || '',
+            numericPhotoId: el.getAttribute('data-ks-npid') || '',
             profileEid: el.getAttribute('data-ks-eid') || '',
             dramaName: el.getAttribute('data-ks-name') || ''
           });
@@ -8924,6 +8985,7 @@
           var lphTxt = lph > 0 ? (' · <b style="color:#c2410c;">' + lph + '赞/时</b>') : '';
 
           var ksPidAttr = escapeHtml(item.source_photo_id || '');
+          var ksNpidAttr = escapeHtml(item.numeric_photo_id || '');
           var ksNameAttr = escapeHtml(dispName || '');
           var ksUrlAttr = escapeHtml(item.source_url || '');
           var approveBtnStyle = info2.isApproved
@@ -8941,7 +9003,7 @@
             + '</div>'
             + '<div class="card-hint" style="margin-bottom:6px;">' + escapeHtml(item.raw_title || '') + '</div>'
             + '<div class="btn-row" style="margin-top:0;margin-bottom:6px;">'
-            + (/^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(item.source_url || '')) ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:7px 11px;font-size:12px;" data-ks-url="' + ksUrlAttr + '" data-ks-pid="' + ksPidAttr + '" data-ks-name="' + ksNameAttr + '">▶ 快手正式版看原片</button>') : '')
+            + (/^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(item.source_url || '')) ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:7px 11px;font-size:12px;" data-ks-url="' + ksUrlAttr + '" data-ks-pid="' + ksPidAttr + '" data-ks-npid="' + ksNpidAttr + '" data-ks-name="' + ksNameAttr + '">▶ 快手正式版看原片</button>') : '')
             + (/^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(item.source_url || '')) ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:7px 10px;font-size:11.5px;" data-url="' + ksUrlAttr + '">📋 复制原视频链接</button>') : '')
             + (dispName ? ('<button type="button" class="btn btn-soft d-rad-copy-name" data-name="' + ksNameAttr + '">📋 复制剧名</button>') : '')
             + (/^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(item.source_url || '')) ? ('<a class="btn btn-soft" style="padding:7px 10px;font-size:11.5px;" href="' + ksUrlAttr + '" target="_blank" rel="noopener">🌐 网页看</a>') : '')
@@ -9518,6 +9580,7 @@
           var dlCommentText = (jobNow && jobNow.pinnedComment) ? jobNow.pinnedComment : (manualTask ? (manualTask.pinned_comment || '') : '');
           var dlSourceUrl = (jobNow && jobNow.preparedForManual && jobNow.sourceUrl) ? jobNow.sourceUrl : (manualTask ? (manualTask.source_url || '') : '');
           var dlSourcePid = (jobNow && jobNow.preparedForManual && jobNow.sourcePhotoId) ? jobNow.sourcePhotoId : (manualTask ? (manualTask.source_photo_id || '') : '');
+          var dlSourceNpid = (jobNow && jobNow.preparedForManual && jobNow.numericPhotoId) ? jobNow.numericPhotoId : (manualTask ? (manualTask.numeric_photo_id || '') : '');
           if (!dlSourceUrl && dlDrama) {
             dlSourceUrl = 'https://www.kuaishou.com/search/video?searchKey=' + encodeURIComponent(dlDrama);
           }
@@ -9542,7 +9605,7 @@
             }
             if ($('dmPubModalOpenKsApp')) {
               $('dmPubModalOpenKsApp').onclick = function () {
-                openKuaishouStandardApp({ url: dlSourceUrl, photoId: dlSourcePid, dramaName: dlDrama });
+                openKuaishouStandardApp({ url: dlSourceUrl, photoId: dlSourcePid, numericPhotoId: dlSourceNpid, dramaName: dlDrama });
               };
             }
             if ($('btnDmPubModalCopyMount')) {

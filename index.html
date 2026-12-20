@@ -9289,6 +9289,17 @@
           if (item.benchmark_tag) {
             stBadge += ' <span class="d-badge" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:800;">' + escapeHtml(item.benchmark_tag) + '</span>';
           }
+          var durSec = Number(item.duration_sec || 0);
+          if (durSec > 0) {
+            var durMinTxt = (durSec / 60).toFixed(1) + '分';
+            if (durSec >= 360 && durSec <= 820) {
+              stBadge += ' <span class="d-badge d-badge-green" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;">⏱ ' + durMinTxt + '·黄金时长</span>';
+            } else if (durSec < 210) {
+              stBadge += ' <span class="d-badge d-badge-amber" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;">⏱ ' + durMinTxt + '·偏短</span>';
+            } else {
+              stBadge += ' <span class="d-badge d-badge-gray">⏱ ' + durMinTxt + '</span>';
+            }
+          }
           if (item.source_author === '我的快手收藏') {
             stBadge += ' <span class="d-badge d-badge-blue">⭐ 收藏夹</span>';
           }

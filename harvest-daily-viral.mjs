@@ -15,6 +15,7 @@ const ARTICLES_PATH = path.join(__dirname, 'articles.json');
 const GLOBAL_DUP_PATH = path.join(__dirname, 'global-dedup-registry.json');
 const SEED_TOKENS_PATH = path.join(__dirname, 'viral-author-seeds.json');
 const WEATHER_SEEDS_PATH = path.join(__dirname, 'weather-author-seeds.json');
+const SPORTS_SEEDS_PATH = path.join(__dirname, 'sports-author-seeds.json');
 const HARVEST_LEDGER_PATH = path.join(__dirname, 'harvest-ledger.json');
 const LEARNING_PROFILES_PATH = path.join(__dirname, 'account-learning-profiles.json');
 const SPORTS_SENSITIVE_RE = /假球|赌球|博彩|足彩|体彩|竞彩|禁赛|兴奋剂|药检|被查|带走|落马|受贿|行贿|打架|斗殴|出轨|离婚|家暴|嫖娼|拘留|判刑|辱华|台独|港独|国籍争议|政治|外交|抗议|罢赛|退赛风波|骂战|互撕/;
@@ -1147,6 +1148,8 @@ async function main() {
   // Load & merge seed author tokens — ALWAYS prioritize verified personal weather creators FIRST!
   const weatherSeedStore = readJsonSafe(WEATHER_SEEDS_PATH, { tokens: {}, updatedAt: '' });
   const weatherTokenMap = new Map(Object.entries(weatherSeedStore.tokens || {}));
+  const sportsSeedStore = readJsonSafe(SPORTS_SEEDS_PATH, { tokens: {}, updatedAt: '' });
+  const sportsTokenMap = new Map(Object.entries(sportsSeedStore.tokens || {}));
   const seedStore = readJsonSafe(SEED_TOKENS_PATH, { tokens: {}, updatedAt: '' });
   const tokenMap = new Map([...Object.entries(seedStore.tokens || {}), ...Object.entries(weatherSeedStore.tokens || {})]);
 
@@ -1197,18 +1200,21 @@ async function main() {
       const commentCount = Number(it.comment_count || it.itemCell?.itemCounter?.commentCount || 0);
       const diggCount = Number(it.digg_count || it.like_count || it.itemCell?.itemCounter?.diggCount || 0);
 
-      // Persist EVERY personal weather creator token into weather-author-seeds.json!
+      // Persist EVERY personal weather creator token into weather-author-seeds.json, and high-read personal sports creators into sports-author-seeds.json!
       const uTok = it.user_info?.token || '';
       if (uTok && readCount >= 100 && isWeatherMatch) {
         tokenMap.set(uTok, source);
         weatherTokenMap.set(uTok, source);
+      } else if (uTok && readCount >= 5000 && isSafeSportsMatch) {
+        sportsTokenMap.set(uTok, source);
       }
 
       const ageHours = pubTs ? Number(((nowSec - pubTs) / 3600).toFixed(2)) : 999;
-      if (!pubTs || ageHours > maxFreshHours || ageHours < 0) return;
+      const effMaxAge = isWeatherMatch ? maxFreshHours : Math.max(maxFreshHours, 16);
+      if (!pubTs || ageHours > effMaxAge || ageHours < 0) return;
 
-      // Sports fallback strictly requires >= 10,000 reads!
-      if (!isWeatherMatch && readCount < minSportsFallbackReads) return;
+      // Sports fallback accepts >= 1,500 reads into candidate pool, strictly ranked Tier1 >=10,000 -> Tier2 >=5,000 -> Tier3 >=1,500!
+      if (!isWeatherMatch && readCount < 1500) return;
 
       const imgs = [];
       for (const im of (it.image_list || [])) {
@@ -1266,7 +1272,7 @@ async function main() {
 
       // 1. Live Hot-Board top 28 domestic non-noise topics (parallel waves of 6)
       const hotInfo = await page.evaluate(async () => {
-        const noiseRe = /明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|NBA|CBA|国足|游戏|手游|特朗普|美军|以军|航母|导弹|俄乌|以色列|伊朗|台海|高市|莎拉|维和|反腐|落马/;
+        const noiseRe = /明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|游戏|手游|特朗普|美军|以军|航母|导弹|俄乌|以色列|伊朗|台海|高市|莎拉|维和|反腐|落马/;
         const tokens = [];
         const titles = [];
         try {
@@ -1513,13 +1519,23 @@ async function main() {
         })
         .sort((a, b) => viralScore(b) - viralScore(a));
 
-      // Enrich top 58 highest-read personal weather candidates with real fullText & article images
+      // Enrich top 95 highest-read personal weather candidates with real fullText & article images
+      const explicitQuotaMap = {};
+      if (args['account-quotas']) {
+        for (const pair of String(args['account-quotas']).split(',')) {
+          const [k, v] = pair.split(':').map(s => s.trim());
+          const n = parseInt(v, 10);
+          if (k && Number.isFinite(n) && n >= 0) explicitQuotaMap[k] = n;
+        }
+      }
       const perAccQuotas = activeAccounts.map(acc => ({
         acc,
-        quota: onlyAccountId
-          ? perAccountTarget
-          : Math.max(1, Number(acc.harvestTargetPerSlot || acc.batchLimit || cfg.globalRules?.batchLimitPerSlot || 5)),
-      }));
+        quota: (acc.id in explicitQuotaMap)
+          ? explicitQuotaMap[acc.id]
+          : (onlyAccountId
+              ? perAccountTarget
+              : Math.max(1, Number(acc.harvestTargetPerSlot || acc.batchLimit || cfg.globalRules?.batchLimitPerSlot || 5))),
+      })).filter(x => x.quota > 0);
       const multiCreation = cfg.globalRules?.multiCreationPerStory === true;
       const totalExclusiveStoriesNeeded = multiCreation
         ? Math.max(1, Math.min(20, parseInt(args['stories-per-slot'] || String(cfg.globalRules?.harvestStoriesPerSlot || perAccountTarget || 10), 10)))
@@ -1637,12 +1653,126 @@ async function main() {
           }
         }
 
-        // Phase B: STRICT DEFICIT-ONLY fallback — ONLY if pure weather fell short, fill ONLY the shortfall with >=10,000-read safe personal sports!
+        // Phase B: STRICT DEFICIT-ONLY fallback — ONLY when pure weather fell short, ACTIVELY discover & fill ONLY the shortfall with >=10,000-read safe personal sports!
         const remainingDeficit = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
-        if (allowSportsFallback && remainingDeficit > 0 && sportsById.size > 0) {
+        if (allowSportsFallback && remainingDeficit > 0) {
+          // Actively pull Toutiao Sports search + Sports channel + personal sports creator feeds ONLY when pure weather has a real deficit!
+          const existingFreshSportsCnt = [...sportsById.values()].filter(x => x.readCount >= minSportsFallbackReads && !usedOriginIds.has(x.id) && !usedOriginUrls.has(x.url)).length;
+          if (existingFreshSportsCnt < remainingDeficit + 8) {
+            const sportsQueries = [
+              'NBA 常规赛 战报', 'CBA 常规赛 战报', '国乒 孙颖莎 王楚钦', '英超 欧冠 战报',
+              '西甲 皇马 巴萨', '羽毛球 公开赛', '网球 郑钦文', '斯诺克 丁俊晖',
+              '女排 排超 比赛', 'NBA 湖人 勇士 火箭', 'NBA 绝杀 逆转', 'CBA 广东 辽宁 新疆'
+            ];
+            const spArtUrls = new Set();
+            for (const sq of sportsQueries) {
+              try {
+                const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(sq)}&pd=information&action_type=search_subtab_switch&page_num=0`;
+                await page.goto(su, { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
+                await page.waitForTimeout(950);
+                const sf = await page.evaluate(() => {
+                  const toks = [], gids = [];
+                  for (const a of document.querySelectorAll('a[href]')) {
+                    let s = a.href || '';
+                    try { s = decodeURIComponent(decodeURIComponent(s)); } catch {}
+                    const mt = s.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
+                    if (mt) toks.push(mt[1]);
+                    const mg = s.match(/(?:group\/|article\/|item\/|\/a)(\d{15,22})/);
+                    if (mg) gids.push(mg[1]);
+                  }
+                  return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 18) };
+                }).catch(() => ({ toks: [], gids: [] }));
+                for (const tk of sf.toks) if (!sportsTokenMap.has(tk)) sportsTokenMap.set(tk, 'sports_search');
+                for (const gid of sf.gids) spArtUrls.add(`https://www.toutiao.com/article/${gid}/`);
+              } catch {}
+            }
+            await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
+            await page.waitForTimeout(600);
+
+            if (spArtUrls.size > 0) {
+              const sToks = await page.evaluate(async (urls) => {
+                const found = [];
+                for (let i = 0; i < urls.length; i += 12) {
+                  await Promise.all(urls.slice(i, i + 12).map(async (u) => {
+                    try {
+                      const r = await fetch(u, { credentials: 'include' });
+                      const h = await r.text();
+                      for (const m of h.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) found.push(m[1]);
+                    } catch {}
+                  }));
+                }
+                return [...new Set(found)];
+              }, [...spArtUrls].slice(0, 72)).catch(() => []);
+              for (const tk of sToks) if (!sportsTokenMap.has(tk)) sportsTokenMap.set(tk, 'sports_art');
+            }
+
+            // Pull 55 pages of Toutiao PC Sports channel (3189398957) + parallel scan up to 180 personal sports authors!
+            const spFeedItems = await page.evaluate(async (toks) => {
+              const out = [];
+              let mb = 0;
+              for (let p = 0; p < 55; p++) {
+                try {
+                  const r = await fetch(`https://www.toutiao.com/api/pc/list/feed?channel_id=3189398957&max_behot_time=${mb}&category=pc_profile_channel&aid=24&app_name=toutiao_web`, { credentials: 'include' });
+                  const j = await r.json().catch(() => null);
+                  if (!j || !Array.isArray(j.data) || !j.data.length) break;
+                  for (const it of j.data) out.push(it);
+                  const nb = Number(j.data[j.data.length - 1].behot_time || 0);
+                  if (!nb || nb === mb) break;
+                  mb = nb;
+                } catch { break; }
+                await new Promise(res => setTimeout(res, 35));
+              }
+              for (let i = 0; i < toks.length; i += 16) {
+                await Promise.all(toks.slice(i, i + 16).map(async (token) => {
+                  try {
+                    const r = await fetch(`https://www.toutiao.com/api/pc/list/user/feed?category=profile_all&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, { credentials: 'include' });
+                    const j = await r.json().catch(() => null);
+                    if (j && Array.isArray(j.data)) for (const it of j.data.slice(0, 15)) out.push(it);
+                  } catch {}
+                }));
+                await new Promise(res => setTimeout(res, 40));
+              }
+              return out;
+            }, [...sportsTokenMap.keys()].slice(-180)).catch(() => []);
+            for (const it of spFeedItems) ingest(it, 'sports_deficit_fill');
+
+            // Snowball high-read (>=5k) personal sports authors discovered from Sports Channel!
+            const freshHighSpToks = [];
+            for (const it of spFeedItems) {
+              const tk = it?.user_info?.token;
+              const rc = Number(it?.read_count || it?.go_detail_count || 0);
+              const src = String(it?.source || it?.user_info?.name || '').trim();
+              if (tk && rc >= 3000 && !isOfficialOrMediaAccount(it, src) && !sportsTokenMap.has(tk)) {
+                sportsTokenMap.set(tk, src || 'sp_ch_snowball');
+                freshHighSpToks.push(tk);
+              }
+            }
+            if (freshHighSpToks.length > 0) {
+              const snowItems = await page.evaluate(async (toks) => {
+                const out = [];
+                for (let i = 0; i < toks.length; i += 16) {
+                  await Promise.all(toks.slice(i, i + 16).map(async (token) => {
+                    try {
+                      const r = await fetch(`https://www.toutiao.com/api/pc/list/user/feed?category=profile_all&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, { credentials: 'include' });
+                      const j = await r.json().catch(() => null);
+                      if (j && Array.isArray(j.data)) for (const it of j.data.slice(0, 15)) out.push(it);
+                    } catch {}
+                  }));
+                }
+                return out;
+              }, freshHighSpToks.slice(0, 80)).catch(() => []);
+              for (const it of snowItems) ingest(it, 'sports_snowball');
+            }
+
+            const saveSToks = {};
+            for (const [k, v] of [...sportsTokenMap.entries()].slice(-260)) saveSToks[k] = v;
+            writeJsonSafe(SPORTS_SEEDS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveSToks).length, tokens: saveSToks });
+          }
+
+          // Strict read-count priority order: Tier 1 (>=10,000 reads FIRST) -> Tier 2 (>=5,000) -> Tier 3 (>=1,500 ONLY if deficit still remains!)
           const sportsPool = [...sportsById.values()]
             .filter(x => {
-              if (x.readCount < minSportsFallbackReads) return false;
+              if (x.readCount < 1500) return false;
               if (usedOriginIds.has(x.id) || usedOriginUrls.has(x.url)) return false;
               if (recentTitles24h.some(prevT => titleSimilarity(x.title, prevT) >= 0.45)) return false;
               return true;
@@ -1650,11 +1780,11 @@ async function main() {
             .sort((a, b) => b.readCount - a.readCount);
 
           const enrichedSports = [];
-          for (const cand of sportsPool.slice(0, remainingDeficit + 12)) {
-            if (enrichedSports.length >= remainingDeficit + 4) break;
+          for (const cand of sportsPool.slice(0, remainingDeficit + 16)) {
+            if (enrichedSports.length >= remainingDeficit + 6) break;
             try {
               await page.goto(cand.url, { waitUntil: 'domcontentloaded', timeout: 11000 }).catch(() => {});
-              await page.waitForTimeout(550);
+              await page.waitForTimeout(380);
               const detail = await page.evaluate(() => {
                 const box = document.querySelector('.article-content, article, .syl-article-base');
                 const text = box ? (box.innerText || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 4500) : '';

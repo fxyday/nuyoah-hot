@@ -11209,7 +11209,7 @@
                 '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + ' <span style="font-weight:500;color:#64748b;font-size:10.5px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
                 '<span class="an-status-pill ' + pillCls + '">' + pillTxt + '</span>' +
               '</div>' +
-              '<div style="color:#475569;">今日 <b>' + tCount + '/30</b>篇 · 阅读 <b>' + fmtNum(tReads) + '</b> · 展现 <b>' + fmtNum(tImp) + '</b>' + (tCount > 0 ? (' · 首发 <b>' + tFpRate + '%</b>') : '') + '</div>' +
+              '<div style="color:#475569;">今日 <b>' + tCount + '/' + (a.dailyLimit || 30) + '</b>篇 · 阅读 <b>' + fmtNum(tReads) + '</b> · 展现 <b>' + fmtNum(tImp) + '</b>' + (a.income ? (' · <span style="color:#15803d;">累¥' + Number(a.income.total || 0).toFixed(2) + '</span>') : '') + '</div>' +
               '<div style="color:#64748b;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(lastPubTxt + ' · ' + nextSlotTxt + (a.trialMode ? ' · 地区试跑' : '')) + '</div>' +
             '</div>';
           }).join('');

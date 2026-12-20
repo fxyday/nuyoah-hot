@@ -11,6 +11,9 @@
 // ============================================================
 
 import * as THREE from '../../vendor/three.module.js';
+import { buildBirthdayCakeById, CAKE_CATALOG, CAKE_CATEGORIES } from './cakeCatalog20.js';
+
+export { CAKE_CATALOG, CAKE_CATEGORIES };
 
 export const WRAP_PALETTES = {
   jomalone: {
@@ -441,7 +444,8 @@ function buildCenterpieceByTheme(theme) {
   if (theme === 'floral_bouquet') return buildBouquetPopupCenterpiece();
   if (theme === 'glasshouse_vow') return buildGlasshousePopupCenterpiece();
   if (theme === 'firework_wish') return buildFireworkPopupCenterpiece();
-  return buildCakePopupCenterpiece();
+  if (theme && theme.startsWith('cake_')) return buildBirthdayCakeById(theme);
+  return buildBirthdayCakeById('cake_01_strawberry');
 }
 
 // ============================================================

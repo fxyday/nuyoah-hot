@@ -1,164 +1,340 @@
 // ============================================================
-// DIORAMAS EXPAND A · 精雕 3D 童话绘本 31–36 册（零黑色、严守书页边界、多零件手雕）
-//   31 · strawberry_picnic    草莓小火车野餐园
-//   32 · cloud_rainbow_swing  云端彩虹秋千园（0–1岁 Lv.1 纯真暖色）
-//   33 · fox_mushroom_tea     小狐狸蘑菇茶会
-//   34 · gingerbread_cocoa    热可可姜饼糖果屋
-//   35 · mermaid_shell        珍珠贝壳海底屋
-//   36 · starlight_camp       星空露营帐篷谷
+// DIORAMAS EXPAND A v2 · C.R.A.F.T. 1:1 封面级高密度纸艺 3D 立体绘本 (31–36 册)
+//   31 · strawberry_picnic    草莓小火车野餐园（对标 cover-book-31.jpg）
+//   32 · cloud_rainbow_swing  云端彩虹秋千园（对标 cover-book-32.jpg · 0–1岁零黑色）
+//   33 · fox_mushroom_tea     小狐狸蘑菇茶会（对标 cover-book-33.jpg）
+//   34 · gingerbread_cocoa    热可可姜饼糖果屋（对标 cover-book-34.jpg）
+//   35 · mermaid_shell        珍珠贝壳海底屋（对标 cover-book-35.jpg）
+//   36 · starlight_camp       星空露营帐篷谷（对标 cover-book-36.jpg）
 // ============================================================
 
 import * as THREE from '../../vendor/three.module.js';
+import {
+  paperMat, tagInteractive, buildFoldedTerrain, buildStar5, buildOrigamiWave,
+  buildGablePrism, buildFacetedArch, buildScallopShell, buildOrigamiSeahorse, buildOrigamiFish,
+  buildLayeredPine, buildFernFrond, buildWildflower, buildSpokedWheel,
+  buildSteamRibbon, buildFairyLightString, buildOrigamiCloud, buildDetailWindow,
+  buildCrescentMoon
+} from './papercraftHelpers.js';
 
-function flatMat(color, opts = {}) {
-  return new THREE.MeshStandardMaterial({
-    color,
-    roughness: opts.roughness ?? 0.74,
-    metalness: opts.metalness ?? 0.04,
-    flatShading: true,
-    emissive: opts.emissive ?? 0x000000,
-    emissiveIntensity: opts.emissiveIntensity ?? 0,
-    transparent: opts.transparent ?? false,
-    opacity: opts.opacity ?? 1,
-    side: opts.side ?? THREE.FrontSide
-  });
-}
-
-function tagInteractive(obj, interactId) {
-  obj.userData.interactId = interactId;
-  obj.traverse((c) => {
-    c.userData.interactId = interactId;
-    if (c.isMesh) { c.castShadow = !c.userData.noShadow; c.receiveShadow = true; }
-  });
-  return obj;
-}
-
-function makeStrawberry(scale = 1) {
+function makeSculptedStrawberry(scale = 1) {
   const g = new THREE.Group();
-  const berry = new THREE.Mesh(new THREE.ConeGeometry(0.16 * scale, 0.30 * scale, 8), flatMat(0xe85258, { roughness: 0.45 }));
-  berry.rotation.x = Math.PI; berry.position.y = 0.15 * scale; g.add(berry);
-  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * scale, 0.04 * scale, 0.06 * scale, 6), flatMat(0x5fa658));
-  crown.position.y = 0.31 * scale; g.add(crown);
+  const berry = new THREE.Mesh(new THREE.DodecahedronGeometry(0.15 * scale, 0), paperMat(0xe6565c, { roughness: 0.56 }));
+  berry.scale.set(0.95, 1.25, 0.95);
+  berry.position.y = 0.16 * scale;
+  g.add(berry);
+  // 5 瓣星形绿色果蒂
+  const leafMat = paperMat(0x5fa25a);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const sep = new THREE.Mesh(new THREE.ConeGeometry(0.042 * scale, 0.13 * scale, 3), leafMat);
+    sep.position.set(Math.cos(a) * 0.06 * scale, 0.31 * scale, Math.sin(a) * 0.06 * scale);
+    sep.rotation.z = -Math.cos(a) * 1.1;
+    sep.rotation.x = Math.sin(a) * 1.1;
+    g.add(sep);
+  }
   return g;
 }
 
 // ============================================================
-// 31 · 草莓小火车野餐园 (strawberry_picnic)
+// 31 · 草莓小火车野餐园 (strawberry_picnic · 对标 cover-book-31.jpg)
 // ============================================================
 export function buildStrawberryPicnicDiorama() {
   const root = new THREE.Group();
-  const grass = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.88, 0.10, 16), flatMat(0xa5cc7a));
-  grass.position.y = 0.05; root.add(grass);
 
-  // 樱粉奶油草莓采摘小车（条纹蓬顶 + 4 只木轮 + 满载红草莓篮）
-  const cart = new THREE.Group();
-  cart.position.set(-0.42, 0.10, -0.18);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.46, 0.86), flatMat(0xf7c5d0));
-  body.position.y = 0.42; cart.add(body);
-  const trim = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.08, 0.90), flatMat(0xfff9f0));
-  trim.position.y = 0.66; cart.add(trim);
-  [[-0.58, -0.34], [0.58, -0.34], [-0.58, 0.34], [0.58, 0.34]].forEach(([px, pz]) => {
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.88, 6), flatMat(0xfff8ec));
-    p.position.set(px, 1.08, pz); cart.add(p);
-  });
-  for (let i = 0; i < 6; i++) {
-    const sl = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 1.04), flatMat(i % 2 ? 0xee6d7a : 0xfffbf4));
-    sl.position.set(-0.60 + i * 0.24, 1.54, 0); cart.add(sl);
+  // 奶油暖纸折叠地形底板（横跨左右书页 5.2×2.8）
+  const base = buildFoldedTerrain(5.2, 2.8, 0.09, 0xf3e8d2, { amp: 0.04, seed: 2.1 });
+  root.add(base);
+
+  // 右后方精致白色木栅栏（13 根尖顶木桩 + 双横木）
+  const fence = new THREE.Group();
+  const fenceMat = paperMat(0xfbf8f2);
+  for (let i = 0; i < 13; i++) {
+    const u = i / 12;
+    const x = 0.25 + u * 2.15;
+    const z = -1.16 + Math.pow(u, 1.7) * 0.65;
+    const picket = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.56, 0.035), fenceMat);
+    picket.position.set(x, 0.36, z);
+    picket.rotation.y = -u * 0.45;
+    fence.add(picket);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.09, 4), fenceMat);
+    tip.position.set(x, 0.68, z);
+    tip.rotation.y = Math.PI / 4 - u * 0.45;
+    fence.add(tip);
   }
-  [[-0.45, 0.44], [0.45, 0.44], [-0.45, -0.44], [0.45, -0.44]].forEach(([wx, wz]) => {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.07, 10), flatMat(0xb67e48));
-    w.rotation.x = Math.PI / 2; w.position.set(wx, 0.22, wz); cart.add(w);
+  [0.24, 0.48].forEach(ry => {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.045, 0.025), fenceMat);
+    rail.position.set(1.32, ry, -0.92);
+    rail.rotation.y = -0.26;
+    fence.add(rail);
   });
-  [[-0.36, 0.68, 0], [0, 0.68, 0.08], [0.36, 0.68, -0.05]].forEach(([sx, sy, sz]) => {
-    const st = makeStrawberry(1.08); st.position.set(sx, sy, sz); cart.add(st);
+  root.add(fence);
+
+  // 左侧樱粉奶油草莓推车（波浪遮阳棚 + 4 辐条木轮 + 推车扶手 + 2 满载草莓木箱）
+  const cart = new THREE.Group();
+  cart.position.set(-1.38, 0.09, -0.18);
+  cart.rotation.y = 0.42;
+  const pinkMat = paperMat(0xf3b8c6);
+  const woodMat = paperMat(0xdcb886);
+  const creamMat = paperMat(0xfffaf0);
+
+  const boxBody = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.42, 0.72), pinkMat);
+  boxBody.position.y = 0.44;
+  cart.add(boxBody);
+  const topTrim = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.07, 0.78), creamMat);
+  topTrim.position.y = 0.66;
+  cart.add(topTrim);
+  // 推车双侧木扶手
+  [-0.24, 0.24].forEach(hz => {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.045, 0.045), pinkMat);
+    arm.position.set(-0.74, 0.56, hz);
+    arm.rotation.z = 0.32;
+    cart.add(arm);
+  });
+  const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.56, 6), woodMat);
+  handleBar.rotation.x = Math.PI / 2;
+  handleBar.position.set(-0.92, 0.63, 0);
+  cart.add(handleBar);
+  // 四根奶油立柱 + 人字粉色遮阳顶 + 波浪前帘
+  [[-0.52, -0.30], [0.52, -0.30], [-0.52, 0.30], [0.52, 0.30]].forEach(([px, pz]) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, 0.78, 6), creamMat);
+    post.position.set(px, 1.06, pz);
+    cart.add(post);
+  });
+  [-1, 1].forEach(s => {
+    const slope = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.045, 0.56), pinkMat);
+    slope.position.set(0, 1.56, s * 0.22);
+    slope.rotation.x = s * 0.48;
+    cart.add(slope);
+    for (let i = 0; i < 6; i++) {
+      const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.03, 6), s > 0 ? creamMat : pinkMat);
+      sc.rotation.x = Math.PI / 2;
+      sc.position.set(-0.50 + i * 0.20, 1.38, s * 0.43);
+      cart.add(sc);
+    }
+  });
+  // 4 只精致辐条木轮
+  [[-0.36, 0.39], [0.36, 0.39], [-0.36, -0.39], [0.36, -0.39]].forEach(([wx, wz]) => {
+    const w = buildSpokedWheel(0.22, 0.05, 6, 0xd8b27c);
+    w.position.set(wx, 0.22, wz);
+    cart.add(w);
+  });
+  // 车上两只装满小红草莓的木箱
+  [-0.28, 0.28].forEach(cx => {
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.42), woodMat);
+    crate.position.set(cx, 0.77, 0);
+    cart.add(crate);
+    for (let i = 0; i < 4; i++) {
+      const sb = makeSculptedStrawberry(0.54);
+      sb.position.set(cx + (i % 2 ? 0.09 : -0.09), 0.82, i < 2 ? 0.08 : -0.08);
+      cart.add(sb);
+    }
   });
   root.add(tagInteractive(cart, 'house'));
 
-  // 红白格子野餐垫 + 编织草莓大花篮 + 绿叶草莓苗圃
-  const picnic = new THREE.Group();
-  for (let ix = 0; ix < 4; ix++) {
-    for (let iz = 0; iz < 3; iz++) {
-      const sq = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.025, 0.26), flatMat((ix + iz) % 2 ? 0xf4a4b4 : 0xfffcf5));
-      sq.position.set(0.65 + ix * 0.26, 0.115, 0.25 + iz * 0.26); picnic.add(sq);
+  // 中央偏后巨型手工编织草莓大花篮（多层交叉竹编纹 + 拱形提手 + 7 颗大红草莓）
+  const basketGrp = new THREE.Group();
+  basketGrp.position.set(-0.08, 0.09, -0.66);
+  const wLight = paperMat(0xe2be88);
+  const wDark = paperMat(0xc99f66);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.48, 0.62, 12), wDark);
+  core.position.y = 0.31;
+  basketGrp.add(core);
+  // 5 圈立体编织藤条 + 12 道竖向编织筋
+  for (let r = 0; r < 5; r++) {
+    const t = r / 4;
+    const rad = 0.50 + t * 0.16;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.036, 5, 16), r % 2 ? wLight : wDark);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.10 + t * 0.50;
+    basketGrp.add(ring);
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.62, 0.04), wLight);
+    rib.position.set(Math.cos(a) * 0.58, 0.32, Math.sin(a) * 0.58);
+    rib.rotation.y = -a;
+    basketGrp.add(rib);
+  }
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.048, 6, 16, Math.PI), wLight);
+  handle.position.y = 0.62;
+  basketGrp.add(handle);
+  // 堆成小山的 7 颗大草莓
+  [
+    [0, 0.66, 0, 1.48], [-0.28, 0.60, 0.16, 1.32], [0.28, 0.60, 0.14, 1.34],
+    [-0.22, 0.62, -0.22, 1.28], [0.24, 0.62, -0.20, 1.30], [0, 0.56, 0.30, 1.22], [0, 0.72, -0.08, 1.24]
+  ].forEach(([sx, sy, sz, sc]) => {
+    const st = makeSculptedStrawberry(sc);
+    st.position.set(sx, sy, sz);
+    st.rotation.set((sx) * 0.4, sz * 2, -sx * 0.35);
+    basketGrp.add(st);
+  });
+  root.add(tagInteractive(basketGrp, 'house'));
+
+  // 右侧 3 阶草莓苗圃田（12 丛饱满多面体绿叶草莓株 + 垂挂红草莓）+ 粉白野餐布 + 木路牌
+  const garden = new THREE.Group();
+  const bushMatA = paperMat(0x88bc78);
+  const bushMatB = paperMat(0x74aa66);
+  for (let row = 0; row < 3; row++) {
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(2.15 - row * 0.12, 0.09, 0.38), paperMat(0xeae0c8));
+    bed.position.set(1.22, 0.13, -0.45 + row * 0.54);
+    bed.rotation.y = 0.14;
+    garden.add(bed);
+    const count = row === 2 ? 3 : 4;
+    for (let i = 0; i < count; i++) {
+      const bx = 0.45 + i * 0.50 + row * 0.16;
+      const bz = -0.48 + row * 0.54 - i * 0.06;
+      const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), (row + i) % 2 ? bushMatA : bushMatB);
+      bush.scale.set(1.12, 0.86, 1.04);
+      bush.position.set(bx, 0.34, bz);
+      garden.add(bush);
+      // 垂挂在灌木两侧的小红草莓
+      [-0.16, 0.15].forEach((ox, idx) => {
+        const b = makeSculptedStrawberry(0.45);
+        b.position.set(bx + ox, 0.22 + idx * 0.04, bz + 0.18);
+        garden.add(b);
+      });
     }
   }
-  const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.22, 0.24, 10), flatMat(0xd4a064));
-  basket.position.set(1.04, 0.25, 0.52); picnic.add(basket);
-  const bArch = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.025, 6, 14, Math.PI), flatMat(0xb88246));
-  bArch.position.set(1.04, 0.36, 0.52); picnic.add(bArch);
-  for (let i = 0; i < 4; i++) {
-    const s = makeStrawberry(0.85);
-    const a = (i / 4) * Math.PI * 2;
-    s.position.set(1.04 + Math.cos(a) * 0.12, 0.34, 0.52 + Math.sin(a) * 0.12);
-    picnic.add(s);
+
+  // 粉白格子野餐垫（6×5 棋盘斜铺）
+  const cloth = new THREE.Group();
+  cloth.position.set(-0.75, 0.115, 0.72);
+  cloth.rotation.y = 0.36;
+  for (let ix = 0; ix < 6; ix++) {
+    for (let iz = 0; iz < 5; iz++) {
+      const sq = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 0.016, 0.18),
+        paperMat((ix + iz) % 2 ? 0xf4b6c2 : 0xfffcf6)
+      );
+      sq.position.set((ix - 2.5) * 0.18, 0, (iz - 2) * 0.18);
+      cloth.add(sq);
+    }
   }
-  root.add(tagInteractive(picnic, 'garden'));
+  garden.add(cloth);
+
+  // 两块田园小木指示牌 + 白色草莓花丛
+  [[-2.05, 0.09, 0.52, 0.35], [1.18, 0.09, 0.92, -0.25]].forEach(([px, py, pz, ry]) => {
+    const sign = new THREE.Group();
+    sign.position.set(px, py, pz);
+    sign.rotation.y = ry;
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.42, 0.04), woodMat);
+    pole.position.y = 0.21;
+    const board = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 0.045), woodMat);
+    board.position.y = 0.36;
+    sign.add(pole, board);
+    garden.add(sign);
+  });
+  [[-2.15, 0.09, 0.85], [-1.72, 0.09, 0.96], [0.15, 0.09, 0.95], [-0.25, 0.09, 0.15]].forEach(([fx, fy, fz]) => {
+    const fl = buildWildflower(0.28, 0xfffdf8, 0xf8d868, 0x6ea864);
+    fl.position.set(fx, fy, fz);
+    garden.add(fl);
+  });
+  root.add(tagInteractive(garden, 'garden'));
 
   return {
     root,
     animRefs: {
-      onTick(t) { cart.position.y = 0.10 + Math.sin(t * 1.8) * 0.015; }
+      onTick(t) {
+        cart.position.y = 0.09 + Math.sin(t * 1.6) * 0.014;
+        basketGrp.rotation.y = Math.sin(t * 0.7) * 0.03;
+      }
     }
   };
 }
 
 // ============================================================
-// 32 · 云端彩虹秋千园 (cloud_rainbow_swing — 0–1岁 Lv.1 纯真暖色)
+// 32 · 云端彩虹秋千园 (cloud_rainbow_swing · 对标 cover-book-32.jpg · 0–1岁零黑色)
 // ============================================================
 export function buildCloudRainbowSwingDiorama() {
   const root = new THREE.Group();
 
-  // 软绵奶油白云丘底盘
-  const cloudBase = new THREE.Group();
-  const cMat = flatMat(0xfffdf8, { roughness: 0.78 });
+  // 左右两侧多层折纸云朵群（保留书页中央温馨留白）
+  const clouds = new THREE.Group();
   [
-    [0, 0.16, 0, 1.35, 0.32, 1.05], [-1.02, 0.18, 0.12, 0.72, 0.36, 0.72],
-    [1.02, 0.18, 0.10, 0.72, 0.36, 0.72], [-0.52, 0.22, -0.58, 0.64, 0.32, 0.62],
-    [0.52, 0.22, -0.56, 0.64, 0.32, 0.62]
-  ].forEach(([x, y, z, sx, sy, sz]) => {
-    const p = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1), cMat);
-    p.scale.set(sx, sy, sz); p.position.set(x, y, z); cloudBase.add(p);
+    [-1.78, 0.05, 0.25, 1.38], [-1.96, 0.04, 0.76, 1.05], [-1.52, 0.06, -0.42, 1.15],
+    [1.78, 0.05, 0.25, 1.38], [1.96, 0.04, 0.76, 1.05], [1.52, 0.06, -0.42, 1.15]
+  ].forEach(([x, y, z, s], idx) => {
+    const cl = buildOrigamiCloud(s, idx % 3 === 2 ? 0xfcf2ec : 0xfffdf8);
+    cl.position.set(x, y, z);
+    clouds.add(cl);
   });
-  root.add(tagInteractive(cloudBase, 'garden'));
+  root.add(tagInteractive(clouds, 'garden'));
 
-  // 六色马卡龙立体彩虹拱 + 中央垂挂轻荡木秋千 + 暖金小星星
+  // 6 道多面体扁平拱形彩虹带（低多边形折纸棱柱段拼接，对标封面扁平彩虹拱）
   const rainbowGrp = new THREE.Group();
-  const cols = [0xf48c94, 0xf8b97c, 0xfbe082, 0x9adbb4, 0x8ecae8, 0xcab2e8];
-  cols.forEach((c, i) => {
-    const arc = new THREE.Mesh(new THREE.TorusGeometry(1.42 - i * 0.105, 0.056, 8, 26, Math.PI), flatMat(c));
-    arc.position.set(0, 0.28, -0.15); rainbowGrp.add(arc);
+  rainbowGrp.position.set(0, 0.12, -0.18);
+  const bandCols = [0xf2a4b4, 0xf6c298, 0xf6de8e, 0xa8d4b8, 0x9ec4e2, 0xc4b0dc];
+  const segs = 16;
+  bandCols.forEach((col, bi) => {
+    const r = 1.92 - bi * 0.145;
+    const mat = paperMat(col, { roughness: 0.80 });
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI;
+      const a1 = ((i + 1) / segs) * Math.PI;
+      const mid = (a0 + a1) * 0.5;
+      const arcLen = r * (a1 - a0) * 1.06;
+      const blk = new THREE.Mesh(new THREE.BoxGeometry(0.148, arcLen, 0.34 - bi * 0.025), mat);
+      blk.position.set(Math.cos(mid) * r, Math.sin(mid) * r, 0);
+      blk.rotation.z = mid;
+      rainbowGrp.add(blk);
+    }
   });
 
-  // 垂挂摇荡花环木秋千
-  const swingPivot = new THREE.Group();
-  swingPivot.position.set(0, 1.18, -0.15);
-  [-0.24, 0.24].forEach(rx => {
-    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.76, 5), flatMat(0xdca864));
-    rope.position.set(rx, -0.38, 0); swingPivot.add(rope);
+  // 6 颗立体棱面暖金五角星（通过细纸柄从彩虹外沿探出）
+  const stars = [];
+  const starSpecs = [
+    [-1.98, 1.12, 0.18], [-1.72, 1.72, 0.30], [-1.18, 2.26, 0.18],
+    [1.12, 2.34, 0.20], [1.74, 1.84, 0.32], [2.04, 1.24, 0.18]
+  ];
+  starSpecs.forEach(([sx, sy, sr], idx) => {
+    const st = buildStar5(sr, sr * 0.44, sr * 0.32, 0xf5cc62, { emissive: 0xffb830, emissiveIntensity: 0.25 });
+    st.position.set(sx, sy, 0.06);
+    rainbowGrp.add(st);
+    // 连接纸条支撑柄
+    const ang = Math.atan2(sy, sx);
+    const tab = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.045, 0.03), paperMat(0xf8f0e2));
+    tab.position.set(sx - Math.cos(ang) * 0.22, sy - Math.sin(ang) * 0.22, 0.02);
+    tab.rotation.z = ang;
+    rainbowGrp.add(tab);
+    stars.push({ mesh: st, baseY: sy, phase: idx * 1.1 });
   });
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.06, 0.24), flatMat(0xe5b882));
-  seat.position.y = -0.76; swingPivot.add(seat);
-  const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.20), flatMat(0xf7b8c9));
-  cushion.position.y = -0.70; swingPivot.add(cushion);
+
+  // 中央花藤悬垂枫木秋千（双麻绳 + 粉/黄/蓝小花叶片缠绕 + 温润厚木坐板）
+  const swingPivot = new THREE.Group();
+  swingPivot.position.set(0, 1.18, 0.02);
+  const ropeMat = paperMat(0xdec090);
+  const flowerCols = [0xf6dc7e, 0xf4a4b4, 0x9ecce8];
+  [-0.38, 0.38].forEach((rx, sIdx) => {
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.96, 6), ropeMat);
+    rope.position.set(rx, -0.48, 0);
+    swingPivot.add(rope);
+    // 绳索上两朵折纸小花与绿叶
+    [-0.36, -0.66].forEach((fy, fIdx) => {
+      const fl = buildWildflower(0.08, flowerCols[(sIdx + fIdx) % 3], 0xfff4b8, 0x7cb684);
+      fl.position.set(rx, fy, 0.03);
+      fl.rotation.x = Math.PI / 2;
+      swingPivot.add(fl);
+    });
+  });
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.075, 0.34), paperMat(0xdfb882));
+  seat.position.y = -0.96;
+  swingPivot.add(seat);
+  const seatRim = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.024, 0.36), paperMat(0xcfa46e));
+  seatRim.position.y = -0.92;
+  swingPivot.add(seatRim);
   rainbowGrp.add(swingPivot);
 
-  const stars = [];
-  const starMat = flatMat(0xffe074, { emissive: 0xffb830, emissiveIntensity: 0.35 });
-  [[-1.18, 1.48, 0.22], [1.18, 1.54, 0.18], [0, 1.98, -0.12]].forEach(([sx, sy, sz], i) => {
-    const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), starMat);
-    st.position.set(sx, sy, sz); rainbowGrp.add(st);
-    stars.push({ mesh: st, baseY: sy, phase: i * 1.4 });
-  });
   root.add(tagInteractive(rainbowGrp, 'house'));
 
   return {
     root,
     animRefs: {
       onTick(t) {
-        swingPivot.rotation.x = Math.sin(t * 1.7) * 0.24;
+        swingPivot.rotation.x = Math.sin(t * 1.5) * 0.22;
         stars.forEach(s => {
-          s.mesh.position.y = s.baseY + Math.sin(t * 2 + s.phase) * 0.08;
-          s.mesh.rotation.y = t * 1.2 + s.phase;
+          s.mesh.position.y = s.baseY + Math.sin(t * 1.8 + s.phase) * 0.05;
+          s.mesh.rotation.z = Math.sin(t * 1.1 + s.phase) * 0.12;
         });
       }
     }
@@ -166,136 +342,399 @@ export function buildCloudRainbowSwingDiorama() {
 }
 
 // ============================================================
-// 33 · 小狐狸蘑菇茶会 (fox_mushroom_tea)
+// 33 · 小狐狸蘑菇茶会 (fox_mushroom_tea · 对标 cover-book-33.jpg)
 // ============================================================
-function makeCuteFox(scale = 1) {
+function makeSeatedOrigamiFox(facingRight = true) {
   const g = new THREE.Group();
-  const orange = flatMat(0xeb8442), cream = flatMat(0xfff7ea), cocoa = flatMat(0x6e4f3b);
-  const body = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18 * scale, 1), orange);
-  body.scale.set(0.92, 1.15, 1.08); body.position.y = 0.20 * scale; g.add(body);
-  const chest = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12 * scale, 0), cream);
-  chest.position.set(0, 0.20 * scale, 0.12 * scale); g.add(chest);
-  const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.15 * scale, 1), orange);
-  head.position.set(0, 0.44 * scale, 0.06 * scale); g.add(head);
-  const snout = new THREE.Mesh(new THREE.ConeGeometry(0.07 * scale, 0.16 * scale, 5), cream);
-  snout.rotation.x = Math.PI / 2; snout.position.set(0, 0.41 * scale, 0.21 * scale); g.add(snout);
-  const nose = new THREE.Mesh(new THREE.DodecahedronGeometry(0.025 * scale, 0), cocoa);
-  nose.position.set(0, 0.41 * scale, 0.29 * scale); g.add(nose);
-  [-0.09, 0.09].forEach(ex => {
-    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.055 * scale, 0.15 * scale, 4), orange);
-    ear.position.set(ex * scale, 0.59 * scale, 0.04 * scale); g.add(ear);
+  const fur = paperMat(0xe8864c);
+  const cream = paperMat(0xfff7ea);
+  const darkTip = paperMat(0x6e4f3e);
+  const dir = facingRight ? 1 : -1;
+
+  // 坐姿身躯 + 奶油白胸毛
+  const body = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), fur);
+  body.scale.set(0.92, 1.24, 0.96);
+  body.position.set(0, 0.36, 0);
+  g.add(body);
+  const chest = new THREE.Mesh(new THREE.DodecahedronGeometry(0.17, 0), cream);
+  chest.scale.set(0.9, 1.15, 0.72);
+  chest.position.set(dir * 0.09, 0.38, 0.08);
+  g.add(chest);
+
+  // 向前伸出的双小爪（轻扶茶杯）
+  [-0.08, 0.08].forEach(pz => {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.24, 5), fur);
+    arm.rotation.z = -dir * 1.25;
+    arm.position.set(dir * 0.20, 0.44, pz + 0.06);
+    g.add(arm);
   });
-  const tail = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13 * scale, 1), orange);
-  tail.scale.set(0.8, 0.8, 1.75); tail.position.set(0, 0.16 * scale, -0.24 * scale); g.add(tail);
-  const tip = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08 * scale, 0), cream);
-  tip.position.set(0, 0.18 * scale, -0.40 * scale); g.add(tip);
+  // 坐姿双后腿
+  [-0.10, 0.10].forEach(lz => {
+    const leg = new THREE.Mesh(new THREE.DodecahedronGeometry(0.085, 0), fur);
+    leg.scale.set(1.3, 0.72, 0.85);
+    leg.position.set(dir * 0.12, 0.16, lz);
+    g.add(leg);
+  });
+
+  // 多面体狐狸头 + 奶油双颊 + 尖吻 + 棕鼻豆 + 大尖耳（带深棕耳尖）
+  const head = new THREE.Group();
+  head.position.set(dir * 0.04, 0.72, 0.04);
+  head.rotation.y = dir * 0.45;
+  const skull = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), fur);
+  skull.scale.set(1.12, 0.96, 1.05);
+  head.add(skull);
+  [-0.12, 0.12].forEach(cx => {
+    const cheek = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), cream);
+    cheek.position.set(cx, -0.06, 0.12);
+    head.add(cheek);
+  });
+  const snout = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.19, 4), cream);
+  snout.rotation.x = Math.PI / 2;
+  snout.position.set(0, -0.05, 0.23);
+  head.add(snout);
+  const nose = new THREE.Mesh(new THREE.DodecahedronGeometry(0.026, 0), darkTip);
+  nose.position.set(0, -0.04, 0.33);
+  head.add(nose);
+  [-0.085, 0.085].forEach(ex => {
+    const eye = new THREE.Mesh(new THREE.DodecahedronGeometry(0.024, 0), darkTip);
+    eye.position.set(ex, 0.02, 0.20);
+    head.add(eye);
+  });
+  [-0.14, 0.14].forEach(ex => {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.24, 4), fur);
+    ear.position.set(ex, 0.24, -0.02);
+    ear.rotation.z = ex > 0 ? -0.18 : 0.18;
+    head.add(ear);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.10, 4), darkTip);
+    tip.position.set(ex * 1.12, 0.34, -0.02);
+    tip.rotation.z = ex > 0 ? -0.18 : 0.18;
+    head.add(tip);
+  });
+  g.add(head);
+
+  // 蓬松大卷尾（橙身 + 奶油尾尖）
+  const tail = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), fur);
+  tail.scale.set(1.45, 0.95, 0.92);
+  tail.position.set(-dir * 0.30, 0.28, -0.14);
+  tail.rotation.z = -dir * 0.45;
+  g.add(tail);
+  const tTip = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.26, 5), cream);
+  tTip.position.set(-dir * 0.48, 0.42, -0.18);
+  tTip.rotation.z = dir * 0.65;
+  g.add(tTip);
+
+  // 四腿圆木小凳
+  const stoolMat = paperMat(0xc49464);
+  const sTop = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.055, 8), stoolMat);
+  sTop.position.y = 0.14;
+  g.add(sTop);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, 0.16, 5), stoolMat);
+    lg.position.set(Math.cos(a) * 0.14, 0.07, Math.sin(a) * 0.14);
+    g.add(lg);
+  }
   return g;
 }
 
 export function buildFoxMushroomTeaDiorama() {
   const root = new THREE.Group();
-  const moss = new THREE.Mesh(new THREE.CylinderGeometry(1.74, 1.86, 0.12, 16), flatMat(0x8cb870));
-  moss.position.y = 0.06; root.add(moss);
 
-  // 巨型珊瑚红波点蘑菇亭 + 奶油菌柄拱门
+  // 居中偏后的巨型珊瑚红波点蘑菇亭（高挑菌柄 + 18 道底部菌褶 + 精确贴面 11 颗奶油白波点！）
   const mush = new THREE.Group();
-  mush.position.set(-0.35, 0.12, -0.25);
-  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.62, 1.12, 12), flatMat(0xfaf2e1));
-  stalk.position.y = 0.56; mush.add(stalk);
-  const door = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.48, 0.10), flatMat(0x8f5b38));
-  door.position.set(0, 0.25, 0.56); mush.add(door);
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(1.08, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), flatMat(0xe6645a));
-  cap.scale.set(1.05, 0.85, 1.05); cap.position.y = 1.02; mush.add(cap);
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 8), flatMat(0xfffaf0));
-    dot.position.set(Math.cos(a) * 0.78, 1.38 + (i % 2) * 0.18, Math.sin(a) * 0.78);
-    dot.rotation.set(Math.sin(a) * 0.65, 0, -Math.cos(a) * 0.65); mush.add(dot);
+  mush.position.set(0, 0.04, -0.45);
+  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 1.52, 9), paperMat(0xf7ecd8));
+  stalk.position.y = 0.76;
+  mush.add(stalk);
+  // 菌柄荷叶裙摆
+  const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.36, 8), paperMat(0xf2e3c8));
+  skirt.position.y = 1.04;
+  mush.add(skirt);
+  // 菌盖红伞（半球多面体 + 底部辐射褶皱菌褶）
+  const capY = 1.38;
+  const rx = 1.32, ry = 0.92, rz = 1.24;
+  const cap = new THREE.Mesh(
+    new THREE.SphereGeometry(1.18, 12, 7, 0, Math.PI * 2, 0, Math.PI * 0.50),
+    paperMat(0xe26e5c, { roughness: 0.78 })
+  );
+  cap.scale.set(rx / 1.18, ry / 1.18, rz / 1.18);
+  cap.position.y = capY;
+  mush.add(cap);
+  const gillMat = paperMat(0xf5e5cc);
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const gill = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.08, 0.03), gillMat);
+    gill.position.set(Math.cos(a) * 0.54, capY, Math.sin(a) * 0.50);
+    gill.rotation.y = -a;
+    mush.add(gill);
   }
+  // 精确球面贴合的 11 颗奶油白折纸波点（彻底杜绝埋入菌盖内部！）
+  const dotCoords = [
+    [0.12, 0.0, 0.16],
+    [0.52, 0.3, 0.15], [0.54, 1.5, 0.14], [0.52, 2.7, 0.15], [0.54, 4.0, 0.14], [0.52, 5.2, 0.15],
+    [0.98, 0.0, 0.13], [1.02, 1.15, 0.12], [0.98, 2.3, 0.13], [1.00, 3.6, 0.12], [0.98, 4.9, 0.13]
+  ];
+  const upVec = new THREE.Vector3(0, 1, 0);
+  dotCoords.forEach(([phi, theta, rad]) => {
+    const nx = Math.sin(phi) * Math.cos(theta);
+    const ny = Math.cos(phi);
+    const nz = Math.sin(phi) * Math.sin(theta);
+    const px = nx * (rx + 0.025);
+    const py = capY + ny * (ry + 0.025);
+    const pz = nz * (rz + 0.025);
+    const dot = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 1.06, 0.045, 7), paperMat(0xfffaf0));
+    dot.position.set(px, py, pz);
+    const surfN = new THREE.Vector3(nx / rx, ny / ry, nz / rz).normalize();
+    dot.quaternion.setFromUnitVectors(upVec, surfN);
+    mush.add(dot);
+  });
   root.add(tagInteractive(mush, 'house'));
 
-  // 两只橙白蓬尾小狐狸 + 橡果圆茶桌 + 陶瓷小茶壶
+  // 中央多面体橡果茶桌 + 粉色小茶壶 + 3 只碟托茶杯 + 左右对坐两只小狐狸
   const teaGrp = new THREE.Group();
-  const table = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.28, 0.26, 10), flatMat(0xb8804a));
-  table.position.set(0.75, 0.25, 0.36); teaGrp.add(table);
-  const pot = new THREE.Mesh(new THREE.DodecahedronGeometry(0.10, 1), flatMat(0x95ccd4));
-  pot.position.set(0.75, 0.44, 0.36); teaGrp.add(pot);
-  const fox1 = makeCuteFox(0.95); fox1.position.set(0.28, 0.12, 0.62); fox1.rotation.y = 0.95; teaGrp.add(fox1);
-  const fox2 = makeCuteFox(0.86); fox2.position.set(1.22, 0.12, 0.46); fox2.rotation.y = -1.25; teaGrp.add(fox2);
+  const acornBase = new THREE.Mesh(new THREE.DodecahedronGeometry(0.46, 0), paperMat(0xdca86c));
+  acornBase.scale.set(1.12, 0.92, 1.05);
+  acornBase.position.set(0, 0.34, 0.34);
+  teaGrp.add(acornBase);
+  const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.52, 0.12, 10), paperMat(0xc08a54));
+  tableTop.position.set(0, 0.64, 0.34);
+  teaGrp.add(tableTop);
+
+  // 陶瓷粉色小茶壶
+  const potMat = paperMat(0xf4b6be, { roughness: 0.55 });
+  const potBody = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), potMat);
+  potBody.position.set(0.02, 0.79, 0.22);
+  teaGrp.add(potBody);
+  const spout = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 4), potMat);
+  spout.rotation.z = 1.1;
+  spout.position.set(-0.09, 0.80, 0.22);
+  teaGrp.add(spout);
+  const pHandle = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 5, 10), potMat);
+  pHandle.position.set(0.12, 0.80, 0.22);
+  teaGrp.add(pHandle);
+
+  // 3 套白瓷杯碟
+  [[-0.32, 0.72, 0.36], [0.32, 0.72, 0.36], [0.0, 0.72, 0.54]].forEach(([cx, cy, cz]) => {
+    const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.06, 0.016, 8), paperMat(0xfffdf8));
+    saucer.position.set(cx, cy, cz);
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.042, 0.075, 8), paperMat(0xfbe8ea));
+    cup.position.set(cx, cy + 0.042, cz);
+    teaGrp.add(saucer, cup);
+  });
+
+  const foxL = makeSeatedOrigamiFox(true);
+  foxL.position.set(-0.78, 0.04, 0.30);
+  const foxR = makeSeatedOrigamiFox(false);
+  foxR.position.set(0.78, 0.04, 0.30);
+  teaGrp.add(foxL, foxR);
+
+  // 环绕繁茂折纸蕨叶 + 紫薰衣草 + 郁金香野花 + 鹅卵石
+  const floraSpecs = [
+    [-1.42, 0.04, -0.32, 1.12, 0.35], [-1.62, 0.04, 0.12, 0.92, 0.55],
+    [1.42, 0.04, -0.32, 1.12, -0.35], [1.62, 0.04, 0.12, 0.92, -0.55],
+    [-1.12, 0.04, -0.68, 1.05, 0.18], [1.12, 0.04, -0.68, 1.05, -0.18]
+  ];
+  floraSpecs.forEach(([x, y, z, s, rz]) => {
+    const frond = buildFernFrond(0.95 * s, 6, 0x82b47c);
+    frond.position.set(x, y, z);
+    frond.rotation.z = rz;
+    teaGrp.add(frond);
+  });
+  [
+    [-1.65, 0.04, 0.55, 0xf8dc72], [-1.36, 0.04, 0.82, 0xf4a8b8],
+    [1.56, 0.04, 0.52, 0xb89ee0], [1.38, 0.04, 0.82, 0xb89ee0],
+    [-1.78, 0.04, 0.32, 0xf6b4a0], [1.74, 0.04, 0.25, 0xf8dc72]
+  ].forEach(([fx, fy, fz, col]) => {
+    const fl = buildWildflower(0.46, col, 0xfff2a8, 0x76aa70);
+    fl.position.set(fx, fy, fz);
+    teaGrp.add(fl);
+  });
+  [[-1.08, 0.08, 0.94, 0.12], [1.08, 0.08, 0.92, 0.11]].forEach(([rx, ry, rz, rr]) => {
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rr, 0), paperMat(0xcac0b4));
+    rock.scale.set(1.2, 0.65, 1.0);
+    rock.position.set(rx, ry, rz);
+    teaGrp.add(rock);
+  });
   root.add(tagInteractive(teaGrp, 'garden'));
 
   return {
     root,
     animRefs: {
       onTick(t) {
-        fox1.rotation.z = Math.sin(t * 2.0) * 0.05;
-        fox2.rotation.z = Math.cos(t * 2.2) * 0.05;
+        foxL.rotation.z = Math.sin(t * 1.8) * 0.04;
+        foxR.rotation.z = Math.cos(t * 1.8) * 0.04;
       }
     }
   };
 }
 
 // ============================================================
-// 34 · 热可可姜饼糖果屋 (gingerbread_cocoa)
+// 34 · 热可可姜饼糖果屋 (gingerbread_cocoa · 对标 cover-book-34.jpg)
 // ============================================================
 export function buildGingerbreadCocoaDiorama() {
   const root = new THREE.Group();
-  const icingBase = new THREE.Mesh(new THREE.CylinderGeometry(1.74, 1.86, 0.12, 16), flatMat(0xfff9f2));
-  icingBase.position.y = 0.06; root.add(icingBase);
 
-  // 奶油糖霜斜顶姜饼屋 + 红白拐杖糖 + 发光暖糖窗
+  // 波浪边奶油雪地底盘
+  const icing = buildFoldedTerrain(5.3, 2.9, 0.08, 0xfffaf2, { amp: 0.03, seed: 3.4 });
+  root.add(icing);
+
+  // 左侧精雕姜饼屋（鱼鳞糖饼瓦片屋顶 + 老虎天窗 + 糖霜屋檐花边 + 多格糖果窗 + 拱门）
   const house = new THREE.Group();
-  house.position.set(-0.42, 0.12, -0.18);
-  const cookie = flatMat(0xc48248, { roughness: 0.82 });
-  const cream = flatMat(0xfffbf4, { roughness: 0.72 });
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.92, 1.12), cookie);
-  wall.position.y = 0.46; house.add(wall);
-  const rfL = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.12, 0.82), cream);
-  rfL.position.set(0, 1.16, -0.34); rfL.rotation.x = 0.56; house.add(rfL);
-  const rfR = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.12, 0.82), cream);
-  rfR.position.set(0, 1.16, 0.34); rfR.rotation.x = -0.56; house.add(rfR);
-  // 屋顶彩色糖豆
-  [0xf48b9c, 0x8cd4b5, 0xf8d264, 0x8cc8ec].forEach((c, i) => {
-    const gum = new THREE.Mesh(new THREE.DodecahedronGeometry(0.085, 0), flatMat(c));
-    gum.position.set(-0.42 + i * 0.28, 1.46, 0); house.add(gum);
+  house.position.set(-1.12, 0.08, -0.36);
+  house.rotation.y = 0.42;
+  const cookie = paperMat(0xc89262, { roughness: 0.85 });
+  const cookieL = paperMat(0xd6a476, { roughness: 0.85 });
+  const cream = paperMat(0xfffdf8, { roughness: 0.74 });
+
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.98, 1.24), cookie);
+  wall.position.y = 0.49;
+  house.add(wall);
+  // 精确零歪斜三角山墙（与墙体 100% 严丝合缝）
+  const gablePrism = buildGablePrism(1.44, 0.68, 1.24, 0xc89262);
+  gablePrism.position.y = 0.98;
+  house.add(gablePrism);
+  // 四角奶油糖霜立柱线 + 前檐锯齿糖霜珠
+  [[-0.72, -0.62], [0.72, -0.62], [-0.72, 0.62], [0.72, 0.62]].forEach(([cx, cz]) => {
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.98, 0.068), cream);
+    trim.position.set(cx, 0.49, cz);
+    house.add(trim);
   });
-  const win = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.06), flatMat(0xffe190, { emissive: 0xffb347, emissiveIntensity: 0.65 }));
-  win.position.set(-0.32, 0.52, 0.57); house.add(win);
-  const door = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.54, 0.06), flatMat(0xe86b72));
-  door.position.set(0.28, 0.28, 0.57); house.add(door);
+  // 双坡屋顶 + 鱼鳞层叠饼干瓦片 + 屋脊糖霜 + 前山墙白糖霜人字边
+  [-1, 1].forEach(side => {
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.075, 1.48), cookieL);
+    roof.position.set(side * 0.45, 1.32, 0);
+    roof.rotation.z = -side * 0.74;
+    house.add(roof);
+    const eaveIcing = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.07, 0.08), cream);
+    eaveIcing.position.set(side * 0.46, 1.35, 0.72);
+    eaveIcing.rotation.z = -side * 0.74;
+    house.add(eaveIcing);
+    // 3 排糖霜鱼鳞波浪瓦
+    for (let row = 0; row < 3; row++) {
+      for (let i = 0; i < 6; i++) {
+        const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.032, 6), row === 0 ? cream : cookieL);
+        sh.position.set(side * (0.20 + row * 0.25), 1.54 - row * 0.21, -0.55 + i * 0.22);
+        sh.rotation.z = -side * 0.74;
+        house.add(sh);
+      }
+    }
+  });
+  const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.52, 6), cream);
+  ridge.rotation.x = Math.PI / 2;
+  ridge.position.y = 1.69;
+  house.add(ridge);
+
+  // 左侧屋顶老虎小天窗
+  const dormer = new THREE.Group();
+  dormer.position.set(-0.50, 1.36, -0.10);
+  const dBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.38), cookie);
+  dormer.add(dBox);
+  const dRoof = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.24, 4), cream);
+  dRoof.rotation.y = Math.PI / 4;
+  dRoof.position.y = 0.28;
+  dormer.add(dRoof);
+  const dWin = buildDetailWindow(0.18, 0.18, { frameCol: 0xfffdf8, glassCol: 0xffe59c });
+  dWin.rotation.y = -Math.PI / 2;
+  dWin.position.set(-0.22, 0, 0);
+  dormer.add(dWin);
+  house.add(dormer);
+
+  // 正面拱形门（零 z-fighting）+ 3 扇发光格子窗 + 糖豆彩饰
+  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.56, 0.05), cream);
+  doorFrame.position.set(0, 0.29, 0.625);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.52, 0.06), paperMat(0xb67646));
+  door.position.set(0, 0.27, 0.64);
+  house.add(doorFrame, door);
+  [[-0.44, 0.44, 0.635], [0.44, 0.44, 0.635], [0, 1.20, 0.635]].forEach(([wx, wy, wz]) => {
+    const w = buildDetailWindow(0.28, 0.28, { frameCol: 0xfffdf8, glassCol: 0xffe49c, glow: 0.65 });
+    w.position.set(wx, wy, wz);
+    house.add(w);
+  });
+  [-0.32, 0.24].forEach(wz => {
+    const sw = buildDetailWindow(0.28, 0.30, { frameCol: 0xfffdf8, glassCol: 0xffe49c, glow: 0.6 });
+    sw.rotation.y = -Math.PI / 2;
+    sw.position.set(-0.735, 0.46, wz);
+    house.add(sw);
+  });
   root.add(tagInteractive(house, 'house'));
 
-  // 巨型奶油热可可杯（漂浮棉花糖 + 袅袅香甜蒸汽）
+  // 右侧超大奶油多面体热可可杯（清晰露出浓醇可可液面 + 5 颗粉白棉花糖 + 3 条纸艺飘逸蒸汽）
   const mug = new THREE.Group();
-  mug.position.set(0.92, 0.12, 0.32);
-  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.42, 0.72, 14), flatMat(0xf4b6c4));
-  cup.position.y = 0.36; mug.add(cup);
-  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.055, 6, 12, Math.PI), flatMat(0xf4b6c4));
-  handle.rotation.z = -Math.PI / 2; handle.position.set(0.44, 0.38, 0); mug.add(handle);
-  const cocoa = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.06, 14), flatMat(0x8c5636));
-  cocoa.position.y = 0.68; mug.add(cocoa);
-  [[-0.14, 0.74, 0.08], [0.12, 0.75, -0.06], [0.02, 0.76, 0.16]].forEach(([mx, my, mz]) => {
-    const mm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.12, 8), cream);
-    mm.position.set(mx, my, mz); mug.add(mm);
+  mug.position.set(1.22, 0.08, -0.04);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.50, 0.86, 10), paperMat(0xf8f0df));
+  cup.position.y = 0.43;
+  mug.add(cup);
+  const cupRim = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.052, 6, 10), paperMat(0xfffdf8));
+  cupRim.rotation.x = Math.PI / 2;
+  cupRim.position.y = 0.89;
+  mug.add(cupRim);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.065, 5, 7, Math.PI), paperMat(0xf8f0df));
+  handle.rotation.z = -Math.PI / 2;
+  handle.position.set(0.60, 0.48, 0);
+  mug.add(handle);
+  // 浓醇可可液面高于杯顶面 0.015，彻底消除遮盖！
+  const cocoa = new THREE.Mesh(new THREE.CylinderGeometry(0.61, 0.61, 0.04, 10), paperMat(0x88563a, { roughness: 0.32 }));
+  cocoa.position.y = 0.88;
+  mug.add(cocoa);
+  // 5 颗粉白双色漂浮棉花糖
+  [[-0.24, 0.94, 0.14, 0xfffdf8], [0.18, 0.95, 0.22, 0xf8d2dc], [0.24, 0.94, -0.14, 0xfffdf8], [-0.14, 0.95, -0.22, 0xf8d2dc], [0.02, 0.96, 0.02, 0xfffdf8]].forEach(([mx, my, mz, col], i) => {
+    const mm = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.14, 7), paperMat(col));
+    mm.position.set(mx, my, mz);
+    mm.rotation.set(0.18 * (i % 2 ? 1 : -1), i, 0.16);
+    mug.add(mm);
+  });
+  const steams = [];
+  [[-0.18, 0.98, 0], [0.04, 1.02, -0.05], [0.24, 0.98, 0.04]].forEach(([sx, sy, sz], i) => {
+    const st = buildSteamRibbon(0.76 - i * 0.06, 0xfff5e4);
+    st.position.set(sx, sy, sz);
+    mug.add(st);
+    steams.push({ mesh: st, baseY: sy, phase: i * 1.4 });
   });
   root.add(tagInteractive(mug, 'garden'));
 
-  const puffs = [];
-  for (let i = 0; i < 5; i++) {
-    const p = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08, 0), flatMat(0xffffff, { transparent: true, opacity: 0.55 }));
-    p.userData.noShadow = true; root.add(p);
-    puffs.push({ mesh: p, phase: i * 0.22 });
+  // 前方马卡龙鹅卵石糖果小径 + 两座粉薄荷条纹拐杖糖拱门 + 霜糖小松树 + 软糖粒
+  const candy = new THREE.Group();
+  const tileCols = [0xf7c4d0, 0xbadec8, 0xfbe298, 0xc2daf0];
+  for (let r = 0; r < 6; r++) {
+    for (let c = -1; c <= 1; c++) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.028, 0.16), paperMat(tileCols[(r + c + 4) % 4]));
+      st.position.set(-0.36 + r * 0.14 + c * 0.22, 0.095, 0.22 + r * 0.20);
+      candy.add(st);
+    }
   }
+  // 两座粉绿白条纹糖果拱门
+  [[-0.12, 0.08, 0.42], [0.22, 0.08, 0.88]].forEach(([ax, ay, az]) => {
+    const arch = buildFacetedArch(0.42, 0.095, 0.095, 11, [0xf6b0c0, 0xfffdf8, 0xa8dcc4]);
+    arch.position.set(ax, ay + 0.24, az);
+    arch.rotation.y = 0.42;
+    [-0.42, 0.42].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.28, 6), paperMat(0xf6b0c0));
+      leg.position.set(lx, -0.14, 0);
+      arch.add(leg);
+    });
+    candy.add(arch);
+  });
+  // 3 棵覆糖薄荷/樱粉低多边形松树
+  [[-2.24, 0.08, 0.28, 0.92, 0x9ec8b8], [-1.72, 0.08, 0.88, 0.72, 0xf2b4c2], [0.24, 0.08, -0.78, 0.82, 0xf2b4c2]].forEach(([tx, ty, tz, s, col]) => {
+    const pine = buildLayeredPine(s, col, 0xfffdf8, 3);
+    pine.position.set(tx, ty, tz);
+    candy.add(pine);
+  });
+  // 散落的果冻软糖与薄荷糖片
+  [[-1.95, 0.16, 0.56, 0xf498aa], [-1.22, 0.15, 0.96, 0xf8dc7c], [1.75, 0.16, 0.78, 0x9ad8b8], [2.04, 0.16, 0.62, 0xf498aa], [0.85, 0.15, 0.96, 0xa8d4ec]].forEach(([gx, gy, gz, col]) => {
+    const gum = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.18, 7), paperMat(col));
+    gum.position.set(gx, gy, gz);
+    candy.add(gum);
+  });
+  root.add(tagInteractive(candy, 'garden'));
 
   return {
     root,
     animRefs: {
       onTick(t) {
-        puffs.forEach(p => {
-          const cyc = (t * 0.48 + p.phase) % 1;
-          p.mesh.position.set(0.92 + Math.sin(t * 2 + p.phase) * 0.08, 0.96 + cyc * 0.85, 0.32);
-          p.mesh.scale.setScalar(0.55 + cyc * 0.85);
-          p.mesh.material.opacity = (1 - cyc) * 0.55;
+        steams.forEach(s => {
+          s.mesh.position.y = s.baseY + Math.sin(t * 2.0 + s.phase) * 0.06;
+          s.mesh.rotation.y = Math.sin(t * 1.4 + s.phase) * 0.25;
         });
       }
     }
@@ -303,114 +742,319 @@ export function buildGingerbreadCocoaDiorama() {
 }
 
 // ============================================================
-// 35 · 珍珠贝壳海底屋 (mermaid_shell)
+// 35 · 珍珠贝壳海底屋 (mermaid_shell · 1:1 精雕对标 cover-book-35.jpg)
 // ============================================================
 export function buildMermaidShellDiorama() {
   const root = new THREE.Group();
-  const lagoon = new THREE.Mesh(new THREE.CylinderGeometry(1.74, 1.86, 0.10, 16), flatMat(0x88d4dc, { roughness: 0.28 }));
-  lagoon.position.y = 0.05; root.add(lagoon);
 
-  // 张开的珠光粉大扇贝凉亭 + 中央悬浮发光珍珠球
-  const shell = new THREE.Group();
-  shell.position.set(0, 0.12, -0.05);
-  const pearlPink = flatMat(0xf7cad8, { roughness: 0.42, metalness: 0.16 });
-  const pearlCream = flatMat(0xfff7f9, { roughness: 0.35, metalness: 0.18 });
+  // 暖沙海底多面体底盘（5.4 × 2.9 铺满双页）
+  const sand = buildFoldedTerrain(5.3, 2.75, 0.10, 0xeedcb8, { amp: 0.045, seed: 5.2 });
+  root.add(sand);
 
-  const botShell = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 0.65, 0.22, 12), pearlPink);
-  botShell.scale.set(1.12, 1, 0.96); botShell.position.y = 0.12; shell.add(botShell);
-
-  const topLid = new THREE.Group();
-  topLid.position.set(0, 0.22, -0.78);
-  for (let i = -3; i <= 3; i++) {
-    const rib = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.48, 5), i % 2 ? pearlPink : pearlCream);
-    rib.position.set(i * 0.24, 0.72, 0.12 - Math.abs(i) * 0.04);
-    rib.rotation.z = -i * 0.16; rib.rotation.x = 0.24;
-    topLid.add(rib);
+  // 前景连续无断层折纸锯齿海浪带（左右翻卷浪花衔接紧密，零空洞零生硬方条！）
+  const waves = new THREE.Group();
+  const waveBase = new THREE.Mesh(new THREE.BoxGeometry(5.28, 0.14, 0.36), paperMat(0x98d4d2, { roughness: 0.60 }));
+  waveBase.position.set(0, 0.07, 1.24);
+  waves.add(waveBase);
+  for (let i = 0; i < 11; i++) {
+    const wx = -2.35 + i * 0.47;
+    const h = 0.28 + (i % 2) * 0.12 + (Math.abs(i - 5) >= 3 ? 0.14 : 0);
+    const facet = new THREE.Mesh(new THREE.ConeGeometry(0.42, h, 4), paperMat(i % 2 ? 0x9cd8d6 : 0xb8e6e2, { roughness: 0.56 }));
+    facet.scale.set(1.35, 1.0, 0.78);
+    facet.rotation.y = Math.PI / 4;
+    facet.position.set(wx, h * 0.5 + 0.06, 1.22 + (i % 2 ? 0.04 : -0.04));
+    waves.add(facet);
   }
-  shell.add(topLid);
-
-  const pearl = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.32, 1),
-    flatMat(0xfff6e5, { emissive: 0xffd59e, emissiveIntensity: 0.52, roughness: 0.18, metalness: 0.22 })
-  );
-  pearl.position.set(0, 0.64, 0.05); shell.add(pearl);
-  root.add(tagInteractive(shell, 'house'));
-
-  // 粉珊瑚簇 + 五角小海星 + 冒泡
-  const reef = new THREE.Group();
-  [[-1.18, 0.12, 0.45, 0xf296a8], [1.18, 0.12, 0.42, 0x9cd8c8]].forEach(([x, y, z, col]) => {
-    for (let b = 0; b < 3; b++) {
-      const br = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.48 + b * 0.12, 6), flatMat(col));
-      br.position.set(x + (b - 1) * 0.12, y + 0.26, z); br.rotation.z = (b - 1) * 0.25; reef.add(br);
-    }
+  // 左右卷曲主浪花（对称翻卷）
+  [
+    [-2.06, 0.08, 0.84, 1.10, 1, 0.26],
+    [-1.44, 0.08, 1.06, 0.84, 1, 0.14],
+    [2.06, 0.08, 0.84, 1.10, -1, -0.26],
+    [1.44, 0.08, 1.06, 0.84, -1, -0.14]
+  ].forEach(([wx, wy, wz, sc, flip, ry]) => {
+    const w = buildOrigamiWave(sc, 0x9cd6d4, 0xe8faf8);
+    w.position.set(wx, wy, wz);
+    w.scale.x *= flip;
+    w.rotation.y = ry;
+    waves.add(w);
   });
-  const star = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 5), flatMat(0xf5b368));
-  star.position.set(0.75, 0.14, 0.92); reef.add(star);
+  root.add(tagInteractive(waves, 'garden'));
+
+  // 中央主角：9 道放射褶皱珠光粉立体大扇贝（上下弧面贝壳 + 莲花粉托垫 + 发光珍珠）
+  const shellGrp = new THREE.Group();
+  shellGrp.position.set(0, 0.12, -0.05);
+  const pPink = paperMat(0xf4bccb, { roughness: 0.54, metalness: 0.08 });
+  const pCream = paperMat(0xfce2e9, { roughness: 0.48, metalness: 0.10 });
+
+  // 下半扇贝凹碗（9 瓣褶皱放射展开）
+  const lowerShell = buildScallopShell(9, 0.98, false, pPink, pCream);
+  lowerShell.position.set(0, 0.02, -0.45);
+  shellGrp.add(lowerShell);
+
+  // 内层粉色多面体莲花珍珠托垫
+  const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.56, 0.18, 10), paperMat(0xf7cbd7, { roughness: 0.52 }));
+  cushion.position.set(0, 0.24, 0.06);
+  shellGrp.add(cushion);
+  const cushionInner = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.12, 10), pCream);
+  cushionInner.position.set(0, 0.34, 0.06);
+  shellGrp.add(cushionInner);
+
+  // 上半扇贝弧形竖立贝盖（随呼吸微合微开）
+  const upperPivot = new THREE.Group();
+  upperPivot.position.set(0, 0.18, -0.44);
+  const upperShell = buildScallopShell(9, 1.06, true, pPink, pCream);
+  upperPivot.add(upperShell);
+  shellGrp.add(upperPivot);
+
+  // 中央柔光大珍珠（微浮+暖琥珀微光）
+  const pearl = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.30, 2),
+    paperMat(0xfff9ee, { emissive: 0xffd596, emissiveIntensity: 0.48, roughness: 0.18, metalness: 0.16, flatShading: false })
+  );
+  pearl.position.set(0, 0.62, 0.06);
+  shellGrp.add(pearl);
+  root.add(tagInteractive(shellGrp, 'house'));
+
+  // 左右两座粉橘色多面体珊瑚岩拱门 + 海底珊瑚礁生态
+  const reef = new THREE.Group();
+  const archL = buildFacetedArch(0.72, 0.26, 0.30, 9, [0xf6b8ac, 0xf2a596]);
+  archL.position.set(-1.38, 0.12, -0.42);
+  archL.rotation.y = 0.32;
+  reef.add(archL);
+
+  const archR = buildFacetedArch(0.72, 0.26, 0.30, 9, [0xf6b8ac, 0xf2a596]);
+  archR.position.set(1.38, 0.12, -0.42);
+  archR.rotation.y = -0.32;
+  reef.add(archR);
+
+  // 右侧折纸粉色海马（1:1 还原封面！）
+  const seahorse = buildOrigamiSeahorse(1.08, 0xf29ab0, 0xfbc6d4);
+  seahorse.position.set(1.24, 0.12, 0.28);
+  seahorse.rotation.y = -0.35;
+  reef.add(seahorse);
+
+  // 两尾灵动黄色折纸热带鱼
+  const fish1 = buildOrigamiFish(1.05, 0xf6d468, 0xf2a46c);
+  fish1.position.set(-1.34, 0.78, -0.18);
+  const fish2 = buildOrigamiFish(0.95, 0xf6d468, 0xf2a46c);
+  fish2.position.set(1.92, 1.24, -0.38);
+  fish2.rotation.y = Math.PI;
+  reef.add(fish1, fish2);
+
+  // 两颗立体五角海星（左珊瑚粉、右奶油黄）
+  const starL = buildStar5(0.28, 0.11, 0.075, 0xf4a08e);
+  starL.rotation.x = Math.PI / 2;
+  starL.position.set(-0.92, 0.14, 0.72);
+  starL.rotation.z = 0.4;
+  const starR = buildStar5(0.24, 0.10, 0.068, 0xf7d882);
+  starR.rotation.x = Math.PI / 2;
+  starR.position.set(0.74, 0.14, 0.76);
+  starR.rotation.z = -0.3;
+  reef.add(starL, starR);
+
+  // 粉珊瑚枝簇 + 海绵管簇 + 绿海草叶
+  const coralSpots = [
+    [-2.24, 0.12, -0.12, 0xf29ea2, 0.95], [2.18, 0.12, 0.18, 0xf2969c, 1.05],
+    [0.68, 0.12, -0.82, 0xf4a4a8, 1.08], [-1.96, 0.12, -0.62, 0xe88c96, 0.88]
+  ];
+  coralSpots.forEach(([cx, cy, cz, col, s]) => {
+    const cg = new THREE.Group();
+    cg.position.set(cx, cy, cz);
+    const mat = paperMat(col);
+    for (let b = 0; b < 5; b++) {
+      const a = (b / 5) * Math.PI * 2;
+      const br = new THREE.Mesh(new THREE.CylinderGeometry(0.025 * s, 0.055 * s, (0.55 + (b % 2) * 0.25) * s, 5), mat);
+      br.position.set(Math.cos(a) * 0.12 * s, 0.30 * s, Math.sin(a) * 0.10 * s);
+      br.rotation.z = Math.cos(a) * 0.42;
+      br.rotation.x = Math.sin(a) * 0.32;
+      cg.add(br);
+    }
+    reef.add(cg);
+  });
+  // 粉色小管状海绵簇（左前方）
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.042, 0.18 + (i % 2) * 0.08, 6), paperMat(0xf4a8b4));
+    tube.position.set(-1.35 + Math.cos(a) * 0.09, 0.20, 0.44 + Math.sin(a) * 0.08);
+    tube.rotation.z = Math.cos(a) * 0.25;
+    reef.add(tube);
+  }
+  // 翠青折纸海带蕨叶
+  [[-0.78, 0.12, -0.88, 0.92], [2.15, 0.12, -0.32, 0.85]].forEach(([kx, ky, kz, s]) => {
+    const kelp = buildFernFrond(1.05 * s, 5, 0x88bc9e);
+    kelp.position.set(kx, ky, kz);
+    reef.add(kelp);
+  });
+
+  // 8 颗漂浮多面体淡蓝气泡
+  const bubbles = [];
+  const bubMat = paperMat(0xcceef4, { transparent: true, opacity: 0.78, roughness: 0.22 });
+  [
+    [-1.88, 1.38, -0.32, 0.08], [-1.72, 1.68, -0.22, 0.06], [-1.96, 1.05, 0.12, 0.09],
+    [1.08, 1.56, -0.58, 0.065], [1.62, 1.18, -0.18, 0.075], [-0.92, 1.32, -0.45, 0.06],
+    [0.82, 1.24, -0.35, 0.055], [2.12, 1.48, -0.28, 0.065]
+  ].forEach(([bx, by, bz, br], idx) => {
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(br, 0), bubMat);
+    b.position.set(bx, by, bz);
+    b.userData.noShadow = true;
+    reef.add(b);
+    bubbles.push({ mesh: b, baseY: by, phase: idx * 0.9 });
+  });
   root.add(tagInteractive(reef, 'garden'));
 
   return {
     root,
     animRefs: {
       onTick(t) {
-        pearl.position.y = 0.66 + Math.sin(t * 2.0) * 0.08;
-        topLid.rotation.x = Math.sin(t * 0.9) * 0.06;
+        pearl.position.y = 0.62 + Math.sin(t * 2.0) * 0.06;
+        upperPivot.rotation.x = Math.sin(t * 0.85) * 0.055;
+        seahorse.position.y = 0.12 + Math.sin(t * 1.9) * 0.04;
+        fish1.position.x = -1.34 + Math.sin(t * 1.4) * 0.16;
+        fish1.position.y = 0.78 + Math.cos(t * 2.1) * 0.05;
+        fish2.position.x = 1.92 + Math.cos(t * 1.2) * 0.14;
+        fish2.position.y = 1.24 + Math.sin(t * 1.9) * 0.05;
+        bubbles.forEach(b => {
+          b.mesh.position.y = b.baseY + Math.sin(t * 1.6 + b.phase) * 0.08;
+        });
       }
     }
   };
 }
 
 // ============================================================
-// 36 · 星空露营帐篷谷 (starlight_camp)
+// 36 · 星空露营帐篷谷 (starlight_camp · 对标 cover-book-36.jpg)
 // ============================================================
 export function buildStarlightCampDiorama() {
   const root = new THREE.Group();
-  const field = new THREE.Mesh(new THREE.CylinderGeometry(1.74, 1.86, 0.12, 16), flatMat(0x8eb87c));
-  field.position.y = 0.06; root.add(field);
 
-  // 奶油橘红条纹印第安尖顶帐篷 + 4 根木杆 + 串灯
+  // 阶梯状折纸青草山谷地形（左侧阶梯坡台）
+  const valley = buildFoldedTerrain(5.3, 2.85, 0.12, 0xb6d6ad, { amp: 0.05, seed: 6.1 });
+  root.add(valley);
+  // 左侧 3 层折纸坡地台阶
+  for (let s = 0; s < 3; s++) {
+    const step = new THREE.Mesh(new THREE.BoxGeometry(1.45 - s * 0.25, 0.08, 1.35 - s * 0.22), paperMat(s % 2 ? 0xa5cca0 : 0xc4e0b8));
+    step.position.set(-1.85 - s * 0.12, 0.14 + s * 0.07, 0.35 - s * 0.18);
+    step.rotation.y = 0.15;
+    root.add(step);
+  }
+  // 浅暖草坪营地圆坪
+  const clearing = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.68, 0.04, 14), paperMat(0xdce6c0));
+  clearing.position.set(0.05, 0.13, 0.15);
+  root.add(clearing);
+
+  // 中央奶油橘红条纹印第安尖顶帐篷（掀开双门帘 + 暖光内里 + 交叉木杆顶）
   const camp = new THREE.Group();
-  camp.position.set(-0.36, 0.12, -0.18);
-  const tent = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.52, 8), flatMat(0xfaf2e2));
-  tent.position.y = 0.76; camp.add(tent);
-  const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.72, 0.26, 8), flatMat(0xe88864));
-  stripe.position.y = 0.46; camp.add(stripe);
-  const entry = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.68, 3), flatMat(0xffe18e, { emissive: 0xffb347, emissiveIntensity: 0.62 }));
-  entry.position.set(0, 0.34, 0.72); camp.add(entry);
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2;
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, 1.92, 5), flatMat(0x9c6e44));
-    pole.position.set(Math.cos(a) * 0.22, 0.92, Math.sin(a) * 0.22);
-    pole.rotation.set(Math.sin(a) * 0.28, 0, -Math.cos(a) * 0.28); camp.add(pole);
+  camp.position.set(-0.36, 0.14, -0.06);
+  camp.rotation.y = 0.22;
+  const tent = new THREE.Mesh(new THREE.ConeGeometry(0.86, 1.34, 8), paperMat(0xf8eedc));
+  tent.position.y = 0.67;
+  camp.add(tent);
+  const botBand = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.87, 0.22, 8), paperMat(0xd88868));
+  botBand.position.y = 0.11;
+  camp.add(botBand);
+  const topBand = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 0.26, 8), paperMat(0xd88868));
+  topBand.position.y = 1.02;
+  camp.add(topBand);
+  // 掀开双门帘 + 内部暖光
+  const glowDoor = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.62, 3), paperMat(0xffdf8e, { emissive: 0xffa838, emissiveIntensity: 0.72 }));
+  glowDoor.position.set(0, 0.31, 0.64);
+  camp.add(glowDoor);
+  [-1, 1].forEach(side => {
+    const flap = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.62, 3), paperMat(0xeaa482));
+    flap.position.set(side * 0.26, 0.32, 0.66);
+    flap.rotation.z = side * 0.35;
+    camp.add(flap);
+  });
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 1.72, 5), paperMat(0x9e744e));
+    pole.position.set(Math.cos(a) * 0.14, 0.84, Math.sin(a) * 0.14);
+    pole.rotation.set(Math.sin(a) * 0.32, 0, -Math.cos(a) * 0.32);
+    camp.add(pole);
   }
   root.add(tagInteractive(camp, 'house'));
 
-  // 卵石篝火堆 + 原木凳 + 两棵青松 + 暖月牙
-  const fireGrp = new THREE.Group();
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2;
-    const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08, 0), flatMat(0xc5beb2));
-    st.position.set(0.86 + Math.cos(a) * 0.24, 0.16, 0.45 + Math.sin(a) * 0.24); fireGrp.add(st);
-  }
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.38, 6), flatMat(0xffc952, { emissive: 0xff8224, emissiveIntensity: 0.92 }));
-  flame.position.set(0.86, 0.34, 0.45); fireGrp.add(flame);
-  const log = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.68, 7), flatMat(0x9a6a40));
-  log.rotation.z = Math.PI / 2; log.rotation.y = 0.5; log.position.set(0.82, 0.20, 0.96); fireGrp.add(log);
-
-  [[1.12, 0.12, -0.78, 0.85], [-1.32, 0.12, 0.56, 0.72]].forEach(([px, py, pz, s]) => {
-    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.05 * s, 0.08 * s, 0.34 * s, 6), flatMat(0x8c5e3c));
-    tr.position.set(px, py + 0.17 * s, pz); fireGrp.add(tr);
-    [0.48, 0.84].forEach((cy, lvl) => {
-      const cn = new THREE.Mesh(new THREE.ConeGeometry((0.46 - lvl * 0.12) * s, 0.48 * s, 7), flatMat(0x589162));
-      cn.position.set(px, py + cy * s, pz); fireGrp.add(cn);
-    });
+  // 5 棵多层折纸青松 + 树梢串联暖光小串灯 + 悬空金色大月牙
+  const forest = new THREE.Group();
+  const pineSpecs = [
+    [-2.08, 0.12, -0.05, 1.15, 0x86b888], [-1.42, 0.12, -0.78, 1.38, 0x76aa7a],
+    [0.52, 0.12, -0.92, 1.05, 0x86b888], [1.22, 0.12, -0.76, 1.42, 0x76aa7a],
+    [1.92, 0.12, -0.18, 1.18, 0x86b888]
+  ];
+  pineSpecs.forEach(([px, py, pz, s, col]) => {
+    const p = buildLayeredPine(s, col, null, 4);
+    p.position.set(px, py, pz);
+    forest.add(p);
   });
-  root.add(tagInteractive(fireGrp, 'garden'));
+  // 树间发光彩灯串 + 悬吊金色弯月
+  forest.add(buildFairyLightString([-1.42, 1.72, -0.78], [1.22, 1.76, -0.76], 0.34, 0, 0xc8a468));
+  forest.add(buildFairyLightString([-1.85, 1.12, -0.10], [-0.42, 1.18, -0.18], 0.24, 6));
+  forest.add(buildFairyLightString([0.52, 1.24, -0.78], [1.88, 1.12, -0.18], 0.22, 6));
+
+  const moon = buildCrescentMoon(0.46, 0.09, 0xf8dc72);
+  moon.position.set(-0.14, 1.92, -0.76);
+  moon.scale.x = -1;
+  moon.rotation.z = 0.25;
+  forest.add(moon);
+
+  // 右前方卵石篝火堆（10 块小石 + 交叉柴火 + 5 片叠层红橘黄火苗 + 两根柴木）
+  const fire = new THREE.Group();
+  fire.position.set(0.86, 0.14, 0.42);
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.095, 0), paperMat(i % 2 ? 0xd8cbb8 : 0xc6b8a4));
+    st.scale.set(1.15, 0.72, 0.95);
+    st.position.set(Math.cos(a) * 0.34, 0.05, Math.sin(a) * 0.34);
+    fire.add(st);
+  }
+  [-0.5, 0.5, 1.5].forEach(ry => {
+    const wood = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.44, 6), paperMat(0x9a6b42));
+    wood.rotation.z = Math.PI / 2;
+    wood.rotation.y = ry;
+    wood.position.y = 0.08;
+    fire.add(wood);
+  });
+  const flameGrp = new THREE.Group();
+  [
+    [0, 0.30, 0, 0.16, 0.50, 0xf06d54],
+    [-0.10, 0.24, 0.05, 0.11, 0.36, 0xf6984c],
+    [0.10, 0.25, -0.04, 0.11, 0.38, 0xf6984c],
+    [0, 0.22, 0.07, 0.09, 0.30, 0xffe068]
+  ].forEach(([fx, fy, fz, r, h, col]) => {
+    const f = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), paperMat(col, { emissive: col, emissiveIntensity: 0.55 }));
+    f.position.set(fx, fy, fz);
+    flameGrp.add(f);
+  });
+  fire.add(flameGrp);
+  forest.add(fire);
+
+  // 两根营地大原木座 + 铺路石 + 彩色小花
+  [[0.32, 0.21, 0.86, 0.6], [1.38, 0.21, 0.30, -0.8]].forEach(([lx, ly, lz, ry]) => {
+    const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.56, 7), paperMat(0xa8784e));
+    lg.rotation.z = Math.PI / 2;
+    lg.rotation.y = ry;
+    lg.position.set(lx, ly, lz);
+    forest.add(lg);
+  });
+  [[-0.32, 0.14, 0.82], [-0.46, 0.14, 1.08], [1.62, 0.14, 0.86], [1.88, 0.14, 0.62]].forEach(([fx, fy, fz], i) => {
+    if (i < 2) {
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.04, 6), paperMat(0xdfd2bc));
+      pad.position.set(fx, fy, fz);
+      forest.add(pad);
+    } else {
+      const fl = buildWildflower(0.32, i % 2 ? 0xf6a8b4 : 0xf8dc72, 0xfff4b0, 0x74aa70);
+      fl.position.set(fx, fy, fz);
+      forest.add(fl);
+    }
+  });
+  root.add(tagInteractive(forest, 'garden'));
 
   return {
     root,
     animRefs: {
       onTick(t) {
-        flame.scale.set(0.85 + Math.sin(t * 11) * 0.12, 1.0 + Math.cos(t * 9) * 0.18, 0.85);
+        flameGrp.scale.set(0.92 + Math.sin(t * 10) * 0.08, 1.0 + Math.cos(t * 8.5) * 0.14, 0.92);
+        moon.rotation.z = -0.35 + Math.sin(t * 0.9) * 0.08;
       }
     }
   };

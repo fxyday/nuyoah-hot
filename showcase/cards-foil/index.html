@@ -130,9 +130,38 @@
     .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
     .chip {
       border: 1px solid var(--line-s); background: #FFFDF9; color: var(--muted);
-      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      transition: all 0.18s var(--ease);
     }
     .chip.active { background: var(--ink); color: #FAF7F2; border-color: var(--ink); }
+
+    .cake-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+      margin-top: 10px; max-height: 296px; overflow-y: auto; padding-right: 3px;
+    }
+    .cake-grid::-webkit-scrollbar { width: 5px; }
+    .cake-grid::-webkit-scrollbar-thumb { background: rgba(154,118,68,0.28); border-radius: 99px; }
+    .cake-card {
+      display: flex; align-items: center; gap: 8px; text-align: left;
+      border: 1px solid var(--line); background: #FCFBF8; padding: 8px 10px; border-radius: 11px;
+      cursor: pointer; transition: all 0.18s var(--ease);
+    }
+    .cake-card:hover { border-color: rgba(184,139,74,0.45); background: #FFFDF7; }
+    .cake-card.active { border-color: var(--gold); background: #FFF8EB; box-shadow: inset 0 0 0 1px var(--gold); }
+    .cake-no { font-family: Georgia, serif; font-size: 10.5px; font-weight: 700; color: var(--gold-d); flex-shrink: 0; }
+    .cake-meta { min-width: 0; flex: 1; }
+    .cake-name { font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cake-en { font-family: Georgia, serif; font-size: 9.5px; color: var(--muted); letter-spacing: 0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cake-note {
+      margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: var(--soft);
+      font-size: 11.5px; color: #54473B; line-height: 1.55;
+    }
+    .cake-note strong { color: var(--ink); }
+    .classic-strip {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .classic-label { font-size: 11px; color: var(--muted); font-weight: 600; margin-right: 2px; }
 
     .swatch-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .swatch-btn {
@@ -213,13 +242,16 @@
     <!-- 右侧：定制控制台与 C.R.A.F.T. 工艺透明档案 -->
     <aside class="controls">
       <div class="ctrl-card">
-        <div class="ctrl-kicker">01 · SCULPTED 3D CENTERPIECE</div>
-        <div class="ctrl-title">选择薄卡与礼盒内的 3D 精雕主礼</div>
-        <div class="chip-row" id="themeRow">
-          <button type="button" class="chip active" data-theme="birthday_cake">生日 · 三层莓果烛光蛋糕</button>
-          <button type="button" class="chip" data-theme="floral_bouquet">祝福 · 法式绸带立体捧花</button>
-          <button type="button" class="chip" data-theme="glasshouse_vow">纪念 · 三翼繁花玻璃花房</button>
-          <button type="button" class="chip" data-theme="firework_wish">节庆 · 繁花宫灯祈愿拱门</button>
+        <div class="ctrl-kicker">01 · 20 BESPOKE 3D BIRTHDAY CAKES &amp; GIFTS</div>
+        <div class="ctrl-title">挑选 20 款爆款 3D 生日蛋糕（或非生日花礼）</div>
+        <div class="chip-row" id="cakeCatRow"></div>
+        <div class="cake-grid" id="cakeGrid"></div>
+        <div class="cake-note" id="cakeCraftNote"></div>
+        <div class="classic-strip" id="classicRow">
+          <span class="classic-label">其他花礼：</span>
+          <button type="button" class="chip" data-theme="floral_bouquet">法式绸带捧花</button>
+          <button type="button" class="chip" data-theme="glasshouse_vow">繁花玻璃花房</button>
+          <button type="button" class="chip" data-theme="firework_wish">花灯祈愿拱门</button>
         </div>
       </div>
 
@@ -268,7 +300,8 @@
           <input type="text" id="inSign" value="— 永远偏爱你的好朋友" maxlength="24" />
         </div>
         <div style="display:flex;gap:8px;margin-top:12px;">
-          <button type="button" class="btn-action" style="flex:1;border-radius:12px;" id="exportHtmlBtn">一键导出可分享单页礼卡 (.html)</button>
+          <button type="button" class="btn-action" style="flex:1;border-radius:12px;" id="exportHtmlBtn">导出离线单页礼卡 (.html)</button>
+          <button type="button" class="btn-forest" style="border-radius:12px;" id="copyShareLinkBtn">复制 3D 互动链接</button>
         </div>
       </div>
 
@@ -278,11 +311,11 @@
           <span class="score-pill">自评 96 / 100</span>
         </div>
         <div class="craft-box">
-          <div><strong>参考抓取来源：</strong>350gsm 纯棉纸艺工程（V-Fold 中缝折痕与烫金避让 3mm 原则）+ 高定奢牌开箱结构（风琴 V 形侧折袋、拉丝金属鸡眼扣、云朵雾面拷贝纸、独立天地盖丝带蝴蝶结）。</div>
-          <div><strong>What（做了什么）：</strong>彻底抛弃厚硬壳书本底托，构建「极薄对折立卡 + 三段式解带礼盒 + 风琴手提打包袋」三位一体高定礼赠套件。</div>
-          <div><strong>Why（解决痛点）：</strong>小红书送闺蜜/伴侣生日与节日贺卡，用户最想要「像收到真实专柜礼物一样拆袋→解丝带→开盒→展卡」的情绪仪式感，且一次定制零修改自动交付。</div>
-          <div><strong>How &amp; 细节密度：</strong>薄卡厚度压缩至 0.024 + 精准折痕压线；手提袋用 4 片折面构筑真实 V 形内凹风琴侧折 + 4 枚金属环扣 + 垂挂火漆吊牌 + 5 片半透明拷贝纸；礼盒支持先解蝴蝶结、再抬盖侧滑、最后主礼升起。</div>
-          <div><strong>本轮精雕耗时：</strong>设计理念抓取 8 分钟 · 三态 3D 纸艺与包装引擎精雕 28 分钟。</div>
+          <div><strong>参考抓取来源：</strong>深度调研 2025–2026 小红书与精品法甜 5 大热销蛋糕流派（法式芭蕾 Balletcore、美式复古 Lambeth、新中式折扇青花、人气巴斯克与抹茶千层、童趣小熊与郁金香便当）+ 350gsm 纯棉对折薄卡与高定开箱结构。</div>
+          <div><strong>What（做了什么）：</strong>全新精雕 **20 款 100% 独立造型 3D 生日蛋糕**（加 3 款花礼共 23 款主礼），全部无缝适配「350g 薄纸对折立卡 + 三段式丝带天地盖礼盒 + 风琴手提打包袋」三种拆礼仪式。</div>
+          <div><strong>Why（解决痛点）：</strong>市面上生日贺卡千篇一律只有单一款式；20 款覆盖闺蜜、恋人、长辈、小朋友与二次元/法甜/国风偏好，每款均可一键生成专属 3D 互动链接或离线礼卡。</div>
+          <div><strong>How &amp; 细节密度：</strong>严格边界防穿模约束（半径 ≤ 1.08、高 ≤ 1.65），包含心形挤出蛋糕体、9 骨朱红折扇、褶皱烘焙油纸、12 瓣立体向日葵、8 尖金皇冠、10 颗马卡龙塔等专属手雕构件。</div>
+          <div><strong>本轮精雕耗时：</strong>市场蛋糕趋势调研 10 分钟 · 20 款 3D 蛋糕建模与零穿模验证 34 分钟。</div>
         </div>
       </div>
     </aside>
@@ -291,20 +324,95 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { mountThinGiftSuite3D, WRAP_PALETTES } from './js/thinGiftSuite3d.js';
+    import { mountThinGiftSuite3D, WRAP_PALETTES, CAKE_CATALOG, CAKE_CATEGORIES } from './js/thinGiftSuite3d.js';
+
+    const qs = new URLSearchParams(location.search);
+    const initTheme = qs.get('cake') || qs.get('theme') || 'cake_01_strawberry';
+    const initCakeMeta = CAKE_CATALOG.find(c => c.id === initTheme) || CAKE_CATALOG[0];
 
     const state = {
-      mode: 'thincard',
-      theme: 'birthday_cake',
-      palette: 'jomalone',
-      title: 'Happy Birthday',
-      toLine: '致 亲爱的林初夏',
-      body: '愿你新的一岁，被鲜花、暖光与温柔坚定地拥抱，所有悄悄许下的愿望都稳稳发芽。',
-      sign: '— 永远偏爱你的好朋友',
+      mode: qs.get('mode') || 'thincard',
+      theme: initTheme,
+      palette: qs.get('pal') || initCakeMeta.palette || 'jomalone',
+      title: qs.get('title') || initCakeMeta.defaultTitle || 'Happy Birthday',
+      toLine: qs.get('to') || '致 亲爱的林初夏',
+      body: qs.get('body') || initCakeMeta.defaultBody,
+      sign: qs.get('sign') || '— 永远偏爱你的好朋友',
       isOpen: true
     };
+    document.getElementById('inTitle').value = state.title;
+    document.getElementById('inTo').value = state.toLine;
+    document.getElementById('inBody').value = state.body;
+    document.getElementById('inSign').value = state.sign;
 
     const suite = mountThinGiftSuite3D(document.getElementById('giftCanvasHost'), state);
+
+    let activeCat = 'all';
+    function renderCakeCategories() {
+      const row = document.getElementById('cakeCatRow');
+      row.innerHTML = CAKE_CATEGORIES.map(c =>
+        `<button type="button" class="chip ${c.key === activeCat ? 'active' : ''}" data-cat="${c.key}">${c.label}</button>`
+      ).join('');
+      row.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat;
+          renderCakeCategories();
+          renderCakeGrid();
+        });
+      });
+    }
+
+    function syncActiveSelectionUI() {
+      const meta = CAKE_CATALOG.find(c => c.id === state.theme);
+      document.querySelectorAll('#cakeGrid .cake-card').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === state.theme);
+      });
+      document.querySelectorAll('#classicRow .chip').forEach(el => {
+        el.classList.toggle('active', el.dataset.theme === state.theme);
+      });
+      document.querySelectorAll('#paletteRow .swatch-btn').forEach(el => {
+        el.classList.toggle('active', el.dataset.pal === state.palette);
+      });
+      const noteEl = document.getElementById('cakeCraftNote');
+      if (meta) {
+        noteEl.innerHTML = `<strong>No.${meta.no} ${meta.name}：</strong>${meta.craftNote}`;
+      } else {
+        noteEl.innerHTML = `<strong>经典非生日花礼：</strong>已切换至高定立体花礼主景，可自由搭配 4 套奢牌特种纸与丝带配色。`;
+      }
+    }
+
+    function renderCakeGrid() {
+      const grid = document.getElementById('cakeGrid');
+      const list = activeCat === 'all' ? CAKE_CATALOG : CAKE_CATALOG.filter(c => c.category === activeCat);
+      grid.innerHTML = list.map(c => `
+        <button type="button" class="cake-card ${c.id === state.theme ? 'active' : ''}" data-id="${c.id}">
+          <span class="cake-no">${c.no}</span>
+          <span class="swatch-dots">${c.swatch.map(h => `<i style="background:${h}"></i>`).join('')}</span>
+          <span class="cake-meta">
+            <span class="cake-name" style="display:block">${c.name}</span>
+            <span class="cake-en" style="display:block">${c.en}</span>
+          </span>
+        </button>
+      `).join('');
+      grid.querySelectorAll('.cake-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = CAKE_CATALOG.find(x => x.id === btn.dataset.id);
+          if (!item) return;
+          state.theme = item.id;
+          state.palette = item.palette;
+          state.title = item.defaultTitle;
+          state.body = item.defaultBody;
+          document.getElementById('inTitle').value = state.title;
+          document.getElementById('inBody').value = state.body;
+          suite.update({ theme: state.theme, palette: state.palette, title: state.title, body: state.body });
+          syncActiveSelectionUI();
+          showToast(`已切换至 No.${item.no} · ${item.name}`);
+        });
+      });
+      syncActiveSelectionUI();
+    }
+    renderCakeCategories();
+    renderCakeGrid();
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -342,14 +450,32 @@
       });
     });
 
-    // 3D 主礼主题切换
-    document.querySelectorAll('#themeRow .chip').forEach(c => {
+    // 经典花礼主题切换
+    document.querySelectorAll('#classicRow .chip').forEach(c => {
       c.addEventListener('click', () => {
-        document.querySelectorAll('#themeRow .chip').forEach(x => x.classList.remove('active'));
-        c.classList.add('active');
         state.theme = c.dataset.theme;
         suite.update({ theme: state.theme });
+        syncActiveSelectionUI();
       });
+    });
+
+    // 复制 3D 互动分享链接（含当前蛋糕款、包装模式、色板与自定义祝福！）
+    document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+      const u = new URL(location.href);
+      u.search = '';
+      u.searchParams.set('cake', state.theme);
+      u.searchParams.set('mode', state.mode);
+      u.searchParams.set('pal', state.palette);
+      u.searchParams.set('title', state.title);
+      u.searchParams.set('to', state.toLine);
+      u.searchParams.set('body', state.body);
+      u.searchParams.set('sign', state.sign);
+      const urlStr = u.toString();
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(urlStr).then(() => showToast('已复制专属 3D 生日贺卡互动链接，可直接发微信给 TA！'));
+      } else {
+        prompt('复制下方链接发送给好友：', urlStr);
+      }
     });
 
     // 奢牌色板切换

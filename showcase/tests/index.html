@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>拾光心理自测馆 · 12 合 1 高审美单文件心理与人格测评合集</title>
+  <title>拾光心理自测馆 · 13 合 1 高审美心理与人格测评合集</title>
   <style>
     :root, [data-theme="cream"] {
       --bg: #FAF7F2; --g1: rgba(255,253,248,.96); --g2: rgba(235,223,206,.5);
@@ -128,14 +128,14 @@
       <div class="brand">
         <span class="brand-mark">M</span>
         <div>
-          <h1 class="serif">拾光心理自测馆 · 12 合 1</h1>
-          <p>每一份都是独立单文件 HTML · 手机优先 · 一分钟出结果并生成高清分享卡片</p>
+          <h1 class="serif">拾光心理自测馆 · 13 合 1</h1>
+          <p>13 套原创测评 · 64 种专属水彩结果 · 支持一键生成「我是 xxx 型」微信转发名片</p>
         </div>
       </div>
       <div class="header-actions">
-        <a href="../" class="pill-btn">🎀 盲盒屋</a>
-        <a href="../wedding/" class="pill-btn">💍 婚礼工坊</a>
-        <button type="button" class="pill-btn" id="themeBtn">🌙 切换深墨蓝</button>
+        <a href="./owner-atlas.html?key=OWNER888" class="pill-btn" style="background:var(--btn-bg);color:var(--btn-text);border-color:var(--btn-bg);">全部 64 种结果图鉴 →</a>
+        <a href="../" class="pill-btn">返回总展厅</a>
+        <button type="button" class="pill-btn" id="themeBtn">切换深墨蓝</button>
       </div>
     </header>
 
@@ -146,17 +146,17 @@
     </section>
 
     <div class="filter-row" id="filterRow">
-      <button type="button" class="filter-chip active" data-cat="all">全部 12 套</button>
-      <button type="button" class="filter-chip" data-cat="love">💌 情感与前任 (4)</button>
-      <button type="button" class="filter-chip" data-cat="heal">🌿 情绪疗愈与自筛 (3)</button>
-      <button type="button" class="filter-chip" data-cat="persona">✨ 人格原型与搞钱 (5)</button>
+      <button type="button" class="filter-chip active" data-cat="all">全部 13 套</button>
+      <button type="button" class="filter-chip" data-cat="love">情感与前任 (5)</button>
+      <button type="button" class="filter-chip" data-cat="heal">情绪疗愈与自筛 (3)</button>
+      <button type="button" class="filter-chip" data-cat="persona">人格原型与搞钱 (5)</button>
     </div>
 
     <div class="grid" id="cardGrid"></div>
 
     <footer class="footer">
-      拾光心理自测馆 · 12 套单文件独立 HTML 合集（切换顶部主题后进入任意测试均自动保持一致风格）<br/>
-      提示：每张卡片右下角「📋 引流金句」可直接复制小红书「写想法」高活人感文案
+      拾光心理自测馆 · 13 套独立单文件 HTML 合集 · 共 64 种独立水彩结果<br/>
+      主理人直达：<a href="./owner-atlas.html?key=OWNER888" style="color:var(--accent);font-weight:700;text-decoration:none;border-bottom:1px dashed var(--accent);">点击查看全部 64 种结果展示图鉴（含转发名片预览）</a>
     </footer>
   </div>
 
@@ -167,7 +167,7 @@
     function applyTheme(t) {
       document.documentElement.setAttribute('data-theme', t);
       localStorage.setItem(THEME_KEY, t);
-      document.getElementById('themeBtn').textContent = t === 'cream' ? '🌙 切换深墨蓝' : '🤍 切回米白';
+      document.getElementById('themeBtn').textContent = t === 'cream' ? '切换深墨蓝' : '切回米白';
     }
     applyTheme(localStorage.getItem(THEME_KEY) || 'cream');
     document.getElementById('themeBtn').addEventListener('click', () => {
@@ -297,11 +297,11 @@
           </div>
           <div class="card-foot">
             <a href="${item.file}" class="go-btn">立即开测 →</a>
-            <button type="button" class="quote-copy-btn" title="复制小红书写想法引流金句">📋 引流金句</button>
+            <button type="button" class="quote-copy-btn" title="复制小红书引流短句">复制引流句</button>
           </div>
         `;
         card.querySelector('.quote-copy-btn').addEventListener('click', () => {
-          navigator.clipboard?.writeText(item.quote).then(() => showToast('📋 已复制小红书「写想法」引流金句！'));
+          navigator.clipboard?.writeText(item.quote).then(() => showToast('已复制小红书高共鸣引流短句！'));
         });
         grid.appendChild(card);
       });

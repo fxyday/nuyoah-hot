@@ -149,8 +149,11 @@
   <!-- 全部 64 种结果纯白画廊 -->
   <div id="atlasView" class="hidden">
     <header class="topbar">
-      <a href="../../?tab=design">← 返回作品展厅</a>
-      <span class="topbar-badge">OWNER PRIVATE ATLAS · 64 OUTCOMES</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="./index.html">← 心理测试合集</a>
+        <a href="../">← 返回总展厅</a>
+      </div>
+      <span class="topbar-badge">ALL 64 OUTCOMES · COMPLETE ATLAS</span>
     </header>
     <main class="wrap">
       <section class="hero">
@@ -233,6 +236,9 @@
                   ${o.tags && o.tags.length ? `<div class="tag-row">${o.tags.map(tg => `<span class="tag">${tg}</span>`).join('')}</div>` : ''}
                   <p class="copy">${o.summary || '（该结局包含完整多维雷达解析与专属画像）'}</p>
                   ${o.tip ? `<div class="tip"><strong>建议与处方：</strong>${o.tip}</div>` : ''}
+                  <div style="display:flex;gap:8px;margin-top:8px;">
+                    <a href="./${t.file}?shared=1&type=${encodeURIComponent(o.name)}&img=${encodeURIComponent(o.img || '')}&tags=${encodeURIComponent((o.tags || []).join('|'))}&q=${encodeURIComponent((o.summary || '').slice(0, 42))}" target="_blank" style="flex:1;text-align:center;text-decoration:none;background:#221C17;color:#FAF7F2;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:600;">预览「我是 ${o.name.replace(/型$/,'')}型」转发卡 ↗</a>
+                  </div>
                 </div>
               </article>
             `).join('')}

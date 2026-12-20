@@ -2725,6 +2725,7 @@
             </div>
             <div class="btn-row" style="margin-top:0;">
               <button id="btnBmAddAndLearn" type="button" class="btn btn-primary" style="padding:7px 12px;font-size:12px;">🚀 拆解爆点并抓爆剧</button>
+              <button id="btnBmAutoDiscover" type="button" class="btn btn-soft" style="padding:7px 11px;font-size:12px;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;">🔍 自动全网挖千粉起爆新号</button>
               <button id="btnBmCrawlAll" type="button" class="btn btn-soft" style="padding:7px 11px;font-size:12px;">🔄 刷新全部对标新号</button>
             </div>
             <div id="bmActionStatus" style="margin-top:6px;font-size:11.5px;color:#64748b;"></div>
@@ -7513,6 +7514,48 @@
               var warnTxt = '⚠️ 当前不在电脑 Wi-Fi 下且未配置 GitHub Token，请先在上方「☁️ 手机↔电脑同步」粘贴一次 Token 即可在 4G 下远程提交对标号！';
               if (stEl) stEl.textContent = warnTxt;
               showToast(warnTxt);
+            }
+          };
+        }
+
+        var btnDiscover = $('btnBmAutoDiscover');
+        if (btnDiscover && !btnDiscover.__bmBound) {
+          btnDiscover.__bmBound = true;
+          btnDiscover.onclick = function () {
+            var stEl = $('bmActionStatus');
+            btnDiscover.disabled = true;
+            btnDiscover.textContent = '⏳ 正在全网挖掘千粉起爆新号...';
+            if (stEl) stEl.textContent = '正在扫描快手短剧赛道，筛选 100~3.5万粉、赞粉比极高的真起爆新号并拆解爆点（约 30~60 秒）...';
+            if (pcBackendOnline) {
+              fetchWithAbort(getLocalApiBase() + '/api/benchmarks/auto-discover', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ maxFollowers: 35000, maxAdd: 8, pushWeb: true })
+              }, 180000)
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                  btnDiscover.disabled = false;
+                  btnDiscover.textContent = '🔍 自动全网挖千粉起爆新号';
+                  if (res && res.ok) {
+                    var msg = '✅ 全网核验 ' + (res.authorsChecked || 0) + ' 位作者，成功入库拆解 ' + (res.enrolledCount || 0) + ' 个真千粉起爆新号，直采 ' + (res.totalHarvested || 0) + ' 条近7天小号爆剧！';
+                    if (stEl) stEl.textContent = msg;
+                    showToast(msg);
+                    fetchDramaDashboard(false, true);
+                  } else {
+                    var em = (res && (res.message || res.error)) || '挖掘失败';
+                    if (stEl) stEl.textContent = '❌ ' + em;
+                    showToast('❌ ' + em);
+                  }
+                })
+                .catch(function (err) {
+                  btnDiscover.disabled = false;
+                  btnDiscover.textContent = '🔍 自动全网挖千粉起爆新号';
+                  if (stEl) stEl.textContent = '❌ 请求失败：' + (err && err.message ? err.message : '');
+                });
+            } else {
+              btnDiscover.disabled = false;
+              btnDiscover.textContent = '🔍 自动全网挖千粉起爆新号';
+              showToast('⚠️ 自动全网挖号耗时较长，建议在电脑/同Wi-Fi下点击，或直接发消息让我帮你实时挖！');
             }
           };
         }

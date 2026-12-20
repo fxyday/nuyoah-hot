@@ -18,7 +18,7 @@ const WEATHER_SEEDS_PATH = path.join(__dirname, 'weather-author-seeds.json');
 const SPORTS_SEEDS_PATH = path.join(__dirname, 'sports-author-seeds.json');
 const HARVEST_LEDGER_PATH = path.join(__dirname, 'harvest-ledger.json');
 const LEARNING_PROFILES_PATH = path.join(__dirname, 'account-learning-profiles.json');
-const SPORTS_SENSITIVE_RE = /假球|赌球|博彩|足彩|体彩|竞彩|禁赛|兴奋剂|药检|被查|带走|落马|受贿|行贿|打架|斗殴|出轨|离婚|家暴|嫖娼|拘留|判刑|辱华|台独|港独|国籍争议|政治|外交|抗议|罢赛|退赛风波|骂战|互撕/;
+const SPORTS_SENSITIVE_RE = /假球|赌球|博彩|足彩|体彩|竞彩|胜负彩|任九|任9|平手盘|半球盘|让球|盘口|赔率|大小球|单选|复式|稳胆|胆材|大乐透|双色球|买球|下注|庄家|禁赛|兴奋剂|药检|被查|严查|带走|落马|受贿|行贿|打架|斗殴|出轨|离婚|家暴|嫖娼|拘留|判刑|辱华|台独|港独|国籍争议|政治|外交|抗议|罢赛|退赛风波|骂战|互撕/;
 
 const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|寒冬|暖冬|低温|零下|℃|预警|气象|霜冻|湿冷|回暖|入冬|积雪|停课|停运|高速封闭|大雾|暴风雪|冰雪|严寒|供暖|防冻|台风|高温|干旱|沙尘|强对流|雷暴|冰雹|追雪|看雪|初雪|气温|强降雨|晴朗/;
 const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意甲|世界杯|亚冠|国足|男篮|女篮|男排|女排|排球|乒乓球|国乒|WTT|羽毛球|国羽|网球|大满贯|澳网|法网|温网|美网|斯诺克|台球|F1|赛车|田径|马拉松|游泳|跳水|体操|短道速滑|花样滑冰|滑雪|冬奥|奥运|全运会|亚运会|世锦赛|总决赛|季后赛|常规赛|决赛|半决赛|联赛|夺冠|爆冷|绝杀|逆转|主教练|球星|得分|篮板|助攻|三分|湖人|勇士|火箭队|休斯敦火箭|掘金|凯尔特人|快船|雄鹿|独行侠|太阳队|雷霆|马刺|尼克斯|热火|詹姆斯|库里|杜兰特|约基奇|东契奇|文班亚马|哈登|威少|杨瀚森|崔永熙|易建联|郭艾伦|周琦|王楚钦|孙颖莎|樊振东|马龙|陈梦|林诗栋|郑钦文|丁俊晖|赵心童|奥沙利文|梅西|C罗|姆巴佩|哈兰德|武磊|朱婷|李盈莹|全红婵|潘展乐|苏炳添|赛程|战报|比分|锦标赛|公开赛/;
@@ -388,22 +388,24 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
   const rawCands = [
     `${c0}，${c1}`,
     `${c0}！${c2 || c1}`,
-    `${topicTag || '赛场直击'}：${c0}，${c1}`,
     `${c1}，${c0}背后藏着哪处转折？`,
     `${c0}引发热议，${c2 || c1}成最大焦点`,
+    `${c0}，${c2 || c1}看清赛场走势`,
   ];
   const titles = [];
   for (const raw of rawCands) {
     if (titles.length >= 3) break;
     const t = trimToTitleLen(raw, 28);
     if (t.length < 11 || t.length > 29) continue;
+    // Skip awkward mid-word clipped titles ending in dangling prepositions/verbs
+    if (/(?:找到|认为|表示|直言|因为|以及|或者|但是|而且|通过|关于|成为|已经|正在|可以|将会|打球)$/.test(t) && !raw.endsWith(t)) continue;
     const op4 = t.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
     if (titles.length === 0 && op4.length >= 4 && batchUsedOpeners.has(op4)) continue;
     if (titles.some(u => u === t || titleSimilarity(u, t) >= 0.62)) continue;
     if (titles.length === 0 && batchUsedTitles.some(u => titleSimilarity(u, t) >= 0.45)) continue;
     titles.push(t);
   }
-  if (!titles.length) titles.push(trimToTitleLen(`${c0}，${c1}`, 28));
+  if (!titles.length) titles.push(trimToTitleLen(`${c0}，${c1}`, 26));
 
   const paras = splitToAtLeastThreeParas(
     String(cleanBaseBody || '').split(/\n+/).map(p => p.trim()).filter(p => p.length >= 16)
@@ -1210,11 +1212,11 @@ async function main() {
       }
 
       const ageHours = pubTs ? Number(((nowSec - pubTs) / 3600).toFixed(2)) : 999;
-      const effMaxAge = isWeatherMatch ? maxFreshHours : Math.max(maxFreshHours, 16);
+      const effMaxAge = isWeatherMatch ? maxFreshHours : Math.max(maxFreshHours, 20);
       if (!pubTs || ageHours > effMaxAge || ageHours < 0) return;
 
-      // Sports fallback accepts >= 1,500 reads into candidate pool, strictly ranked Tier1 >=10,000 -> Tier2 >=5,000 -> Tier3 >=1,500!
-      if (!isWeatherMatch && readCount < 1500) return;
+      // Sports fallback accepts >= 500 reads (or >= 8,000 showCount) into candidate pool, strictly ranked Tier1 >=10,000 -> Tier2 >=5,000 -> Tier3 >=1,500 -> Tier4 >=500 ONLY for remaining shortfall!
+      if (!isWeatherMatch && readCount < 500 && showCount < 8000) return;
 
       const imgs = [];
       for (const im of (it.image_list || [])) {
@@ -1298,13 +1300,17 @@ async function main() {
         if (pr && pr !== '全国') hotBoardKeywords.add(pr);
       }
 
-      // 1b. Diverse Multi-Province Weather Discovery via so.toutiao.com search (14 nationwide regional queries!)
-      const weatherQueries = [
+      // 1b. Diverse Multi-Province Weather Discovery via so.toutiao.com search (rotating 8 queries when seed bank >= 100 to save ~25s!)
+      const allWeatherQueries = [
         '今天 天气预报 降温', '暴雪 大雪 天气预报', '寒潮 冷空气 雨雪', '明天 未来三天 天气 气温',
         '江苏 浙江 上海 天气 降温', '安徽 湖北 湖南 河南 降雪 降温', '广东 广西 福建 冷空气 降温',
         '山东 河北 北京 天津 天气 降温', '四川 重庆 云南 贵州 降温 雨雪', '陕西 山西 甘肃 降温 降雪',
         '东北 吉林 辽宁 黑龙江 暴雪 零下', '江西 强降温 雨夹雪 天气', '大风 结冰 预警 天气', '回暖 升温 冷空气 天气'
       ];
+      const qOffset = new Date().getHours() % allWeatherQueries.length;
+      const weatherQueries = weatherTokenMap.size >= 100
+        ? Array.from({ length: 8 }, (_, i) => allWeatherQueries[(qOffset + i) % allWeatherQueries.length])
+        : allWeatherQueries;
       const weatherArticleUrls = new Set();
       for (const q of weatherQueries) {
         try {
@@ -1528,10 +1534,11 @@ async function main() {
           if (k && Number.isFinite(n) && n >= 0) explicitQuotaMap[k] = n;
         }
       }
+      const hasExplicitQuotas = Object.keys(explicitQuotaMap).length > 0;
       const perAccQuotas = activeAccounts.map(acc => ({
         acc,
-        quota: (acc.id in explicitQuotaMap)
-          ? explicitQuotaMap[acc.id]
+        quota: hasExplicitQuotas
+          ? (acc.id in explicitQuotaMap ? explicitQuotaMap[acc.id] : 0)
           : (onlyAccountId
               ? perAccountTarget
               : Math.max(1, Number(acc.harvestTargetPerSlot || acc.batchLimit || cfg.globalRules?.batchLimitPerSlot || 5))),
@@ -1656,57 +1663,63 @@ async function main() {
         // Phase B: STRICT DEFICIT-ONLY fallback — ONLY when pure weather fell short, ACTIVELY discover & fill ONLY the shortfall with >=10,000-read safe personal sports!
         const remainingDeficit = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
         if (allowSportsFallback && remainingDeficit > 0) {
-          // Actively pull Toutiao Sports search + Sports channel + personal sports creator feeds ONLY when pure weather has a real deficit!
+          // Actively pull Toutiao Sports channel + 200 personal sports creator feeds ONLY when pure weather has a real deficit!
+          // Skip slow so.toutiao.com sports search navigations once sports-author-seeds.json already has >= 160 verified personal sports creators (~60s speedup!)
           const existingFreshSportsCnt = [...sportsById.values()].filter(x => x.readCount >= minSportsFallbackReads && !usedOriginIds.has(x.id) && !usedOriginUrls.has(x.url)).length;
           if (existingFreshSportsCnt < remainingDeficit + 8) {
-            const sportsQueries = [
-              'NBA 常规赛 战报', 'CBA 常规赛 战报', '国乒 孙颖莎 王楚钦', '英超 欧冠 战报',
-              '西甲 皇马 巴萨', '羽毛球 公开赛', '网球 郑钦文', '斯诺克 丁俊晖',
-              '女排 排超 比赛', 'NBA 湖人 勇士 火箭', 'NBA 绝杀 逆转', 'CBA 广东 辽宁 新疆'
-            ];
-            const spArtUrls = new Set();
-            for (const sq of sportsQueries) {
-              try {
-                const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(sq)}&pd=information&action_type=search_subtab_switch&page_num=0`;
-                await page.goto(su, { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
-                await page.waitForTimeout(950);
-                const sf = await page.evaluate(() => {
-                  const toks = [], gids = [];
-                  for (const a of document.querySelectorAll('a[href]')) {
-                    let s = a.href || '';
-                    try { s = decodeURIComponent(decodeURIComponent(s)); } catch {}
-                    const mt = s.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
-                    if (mt) toks.push(mt[1]);
-                    const mg = s.match(/(?:group\/|article\/|item\/|\/a)(\d{15,22})/);
-                    if (mg) gids.push(mg[1]);
+            if (sportsTokenMap.size < 160) {
+              const sportsQueries = [
+                'NBA 常规赛 战报', 'CBA 常规赛 战报', '国乒 孙颖莎 王楚钦', '英超 欧冠 战报',
+                '西甲 皇马 巴萨', '羽毛球 公开赛', '网球 郑钦文', '斯诺克 丁俊晖',
+                '女排 排超 比赛', 'NBA 湖人 勇士 火箭', 'NBA 绝杀 逆转', 'CBA 广东 辽宁 新疆'
+              ];
+              const spArtUrls = new Set();
+              for (const sq of sportsQueries) {
+                try {
+                  const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(sq)}&pd=information&action_type=search_subtab_switch&page_num=0`;
+                  await page.goto(su, { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
+                  await page.waitForTimeout(950);
+                  const sf = await page.evaluate(() => {
+                    const toks = [], gids = [];
+                    for (const a of document.querySelectorAll('a[href]')) {
+                      let s = a.href || '';
+                      try { s = decodeURIComponent(decodeURIComponent(s)); } catch {}
+                      const mt = s.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
+                      if (mt) toks.push(mt[1]);
+                      const mg = s.match(/(?:group\/|article\/|item\/|\/a)(\d{15,22})/);
+                      if (mg) gids.push(mg[1]);
+                    }
+                    return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 18) };
+                  }).catch(() => ({ toks: [], gids: [] }));
+                  for (const tk of sf.toks) if (!sportsTokenMap.has(tk)) sportsTokenMap.set(tk, 'sports_search');
+                  for (const gid of sf.gids) spArtUrls.add(`https://www.toutiao.com/article/${gid}/`);
+                } catch {}
+              }
+              await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
+              await page.waitForTimeout(600);
+
+              if (spArtUrls.size > 0) {
+                const sToks = await page.evaluate(async (urls) => {
+                  const found = [];
+                  for (let i = 0; i < urls.length; i += 12) {
+                    await Promise.all(urls.slice(i, i + 12).map(async (u) => {
+                      try {
+                        const r = await fetch(u, { credentials: 'include' });
+                        const h = await r.text();
+                        for (const m of h.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) found.push(m[1]);
+                      } catch {}
+                    }));
                   }
-                  return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 18) };
-                }).catch(() => ({ toks: [], gids: [] }));
-                for (const tk of sf.toks) if (!sportsTokenMap.has(tk)) sportsTokenMap.set(tk, 'sports_search');
-                for (const gid of sf.gids) spArtUrls.add(`https://www.toutiao.com/article/${gid}/`);
-              } catch {}
-            }
-            await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
-            await page.waitForTimeout(600);
-
-            if (spArtUrls.size > 0) {
-              const sToks = await page.evaluate(async (urls) => {
-                const found = [];
-                for (let i = 0; i < urls.length; i += 12) {
-                  await Promise.all(urls.slice(i, i + 12).map(async (u) => {
-                    try {
-                      const r = await fetch(u, { credentials: 'include' });
-                      const h = await r.text();
-                      for (const m of h.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) found.push(m[1]);
-                    } catch {}
-                  }));
-                }
-                return [...new Set(found)];
-              }, [...spArtUrls].slice(0, 72)).catch(() => []);
-              for (const tk of sToks) if (!sportsTokenMap.has(tk)) sportsTokenMap.set(tk, 'sports_art');
+                  return [...new Set(found)];
+                }, [...spArtUrls].slice(0, 72)).catch(() => []);
+                for (const tk of sToks) if (!sportsTokenMap.has(tk)) sportsTokenMap.set(tk, 'sports_art');
+              }
+            } else {
+              await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
+              await page.waitForTimeout(450);
             }
 
-            // Pull 55 pages of Toutiao PC Sports channel (3189398957) + parallel scan up to 180 personal sports authors!
+            // Pull 55 pages of Toutiao PC Sports channel (3189398957) + parallel scan up to 220 personal sports authors!
             const spFeedItems = await page.evaluate(async (toks) => {
               const out = [];
               let mb = 0;
@@ -1733,10 +1746,10 @@ async function main() {
                 await new Promise(res => setTimeout(res, 40));
               }
               return out;
-            }, [...sportsTokenMap.keys()].slice(-180)).catch(() => []);
+            }, [...sportsTokenMap.keys()].slice(-220)).catch(() => []);
             for (const it of spFeedItems) ingest(it, 'sports_deficit_fill');
 
-            // Snowball high-read (>=5k) personal sports authors discovered from Sports Channel!
+            // Snowball high-read (>=3k) personal sports authors discovered from Sports Channel!
             const freshHighSpToks = [];
             for (const it of spFeedItems) {
               const tk = it?.user_info?.token;
@@ -1769,19 +1782,19 @@ async function main() {
             writeJsonSafe(SPORTS_SEEDS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveSToks).length, tokens: saveSToks });
           }
 
-          // Strict read-count priority order: Tier 1 (>=10,000 reads FIRST) -> Tier 2 (>=5,000) -> Tier 3 (>=1,500 ONLY if deficit still remains!)
+          // Strict read-count priority order: Tier 1 (>=10,000 reads FIRST) -> Tier 2 (>=5,000) -> Tier 3 (>=1,500) -> Tier 4 (>=500 ONLY if deficit still remains!)
           const sportsPool = [...sportsById.values()]
             .filter(x => {
-              if (x.readCount < 1500) return false;
+              if (x.readCount < 500 && x.showCount < 8000) return false;
               if (usedOriginIds.has(x.id) || usedOriginUrls.has(x.url)) return false;
               if (recentTitles24h.some(prevT => titleSimilarity(x.title, prevT) >= 0.45)) return false;
               return true;
             })
-            .sort((a, b) => b.readCount - a.readCount);
+            .sort((a, b) => (b.readCount - a.readCount) || (b.showCount - a.showCount));
 
           const enrichedSports = [];
-          for (const cand of sportsPool.slice(0, remainingDeficit + 16)) {
-            if (enrichedSports.length >= remainingDeficit + 6) break;
+          for (const cand of sportsPool.slice(0, Math.min(sportsPool.length, remainingDeficit * 2 + 24))) {
+            if (enrichedSports.length >= remainingDeficit + 12) break;
             try {
               await page.goto(cand.url, { waitUntil: 'domcontentloaded', timeout: 11000 }).catch(() => {});
               await page.waitForTimeout(380);

@@ -1940,14 +1940,14 @@
           var perAccN = hs.perAccountPerSlot || 10;
           var hChips = (hs.timeline || []).map(function (sl) {
             var cls = sl.state === 'DONE' ? 'done' : (sl.state === 'RUNNING' ? 'partial' : (sl.state === 'MISSED' ? 'missed' : ''));
-            var lbl = sl.state === 'DONE' ? ('✅ 已抓 ' + sl.count + '篇') : (sl.state === 'RUNNING' ? '🔥 抓取中...' : (sl.state === 'MISSED' ? '⏳ 已过档' : ('🕒 每号抓' + perAccN + '篇')));
+            var lbl = sl.state === 'DONE' ? ('✅ 已抓 ' + sl.count + '篇') : (sl.state === 'RUNNING' ? '🔥 抓取中...' : (sl.state === 'MISSED' ? '⏳ 已过档' : ('🕒 待抓 ' + (hs.countPerSlot || 34) + '篇')));
             return '<div class="slot-chip ' + cls + '"><div style="font-weight:800;">' + escapeHtml(sl.slot) + ' 抓爆款</div><div>' + lbl + '</div></div>';
           }).join('');
           var hStatusLine = hJob && hJob.message
             ? '<div style="font-size:11.5px;color:' + (hJob.status === 'ERROR' ? 'var(--rose)' : 'var(--primary-deep)') + ';margin-top:6px;">' + escapeHtml(hJob.message) + '</div>'
             : '';
           var activeAccsForH = ((adminState && adminState.accounts) || []).filter(function (a) { return a.status === 'active'; });
-          var hAccOpts = (activeAccsForH.length > 1 ? '<option value="">👥 全部' + activeAccsForH.length + '号矩阵（每档10条×' + activeAccsForH.length + '版创作）</option>' : '') +
+          var hAccOpts = (activeAccsForH.length > 1 ? '<option value="">👥 全部' + activeAccsForH.length + '号独享矩阵（前3主号各10·后2号各2）</option>' : '') +
             activeAccsForH.map(function (a) {
               return '<option value="' + escapeHtml(a.id) + '">👤 仅抓 ' + escapeHtml(a.name.replace(/（待登录绑定）/, '')) + '</option>';
             }).join('');

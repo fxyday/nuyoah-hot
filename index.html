@@ -3185,9 +3185,16 @@
               <input id="dRadCustomDate" type="date" class="input" title="选择任意单天查看当天爆款视频" />
             </div>
             <div id="dRadSummaryStrip" class="d-hist-kpi-strip"></div>
-            <div id="dRadStatusPills" class="d-date-bar" style="margin-bottom:8px;"></div>
+            <div id="dRadStatusPills" class="d-date-bar" style="margin-bottom:6px;"></div>
+            <div id="dRadFanTierPills" class="d-date-bar" style="margin-bottom:8px;"></div>
             <div class="d-filter-row">
               <input id="dRadSearch" type="text" class="input" placeholder="🔍 搜作者 / 剧名..." />
+              <select id="dRadFanTier" class="select">
+                <option value="ALL">作者粉丝体量：全部</option>
+                <option value="small">🔥 千粉/小号爆剧 (≤5万粉)</option>
+                <option value="mid">📈 中腰部 (5万~50万粉)</option>
+                <option value="mega">🏢 百万粉丝大号 (≥50万粉)</option>
+              </select>
               <select id="dRadAudit" class="select">
                 <option value="ALL">审核/挂载状态：全部</option>
                 <option value="unnamed">✏️ 未填剧名（待核对填名）</option>
@@ -9203,6 +9210,40 @@
           }
         }
 
+        // Render Author Follower-Tier Quick Filter Pills (千粉小号 vs 百万粉丝大号!)
+        var fFanTier = (useDateGrouping && $('dRadFanTier')) ? $('dRadFanTier').value : 'ALL';
+        var getFanTierOf = function (cObj) {
+          if (cObj.follower_tier && cObj.follower_tier !== 'unknown') return cObj.follower_tier;
+          var fn = Number(cObj.source_author_followers || 0);
+          if (cObj.benchmark_account_id || (fn > 0 && fn <= 50000)) return 'small';
+          if (fn > 50000 && fn < 500000) return 'mid';
+          if (fn >= 500000) return 'mega';
+          return 'unknown';
+        };
+        if (useDateGrouping && $('dRadFanTierPills')) {
+          var ftAll = dateScoped.length, ftSmall = 0, ftMid = 0, ftMega = 0;
+          for (var fti = 0; fti < dateScoped.length; fti++) {
+            var tierKey = getFanTierOf(dateScoped[fti].c);
+            if (tierKey === 'small') ftSmall++;
+            else if (tierKey === 'mid') ftMid++;
+            else if (tierKey === 'mega') ftMega++;
+          }
+          $('dRadFanTierPills').innerHTML =
+            '<button type="button" class="d-date-pill ' + (fFanTier === 'ALL' ? 'active' : '') + '" data-rfantier="ALL">👥 全部体量 (' + ftAll + ')</button>'
+            + '<button type="button" class="d-date-pill ' + (fFanTier === 'small' ? 'active' : '') + '" data-rfantier="small" style="' + (fFanTier === 'small' ? '' : 'border-color:#6ee7b7;color:#047857;background:#ecfdf5;font-weight:700;') + '">🔥 千粉/小号体量 ≤5万粉 (' + ftSmall + ')</button>'
+            + '<button type="button" class="d-date-pill ' + (fFanTier === 'mid' ? 'active' : '') + '" data-rfantier="mid">📈 中腰部 5~50万粉 (' + ftMid + ')</button>'
+            + '<button type="button" class="d-date-pill ' + (fFanTier === 'mega' ? 'active' : '') + '" data-rfantier="mega">🏢 百万粉丝大号 ≥50万粉 (' + ftMega + ')</button>';
+          var ftBtns = $('dRadFanTierPills').querySelectorAll('[data-rfantier]');
+          for (var fbi = 0; fbi < ftBtns.length; fbi++) {
+            (function (b) {
+              b.onclick = function () {
+                if ($('dRadFanTier')) $('dRadFanTier').value = b.getAttribute('data-rfantier');
+                renderDramaRadarBoxes(lastRadarCache);
+              };
+            })(ftBtns[fbi]);
+          }
+        }
+
         // Update all "Export Uncollected Dramas" button counts (across ALL rads, deduplicated)
         var uncolTotal = getDramaUncollectedList(rads).length;
         var expBtnIds = ['btnDmExportUncollected', 'btnDmExportUncollectedOv', 'btnDmExportUncollectedRad'];
@@ -9217,6 +9258,7 @@
           var c = row.c;
           var rev = row.rev;
           var info = row.info;
+          if (fFanTier !== 'ALL' && getFanTierOf(c) !== fFanTier) continue;
           if (fAudit === 'unnamed' && !info.isUnnamed) continue;
           if (fAudit === 'unchecked' && !info.isUnchecked) continue;
           if (fAudit === 'uncollected' && !info.isUncollected) continue;
@@ -9321,6 +9363,13 @@
           var ksNpidAttr = escapeHtml(item.numeric_photo_id || '');
           var ksNameAttr = escapeHtml(dispName || '');
           var ksUrlAttr = escapeHtml(item.source_url || '');
+          var isValidKsUrl = /^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(item.source_url || ''));
+          var kitMountName = dispName || item.mount_drama_name || '';
+          var kitTitle = item.recommended_title || (kitMountName ? ('#快来看短剧 #快嘴唠唠剧 ' + kitMountName) : '#快来看短剧 #快嘴唠唠剧 ');
+          if (kitMountName && kitTitle.indexOf(kitMountName) === -1) {
+            kitTitle = '#快来看短剧 #快嘴唠唠剧 ' + kitMountName;
+          }
+          var kitComment = item.recommended_comment || '这段剧情节奏很稳，人物情绪表达非常真实，大家对这一段有什么看法？';
           var approveBtnStyle = info2.isApproved
             ? 'background:#dcfce7;color:#15803d;border:1px solid #86efac;font-weight:700;'
             : 'background:var(--dm-ok-soft);color:var(--dm-ok);font-weight:700;';
@@ -9335,11 +9384,22 @@
             + '<b>' + dFmtNum(item.likes) + ' 赞</b>' + lphTxt + ' · 契合 <b>' + (item.match_score || 0) + '分</b> · 发布于 <b>' + escapeHtml(String(item.published_at || '').slice(5, 16)) + '</b>（' + Number(item.age_days || 0).toFixed(1) + '天前） · 作者：' + escapeHtml(item.source_author || '-') + afansTxt
             + '</div>'
             + '<div class="card-hint" style="margin-bottom:6px;">' + escapeHtml(item.raw_title || '') + '</div>'
+            + (isValidKsUrl
+              ? ('<div style="margin:6px 0;padding:8px 9px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;font-size:11.5px;line-height:1.55;">'
+                + '<div style="font-weight:700;color:#0f172a;margin-bottom:3px;">📦 自选下载发片全套信息（想发这部直接一键复制）：</div>'
+                + '<div><b>📌 挂载剧名：</b>' + escapeHtml(kitMountName || '（待上方填写剧名）') + '</div>'
+                + '<div><b>📝 发布标题：</b>' + escapeHtml(kitTitle) + '</div>'
+                + '<div><b>💬 推荐文案/评论：</b>' + escapeHtml(kitComment) + '</div>'
+                + '<div style="word-break:break-all;"><b>🔗 原视频链接：</b><span style="color:#0369a1;">' + ksUrlAttr + '</span></div>'
+                + '</div>')
+              : '')
             + '<div class="btn-row" style="margin-top:0;margin-bottom:6px;">'
-            + (/^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(item.source_url || '')) ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:7px 11px;font-size:12px;" data-ks-url="' + ksUrlAttr + '" data-ks-pid="' + ksPidAttr + '" data-ks-npid="' + ksNpidAttr + '" data-ks-name="' + ksNameAttr + '">▶ 快手正式版看原片</button>') : '')
-            + (/^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(item.source_url || '')) ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:7px 10px;font-size:11.5px;" data-url="' + ksUrlAttr + '">📋 复制原视频链接</button>') : '')
-            + (dispName ? ('<button type="button" class="btn btn-soft d-rad-copy-name" data-name="' + ksNameAttr + '">📋 复制剧名</button>') : '')
-            + (/^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(item.source_url || '')) ? ('<a class="btn btn-soft" style="padding:7px 10px;font-size:11.5px;" href="' + ksUrlAttr + '" target="_blank" rel="noopener">🌐 网页看</a>') : '')
+            + (isValidKsUrl ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:7px 11px;font-size:12px;" data-ks-url="' + ksUrlAttr + '" data-ks-pid="' + ksPidAttr + '" data-ks-npid="' + ksNpidAttr + '" data-ks-name="' + ksNameAttr + '">▶ 快手正式版看原片</button>') : '')
+            + (isValidKsUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:7px 10px;font-size:11.5px;" data-url="' + ksUrlAttr + '">📋 复制原视频链接</button>') : '')
+            + '<button type="button" class="btn btn-soft d-rad-copy-title" style="padding:7px 10px;font-size:11.5px;" data-pid="' + escapeHtml(pid) + '" data-title="' + escapeHtml(kitTitle) + '">📝 复制标题</button>'
+            + (kitMountName ? ('<button type="button" class="btn btn-soft d-rad-copy-name" style="padding:7px 10px;font-size:11.5px;" data-pid="' + escapeHtml(pid) + '" data-name="' + escapeHtml(kitMountName) + '">📌 复制剧名</button>') : '')
+            + '<button type="button" class="btn btn-soft d-rad-copy-comment" style="padding:7px 10px;font-size:11.5px;" data-comment="' + escapeHtml(kitComment) + '">💬 复制文案</button>'
+            + (isValidKsUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-all" style="padding:7px 10px;font-size:11.5px;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;" data-pid="' + escapeHtml(pid) + '" data-name="' + escapeHtml(kitMountName) + '" data-title="' + escapeHtml(kitTitle) + '" data-comment="' + escapeHtml(kitComment) + '" data-url="' + ksUrlAttr + '">📦 一键复制全套</button>') : '')
             + '</div>'
             + '<div class="d-review-bar">'
             + '<div style="width:100%;font-size:11px;font-weight:700;color:var(--dm-deep);">挂载短剧名称（确认视频内容没问题后，点「已检查视频内容」通过）：</div>'
@@ -9393,20 +9453,55 @@
         }
         el.innerHTML = html;
 
+        var getLiveCardName = function (pidKey, fallbackName) {
+          var inp = pidKey ? el.querySelector('.d-rad-name-inp[data-pid="' + pidKey + '"]') : null;
+          return (inp && inp.value.trim()) ? inp.value.trim() : (fallbackName || '');
+        };
         var nameCopyBtns = el.querySelectorAll('.d-rad-copy-name');
         for (var nc = 0; nc < nameCopyBtns.length; nc++) {
           (function (b) {
             b.onclick = function () {
-              var dnCopy = b.getAttribute('data-name') || '';
-              copyText(dnCopy, '📋 已复制剧名「' + dnCopy + '」！打开快手正式版粘贴搜索即可');
+              var dnCopy = getLiveCardName(b.getAttribute('data-pid'), b.getAttribute('data-name') || '');
+              copyText(dnCopy, '📌 已复制挂载剧名「' + dnCopy + '」！');
             };
           })(nameCopyBtns[nc]);
         }
         var urlBtns = el.querySelectorAll('.d-rad-copy-url');
         for (var u = 0; u < urlBtns.length; u++) {
           (function (b) {
-            b.onclick = function () { copyText(b.getAttribute('data-url'), '已复制快手原视频链接'); };
+            b.onclick = function () { copyText(b.getAttribute('data-url'), '📋 已复制快手原视频链接！直接粘贴下载即可'); };
           })(urlBtns[u]);
+        }
+        var titleBtns = el.querySelectorAll('.d-rad-copy-title');
+        for (var tb = 0; tb < titleBtns.length; tb++) {
+          (function (b) {
+            b.onclick = function () {
+              var liveDn = getLiveCardName(b.getAttribute('data-pid'), '');
+              var tVal = b.getAttribute('data-title') || '';
+              if (liveDn && tVal.indexOf(liveDn) === -1) tVal = '#快来看短剧 #快嘴唠唠剧 ' + liveDn;
+              copyText(tVal, '📝 已复制发布标题！');
+            };
+          })(titleBtns[tb]);
+        }
+        var cmtBtns = el.querySelectorAll('.d-rad-copy-comment');
+        for (var cb = 0; cb < cmtBtns.length; cb++) {
+          (function (b) {
+            b.onclick = function () { copyText(b.getAttribute('data-comment') || '', '💬 已复制推荐文案/置顶评论！'); };
+          })(cmtBtns[cb]);
+        }
+        var allCopyBtns = el.querySelectorAll('.d-rad-copy-all');
+        for (var ab = 0; ab < allCopyBtns.length; ab++) {
+          (function (b) {
+            b.onclick = function () {
+              var liveDn = getLiveCardName(b.getAttribute('data-pid'), b.getAttribute('data-name') || '');
+              var tVal = b.getAttribute('data-title') || '';
+              if (liveDn && tVal.indexOf(liveDn) === -1) tVal = '#快来看短剧 #快嘴唠唠剧 ' + liveDn;
+              var cVal = b.getAttribute('data-comment') || '';
+              var uVal = b.getAttribute('data-url') || '';
+              var pack = '短剧挂载名称：' + liveDn + '\n发布标题：' + tVal + '\n推荐文案/评论：' + cVal + '\n原视频链接：' + uVal;
+              copyText(pack, '📦 已一键复制全套发片信息（剧名 + 标题 + 文案 + 链接）！');
+            };
+          })(allCopyBtns[ab]);
         }
         var nameInps = el.querySelectorAll('.d-rad-name-inp');
         for (var n = 0; n < nameInps.length; n++) {
@@ -9905,18 +10000,21 @@
               break;
             }
           }
-          var dlTaskId = (jobNow && jobNow.preparedForManual && jobNow.taskId) ? jobNow.taskId : (manualTask ? manualTask.id : null);
-          var dlDrama = (jobNow && jobNow.preparedForManual && jobNow.dramaName) ? jobNow.dramaName : (manualTask ? String(manualTask.drama_name || '').replace(/[《》]/g, '') : '');
-          var dlMountName = (jobNow && jobNow.preparedForManual && jobNow.promoDramaName) ? jobNow.promoDramaName : (manualTask ? String(manualTask.promo_drama_name || manualTask.drama_name || '').replace(/[《》]/g, '') : dlDrama);
-          var dlScore = (jobNow && jobNow.score != null) ? jobNow.score : null;
-          var dlTitleText = (jobNow && jobNow.workTitle) ? jobNow.workTitle : (manualTask ? (manualTask.work_title || '') : '');
-          var dlCommentText = (jobNow && jobNow.pinnedComment) ? jobNow.pinnedComment : (manualTask ? (manualTask.pinned_comment || '') : '');
-          var dlSourceUrl = (jobNow && jobNow.preparedForManual && jobNow.sourceUrl) ? jobNow.sourceUrl : (manualTask ? (manualTask.source_url || '') : '');
-          var dlSourcePid = (jobNow && jobNow.preparedForManual && jobNow.sourcePhotoId) ? jobNow.sourcePhotoId : (manualTask ? (manualTask.source_photo_id || '') : '');
-          var dlSourceNpid = (jobNow && jobNow.preparedForManual && jobNow.numericPhotoId) ? jobNow.numericPhotoId : (manualTask ? (manualTask.numeric_photo_id || '') : '');
-          if (!dlSourceUrl && dlDrama) {
-            dlSourceUrl = 'https://www.kuaishou.com/search/video?searchKey=' + encodeURIComponent(dlDrama);
-          }
+          var isValidShortUrl = function (u) {
+            return /^https:\/\/www\.kuaishou\.com\/short-video\/3x[a-zA-Z0-9_-]{8,}$/i.test(String(u || '').trim());
+          };
+          var useJob = Boolean(jobNow && jobNow.preparedForManual && jobNow.taskId && isValidShortUrl(jobNow.sourceUrl));
+          var validManualTask = (manualTask && isValidShortUrl(manualTask.source_url)) ? manualTask : null;
+          var topCandFallback = (accObj && accObj.topReadyCandidate && isValidShortUrl(accObj.topReadyCandidate.source_url)) ? accObj.topReadyCandidate : null;
+          var dlTaskId = useJob ? jobNow.taskId : (validManualTask ? validManualTask.id : (topCandFallback ? ('cand_' + topCandFallback.id) : null));
+          var dlDrama = useJob ? jobNow.dramaName : (validManualTask ? String(validManualTask.drama_name || '').replace(/[《》]/g, '') : (topCandFallback ? topCandFallback.drama_name : ''));
+          var dlMountName = useJob ? (jobNow.promoDramaName || jobNow.dramaName) : (validManualTask ? String(validManualTask.promo_drama_name || validManualTask.drama_name || '').replace(/[《》]/g, '') : dlDrama);
+          var dlScore = useJob && jobNow.score != null ? jobNow.score : (topCandFallback ? topCandFallback.match_score : null);
+          var dlTitleText = useJob ? (jobNow.workTitle || '') : (validManualTask ? (validManualTask.work_title || '') : (dlDrama ? ('#快来看短剧 #快嘴唠唠剧 ' + dlDrama) : ''));
+          var dlCommentText = useJob ? (jobNow.pinnedComment || '') : (validManualTask ? (validManualTask.pinned_comment || '') : '这段剧情节奏很稳，人物情绪表达非常真实，大家对这一段有什么看法？');
+          var dlSourceUrl = useJob ? jobNow.sourceUrl : (validManualTask ? validManualTask.source_url : (topCandFallback ? topCandFallback.source_url : ''));
+          var dlSourcePid = useJob ? (jobNow.sourcePhotoId || '') : (validManualTask ? (validManualTask.source_photo_id || '') : (topCandFallback ? topCandFallback.source_photo_id : ''));
+          var dlSourceNpid = useJob ? (jobNow.numericPhotoId || '') : (validManualTask ? (validManualTask.numeric_photo_id || '') : (topCandFallback ? (topCandFallback.numeric_photo_id || '') : ''));
           if (dlTaskId) {
             var baseDl = getManualMediaDownloadBase();
             var canPromo = Boolean(accObj && accObj.account && accObj.account.can_promote_drama);
@@ -10542,6 +10640,7 @@
       if ($('dOvRadLikes')) $('dOvRadLikes').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dOvRadLimit')) $('dOvRadLimit').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dRadSearch')) $('dRadSearch').oninput = function () { renderDramaRadarBoxes(lastRadarCache); };
+      if ($('dRadFanTier')) $('dRadFanTier').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dRadAudit')) $('dRadAudit').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dRadLikes')) $('dRadLikes').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };
       if ($('dRadLimit')) $('dRadLimit').onchange = function () { renderDramaRadarBoxes(lastRadarCache); };

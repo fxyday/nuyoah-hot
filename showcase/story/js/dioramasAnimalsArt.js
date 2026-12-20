@@ -92,7 +92,7 @@ export function buildBeeApiaryDiorama() {
 
   // 4 只多零件黄黑条纹小蜜蜂
   const bees = [];
-  const yellow = flatMat(0xf7c531), black = flatMat(0x282522);
+  const yellow = flatMat(0xf7c531), black = flatMat(0x6b4528);
   const wingMat = flatMat(0xeef9ff, { transparent: true, opacity: 0.72, side: THREE.DoubleSide });
   for (let i = 0; i < 4; i++) {
     const bee = new THREE.Group();
@@ -326,7 +326,7 @@ export function buildViolinStageDiorama() {
   // 微缩黑漆三角小钢琴（撑开琴盖 + 琴键 + 三琴腿）
   const piano = new THREE.Group();
   piano.position.set(-0.42, 0.24, 0.12); piano.rotation.y = 0.32;
-  const ebony = flatMat(0x28262b, { roughness: 0.30, metalness: 0.22 });
+  const ebony = flatMat(0x75472f, { roughness: 0.34, metalness: 0.16 });
   const pBody = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.20, 0.62), ebony);
   pBody.position.y = 0.40; piano.add(pBody);
   const pLid = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.04, 0.60), ebony);

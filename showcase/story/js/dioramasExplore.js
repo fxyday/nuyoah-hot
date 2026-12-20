@@ -108,7 +108,7 @@ export function buildSteamTrainDiorama() {
   trainGrp.position.set(-0.35, 0.15, 0.85);
   const locoGreen = flatMat(0x2e6450, { roughness: 0.52, metalness: 0.18 });
   const locoRed = flatMat(0xc4483a, { roughness: 0.56 });
-  const darkIron = flatMat(0x2f353b, { roughness: 0.45, metalness: 0.45 });
+  const darkIron = flatMat(0x365b73, { roughness: 0.42, metalness: 0.35 });
 
   // 锅炉、烟囱、驾驶室、排障器、6只红轮
   const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.14, 0.62), darkIron);
@@ -484,7 +484,7 @@ export function buildCoralSubmarineDiorama() {
 function buildSculptedPanda(scale = 1) {
   const g = new THREE.Group();
   const white = flatMat(0xfaf8f4, { roughness: 0.80 });
-  const black = flatMat(0x282726, { roughness: 0.78 });
+  const black = flatMat(0x463930, { roughness: 0.78 });
 
   const belly = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28 * scale, 1), white);
   belly.scale.set(1.0, 1.12, 0.95); belly.position.y = 0.28 * scale; g.add(belly);

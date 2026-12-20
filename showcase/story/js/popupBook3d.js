@@ -17,7 +17,6 @@ import {
 import {
   buildSakuraBridgeDiorama,
   buildSunflowerMillDiorama,
-  buildMapleTreehouseDiorama,
   buildSnowCabinDiorama,
   buildTeahouseGardenDiorama,
   buildFlowerCartDiorama
@@ -46,6 +45,29 @@ import {
   buildLanternStreetDiorama,
   buildCastleClockDiorama
 } from './dioramasWorld.js';
+import {
+  buildStrawberryPicnicDiorama,
+  buildCloudRainbowSwingDiorama,
+  buildFoxMushroomTeaDiorama,
+  buildGingerbreadCocoaDiorama,
+  buildMermaidShellDiorama,
+  buildStarlightCampDiorama
+} from './dioramasExpandA.js';
+import {
+  buildDeerForestBridgeDiorama,
+  buildTulipHollandDiorama,
+  buildPastelFerrisDiorama,
+  buildHerbApothecaryDiorama,
+  buildAlpineCablecarDiorama,
+  buildDolphinLagoonDiorama
+} from './dioramasExpandB.js';
+import {
+  buildPenguinPostDiorama,
+  buildGoldenPaddyDiorama,
+  buildCandyCarouselTowerDiorama,
+  buildKoalaEucalyptusDiorama,
+  buildHotSpringMonkeyDiorama
+} from './dioramasExpandC.js';
 
 function flatMat(color, opts = {}) {
   return new THREE.MeshStandardMaterial({
@@ -217,31 +239,46 @@ function buildHardcoverBook(options = {}) {
   lCover.castShadow = true; lCover.receiveShadow = true;
   leftWing.add(lCover);
 
-  const lPages = new THREE.Mesh(new THREE.BoxGeometry(pageW, pageH, pageD), [
-    pageEdgeMat, pageEdgeMat, leftPageMat, pageEdgeMat, pageEdgeMat, pageEdgeMat
-  ]);
+  const lPages = new THREE.Mesh(new THREE.BoxGeometry(pageW, pageH, pageD), pageEdgeMat);
   lPages.position.set(-pageW / 2 - 0.02, 0, 0);
   lPages.castShadow = true; lPages.receiveShadow = true;
   leftWing.add(lPages);
+
+  // 左书页独立贴图面片（rotation.x = -Math.PI/2 保证 100% 正向从左到右阅读！）
+  const lPageDecal = new THREE.Mesh(new THREE.PlaneGeometry(pageW - 0.01, pageD - 0.01), leftPageMat);
+  lPageDecal.rotation.x = -Math.PI / 2;
+  lPageDecal.position.set(-pageW / 2 - 0.02, pageH / 2 + 0.002, 0);
+  lPageDecal.receiveShadow = true;
+  leftWing.add(lPageDecal);
 
   // 右半本（绕书脊中轴 pivotY = +0.10 向上翻转 180° 精准盖在左半本上方！）
   const rightPivot = new THREE.Group();
   rightPivot.position.set(0, 0.10, 0);
 
-  // 右硬壳底面（-Y 面，翻过 180° 后变成朝上的烫金精装封面！）
-  const rCover = new THREE.Mesh(new THREE.BoxGeometry(pageW + 0.18, 0.09, pageD + 0.24), [
-    coverMat, coverMat, coverMat, embossedCoverMat, coverMat, coverMat
-  ]);
+  const rCover = new THREE.Mesh(new THREE.BoxGeometry(pageW + 0.18, 0.09, pageD + 0.24), coverMat);
   rCover.position.set((pageW + 0.12) / 2, -0.24, 0);
   rCover.castShadow = true; rCover.receiveShadow = true;
   rightPivot.add(rCover);
 
-  const rPages = new THREE.Mesh(new THREE.BoxGeometry(pageW, pageH, pageD), [
-    pageEdgeMat, pageEdgeMat, rightPageMat, pageEdgeMat, pageEdgeMat, pageEdgeMat
-  ]);
+  // 合书后朝上的烫金硬壳封面独立面片（精确数学证明：rotation(PI/2, PI, 0, 'YXZ') 在 rightPivot 翻转 180° 后 100% 正向可读、与内页方向一致！）
+  const frontCoverDecal = new THREE.Mesh(new THREE.PlaneGeometry(pageW + 0.16, pageD + 0.22), embossedCoverMat);
+  frontCoverDecal.rotation.order = 'YXZ';
+  frontCoverDecal.rotation.set(Math.PI / 2, Math.PI, 0);
+  frontCoverDecal.position.set((pageW + 0.12) / 2, -0.288, 0);
+  frontCoverDecal.receiveShadow = true;
+  rightPivot.add(frontCoverDecal);
+
+  const rPages = new THREE.Mesh(new THREE.BoxGeometry(pageW, pageH, pageD), pageEdgeMat);
   rPages.position.set(pageW / 2 + 0.02, -0.10, 0);
   rPages.castShadow = true; rPages.receiveShadow = true;
   rightPivot.add(rPages);
+
+  // 右书页独立贴图面片（100% 正向可读！）
+  const rPageDecal = new THREE.Mesh(new THREE.PlaneGeometry(pageW - 0.01, pageD - 0.01), rightPageMat);
+  rPageDecal.rotation.x = -Math.PI / 2;
+  rPageDecal.position.set(pageW / 2 + 0.02, 0.002, 0);
+  rPageDecal.receiveShadow = true;
+  rightPivot.add(rPageDecal);
 
   // 中央硬壳书脊 + 细金书签线
   const spine = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, pageD + 0.24), coverMat);
@@ -1150,11 +1187,11 @@ function buildMusicBoxCarouselDiorama() {
 }
 
 const DIORAMA_BUILDERS = {
-  // 0–1 岁 · Lv.1 蒙氏黑白红视觉追视启蒙 4 册
-  infant_sun_moon:    { coverColor: 0x1a1a1c, coverHexStr: '#1A1A1C', build: buildInfantSunMoonDiorama },
-  infant_whale:       { coverColor: 0x1a1a1c, coverHexStr: '#1A1A1C', build: buildInfantWhaleDiorama },
-  infant_ladybug:     { coverColor: 0x8f221c, coverHexStr: '#8F221C', build: buildInfantLadybugDiorama },
-  infant_bear_blocks: { coverColor: 0x1a1a1c, coverHexStr: '#1A1A1C', build: buildInfantBearBlocksDiorama },
+  // 0–1 岁 · Lv.1 童真暖色启蒙 4 册（严禁黑色！）
+  infant_sun_moon:    { coverColor: 0x3b6e8c, coverHexStr: '#3B6E8C', build: buildInfantSunMoonDiorama },
+  infant_whale:       { coverColor: 0x3a7ca5, coverHexStr: '#3A7CA5', build: buildInfantWhaleDiorama },
+  infant_ladybug:     { coverColor: 0x2f6b53, coverHexStr: '#2F6B53', build: buildInfantLadybugDiorama },
+  infant_bear_blocks: { coverColor: 0x8f5b38, coverHexStr: '#8F5B38', build: buildInfantBearBlocksDiorama },
   // 已精雕旗舰 01–06
   carousel:        { coverColor: 0x6b2f44, coverHexStr: '#6B2F44', build: buildMusicBoxCarouselDiorama },
   glasshouse:      { coverColor: 0x264a3e, coverHexStr: '#264A3E', build: buildGlasshouseWeddingDiorama },
@@ -1165,7 +1202,6 @@ const DIORAMA_BUILDERS = {
   // 精雕 Wave 2 · 四季自然与生活美学 07–12
   sakura_bridge:   { coverColor: 0x7b3346, coverHexStr: '#7B3346', build: buildSakuraBridgeDiorama },
   sunflower_mill:  { coverColor: 0x6f5522, coverHexStr: '#6F5522', build: buildSunflowerMillDiorama },
-  maple_treehouse: { coverColor: 0x6e3226, coverHexStr: '#6E3226', build: buildMapleTreehouseDiorama },
   snow_cabin:      { coverColor: 0x2c475c, coverHexStr: '#2C475C', build: buildSnowCabinDiorama },
   teahouse_garden: { coverColor: 0x294c48, coverHexStr: '#294C48', build: buildTeahouseGardenDiorama },
   flower_cart:     { coverColor: 0x7d3b4d, coverHexStr: '#7D3B4D', build: buildFlowerCartDiorama },
@@ -1188,8 +1224,26 @@ const DIORAMA_BUILDERS = {
   venice_canal:    { coverColor: 0x25575c, coverHexStr: '#25575C', build: buildVeniceCanalDiorama },
   nordic_aurora:   { coverColor: 0x1e394d, coverHexStr: '#1E394D', build: buildNordicAuroraDiorama },
   desert_oasis:    { coverColor: 0x7a4f28, coverHexStr: '#7A4F28', build: buildDesertOasisDiorama },
-  lantern_street:  { coverColor: 0x6e2320, coverHexStr: '#6E2320', build: buildLanternStreetDiorama },
-  castle_clock:    { coverColor: 0x293b5c, coverHexStr: '#293B5C', build: buildCastleClockDiorama }
+  lantern_street:      { coverColor: 0x6e2320, coverHexStr: '#6E2320', build: buildLanternStreetDiorama },
+  castle_clock:        { coverColor: 0x293b5c, coverHexStr: '#293B5C', build: buildCastleClockDiorama },
+  // 扩展精雕 31–47 册（达成全套 50 册满配！）
+  strawberry_picnic:   { coverColor: 0x8f3a4d, coverHexStr: '#8F3A4D', build: buildStrawberryPicnicDiorama },
+  cloud_rainbow_swing: { coverColor: 0x4b7ea1, coverHexStr: '#4B7EA1', build: buildCloudRainbowSwingDiorama },
+  fox_mushroom_tea:    { coverColor: 0x8a3d33, coverHexStr: '#8A3D33', build: buildFoxMushroomTeaDiorama },
+  gingerbread_cocoa:   { coverColor: 0x7d4c30, coverHexStr: '#7D4C30', build: buildGingerbreadCocoaDiorama },
+  mermaid_shell:       { coverColor: 0x3b7a85, coverHexStr: '#3B7A85', build: buildMermaidShellDiorama },
+  starlight_camp:      { coverColor: 0x345e4a, coverHexStr: '#345E4A', build: buildStarlightCampDiorama },
+  deer_forest_bridge:  { coverColor: 0x2f5e42, coverHexStr: '#2F5E42', build: buildDeerForestBridgeDiorama },
+  tulip_holland:       { coverColor: 0x3b6c88, coverHexStr: '#3B6C88', build: buildTulipHollandDiorama },
+  pastel_ferris:       { coverColor: 0x7c4a6b, coverHexStr: '#7C4A6B', build: buildPastelFerrisDiorama },
+  herb_apothecary:     { coverColor: 0x5c4b7a, coverHexStr: '#5C4B7A', build: buildHerbApothecaryDiorama },
+  alpine_cablecar:     { coverColor: 0x355c7a, coverHexStr: '#355C7A', build: buildAlpineCablecarDiorama },
+  dolphin_lagoon:      { coverColor: 0x2b7388, coverHexStr: '#2B7388', build: buildDolphinLagoonDiorama },
+  penguin_post:        { coverColor: 0x346285, coverHexStr: '#346285', build: buildPenguinPostDiorama },
+  golden_paddy:        { coverColor: 0x80662a, coverHexStr: '#80662A', build: buildGoldenPaddyDiorama },
+  candy_carousel_tower:{ coverColor: 0x8c4b62, coverHexStr: '#8C4B62', build: buildCandyCarouselTowerDiorama },
+  koala_eucalyptus:    { coverColor: 0x3d6e5e, coverHexStr: '#3D6E5E', build: buildKoalaEucalyptusDiorama },
+  hot_spring_monkey:   { coverColor: 0x5e4a38, coverHexStr: '#5E4A38', build: buildHotSpringMonkeyDiorama }
 };
 
 export function mountPopupBook3D(container, options = {}) {
@@ -1296,7 +1350,24 @@ export function mountPopupBook3D(container, options = {}) {
     stageRoot.add(currentBook.bookRoot);
 
     const built = spec.build();
-    currentDiorama = built.root;
+    // 全局 3D 越界防呆护栏：强制所有立体场景严格收束在书页安全印刷框内（绝不超出书页或遮挡印刷文字！）
+    const containerGroup = new THREE.Group();
+    containerGroup.add(built.root);
+    built.root.updateMatrixWorld(true);
+    const bbox = new THREE.Box3().setFromObject(built.root);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    bbox.getSize(size);
+    bbox.getCenter(center);
+    const maxSafeW = 5.95; // 书页双面总宽 7.70，左右留足 0.88 奶油边距
+    const maxSafeD = 3.28; // 书页总深 4.90，前方保留 1.15 印刷标题区、后方留足 0.47 边距
+    const scaleX = size.x > maxSafeW ? maxSafeW / size.x : 1;
+    const scaleZ = size.z > maxSafeD ? maxSafeD / size.z : 1;
+    const fitScale = Math.min(1, scaleX, scaleZ);
+    built.root.scale.multiplyScalar(fitScale);
+    built.root.position.set(-center.x * fitScale, 0, (-center.z * fitScale) - 0.16);
+
+    currentDiorama = containerGroup;
     currentDiorama.position.y = 0.105;
     currentAnimRefs = built.animRefs || {};
     stageRoot.add(currentDiorama);

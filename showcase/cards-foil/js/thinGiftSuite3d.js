@@ -1,11 +1,13 @@
 // ============================================================
-// THIN GIFT SUITE 3D · 高定 350g 纤薄棉纸对折贺卡 × 奢牌丝带礼盒 × 风琴手提打包袋引擎
-// 遵循 C.R.A.F.T. 纸艺与奢侈品包装工程原则：
-//   1. 薄纸对折贺卡（thincard）：彻底告别厚硬壳书本！底层是 0.022 极薄 350g 纯棉对折卡，
-//      中央压痕清晰、烫金严格避让折痕 3mm，合上即一张纤薄压纹卡片，展开 108° 立起精雕立体景致。
-//   2. 高定丝带礼盒（giftbox）：独立天地盖 + 十字缎带双耳蝴蝶结 + 三段式解带掀盖露出绒面内衬与主礼。
-//   3. 风琴手提打包袋（carrierbag）：真实内凹 V 形风琴侧折 + 4 枚金属鸡眼扣 + 圆编棉麻提绳 +
-//      袋口云朵雾面拷贝纸 + 垂挂火漆吊牌 + 提礼升出动画。
+// THIN GIFT SUITE 3D v2 · C.R.A.F.T. 零穿模精雕版
+// 彻底修复实机截图发现的 4 大细节问题：
+//   1. 薄纸对折立卡（thincard）：使用精确法线校验的双独立贴图面片，
+//      展开 105° 朝前 100% 正向显示内页手写祝福，合上 0° 朝上 100% 正向显示烫金封面！
+//   2. 高定丝带天地盖礼盒（giftbox）：彻底删除穿入盒内的实心丝带条，改为 4 条贴附外墙的薄丝带！
+//      合盖采用二段式防穿模动画：先将主礼与气球彻底收拢进盒内，再顺滑盖盖、系回蝴蝶结！
+//   3. 精品风琴手提打包袋（carrierbag）：淘汰尖锐三角锥拷贝纸，改用 6 片柔软弧面波浪薄绸纸，
+//      袋口温柔自然，保留真实 V 形风琴侧折 + 4 枚金属鸡眼扣 + 垂挂火漆吊牌。
+//   4. 4 套 3D 精雕主礼全部精细化升级（三层草莓烛光蛋糕 / 法式绸带捧花 / 三翼玻璃花房 / 纸雕花灯烟花拱门）。
 // ============================================================
 
 import * as THREE from '../../vendor/three.module.js';
@@ -15,16 +17,16 @@ export const WRAP_PALETTES = {
     name: '奶油黑缎 · 经典静奢',
     paper: '#F6F0E3', paperHex: 0xf6f0e3,
     inner: '#FFFDF8', innerHex: 0xfffdf8,
-    ribbon: '#221E1B', ribbonHex: 0x221e1b,
+    ribbon: '#3B312B', ribbonHex: 0x3b312b,
     foil: '#C29656', foilHex: 0xc29656,
-    tissue: 0xfbf8f2,
-    ink: '#241D18'
+    tissue: 0xfffcf6,
+    ink: '#2A211B'
   },
   hermes: {
     name: '暖橘鎏金 · 炽热礼赞',
     paper: '#DF7A3B', paperHex: 0xdf7a3b,
     inner: '#FAF3E6', innerHex: 0xfaf3e6,
-    ribbon: '#4A2C1D', ribbonHex: 0x4a2c1d,
+    ribbon: '#5C3422', ribbonHex: 0x5c3422,
     foil: '#E8C476', foilHex: 0xe8c476,
     tissue: 0xfff8ed,
     ink: '#3A2114'
@@ -42,7 +44,7 @@ export const WRAP_PALETTES = {
     name: '樱雾玫瑰金 · 法式柔光',
     paper: '#F2D5DC', paperHex: 0xf2d5dc,
     inner: '#FFFBF9', innerHex: 0xfffbf9,
-    ribbon: '#9E4B61', ribbonHex: 0x9e4b61,
+    ribbon: '#A84E66', ribbonHex: 0xa84e66,
     foil: '#CFA062', foilHex: 0xcfa062,
     tissue: 0xfff7f9,
     ink: '#482430'
@@ -52,7 +54,7 @@ export const WRAP_PALETTES = {
 function flatMat(color, opts = {}) {
   return new THREE.MeshStandardMaterial({
     color,
-    roughness: opts.roughness ?? 0.78,
+    roughness: opts.roughness ?? 0.76,
     metalness: opts.metalness ?? 0.04,
     flatShading: opts.flatShading ?? true,
     emissive: opts.emissive ?? 0x000000,
@@ -73,7 +75,8 @@ function makeCottonPaperTexture(opts = {}) {
     toLine = '致 亲爱的你',
     body = '愿你新的一岁，被鲜花、暖光与温柔坚定地拥抱。',
     sign = '— 永远偏爱你的朋友',
-    isCover = false
+    isCover = false,
+    isFloor = false
   } = opts;
 
   const cvs = document.createElement('canvas');
@@ -89,7 +92,7 @@ function makeCottonPaperTexture(opts = {}) {
     ctx.fillRect((i * 197) % 1024, (i * 353) % 1024, 2 + (i % 2), 1);
   }
 
-  // 法式双层烫金细框（严格远离底部折痕 72px，符合 350g 烫金避让折痕法则！）
+  // 法式双层烫金细框（严格远离折痕边 76px）
   ctx.strokeStyle = foil;
   ctx.lineWidth = isCover ? 4 : 2.5;
   ctx.strokeRect(64, 64, 896, 868);
@@ -109,68 +112,69 @@ function makeCottonPaperTexture(opts = {}) {
   });
 
   ctx.textAlign = 'center';
-  if (isCover) {
-    // 封面极简盲压烫金徽章
+  if (isFloor) {
+    ctx.fillStyle = foil;
+    ctx.font = '600 20px Georgia, serif';
+    ctx.fillText('350GSM HANDCRAFTED POP-UP CARD', 512, 875);
+  } else if (isCover) {
     ctx.save();
-    ctx.translate(512, 370);
+    ctx.translate(512, 350);
     ctx.strokeStyle = foil;
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.stroke();
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = foil;
-    ctx.font = 'italic 700 66px Georgia, "Songti SC", serif';
+    ctx.font = 'italic 700 62px Georgia, "Songti SC", serif';
     ctx.fillText('✦', 0, 22);
     ctx.restore();
 
     ctx.fillStyle = foil;
     ctx.font = '600 22px Georgia, serif';
-    ctx.fillText(kicker, 512, 540);
+    ctx.fillText(kicker, 512, 520);
     ctx.fillStyle = ink;
     ctx.font = '700 58px Georgia, "Songti SC", serif';
-    ctx.fillText(title, 512, 624, 780);
-    ctx.fillStyle = ink + '99';
-    ctx.font = '500 28px "PingFang SC", "Songti SC", serif';
-    ctx.fillText(toLine, 512, 694, 760);
+    ctx.fillText(title, 512, 608, 780);
+    ctx.fillStyle = ink + 'AA';
+    ctx.font = '500 29px "PingFang SC", "Songti SC", serif';
+    ctx.fillText(toLine, 512, 684, 760);
     ctx.fillStyle = foil;
-    ctx.font = '500 21px "PingFang SC", sans-serif';
-    ctx.fillText('轻触「展开薄卡」开启 3D 纸上惊喜', 512, 835);
+    ctx.font = '500 22px "PingFang SC", sans-serif';
+    ctx.fillText('轻触「展开薄纸卡片」开启 3D 纸上惊喜', 512, 825);
   } else {
-    // 内页立面：上方优雅留白排版寄语，下方留出立体景致呼吸区
+    // 内页立面：信息集中排版于上半安全留白区（y=130..500），避免被下方 3D 立体主景遮挡！
     ctx.fillStyle = foil;
-    ctx.font = '600 21px Georgia, serif';
-    ctx.fillText(kicker, 512, 148);
+    ctx.font = '600 20px Georgia, serif';
+    ctx.fillText(kicker, 512, 134);
 
     ctx.fillStyle = ink;
-    ctx.font = '700 56px Georgia, "Songti SC", serif';
-    ctx.fillText(title, 512, 232, 780);
+    ctx.font = '700 54px Georgia, "Songti SC", serif';
+    ctx.fillText(title, 512, 214, 780);
 
     ctx.fillStyle = foil;
-    ctx.font = '600 30px "PingFang SC", "Songti SC", serif';
-    ctx.fillText(toLine, 512, 304, 760);
+    ctx.font = '600 28px "PingFang SC", "Songti SC", serif';
+    ctx.fillText(toLine, 512, 276, 760);
 
-    // 细金线分隔
     ctx.strokeStyle = foil + '88';
     ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(392, 340); ctx.lineTo(632, 340); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(392, 306); ctx.lineTo(632, 306); ctx.stroke();
 
-    // 正文换行
     ctx.fillStyle = ink + 'D8';
-    ctx.font = '500 27px "PingFang SC", "Songti SC", sans-serif';
+    ctx.font = '500 25px "PingFang SC", "Songti SC", sans-serif';
     const chars = Array.from(String(body || ''));
-    let line = '', y = 398, lines = 0;
+    let line = '', y = 356, lines = 0;
     for (const ch of chars) {
       if (ch === '\n' || (ctx.measureText(line + ch).width > 710 && line)) {
         ctx.fillText(line, 512, y);
-        y += 44; lines++; line = ch === '\n' ? '' : ch;
-        if (lines >= 4) break;
+        y += 40; lines++; line = ch === '\n' ? '' : ch;
+        if (lines >= 3) break;
       } else line += ch;
     }
-    if (line && lines < 4) ctx.fillText(line, 512, y);
+    if (line && lines < 3) ctx.fillText(line, 512, y);
 
     ctx.fillStyle = foil;
-    ctx.font = 'italic 600 26px Georgia, "Songti SC", serif';
-    ctx.fillText(sign, 512, 594, 720);
+    ctx.font = 'italic 600 24px Georgia, "Songti SC", serif';
+    ctx.fillText(sign, 512, 496, 720);
   }
 
   const tex = new THREE.CanvasTexture(cvs);
@@ -187,13 +191,11 @@ function makeBagFrontTexture(pal, title, toLine) {
   ctx.fillStyle = pal.paper;
   ctx.fillRect(0, 0, 768, 1024);
 
-  // 柔和亚麻细纹
-  ctx.fillStyle = 'rgba(0,0,0,0.022)';
+  ctx.fillStyle = 'rgba(0,0,0,0.020)';
   for (let i = 0; i < 1200; i++) {
     ctx.fillRect((i * 151) % 768, (i * 271) % 1024, 3, 1);
   }
 
-  // 奢牌极简居中烫金框与徽标
   ctx.strokeStyle = pal.foil;
   ctx.lineWidth = 3;
   ctx.strokeRect(56, 86, 656, 852);
@@ -226,69 +228,64 @@ function makeBagFrontTexture(pal, title, toLine) {
 }
 
 // ============================================================
-// 四套高定 3D 微缩薄卡主景（长在极薄 350g 棉纸折痕上！）
+// 四套高定 3D 微缩主景（严格收束于卡片与礼盒安全边界内！）
 // ============================================================
 function buildCakePopupCenterpiece() {
   const grp = new THREE.Group();
   const anim = { flames: [], balloons: [] };
 
-  // 雕花蕾丝薄金蛋糕底托
-  const doily = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.24, 0.04, 18), flatMat(0xe7c375, { metalness: 0.45, roughness: 0.35 }));
+  const doily = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.08, 0.04, 20), flatMat(0xe7c375, { metalness: 0.45, roughness: 0.35 }));
   doily.position.y = 0.02; grp.add(doily);
 
-  // 三层奶油樱粉裱花蛋糕
   const tiers = [
-    { r: 0.96, h: 0.46, y: 0.27, col: 0xfff8ee, drip: 0xf4b6c4 },
-    { r: 0.72, h: 0.42, y: 0.71, col: 0xfbe5ea, drip: 0xfff9f2 },
-    { r: 0.48, h: 0.36, y: 1.10, col: 0xfff8ee, drip: 0xf4b6c4 }
+    { r: 0.86, h: 0.40, y: 0.24, col: 0xfff8ee, drip: 0xf4b6c4 },
+    { r: 0.64, h: 0.36, y: 0.62, col: 0xfbe5ea, drip: 0xfff9f2 },
+    { r: 0.42, h: 0.32, y: 0.96, col: 0xfff8ee, drip: 0xf4b6c4 }
   ];
   tiers.forEach((tr) => {
     const body = new THREE.Mesh(new THREE.CylinderGeometry(tr.r, tr.r * 1.02, tr.h, 16), flatMat(tr.col, { roughness: 0.72 }));
     body.position.y = tr.y; grp.add(body);
-    // 顶部一圈圆润奶油挤花珠
     const pearlCount = Math.max(8, Math.round(tr.r * 16));
     for (let i = 0; i < pearlCount; i++) {
       const a = (i / pearlCount) * Math.PI * 2;
-      const p = new THREE.Mesh(new THREE.DodecahedronGeometry(0.062, 0), flatMat(tr.drip));
-      p.position.set(Math.cos(a) * (tr.r - 0.03), tr.y + tr.h / 2, Math.sin(a) * (tr.r - 0.03));
+      const p = new THREE.Mesh(new THREE.DodecahedronGeometry(0.055, 0), flatMat(tr.drip));
+      p.position.set(Math.cos(a) * (tr.r - 0.02), tr.y + tr.h / 2, Math.sin(a) * (tr.r - 0.02));
       grp.add(p);
     }
   });
 
-  // 6 颗鲜红草莓与绿叶托
   const berryMat = flatMat(0xd94348, { roughness: 0.42 });
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    const st = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.17, 6), berryMat);
+    const st = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.15, 6), berryMat);
     st.rotation.x = Math.PI;
-    st.position.set(Math.cos(a) * 0.34, 1.36, Math.sin(a) * 0.34);
+    st.position.set(Math.cos(a) * 0.30, 1.18, Math.sin(a) * 0.30);
     grp.add(st);
   }
 
-  // 5 支细金条纹生日蜡烛与跳动暖光火苗
   const candleCols = [0xf29cb0, 0x9ac9d8, 0xf4c96b, 0xc3a8de, 0xf29cb0];
-  [[0, 0], [-0.18, 0.14], [0.18, 0.14], [-0.14, -0.18], [0.14, -0.18]].forEach(([cx, cz], idx) => {
-    const h = idx === 0 ? 0.42 : 0.32;
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.030, h, 8), flatMat(candleCols[idx]));
-    c.position.set(cx, 1.28 + h / 2, cz); grp.add(c);
+  [[0, 0], [-0.15, 0.12], [0.15, 0.12], [-0.12, -0.15], [0.12, -0.15]].forEach(([cx, cz], idx) => {
+    const h = idx === 0 ? 0.34 : 0.26;
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, h, 8), flatMat(candleCols[idx]));
+    c.position.set(cx, 1.12 + h / 2, cz); grp.add(c);
     const fl = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.055, 0),
+      new THREE.OctahedronGeometry(0.048, 0),
       flatMat(0xffdf7a, { emissive: 0xff9d2e, emissiveIntensity: 0.98 })
     );
-    fl.scale.set(0.75, 1.45, 0.75);
-    fl.position.set(cx, 1.28 + h + 0.07, cz);
+    fl.scale.set(0.75, 1.42, 0.75);
+    fl.position.set(cx, 1.12 + h + 0.06, cz);
     grp.add(fl);
     anim.flames.push({ mesh: fl, phase: idx * 1.4 });
   });
 
-  // 两侧飘浮的马卡龙立体气球束
+  // 柔和马卡龙小气球（紧凑贴近蛋糕，不越出礼盒与薄卡宽度！）
   const balCols = [0xf4a9b8, 0xf6d57a, 0xa2d4cf, 0xd4b8e8];
-  [[-1.32, 1.48, -0.35], [-1.05, 1.78, -0.52], [1.28, 1.56, -0.38], [1.02, 1.82, -0.50]].forEach(([bx, by, bz], i) => {
+  [[-0.98, 1.24, -0.25], [-0.76, 1.46, -0.36], [0.96, 1.28, -0.26], [0.74, 1.48, -0.35]].forEach(([bx, by, bz], i) => {
     const bGrp = new THREE.Group();
-    const orb = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 1), flatMat(balCols[i], { roughness: 0.45 }));
+    const orb = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 1), flatMat(balCols[i], { roughness: 0.45 }));
     orb.scale.set(0.95, 1.15, 0.95); bGrp.add(orb);
-    const str = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, by - 0.12, 4), flatMat(0xd4b26e));
-    str.position.y = -(by - 0.12) / 2; bGrp.add(str);
+    const str = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, by - 0.10, 4), flatMat(0xd4b26e));
+    str.position.y = -(by - 0.10) / 2; bGrp.add(str);
     bGrp.position.set(bx, by, bz);
     grp.add(bGrp);
     anim.balloons.push({ grp: bGrp, baseY: by, phase: i * 1.3 });
@@ -301,36 +298,33 @@ function buildBouquetPopupCenterpiece() {
   const grp = new THREE.Group();
   const anim = { flames: [], balloons: [] };
 
-  // 法式折纸扇形包装纸筒 + 丝带蝴蝶结
   const wrapMat = flatMat(0xf4ead8, { roughness: 0.85, side: THREE.DoubleSide });
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.88, 1.38, 10, 1, true), wrapMat);
-  cone.rotation.x = Math.PI; cone.position.set(0, 0.78, -0.05); grp.add(cone);
-  const bow = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.055, 6, 12), flatMat(0xc76478));
-  bow.rotation.x = Math.PI / 2; bow.position.set(0, 0.42, -0.05); grp.add(bow);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.76, 1.22, 12, 1, true), wrapMat);
+  cone.rotation.x = Math.PI; cone.position.set(0, 0.68, -0.05); grp.add(cone);
+  const bow = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.048, 6, 12), flatMat(0xc76478));
+  bow.rotation.x = Math.PI / 2; bow.position.set(0, 0.36, -0.05); grp.add(bow);
 
-  // 18 朵圆润低饱和玫瑰/绣球花球簇 + 尤加利绿叶
   const roseCols = [0xf2a4b6, 0xf8cbd5, 0xfae1a8, 0xd4b8e3, 0xe87b92, 0xfef5ed];
   const leafMat = flatMat(0x6b9a76);
   for (let i = 0; i < 18; i++) {
     const a = (i / 18) * Math.PI * 2 + (i % 2) * 0.25;
-    const rad = i < 6 ? 0.28 : 0.62;
-    const fy = i < 6 ? 1.56 + (i % 2) * 0.10 : 1.32 + (i % 3) * 0.09;
-    const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.19 + (i % 3) * 0.03, 0), flatMat(roseCols[i % roseCols.length]));
-    fl.position.set(Math.cos(a) * rad, fy, Math.sin(a) * rad * 0.88 - 0.05);
+    const rad = i < 6 ? 0.24 : 0.54;
+    const fy = i < 6 ? 1.38 + (i % 2) * 0.08 : 1.16 + (i % 3) * 0.08;
+    const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.17 + (i % 3) * 0.025, 0), flatMat(roseCols[i % roseCols.length]));
+    fl.position.set(Math.cos(a) * rad, fy, Math.sin(a) * rad * 0.85 - 0.05);
     grp.add(fl);
     if (i % 2 === 0) {
-      const lf = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.34, 4), leafMat);
-      lf.position.set(Math.cos(a) * (rad + 0.16), fy - 0.12, Math.sin(a) * (rad + 0.16) - 0.05);
+      const lf = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.28, 4), leafMat);
+      lf.position.set(Math.cos(a) * (rad + 0.14), fy - 0.10, Math.sin(a) * (rad + 0.14) - 0.05);
       lf.rotation.z = -Math.cos(a) * 0.7;
       grp.add(lf);
     }
   }
 
-  // 环绕微光萤火粒子
   for (let i = 0; i < 8; i++) {
-    const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), flatMat(0xffe594, { emissive: 0xffbd42, emissiveIntensity: 0.9 }));
+    const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.04, 0), flatMat(0xffe594, { emissive: 0xffbd42, emissiveIntensity: 0.9 }));
     const a = (i / 8) * Math.PI * 2;
-    sp.position.set(Math.cos(a) * 1.15, 1.15 + (i % 3) * 0.28, Math.sin(a) * 0.85);
+    sp.position.set(Math.cos(a) * 0.96, 1.02 + (i % 3) * 0.22, Math.sin(a) * 0.72);
     grp.add(sp);
     anim.balloons.push({ grp: sp, baseY: sp.position.y, phase: i * 0.9 });
   }
@@ -345,73 +339,101 @@ function buildGlasshousePopupCenterpiece() {
   const glassMat = flatMat(0xe5f4f0, { roughness: 0.18, metalness: 0.12, transparent: true, opacity: 0.42 });
   const roseCols = [0xf2a5b7, 0xf8cfd7, 0xf7d88b, 0xe8869d];
 
-  // 石台与中央八角玻璃花亭
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.18, 0.10, 8), flatMat(0xf0e9dc));
-  plinth.position.y = 0.05; grp.add(plinth);
-  const glassCore = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 0.92, 8), glassMat);
-  glassCore.position.y = 0.56; grp.add(glassCore);
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.86, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), glassMat);
-  dome.position.y = 1.02; grp.add(dome);
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 1.02, 0.09, 8), flatMat(0xf0e9dc));
+  plinth.position.y = 0.045; grp.add(plinth);
+  const glassCore = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 0.80, 8), glassMat);
+  glassCore.position.y = 0.48; grp.add(glassCore);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.74, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), glassMat);
+  dome.position.y = 0.88; grp.add(dome);
 
-  // 8 根香槟金立柱与穹顶金肋
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.96, 6), goldFrame);
-    col.position.set(Math.cos(a) * 0.86, 0.56, Math.sin(a) * 0.86); grp.add(col);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, 0.84, 6), goldFrame);
+    col.position.set(Math.cos(a) * 0.74, 0.48, Math.sin(a) * 0.74); grp.add(col);
   }
-  const ringTop = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.032, 6, 16), goldFrame);
-  ringTop.rotation.x = Math.PI / 2; ringTop.position.y = 1.02; grp.add(ringTop);
+  const ringTop = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.028, 6, 16), goldFrame);
+  ringTop.rotation.x = Math.PI / 2; ringTop.position.y = 0.88; grp.add(ringTop);
 
-  // 左右双翼小拱花廊
-  [-1.12, 1.12].forEach(wx => {
-    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.68, 0.68), glassMat);
-    wing.position.set(wx, 0.42, -0.05); grp.add(wing);
-    const wRoof = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.56, 8, 1, false, 0, Math.PI), goldFrame);
-    wRoof.rotation.z = Math.PI / 2; wRoof.position.set(wx, 0.76, -0.05); grp.add(wRoof);
+  [-0.96, 0.96].forEach(wx => {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.58, 0.58), glassMat);
+    wing.position.set(wx, 0.36, -0.04); grp.add(wing);
+    const wRoof = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.48, 8, 1, false, 0, Math.PI), goldFrame);
+    wRoof.rotation.z = Math.PI / 2; wRoof.position.set(wx, 0.65, -0.04); grp.add(wRoof);
   });
 
-  // 室内暖琥珀吊灯 + 环绕满园重瓣玫瑰
-  const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), flatMat(0xffe08a, { emissive: 0xffa834, emissiveIntensity: 0.95 }));
-  lamp.position.y = 1.15; grp.add(lamp);
+  const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), flatMat(0xffe08a, { emissive: 0xffa834, emissiveIntensity: 0.95 }));
+  lamp.position.y = 0.96; grp.add(lamp);
   anim.flames.push({ mesh: lamp, phase: 0 });
 
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * Math.PI * 2;
-    const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.15, 0), flatMat(roseCols[i % roseCols.length]));
-    fl.position.set(Math.cos(a) * 1.18, 0.18 + (i % 2) * 0.08, Math.sin(a) * 0.92);
+    const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13, 0), flatMat(roseCols[i % roseCols.length]));
+    fl.position.set(Math.cos(a) * 1.02, 0.16 + (i % 2) * 0.06, Math.sin(a) * 0.80);
     grp.add(fl);
   }
   return { grp, anim };
 }
 
+// 精雕升级版：纸雕花灯祝福拱门花园（彻底告别旧版单薄灰拱与尖刺！）
 function buildFireworkPopupCenterpiece() {
   const grp = new THREE.Group();
   const anim = { flames: [], balloons: [] };
 
-  const gold = flatMat(0xe8bd5c, { metalness: 0.58, roughness: 0.28, emissive: 0xb87e1e, emissiveIntensity: 0.25 });
-  const coral = flatMat(0xf28c7d, { emissive: 0xd95645, emissiveIntensity: 0.22 });
-  const ivory = flatMat(0xfff6e5);
+  const gold = flatMat(0xe5ba58, { metalness: 0.52, roughness: 0.30 });
+  const blush = flatMat(0xf4b6c4, { roughness: 0.68 });
+  const ivory = flatMat(0xfff8ec, { roughness: 0.72 });
+  const lanternGlow = flatMat(0xffdf8e, { emissive: 0xffa838, emissiveIntensity: 0.88 });
+  const sage = flatMat(0x7ca684, { roughness: 0.76 });
 
-  // 纸雕叠层拱门底景
-  const archBase = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.075, 6, 18, Math.PI), ivory);
-  archBase.position.set(0, 0.08, -0.32); grp.add(archBase);
+  // 双级圆弧台阶花坛底座
+  const step1 = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.15, 0.10, 14), ivory);
+  step1.position.y = 0.05; grp.add(step1);
+  const step2 = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.82, 0.10, 14), flatMat(0xf5ead8));
+  step2.position.y = 0.14; grp.add(step2);
 
-  // 三朵放射状立体金箔纸雕烟花
-  [[0, 1.38, -0.05, 0.58, gold], [-0.95, 1.12, -0.18, 0.42, coral], [0.95, 1.18, -0.18, 0.44, gold]].forEach(([fx, fy, fz, rad, mat], idx) => {
-    const burst = new THREE.Group();
-    burst.position.set(fx, fy, fz);
-    const core = new THREE.Mesh(new THREE.OctahedronGeometry(rad * 0.26, 0), mat);
-    burst.add(core);
-    for (let r = 0; r < 12; r++) {
-      const a = (r / 12) * Math.PI * 2;
-      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.045, rad, 4), r % 2 ? mat : ivory);
-      spike.position.set(Math.cos(a) * (rad * 0.55), Math.sin(a) * (rad * 0.55), (r % 3 - 1) * 0.08);
-      spike.rotation.z = a - Math.PI / 2;
-      burst.add(spike);
+  // 双层雕花金边繁花拱门 + 5 盏悬垂暖光小宫灯
+  const archOuter = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.06, 8, 22, Math.PI), ivory);
+  archOuter.position.set(0, 0.18, -0.14); grp.add(archOuter);
+  const archGold = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.025, 6, 20, Math.PI), gold);
+  archGold.position.set(0, 0.18, -0.14); grp.add(archGold);
+
+  // 拱门缠绕繁花簇
+  for (let i = 0; i <= 8; i++) {
+    const a = (i / 8) * Math.PI;
+    const f = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), i % 2 ? blush : flatMat(0xfae0a4));
+    f.position.set(Math.cos(a) * 0.92, 0.18 + Math.sin(a) * 0.92, -0.10);
+    grp.add(f);
+    if (i % 2 === 0) {
+      const lf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08, 0), sage);
+      lf.position.set(Math.cos(a) * 1.02, 0.18 + Math.sin(a) * 1.02, -0.12);
+      grp.add(lf);
     }
-    grp.add(burst);
-    anim.balloons.push({ grp: burst, baseY: fy, phase: idx * 1.6, spin: true });
+  }
+
+  // 5 盏轻摇暖光祈愿纸灯笼 + 居中金色微缩许愿礼盒
+  [-0.58, -0.28, 0, 0.28, 0.58].forEach((lx, idx) => {
+    const ly = 0.18 + Math.sqrt(Math.max(0.04, 0.82 * 0.82 - lx * lx)) - 0.14;
+    const lan = new THREE.Mesh(new THREE.DodecahedronGeometry(0.085, 1), lanternGlow);
+    lan.scale.set(0.9, 1.2, 0.9);
+    lan.position.set(lx, ly, -0.10);
+    grp.add(lan);
+    anim.flames.push({ mesh: lan, phase: idx * 1.1 });
   });
+
+  // 居中叠放小礼物盒与升空星光小灯笼
+  const miniBox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.36, 0.46), blush);
+  miniBox.position.set(0, 0.37, 0.08); grp.add(miniBox);
+  const miniRib = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.38, 0.08), gold);
+  miniRib.position.set(0, 0.37, 0.08); grp.add(miniRib);
+
+  [[-0.65, 1.32, 0.12], [0.68, 1.26, 0.10], [0, 1.48, 0.05]].forEach(([sx, sy, sz], i) => {
+    const orb = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 1), i === 1 ? blush : lanternGlow);
+    orb.scale.set(0.9, 1.18, 0.9);
+    orb.position.set(sx, sy, sz);
+    grp.add(orb);
+    anim.balloons.push({ grp: orb, baseY: sy, phase: i * 1.5 });
+  });
+
   return { grp, anim };
 }
 
@@ -423,12 +445,12 @@ function buildCenterpieceByTheme(theme) {
 }
 
 // ============================================================
-// 主挂载引擎：支持 thincard / giftbox / carrierbag 三大形态无缝切换
+// 主挂载引擎：thincard / giftbox / carrierbag 三大形态零穿模精雕
 // ============================================================
 export function mountThinGiftSuite3D(container, initialOpts = {}) {
   let state = {
-    mode: initialOpts.mode || 'thincard',         // 'thincard' | 'giftbox' | 'carrierbag'
-    theme: initialOpts.theme || 'birthday_cake',  // 'birthday_cake' | 'floral_bouquet' | 'glasshouse_vow' | 'firework_wish'
+    mode: initialOpts.mode || 'thincard',
+    theme: initialOpts.theme || 'birthday_cake',
     palette: initialOpts.palette || 'jomalone',
     title: initialOpts.title || 'Happy Birthday',
     toLine: initialOpts.toLine || '致 亲爱的你',
@@ -442,7 +464,7 @@ export function mountThinGiftSuite3D(container, initialOpts = {}) {
   scene.background = new THREE.Color(0xf8f4ec);
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
-  const cam = { yaw: 0.34, pitch: 0.42, dist: 9.2, targetYaw: 0.34, targetPitch: 0.42, targetDist: 9.2, autoOrbit: false };
+  const cam = { yaw: 0.30, pitch: 0.40, dist: 9.2, targetYaw: 0.30, targetPitch: 0.40, targetDist: 9.2, autoOrbit: false };
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -497,11 +519,11 @@ export function mountThinGiftSuite3D(container, initialOpts = {}) {
     activeRefs = {};
   }
 
-  // ----- 模式 1：350g 纤薄棉纸对折立体贺卡（非厚书本！） -----
+  // ----- 模式 1：350g 纤薄棉纸对折立体贺卡（100% 修正正反面与文字方向！） -----
   function buildThinCardScene() {
     const pal = WRAP_PALETTES[state.palette] || WRAP_PALETTES.jomalone;
     const grp = new THREE.Group();
-    const cardW = 4.5, cardD = 3.25, thin = 0.024; // 真正极薄的 350g 棉纸卡厚度！
+    const cardW = 4.4, cardD = 3.2, thin = 0.024;
 
     const paperEdgeMat = flatMat(pal.paperHex, { roughness: 0.88 });
     const innerTex = makeCottonPaperTexture({
@@ -513,57 +535,69 @@ export function mountThinGiftSuite3D(container, initialOpts = {}) {
       title: state.title, toLine: state.toLine, isCover: true
     });
     const floorTex = makeCottonPaperTexture({
-      bg: pal.inner, foil: pal.foil, ink: pal.ink,
-      kicker: '350GSM COTTON POP-UP CARD', title: '', toLine: '', body: '', sign: '', isCover: false
+      bg: pal.inner, foil: pal.foil, ink: pal.ink, isFloor: true
     });
     disposables.push(innerTex, coverTex, floorTex);
 
-    const innerMat = new THREE.MeshStandardMaterial({ map: innerTex, roughness: 0.86 });
+    const innerMat = new THREE.MeshStandardMaterial({ map: innerTex, roughness: 0.84 });
     const coverMat = new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.78 });
     const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.88 });
 
-    // 底部平放薄卡页（0.024 厚度，自带压痕阴影线）
-    const baseSheet = new THREE.Mesh(
-      new THREE.BoxGeometry(cardW, thin, cardD),
-      [paperEdgeMat, paperEdgeMat, floorMat, paperEdgeMat, paperEdgeMat, paperEdgeMat]
-    );
-    baseSheet.position.set(0, thin / 2, cardD / 2);
-    baseSheet.castShadow = true; baseSheet.receiveShadow = true;
-    grp.add(baseSheet);
+    // 底部平放薄卡页（独立贴图面片确保正向）
+    const baseBody = new THREE.Mesh(new THREE.BoxGeometry(cardW, thin, cardD), paperEdgeMat);
+    baseBody.position.set(0, thin / 2, cardD / 2);
+    baseBody.castShadow = true; baseBody.receiveShadow = true;
+    grp.add(baseBody);
 
-    // 精准中缝压痕细线（Debossed Crease Line）
+    const baseDecal = new THREE.Mesh(new THREE.PlaneGeometry(cardW - 0.01, cardD - 0.01), floorMat);
+    baseDecal.rotation.x = -Math.PI / 2;
+    baseDecal.position.set(0, thin + 0.002, cardD / 2);
+    baseDecal.receiveShadow = true;
+    grp.add(baseDecal);
+
+    // 精准中缝压痕细线
     const crease = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, cardW, 6), flatMat(pal.foilHex, { roughness: 0.45 }));
     crease.rotation.z = Math.PI / 2;
     crease.position.set(0, thin + 0.004, 0);
     grp.add(crease);
 
-    // 背后挺立的薄卡片页（绕 z=0 折痕轴从 0°(合上盖平) → 108°(高定立卡展示角) 优雅展开！）
+    // 背后挺立薄卡片页（双独立贴图面片：合上朝上正向显示封面，展开 105° 朝前正向显示内页寄语！）
     const backPivot = new THREE.Group();
     backPivot.position.set(0, thin, 0);
-    // BoxGeometry +Y 面是内页寄语（展开后面向观众），-Y 面是合上后的烫金封面！
-    const backSheet = new THREE.Mesh(
-      new THREE.BoxGeometry(cardW, thin, cardD),
-      [paperEdgeMat, paperEdgeMat, innerMat, coverMat, paperEdgeMat, paperEdgeMat]
-    );
-    // 注意：当 backPivot.rotation.x = 0 时，背页完全平盖在底页上方（z 从 0 到 +cardD）；
-    // 当 backPivot.rotation.x = -Math.PI * 0.58 (-104°) 时，背页向后优雅立起 104°！
-    backSheet.position.set(0, thin / 2, cardD / 2);
-    backSheet.castShadow = true; backSheet.receiveShadow = true;
-    backPivot.add(backSheet);
+
+    const backBody = new THREE.Mesh(new THREE.BoxGeometry(cardW, thin, cardD), paperEdgeMat);
+    backBody.position.set(0, thin / 2, cardD / 2);
+    backBody.castShadow = true; backBody.receiveShadow = true;
+    backPivot.add(backBody);
+
+    // 合上时朝上（+Y）的烫金封面面片
+    const coverDecal = new THREE.Mesh(new THREE.PlaneGeometry(cardW - 0.01, cardD - 0.01), coverMat);
+    coverDecal.rotation.x = -Math.PI / 2;
+    coverDecal.position.set(0, thin + 0.002, cardD / 2);
+    coverDecal.receiveShadow = true;
+    backPivot.add(coverDecal);
+
+    // 展开 -105° 时朝向观众（+Z）的内页祝福面片（数学证明 rotation.x = +Math.PI/2 → 展开后 100% 正向！）
+    const innerDecal = new THREE.Mesh(new THREE.PlaneGeometry(cardW - 0.01, cardD - 0.01), innerMat);
+    innerDecal.rotation.x = Math.PI / 2;
+    innerDecal.position.set(0, -0.002, cardD / 2);
+    innerDecal.receiveShadow = true;
+    backPivot.add(innerDecal);
+
     grp.add(backPivot);
 
-    // 3D 立体主景（长在薄卡折痕前方，合上时顺滑折平消失，100% 零穿模！）
+    // 3D 立体主景（位于薄卡前方安全区，合上前彻底收拢消失，100% 零穿模）
     const cp = buildCenterpieceByTheme(state.theme);
-    cp.grp.position.set(0, thin + 0.01, cardD * 0.46);
+    cp.grp.position.set(0, thin + 0.01, cardD * 0.48);
     cp.grp.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } });
     grp.add(cp.grp);
 
     grp.position.set(0, 0, -cardD * 0.42);
     stageRoot.add(grp);
-    activeRefs = { mode: 'thincard', backPivot, centerpiece: cp.grp, anim: cp.anim, cardD };
+    activeRefs = { mode: 'thincard', backPivot, centerpiece: cp.grp, anim: cp.anim };
   }
 
-  // ----- 模式 2：奢牌丝带天地盖礼品包装盒（三段式解带掀盖开盒！） -----
+  // ----- 模式 2：奢牌丝带天地盖礼品盒（外墙贴附丝带 + 二段式零穿模开合！） -----
   function buildGiftBoxScene() {
     const pal = WRAP_PALETTES[state.palette] || WRAP_PALETTES.jomalone;
     const grp = new THREE.Group();
@@ -573,8 +607,8 @@ export function mountThinGiftSuite3D(container, initialOpts = {}) {
     const ribMat = flatMat(pal.ribbonHex, { roughness: 0.42, metalness: 0.12 });
     const foilMat = flatMat(pal.foilHex, { roughness: 0.30, metalness: 0.56 });
 
-    // 空心厚壁礼盒底身（4 面外墙 + 底板 + 柔软天鹅绒内托）
-    const w = 3.1, h = 1.42, d = 3.1, wall = 0.12;
+    // 空心厚壁礼盒底身（内部 100% 空心纯净，绝无任何丝带穿模！）
+    const w = 3.1, h = 1.46, d = 3.1, wall = 0.12;
     const baseBottom = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), boxMat);
     baseBottom.position.y = 0.06; grp.add(baseBottom);
     const wF = new THREE.Mesh(new THREE.BoxGeometry(w, h, wall), boxMat); wF.position.set(0, h / 2, d / 2 - wall / 2); grp.add(wF);
@@ -583,56 +617,65 @@ export function mountThinGiftSuite3D(container, initialOpts = {}) {
     const wR = wL.clone(); wR.position.x = w / 2 - wall / 2; grp.add(wR);
 
     // 盒内柔绒承托垫
-    const cushion = new THREE.Mesh(new THREE.BoxGeometry(w - 0.30, 0.24, d - 0.30), innerMat);
-    cushion.position.y = 0.22; grp.add(cushion);
+    const cushion = new THREE.Mesh(new THREE.BoxGeometry(w - 0.30, 0.18, d - 0.30), innerMat);
+    cushion.position.y = 0.21; grp.add(cushion);
 
-    // 盒身环绕丝带
-    const baseRibA = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, h - 0.04, 0.26), ribMat);
-    baseRibA.position.y = h / 2; grp.add(baseRibA);
-    const baseRibB = new THREE.Mesh(new THREE.BoxGeometry(0.26, h - 0.04, d + 0.04), ribMat);
-    baseRibB.position.y = h / 2; grp.add(baseRibB);
+    // 4 条极薄贴附外墙的立面丝带（绝不穿过空心盒内部！）
+    const ribW = 0.28, ribT = 0.022;
+    const rF = new THREE.Mesh(new THREE.BoxGeometry(ribW, h - 0.02, ribT), ribMat);
+    rF.position.set(0, h / 2, d / 2 + ribT / 2); grp.add(rF);
+    const rB = rF.clone(); rB.position.z = -(d / 2 + ribT / 2); grp.add(rB);
+    const rL = new THREE.Mesh(new THREE.BoxGeometry(ribT, h - 0.02, ribW), ribMat);
+    rL.position.set(-(w / 2 + ribT / 2), h / 2, 0); grp.add(rL);
+    const rR = rL.clone(); rR.position.x = w / 2 + ribT / 2; grp.add(rR);
 
-    // 独立天地盖盒盖 + 烫金顶标 + 手打双耳丝带蝴蝶结
+    // 独立天地盖盒盖 + 正向烫金顶标 + 外贴丝带与双耳蝴蝶结
     const lidGrp = new THREE.Group();
-    const lw = w + 0.16, lh = 0.38, ld = d + 0.16;
+    const lw = w + 0.18, lh = 0.38, ld = d + 0.18;
     const lidTopTex = makeCottonPaperTexture({
       bg: pal.paper, foil: pal.foil, ink: pal.ink,
       title: state.title, toLine: state.toLine, isCover: true
     });
     disposables.push(lidTopTex);
     const lidTopMat = new THREE.MeshStandardMaterial({ map: lidTopTex, roughness: 0.72 });
-    const lidTop = new THREE.Mesh(new THREE.BoxGeometry(lw, 0.10, ld), [boxMat, boxMat, lidTopMat, innerMat, boxMat, boxMat]);
-    lidTop.position.y = lh - 0.05; lidGrp.add(lidTop);
 
-    const lF = new THREE.Mesh(new THREE.BoxGeometry(lw, lh, 0.09), boxMat); lF.position.set(0, lh / 2, ld / 2 - 0.045); lidGrp.add(lF);
-    const lB = lF.clone(); lB.position.z = -(ld / 2 - 0.045); lidGrp.add(lB);
-    const lL = new THREE.Mesh(new THREE.BoxGeometry(0.09, lh, ld), boxMat); lL.position.set(-(lw / 2 - 0.045), lh / 2, 0); lidGrp.add(lL);
-    const lR = lL.clone(); lR.position.x = lw / 2 - 0.045; lidGrp.add(lR);
+    const lidSlab = new THREE.Mesh(new THREE.BoxGeometry(lw, 0.09, ld), boxMat);
+    lidSlab.position.y = lh - 0.045; lidGrp.add(lidSlab);
+    const lidDecal = new THREE.Mesh(new THREE.PlaneGeometry(lw - 0.02, ld - 0.02), lidTopMat);
+    lidDecal.rotation.x = -Math.PI / 2;
+    lidDecal.position.y = lh + 0.002; lidGrp.add(lidDecal);
 
-    // 盒盖十字缎带与手打立体蝴蝶结
+    const lF = new THREE.Mesh(new THREE.BoxGeometry(lw, lh, 0.08), boxMat); lF.position.set(0, lh / 2, ld / 2 - 0.04); lidGrp.add(lF);
+    const lB = lF.clone(); lB.position.z = -(ld / 2 - 0.04); lidGrp.add(lB);
+    const lL = new THREE.Mesh(new THREE.BoxGeometry(0.08, lh, ld), boxMat); lL.position.set(-(lw / 2 - 0.04), lh / 2, 0); lidGrp.add(lL);
+    const lR = lL.clone(); lR.position.x = lw / 2 - 0.04; lidGrp.add(lR);
+
+    // 盒盖顶部与四边薄丝带 + 手打蝴蝶结
     const bowGrp = new THREE.Group();
-    const lrA = new THREE.Mesh(new THREE.BoxGeometry(lw + 0.04, lh + 0.02, 0.26), ribMat); lrA.position.y = lh / 2; bowGrp.add(lrA);
-    const lrB = new THREE.Mesh(new THREE.BoxGeometry(0.26, lh + 0.02, ld + 0.04), ribMat); lrB.position.y = lh / 2; bowGrp.add(lrB);
-    const knot = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), ribMat);
+    const topRibA = new THREE.Mesh(new THREE.BoxGeometry(lw + 0.03, 0.022, ribW), ribMat); topRibA.position.y = lh + 0.014; bowGrp.add(topRibA);
+    const topRibB = new THREE.Mesh(new THREE.BoxGeometry(ribW, 0.022, ld + 0.03), ribMat); topRibB.position.y = lh + 0.014; bowGrp.add(topRibB);
+    const lrF = new THREE.Mesh(new THREE.BoxGeometry(ribW, lh, ribT), ribMat); lrF.position.set(0, lh / 2, ld / 2 + ribT / 2); bowGrp.add(lrF);
+    const lrB = lrF.clone(); lrB.position.z = -(ld / 2 + ribT / 2); bowGrp.add(lrB);
+    const lrL = new THREE.Mesh(new THREE.BoxGeometry(ribT, lh, ribW), ribMat); lrL.position.set(-(lw / 2 + ribT / 2), lh / 2, 0); bowGrp.add(lrL);
+    const lrR = lrL.clone(); lrR.position.x = lw / 2 + ribT / 2; bowGrp.add(lrR);
+
+    const knot = new THREE.Mesh(new THREE.DodecahedronGeometry(0.15, 0), ribMat);
     knot.position.set(0, lh + 0.08, 0); bowGrp.add(knot);
-    // 4 只饱满丝带耳环 + 2 条垂落燕尾带
     [0.45, -0.45, 2.65, -2.65].forEach(ang => {
-      const loop = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.075, 6, 14), ribMat);
-      loop.scale.set(1.25, 0.72, 0.65);
-      loop.position.set(Math.cos(ang) * 0.34, lh + 0.16, Math.sin(ang) * 0.34);
-      loop.rotation.y = -ang;
-      loop.rotation.z = 0.22;
+      const loop = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.070, 6, 14), ribMat);
+      loop.scale.set(1.22, 0.70, 0.62);
+      loop.position.set(Math.cos(ang) * 0.32, lh + 0.16, Math.sin(ang) * 0.32);
+      loop.rotation.y = -ang; loop.rotation.z = 0.22;
       bowGrp.add(loop);
     });
-    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 12), foilMat);
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.04, 12), foilMat);
     seal.position.set(0, lh + 0.16, 0); bowGrp.add(seal);
     lidGrp.add(bowGrp);
     grp.add(lidGrp);
 
-    // 礼盒内部珍藏的立体主礼（开盒时优雅升起展示！）
+    // 盒内主礼（严格在盒盖完全移开后才升起；合盖前彻底收拢消失，0 穿模！）
     const cp = buildCenterpieceByTheme(state.theme);
-    cp.grp.scale.setScalar(0.84);
-    cp.grp.position.set(0, 0.34, 0);
+    cp.grp.position.set(0, 0.32, 0);
     grp.add(cp.grp);
 
     grp.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } });
@@ -640,23 +683,22 @@ export function mountThinGiftSuite3D(container, initialOpts = {}) {
     activeRefs = { mode: 'giftbox', lidGrp, bowGrp, centerpiece: cp.grp, anim: cp.anim, baseH: h };
   }
 
-  // ----- 模式 3：精品风琴侧折手提打包袋（真实 V 形侧折 + 金属鸡眼扣 + 拷贝纸 + 火漆吊牌！） -----
+  // ----- 模式 3：精品风琴侧折手提打包袋（柔和弧面雾面拷贝纸，彻底淘汰尖刺锥！） -----
   function buildCarrierBagScene() {
     const pal = WRAP_PALETTES[state.palette] || WRAP_PALETTES.jomalone;
     const grp = new THREE.Group();
 
-    const bagW = 2.85, bagH = 3.25, bagD = 1.38;
+    const bagW = 2.85, bagH = 3.20, bagD = 1.38;
     const paperMat = flatMat(pal.paperHex, { roughness: 0.78 });
     const gussetDark = flatMat(new THREE.Color(pal.paperHex).multiplyScalar(0.90).getHex(), { roughness: 0.82 });
     const foilMat = flatMat(pal.foilHex, { roughness: 0.28, metalness: 0.62 });
     const ropeMat = flatMat(pal.ribbonHex, { roughness: 0.76 });
-    const tissueMat = flatMat(pal.tissue, { roughness: 0.85, transparent: true, opacity: 0.84, side: THREE.DoubleSide });
+    const tissueMat = flatMat(pal.tissue, { roughness: 0.88, flatShading: false, transparent: true, opacity: 0.82, side: THREE.DoubleSide });
 
     const frontTex = makeBagFrontTexture(pal, state.title, state.toLine);
     disposables.push(frontTex);
     const frontMat = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.78 });
 
-    // 前后高定硬挺袋面（带双层翻口加固折边）
     const frontPanel = new THREE.Mesh(new THREE.BoxGeometry(bagW, bagH, 0.06), [paperMat, paperMat, paperMat, paperMat, frontMat, paperMat]);
     frontPanel.position.set(0, bagH / 2, bagD / 2); grp.add(frontPanel);
     const backPanel = new THREE.Mesh(new THREE.BoxGeometry(bagW, bagH, 0.06), [paperMat, paperMat, paperMat, paperMat, paperMat, frontMat]);
@@ -664,7 +706,7 @@ export function mountThinGiftSuite3D(container, initialOpts = {}) {
     const bottomPanel = new THREE.Mesh(new THREE.BoxGeometry(bagW, 0.08, bagD), paperMat);
     bottomPanel.position.set(0, 0.04, 0); grp.add(bottomPanel);
 
-    // 左右真实内凹 V 形风琴侧折（Gusseted Side Folds — 彻底告别呆板方盒！）
+    // 真实内凹 V 形风琴侧折
     [-1, 1].forEach(side => {
       const sx = side * (bagW / 2);
       const foldDepth = 0.24;
@@ -672,27 +714,23 @@ export function mountThinGiftSuite3D(container, initialOpts = {}) {
       const ang = Math.atan2(foldDepth, bagD / 2);
       const gF = new THREE.Mesh(new THREE.BoxGeometry(0.04, bagH, wingLen), gussetDark);
       gF.position.set(sx - side * (foldDepth / 2), bagH / 2, bagD / 4);
-      gF.rotation.y = side * ang;
-      grp.add(gF);
+      gF.rotation.y = side * ang; grp.add(gF);
       const gB = new THREE.Mesh(new THREE.BoxGeometry(0.04, bagH, wingLen), gussetDark);
       gB.position.set(sx - side * (foldDepth / 2), bagH / 2, -bagD / 4);
-      gB.rotation.y = -side * ang;
-      grp.add(gB);
+      gB.rotation.y = -side * ang; grp.add(gB);
     });
 
-    // 4 枚拉丝香槟金金属打孔鸡眼扣（Grommets）+ 前后自然弧垂圆编棉麻提绳
+    // 4 枚金属鸡眼扣 + 自然弧垂棉麻提绳
     [-bagD / 2 - 0.03, bagD / 2 + 0.03].forEach(rz => {
       [-0.64, 0.64].forEach(gx => {
         const grom = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.026, 8, 16), foilMat);
-        grom.position.set(gx, bagH - 0.34, rz);
-        grp.add(grom);
+        grom.position.set(gx, bagH - 0.34, rz); grp.add(grom);
       });
       const handle = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.046, 8, 22, Math.PI), ropeMat);
-      handle.position.set(0, bagH - 0.34, rz);
-      grp.add(handle);
+      handle.position.set(0, bagH - 0.34, rz); grp.add(handle);
     });
 
-    // 右前侧垂挂的定制火漆烫金纸吊牌
+    // 垂挂火漆小吊牌
     const tagGrp = new THREE.Group();
     tagGrp.position.set(0.64, bagH - 0.34, bagD / 2 + 0.06);
     const tStr = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.56, 4), foilMat);
@@ -703,20 +741,19 @@ export function mountThinGiftSuite3D(container, initialOpts = {}) {
     tWax.rotation.x = Math.PI / 2; tWax.position.set(0.04, -0.68, 0.04); tagGrp.add(tWax);
     grp.add(tagGrp);
 
-    // 袋口探出的 5 片半透明雾面拷贝纸云朵褶皱（Cloud-Fold Tissue Paper）
+    // 柔软圆润云朵弧面雾面拷贝纸（彻底取代尖锐三角锥！）
     const tissues = [];
-    for (let i = 0; i < 5; i++) {
-      const ts = new THREE.Mesh(new THREE.ConeGeometry(0.58, 1.05, 5), tissueMat);
-      ts.scale.set(1.15, 1, 0.38);
-      ts.position.set(-0.92 + i * 0.46, bagH + 0.22, (i % 2 ? 0.14 : -0.14));
-      ts.rotation.set((i % 2 ? 0.24 : -0.24), i * 0.4, (i - 2) * 0.18);
+    for (let i = 0; i < 6; i++) {
+      const sheetGeo = new THREE.SphereGeometry(0.56, 12, 8, 0, Math.PI * 1.15, 0, Math.PI * 0.58);
+      const ts = new THREE.Mesh(sheetGeo, tissueMat);
+      ts.scale.set(1.15, 0.82, 0.42);
+      ts.position.set(-0.88 + i * 0.35, bagH - 0.08, (i % 2 ? 0.14 : -0.14));
+      ts.rotation.set((i % 2 ? 0.18 : -0.18), i * 0.52, (i - 2.5) * 0.16);
       grp.add(ts);
       tissues.push(ts);
     }
 
-    // 从打包袋内缓缓升起展示的立体主礼（点击「取出礼物」升出袋口！）
     const cp = buildCenterpieceByTheme(state.theme);
-    cp.grp.scale.setScalar(0.76);
     cp.grp.position.set(0, 1.85, 0);
     grp.add(cp.grp);
 
@@ -729,18 +766,17 @@ export function mountThinGiftSuite3D(container, initialOpts = {}) {
     clearStage();
     if (state.mode === 'giftbox') {
       buildGiftBoxScene();
-      cam.targetDist = 9.8; cam.targetPitch = 0.46;
+      cam.targetDist = 10.2; cam.targetPitch = 0.46;
     } else if (state.mode === 'carrierbag') {
       buildCarrierBagScene();
-      cam.targetDist = 11.2; cam.targetPitch = 0.28;
+      cam.targetDist = 11.4; cam.targetPitch = 0.28;
     } else {
       buildThinCardScene();
-      cam.targetDist = 8.8; cam.targetPitch = 0.40;
+      cam.targetDist = 8.9; cam.targetPitch = 0.36;
     }
   }
   rebuild();
 
-  // 指针交互
   const dom = renderer.domElement;
   let dragging = false, sx = 0, sy = 0;
   const onDown = (e) => { const p = e.touches ? e.touches[0] : e; dragging = true; sx = p.clientX; sy = p.clientY; dom.style.cursor = 'grabbing'; };
@@ -784,45 +820,59 @@ export function mountThinGiftSuite3D(container, initialOpts = {}) {
     const ease = openVal * openVal * (3 - 2 * openVal);
 
     if (activeRefs.mode === 'thincard') {
-      // 0 = 完全平盖成一张极薄 350g 压纹卡片；1 = 背页优雅立起 105°、立体景致完全弹起！
+      // 0 = 平盖成一张纤薄 350g 压纹封面卡片；1 = 背页优雅立起 105° 朝前正向展示内页寄语！
       activeRefs.backPivot.rotation.x = -ease * (Math.PI * 0.585);
-      const popT = Math.max(0, Math.min(1, (openVal - 0.26) / 0.74));
+      const popT = Math.max(0, Math.min(1, (openVal - 0.30) / 0.70));
       const popEase = popT * popT * (3 - 2 * popT);
       activeRefs.centerpiece.visible = popEase > 0.02;
       if (activeRefs.centerpiece.visible) {
-        activeRefs.centerpiece.scale.set(0.5 + popEase * 0.5, Math.max(0.01, popEase), 0.5 + popEase * 0.5);
+        activeRefs.centerpiece.scale.set(0.45 + popEase * 0.55, Math.max(0.01, popEase), 0.45 + popEase * 0.55);
       }
     } else if (activeRefs.mode === 'giftbox') {
-      // 三段式奢牌开盒：0–0.32 解蝴蝶结丝带，0.25–1.0 盒盖垂直抬起并优雅侧滑停靠，主礼浮出！
-      const bowFade = Math.max(0, 1 - openVal / 0.34);
+      // 严格三段式零穿模物理：
+      //   0.00–0.22：解开/系回蝴蝶结丝带
+      //   0.18–0.60：盒盖垂直高抬越过盒身、再优雅侧滑停靠在右侧桌面
+      //   0.56–1.00：只有盒盖完全滑离上方后，主礼才从盒内柔绒托盘优雅升起！（合盖时主礼先完全收拢，绝不撞盖穿模！）
+      const bowFade = Math.max(0, 1 - openVal / 0.24);
       activeRefs.bowGrp.visible = bowFade > 0.03;
-      activeRefs.bowGrp.scale.setScalar(0.5 + bowFade * 0.5);
-      const lidT = Math.max(0, Math.min(1, (openVal - 0.18) / 0.82));
+      activeRefs.bowGrp.scale.setScalar(0.55 + bowFade * 0.45);
+
+      const lidT = Math.max(0, Math.min(1, (openVal - 0.16) / 0.46));
       const lEase = lidT * lidT * (3 - 2 * lidT);
-      activeRefs.lidGrp.position.set(lEase * 2.55, (activeRefs.baseH - 0.12) * (1 - lEase) + Math.sin(lEase * Math.PI) * 1.15, -lEase * 0.55);
-      activeRefs.lidGrp.rotation.z = -lEase * 0.18;
-      activeRefs.centerpiece.visible = lEase > 0.12;
-      activeRefs.centerpiece.position.y = 0.34 + lEase * 0.52;
-      activeRefs.centerpiece.scale.setScalar(0.58 + lEase * 0.30);
+      activeRefs.lidGrp.position.set(
+        lEase * 3.45,
+        (activeRefs.baseH - 0.10) * (1 - lEase) + Math.sin(lEase * Math.PI) * 1.35,
+        -lEase * 0.35
+      );
+      activeRefs.lidGrp.rotation.z = -lEase * 0.10;
+
+      const giftT = Math.max(0, Math.min(1, (openVal - 0.54) / 0.46));
+      const gEase = giftT * giftT * (3 - 2 * giftT);
+      activeRefs.centerpiece.visible = gEase > 0.02;
+      if (activeRefs.centerpiece.visible) {
+        activeRefs.centerpiece.position.y = 0.28 + gEase * 0.48;
+        activeRefs.centerpiece.scale.set(0.55 + gEase * 0.33, Math.max(0.01, gEase * 0.88), 0.55 + gEase * 0.33);
+      }
     } else if (activeRefs.mode === 'carrierbag') {
-      // 打包袋：袋口拷贝纸轻绽、火漆吊牌微摆、主礼缓缓升出袋口！
       activeRefs.tagGrp.rotation.z = Math.sin(t * 2.0) * 0.09;
       activeRefs.tissues.forEach((ts, i) => {
-        ts.rotation.z = (i - 2) * (0.18 + ease * 0.16) + Math.sin(t * 1.5 + i) * 0.03;
+        ts.rotation.z = (i - 2.5) * (0.16 + ease * 0.14) + Math.sin(t * 1.5 + i) * 0.03;
       });
-      activeRefs.centerpiece.visible = ease > 0.08;
-      activeRefs.centerpiece.position.y = 1.65 + ease * 1.72;
-      activeRefs.centerpiece.scale.setScalar(0.45 + ease * 0.42);
+      const liftT = Math.max(0, Math.min(1, (openVal - 0.18) / 0.82));
+      const lEase = liftT * liftT * (3 - 2 * liftT);
+      activeRefs.centerpiece.visible = lEase > 0.03;
+      if (activeRefs.centerpiece.visible) {
+        activeRefs.centerpiece.position.y = 2.05 + lEase * 1.48;
+        activeRefs.centerpiece.scale.setScalar(0.40 + lEase * 0.44);
+      }
     }
 
-    // 立体主景鲜活微动效
     if (activeRefs.anim && activeRefs.centerpiece?.visible) {
       activeRefs.anim.flames?.forEach(f => {
-        f.mesh.scale.set(0.75 + Math.sin(t * 11 + f.phase) * 0.09, 1.42 + Math.cos(t * 10 + f.phase) * 0.18, 0.75);
+        f.mesh.scale.set(0.78 + Math.sin(t * 11 + f.phase) * 0.08, 1.38 + Math.cos(t * 10 + f.phase) * 0.16, 0.78);
       });
       activeRefs.anim.balloons?.forEach(b => {
-        b.grp.position.y = b.baseY + Math.sin(t * 2.1 + b.phase) * 0.08;
-        if (b.spin) b.grp.rotation.z = t * 0.55 + b.phase;
+        b.grp.position.y = b.baseY + Math.sin(t * 2.1 + b.phase) * 0.07;
       });
     }
 
@@ -846,7 +896,7 @@ export function mountThinGiftSuite3D(container, initialOpts = {}) {
     toggleOpen() { state.isOpen = !state.isOpen; return state.isOpen; },
     setOpen(v) { state.isOpen = !!v; return state.isOpen; },
     toggleOrbit() { cam.autoOrbit = !cam.autoOrbit; return cam.autoOrbit; },
-    resetView() { cam.targetYaw = 0.34; cam.targetPitch = state.mode === 'carrierbag' ? 0.28 : 0.42; },
+    resetView() { cam.targetYaw = 0.30; cam.targetPitch = state.mode === 'carrierbag' ? 0.28 : 0.40; },
     snapshotDataUrl() { return renderer.domElement.toDataURL('image/png'); },
     destroy() {
       cancelAnimationFrame(rafId); ro?.disconnect();

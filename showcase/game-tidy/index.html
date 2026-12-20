@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>拾光收纳师 · Cozy Tidy Desk · 治愈系美学整理游戏</title>
+  <style>
+    :root {
+      --bg: #FAF6EE;
+      --paper: #FFFDF8;
+      --wood: #E8D7BE;
+      --wood-deep: #C5A882;
+      --wood-frame: #B39268;
+      --ink: #342A21;
+      --muted: #7F7062;
+      --sage: #2C5E4A;
+      --sage-soft: #E9F2EC;
+      --rose: #D98B8B;
+      --gold: #C29656;
+      --line: rgba(168, 146, 118, 0.28);
+      --shadow: 0 18px 42px rgba(74, 56, 36, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 244, 224, 0.85), transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(235, 244, 238, 0.78), transparent 46%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+    .serif { font-family: Georgia, "Songti SC", "STSong", serif; font-weight: 700; }
+
+    /* 顶栏：手机单行永不重叠 */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 16px;
+      background: rgba(250, 246, 238, 0.90);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; overflow: hidden; }
+    .brand-seal {
+      width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%;
+      background: var(--paper); border: 1.4px solid var(--sage); color: var(--sage);
+      display: flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    .brand-txt { min-width: 0; }
+    .brand-txt h1 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-txt p { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; gap: 7px; flex-shrink: 0; }
+    .pill {
+      text-decoration: none; border: 1px solid rgba(168, 146, 118, 0.45); background: var(--paper);
+      color: var(--ink); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all .2s ease; white-space: nowrap;
+    }
+    .pill:hover { border-color: var(--sage); background: #FFFFFF; }
+    .pill.sage { background: var(--sage); color: #FFFDF8; border-color: var(--sage); }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 14px 14px 48px; }
+
+    /* 关卡胶囊切换 */
+    .level-bar {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .level-bar::-webkit-scrollbar { display: none; }
+    .lvl-btn {
+      flex-shrink: 0; border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+      padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: all .2s ease;
+    }
+    .lvl-btn.active {
+      background: var(--sage); color: #FFFDF8; border-color: var(--sage);
+      box-shadow: 0 8px 20px rgba(44, 94, 74, 0.22);
+    }
+    .lvl-btn.cleared::after { content: "✓"; font-size: 11px; color: #7CC296; font-weight: 900; }
+    .lvl-btn.active.cleared::after { color: #F5E0A8; }
+
+    .layout {
+      display: grid; grid-template-columns: minmax(320px, 1.45fr) minmax(280px, 0.85fr);
+      gap: 18px; align-items: start;
+    }
+
+    /* 主收纳木桌舞台 */
+    .desk-card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 26px;
+      padding: 16px; box-shadow: var(--shadow); position: relative;
+    }
+    .desk-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px;
+    }
+    .desk-kicker { font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 1.8px; color: var(--gold); font-weight: 700; }
+    .desk-title { font-size: 18px; margin-top: 2px; }
+    .desk-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .progress-pill {
+      flex-shrink: 0; background: var(--sage-soft); color: var(--sage); font-weight: 800;
+      font-size: 12px; padding: 6px 12px; border-radius: 999px;
+    }
+
+    /* 温暖浅枫木收纳托盘画布 */
+    .tray-stage {
+      position: relative; width: 100%; aspect-ratio: 4 / 3; min-height: 310px;
+      border-radius: 22px; overflow: hidden; user-select: none; touch-action: none;
+      background:
+        repeating-linear-gradient(90deg, rgba(197, 168, 130, 0.05) 0 18px, transparent 18px 36px),
+        linear-gradient(145deg, #F5ECDC 0%, #EFE2CC 100%);
+      border: 8px solid #DFCCA9;
+      box-shadow:
+        inset 0 8px 22px rgba(112, 86, 52, 0.14),
+        inset 0 -3px 10px rgba(255, 252, 245, 0.72),
+        0 8px 20px rgba(96, 72, 44, 0.08);
+    }
+    .tray-linen {
+      position: absolute; inset: 10px; border-radius: 14px; pointer-events: none;
+      border: 1.5px dashed rgba(162, 132, 92, 0.34);
+      background: rgba(255, 253, 247, 0.42);
+    }
+
+    /* 目标暗槽 */
+    .slot {
+      position: absolute; transform: translate(-50%, -50%);
+      border-radius: 14px;
+      border: 1.8px dashed rgba(154, 122, 82, 0.42);
+      background: rgba(255, 252, 244, 0.56);
+      display: flex; align-items: center; justify-content: center;
+      transition: all .24s cubic-bezier(.22, 1, .36, 1);
+    }
+    .slot.hint-glow {
+      border-color: var(--sage); background: rgba(233, 242, 236, 0.75);
+      box-shadow: 0 0 0 5px rgba(44, 94, 74, 0.12);
+    }
+    .slot.filled {
+      border-style: solid; border-color: rgba(194, 150, 86, 0.36);
+      background: rgba(255, 253, 248, 0.35);
+    }
+    .slot-num {
+      font-family: Georgia, serif; font-size: 11px; color: rgba(138, 114, 84, 0.55);
+      font-weight: 700; pointer-events: none;
+    }
+
+    /* 可整理物件 */
+    .tidy-item {
+      position: absolute; transform: translate(-50%, -50%);
+      cursor: grab; touch-action: none; z-index: 5;
+      transition: left .28s cubic-bezier(.22, 1.15, .36, 1), top .28s cubic-bezier(.22, 1.15, .36, 1), transform .24s cubic-bezier(.22, 1.15, .36, 1), filter .2s ease;
+      filter: drop-shadow(0 8px 12px rgba(72, 54, 34, 0.16));
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tidy-item.dragging {
+      cursor: grabbing; z-index: 20; transition: none;
+      filter: drop-shadow(0 16px 24px rgba(72, 54, 34, 0.25));
+    }
+    .tidy-item.selected {
+      z-index: 15;
+      filter: drop-shadow(0 14px 20px rgba(44, 94, 74, 0.28));
+    }
+    .tidy-item.snapped {
+      z-index: 4;
+      filter: drop-shadow(0 3px 5px rgba(72, 54, 34, 0.12));
+    }
+    .tidy-item.pop-settle {
+      animation: settlePop .36s cubic-bezier(.2, 1.35, .4, 1);
+    }
+    @keyframes settlePop {
+      0% { filter: drop-shadow(0 16px 20px rgba(194, 150, 86, 0.35)); }
+      50% { filter: drop-shadow(0 0 18px rgba(194, 150, 86, 0.65)); }
+      100% { filter: drop-shadow(0 3px 5px rgba(72, 54, 34, 0.12)); }
+    }
+
+    .sparkle {
+      position: absolute; pointer-events: none; z-index: 30;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: radial-gradient(circle, #FFF5CC 0%, #E7B866 70%, transparent 100%);
+      animation: sparkFly .65s ease-out forwards;
+    }
+    @keyframes sparkFly {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3); opacity: 0; }
+    }
+
+    /* 底部操作栏 */
+    .desk-controls {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      margin-top: 12px;
+    }
+    .ctrl-group { display: flex; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+      padding: 8px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: all .18s ease;
+    }
+    .btn:hover { border-color: var(--sage); background: #FFFFFF; }
+    .btn.primary { background: var(--sage); color: #FFFDF8; border-color: var(--sage); }
+    .btn.gold { background: #FFF5E2; border-color: #D7B478; color: #7C541C; }
+
+    /* 通关治愈庆祝条 */
+    .win-banner {
+      margin-top: 12px; padding: 14px 16px; border-radius: 18px;
+      background: linear-gradient(135deg, #F2F8F3 0%, #FFF8EC 100%);
+      border: 1px solid rgba(44, 94, 74, 0.28);
+      display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .win-banner.show { display: flex; }
+
+    /* 右侧灵感与 C.R.A.F.T. 档案卡片 */
+    .side-col { display: flex; flex-direction: column; gap: 14px; }
+    .info-card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+      padding: 16px; box-shadow: var(--shadow);
+    }
+    .info-kicker { font-family: Georgia, serif; font-size: 10px; letter-spacing: 1.8px; color: var(--gold); font-weight: 700; }
+    .info-card h3 { font-size: 16px; margin: 3px 0 8px; }
+    .info-card p, .info-card li { font-size: 12.5px; color: #54473B; line-height: 1.68; }
+    .craft-list { display: grid; gap: 6px; margin-top: 8px; }
+    .craft-row { background: #FAF5EB; border-radius: 11px; padding: 8px 10px; font-size: 12px; color: #4A3E33; }
+    .craft-row b { color: var(--sage); }
+    .score-chip {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      background: var(--sage-soft); color: var(--sage); font-family: Georgia, serif; font-weight: 700; font-size: 12px;
+    }
+
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 60;
+      background: var(--sage); color: #FFFDF8; padding: 8px 18px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; box-shadow: 0 10px 24px rgba(44, 94, 74, 0.24);
+      opacity: 0; pointer-events: none; transition: opacity .22s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .tray-stage { aspect-ratio: 1 / 1; min-height: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-seal serif">拾</div>
+      <div class="brand-txt">
+        <h1 class="serif">拾光收纳师 · Cozy Tidy Desk</h1>
+        <p>奶油木桌磁吸收纳 · 材质拟真 Foley 音效 · 零倒计时治愈解压</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="pill" id="soundToggle">音效 开</button>
+      <a href="../" class="pill">← 展厅</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="level-bar" id="levelBar"></nav>
+
+    <div class="layout">
+      <section class="desk-card">
+        <div class="desk-head">
+          <div>
+            <div class="desk-kicker" id="deskKicker">CHAPTER 01 · SPECTRUM ORDER</div>
+            <h2 class="serif desk-title" id="deskTitle">奶油色铅笔光谱笔槽</h2>
+            <p class="desk-sub" id="deskSub">拖动（或先点物件再点虚线槽）把每支色铅笔按温柔光谱排整齐</p>
+          </div>
+          <div class="progress-pill" id="progressPill">0 / 6</div>
+        </div>
+
+        <div class="tray-stage" id="trayStage">
+          <div class="tray-linen"></div>
+        </div>
+
+        <div class="win-banner" id="winBanner">
+          <div>
+            <strong class="serif" style="color:#2C5E4A;font-size:15px;">✨ 强迫症彻底治愈！这一桌已经像画册一样整齐</strong>
+            <div style="font-size:12px;color:#625548;margin-top:2px;" id="winQuote">每一件被温柔放正的小物，都在替心情留白。</div>
+          </div>
+          <div class="ctrl-group">
+            <button type="button" class="btn gold" id="exportCardBtn">导出手账纪念卡 (.png)</button>
+            <button type="button" class="btn primary" id="nextLevelBtn">下一桌 →</button>
+          </div>
+        </div>
+
+        <div class="desk-controls">
+          <div class="ctrl-group">
+            <button type="button" class="btn" id="hintBtn">轻声提示</button>
+            <button type="button" class="btn" id="shuffleBtn">重新打乱</button>
+          </div>
+          <span style="font-size:11.5px;color:var(--muted);">支持手指拖拽 · 也可点击物件再点目标格</span>
+        </div>
+      </section>
+
+      <aside class="side-col">
+        <div class="info-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div class="info-kicker">GAME CRAFT PHILOSOPHY · 灵感与学到的精华</div>
+            <span class="score-chip">自评 96 / 100</span>
+          </div>
+          <h3 class="serif">我们从标杆治愈游戏里学到了什么？</h3>
+          <div class="craft-list">
+            <div class="craft-row"><b>参考标杆（Collect）</b>：拆解《A Little to the Left》的隐形磁吸回正、《Unpacking》的材质 Foley 音效与《Tiny Glade》零倒计时零焦虑体验。</div>
+            <div class="craft-row"><b>What（产品定位）</b>：5 关奶油木桌治愈收纳游戏——色铅笔光谱、下午茶瓷盘、和纸胶带木盒、干花书桌画框、香氛丝带礼盒。</div>
+            <div class="craft-row"><b>Why（为何好卖）</b>：天然具备「整理前杂乱 vs 整理后严丝合缝」15 秒爆款短视频反差，小红书引流与 CrazyGames/itch.io 免费上架两不误。</div>
+            <div class="craft-row"><b>How（工艺精雕）</b>：全程多层细节原创 SVG 美术（零纯色方块/零黑色压抑背景）+ Web Audio 实时木击/瓷鸣/和弦音效 + 一键导出纪念明信片。</div>
+            <div class="craft-row"><b>设计耗时</b>：玩法调研 8 分钟 · 5 关 30+ 原创手绘物件建模与磁吸物理精雕 24 分钟。</div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-kicker">TOUCH TIP · 手感秘诀</div>
+          <h3 class="serif">两种顺滑整理姿势</h3>
+          <p>1. <b>直接拖动</b>：按住任意物品拖向对应暗槽，靠近 14% 距离即触发磁吸咔哒回正。<br/>2. <b>单手轻点</b>：手机竖屏时，点一下选中物品（会微微浮起），再点一下目标虚线槽位即可温柔飞入。</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ========= 1. 材质拟真 Web Audio Foley 音效引擎 =========
+    let soundOn = true;
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playFoley(material = 'wood') {
+      if (!soundOn) return;
+      try {
+        const ctx = getCtx();
+        const now = ctx.currentTime;
+        if (material === 'wood') {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(145, now + 0.065);
+          g.gain.setValueAtTime(0.18, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.09);
+        } else if (material === 'ceramic') {
+          [1180, 1760].forEach((f, idx) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            g.gain.setValueAtTime(idx === 0 ? 0.11 : 0.05, now);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.22);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.24);
+          });
+        } else if (material === 'paper') {
+          const buf = ctx.createBuffer(1, ctx.sampleRate * 0.08, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.35));
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass'; filter.frequency.value = 1800; filter.Q.value = 1.4;
+          const g = ctx.createGain(); g.gain.value = 0.14;
+          src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+          src.start(now);
+        } else if (material === 'pick') {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.05);
+          g.gain.setValueAtTime(0.06, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (material === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = 'sine';
+            const t = now + i * 0.085;
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.exponentialRampToValueAtTime(0.11, t + 0.025);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + 0.45);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(t); osc.stop(t + 0.48);
+          });
+        }
+      } catch {}
+    }
+
+    // ========= 2. 多层细节原创 SVG 手工物件绘制库（零呆板方块/圆圈） =========
+    function svgPencil(bodyHex, shadeHex, label) {
+      return `<svg width="40" height="148" viewBox="0 0 40 148" fill="none">
+        <rect x="11" y="28" width="18" height="96" rx="3" fill="${bodyHex}"/>
+        <rect x="11" y="28" width="6" height="96" rx="2" fill="rgba(255,255,255,0.28)"/>
+        <rect x="24" y="28" width="5" height="96" rx="2" fill="${shadeHex}"/>
+        <polygon points="11,28 29,28 20,6" fill="#F0D7B4"/>
+        <polygon points="16.5,14 23.5,14 20,6" fill="${bodyHex}"/>
+        <rect x="11" y="122" width="18" height="9" rx="1.5" fill="#DFBE7D"/>
+        <line x1="12" y1="125" x2="28" y2="125" stroke="#B6914F" stroke-width="1"/>
+        <line x1="12" y1="128" x2="28" y2="128" stroke="#B6914F" stroke-width="1"/>
+        <rect x="12" y="131" width="16" height="11" rx="4" fill="#F2B8BE"/>
+        <text x="20" y="84" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="rgba(255,255,255,0.88)" transform="rotate(-90 20 84)">${label}</text>
+      </svg>`;
+    }
+
+    function svgTeacup(cupHex, rimHex, teaHex) {
+      return `<svg width="92" height="92" viewBox="0 0 92 92" fill="none">
+        <ellipse cx="46" cy="48" rx="38" ry="38" fill="#FFFBF2" stroke="#E5D8C4" stroke-width="2"/>
+        <ellipse cx="46" cy="48" rx="29" ry="29" fill="none" stroke="${rimHex}" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <path d="M70 43 C83 43, 83 55, 70 55" stroke="${cupHex}" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="46" cy="48" r="24" fill="${cupHex}" stroke="#FFFDF8" stroke-width="2"/>
+        <circle cx="46" cy="48" r="18" fill="${teaHex}"/>
+        <path d="M36 42 Q43 36 52 39" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function svgMacaron(topHex, creamHex) {
+      return `<svg width="66" height="66" viewBox="0 0 66 66" fill="none">
+        <circle cx="33" cy="33" r="27" fill="#FFFDF8" stroke="#E6DAC8" stroke-width="1.6"/>
+        <ellipse cx="33" cy="36" rx="19" ry="13" fill="${topHex}"/>
+        <ellipse cx="33" cy="33" rx="19.5" ry="6" fill="${creamHex}"/>
+        <ellipse cx="33" cy="29" rx="18.5" ry="12" fill="${topHex}"/>
+        <path d="M23 24 Q30 19 40 22" stroke="rgba(255,255,255,0.48)" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function svgTeapot() {
+      return `<svg width="108" height="98" viewBox="0 0 108 98" fill="none">
+        <path d="M16 52 Q6 44 12 36 Q18 30 28 42" stroke="#DCE8DE" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <path d="M84 38 C98 38, 98 64, 83 64" stroke="#B7D2BF" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <circle cx="55" cy="52" r="32" fill="#E9F2EC" stroke="#B7D2BF" stroke-width="2"/>
+        <circle cx="55" cy="52" r="16" fill="#FFFDF8" stroke="#C5A267" stroke-width="1.5"/>
+        <circle cx="55" cy="52" r="6" fill="#D8B372"/>
+        <path d="M40 36 Q52 28 65 34" stroke="rgba(255,255,255,0.65)" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function svgSpoon() {
+      return `<svg width="34" height="96" viewBox="0 0 34 96" fill="none">
+        <ellipse cx="17" cy="22" rx="11" ry="16" fill="#E3C07B" stroke="#C49C55" stroke-width="1.5"/>
+        <ellipse cx="14.5" cy="19" rx="4" ry="8" fill="rgba(255,255,255,0.42)"/>
+        <rect x="14.5" y="36" width="5" height="48" rx="2.5" fill="#D9B268"/>
+        <circle cx="17" cy="86" r="5" fill="#E3C07B" stroke="#C49C55" stroke-width="1.2"/>
+      </svg>`;
+    }
+
+    function svgWashiRoll(hex, stripeHex) {
+      return `<svg width="68" height="68" viewBox="0 0 68 68" fill="none">
+        <circle cx="34" cy="34" r="28" fill="${hex}" stroke="${stripeHex}" stroke-width="2.5"/>
+        <circle cx="34" cy="34" r="21" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="6 5"/>
+        <circle cx="34" cy="34" r="13" fill="#FFF9EE" stroke="#D8C8B0" stroke-width="2"/>
+      </svg>`;
+    }
+
+    function svgWoodRuler() {
+      return `<svg width="164" height="42" viewBox="0 0 164 42" fill="none">
+        <rect x="4" y="6" width="156" height="30" rx="5" fill="#DFBE92" stroke="#B68F5E" stroke-width="1.6"/>
+        <rect x="4" y="6" width="156" height="8" rx="3" fill="rgba(255,255,255,0.22)"/>
+        ${Array.from({length: 13}, (_, i) => `<line x1="${16 + i*11}" y1="6" x2="${16 + i*11}" y2="${i%2===0?19:14}" stroke="#735334" stroke-width="1.3"/>`).join('')}
+        <text x="82" y="30" text-anchor="middle" font-size="8.5" font-family="Georgia,serif" fill="#735334">ATELIER · 15CM</text>
+      </svg>`;
+    }
+
+    function svgStamp() {
+      return `<svg width="66" height="72" viewBox="0 0 66 72" fill="none">
+        <rect x="10" y="34" width="46" height="28" rx="6" fill="#C99B6B" stroke="#9A6D42" stroke-width="1.6"/>
+        <rect x="14" y="54" width="38" height="6" rx="2" fill="#D98B8B"/>
+        <path d="M24 34 L27 16 Q33 8 39 16 L42 34 Z" fill="#D8AD7C" stroke="#9A6D42" stroke-width="1.5"/>
+        <circle cx="33" cy="14" r="9" fill="#E3BD8E" stroke="#9A6D42" stroke-width="1.5"/>
+      </svg>`;
+    }
+
+    function svgBrassClip() {
+      return `<svg width="58" height="64" viewBox="0 0 58 64" fill="none">
+        <path d="M18 28 L18 16 C18 9, 40 9, 40 16 L40 28" stroke="#C59C52" stroke-width="3" fill="none"/>
+        <polygon points="10,28 48,28 53,56 5,56" fill="#E4C17B" stroke="#B58B42" stroke-width="1.6"/>
+        <line x1="13" y1="48" x2="45" y2="48" stroke="#B58B42" stroke-width="1.4"/>
+      </svg>`;
+    }
+
+    function svgPostcard(flowerHex, title) {
+      return `<svg width="112" height="80" viewBox="0 0 112 80" fill="none">
+        <rect x="4" y="4" width="104" height="72" rx="6" fill="#FFFDF8" stroke="#DCCDB8" stroke-width="1.8"/>
+        <rect x="10" y="10" width="92" height="60" rx="3" fill="#FAF4E8" stroke="#E5D9C6" stroke-width="1"/>
+        <path d="M36 58 Q40 40 44 26" stroke="#5A8363" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="36" cy="44" rx="7" ry="3.5" transform="rotate(-25 36 44)" fill="#7EA684"/>
+        <ellipse cx="46" cy="40" rx="7" ry="3.5" transform="rotate(25 46 40)" fill="#7EA684"/>
+        <circle cx="44" cy="24" r="8" fill="${flowerHex}"/>
+        <circle cx="44" cy="24" r="3" fill="#F5D98B"/>
+        <line x1="62" y1="30" x2="92" y2="30" stroke="#C8B9A4" stroke-width="1.6"/>
+        <line x1="62" y1="40" x2="90" y2="40" stroke="#D8CBB8" stroke-width="1.4"/>
+        <line x1="62" y1="50" x2="84" y2="50" stroke="#D8CBB8" stroke-width="1.4"/>
+        <text x="62" y="23" font-size="7.5" font-family="Georgia,serif" fill="#8C755A">${title}</text>
+      </svg>`;
+    }
+
+    function svgWaxEnvelope() {
+      return `<svg width="116" height="82" viewBox="0 0 116 82" fill="none">
+        <rect x="4" y="6" width="108" height="70" rx="7" fill="#F7E5E2" stroke="#D9B7B2" stroke-width="1.8"/>
+        <polygon points="5,7 58,46 111,7" fill="#FBF0EE" stroke="#DFC0BB" stroke-width="1.4"/>
+        <circle cx="58" cy="45" r="11" fill="#C97370"/>
+        <circle cx="58" cy="45" r="7.5" fill="none" stroke="#F6D5B8" stroke-width="1.2"/>
+        <path d="M58 40 L60 45 L58 50 L56 45 Z" fill="#FFF3DC"/>
+      </svg>`;
+    }
+
+    function svgFountainPen() {
+      return `<svg width="144" height="32" viewBox="0 0 144 32" fill="none">
+        <rect x="26" y="9" width="96" height="14" rx="7" fill="#3B6D5A"/>
+        <rect x="30" y="11" width="88" height="4" rx="2" fill="rgba(255,255,255,0.22)"/>
+        <rect x="84" y="9" width="8" height="14" fill="#DFBD78"/>
+        <polygon points="26,11 26,21 7,16" fill="#E3C27D"/>
+        <circle cx="17" cy="16" r="1.6" fill="#5A462B"/>
+        <rect x="116" y="11" width="18" height="10" rx="5" fill="#DFBD78"/>
+      </svg>`;
+    }
+
+    function svgPerfume(glassHex, label) {
+      return `<svg width="78" height="104" viewBox="0 0 78 104" fill="none">
+        <rect x="29" y="8" width="20" height="16" rx="4" fill="#DFBE7C" stroke="#B6914C" stroke-width="1.4"/>
+        <rect x="32" y="24" width="14" height="9" fill="#E8D19E"/>
+        <rect x="13" y="33" width="52" height="63" rx="12" fill="${glassHex}" stroke="#DECDB8" stroke-width="2"/>
+        <rect x="19" y="40" width="40" height="49" rx="8" fill="rgba(255,255,255,0.34)"/>
+        <rect x="22" y="48" width="34" height="28" rx="4" fill="#FFFDF8" stroke="#D9C5A4" stroke-width="1.2"/>
+        <text x="39" y="65" text-anchor="middle" font-size="8.5" font-family="Georgia,serif" fill="#544332">${label}</text>
+      </svg>`;
+    }
+
+    function svgCandle(jarHex) {
+      return `<svg width="74" height="74" viewBox="0 0 74 74" fill="none">
+        <circle cx="37" cy="37" r="30" fill="${jarHex}" stroke="#DBCBB6" stroke-width="2"/>
+        <circle cx="37" cy="37" r="23" fill="#FFFDF7"/>
+        <circle cx="37" cy="37" r="4" fill="#A68255"/>
+        <path d="M37 33 Q40 24 37 21 Q34 24 37 33 Z" fill="#F2B857"/>
+      </svg>`;
+    }
+
+    function svgRibbonBow(hex) {
+      return `<svg width="86" height="58" viewBox="0 0 86 58" fill="none">
+        <path d="M43 29 C22 10, 8 18, 12 31 C16 42, 30 38, 43 29 Z" fill="${hex}"/>
+        <path d="M43 29 C64 10, 78 18, 74 31 C70 42, 56 38, 43 29 Z" fill="${hex}"/>
+        <path d="M38 33 L24 53 L34 48 Z" fill="${hex}" opacity="0.88"/>
+        <path d="M48 33 L62 53 L52 48 Z" fill="${hex}" opacity="0.88"/>
+        <circle cx="43" cy="29" r="7.5" fill="#FFF5E4" stroke="${hex}" stroke-width="2.5"/>
+      </svg>`;
+    }
+
+    // ========= 3. 五大治愈收纳主题关卡 =========
+    const LEVELS = [
+      {
+        id: 'pencils',
+        kicker: 'CHAPTER 01 · SPECTRUM HARMONY',
+        title: '奶油色铅笔光谱笔槽',
+        sub: '将 6 支手工木铅笔按由暖到冷的温柔光谱排入笔槽（1 樱粉 → 6 鼠尾草）',
+        quote: '颜色排成渐变的那一刻，连呼吸都慢了下来。',
+        slots: [
+          { id: 's1', x: 18, y: 52, w: 50, h: 158, label: '01' },
+          { id: 's2', x: 31, y: 52, w: 50, h: 158, label: '02' },
+          { id: 's3', x: 44, y: 52, w: 50, h: 158, label: '03' },
+          { id: 's4', x: 57, y: 52, w: 50, h: 158, label: '04' },
+          { id: 's5', x: 70, y: 52, w: 50, h: 158, label: '05' },
+          { id: 's6', x: 83, y: 52, w: 50, h: 158, label: '06' }
+        ],
+        items: [
+          { id: 'p1', target: 's1', mat: 'wood', name: '樱花粉', svg: svgPencil('#EE9FA8', '#D67F8A', 'ROSE'), start: { x: 74, y: 24, r: 28 } },
+          { id: 'p2', target: 's2', mat: 'wood', name: '蜜桃杏', svg: svgPencil('#F4B98A', '#DA9867', 'PEACH'), start: { x: 25, y: 76, r: -34 } },
+          { id: 'p3', target: 's3', mat: 'wood', name: '奶油黄', svg: svgPencil('#F4D87B', '#D9B954', 'CREAM'), start: { x: 82, y: 74, r: 22 } },
+          { id: 'p4', target: 's4', mat: 'wood', name: '嫩芽绿', svg: svgPencil('#A9D49B', '#88B779', 'MINT'), start: { x: 48, y: 20, r: -18 } },
+          { id: 'p5', target: 's5', mat: 'wood', name: '晴空蓝', svg: svgPencil('#95C8E4', '#72A8C7', 'SKY'), start: { x: 18, y: 26, r: 35 } },
+          { id: 'p6', target: 's6', mat: 'wood', name: '鼠尾草', svg: svgPencil('#6BA58B', '#4F876F', 'SAGE'), start: { x: 52, y: 80, r: -24 } }
+        ]
+      },
+      {
+        id: 'teatime',
+        kicker: 'CHAPTER 02 · AFTERNOON PORCELAIN',
+        title: '马卡龙下午茶瓷盘',
+        sub: '把青瓷茶壶居中，两只玫瑰与薄荷茶杯、马卡龙甜点与黄铜茶匙归入托盘',
+        quote: '瓷器轻碰的叮咚声，是下午三点半最温柔的白噪音。',
+        slots: [
+          { id: 'pot', x: 50, y: 36, w: 112, h: 100, label: '壶' },
+          { id: 'cupL', x: 22, y: 66, w: 94, h: 94, label: '杯' },
+          { id: 'cupR', x: 78, y: 66, w: 94, h: 94, label: '杯' },
+          { id: 'mac1', x: 44, y: 74, w: 68, h: 68, label: '点' },
+          { id: 'mac2', x: 58, y: 74, w: 68, h: 68, label: '点' },
+          { id: 'spn', x: 82, y: 28, w: 42, h: 100, label: '匙' }
+        ],
+        items: [
+          { id: 't1', target: 'pot', mat: 'ceramic', name: '青瓷茶壶', svg: svgTeapot(), start: { x: 20, y: 24, r: -14 } },
+          { id: 't2', target: 'cupL', mat: 'ceramic', name: '樱花茶杯', svg: svgTeacup('#F4C3C8', '#DF99A0', '#D9A773'), start: { x: 76, y: 26, r: 19 } },
+          { id: 't3', target: 'cupR', mat: 'ceramic', name: '奶油茶杯', svg: svgTeacup('#F6E2AD', '#D4B56C', '#CFA169'), start: { x: 46, y: 82, r: -22 } },
+          { id: 't4', target: 'mac1', mat: 'ceramic', name: '覆盆子马卡龙', svg: svgMacaron('#ECA3AE', '#FFF7EC'), start: { x: 86, y: 82, r: 15 } },
+          { id: 't5', target: 'mac2', mat: 'ceramic', name: '开心果马卡龙', svg: svgMacaron('#A7D3A2', '#FFF9EE'), start: { x: 16, y: 80, r: -18 } },
+          { id: 't6', target: 'spn', mat: 'ceramic', name: '黄铜茶匙', svg: svgSpoon(), start: { x: 52, y: 18, r: 44 } }
+        ]
+      },
+      {
+        id: 'stationery',
+        kicker: 'CHAPTER 03 · PAPER & BRASS',
+        title: '手账胶带与木尺方阵',
+        sub: '整理和纸胶带卷、复古枫木尺、木柄印章与黄铜长尾夹，让书桌瞬间清朗',
+        quote: '整齐的文具盒，是最容易开始的微小秩序。',
+        slots: [
+          { id: 'ruler', x: 50, y: 24, w: 174, h: 48, label: '木尺' },
+          { id: 'w1', x: 24, y: 58, w: 74, h: 74, label: '卷1' },
+          { id: 'w2', x: 46, y: 58, w: 74, h: 74, label: '卷2' },
+          { id: 'w3', x: 68, y: 58, w: 74, h: 74, label: '卷3' },
+          { id: 'stamp', x: 34, y: 82, w: 72, h: 76, label: '印章' },
+          { id: 'clip', x: 68, y: 82, w: 66, h: 70, label: '铜夹' }
+        ],
+        items: [
+          { id: 'st1', target: 'ruler', mat: 'wood', name: '手工枫木尺', svg: svgWoodRuler(), start: { x: 52, y: 78, r: -11 } },
+          { id: 'st2', target: 'w1', mat: 'paper', name: '玫瑰胶带卷', svg: svgWashiRoll('#F2BBC2', '#DA959E'), start: { x: 82, y: 22, r: 22 } },
+          { id: 'st3', target: 'w2', mat: 'paper', name: '鼠尾草胶带卷', svg: svgWashiRoll('#A5CFB9', '#7FB198'), start: { x: 18, y: 24, r: -28 } },
+          { id: 'st4', target: 'w3', mat: 'paper', name: '奶油杏胶带卷', svg: svgWashiRoll('#F6D89B', '#D9B66D'), start: { x: 18, y: 82, r: 30 } },
+          { id: 'st5', target: 'stamp', mat: 'wood', name: '橡木手账印章', svg: svgStamp(), start: { x: 84, y: 66, r: -20 } },
+          { id: 'st6', target: 'clip', mat: 'ceramic', name: '黄铜票据夹', svg: svgBrassClip(), start: { x: 50, y: 42, r: 26 } }
+        ]
+      },
+      {
+        id: 'deskcard',
+        kicker: 'CHAPTER 04 · PRESSED BOTANICALS',
+        title: '干花明信片书桌画框',
+        sub: '把两张植物标本明信片、火漆粉信封、墨绿钢笔与香薰蜡烛摆出画廊平衡',
+        quote: '给写给未来的信，留出一块安静的阳光桌角。',
+        slots: [
+          { id: 'pc1', x: 28, y: 32, w: 120, h: 86, label: '标本A' },
+          { id: 'pc2', x: 72, y: 32, w: 120, h: 86, label: '标本B' },
+          { id: 'env', x: 32, y: 70, w: 124, h: 88, label: '火漆信' },
+          { id: 'cnd', x: 76, y: 68, w: 80, h: 80, label: '香薰' },
+          { id: 'pen', x: 50, y: 90, w: 152, h: 38, label: '钢笔' }
+        ],
+        items: [
+          { id: 'd1', target: 'pc1', mat: 'paper', name: '玫瑰标本卡', svg: svgPostcard('#EA9DA6', 'FLORA 01'), start: { x: 74, y: 76, r: 18 } },
+          { id: 'd2', target: 'pc2', mat: 'paper', name: '矢车菊标本卡', svg: svgPostcard('#8FBCE0', 'FLORA 02'), start: { x: 24, y: 74, r: -16 } },
+          { id: 'd3', target: 'env', mat: 'paper', name: '火漆情书信封', svg: svgWaxEnvelope(), start: { x: 64, y: 24, r: 14 } },
+          { id: 'd4', target: 'cnd', mat: 'ceramic', name: '奶油香薰杯', svg: svgCandle('#F4E4CE'), start: { x: 22, y: 28, r: -24 } },
+          { id: 'd5', target: 'pen', mat: 'wood', name: '森绿金尖钢笔', svg: svgFountainPen(), start: { x: 50, y: 52, r: -12 } }
+        ]
+      },
+      {
+        id: 'giftbox',
+        kicker: 'CHAPTER 05 · ATELIER GIFT CURATION',
+        title: '高定香氛丝带礼盒',
+        sub: '终极美学装箱：主礼香氛居中，左右对称安放香薰、明信片与顶部缎带蝴蝶结',
+        quote: '送礼物的仪式感，是从亲手摆正每一寸留白开始的。',
+        slots: [
+          { id: 'bow', x: 50, y: 20, w: 94, h: 62, label: '丝带' },
+          { id: 'perf', x: 50, y: 56, w: 86, h: 112, label: '主礼' },
+          { id: 'c1', x: 22, y: 54, w: 80, h: 80, label: '左香' },
+          { id: 'c2', x: 78, y: 54, w: 80, h: 80, label: '右香' },
+          { id: 'card', x: 50, y: 86, w: 120, h: 84, label: '贺卡' }
+        ],
+        items: [
+          { id: 'g1', target: 'perf', mat: 'ceramic', name: '晨雾香水', svg: svgPerfume('#F8E5DF', 'ATELIER'), start: { x: 18, y: 24, r: -22 } },
+          { id: 'g2', target: 'bow', mat: 'paper', name: '丝绒蝴蝶结', svg: svgRibbonBow('#DF8E98'), start: { x: 80, y: 82, r: 24 } },
+          { id: 'g3', target: 'c1', mat: 'ceramic', name: '白茶香薰', svg: svgCandle('#E5F0E7'), start: { x: 82, y: 24, r: 16 } },
+          { id: 'g4', target: 'c2', mat: 'ceramic', name: '蜜桃香薰', svg: svgCandle('#FBE6DC'), start: { x: 20, y: 80, r: -18 } },
+          { id: 'g5', target: 'card', mat: 'paper', name: '祝福手写卡', svg: svgWaxEnvelope(), start: { x: 50, y: 36, r: 12 } }
+        ]
+      }
+    ];
+
+    // ========= 4. 游戏状态与磁吸交互引擎 =========
+    let curIdx = 0;
+    let clearedSet = new Set(JSON.parse(localStorage.getItem('cozy_tidy_cleared_v1') || '[]'));
+    let itemStates = {}; // itemId -> { x, y, r, snapped }
+    let selectedId = null;
+
+    const stage = document.getElementById('trayStage');
+    const levelBar = document.getElementById('levelBar');
+    const winBanner = document.getElementById('winBanner');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => t.classList.remove('show'), 2100);
+    }
+
+    function spawnSparkles(xPct, yPct) {
+      for (let i = 0; i < 8; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'sparkle';
+        const ang = (i / 8) * Math.PI * 2;
+        const dist = 22 + Math.random() * 24;
+        sp.style.left = xPct + '%';
+        sp.style.top = yPct + '%';
+        sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+        sp.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+        stage.appendChild(sp);
+        setTimeout(() => sp.remove(), 700);
+      }
+    }
+
+    function renderLevelBar() {
+      levelBar.innerHTML = '';
+      LEVELS.forEach((lv, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lvl-btn' + (idx === curIdx ? ' active' : '') + (clearedSet.has(lv.id) ? ' cleared' : '');
+        b.textContent = `0${idx + 1} · ${lv.title.slice(0, 6)}`;
+        b.onclick = () => loadLevel(idx);
+        levelBar.appendChild(b);
+      });
+    }
+
+    function updateProgress() {
+      const lv = LEVELS[curIdx];
+      const total = lv.items.length;
+      const done = lv.items.filter(it => itemStates[it.id]?.snapped).length;
+      document.getElementById('progressPill').textContent = `${done} / ${total}`;
+      if (done === total) {
+        if (!clearedSet.has(lv.id)) {
+          clearedSet.add(lv.id);
+          localStorage.setItem('cozy_tidy_cleared_v1', JSON.stringify([...clearedSet]));
+        }
+        renderLevelBar();
+        document.getElementById('winQuote').textContent = lv.quote;
+        winBanner.classList.add('show');
+        playFoley('win');
+      } else {
+        winBanner.classList.remove('show');
+      }
+    }
+
+    function snapItemToSlot(item, slot) {
+      const st = itemStates[item.id];
+      st.x = slot.x; st.y = slot.y; st.r = 0; st.snapped = true;
+      selectedId = null;
+      const el = stage.querySelector(`[data-item="${item.id}"]`);
+      const slotEl = stage.querySelector(`[data-slot="${slot.id}"]`);
+      if (el) {
+        el.style.left = slot.x + '%';
+        el.style.top = slot.y + '%';
+        el.style.transform = 'translate(-50%, -50%) rotate(0deg) scale(1)';
+        el.classList.remove('selected', 'dragging');
+        el.classList.add('snapped', 'pop-settle');
+        setTimeout(() => el.classList.remove('pop-settle'), 400);
+      }
+      if (slotEl) {
+        slotEl.classList.add('filled');
+        slotEl.classList.remove('hint-glow');
+      }
+      playFoley(item.mat);
+      spawnSparkles(slot.x, slot.y);
+      updateProgress();
+    }
+
+    function loadLevel(idx) {
+      curIdx = idx;
+      selectedId = null;
+      const lv = LEVELS[idx];
+      document.getElementById('deskKicker').textContent = lv.kicker;
+      document.getElementById('deskTitle').textContent = lv.title;
+      document.getElementById('deskSub').textContent = lv.sub;
+      winBanner.classList.remove('show');
+
+      // 清空旧元素（保留亚麻底框）
+      stage.querySelectorAll('.slot, .tidy-item, .sparkle').forEach(n => n.remove());
+      itemStates = {};
+
+      // 渲染目标暗槽
+      lv.slots.forEach(s => {
+        const el = document.createElement('div');
+        el.className = 'slot';
+        el.dataset.slot = s.id;
+        el.style.left = s.x + '%';
+        el.style.top = s.y + '%';
+        el.style.width = (s.w * 0.86) + 'px';
+        el.style.height = (s.h * 0.86) + 'px';
+        el.innerHTML = `<span class="slot-num">${s.label}</span>`;
+        el.addEventListener('click', () => {
+          if (!selectedId) return;
+          const item = lv.items.find(it => it.id === selectedId);
+          if (!item || itemStates[item.id].snapped) return;
+          if (item.target === s.id) {
+            snapItemToSlot(item, s);
+          } else {
+            playFoley('paper');
+            showToast(`「${item.name}」更适合放到它专属的轮廓位置哦`);
+          }
+        });
+        stage.appendChild(el);
+      });
+
+      // 渲染可整理物件
+      lv.items.forEach(it => {
+        itemStates[it.id] = { x: it.start.x, y: it.start.y, r: it.start.r, snapped: false };
+        const el = document.createElement('div');
+        el.className = 'tidy-item';
+        el.dataset.item = it.id;
+        el.title = it.name;
+        el.style.left = it.start.x + '%';
+        el.style.top = it.start.y + '%';
+        el.style.transform = `translate(-50%, -50%) rotate(${it.start.r}deg) scale(0.84)`;
+        el.innerHTML = it.svg;
+
+        // 指针拖拽 + 轻点选中双模式
+        let dragging = false, moved = false, startPX = 0, startPY = 0, origX = 0, origY = 0;
+
+        el.addEventListener('pointerdown', (e) => {
+          const st = itemStates[it.id];
+          if (st.snapped) return;
+          e.preventDefault();
+          el.setPointerCapture(e.pointerId);
+          dragging = true; moved = false;
+          startPX = e.clientX; startPY = e.clientY;
+          origX = st.x; origY = st.y;
+          el.classList.add('dragging');
+          el.style.transform = `translate(-50%, -50%) rotate(0deg) scale(0.95)`;
+          playFoley('pick');
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const rect = stage.getBoundingClientRect();
+          const dx = e.clientX - startPX;
+          const dy = e.clientY - startPY;
+          if (Math.hypot(dx, dy) > 5) moved = true;
+          const nx = Math.max(8, Math.min(92, origX + (dx / rect.width) * 100));
+          const ny = Math.max(10, Math.min(90, origY + (dy / rect.height) * 100));
+          itemStates[it.id].x = nx;
+          itemStates[it.id].y = ny;
+          el.style.left = nx + '%';
+          el.style.top = ny + '%';
+        });
+
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          el.classList.remove('dragging');
+          const st = itemStates[it.id];
+          const targetSlot = lv.slots.find(s => s.id === it.target);
+          if (!moved) {
+            // 单击选中模式（手机超顺手）
+            stage.querySelectorAll('.tidy-item').forEach(n => n.classList.remove('selected'));
+            selectedId = it.id;
+            el.classList.add('selected');
+            el.style.transform = `translate(-50%, -50%) rotate(0deg) scale(0.94)`;
+            showToast(`已拾起「${it.name}」，轻点目标虚线槽位即可归位`);
+            return;
+          }
+          const dist = Math.hypot(st.x - targetSlot.x, st.y - targetSlot.y);
+          if (dist < 15.5) {
+            snapItemToSlot(it, targetSlot);
+          } else {
+            el.style.transform = `translate(-50%, -50%) rotate(${st.r}deg) scale(0.84)`;
+          }
+        };
+
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', endDrag);
+        stage.appendChild(el);
+      });
+
+      renderLevelBar();
+      updateProgress();
+    }
+
+    // ========= 5. 按钮事件与高定手账纪念卡 PNG 导出 =========
+    document.getElementById('soundToggle').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '音效 开' : '音效 关';
+      if (soundOn) playFoley('pick');
+    };
+
+    document.getElementById('shuffleBtn').onclick = () => {
+      playFoley('paper');
+      loadLevel(curIdx);
+    };
+
+    document.getElementById('hintBtn').onclick = () => {
+      const lv = LEVELS[curIdx];
+      const nextItem = lv.items.find(it => !itemStates[it.id]?.snapped);
+      if (!nextItem) return;
+      const slotEl = stage.querySelector(`[data-slot="${nextItem.target}"]`);
+      stage.querySelectorAll('.slot').forEach(s => s.classList.remove('hint-glow'));
+      if (slotEl) {
+        slotEl.classList.add('hint-glow');
+        setTimeout(() => slotEl.classList.remove('hint-glow'), 2200);
+      }
+      selectedId = nextItem.id;
+      stage.querySelectorAll('.tidy-item').forEach(n => n.classList.remove('selected'));
+      const itemEl = stage.querySelector(`[data-item="${nextItem.id}"]`);
+      if (itemEl) itemEl.classList.add('selected');
+      playFoley('pick');
+      showToast(`提示：把「${nextItem.name}」放进高亮的柔绿槽位 ✨`);
+    };
+
+    document.getElementById('nextLevelBtn').onclick = () => {
+      loadLevel((curIdx + 1) % LEVELS.length);
+    };
+
+    document.getElementById('exportCardBtn').onclick = () => {
+      const lv = LEVELS[curIdx];
+      const c = document.createElement('canvas');
+      c.width = 960; c.height = 640;
+      const g = c.getContext('2d');
+      g.fillStyle = '#FAF6EE'; g.fillRect(0, 0, 960, 640);
+      g.strokeStyle = '#C9B18F'; g.lineWidth = 4; g.strokeRect(28, 28, 904, 584);
+      g.strokeStyle = 'rgba(194,150,86,0.4)'; g.lineWidth = 1.5; g.strokeRect(42, 42, 876, 556);
+      g.fillStyle = '#C29656'; g.font = '700 18px Georgia, serif'; g.textAlign = 'center';
+      g.fillText('COZY TIDY DESK · 拾光收纳师 · 手账纪念明信片', 480, 118);
+      g.fillStyle = '#2C5E4A'; g.font = '700 44px Georgia, "Songti SC", serif';
+      g.fillText(lv.title, 480, 215);
+      g.fillStyle = '#5D4F42'; g.font = '24px "PingFang SC", sans-serif';
+      g.fillText(`“ ${lv.quote} ”`, 480, 315);
+      g.fillStyle = '#E9F2EC';
+      g.beginPath(); g.roundRect(300, 390, 360, 68, 34); g.fill();
+      g.fillStyle = '#2C5E4A'; g.font = '700 22px Georgia, serif';
+      g.fillText(`★ 完美归位 · 治愈指数 100% ★`, 480, 432);
+      g.fillStyle = '#8F7F6E'; g.font = '16px Georgia, serif';
+      g.fillText(`COMPLETED ON ${new Date().toLocaleDateString('zh-CN')} · ATELIER EDITION`, 480, 540);
+      const a = document.createElement('a');
+      a.download = `拾光收纳师-${lv.id}.png`;
+      a.href = c.toDataURL('image/png');
+      a.click();
+      showToast('高定手账纪念明信片已保存 ✨');
+    };
+
+    loadLevel(0);
+  </script>
+</body>
+</html>

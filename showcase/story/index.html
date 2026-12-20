@@ -255,7 +255,7 @@
           <div class="panel-card" style="padding:13px 16px;">
             <div style="font-size:11px;letter-spacing:1.6px;color:var(--gold);font-family:Georgia,serif;font-weight:700;margin-bottom:3px;">INTERACTIVE DISCOVERY · 3D 物件词卡</div>
             <strong id="vocabTitle" style="display:block;font-size:14.5px;color:var(--ink);">旋转 3D 立体书，点击任意小物件听双语词卡</strong>
-            <small id="vocabDesc" style="display:block;font-size:12px;color:var(--muted);margin-top:3px;">全套 30 册独立精雕 3D 立体绘本（零方块模板复用 · 支持 360° 拖拽、合书零穿模与四语真人朗读）</small>
+            <small id="vocabDesc" style="display:block;font-size:12px;color:var(--muted);margin-top:3px;">全套 50 册全龄纯童真零黑色 3D 立体绘本（零方块复用 · 防溢出书页边界 · 正向翻合文字 · 四语真人朗读）</small>
           </div>
 
           <div class="panel-card">
@@ -263,7 +263,7 @@
               <div class="panel-kicker" id="panelSeriesNo" style="margin:0;">LV.1 INFANT 01 · 4-LANGUAGE READING</div>
               <span id="bookLevelBadge" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#1D4536;color:#FFFDF8;">Lv.1 萌芽 · 0–1 岁</span>
             </div>
-            <h2 class="serif panel-title" id="panelTitle">Lv.1-01 · 黑白红太阳月亮床铃</h2>
+            <h2 class="serif panel-title" id="panelTitle">Lv.1-01 · 太阳月亮柔彩音乐床铃</h2>
             <div id="parentTipBox" style="font-size:12px;color:#5F4E3A;background:#FAF5EA;border-left:3px solid #C29656;border-radius:8px;padding:8px 11px;margin:8px 0 10px;line-height:1.6;"></div>
             <div class="story-lines" id="storyLines"></div>
             <div class="action-row">
@@ -338,12 +338,12 @@
           <span style="font-size:12px;color:#1D4536;font-weight:700;background:#EEF5F0;padding:5px 12px;border-radius:999px;">零版权风险 · 免人工改稿 · 24h 自动发解锁码</span>
         </div>
         <p style="font-size:13px;color:var(--muted);line-height:1.75;margin-bottom:16px;">
-          结合蒙台梭利儿童视听认知发展规律，将全套 34 册拆为 <strong>0–1 岁（未满一岁黑白红追视）</strong>、<strong>1–3 岁（具象词汇生活）</strong>、<strong>3 岁+（逻辑奇境与工作记忆）</strong> 三个清晰梯度，家长按月龄精准对号入座，用 ¥9.9 低门槛引流款带出 ¥39.9 全龄终身礼盒高转化！
+          结合蒙台梭利儿童视听认知发展规律与童真零黑色美学，将全套 50 册拆为 <strong>0–1 岁（未满一岁暖彩柔光启蒙）</strong>、<strong>1–3 岁（具象词汇生活）</strong>、<strong>3 岁+（逻辑奇境与工作记忆）</strong> 三个清晰梯度，家长按月龄精准对号入座，用 ¥9.9 低门槛引流款带出 ¥49.9 全套 50 册终身礼盒高转化！
         </p>
         <div id="salesSkuGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;"></div>
         <div style="margin-top:18px;padding:15px 16px;border-radius:14px;background:#FAF6EE;border:1px solid rgba(194,150,86,0.32);font-size:12.5px;color:#4B4035;line-height:1.78;">
           <strong style="display:block;color:#1D4536;margin-bottom:4px;">小红书自动成交闭环（不介绍产品、活人感种草打法）：</strong>
-          1. <b>0–1 岁引流钩子</b>：拍手机/平板平放在床边慢转《黑白红太阳月亮床铃》的视频，配文「月子里终于不用手举黑白卡举到胳膊酸了，娃盯着转圈能安安静静看十分钟」；<br/>
+          1. <b>0–1 岁引流钩子</b>：拍手机/平板平放在床边慢转《太阳月亮柔彩音乐床铃》的视频，配文「温柔奶油鹅黄+天空蓝的 3D 音乐床铃，宝宝盯着慢转安安静静看十分钟」；<br/>
           2. <b>1–3 岁引流钩子</b>：录娃自己用小手 360° 转动《橘猫渔港》听中英法语朗读，配文「戒掉无脑动画片后，每天睡前就指着要听 3D 小猫和熊猫故事」；<br/>
           3. <b>自动交付零售后</b>：小红书店铺上架 4 个 SKU，拍下自动发「专属永久链接 + 体验解锁码 + 伴读清单」，一单不用手动改图改字。
         </div>
@@ -374,7 +374,7 @@
     const STARS_KEY = 'popup_story_stars_v2';
     const HABIT_KEY = 'story_comet_habits_v1';
 
-    let isUnlocked = true; // 全套 34 册分龄儿童学习绘本默认开放验收试读
+    let isUnlocked = true; // 全套 50 册分龄儿童学习绘本默认开放验收试读
     let stars = Number(localStorage.getItem(STARS_KEY) || 0);
     let doneHabits = new Set(JSON.parse(localStorage.getItem(HABIT_KEY) || '[]'));
     let curAgeTier = 'all';

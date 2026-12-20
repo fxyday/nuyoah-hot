@@ -1,31 +1,28 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="ink">
+<html lang="zh-CN" data-theme="cream">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>双人默契与雷区合盘 · 卡通形象互动测评</title>
   <style>
-    :root, [data-theme="ink"] {
-      --bg: #0B1020; --card: rgba(19, 26, 46, 0.86); --soft: rgba(255, 255, 255, 0.045); --line: rgba(255,232,163,.12); --line-s: rgba(255,217,61,.32);
+    :root, [data-theme="cream"] {
+      --bg: #FAF9F6; --card: #FFFFFF; --soft: #F7F4EE; --line: rgba(34,28,23,.07); --line-s: rgba(184,139,74,.34);
+      --ink: #221C17; --muted: #766B60; --accent: #B88B4A; --gold: #B88B4A; --rose: #C86E82; --ember: #D96E3A;
+      --btn: #221C17; --btn-t: #FFFFFF;
+      --shadow: 0 0 0 1px rgba(34,28,23,0.05), 0 4px 14px -2px rgba(34,28,23,0.05), 0 22px 48px rgba(34,28,23,0.06);
+    }
+    [data-theme="ink"] {
+      --bg: #0B1020; --card: rgba(19, 26, 46, 0.88); --soft: rgba(255, 255, 255, 0.045); --line: rgba(255,232,163,.12); --line-s: rgba(255,217,61,.32);
       --ink: #FAF6EE; --muted: #A9B8D4; --accent: #3EF0D0; --gold: #FFD93D; --rose: #F6B7C6; --ember: #FF7A1A;
       --btn: linear-gradient(125deg, #FF7A1A, #FFD93D); --btn-t: #1A120A;
       --shadow: inset 0 0 0 1px rgba(255, 236, 179, 0.12), 0 12px 34px rgba(0, 0, 0, 0.45);
     }
-    [data-theme="cream"] {
-      --bg: #F6F0E4; --card: #FFFDF8; --soft: rgba(255, 122, 26, 0.055); --line: rgba(31,69,54,.08); --line-s: rgba(230,159,36,.38);
-      --ink: #231C16; --muted: #76685B; --accent: #0B7A8C; --gold: #D97706; --rose: #D96B84; --ember: #E94E1B;
-      --btn: linear-gradient(125deg, #181C3A, #2C366B); --btn-t: #FFF8E7;
-      --shadow: 0 0 0 1px rgba(24,28,58,0.06), 0 4px 14px -2px rgba(24,28,58,0.06), 0 18px 44px rgba(48,36,24,0.08);
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Songti SC", sans-serif;
-      background:
-        radial-gradient(90% 42% at 15% 4%, rgba(255, 122, 26, 0.16), transparent 60%),
-        radial-gradient(80% 38% at 88% 10%, rgba(62, 240, 208, 0.12), transparent 58%),
-        var(--bg);
+      background: var(--bg);
       color: var(--ink); min-height: 100vh;
-      display: flex; flex-direction: column; align-items: center; padding: 18px 16px 46px; line-height: 1.65;
+      display: flex; flex-direction: column; align-items: center; padding: 18px 14px 48px; line-height: 1.65;
     }
     .hidden { display: none !important; }
     .serif { font-family: Georgia, "Songti SC", "PingFang SC", serif; font-weight: 700; text-wrap: balance; }
@@ -84,23 +81,43 @@
     .opt-btn:hover { box-shadow: inset 0 0 0 1px var(--gold); transform: translateY(-1px); }
     .opt-btn:active { transform: scale(0.985); }
 
-    .avatar-stage { display: flex; flex-direction: column; align-items: center; margin: 2px 0 14px; width: 100%; }
+    .avatar-stage { display: flex; flex-direction: column; align-items: center; margin: 0 0 12px; width: 100%; }
     .art-portrait {
-      position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden;
-      box-shadow: inset 0 0 0 1px rgba(255, 232, 163, 0.16), 0 16px 38px rgba(0, 0, 0, 0.42);
+      position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden;
+      background: #FFFFFF;
     }
     .art-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .art-portrait-veil {
       position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(180deg, rgba(11,16,32,0.08) 0%, transparent 45%, rgba(11,16,32,0.78) 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0) 68%, var(--card) 100%);
     }
     .art-portrait-names {
-      position: absolute; left: 14px; right: 14px; bottom: 11px;
-      display: flex; align-items: baseline; justify-content: space-between;
-      font-family: Georgia, "Songti SC", serif; font-size: 13px; font-weight: 700;
-      color: #FFF7D6; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      margin-top: -6px; position: relative; z-index: 2;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      font-family: Georgia, "Songti SC", serif; font-size: 12px; font-weight: 700; color: var(--gold);
+      letter-spacing: 1.4px;
     }
-    .art-portrait-names span { font-size: 10.5px; letter-spacing: 1.4px; color: #3EF0D0; font-weight: 600; }
+    .art-portrait-names span { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .motto-banner {
+      text-align: center; font-family: Georgia, "Songti SC", serif; font-size: 13.5px; font-style: italic;
+      color: var(--muted); padding: 10px 14px; margin: 0 0 14px;
+      box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line);
+    }
+    .kw-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-bottom: 16px; }
+    .kw-pill {
+      font-size: 11px; color: var(--ink); padding: 3px 10px; border-radius: 999px;
+      background: var(--soft); box-shadow: inset 0 0 0 1px var(--line-s); font-weight: 600;
+    }
+    .contrast-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .contrast-box { background: var(--soft); border-radius: 14px; padding: 12px 13px; box-shadow: inset 0 0 0 1px var(--line); }
+    .contrast-box h5 { font-size: 11.5px; color: var(--gold); letter-spacing: 0.8px; margin-bottom: 4px; }
+    .contrast-box p { font-size: 12px; color: var(--ink); line-height: 1.6; }
+    .rx-card {
+      background: var(--card); border-radius: 14px; padding: 14px 16px; margin-top: 10px; margin-bottom: 8px;
+      box-shadow: inset 0 0 0 1px var(--line-s);
+    }
+    .rx-card small { display: block; font-family: Georgia, serif; font-size: 10px; letter-spacing: 2px; color: var(--gold); margin-bottom: 4px; }
+    .rx-card p { font-size: 12.8px; color: var(--ink); line-height: 1.7; }
     .score-line { text-align: center; font-family: Georgia, serif; font-size: 13px; color: var(--gold); font-weight: 700; letter-spacing: 1px; margin-bottom: 14px; }
     .dims { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
     .dim-box { background: var(--soft); border-radius: 13px; padding: 10px 12px; box-shadow: inset 0 0 0 1px var(--line); }
@@ -168,7 +185,7 @@
   </main>
 
   <script>
-    const THEME_KEY = 'muse_test_theme';
+    const THEME_KEY = 'muse_test_theme_v2';
     function applyTheme(t) {
       document.documentElement.setAttribute('data-theme', t);
       localStorage.setItem(THEME_KEY, t);
@@ -223,6 +240,11 @@
       resonance: {
         name: '灵魂共振 · 同频双星',
         mode: 'sweet',
+        motto: '“不用多解释，一个眼神就落进彼此的软处。”',
+        tags: ['情绪同频', '高安全感', '细水长流', '双向偏爱'],
+        gift: '天然懂得接住对方的微情绪，陪伴密度高度一致。',
+        blind: '因为太默契，偶尔容易默认对方会读心而忘了开口撒娇。',
+        rx: '每周保留一次不刷手机的 30 分钟散步或夜聊，把“今天谢谢你”大方说出口。',
         summary: '你们对陪伴密度与情绪回应的期待几乎踩在同一个节拍上，很多时候一个眼神就懂对方没说出口的小委屈。',
         minefield: '因为太默契，偶尔容易默认“你应该直接懂我”，记得把想被拥抱的时刻大方说出来。',
         advice: '继续保留你们每周一次的专属漫步或夜聊，这组高频同频的温柔会越处越稳。'
@@ -230,6 +252,11 @@
       complement: {
         name: '欢喜冤家 · 互补引力',
         mode: 'playful',
+        motto: '“一个负责制造火花，一个负责把火花安稳接住。”',
+        tags: ['性格互补', '鲜活张力', '越处越甜', '双核搭档'],
+        gift: '直觉浪漫与稳重规划完美咬合，生活永远充满新鲜感。',
+        blind: '有摩擦时一个想立刻说开、一个想先静音散热，容易错频。',
+        rx: '定一个可爱的「暂停暗号」：先牵手抱 10 秒再各自冷静 15 分钟，沟通效率翻倍。',
         summary: '一个更偏直觉浪漫，一个更稳重有条理——你们像两种恰好咬合的齿轮，吵归吵，回头依然忍不住先替对方着想。',
         minefield: '遇到摩擦时容易一个想立刻聊透、一个想先冷静 20 分钟，这并非冷漠，只是情绪散热方式不同。',
         advice: '约定一个可爱的「暂停暗号」：先抱一下再各自冷静 15 分钟，沟通效率立刻翻倍。'
@@ -237,6 +264,11 @@
       cozy: {
         name: '慢热治愈 · 炉火搭档',
         mode: 'cozy',
+        motto: '“哪怕什么都不说，坐在彼此身边就觉得风停了。”',
+        tags: ['松弛治愈', '低耗相处', '烟火长情', '安心港湾'],
+        gift: '极度难得的松弛感，彼此面前完全不需要表演完美。',
+        blind: '安稳太久容易省去小仪式，偶尔会少了点被偏爱的悸动。',
+        rx: '每月挑一天互赠一张手写便签或一束小花，让温柔被真切地看见。',
         summary: '不追求轰轰烈烈的戏剧感，你们最迷人的地方在于“松弛感”——就算什么都不干、各自看书刷手机也觉得很踏实。',
         minefield: '生活太安稳久了容易省掉小仪式感，偶尔一句突如其来的夸奖或一束小花会让感情瞬间回温。',
         advice: '每个纪念日给自己留一张小小的手写字条，把细腻偏爱具象化地留在彼此身边。'
@@ -244,6 +276,11 @@
       orbit: {
         name: '清醒并肩 · 独立星轨',
         mode: 'orbit',
+        motto: '“各自发光，也在转弯处稳稳护住彼此。”',
+        tags: ['健康边界', '势均力敌', '清醒深情', '高质量陪伴'],
+        gift: '既有独立成长的边界，又能在关键时刻成为彼此最硬的底气。',
+        blind: '两个人都太懂事体面，反而不好意思示弱把疲惫自己吞下。',
+        rx: '允许自己在对方面前偶尔当个“不那么坚强的小朋友”，被需要会让关系更近。',
         summary: '你们既有各自闪闪发光的边界，又在关键节点稳稳托住彼此，是非常健康、低内耗的成年人高质量伴侣组合。',
         minefield: '两个人都太懂事体面，有时候反而不好意思撒娇示弱，容易把小疲惫自己默默消化掉。',
         advice: '允许自己在对方面前偶尔当个“不那么坚强的小朋友”，被依赖其实会让 TA 很有安全感。'
@@ -251,10 +288,10 @@
     };
 
     const PORTRAIT_ART = {
-      sweet:   { img: './art/couple-sweet.jpg',   tag: '偏爱暮色 · 橘紫水影' },
-      playful: { img: './art/couple-playful.jpg', tag: '喜欢黎明 · 破晓鎏金' },
-      cozy:    { img: './art/couple-cozy.jpg',    tag: '喜欢余晖 · 炉火雨窗' },
-      orbit:   { img: './art/couple-orbit.jpg',   tag: '热爱漫游 · 秘境青碧' }
+      sweet:   { img: './art/white-couple-sweet.jpg', tag: '水彩棉纸 · 樱粉暖金' },
+      playful: { img: './art/white-couple-sweet.jpg', tag: '水彩棉纸 · 破晓微风' },
+      cozy:    { img: './art/white-couple-cozy.jpg',  tag: '水彩棉纸 · 午后茶香' },
+      orbit:   { img: './art/white-couple-cozy.jpg',  tag: '水彩棉纸 · 晴朗并肩' }
     };
 
     function drawCoupleSvg(mode, nameA, nameB) {
@@ -263,10 +300,10 @@
         <div class="art-portrait">
           <img id="activeCoupleArt" src="${p.img}" alt="${nameA} 与 ${nameB}" crossorigin="anonymous" />
           <div class="art-portrait-veil"></div>
-          <div class="art-portrait-names">
-            <strong>${nameA} &amp; ${nameB}</strong>
-            <span>${p.tag}</span>
-          </div>
+        </div>
+        <div class="art-portrait-names">
+          <strong>${nameA} &amp; ${nameB}</strong>
+          <span>· ${p.tag}</span>
         </div>
       `;
     }
@@ -341,9 +378,16 @@
         `<div class="dim-box"><div class="dim-top"><span>${d.k}</span><strong>${d.v}%</strong></div><div class="dim-bar"><i style="width:${d.v}%"></i></div></div>`
       ).join('');
       document.getElementById('resSections').innerHTML = `
+        <div class="motto-banner">${arch.motto}</div>
+        <div class="kw-row">${arch.tags.map(t => `<span class="kw-pill">${t}</span>`).join('')}</div>
+        <div class="contrast-grid">
+          <div class="contrast-box"><h5>高光默契</h5><p>${arch.gift}</p></div>
+          <div class="contrast-box"><h5>隐性错频</h5><p>${arch.blind}</p></div>
+        </div>
         <div class="sec-card"><h4>01 · 你们的关系底色</h4><p>${arch.summary}</p></div>
         <div class="sec-card"><h4>02 · 容易翻译错频的小雷区</h4><p>${arch.minefield}</p></div>
         <div class="sec-card"><h4>03 · 专属相处升温建议</h4><p>${arch.advice}</p></div>
+        <div class="rx-card"><small>GENTLE PRESCRIPTION · 关系保鲜处方笺</small><p>${arch.rx}</p></div>
       `;
     }
 
@@ -373,36 +417,38 @@
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
-        const c = document.createElement('canvas'); c.width = 900; c.height = 1320;
+        const c = document.createElement('canvas'); c.width = 900; c.height = 1420;
         const x = c.getContext('2d');
-        const bg = x.createLinearGradient(0, 0, 900, 1320);
-        bg.addColorStop(0, '#0B1020'); bg.addColorStop(0.55, '#151E3A'); bg.addColorStop(1, '#090D1A');
-        x.fillStyle = bg; x.fillRect(0, 0, 900, 1320);
-        x.drawImage(img, 0, 0, 900, 620);
-        const veil = x.createLinearGradient(0, 380, 0, 620);
-        veil.addColorStop(0, 'rgba(11,16,32,0)'); veil.addColorStop(1, '#121932');
-        x.fillStyle = veil; x.fillRect(0, 380, 900, 240);
+        // 纯净暖白棉纸画册海报（按用户要求替换深蓝底为白色系）
+        x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, 900, 1420);
+        x.drawImage(img, 30, 26, 840, 610);
+        const veil = x.createLinearGradient(0, 520, 0, 640);
+        veil.addColorStop(0, 'rgba(255,255,255,0)'); veil.addColorStop(1, '#FFFFFF');
+        x.fillStyle = veil; x.fillRect(0, 520, 900, 125);
         x.textAlign = 'center';
-        x.fillStyle = '#3EF0D0'; x.font = '700 20px Georgia, serif'; x.fillText(`${nameA}  &  ${nameB}  ·  COUPLE MATCH ${lastResult.avg}%`, 450, 668);
-        x.fillStyle = '#FFF8E2'; x.font = '700 44px Georgia, "Songti SC", serif'; x.fillText(lastResult.arch.name, 450, 732);
+        x.fillStyle = '#B88B4A'; x.font = '700 20px Georgia, serif'; x.fillText(`${nameA}  &  ${nameB}  ·  COUPLE MATCH ${lastResult.avg}%`, 450, 682);
+        x.fillStyle = '#221C17'; x.font = '700 44px Georgia, "Songti SC", serif'; x.fillText(lastResult.arch.name, 450, 746);
+        x.fillStyle = '#766B60'; x.font = 'italic 22px Georgia, "Songti SC", serif'; x.fillText(lastResult.arch.motto, 450, 796);
+        x.strokeStyle = 'rgba(184,139,74,0.35)'; x.lineWidth = 1.5;
+        x.beginPath(); x.moveTo(220, 828); x.lineTo(680, 828); x.stroke();
         const drawPara = (label, text, y) => {
-          x.textAlign = 'left'; x.fillStyle = '#FFD93D'; x.font = '700 22px "PingFang SC", sans-serif'; x.fillText(label, 84, y);
-          x.fillStyle = '#DCE4F5'; x.font = '400 23px "PingFang SC", sans-serif';
-          const chars = [...text]; let line = '', cy = y + 38;
+          x.textAlign = 'left'; x.fillStyle = '#B88B4A'; x.font = '700 21px "PingFang SC", sans-serif'; x.fillText(label, 84, y);
+          x.fillStyle = '#3B322B'; x.font = '400 23px "PingFang SC", sans-serif';
+          const chars = [...text]; let line = '', cy = y + 36;
           for (const ch of chars) {
             if (x.measureText(line + ch).width > 732) { x.fillText(line, 84, cy); line = ch; cy += 35; } else line += ch;
           }
           if (line) x.fillText(line, 84, cy);
         };
-        drawPara('01 · 关系底色', lastResult.arch.summary, 816);
-        drawPara('02 · 翻译错频提醒', lastResult.arch.minefield, 988);
-        drawPara('03 · 温柔升温建议', lastResult.arch.advice, 1150);
-        const a = document.createElement('a'); a.download = `双人默契合盘_${nameA}_${nameB}.png`; a.href = c.toDataURL('image/png'); a.click();
+        drawPara('01 · 关系底色', lastResult.arch.summary, 882);
+        drawPara('02 · 翻译错频提醒', lastResult.arch.minefield, 1052);
+        drawPara('03 · 关系保鲜处方笺', lastResult.arch.rx, 1222);
+        const a = document.createElement('a'); a.download = `双人默契合盘_纯白版_${nameA}_${nameB}.png`; a.href = c.toDataURL('image/png'); a.click();
       };
       img.src = art.img;
     };
 
-    applyTheme(localStorage.getItem(THEME_KEY) || 'ink');
+    applyTheme(localStorage.getItem(THEME_KEY) || 'cream');
   </script>
 </body>
 </html>

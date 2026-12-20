@@ -952,56 +952,59 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
 
 <!-- MBTI_AVATAR_EMBED_START -->
 <style>
-  .mbti-stage{margin:4px auto 16px;width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:mbtiPop .55s cubic-bezier(.16,1,.3,1);}
-  @keyframes mbtiPop{from{opacity:0;transform:translateY(10px) scale(.97);}to{opacity:1;transform:none;}}
-  .mbti-art-frame{position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,232,163,.22),0 16px 36px rgba(7,12,28,.34);}
+  html[data-theme="cream"], :root {
+    --bg: #FAF9F6 !important;
+    --card: #FFFFFF !important;
+    --surface: #FFFFFF !important;
+    --panel: #FFFFFF !important;
+  }
+  body { background: var(--bg, #FAF9F6) !important; }
+  .mbti-stage{margin:0 auto 14px;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:mbtiPop .5s cubic-bezier(.16,1,.3,1);}
+  @keyframes mbtiPop{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .mbti-art-frame{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#FFFFFF;}
   .mbti-art-frame img{width:100%;height:100%;object-fit:cover;display:block;}
-  .mbti-art-veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,16,32,.06) 0%,transparent 48%,rgba(11,16,32,.78) 100%);}
-  .mbti-art-meta{position:absolute;left:14px;right:14px;bottom:10px;display:flex;align-items:baseline;justify-content:space-between;font-family:Georgia,"Songti SC",serif;font-size:12px;font-weight:700;color:#FFF8E2;text-shadow:0 2px 8px rgba(0,0,0,.85);}
-  .mbti-art-meta span{font-size:10px;letter-spacing:1.4px;color:#3EF0D0;font-weight:600;}
+  .mbti-art-veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,0) 68%,#FFFFFF 100%);}
+  .mbti-art-cap{margin-top:-6px;position:relative;z-index:2;font-family:Georgia,"Songti SC",serif;font-size:11.5px;letter-spacing:1.6px;color:#B88B4A;font-weight:700;}
+  .mbti-rich-strip{width:100%;margin:12px 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:9px;text-align:left;}
+  .mbti-rich-card{background:#F7F4EE;border-radius:13px;padding:11px 13px;box-shadow:inset 0 0 0 1px rgba(34,28,23,0.06);}
+  .mbti-rich-card h5{font-family:Georgia,"Songti SC",serif;font-size:11px;letter-spacing:1px;color:#B88B4A;margin:0 0 4px;}
+  .mbti-rich-card p{font-size:12px;color:#352C24;line-height:1.6;margin:0;}
   #copyBtn,#copyQuoteBtn,.share-copy-btn{display:none !important;}
 </style>
 <script>
 (function(){
-  if(window.__MBTI_PAINTED_READY__) return;
-  window.__MBTI_PAINTED_READY__ = true;
+  if(window.__MBTI_WHITE_READY__) return;
+  window.__MBTI_WHITE_READY__ = true;
+  // 强制默认切回纯净暖白棉纸系（除非用户本次主动点击切换深色）
+  if(!localStorage.getItem('muse_white_migrated_v1')){
+    localStorage.setItem('muse_test_theme', 'cream');
+    localStorage.setItem('muse_white_migrated_v1', '1');
+    document.documentElement.setAttribute('data-theme', 'cream');
+  }
 
   function hash(s){ var h=0; s=String(s||''); for(var i=0;i<s.length;i++) h=((h<<5)-h)+s.charCodeAt(i); return Math.abs(h); }
   function isCoupleTest(){ return /reunion|crush|lovebrain|attachment|houhui|couple/i.test(location.pathname + ' ' + document.title); }
 
-  function pickArtwork(label){
+  function pickWhiteArt(label){
     var s = (location.pathname + ' ' + label).toLowerCase();
     if(isCoupleTest()){
-      if(/稳|安全|同频|双向|高|甜|默契/.test(s)) return { src:'./art/couple-sweet.jpg', tag:'偏爱暮色 · 橘紫水影' };
-      if(/互补|热|欢|闹|明|爽|直/.test(s)) return { src:'./art/couple-playful.jpg', tag:'喜欢黎明 · 破晓鎏金' };
-      if(/慢|暖|静|治愈|依恋|温柔|炉/.test(s)) return { src:'./art/couple-cozy.jpg', tag:'喜欢余晖 · 炉火雨窗' };
-      if(/独立|清醒|边界|远|理性|退|冷静/.test(s)) return { src:'./art/couple-orbit.jpg', tag:'热爱漫游 · 秘境青碧' };
-      var arr = [
-        { src:'./art/couple-sweet.jpg', tag:'偏爱暮色 · 橘紫水影' },
-        { src:'./art/couple-playful.jpg', tag:'喜欢黎明 · 破晓鎏金' },
-        { src:'./art/couple-cozy.jpg', tag:'喜欢余晖 · 炉火雨窗' },
-        { src:'./art/couple-orbit.jpg', tag:'热爱漫游 · 秘境青碧' }
-      ];
-      return arr[hash(s) % arr.length];
+      if(/慢|暖|治愈|炉|安全|稳|松弛|依恋|温柔/.test(s)) return { src:'./art/white-couple-cozy.jpg', cap:'水彩棉纸 · 午后茶香双人绘', gift:'拥有让人瞬间卸下防备的松弛陪伴感', rx:'留一点不急着解释的空白时间，轻轻握住彼此的手' };
+      return { src:'./art/white-couple-sweet.jpg', cap:'水彩棉纸 · 樱风暖金双人绘', gift:'对微小心动与善意极其敏锐，自带温柔感染力', rx:'把平时咽回心里的那句偏爱，今天大方说出口' };
     }
-    if(/witch|女巫|夜|暗|镜|scl|倒影|沉|静|思/.test(s)) return { src:'./art/solo-reflection.jpg', tag:'喜欢倒影 · 琉璃星塘' };
-    if(/city|城市|自由|漫游|边界|森林|野|风/.test(s)) return { src:'./art/solo-roaming.jpg', tag:'热爱漫游 · 秘境青碧' };
-    if(/history|历史|wealth|财|dawn|破晓|光|阳|暖|希望/.test(s)) return { src:'./art/solo-dawn.jpg', tag:'喜欢黎明 · 破晓鎏金' };
-    var solos = [
-      { src:'./art/solo-reflection.jpg', tag:'喜欢倒影 · 琉璃星塘' },
-      { src:'./art/solo-dawn.jpg', tag:'喜欢黎明 · 破晓鎏金' },
-      { src:'./art/solo-roaming.jpg', tag:'热爱漫游 · 秘境青碧' }
-    ];
-    return solos[hash(s) % solos.length];
+    if(/city|城市|自由|漫游|边界|山风|青苔|独立|清醒|探索/.test(s)){
+      return { src:'./art/white-solo-explorer.jpg', cap:'水彩棉纸 · 清风漫游单人绘', gift:'内心拥有清晰的秩序与不被裹挟的自由边界', rx:'允许自己偶尔放慢脚步，去没有计划的街角走走' };
+    }
+    return { src:'./art/white-solo-dreamer.jpg', cap:'水彩棉纸 · 晨光手记单人绘', gift:'细腻、审美敏锐，能从日常微光里读出深层诗意', rx:'今晚合上手机半小时，把一个只取悦自己的念头写进纸里' };
   }
 
-  function injectPortrait(){
+  function injectWhiteEditorial(){
     var res = document.getElementById('result') || document.getElementById('resultView') || document.querySelector('.result-view');
     if(!res || res.classList.contains('hidden')) return;
     var titleEl = res.querySelector('h1, h2, .res-title, .result-title');
     if(!titleEl) return;
     var label = (titleEl.textContent || '').trim();
     if(!label) return;
+
     var stage = res.querySelector('.mbti-stage');
     if(!stage){
       stage = document.createElement('div');
@@ -1010,19 +1013,26 @@ body:has(#resultView:not(.hidden)) .t3d-morph-pill {
     }
     if(stage.dataset.renderedKey === label) return;
     stage.dataset.renderedKey = label;
-    var art = pickArtwork(label);
+    var art = pickWhiteArt(label);
     stage.innerHTML =
-      '<div class="mbti-art-frame">' +
-        '<img src="' + art.src + '" alt="' + label.replace(/"/g,'') + '" />' +
-        '<div class="mbti-art-veil"></div>' +
-        '<div class="mbti-art-meta"><strong>' + label + '</strong><span>' + art.tag + '</span></div>' +
-      '</div>';
+      '<div class="mbti-art-frame"><img src="' + art.src + '" alt="' + label.replace(/"/g,'') + '" /><div class="mbti-art-veil"></div></div>' +
+      '<div class="mbti-art-cap">' + art.cap + '</div>';
+
+    var strip = res.querySelector('.mbti-rich-strip');
+    if(!strip){
+      strip = document.createElement('div');
+      strip.className = 'mbti-rich-strip';
+      titleEl.parentNode.insertBefore(strip, titleEl.nextSibling);
+    }
+    strip.innerHTML =
+      '<div class="mbti-rich-card"><h5>核心高光特质</h5><p>' + art.gift + '</p></div>' +
+      '<div class="mbti-rich-card"><h5>今日温柔处方笺</h5><p>' + art.rx + '</p></div>';
   }
 
-  var obs = new MutationObserver(function(){ setTimeout(injectPortrait, 60); });
+  var obs = new MutationObserver(function(){ setTimeout(injectWhiteEditorial, 60); });
   obs.observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['class','style','data-theme'] });
-  document.addEventListener('DOMContentLoaded', function(){ setTimeout(injectPortrait, 120); });
-  setTimeout(injectPortrait, 260);
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(injectWhiteEditorial, 120); });
+  setTimeout(injectWhiteEditorial, 260);
 })();
 </script>
 <!-- MBTI_AVATAR_EMBED_END -->

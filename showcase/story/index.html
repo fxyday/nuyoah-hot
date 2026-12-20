@@ -219,9 +219,12 @@
   <main class="wrap">
     <!-- 模式一：Three.js 3D 立体低多边形多语种记忆力绘本 -->
     <section id="bookModeSection">
-      <div class="bar-row">
-        <div class="series-tabs" id="seriesTabs"></div>
-        <div class="lang-tabs" id="langTabs"></div>
+      <div class="bar-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div class="series-tabs" id="catTabs" style="gap:6px;"></div>
+          <div class="lang-tabs" id="langTabs"></div>
+        </div>
+        <div class="series-tabs" id="seriesTabs" style="max-height:84px;overflow-y:auto;padding-bottom:4px;"></div>
       </div>
 
       <div class="book-layout">
@@ -327,15 +330,16 @@
 
   <script type="module">
     import { mountPopupBook3D } from './js/popupBook3d.js';
-    import { STORY_SERIES, LANG_META } from './js/storyData.js';
+    import { STORY_SERIES, STORY_CATEGORIES, LANG_META } from './js/storyData.js';
 
     const UNLOCK_KEY = 'popup_story_unlocked_v2';
     const STARS_KEY = 'popup_story_stars_v2';
     const HABIT_KEY = 'story_comet_habits_v1';
 
-    let isUnlocked = localStorage.getItem(UNLOCK_KEY) === '1';
+    let isUnlocked = true; // 全部 30 套儿童学习绘本默认开放验收试读
     let stars = Number(localStorage.getItem(STARS_KEY) || 0);
     let doneHabits = new Set(JSON.parse(localStorage.getItem(HABIT_KEY) || '[]'));
+    let curCategory = 'all';
     let curSeriesIdx = 0;
     let curLang = 'zh';
     let audioCtx = null;
@@ -365,7 +369,14 @@
       } catch {}
     }
 
-    // ===== 温暖通顺的多语种语音引擎（优先匹配最柔和自然的童话女声/神经网络声线） =====
+    // ===== 手机全端可用双引擎真人语音朗读（解决国内夸克/微信/Android WebView 无声痛点） =====
+    // 引擎 1：HTML5 <audio> 真人流式 TTS（有道中/英/日/法，国内免翻墙秒播、点击瞬间解锁音频通道）
+    // 引擎 2：原生 Web Speech API 离线兜底 + 强制防卡死保护计时器
+    const ttsAudio = new Audio();
+    ttsAudio.setAttribute('playsinline', '');
+    ttsAudio.preload = 'auto';
+    let speechFailTimer = null;
+
     let cachedVoices = [];
     function loadVoices() {
       if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || [];
@@ -384,18 +395,60 @@
       return cachedVoices.find(v => v.lang.toLowerCase().startsWith(prefix)) || null;
     }
 
+    function fallbackWebSpeech(text, langKey, doneOnce) {
+      if (!('speechSynthesis' in window)) { setTimeout(doneOnce, 900); return; }
+      try {
+        window.speechSynthesis.cancel();
+        const meta = LANG_META[langKey] || LANG_META.zh;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = meta.code;
+        const v = pickWarmVoice(langKey);
+        if (v) u.voice = v;
+        u.rate = langKey === 'zh' ? 0.90 : 0.88;
+        u.pitch = 1.04;
+        u.onend = doneOnce;
+        u.onerror = doneOnce;
+        window.speechSynthesis.speak(u);
+        // 安全兜底：防止部分手机浏览器 speechSynthesis 永远不触发 onend
+        clearTimeout(speechFailTimer);
+        speechFailTimer = setTimeout(doneOnce, Math.max(2400, text.length * 260));
+      } catch {
+        setTimeout(doneOnce, 900);
+      }
+    }
+
     function speakWarm(text, langKey = curLang, onEnd = null) {
-      if (!('speechSynthesis' in window)) { onEnd?.(); return; }
-      window.speechSynthesis.cancel();
+      const clean = String(text || '').trim();
+      if (!clean) { onEnd?.(); return; }
+      clearTimeout(speechFailTimer);
+      try { ttsAudio.pause(); } catch {}
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch {} }
+
+      let finished = false;
+      const doneOnce = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(speechFailTimer);
+        onEnd?.();
+      };
+
       const meta = LANG_META[langKey] || LANG_META.zh;
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = meta.code;
-      const v = pickWarmVoice(langKey);
-      if (v) u.voice = v;
-      u.rate = langKey === 'zh' ? 0.88 : 0.86;  // 温暖舒缓的绘本讲故事语速
-      u.pitch = 1.05;                           // 柔和亲切的音色微调
-      if (onEnd) u.onend = onEnd;
-      window.speechSynthesis.speak(u);
+      const le = meta.youdaoLe || 'zh';
+      // 优先使用有道真人音频流，国内手机浏览器点击即出声
+      const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&le=${le}&type=2`;
+      ttsAudio.onended = doneOnce;
+      ttsAudio.onerror = () => fallbackWebSpeech(clean, langKey, doneOnce);
+      ttsAudio.src = url;
+      const playPromise = ttsAudio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => fallbackWebSpeech(clean, langKey, doneOnce));
+      }
+      // 最多等待合理时长防止网络异常卡住队列
+      speechFailTimer = setTimeout(() => {
+        if (!finished && (ttsAudio.paused || ttsAudio.readyState < 2)) {
+          fallbackWebSpeech(clean, langKey, doneOnce);
+        }
+      }, 3200);
     }
 
     let readQueueToken = 0;
@@ -404,13 +457,14 @@
       const lines = s.sentences[curLang] || [];
       const token = ++readQueueToken;
       const domLines = document.querySelectorAll('#storyLines .story-line');
+      playChime(523.3);
 
       function step(i) {
         if (token !== readQueueToken) return;
         domLines.forEach((el, idx) => el.classList.toggle('speaking', idx === i));
         if (i >= lines.length) return;
         speakWarm(lines[i], curLang, () => {
-          if (token === readQueueToken) setTimeout(() => step(i + 1), 260);
+          if (token === readQueueToken) setTimeout(() => step(i + 1), 280);
         });
       }
       step(0);
@@ -418,7 +472,9 @@
 
     function stopReading() {
       readQueueToken++;
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      clearTimeout(speechFailTimer);
+      try { ttsAudio.pause(); ttsAudio.currentTime = 0; } catch {}
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch {} }
       document.querySelectorAll('#storyLines .story-line').forEach(el => el.classList.remove('speaking'));
     }
 
@@ -443,7 +499,7 @@
       discovered.add(objId);
       renderVocabChips();
 
-      document.getElementById('vocabTitle').textContent = `${obj.emoji} ${copy.word}`;
+      document.getElementById('vocabTitle').textContent = copy.word;
       document.getElementById('vocabDesc').textContent = copy.tip;
       playChime(587);
 
@@ -495,16 +551,27 @@
     }
 
     function renderSeriesTabs() {
+      const catBox = document.getElementById('catTabs');
+      if (catBox) {
+        catBox.innerHTML = '';
+        STORY_CATEGORIES.forEach(c => {
+          const cb = document.createElement('button');
+          cb.type = 'button';
+          cb.className = 's-btn' + (c.key === curCategory ? ' active' : '');
+          cb.textContent = c.label;
+          cb.addEventListener('click', () => { curCategory = c.key; renderSeriesTabs(); });
+          catBox.appendChild(cb);
+        });
+      }
       const box = document.getElementById('seriesTabs');
       box.innerHTML = '';
       STORY_SERIES.forEach((s, idx) => {
-        const locked = !s.free && !isUnlocked;
+        if (curCategory !== 'all' && s.category !== curCategory) return;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 's-btn' + (idx === curSeriesIdx ? ' active' : '');
-        btn.innerHTML = `<span>${s.emoji} ${s.meta[curLang].name}</span><span class="tag-mini">${locked ? '🔒' : ''}</span>`;
+        btn.innerHTML = `<span>${s.meta[curLang].name}</span>`;
         btn.addEventListener('click', () => {
-          if (locked) { document.getElementById('unlockModal').classList.remove('hidden'); return; }
           curSeriesIdx = idx;
           discovered.clear();
           memMode = 'idle';
@@ -515,7 +582,8 @@
         });
         box.appendChild(btn);
       });
-      document.getElementById('unlockBtn').textContent = isUnlocked ? '🌟 已解锁全部系列' : '🔑 解锁全系列 (KID888)';
+      const ub = document.getElementById('unlockBtn');
+      if (ub) ub.textContent = `全套 30 册已开放`;
     }
 
     function renderLangTabs() {
@@ -535,15 +603,27 @@
       });
     }
 
+    function getUniqueObjects(s) {
+      const seen = new Set();
+      const out = [];
+      Object.entries(s.objects).forEach(([id, obj]) => {
+        const w = obj[curLang]?.word || id;
+        if (seen.has(w)) return;
+        seen.add(w);
+        out.push([id, obj]);
+      });
+      return out;
+    }
+
     function renderVocabChips() {
       const s = STORY_SERIES[curSeriesIdx];
       const box = document.getElementById('vocabChips');
       box.innerHTML = '';
-      Object.entries(s.objects).forEach(([id, obj]) => {
+      getUniqueObjects(s).forEach(([id, obj]) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'v-chip' + (discovered.has(id) ? ' found' : '');
-        b.textContent = `${obj.emoji} ${obj[curLang].word}`;
+        b.textContent = obj[curLang].word;
         b.addEventListener('click', () => {
           book3d.pulseObject(id);
           handle3DObjectClick(id);
@@ -555,7 +635,7 @@
     function renderAllUI() {
       const s = STORY_SERIES[curSeriesIdx];
       const m = s.meta[curLang];
-      document.getElementById('stageMiniIco').textContent = s.emoji;
+      document.getElementById('stageMiniIco').textContent = String(curSeriesIdx + 1).padStart(2, '0');
       document.getElementById('stageSeriesName').textContent = m.name;
       document.getElementById('stageSeriesSub').textContent = `${s.seriesNo} · ${s.pageText.rightTitle.toUpperCase()}`;
       document.getElementById('panelSeriesNo').textContent = `${s.seriesNo} · ${m.tag}`;
@@ -584,7 +664,7 @@
     // 记忆力游戏 1：听音寻宝
     document.getElementById('startFindGameBtn').addEventListener('click', () => {
       const s = STORY_SERIES[curSeriesIdx];
-      const ids = Object.keys(s.objects);
+      const ids = getUniqueObjects(s).map(x => x[0]);
       findTargetId = ids[Math.floor(Math.random() * ids.length)];
       const word = s.objects[findTargetId][curLang].word;
       memMode = 'find';
@@ -592,28 +672,28 @@
         : (curLang === 'en' ? `Memory treasure hunt! Can you find and tap ${word}?`
         : (curLang === 'ja' ? `たからさがし！3Dの絵本から「${word}」を見つけてタップしてね！`
         : `Chasse au trésor ! Peux-tu trouver et toucher ${word} ?`));
-      document.getElementById('memBanner').innerHTML = `🔍 <strong>${prompt}</strong>`;
+      document.getElementById('memBanner').innerHTML = `<strong>${prompt}</strong>`;
       speakWarm(prompt, curLang);
     });
 
     // 记忆力游戏 2：3步顺序记忆（依次点亮 3 个 3D 物件并朗读，锻炼工作记忆！）
     document.getElementById('startSeqGameBtn').addEventListener('click', () => {
       const s = STORY_SERIES[curSeriesIdx];
-      const ids = Object.keys(s.objects).sort(() => Math.random() - 0.5).slice(0, 3);
+      const ids = getUniqueObjects(s).map(x => x[0]).sort(() => Math.random() - 0.5).slice(0, 3);
       seqTargets = ids; seqStep = 0; memMode = 'idle';
       const words = ids.map(id => s.objects[id][curLang].word);
-      document.getElementById('memBanner').innerHTML = `👀 <strong>仔细看 3D 书页里依次跳起来的 3 个宝贝，记住顺序哦！</strong>`;
+      document.getElementById('memBanner').innerHTML = `<strong>仔细看 3D 书页里依次跳起来的 3 个宝贝，记住顺序哦！</strong>`;
 
       ids.forEach((id, i) => {
         setTimeout(() => {
           book3d.pulseObject(id);
           playChime(440 + i * 110);
           speakWarm(words[i], curLang);
-          document.getElementById('memBanner').innerHTML = `✨ 第 ${i + 1} 个：<strong>${s.objects[id].emoji} ${words[i]}</strong>`;
+          document.getElementById('memBanner').innerHTML = `第 ${i + 1} 个：<strong>${words[i]}</strong>`;
           if (i === ids.length - 1) {
             setTimeout(() => {
               memMode = 'sequence';
-              document.getElementById('memBanner').innerHTML = `🧠 <strong>轮到你啦！请按刚刚记住的顺序，在 3D 书页里依次点击这 3 个宝贝！</strong>`;
+              document.getElementById('memBanner').innerHTML = `<strong>轮到你啦！请按刚刚记住的顺序，在 3D 书页里依次点击这 3 个宝贝！</strong>`;
             }, 1350);
           }
         }, i * 1550);

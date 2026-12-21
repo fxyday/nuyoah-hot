@@ -543,11 +543,11 @@ export function mountFeedbackWidget({ getItemKey, getItemLabel }) {
     pop.className = 'pa-fb-pop';
     pop.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong style="font-size:13.5px;color:#1D4536;">宝宝最喜欢哪册？还想看什么主题？</strong>
+        <strong style="font-size:13.5px;color:#1D4536;">想看什么新主题或建议？</strong>
         <button type="button" id="paFbClose" style="border:none;background:none;font-size:16px;cursor:pointer;color:#7C6E60;">×</button>
       </div>
       <div style="font-size:11px;color:#7C6E60;margin-top:2px;">当前绘本：${label}</div>
-      <textarea id="paFbText" maxlength="200" placeholder="写下你想看的绘本主题或建议～"></textarea>
+      <textarea id="paFbText" maxlength="200" placeholder=""></textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span id="paFbStatus" style="font-size:11.5px;color:#1D6B42;font-weight:700;"></span>
         <button type="button" id="paFbSend" class="pa-code-btn" style="padding:7px 14px;font-size:12px;">提交许愿</button>

@@ -1842,6 +1842,16 @@
       function fmtAdBadgeHtml(a) {
         var ad = (a && a.adMonetization) || null;
         var h = (a && a.health) || null;
+        var score = (ad && ad.creditScore !== null && ad.creditScore !== undefined)
+          ? ad.creditScore
+          : (h && h.creditScore !== null && h.creditScore !== undefined ? h.creditScore : (a && a.creditScore !== null && a.creditScore !== undefined ? a.creditScore : null));
+        var scoreHtml = score !== null
+          ? (score >= 95
+              ? '<span class="badge ok" style="font-size:10px;padding:1px 6px;">⭐ 信用 ' + score + '分</span> '
+              : (score > 60
+                  ? '<span class="badge wait" style="font-size:10px;padding:1px 6px;">⚠️ 信用 ' + score + '分</span> '
+                  : '<span class="badge warn" style="font-size:10px;padding:1px 6px;">🔻 信用 ' + score + '分</span> '))
+          : '';
         var enabled = ad ? !!ad.enabled : !!(h && (h.articleMonetization || h.hasAdSwitch) && !h.rightsFrozen);
         var frozen = ad ? (ad.creditScore && ad.creditScore <= 60 && !ad.enabled) : !!(h && (h.rightsFrozen || (h.creditScore !== null && h.creditScore !== undefined && h.creditScore <= 60)));
         var rate = (ad && typeof ad.rate === 'number') ? ad.rate : (enabled ? 100 : 0);
@@ -1849,12 +1859,12 @@
         var adHtml = enabled
           ? '<span class="badge ok" style="font-size:10px;padding:1px 6px;">💰 广告挂起 ' + rate + '%</span>'
           : (frozen
-              ? '<span class="badge warn" style="font-size:10px;padding:1px 6px;">🔒 60分无广告</span>'
+              ? '<span class="badge warn" style="font-size:10px;padding:1px 6px;">🔒 冻结无广告</span>'
               : '<span class="badge wait" style="font-size:10px;padding:1px 6px;">⏳ 待解锁广告</span>');
         var fpHtml = fpRate === 0
           ? ' <span class="badge blue" style="font-size:10px;padding:1px 6px;">🛡️ 0首发</span>'
           : ' <span class="badge warn" style="font-size:10px;padding:1px 6px;">⚠️ 首发' + fpRate + '%</span>';
-        return adHtml + fpHtml;
+        return scoreHtml + adHtml + fpHtml;
       }
 
       // MODULE 1: Multi-Account Sandbox & QR Login
@@ -1867,7 +1877,9 @@
         var sel = $('adminAccSelect');
         sel.innerHTML = accs.map(function (a) {
           var clean = a.name.replace(/（待登录绑定）/, '');
-          var st = a.status === 'active' ? ('在线 · 今日' + a.todayPublished + '/' + (a.dailyLimit || 30) + '篇 · ' + fmtNum(a.todayReads) + '读') : '待扫码绑定';
+          var sc = (a.creditScore !== null && a.creditScore !== undefined) ? a.creditScore : (a.adMonetization && a.adMonetization.creditScore !== null && a.adMonetization.creditScore !== undefined ? a.adMonetization.creditScore : (a.health && a.health.creditScore !== null && a.health.creditScore !== undefined ? a.health.creditScore : null));
+          var scTxt = sc !== null ? (' · ' + sc + '分') : '';
+          var st = a.status === 'active' ? ('在线' + scTxt + ' · 今日' + a.todayPublished + '/' + (a.dailyLimit || 10) + '篇 · ' + fmtNum(a.todayReads) + '读') : '待扫码绑定';
           return '<option value="' + escapeHtml(a.id) + '"' + (a.id === selectedAccId ? ' selected' : '') + '>' + escapeHtml(clean + '（' + st + '）') + '</option>';
         }).join('');
 

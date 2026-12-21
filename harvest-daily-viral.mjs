@@ -1229,9 +1229,9 @@ async function main() {
       const commentCount = Number(it.comment_count || it.itemCell?.itemCounter?.commentCount || 0);
       const diggCount = Number(it.digg_count || it.like_count || it.itemCell?.itemCounter?.diggCount || 0);
 
-      // Persist EVERY personal weather creator token into weather-author-seeds.json, and high-read personal sports creators into sports-author-seeds.json!
+      // Persist EVERY personal weather creator token into weather-author-seeds.json (even >=20 reads so personal weather bank expands fast!)
       const uTok = it.user_info?.token || '';
-      if (uTok && readCount >= 100 && isWeatherMatch) {
+      if (uTok && readCount >= 20 && isWeatherMatch) {
         tokenMap.set(uTok, source);
         weatherTokenMap.set(uTok, source);
       } else if (uTok && readCount >= 5000 && isSafeSportsMatch) {
@@ -1328,12 +1328,14 @@ async function main() {
         if (pr && pr !== '全国') hotBoardKeywords.add(pr);
       }
 
-      // 1b. Diverse Multi-Province 24h Weather Discovery via 3-tab parallel so.toutiao.com search (all 14 queries in ~12s!)
+      // 1b. Broad Multi-Province 24h Personal-Account Weather Discovery via 3-tab parallel so.toutiao.com search (20 queries in ~16s!)
       const allWeatherQueries = [
         '今天 天气预报 降温', '暴雪 大雪 天气预报', '寒潮 冷空气 雨雪', '明天 未来三天 天气 气温',
         '江苏 浙江 上海 天气 降温', '安徽 湖北 湖南 河南 降雪 降温', '广东 广西 福建 冷空气 降温',
         '山东 河北 北京 天津 天气 降温', '四川 重庆 云南 贵州 降温 雨雪', '陕西 山西 甘肃 降温 降雪',
-        '东北 吉林 辽宁 黑龙江 暴雪 零下', '江西 强降温 雨夹雪 天气', '大风 结冰 预警 天气', '回暖 升温 冷空气 天气'
+        '东北 吉林 辽宁 黑龙江 暴雪 零下', '江西 强降温 雨夹雪 天气', '大风 结冰 预警 天气', '回暖 升温 冷空气 天气',
+        '南方 湿冷 降雨 降温 天气', '北方 零下 严寒 天气', '冬至 降温 寒潮 天气', '下周 天气 气温 变化',
+        '雨雪 天气 实况 提醒', '强冷空气 降温 幅度 天气'
       ];
       const weatherArticleUrls = new Set();
       const weatherSearchToks = new Set();
@@ -1343,9 +1345,11 @@ async function main() {
         await Promise.all(sWorkers.map(async (sp) => {
           sp.setDefaultTimeout(10000);
           while (qIdx < allWeatherQueries.length) {
-            const q = allWeatherQueries[qIdx++];
+            const curI = qIdx++;
+            const q = allWeatherQueries[curI];
+            const pdMode = (curI % 3 === 0) ? 'synthesis' : 'information';
             try {
-              const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=information&action_type=search_subtab_switch&page_num=0`;
+              const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=${pdMode}&action_type=search_subtab_switch&page_num=0`;
               await sp.goto(su, { waitUntil: 'domcontentloaded', timeout: 9500 }).catch(() => {});
               await sp.waitForTimeout(750);
               const found = await sp.evaluate(() => {
@@ -1559,7 +1563,7 @@ async function main() {
         return 10000000 + x.readCount * 5;
       }
 
-      const weatherFloor = Math.min(100, minReadCount);
+      const weatherFloor = Math.min(50, minReadCount);
       const pool = [...byId.values()]
         .filter(x => {
           if (!isWeatherCand(x)) return false;

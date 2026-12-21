@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 16:09:02",
+  "updatedAt": "2026-12-21 16:10:57",
   "today": "2026-12-21",
   "statsUpdatedAt": "2026-12-21 16:00:10",
   "healthUpdatedAt": "2026-12-20 20:24:44",
@@ -7,30 +7,17 @@
   "articlesUpdatedAt": "2026-12-21 16:04",
   "activePublishJob": null,
   "activePublishJobs": [],
-  "activeHarvestJob": {
-    "jobId": "harvest_1797840002396",
-    "slot": "16:00",
-    "accountId": "",
-    "perAccount": 4,
-    "count": 20,
-    "triggerSource": "auto_harvest",
-    "status": "DONE",
-    "startedAt": "2026-12-21 16:00:02",
-    "finishedAt": "2026-12-21 16:09:02",
-    "createdCount": 0,
-    "byAccount": {},
-    "message": "✅ 16:00 档已入库 0 篇独享稿（24h个人号天气 0 + ≥1万读个人号体育 0 + 气象台兜底 0，0首发）"
-  },
+  "activeHarvestJob": null,
   "activeWarmupJob": {
-    "jobId": "warmup_acc_2_1797839544545",
-    "accountId": "acc_2",
-    "accountName": "晴雨观象记",
+    "jobId": "warmup_acc_yisilu_1797840657755",
+    "accountId": "acc_yisilu",
+    "accountName": "弈思录",
     "minutes": 20,
-    "triggerSource": "auto_warmup",
+    "triggerSource": "auto_warmup_random",
     "status": "RUNNING",
-    "startedAt": "2026-12-21 15:52:24",
+    "startedAt": "2026-12-21 16:10:57",
     "finishedAt": null,
-    "message": "正在为「晴雨观象记」执行 20 分钟头条垂直养号（天气/体育完播浏览 + 屏蔽无关推荐）..."
+    "message": "正在为「弈思录」执行 20 分钟头条垂直养号（天气/体育完播浏览 + 屏蔽无关推荐）..."
   },
   "warmupLedger": {
     "updatedAt": "2026-12-21 15:16:50",
@@ -340,7 +327,7 @@
     "editionsPerStory": 3,
     "minHarvestReadCount": 5000,
     "priorityHarvestReadCount": 10000,
-    "allowHighReadSportsFallback": true,
+    "allowHighReadSportsFallback": false,
     "minSportsFallbackReadCount": 10000,
     "latestPublishTime": "21:30",
     "autoStartDate": "2026-12-19",
@@ -357,7 +344,8 @@
     "allowWeatherSiteOriginal": false,
     "neverFirstPublish": true,
     "autoWarmupEnabled": true,
-    "dailyWarmupMinutes": 20
+    "dailyWarmupMinutes": 60,
+    "warmupRandomMode": true
   },
   "incomeSummary": {
     "updatedAt": "2026-12-21 16:00:10",
@@ -1559,7 +1547,7 @@
       "publishDelayAfterHarvestMin": 0,
       "latestPublishTime": "21:30",
       "slots": [
-        "09:50",
+        "09:55",
         "14:35",
         "19:05"
       ],
@@ -1619,7 +1607,7 @@
       "nextSlot": "19:05",
       "slotsTimeline": [
         {
-          "slot": "09:50",
+          "slot": "09:55",
           "state": "DONE",
           "count": 17,
           "target": 4
@@ -1845,7 +1833,7 @@
       "publishDelayAfterHarvestMin": 0,
       "latestPublishTime": "21:30",
       "slots": [
-        "11:05",
+        "11:10",
         "15:55",
         "20:15"
       ],
@@ -1905,7 +1893,7 @@
       "nextSlot": "20:15",
       "slotsTimeline": [
         {
-          "slot": "11:05",
+          "slot": "11:10",
           "state": "DONE",
           "count": 13,
           "target": 4
@@ -2143,7 +2131,7 @@
       "publishDelayAfterHarvestMin": 0,
       "latestPublishTime": "21:30",
       "slots": [
-        "08:35",
+        "08:45",
         "13:15",
         "17:40"
       ],
@@ -2203,7 +2191,7 @@
       "nextSlot": "17:40",
       "slotsTimeline": [
         {
-          "slot": "08:35",
+          "slot": "08:45",
           "state": "DONE",
           "count": 13,
           "target": 4
@@ -2419,7 +2407,9 @@
       "publishDelayAfterHarvestMin": 0,
       "latestPublishTime": "21:30",
       "slots": [
-        "12:20"
+        "12:30",
+        "16:50",
+        "20:45"
       ],
       "preferredProvinces": [
         "河北",
@@ -2433,8 +2423,8 @@
       ],
       "color": "#5b7fa6",
       "todayPublished": 4,
-      "dailyLimit": 2,
-      "batchLimit": 2,
+      "dailyLimit": 10,
+      "batchLimit": 3,
       "dailyPlatformLimitReached": false,
       "dailyPlatformLimitDetail": "",
       "todayReads": 0,
@@ -2475,10 +2465,22 @@
       "nextSlot": "明日 12:20",
       "slotsTimeline": [
         {
-          "slot": "12:20",
-          "state": "DONE",
+          "slot": "12:30",
+          "state": "PARTIAL",
           "count": 2,
-          "target": 2
+          "target": 3
+        },
+        {
+          "slot": "16:50",
+          "state": "UPCOMING",
+          "count": 0,
+          "target": 3
+        },
+        {
+          "slot": "20:45",
+          "state": "UPCOMING",
+          "count": 0,
+          "target": 3
         }
       ],
       "publishedIds": [
@@ -2767,7 +2769,9 @@
       "publishDelayAfterHarvestMin": 0,
       "latestPublishTime": "21:30",
       "slots": [
-        "16:50"
+        "13:55",
+        "18:20",
+        "21:05"
       ],
       "preferredProvinces": [
         "浙江",
@@ -2781,8 +2785,8 @@
       ],
       "color": "#5e948c",
       "todayPublished": 4,
-      "dailyLimit": 2,
-      "batchLimit": 2,
+      "dailyLimit": 10,
+      "batchLimit": 3,
       "dailyPlatformLimitReached": false,
       "dailyPlatformLimitDetail": "",
       "todayReads": 2,
@@ -2823,10 +2827,22 @@
       "nextSlot": "16:50",
       "slotsTimeline": [
         {
-          "slot": "16:50",
+          "slot": "13:55",
+          "state": "PARTIAL",
+          "count": 1,
+          "target": 3
+        },
+        {
+          "slot": "18:20",
           "state": "UPCOMING",
           "count": 0,
-          "target": 2
+          "target": 3
+        },
+        {
+          "slot": "21:05",
+          "state": "UPCOMING",
+          "count": 0,
+          "target": 3
         }
       ],
       "publishedIds": [
@@ -4116,7 +4132,7 @@
       "category": "河北天气 · 低温温差",
       "createdAt": "2026-12-21 14:55",
       "dateStr": "2026-12-21",
-      "ageHours": 1.2,
+      "ageHours": 1.3,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -4168,7 +4184,7 @@
       "category": "山东天气 · 低温温差",
       "createdAt": "2026-12-21 14:55",
       "dateStr": "2026-12-21",
-      "ageHours": 1.2,
+      "ageHours": 1.3,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -4220,7 +4236,7 @@
       "category": "天津天气 · 低温温差",
       "createdAt": "2026-12-21 14:55",
       "dateStr": "2026-12-21",
-      "ageHours": 1.2,
+      "ageHours": 1.3,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -4272,7 +4288,7 @@
       "category": "安徽天气 · 预警实况",
       "createdAt": "2026-12-21 14:55",
       "dateStr": "2026-12-21",
-      "ageHours": 1.2,
+      "ageHours": 1.3,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -4324,7 +4340,7 @@
       "category": "海南天气 · 预警实况",
       "createdAt": "2026-12-21 14:55",
       "dateStr": "2026-12-21",
-      "ageHours": 1.2,
+      "ageHours": 1.3,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -4376,7 +4392,7 @@
       "category": "云南天气 · 预警实况",
       "createdAt": "2026-12-21 14:55",
       "dateStr": "2026-12-21",
-      "ageHours": 1.2,
+      "ageHours": 1.3,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -4428,7 +4444,7 @@
       "category": "河南天气 · 预警实况",
       "createdAt": "2026-12-21 14:55",
       "dateStr": "2026-12-21",
-      "ageHours": 1.2,
+      "ageHours": 1.3,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -4480,7 +4496,7 @@
       "category": "湖北天气 · 预警实况",
       "createdAt": "2026-12-21 14:55",
       "dateStr": "2026-12-21",
-      "ageHours": 1.2,
+      "ageHours": 1.3,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -4532,7 +4548,7 @@
       "category": "辽宁天气 · 预警实况",
       "createdAt": "2026-12-21 14:55",
       "dateStr": "2026-12-21",
-      "ageHours": 1.2,
+      "ageHours": 1.3,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -4584,7 +4600,7 @@
       "category": "天津天气 · 低温温差",
       "createdAt": "2026-12-21 14:55",
       "dateStr": "2026-12-21",
-      "ageHours": 1.2,
+      "ageHours": 1.3,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -4636,7 +4652,7 @@
       "category": "上海天气 · 雨雪降温",
       "createdAt": "2026-12-21 14:55",
       "dateStr": "2026-12-21",
-      "ageHours": 1.2,
+      "ageHours": 1.3,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -4688,7 +4704,7 @@
       "category": "辽宁天气 · 预警实况",
       "createdAt": "2026-12-21 14:55",
       "dateStr": "2026-12-21",
-      "ageHours": 1.2,
+      "ageHours": 1.3,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -4742,7 +4758,7 @@
       "category": "广东天气 · 阴雨湿冷",
       "createdAt": "2026-12-21 12:13",
       "dateStr": "2026-12-21",
-      "ageHours": 3.9,
+      "ageHours": 4,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "pending",
@@ -4796,7 +4812,7 @@
       "category": "广东天气 · 强冷大风",
       "createdAt": "2026-12-21 12:13",
       "dateStr": "2026-12-21",
-      "ageHours": 3.9,
+      "ageHours": 4,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "pending",
@@ -4850,7 +4866,7 @@
       "category": "湖北天气 · 冻雨暗冰",
       "createdAt": "2026-12-21 12:13",
       "dateStr": "2026-12-21",
-      "ageHours": 3.9,
+      "ageHours": 4,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "pending",
@@ -4904,7 +4920,7 @@
       "category": "贵州天气 · 冻雨暗冰",
       "createdAt": "2026-12-21 12:13",
       "dateStr": "2026-12-21",
-      "ageHours": 3.9,
+      "ageHours": 4,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "pending",
@@ -7112,7 +7128,7 @@
       "category": "北京天气 · 低温温差",
       "createdAt": "2026-12-21 11:13",
       "dateStr": "2026-12-21",
-      "ageHours": 4.9,
+      "ageHours": 5,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -7164,7 +7180,7 @@
       "category": "浙江天气 · 预警实况",
       "createdAt": "2026-12-21 11:13",
       "dateStr": "2026-12-21",
-      "ageHours": 4.9,
+      "ageHours": 5,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -7216,7 +7232,7 @@
       "category": "湖南天气 · 预警实况",
       "createdAt": "2026-12-21 11:13",
       "dateStr": "2026-12-21",
-      "ageHours": 4.9,
+      "ageHours": 5,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -7268,7 +7284,7 @@
       "category": "云南天气 · 预警实况",
       "createdAt": "2026-12-21 11:13",
       "dateStr": "2026-12-21",
-      "ageHours": 4.9,
+      "ageHours": 5,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -7320,7 +7336,7 @@
       "category": "福建天气 · 预警实况",
       "createdAt": "2026-12-21 11:13",
       "dateStr": "2026-12-21",
-      "ageHours": 4.9,
+      "ageHours": 5,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -7372,7 +7388,7 @@
       "category": "四川天气 · 预警实况",
       "createdAt": "2026-12-21 11:13",
       "dateStr": "2026-12-21",
-      "ageHours": 4.9,
+      "ageHours": 5,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",
@@ -7424,7 +7440,7 @@
       "category": "江西天气 · 预警实况",
       "createdAt": "2026-12-21 11:13",
       "dateStr": "2026-12-21",
-      "ageHours": 4.9,
+      "ageHours": 5,
       "isFresh12h": true,
       "staleReason": "",
       "reviewStatus": "rejected",

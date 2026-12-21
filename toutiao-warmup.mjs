@@ -21,10 +21,10 @@ const SEARCH_SEEDS = [
   { topic: 'weather', q: '全国天气预报 降温 降雪 视频' },
   { topic: 'weather', q: '寒潮 冷空气 暴雪 气象实况' },
   { topic: 'weather', q: '明天 未来三天 天气 气温 预警' },
+  { topic: 'weather', q: '南方 湿冷 降雨 北方 降温 天气' },
+  { topic: 'weather', q: '雨雪 结冰 寒潮 最新天气变化' },
   { topic: 'sports', q: 'NBA 常规赛 比赛集锦 战报' },
-  { topic: 'sports', q: 'CBA 比赛 集锦 常规赛' },
   { topic: 'sports', q: '国乒 孙颖莎 王楚钦 比赛 视频' },
-  { topic: 'sports', q: '斯诺克 羽毛球 赛事 集锦' },
 ];
 
 function getBeijingNow() {
@@ -390,23 +390,53 @@ async function main() {
   stats.finishedAt = getBeijingNow().fullStr;
   stats.durationSec = Math.round((Date.now() - startMs) / 1000);
 
-  // Persist to toutiao-warmup-ledger.json
-  const ledger = readJsonSafe(WARMUP_LEDGER_PATH, { updatedAt: '', runs: [], byAccountLatest: {} });
+  // Persist to toutiao-warmup-ledger.json (tracking cumulative daily seconds toward 60 min/day per account!)
+  const ledger = readJsonSafe(WARMUP_LEDGER_PATH, { updatedAt: '', runs: [], byAccountLatest: {}, byAccountDaily: {} });
   ledger.updatedAt = stats.finishedAt;
   ledger.byAccountLatest = ledger.byAccountLatest || {};
+  ledger.byAccountDaily = ledger.byAccountDaily || {};
+  ledger.byAccountDaily[stats.date] = ledger.byAccountDaily[stats.date] || {};
+  const prevDay = ledger.byAccountDaily[stats.date][accountId] || {
+    totalSec: 0,
+    sessions: 0,
+    watchedWeather: 0,
+    watchedSports: 0,
+    completedVideos: 0,
+    mutedOffTopic: 0,
+  };
+  const nextDay = {
+    totalSec: (prevDay.totalSec || 0) + stats.durationSec,
+    totalMinutes: Number((((prevDay.totalSec || 0) + stats.durationSec) / 60).toFixed(1)),
+    sessions: (prevDay.sessions || 0) + 1,
+    watchedWeather: (prevDay.watchedWeather || 0) + stats.watchedWeather,
+    watchedSports: (prevDay.watchedSports || 0) + stats.watchedSports,
+    completedVideos: (prevDay.completedVideos || 0) + stats.completedVideos,
+    mutedOffTopic: (prevDay.mutedOffTopic || 0) + stats.mutedOffTopic,
+    lastPurityPct: stats.endPurityPct,
+    lastFinishedAt: stats.finishedAt,
+  };
+  ledger.byAccountDaily[stats.date][accountId] = nextDay;
+  // Prune daily buckets older than 14 days
+  for (const dk of Object.keys(ledger.byAccountDaily).sort().slice(0, -14)) {
+    delete ledger.byAccountDaily[dk];
+  }
   ledger.byAccountLatest[accountId] = {
     date: stats.date,
     finishedAt: stats.finishedAt,
     durationSec: stats.durationSec,
+    todayTotalMinutes: nextDay.totalMinutes,
+    todaySessions: nextDay.sessions,
     watchedWeather: stats.watchedWeather,
     watchedSports: stats.watchedSports,
     mutedOffTopic: stats.mutedOffTopic,
     startPurityPct: stats.startPurityPct,
     endPurityPct: stats.endPurityPct,
   };
-  ledger.runs = [stats, ...(ledger.runs || [])].slice(0, 100);
+  ledger.runs = [stats, ...(ledger.runs || [])].slice(0, 150);
   writeJsonSafe(WARMUP_LEDGER_PATH, ledger);
 
+  stats.todayTotalMinutes = nextDay.totalMinutes;
+  stats.todaySessions = nextDay.sessions;
   console.log(JSON.stringify(stats, null, 2));
 }
 

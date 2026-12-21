@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#F6F2E9" />
@@ -388,12 +390,12 @@
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-    import { mountPopupBook3D } from './js/popupBook3d.js';
-    import { STORY_SERIES, STORY_CATEGORIES, FREE_STORY_IDS, LANG_META } from './js/storyData.js';
-    import { createSpellingLab } from './js/spellingLab.js';
-    import { createBilingualSpeaker } from './js/speechHelper.js';
-    import { record3DOrbitGif } from './js/gifRecorder.js';
-    import { syncServerTime, getPassStatus, canAccessItem, openUnlockModal, mountFeedbackWidget, mountUpdatesBell } from './shared/membership.js';
+    import { mountPopupBook3D } from './js/popupBook3d.js?v=20261221v6';
+    import { STORY_SERIES, STORY_CATEGORIES, FREE_STORY_IDS, LANG_META } from './js/storyData.js?v=20261221v6';
+    import { createSpellingLab } from './js/spellingLab.js?v=20261221v6';
+    import { createBilingualSpeaker } from './js/speechHelper.js?v=20261221v6';
+    import { record3DOrbitGif } from './js/gifRecorder.js?v=20261221v6';
+    import { syncServerTime, getPassStatus, canAccessItem, openUnlockModal, mountFeedbackWidget, mountUpdatesBell } from './shared/membership.js?v=20261221v6';
 
     document.getElementById('packSubtitle').textContent = '六大主题 50 册典藏双语绘本 · 手机/平板/电脑免安装直开';
 

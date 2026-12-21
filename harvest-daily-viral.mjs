@@ -1,7 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { execFileSync } from 'child_process';
+import { execFile, execFileSync } from 'child_process';
+import { promisify } from 'util';
+const execFileAsync = promisify(execFile);
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { withProfileLock } from './profile-lock.mjs';
@@ -371,33 +373,41 @@ const SPORTS_PHRASE_VARIANTS = [
   [/晋级/g, ['顺利挺进', '锁定名额闯入', '成功跻身']],
 ];
 
+const CLICKBAIT_TITLE_RE = /(?:CBA|NBA|重磅|突发|刚刚|大消息|消息|快讯)[！!]|官宣！|炸裂|惊呆|彻底疯了|太狠了|一边是.+一边是|这轮.+持续不短/;
+
 function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpeners, batchUsedTitles) {
-  const srcTitle = String(item.title || '').trim();
+  const srcTitle = String(item.title || '')
+    .replace(/【[^】]*】/g, '')
+    .replace(/^(?:爆|重磅|突发|刚刚|最新|官宣|炸裂|大消息|快讯|CBA消息|NBA消息|体坛消息|体育消息)[！!：:\s]*/g, '')
+    .trim();
   const clauses = srcTitle
     .replace(/[|｜]/g, '，')
-    .replace(/【[^】]*】/g, '')
-    .replace(/^爆[！!：:\s]*/g, '')
     .split(/[！!？?，,。：:；;\s]+/)
     .map(c => c.replace(/[+＋\/\-]+$/, '').trim())
     .filter(c => c.length >= 4 && c.length <= 24);
   const c0 = clauses[0] || srcTitle.slice(0, 14);
-  const c1 = clauses[1] || `${topicTag || '焦点战'}赛后看点拆解`;
+  const c1 = clauses[1] || `${topicTag || '焦点战'}赛场关键数据复盘`;
   const c2 = clauses[2] || '';
   const seed = hashSeedInt(item.id || srcTitle);
 
+  const bodyLead = String(cleanBaseBody || '')
+    .split(/[。！？\n]+/)
+    .map(s => s.trim())
+    .find(s => s.length >= 12 && s.length <= 28) || '';
+
   const rawCands = [
-    `${c0}，${c1}`,
-    `${c0}！${c2 || c1}`,
-    `${c1}，${c0}背后藏着哪处转折？`,
-    `${c0}引发热议，${c2 || c1}成最大焦点`,
-    `${c0}，${c2 || c1}看清赛场走势`,
+    `${c0}，${c1}${c2 && (c0.length + c1.length < 15) ? `，${c2}` : ''}`,
+    `${c0}，${c2 || c1}成为赛后关注焦点`,
+    `${c1}，${c0}反映出球队最新状态变化`,
+    bodyLead ? `${c0}，${trimToTitleLen(bodyLead, 14)}` : `${c0}，${c1}看清本场攻防走势`,
+    `${topicTag || '赛场'}观察：${c0}，${c2 || c1}`,
   ];
   const titles = [];
   for (const raw of rawCands) {
     if (titles.length >= 3) break;
-    const t = trimToTitleLen(raw, 28);
-    if (t.length < 11 || t.length > 29) continue;
-    // Skip awkward mid-word clipped titles ending in dangling prepositions/verbs
+    const t = trimToTitleLen(raw.replace(/[!！]/g, '，'), 28);
+    if (t.length < 15 || t.length > 29) continue;
+    if (CLICKBAIT_TITLE_RE.test(t)) continue;
     if (/(?:找到|认为|表示|直言|因为|以及|或者|但是|而且|通过|关于|成为|已经|正在|可以|将会|打球)$/.test(t) && !raw.endsWith(t)) continue;
     const op4 = t.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
     if (titles.length === 0 && op4.length >= 4 && batchUsedOpeners.has(op4)) continue;
@@ -405,7 +415,10 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
     if (titles.length === 0 && batchUsedTitles.some(u => titleSimilarity(u, t) >= 0.45)) continue;
     titles.push(t);
   }
-  if (!titles.length) titles.push(trimToTitleLen(`${c0}，${c1}`, 26));
+  if (!titles.length) {
+    const fb = trimToTitleLen(`${c0}，${c1}，本场${topicTag || '赛事'}走势清晰`, 27);
+    titles.push(fb.length >= 15 ? fb : trimToTitleLen(`${topicTag || '体坛'}动态：${c0}，${c1}`, 27));
+  }
 
   const paras = splitToAtLeastThreeParas(
     String(cleanBaseBody || '').split(/\n+/).map(p => p.trim()).filter(p => p.length >= 16)
@@ -586,12 +599,12 @@ function buildEditionTitlePool(item, body, province, topicTag, batchUsedOpeners 
     [
       `${anc.loc}冷空气落到实处了，${anc.tAnchor}${degPart}${anc.hasSnow ? '夹带雨雪' : '风大偏冷'}`,
       `${c0.replace(/[!！]/g, '')}，${anc.loc}${anc.tAnchor}出行穿衣实用参考`,
-      `${anc.hasSnow ? `这轮${anc.sAnchor}持续不短，` : `午后略回温别减衣，`}${anc.loc}${degPart}早晚偏冷`,
+      `${anc.hasSnow ? `${anc.loc}${anc.sAnchor}脚步加快，` : `午后略回温别减衣，`}${anc.prov}${degPart}早晚偏冷`,
       `${c2 ? `${c0.replace(/[!！]/g, '')}，${c2.replace(/[!！]/g, '')}` : `${anc.prov}${anc.tAnchor}气温往下走，${anc.loc}${degPart}留好余量`}`,
     ],
   ];
 
-  const BANNED_TITLE_RE = /刚翻完|翻完.{1,6}预报|身边在.{1,6}的朋友留神|冷暖切换很快|早做准备$|气温明显走低|少受罪$|别大意$|雪后寒才最扎人|护好老人孩子|昼夜温差拉到|未来四天哪天最冻人|最冷谷底锁定|最冷时段定了|雨雪节奏变了|早晚出门防滑/;
+  const BANNED_TITLE_RE = /刚翻完|翻完.{1,6}预报|身边在.{1,6}的朋友留神|冷暖切换很快|早做准备$|气温明显走低|少受罪$|别大意$|雪后寒才最扎人|护好老人孩子|昼夜温差拉到|未来四天哪天最冻人|最冷谷底锁定|最冷时段定了|雨雪节奏变了|早晚出门防滑|这轮.{1,8}持续不短|一边是.{1,12}一边是|消息！/;
   const localUsed = [];
   const result = [];
   for (let ei = 0; ei < 5; ei++) {
@@ -892,7 +905,7 @@ function generateDiverseTitles(cand, body, province, topicTag, styleState) {
     } else if (tempHit && snowHit) {
       t = `${provPrefix}${snowHit[0]}叠加${tempHit[0]}，这些区域受影响较明显`;
     } else if (clauses.length >= 2) {
-      t = `一边是${trimToTitleLen(clauses[0].replace(/[!！]/g, ''), 11)}，一边是${trimToTitleLen(clauses[1].replace(/[!！]/g, ''), 11)}`;
+      t = `${trimToTitleLen(clauses[0].replace(/[!！]/g, ''), 13)}，${trimToTitleLen(clauses[1].replace(/[!！]/g, ''), 13)}`;
     } else {
       t = `${trimToTitleLen(mainFact, 16)}，背后降温节奏已明朗`;
     }
@@ -1109,7 +1122,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const now = getBeijingNow();
   const slotLabel = args.slot || now.hm;
-  const maxFreshHours = parseFloat(args['max-hours'] || '12');
+  const maxFreshHours = parseFloat(args['max-hours'] || '24');
   const minReadCount = Math.max(5000, parseInt(args['min-reads'] || String(readJsonSafe(ACCOUNTS_CFG_PATH, {}).globalRules?.minHarvestReadCount || 5000), 10));
   const priorityReadCount = Math.max(10000, parseInt(args['priority-reads'] || String(readJsonSafe(ACCOUNTS_CFG_PATH, {}).globalRules?.priorityHarvestReadCount || 10000), 10));
   const dryRun = args['dry-run'] === 'true';
@@ -1315,52 +1328,61 @@ async function main() {
         if (pr && pr !== '全国') hotBoardKeywords.add(pr);
       }
 
-      // 1b. Diverse Multi-Province Weather Discovery via so.toutiao.com search (rotating 8 queries when seed bank >= 100 to save ~25s!)
+      // 1b. Diverse Multi-Province 24h Weather Discovery via 3-tab parallel so.toutiao.com search (all 14 queries in ~12s!)
       const allWeatherQueries = [
         '今天 天气预报 降温', '暴雪 大雪 天气预报', '寒潮 冷空气 雨雪', '明天 未来三天 天气 气温',
         '江苏 浙江 上海 天气 降温', '安徽 湖北 湖南 河南 降雪 降温', '广东 广西 福建 冷空气 降温',
         '山东 河北 北京 天津 天气 降温', '四川 重庆 云南 贵州 降温 雨雪', '陕西 山西 甘肃 降温 降雪',
         '东北 吉林 辽宁 黑龙江 暴雪 零下', '江西 强降温 雨夹雪 天气', '大风 结冰 预警 天气', '回暖 升温 冷空气 天气'
       ];
-      const qOffset = new Date().getHours() % allWeatherQueries.length;
-      const weatherQueries = weatherTokenMap.size >= 100
-        ? Array.from({ length: 8 }, (_, i) => allWeatherQueries[(qOffset + i) % allWeatherQueries.length])
-        : allWeatherQueries;
       const weatherArticleUrls = new Set();
-      for (const q of weatherQueries) {
-        try {
-          const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=information&action_type=search_subtab_switch&page_num=0`;
-          await page.goto(su, { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
-          await page.waitForTimeout(1300);
-          const found = await page.evaluate(() => {
-            const toks = [];
-            const gids = [];
-            const decodeDeep = (s) => {
-              let cur = String(s || '');
-              for (let k = 0; k < 5; k++) {
-                try {
-                  const nxt = decodeURIComponent(cur);
-                  if (nxt === cur) break;
-                  cur = nxt;
-                } catch { break; }
+      const weatherSearchToks = new Set();
+      {
+        const sWorkers = await Promise.all([ctx.newPage(), ctx.newPage(), ctx.newPage()]);
+        let qIdx = 0;
+        await Promise.all(sWorkers.map(async (sp) => {
+          sp.setDefaultTimeout(10000);
+          while (qIdx < allWeatherQueries.length) {
+            const q = allWeatherQueries[qIdx++];
+            try {
+              const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=information&action_type=search_subtab_switch&page_num=0`;
+              await sp.goto(su, { waitUntil: 'domcontentloaded', timeout: 9500 }).catch(() => {});
+              await sp.waitForTimeout(750);
+              const found = await sp.evaluate(() => {
+                const toks = [];
+                const gids = [];
+                const decodeDeep = (s) => {
+                  let cur = String(s || '');
+                  for (let k = 0; k < 5; k++) {
+                    try {
+                      const nxt = decodeURIComponent(cur);
+                      if (nxt === cur) break;
+                      cur = nxt;
+                    } catch { break; }
+                  }
+                  return cur;
+                };
+                for (const a of document.querySelectorAll('a[href]')) {
+                  const raw = decodeDeep(a.href || '');
+                  const mt = raw.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
+                  if (mt) toks.push(mt[1]);
+                  const mg = raw.match(/(?:group\/|article\/|item\/|\/a)(\d{15,22})/);
+                  if (mg) gids.push(mg[1]);
+                }
+                return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 22) };
+              }).catch(() => ({ toks: [], gids: [] }));
+              for (const tk of found.toks) {
+                weatherSearchToks.add(tk);
+                if (!tokenMap.has(tk)) tokenMap.set(tk, 'weather_search');
               }
-              return cur;
-            };
-            for (const a of document.querySelectorAll('a[href]')) {
-              const raw = decodeDeep(a.href || '');
-              const mt = raw.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
-              if (mt) toks.push(mt[1]);
-              const mg = raw.match(/(?:group\/|article\/|item\/|\/a)(\d{15,22})/);
-              if (mg) gids.push(mg[1]);
-            }
-            return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 22) };
-          }).catch(() => ({ toks: [], gids: [] }));
-          for (const tk of found.toks) if (!tokenMap.has(tk)) tokenMap.set(tk, 'weather_search');
-          for (const gid of found.gids) weatherArticleUrls.add(`https://www.toutiao.com/article/${gid}/`);
-        } catch {}
+              for (const gid of found.gids) weatherArticleUrls.add(`https://www.toutiao.com/article/${gid}/`);
+            } catch {}
+          }
+          await sp.close().catch(() => {});
+        }));
       }
-      await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {});
-      await page.waitForTimeout(800);
+      await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
+      await page.waitForTimeout(500);
       if (weatherArticleUrls.size > 0) {
         const wUrls = [...weatherArticleUrls].slice(0, 60);
         const wToks = await page.evaluate(async (urls) => {
@@ -1376,7 +1398,10 @@ async function main() {
           }
           return [...new Set(found)];
         }, wUrls).catch(() => []);
-        for (const tk of wToks) if (!tokenMap.has(tk)) tokenMap.set(tk, 'weather_search');
+        for (const tk of wToks) {
+          weatherSearchToks.add(tk);
+          if (!tokenMap.has(tk)) tokenMap.set(tk, 'weather_search');
+        }
       }
 
       // 2. Parallelized Firehose PC feeds: pc_profile_recommend (30p) + 14 pc_profile_channel numeric channels (8p each, waves of 5!)
@@ -1436,52 +1461,60 @@ async function main() {
         for (const tk of seedToks) if (!tokenMap.has(tk)) tokenMap.set(tk, 'seed_hist');
       }
 
-      // 4. Parallel wave scan across up to 260 proven high-read authors — ALWAYS include ALL personal weather creators FIRST!
-      const weatherKeys = [...weatherTokenMap.keys()];
-      const otherKeys = [...tokenMap.keys()].filter(k => !weatherTokenMap.has(k));
-      const scanTokens = [...weatherKeys, ...otherKeys.slice(-Math.max(60, 260 - weatherKeys.length))];
+      // 4. Parallel wave scan across up to 280 proven high-read authors — ALWAYS prioritize verified personal weather creators + fresh weather_search tokens FIRST!
+      const weatherKeys = [...new Set([...weatherTokenMap.keys(), ...weatherSearchToks])];
+      const otherKeys = [...tokenMap.keys()].filter(k => !weatherTokenMap.has(k) && !weatherSearchToks.has(k));
+      const scanTokens = [...weatherKeys.slice(0, 200), ...otherKeys.slice(-Math.max(60, 280 - Math.min(200, weatherKeys.length)))];
       const scannedTokenSet = new Set(scanTokens);
       const authorPosts = await page.evaluate(async (toks) => {
         const out = [];
-        for (let i = 0; i < toks.length; i += 14) {
-          const batch = toks.slice(i, i + 14);
+        for (let i = 0; i < toks.length; i += 18) {
+          const batch = toks.slice(i, i + 18);
           await Promise.all(batch.map(async (token) => {
             try {
               const u = `https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`;
               const r = await fetch(u, { credentials: 'include' });
               const j = await r.json().catch(() => null);
               const list = (j && Array.isArray(j.data)) ? j.data : [];
-              for (const it of list.slice(0, 15)) out.push(it);
+              for (const it of list.slice(0, 20)) out.push(it);
             } catch {}
           }));
-          await new Promise(res => setTimeout(res, 60));
+          await new Promise(res => setTimeout(res, 40));
         }
         return out;
       }, scanTokens);
       for (const it of authorPosts) ingest(it, 'author_feed');
 
-      // 5. Stage-2 Sibling Snowball: visit top 10 >=5,000-read (>=10,000 preferred) viral pages,
-      //    capture related recommendations + sidebar sibling author tokens, and scan those newly discovered authors too!
+      // 5. Parallel 4-tab Stage-2 Sibling Snowball (24h window!)
       const prelimTop = [...byId.values()]
-        .filter(x => x.pubTs && x.ageHours <= maxFreshHours && x.readCount >= minReadCount)
+        .filter(x => x.pubTs && x.ageHours <= Math.max(maxFreshHours, 24) && x.readCount >= Math.min(1000, minReadCount))
         .sort((a, b) => b.readCount - a.readCount)
-        .slice(0, 10);
+        .slice(0, 12);
       const siblingTokens = new Set();
-      for (const sa of prelimTop) {
-        await page.goto(sa.url, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => {});
-        await page.waitForTimeout(600);
-        await page.evaluate(() => window.scrollBy(0, 1600)).catch(() => {});
-        await page.waitForTimeout(400);
-        const sideToks = await page.evaluate(() =>
-          [...document.querySelectorAll('a[href*="/c/user/token/"]')].map(a => {
-            const m = (a.href || '').match(/\/c\/user\/token\/([^/?#]+)/);
-            return m ? m[1] : null;
-          }).filter(Boolean)
-        ).catch(() => []);
-        for (const tk of sideToks) {
-          if (!scannedTokenSet.has(tk)) siblingTokens.add(tk);
-          if (!tokenMap.has(tk)) tokenMap.set(tk, 'snowball_sibling');
-        }
+      if (prelimTop.length > 0) {
+        const workers = await Promise.all(Array.from({ length: Math.min(4, prelimTop.length) }, () => ctx.newPage()));
+        let idx = 0;
+        await Promise.all(workers.map(async (wp) => {
+          wp.setDefaultTimeout(10000);
+          while (idx < prelimTop.length) {
+            const sa = prelimTop[idx++];
+            try {
+              await wp.goto(sa.url, { waitUntil: 'domcontentloaded', timeout: 9000 }).catch(() => {});
+              await wp.waitForTimeout(450);
+              const sideToks = await wp.evaluate(() =>
+                [...document.querySelectorAll('a[href*="/c/user/token/"]')].map(a => {
+                  const m = (a.href || '').match(/\/c\/user\/token\/([^/?#]+)/);
+                  return m ? m[1] : null;
+                }).filter(Boolean)
+              ).catch(() => []);
+              for (const tk of sideToks) {
+                if (!scannedTokenSet.has(tk)) siblingTokens.add(tk);
+                if (!tokenMap.has(tk)) tokenMap.set(tk, 'snowball_sibling');
+              }
+            } catch {}
+          }
+          await wp.close().catch(() => {});
+        }));
       }
       if (siblingTokens.size > 0) {
         await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
@@ -1563,22 +1596,49 @@ async function main() {
         ? Math.max(1, Math.min(20, parseInt(args['stories-per-slot'] || String(cfg.globalRules?.harvestStoriesPerSlot || perAccountTarget || 10), 10)))
         : perAccQuotas.reduce((s, x) => s + x.quota, 0);
 
-      const enriched = [];
-      for (const cand of pool.slice(0, 60)) {
-        try {
-          await page.goto(cand.url, { waitUntil: 'domcontentloaded', timeout: 11000 }).catch(() => {});
-          await page.waitForTimeout(550);
-          const detail = await page.evaluate(() => {
-            const box = document.querySelector('.article-content, article, .syl-article-base');
-            const text = box ? (box.innerText || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 4500) : '';
-            const imgs = box
-              ? [...box.querySelectorAll('img')]
-                  .map(im => im.getAttribute('data-src') || im.src || '')
-                  .filter(u => u.startsWith('http') && !/avatar|emoji|icon|logo|qrcode/i.test(u))
-              : [];
-            return { text, imgs: [...new Set(imgs)].slice(0, 8) };
-          }).catch(() => ({ text: '', imgs: [] }));
+      // FAST 4-tab parallel real Playwright DOM extractor (runs full JS to pass Toutiao _$jsvmprt, 4x faster!)
+      async function fetchArticleDetailsFast(cands, maxSuccess = 50) {
+        const resMap = new Map();
+        if (!cands.length) return resMap;
+        const workerCount = Math.min(4, cands.length);
+        const workers = await Promise.all(Array.from({ length: workerCount }, () => ctx.newPage()));
+        let cursor = 0;
+        let okCount = 0;
+        await Promise.all(workers.map(async (wp) => {
+          wp.setDefaultTimeout(10000);
+          while (cursor < cands.length && okCount < maxSuccess) {
+            const c = cands[cursor++];
+            try {
+              await wp.goto(c.url, { waitUntil: 'domcontentloaded', timeout: 9500 }).catch(() => {});
+              await wp.waitForSelector('.article-content, article, .syl-article-base', { timeout: 3200 }).catch(() => {});
+              await wp.waitForTimeout(250);
+              const d = await wp.evaluate(() => {
+                const box = document.querySelector('.article-content, article, .syl-article-base');
+                const text = box ? (box.innerText || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 4500) : '';
+                const imgs = box
+                  ? [...box.querySelectorAll('img')]
+                      .map(im => im.getAttribute('data-src') || im.src || '')
+                      .filter(u => u.startsWith('http') && !/avatar|emoji|icon|logo|qrcode/i.test(u))
+                  : [];
+                return { text, imgs: [...new Set(imgs)].slice(0, 8) };
+              }).catch(() => ({ text: '', imgs: [] }));
+              resMap.set(c.url, d);
+              if (d.text && d.text.length >= 220) okCount++;
+            } catch {
+              resMap.set(c.url, { text: '', imgs: [] });
+            }
+          }
+          await wp.close().catch(() => {});
+        }));
+        return resMap;
+      }
 
+      const enriched = [];
+      const wSlice = pool.slice(0, 75);
+      const wDetailMap = await fetchArticleDetailsFast(wSlice, totalExclusiveStoriesNeeded + 18);
+      for (const cand of wSlice) {
+        try {
+          const detail = wDetailMap.get(cand.url) || { text: '', imgs: [] };
           if (!detail.text || detail.text.length < 220) continue;
           if (NOISE_RE.test(detail.text.slice(0, 300))) continue;
           const province = inferProvince(`${cand.title} ${cand.source}`, detail.text.slice(0, 120));
@@ -1849,21 +1909,12 @@ async function main() {
             .sort((a, b) => b.readCount - a.readCount);
 
           const enrichedSports = [];
-          for (const cand of sportsPool.slice(0, Math.min(sportsPool.length, deficitAfterTier1 * 2 + 16))) {
+          const spSlice = sportsPool.slice(0, Math.min(sportsPool.length, deficitAfterTier1 * 2 + 24));
+          const spDetailMap = await fetchArticleDetailsFast(spSlice, deficitAfterTier1 + 10);
+          for (const cand of spSlice) {
             if (enrichedSports.length >= deficitAfterTier1 + 8) break;
             try {
-              await page.goto(cand.url, { waitUntil: 'domcontentloaded', timeout: 11000 }).catch(() => {});
-              await page.waitForTimeout(380);
-              const detail = await page.evaluate(() => {
-                const box = document.querySelector('.article-content, article, .syl-article-base');
-                const text = box ? (box.innerText || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 4500) : '';
-                const imgs = box
-                  ? [...box.querySelectorAll('img')]
-                      .map(im => im.getAttribute('data-src') || im.src || '')
-                      .filter(u => u.startsWith('http') && !/avatar|emoji|icon|logo|qrcode/i.test(u))
-                  : [];
-                return { text, imgs: [...new Set(imgs)].slice(0, 8) };
-              }).catch(() => ({ text: '', imgs: [] }));
+              const detail = spDetailMap.get(cand.url) || { text: '', imgs: [] };
               if (!detail.text || detail.text.length < 220) continue;
               if (NOISE_RE.test(detail.text.slice(0, 600)) || SPORTS_SENSITIVE_RE.test(detail.text.slice(0, 600))) continue;
               const topicTag = inferTopicTag(`${cand.title} ${detail.text.slice(0, 240)}`);
@@ -1900,10 +1951,11 @@ async function main() {
           }
         }
 
-        // Phase C (Priority #3 — LAST RESORT CUSHION ONLY): Live Weather-Site Original (auto-generate-weather.py)
-        // ONLY fills remaining deficit AFTER all real personal-account weather + >=10,000-read personal sports are exhausted!
+        // Phase C (Priority #3 — DISABLED when allowWeatherSiteOriginal === false or --no-site-fallback):
+        // Prevents repetitive 6-template NMC fill-in-the-blank & identical PIL cards from hurting recommendation weight!
         const remainingAfterRealViral = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
-        if (!dryRun && !args['no-site-fallback'] && remainingAfterRealViral > 0) {
+        const siteFallbackEnabled = cfg.globalRules?.allowWeatherSiteOriginal !== false && !args['no-site-fallback'];
+        if (!dryRun && siteFallbackEnabled && remainingAfterRealViral > 0) {
           const pyBin = resolvePythonBin();
           for (const { acc } of perAccQuotas) {
             const rem = accRemain.get(acc.id) || 0;
@@ -2092,27 +2144,28 @@ async function main() {
     freshData.updatedAt = now.fullStr.slice(0, 16);
     writeJsonSafe(ARTICLES_PATH, freshData);
 
-    // Run V6 watermark healing + cover scoring immediately for each newly harvested article
+    // Run V6 watermark healing + cover scoring in parallel waves of 4 (4x faster!)
     const pyBin = resolvePythonBin();
-    for (const a of newArts) {
-      try {
-        execFileSync(pyBin, [path.join(__dirname, 'export-dedup-images.py'), '--article-id', a.id, '--force'], {
-          cwd: __dirname,
-          timeout: 60000,
-          windowsHide: true,
-          stdio: 'pipe',
-        });
-        const dDir = path.join(__dirname, 'images_dedup', a.id);
-        const rDir = path.join(__dirname, 'images_review', a.id);
-        if (fs.existsSync(dDir) && !fs.existsSync(path.join(rDir, 'img_1.jpg'))) {
-          fs.mkdirSync(rDir, { recursive: true });
-          for (const f of fs.readdirSync(dDir).filter(x => /^img_\d+\.jpg$/i.test(x))) {
-            fs.copyFileSync(path.join(dDir, f), path.join(rDir, f));
+    for (let i = 0; i < newArts.length; i += 4) {
+      await Promise.all(newArts.slice(i, i + 4).map(async (a) => {
+        try {
+          await execFileAsync(pyBin, [path.join(__dirname, 'export-dedup-images.py'), '--article-id', a.id, '--force'], {
+            cwd: __dirname,
+            timeout: 60000,
+            windowsHide: true,
+          });
+          const dDir = path.join(__dirname, 'images_dedup', a.id);
+          const rDir = path.join(__dirname, 'images_review', a.id);
+          if (fs.existsSync(dDir) && !fs.existsSync(path.join(rDir, 'img_1.jpg'))) {
+            fs.mkdirSync(rDir, { recursive: true });
+            for (const f of fs.readdirSync(dDir).filter(x => /^img_\d+\.jpg$/i.test(x))) {
+              fs.copyFileSync(path.join(dDir, f), path.join(rDir, f));
+            }
           }
+        } catch (e) {
+          console.warn(`[HarvestV6] export warning for ${a.id}:`, e.message);
         }
-      } catch (e) {
-        console.warn(`[HarvestV6] export warning for ${a.id}:`, e.message);
-      }
+      }));
     }
   }
 

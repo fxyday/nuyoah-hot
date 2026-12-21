@@ -16,6 +16,7 @@ import {
   buildSteamRibbon, buildFairyLightString, buildOrigamiCloud, buildDetailWindow,
   buildCrescentMoon
 } from './papercraftHelpers.js';
+import { createFluidFlameCluster } from './craftShaders.js';
 
 function makeSculptedStrawberry(scale = 1) {
   const g = new THREE.Group();
@@ -1014,18 +1015,9 @@ export function buildStarlightCampDiorama() {
     wood.position.y = 0.08;
     fire.add(wood);
   });
-  const flameGrp = new THREE.Group();
-  [
-    [0, 0.30, 0, 0.16, 0.50, 0xf06d54],
-    [-0.10, 0.24, 0.05, 0.11, 0.36, 0xf6984c],
-    [0.10, 0.25, -0.04, 0.11, 0.38, 0xf6984c],
-    [0, 0.22, 0.07, 0.09, 0.30, 0xffe068]
-  ].forEach(([fx, fy, fz, r, h, col]) => {
-    const f = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), paperMat(col, { emissive: col, emissiveIntensity: 0.55 }));
-    f.position.set(fx, fy, fz);
-    flameGrp.add(f);
-  });
-  fire.add(flameGrp);
+  const campFlame = createFluidFlameCluster({ scale: 0.72, sparkCount: 10, withLight: true });
+  campFlame.group.position.set(0, 0.08, 0);
+  fire.add(campFlame.group);
   forest.add(fire);
 
   // 两根营地大原木座 + 铺路石 + 彩色小花
@@ -1053,7 +1045,7 @@ export function buildStarlightCampDiorama() {
     root,
     animRefs: {
       onTick(t) {
-        flameGrp.scale.set(0.92 + Math.sin(t * 10) * 0.08, 1.0 + Math.cos(t * 8.5) * 0.14, 0.92);
+        campFlame.update(t);
         moon.rotation.z = -0.35 + Math.sin(t * 0.9) * 0.08;
       }
     }

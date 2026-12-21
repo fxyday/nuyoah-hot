@@ -4,11 +4,13 @@
 // ============================================================
 
 import * as THREE from '../../vendor/three.module.js';
+import { getCottonGrainTexture } from './craftShaders.js';
 
 export function paperMat(color, opts = {}) {
   return new THREE.MeshStandardMaterial({
     color,
-    roughness: opts.roughness ?? 0.84,
+    map: opts.noGrain || opts.transparent ? null : getCottonGrainTexture(),
+    roughness: opts.roughness ?? 0.85,
     metalness: opts.metalness ?? 0.02,
     flatShading: opts.flatShading ?? true,
     emissive: opts.emissive ?? 0x000000,

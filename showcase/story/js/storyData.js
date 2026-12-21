@@ -220,7 +220,7 @@ export const STORY_SERIES = [
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 01 / 30 · MUSIC-BOX CAROUSEL',
-    coverImg: '../curator/assets/covers/cover-carousel-3d.jpg',
+    coverImg: '../curator/assets/covers/cover-book-01-carousel.jpg',
     craft: {
       time: '概念封面 4 分钟 · 11 零件解剖级精雕木马与 12 瓣条纹顶棚建模 18 分钟',
       what: '1:1 复刻封面级《雕花八音盒旋转木马》3D 立体绘本，面向 3–8 岁儿童的音乐节拍与圆周运动启蒙。',
@@ -255,7 +255,7 @@ export const STORY_SERIES = [
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
     free: true,
     seriesNo: 'BOOK 02 / 30 · VICTORIAN GLASSHOUSE',
-    coverImg: '../curator/assets/covers/cover-cards-3d.jpg',
+    coverImg: '../curator/assets/covers/cover-book-02-glasshouse.jpg',
     craft: {
       time: '概念封面 3 分钟 · 三翼拱形玻璃亭与重瓣玫瑰精雕 22 分钟',
       what: '1:1 复刻封面级《维多利亚三翼繁花玻璃花房》3D 立体书，用于植物色彩与空间结构美育。',
@@ -290,14 +290,14 @@ export const STORY_SERIES = [
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 03 / 30 · PAPER BRICK HEARTH',
-    coverImg: '../curator/assets/covers/cover-burner-3d.jpg',
+    coverImg: '../curator/assets/covers/cover-book-03-hearth.jpg',
     craft: {
-      time: '概念封面 3 分钟 · 逐砖拱门与壁炉台细节建模 20 分钟',
-      what: '1:1 复刻封面级《逐砖拱门纸上壁炉》立体场景，培养孩子睡前安静倾听与情绪安抚仪式感。',
-      why: '逐块带色差红陶砖垒砌拱门与暖光跳动火焰，营造电影级睡前温暖拥抱感。',
-      how: '11 块楔形红砖环绕炉膛拱门 + 错缝转角砖与烟囱 + 垂吊常春藤陶盆 + 奶油陶杯 + 书页劈柴堆。',
-      details: '逐砖微色差、炉膛暖光反射、5 层跳动火焰、奶油书页劈柴堆。',
-      score: 95
+      time: '阳光精装设计图 4 分钟 · GLSL 流体火焰着色器 + 倒角红砖拱门 + 扶手椅暖居精雕 26 分钟',
+      what: '1:1 复刻设计图《逐砖拱门纸上壁炉》立体场景，融合自定义 GLSL 流体噪波火焰与柔光暖居美学。',
+      why: '彻底替换呆板三角锥火苗与尖刺绿植，以零毛刺倒角红砖、摇曳流体火舌、飘升火星与奶油扶手椅营造真正温暖高级的睡前书房。',
+      how: '护墙板书页背屏 + 人字拼橡木地板与流苏编织地毯 + 倒角楔形红砖拱门 + GLSL 流体火焰与飘升余烬 + 垂吊圆叶常春藤、热气可可杯、黄铜座钟、风景画框 + 针织毛毯奶油扶手椅 + 藤编柴火篮。',
+      details: '自定义 GLSL fBm 流体火焰（零锥体毛刺）、柔和体积光晕与飘升火星、圆润倒角红砖与常春藤圆叶。',
+      score: 97
     },
     pageText: { leftPlate: 'BOOK 03 · BEDTIME CALM', leftTitle: 'The Paper Hearth', leftSub: '情绪安抚 · 睡前故事', rightPlate: 'CRAFT SCORE · 95', rightTitle: '逐砖拱门纸上壁炉', rightSub: '11 块楔形砖拱 · 暖光炉火' },
     meta: {
@@ -325,7 +325,7 @@ export const STORY_SERIES = [
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
     seriesNo: 'BOOK 04 / 30 · THE PAPER GARDEN',
-    coverImg: '../curator/assets/covers/cover-story-garden.jpg',
+    coverImg: '../curator/assets/covers/cover-book-04-cottage.jpg',
     craft: {
       time: '标杆参考拆解 10 分钟 · 7 层红瓦屋顶与半木结构精雕 25 分钟',
       what: '品牌核心标杆作品《红瓦纸上花园》，用于家园基础词汇与空间方位记忆力训练。',

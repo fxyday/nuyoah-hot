@@ -15,6 +15,10 @@ import {
   buildFoldedTerrain, buildGablePrism, buildLayeredPine, buildFernFrond,
   buildWildflower, buildSteamRibbon, buildDetailWindow
 } from './papercraftHelpers.js';
+import {
+  craftPaperMat, createFluidFlameCluster, createSoftSteamColumn, buildBeveledBlock,
+  getKilnBrickTexture, getQinghuaPorcelainTexture
+} from './craftShaders.js';
 
 // ============================================================
 // 19 · 蜂蜜果园蜂箱谷 (bee_apiary) — 1:1 对齐 cover-book-19.jpg
@@ -625,146 +629,184 @@ export function buildViolinStageDiorama() {
 }
 
 // ============================================================
-// 23 · 青花陶艺拉坯工坊 (pottery_kiln) — 1:1 对齐 cover-book-23.jpg
+// 23 · 青花陶艺拉坯工坊 (pottery_kiln) — 1:1 精雕 cover-book-23.jpg
+// 彻底消除窑顶锯齿毛刺 + 升级 GLSL 有机流体窑火 + 翻滚柔和蒸汽云团 + Lathe 高定陶瓷轮廓
 // ============================================================
+function buildLatheVessel(profilePts, colorHex, opts = {}) {
+  const pts = profilePts.map(([r, y]) => new THREE.Vector2(r, y));
+  const geo = new THREE.LatheGeometry(pts, 18);
+  return new THREE.Mesh(geo, craftPaperMat(colorHex, { roughness: opts.roughness ?? 0.36, metalness: opts.metalness ?? 0.06 }));
+}
+
 export function buildPotteryKilnDiorama() {
   const root = new THREE.Group();
 
-  // 1. 双阶米色石板作坊台地
-  const floorMat = flatMat(0xe3d3ba, { roughness: 0.86 });
-  const floorDark = flatMat(0xd3c0a4, { roughness: 0.88 });
-  root.add(mkMesh(new THREE.BoxGeometry(4.36, 0.14, 2.38), floorMat, { p: [0, 0.07, 0.08] }));
-  root.add(mkMesh(new THREE.BoxGeometry(3.86, 0.16, 1.56), floorDark, { p: [-0.08, 0.22, -0.24] }));
+  // 1. 双阶米色棉纸作坊台地（圆润倒角石板基台）
+  const floorBase = buildBeveledBlock(4.36, 0.14, 2.38, 0xe6d7be, { bevel: 0.022 });
+  floorBase.position.set(0, 0.07, 0.08);
+  root.add(floorBase);
+  const floorUpper = buildBeveledBlock(3.86, 0.16, 1.56, 0xd8c6aa, { bevel: 0.020 });
+  floorUpper.position.set(-0.08, 0.21, -0.24);
+  root.add(floorUpper);
 
-  // 2. 逐层砌筑红砖圆顶龙窑 + 发光拱形窑口炉火 + 缕缕白烟 + 木柴堆与坯砖堆
+  // 2. 光滑圆润红陶蜂巢柴窑（Lathe 曲面窑顶 + 柔和环带窑纹 + 圆润倒角拱形窑口 + GLSL 流体窑火 + 翻滚白烟云）
   const kilnGrp = new THREE.Group();
-  const brickCols = [0xc9684a, 0xb8583e, 0xd47656, 0xa84e38, 0xbe6144];
-  const kx = -0.78, kz = -0.22;
+  const brickCols = [0xc96c4e, 0xbc5e42, 0xd47a5c, 0xb0543a, 0xc26548];
+  const kx = -0.82, kz = -0.22;
 
-  // 6 层向顶收拢的红砖穹顶环（逐块拼接砖块，非光秃半球！）
-  const ringDefs = [
-    { y: 0.42, r: 0.78, n: 12, h: 0.22 },
-    { y: 0.66, r: 0.76, n: 12, h: 0.22 },
-    { y: 0.90, r: 0.72, n: 11, h: 0.22 },
-    { y: 1.13, r: 0.62, n: 10, h: 0.20 },
-    { y: 1.34, r: 0.48, n: 8,  h: 0.18 },
-    { y: 1.50, r: 0.30, n: 7,  h: 0.16 }
-  ];
-  // 内衬暗暖窑心
-  kilnGrp.add(mkMesh(new THREE.SphereGeometry(0.68, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), flatMat(0x883b22, { emissive: 0xff6a1a, emissiveIntensity: 0.35 }), { p: [kx, 0.32, kz], s: [1, 1.75, 1] }));
-  ringDefs.forEach((rg, ri) => {
-    for (let i = 0; i < rg.n; i++) {
-      const a = (i / rg.n) * Math.PI * 2 + (ri % 2) * 0.25;
-      // 避开前右窑口洞口
-      if (ri < 3 && Math.cos(a) > 0.35 && Math.sin(a) > 0.25) continue;
-      const bw = (2 * Math.PI * rg.r) / rg.n * 0.92;
-      kilnGrp.add(mkMesh(new THREE.BoxGeometry(bw, rg.h, 0.16), flatMat(brickCols[(ri * 3 + i) % 5]), {
-        p: [kx + Math.cos(a) * rg.r, rg.y, kz + Math.sin(a) * rg.r],
-        r: [0, -a + Math.PI / 2, 0]
-      }));
-    }
+  // 平滑圆润的蜂巢红陶穹顶主体 + 程序化红陶砌砖曲面贴图（100% 砖墙质感 + 0 棱角毛刺！）
+  const domePts = [
+    [0.01, 0.00], [0.84, 0.00], [0.84, 0.24], [0.81, 0.50], [0.75, 0.74],
+    [0.64, 0.96], [0.49, 1.14], [0.33, 1.26], [0.22, 1.32], [0.22, 1.44], [0.16, 1.44]
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  const domeGeo = new THREE.LatheGeometry(domePts, 28);
+  const domeMat = new THREE.MeshStandardMaterial({
+    map: getKilnBrickTexture(),
+    roughness: 0.86,
+    metalness: 0.02
   });
-  // 顶部排烟砖口 + 白烟丝带
-  kilnGrp.add(mkMesh(new THREE.CylinderGeometry(0.24, 0.26, 0.14, 7), flatMat(0xa84e38), { p: [kx, 1.62, kz] }));
-  const steam = buildSteamRibbon(0.54, 0xfdf9f0);
-  steam.position.set(kx, 1.68, kz);
-  kilnGrp.add(steam);
+  const domeMesh = new THREE.Mesh(domeGeo, domeMat);
+  domeMesh.position.set(kx, 0.28, kz);
+  kilnGrp.add(domeMesh);
 
-  // 窑口拱门（朝向前右）+ 柴火跃动火焰
+  // 5 道微妙窑体结构腰带压环（柔和贴附、绝无尖角外凸！）
+  [
+    { y: 0.44, r: 0.842, tube: 0.016, col: 0xb25438 },
+    { y: 0.72, r: 0.798, tube: 0.014, col: 0xc96b4d },
+    { y: 1.00, r: 0.708, tube: 0.013, col: 0xb05236 },
+    { y: 1.26, r: 0.562, tube: 0.012, col: 0xc26548 }
+  ].forEach(rg => {
+    const ring = mkMesh(new THREE.TorusGeometry(rg.r, rg.tube, 8, 28), craftPaperMat(rg.col, { roughness: 0.86 }), {
+      p: [kx, rg.y, kz], r: [Math.PI / 2, 0, 0]
+    });
+    kilnGrp.add(ring);
+  });
+
+  // 顶部圆润陶土排烟领口 + 柔和翻滚白烟云团（彻底替换生硬锯齿铁丝烟！）
+  kilnGrp.add(mkMesh(new THREE.TorusGeometry(0.21, 0.045, 10, 20), craftPaperMat(0xa84e36, { roughness: 0.84 }), {
+    p: [kx, 1.72, kz], r: [Math.PI / 2, 0, 0]
+  }));
+  const kilnSteam = createSoftSteamColumn({ count: 7, maxH: 1.02, baseR: 0.072, color: 0xfffaf2 });
+  kilnSteam.group.position.set(kx, 1.76, kz);
+  kilnGrp.add(kilnSteam.group);
+
+  // 窑口拱形门廊（11 块圆润倒角楔形红砖 + 暖光深窑膛 + GLSL 流体窑火！）
   const mouthGrp = new THREE.Group();
-  mouthGrp.position.set(kx + 0.56, 0.32, kz + 0.50);
+  mouthGrp.position.set(kx + 0.58, 0.29, kz + 0.52);
   mouthGrp.rotation.y = 0.74;
+  // 深暖发光拱形窑膛背景
+  mouthGrp.add(mkMesh(new THREE.CylinderGeometry(0.32, 0.32, 0.24, 16, 1, false, 0, Math.PI), craftPaperMat(0x5c2414, { emissive: 0x9e340e, emissiveIntensity: 0.55 }), {
+    p: [0, 0.24, -0.06], r: [Math.PI / 2, Math.PI / 2, 0]
+  }));
+  mouthGrp.add(mkMesh(new THREE.BoxGeometry(0.64, 0.24, 0.24), craftPaperMat(0x5c2414, { emissive: 0x9e340e, emissiveIntensity: 0.55 }), { p: [0, 0.12, -0.06] }));
+  // 11 块光滑倒角拱砖
   for (let i = 0; i < 9; i++) {
-    const a = Math.PI * (i / 8);
-    mouthGrp.add(mkMesh(new THREE.BoxGeometry(0.14, 0.18, 0.26), flatMat(brickCols[i % 5]), {
-      p: [Math.cos(a) * 0.34, 0.24 + Math.sin(a) * 0.32, 0], r: [0, 0, a - Math.PI / 2]
-    }));
+    const a = Math.PI * (0.04 + (i / 8) * 0.92);
+    const vBrick = buildBeveledBlock(0.13, 0.18, 0.24, brickCols[i % 5], { bevel: 0.014 });
+    vBrick.position.set(Math.cos(a) * 0.34, 0.24 + Math.sin(a) * 0.32, 0.06);
+    vBrick.rotation.z = a - Math.PI / 2;
+    mouthGrp.add(vBrick);
   }
-  const flame = mkMesh(new THREE.ConeGeometry(0.18, 0.42, 6), flatMat(0xffae34, { emissive: 0xff6218, emissiveIntensity: 1.25 }), { p: [0, 0.22, -0.08] });
-  mouthGrp.add(flame);
+  [-0.34, 0.34].forEach((sx, si) => {
+    const baseB = buildBeveledBlock(0.16, 0.24, 0.24, brickCols[(si + 2) % 5], { bevel: 0.014 });
+    baseB.position.set(sx, 0.12, 0.06);
+    mouthGrp.add(baseB);
+  });
+  // 窑口柴火与 GLSL 流体火焰（灵动摇曳、圆润水滴、飘升火星！）
+  mouthGrp.add(mkMesh(new THREE.CylinderGeometry(0.045, 0.048, 0.38, 10), craftPaperMat(0x5c3824), { p: [-0.06, 0.06, 0.04], r: [0, 0.4, Math.PI / 2] }));
+  mouthGrp.add(mkMesh(new THREE.CylinderGeometry(0.042, 0.046, 0.36, 10), craftPaperMat(0x6b432b), { p: [0.07, 0.07, 0.02], r: [0, -0.45, Math.PI / 2] }));
+  const kilnFlame = createFluidFlameCluster({ scale: 0.66, sparkCount: 8, withLight: true });
+  kilnFlame.group.position.set(0, 0.06, 0.06);
+  mouthGrp.add(kilnFlame.group);
   kilnGrp.add(mouthGrp);
 
-  // 窑旁木柴堆 + 左前景湿泥砖堆 + 工具操作木桌
+  // 窑旁木柴堆 + 左前景圆润坯砖堆 + 工具操作木桌
   for (let i = 0; i < 5; i++) {
-    kilnGrp.add(mkMesh(new THREE.CylinderGeometry(0.055, 0.06, 0.46, 6), flatMat(0x7c5334), {
-      p: [0.22 + (i % 3) * 0.11, 0.34 + Math.floor(i / 3) * 0.09, -0.34], r: [0.25, 0.3, Math.PI / 2]
+    kilnGrp.add(mkMesh(new THREE.CylinderGeometry(0.052, 0.056, 0.46, 10), craftPaperMat(0x885c3c), {
+      p: [0.18 + (i % 3) * 0.11, 0.33 + Math.floor(i / 3) * 0.09, -0.34], r: [0.22, 0.3, Math.PI / 2]
     }));
   }
   for (let i = 0; i < 6; i++) {
-    kilnGrp.add(mkMesh(new THREE.BoxGeometry(0.18, 0.11, 0.12), flatMat(brickCols[i % 5]), {
-      p: [-1.72 + (i % 2) * 0.19, 0.36 + Math.floor(i / 2) * 0.11, 0.18 + (i % 3) * 0.06], r: [0, 0.2, 0]
-    }));
+    const rawB = buildBeveledBlock(0.18, 0.10, 0.12, brickCols[i % 5], { bevel: 0.012 });
+    rawB.position.set(-1.74 + (i % 2) * 0.19, 0.35 + Math.floor(i / 2) * 0.105, 0.16 + (i % 3) * 0.05);
+    rawB.rotation.y = 0.2;
+    kilnGrp.add(rawB);
   }
   const bench = new THREE.Group();
   bench.position.set(-1.32, 0.14, 0.72);
   bench.rotation.y = 0.18;
-  bench.add(mkMesh(new THREE.BoxGeometry(0.76, 0.06, 0.38), flatMat(0xaa7f54), { p: [0, 0.34, 0] }));
+  const benchTop = buildBeveledBlock(0.78, 0.06, 0.40, 0xb68a5c, { bevel: 0.012 });
+  benchTop.position.set(0, 0.34, 0); bench.add(benchTop);
   [[-0.32, -0.14], [0.32, -0.14], [-0.32, 0.14], [0.32, 0.14]].forEach(([lx, lz]) => {
-    bench.add(mkMesh(new THREE.BoxGeometry(0.06, 0.34, 0.06), flatMat(0x88613c), { p: [lx, 0.17, lz] }));
+    bench.add(mkMesh(new THREE.CylinderGeometry(0.028, 0.032, 0.34, 8), craftPaperMat(0x8c643e), { p: [lx, 0.17, lz] }));
   });
-  // 桌上雕刻刀与泥块
-  bench.add(mkMesh(new THREE.BoxGeometry(0.20, 0.03, 0.03), flatMat(0xd6c7b0), { p: [-0.14, 0.38, 0.02], r: [0, 0.5, 0] }));
-  bench.add(mkMesh(new THREE.BoxGeometry(0.18, 0.03, 0.03), flatMat(0xd6c7b0), { p: [0.02, 0.38, -0.04], r: [0, -0.3, 0] }));
-  bench.add(mkMesh(new THREE.DodecahedronGeometry(0.08, 0), flatMat(0xb86646), { p: [0.22, 0.42, 0.02] }));
+  // 桌上雕刻刀、海绵与陶泥坯
+  bench.add(mkMesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 8), craftPaperMat(0xdbcab2), { p: [-0.14, 0.38, 0.02], r: [0, 0.5, Math.PI / 2] }));
+  bench.add(mkMesh(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 8), craftPaperMat(0xdbcab2), { p: [0.02, 0.38, -0.05], r: [0, -0.3, Math.PI / 2] }));
+  bench.add(mkMesh(new THREE.SphereGeometry(0.075, 12, 8), craftPaperMat(0xc47252), { p: [0.22, 0.42, 0.02], s: [1.15, 0.78, 1.0] }));
   kilnGrp.add(bench);
   root.add(tagInteractive(kilnGrp, 'house'));
 
-  // 3. 右前景八角拉坯转盘 + 旋转青花梅瓶 + 三脚木凳 + 右后三层 9 件陶器晾架
+  // 3. 右前景圆润拉坯转盘 + 光滑 Lathe 青花梅瓶 + 三脚木凳 + 右后三层 9 件多轮廓陶器晾架
   const craftGrp = new THREE.Group();
-  const wood = flatMat(0xaa7f52, { roughness: 0.80 });
-  const woodD = flatMat(0x88603a, { roughness: 0.84 });
+  const wood = craftPaperMat(0xb68a5c, { roughness: 0.80 });
+  const woodD = craftPaperMat(0x8e643e, { roughness: 0.84 });
 
-  // 八角拉坯工作台
+  // 拉坯工作台
   const wheelStand = new THREE.Group();
   wheelStand.position.set(0.42, 0.14, 0.58);
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-    wheelStand.add(mkMesh(new THREE.BoxGeometry(0.08, 0.48, 0.08), woodD, { p: [Math.cos(a) * 0.30, 0.24, Math.sin(a) * 0.30] }));
+    wheelStand.add(mkMesh(new THREE.CylinderGeometry(0.036, 0.042, 0.48, 8), woodD, { p: [Math.cos(a) * 0.30, 0.24, Math.sin(a) * 0.30] }));
   }
-  wheelStand.add(mkMesh(new THREE.CylinderGeometry(0.46, 0.44, 0.14, 8), wood, { p: [0, 0.52, 0] }));
-  wheelStand.add(mkMesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 12), flatMat(0xc8c0b4), { p: [0, 0.61, 0] }));
+  wheelStand.add(mkMesh(new THREE.CylinderGeometry(0.46, 0.44, 0.14, 16), wood, { p: [0, 0.52, 0] }));
+  wheelStand.add(mkMesh(new THREE.CylinderGeometry(0.32, 0.32, 0.07, 20), craftPaperMat(0xd0c8bc, { roughness: 0.56 }), { p: [0, 0.61, 0] }));
 
-  // 旋转青花瓷瓶（白色胎体 + 钴蓝花纹腰带）
+  // 光滑旋转青花瓷梅瓶（Lathe 流畅曲线 + 程序手绘缠枝青花釉面贴图！）
   const vase = new THREE.Group();
-  vase.position.set(0, 0.65, 0);
-  const porcW = flatMat(0xf7f5ef, { roughness: 0.26 });
-  const cobalt = flatMat(0x3a649c, { roughness: 0.28 });
-  vase.add(mkMesh(new THREE.CylinderGeometry(0.12, 0.10, 0.12, 10), porcW, { p: [0, 0.06, 0] }));
-  vase.add(mkMesh(new THREE.CylinderGeometry(0.18, 0.13, 0.14, 10), cobalt, { p: [0, 0.18, 0] }));
-  vase.add(mkMesh(new THREE.CylinderGeometry(0.19, 0.18, 0.14, 10), porcW, { p: [0, 0.31, 0] }));
-  vase.add(mkMesh(new THREE.CylinderGeometry(0.10, 0.18, 0.12, 10), cobalt, { p: [0, 0.43, 0] }));
-  vase.add(mkMesh(new THREE.CylinderGeometry(0.14, 0.09, 0.12, 10), porcW, { p: [0, 0.54, 0] }));
+  vase.position.set(0, 0.645, 0);
+  const vasePts = [[0.01, 0.0], [0.11, 0.0], [0.14, 0.10], [0.20, 0.26], [0.19, 0.38], [0.10, 0.48], [0.135, 0.58], [0.11, 0.59]].map(([r, y]) => new THREE.Vector2(r, y));
+  const vaseMesh = new THREE.Mesh(
+    new THREE.LatheGeometry(vasePts, 24),
+    new THREE.MeshStandardMaterial({ map: getQinghuaPorcelainTexture(), roughness: 0.20, metalness: 0.08 })
+  );
+  vase.add(vaseMesh);
   wheelStand.add(vase);
   craftGrp.add(wheelStand);
 
-  // 小圆木凳
+  // 圆润三脚木凳
   const stool = new THREE.Group();
   stool.position.set(1.04, 0.14, 0.78);
-  stool.add(mkMesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 8), wood, { p: [0, 0.30, 0] }));
+  stool.add(mkMesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 16), wood, { p: [0, 0.30, 0] }));
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2;
-    stool.add(mkMesh(new THREE.CylinderGeometry(0.025, 0.03, 0.30, 5), woodD, { p: [Math.cos(a) * 0.11, 0.15, Math.sin(a) * 0.11] }));
+    stool.add(mkMesh(new THREE.CylinderGeometry(0.024, 0.030, 0.30, 8), woodD, { p: [Math.cos(a) * 0.11, 0.15, Math.sin(a) * 0.11] }));
   }
   craftGrp.add(stool);
 
-  // 右后三层木架 + 9 件各色陶壶、青花碗、釉陶罐
+  // 右后三层木架 + 9 件各具轮廓的 Lathe 精雕陶器（双耳陶壶、敞口碗、青花罐、长颈瓶！）
   const rack = new THREE.Group();
-  rack.position.set(1.18, 0.30, -0.44);
+  rack.position.set(1.18, 0.29, -0.44);
   rack.rotation.y = -0.34;
   [[-0.56, -0.14], [0.56, -0.14], [-0.56, 0.14], [0.56, 0.14]].forEach(([px, pz]) => {
-    rack.add(mkMesh(new THREE.BoxGeometry(0.065, 1.24, 0.065), woodD, { p: [px, 0.62, pz] }));
+    rack.add(mkMesh(new THREE.CylinderGeometry(0.032, 0.034, 1.24, 8), woodD, { p: [px, 0.62, pz] }));
   });
-  const potColors = [0xc86446, 0xd47858, 0xb85c3e, 0xd2b48c, 0xf2f0ea, 0x456b96, 0xc25e42, 0x3b648c, 0xbe6244];
+  const potProfiles = [
+    [[0.01, 0], [0.07, 0], [0.11, 0.10], [0.06, 0.20], [0.08, 0.25]], // 葫芦瓶
+    [[0.01, 0], [0.06, 0], [0.12, 0.08], [0.12, 0.15]],                // 敞口陶碗
+    [[0.01, 0], [0.08, 0], [0.11, 0.12], [0.09, 0.22], [0.10, 0.24]]  // 釉面茶罐
+  ];
+  const potColors = [0xc86446, 0xd88260, 0xb85c3e, 0xd8be96, 0xf6f4ee, 0x456b96, 0xc25e42, 0x3b648c, 0xbe6244];
   for (let tier = 0; tier < 3; tier++) {
     const ty = 0.24 + tier * 0.40;
-    rack.add(mkMesh(new THREE.BoxGeometry(1.18, 0.05, 0.34), wood, { p: [0, ty, 0] }));
+    const shelf = buildBeveledBlock(1.20, 0.05, 0.34, 0xb68a5c, { bevel: 0.010 });
+    shelf.position.set(0, ty, 0);
+    rack.add(shelf);
     for (let k = 0; k < 3; k++) {
       const idx = tier * 3 + k;
-      const px = -0.36 + k * 0.36;
-      const col = potColors[idx];
-      rack.add(mkMesh(new THREE.CylinderGeometry(0.09 + (idx % 2) * 0.03, 0.08, 0.20 + (k % 2) * 0.04, 8), flatMat(col, { roughness: 0.42 }), {
-        p: [px, ty + 0.13, 0]
-      }));
+      const vessel = buildLatheVessel(potProfiles[(tier + k) % 3], potColors[idx], { roughness: 0.32 });
+      vessel.position.set(-0.36 + k * 0.36, ty + 0.025, 0);
+      rack.add(vessel);
     }
   }
   craftGrp.add(rack);
@@ -775,8 +817,8 @@ export function buildPotteryKilnDiorama() {
     animRefs: {
       onTick(t) {
         vase.rotation.y = t * 1.45;
-        flame.scale.y = 0.88 + Math.sin(t * 9.5) * 0.22;
-        steam.position.y = 1.68 + Math.sin(t * 1.8) * 0.06;
+        kilnFlame.update(t);
+        kilnSteam.update(t);
       }
     }
   };

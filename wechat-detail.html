@@ -419,6 +419,8 @@
         var lanUrl = 'http://10.10.1.6:3789/toutiao/' + v.videoUrl;
         var hasSilent = Boolean(v.silentVideoUrl);
         var silentLanUrl = hasSilent ? ('http://10.10.1.6:3789/toutiao/' + v.silentVideoUrl) : '';
+        var hdCover = v.hdCoverUrl || v.coverUrl || '';
+        var coverLanUrl = hdCover ? ('http://10.10.1.6:3789/toutiao/' + hdCover) : '';
         var fullCopy = (v.publishDesc || '') + ((v.hashtags && v.hashtags.length) ? ('\n' + v.hashtags.join(' ')) : '');
         var quoteLines = (v.quotes || []).map(function (q) { return '• ' + q.head + '：' + q.body; }).join('\n');
         var prods = (v.recommendedProducts || []).join(' / ');
@@ -462,7 +464,10 @@
                 (canPlay ? '<a class="btn ' + (isLocal ? 'btn-emerald' : 'btn-outline') + '" href="' + escapeHtml(v.videoUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">' + (isLocal ? '🚀 极速下载配乐版 (' + v.sizeMb + 'MB)' : '📥 外网下载配乐版 (' + v.sizeMb + 'MB)') + '</a>' : '') +
                 (canPlay && hasSilent && !isLocal ? '<a class="btn btn-navy" href="' + escapeHtml(silentLanUrl) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '">🚀 局域网秒下无配乐版 (配热歌)</a>' : '') +
                 (canPlay && hasSilent ? '<a class="btn ' + (isLocal ? 'btn-navy' : 'btn-outline') + '"' + (isLocal ? ' style="flex:1 1 100%;"' : '') + ' href="' + escapeHtml(v.silentVideoUrl) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '">' + (isLocal ? '🔇 极速下载无配乐纯净版（去视频号配热歌 · ' + (v.silentSizeMb || v.sizeMb) + 'MB）' : '🔇 外网下载无配乐版 (' + (v.silentSizeMb || v.sizeMb) + 'MB)') + '</a>' : '') +
+                (hdCover && !isLocal ? '<a class="btn btn-soft" href="' + escapeHtml(coverLanUrl) + '" download="' + escapeHtml(v.videoId + '_专属高清封面.jpg') + '">🖼️ 局域网秒存高清封面</a>' : '') +
+                (hdCover ? '<a class="btn btn-soft" href="' + escapeHtml(hdCover) + '" download="' + escapeHtml(v.videoId + '_专属高清封面.jpg') + '" target="_blank">🖼️ ' + (isLocal ? '保存专属高清封面图 (设视频号封面)' : '外网保存高清封面图') + '</a>' : '') +
               '</div>' +
+              (hdCover ? '<details class="fold-details" style="width:100%;margin-top:8px;"><summary><span>🖼️ 展开高清专属封面（手机可长按直接存相册）</span><span>▾</span></summary><div style="margin-top:10px;text-align:center;"><img src="' + escapeHtml(hdCover) + '" alt="专属高清封面" style="width:100%;max-width:260px;border-radius:12px;border:1px solid #e5e7eb;box-shadow:0 4px 12px rgba(0,0,0,0.08);" /></div></details>' : '') +
             '</div>' +
           '</div>' +
 

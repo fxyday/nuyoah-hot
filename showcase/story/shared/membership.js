@@ -18,14 +18,14 @@ const SEEN_UPD_KEY = 'paper_story_seen_upd_v2';
 const CODE_SALT    = 'PA2026#K8M';
 
 export const TIER_SPECS = {
-  ONE:   { name: '单册 3D 绘本永久买断',               price: '¥2.9',  days: 0,   scopes: ['single'],    badge: '单册永久买断' },
-  M30:   { name: '月度试用会员（30 天畅读全部 50 册）',  price: '¥9.9',  days: 30,  scopes: ['*', 'story'], badge: '月度会员' },
-  Y365:  { name: '年度畅读会员（365 天含期内上新）',     price: '¥29.9', days: 365, scopes: ['*', 'story'], badge: '年度会员' },
-  LIFE:  { name: '永久买断（早鸟价 · 含后续全部上新）',  price: '¥39.9', days: 0,   scopes: ['*', 'story'], badge: '永久买断 · 含上新' },
-  ADMIN: { name: '主理人全站管理权限（不限设备）',       price: '内部专用', days: 0, scopes: ['*', 'story'], badge: '主理人专属' },
+  ONE:   { name: '单册 3D 绘本永久买断',               price: '¥2.9',    days: 0,   scopes: ['single'],    badge: '单册买断' },
+  M30:   { name: '月会员（30 天畅读全部 50 册）',       price: '¥9.9',    days: 30,  scopes: ['*', 'story'], badge: '👑 月会员' },
+  Y365:  { name: '年会员（365 天含期内上新）',          price: '¥29.9',   days: 365, scopes: ['*', 'story'], badge: '👑 年会员' },
+  LIFE:  { name: '永久会员（早鸟买断 · 含后续全部上新）', price: '¥39.9',  days: 0,   scopes: ['*', 'story'], badge: '👑 永久会员' },
+  ADMIN: { name: '主理人全站管理权限（不限设备）',       price: '内部专用', days: 0,   scopes: ['*', 'story'], badge: '👑 主理人专属' },
   // 向下兼容旧版前缀
-  P50:   { name: '3D 绘本 50 册永久买断',              price: '¥39.9', days: 0,   scopes: ['story'],      badge: '50 册永久买断' },
-  H180:  { name: '半年会员',                           price: '¥19.9', days: 180, scopes: ['story'],      badge: '半年会员' }
+  P50:   { name: '3D 绘本 50 册永久买断',              price: '¥39.9',   days: 0,   scopes: ['story'],      badge: '👑 永久会员' },
+  H180:  { name: '半年会员',                           price: '¥19.9',   days: 180, scopes: ['story'],      badge: '👑 半年会员' }
 };
 
 export function computeChecksum(prefix, body) {
@@ -547,7 +547,7 @@ export function mountFeedbackWidget({ getItemKey, getItemLabel }) {
         <button type="button" id="paFbClose" style="border:none;background:none;font-size:16px;cursor:pointer;color:#7C6E60;">×</button>
       </div>
       <div style="font-size:11px;color:#7C6E60;margin-top:2px;">当前绘本：${label}</div>
-      <textarea id="paFbText" maxlength="200" placeholder="例如：宝宝很喜欢七星瓢虫，希望下次更新恐龙公园或消防车～"></textarea>
+      <textarea id="paFbText" maxlength="200" placeholder="写下你想看的绘本主题或建议～"></textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span id="paFbStatus" style="font-size:11.5px;color:#1D6B42;font-weight:700;"></span>
         <button type="button" id="paFbSend" class="pa-code-btn" style="padding:7px 14px;font-size:12px;">提交许愿</button>

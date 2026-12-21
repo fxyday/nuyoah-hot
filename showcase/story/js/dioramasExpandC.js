@@ -12,6 +12,7 @@ import {
   paperMat, tagInteractive, buildFoldedTerrain, buildLayeredPine,
   buildWildflower, buildSteamRibbon, buildDetailWindow
 } from './papercraftHelpers.js';
+import { createFlowingWaterMesh } from './craftShaders.js';
 
 // ============================================================
 // 43 · 小企鹅蓝顶邮局 (penguin_post · 对标 cover-book-43.jpg)
@@ -246,11 +247,17 @@ export function buildGoldenPaddyDiorama() {
   baseGreen.position.y = 0.04;
   root.add(baseGreen);
 
-  // 左侧阶梯溪水与小瀑布
-  const stream = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.10, 2.65), paperMat(0x9cd4dc, { roughness: 0.24 }));
-  stream.position.set(-1.62, 0.09, 0.04);
-  stream.rotation.y = -0.18;
-  root.add(stream);
+  // 左侧动态流动梯级溪水（GLSL 实时水波）
+  const streamFlow = createFlowingWaterMesh(1.16, 2.66, {
+    deepColor: 0x4298ae,
+    shallowColor: 0x90dce2,
+    foamColor: 0xf2fdff,
+    flowX: 0.05,
+    flowZ: 1.0
+  });
+  streamFlow.mesh.position.set(-1.62, 0.10, 0.04);
+  streamFlow.mesh.rotation.y = -0.18;
+  root.add(streamFlow.mesh);
   // 左侧浅绿折纸小山丘
   const hillL = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.65, 5), paperMat(0xc8dca2));
   hillL.position.set(-2.02, 0.36, -0.78);
@@ -358,6 +365,7 @@ export function buildGoldenPaddyDiorama() {
     root,
     animRefs: {
       onTick(t) {
+        streamFlow.update(t);
         wheel.rotation.z = -t * 0.85;
         sc.rotation.z = Math.sin(t * 1.5) * 0.05;
       }
@@ -653,13 +661,22 @@ export function buildHotSpringMonkeyDiorama() {
 
   // 碧蓝暖温泉水池 + 16 块浅棕奶油多面体温泉大卵石环圈
   const poolGrp = new THREE.Group();
-  const water = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.42, 1.46, 0.22, 14),
-    paperMat(0x98d8de, { roughness: 0.22, emissive: 0x62b4c2, emissiveIntensity: 0.16 })
+  const waterBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.42, 1.46, 0.18, 16),
+    paperMat(0x52a4b6, { roughness: 0.3 })
   );
-  water.scale.set(1.16, 1.0, 0.86);
-  water.position.set(0, 0.16, 0.12);
-  poolGrp.add(water);
+  waterBase.scale.set(1.16, 1.0, 0.86);
+  waterBase.position.set(0, 0.12, 0.12);
+  const hotFlow = createFlowingWaterMesh(3.26, 2.42, {
+    oval: true,
+    deepColor: 0x4caab8,
+    shallowColor: 0x9ce4ea,
+    foamColor: 0xf4fdff,
+    flowX: 0.45,
+    flowZ: 0.35
+  });
+  hotFlow.mesh.position.set(0, 0.22, 0.12);
+  poolGrp.add(waterBase, hotFlow.mesh);
 
   const stoneCols = [0xdfd2be, 0xd2c0a8, 0xe8decb];
   for (let i = 0; i < 16; i++) {
@@ -777,6 +794,7 @@ export function buildHotSpringMonkeyDiorama() {
     root,
     animRefs: {
       onTick(t) {
+        hotFlow.update(t);
         mList.forEach(m => { m.grp.position.y = m.baseY + Math.sin(t * 1.7 + m.phase) * 0.03; });
         steams.forEach(s => {
           s.mesh.position.y = s.baseY + Math.sin(t * 1.6 + s.phase) * 0.06;

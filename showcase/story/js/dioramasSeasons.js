@@ -18,7 +18,7 @@ import {
 } from './papercraftHelpers.js';
 import {
   craftPaperMat, createSoftSteamColumn, buildBeveledBlock,
-  buildSoftRoseBloom, buildHydrangeaBouquet, buildSoftSunflower
+  buildSoftRoseBloom, buildHydrangeaBouquet, buildSoftSunflower, createFlowingWaterMesh
 } from './craftShaders.js';
 
 function makeRoundedBlossomCloud(palette, count = 9, scale = 1) {
@@ -100,22 +100,21 @@ function makeWeepingSakuraTree(h = 1.95, scale = 1, lean = 1) {
 export function buildSakuraBridgeDiorama() {
   const root = new THREE.Group();
 
-  // 1. 下沉碧波锦鲤池塘 + 两侧多阶青苔驳岸 + 鹅卵石与汀步石
+  // 1. 下沉流动碧波锦鲤池塘（GLSL 动态流动水波！）+ 两侧多阶青苔驳岸 + 鹅卵石与汀步石
   const waterDeep = mkMesh(
     new THREE.CylinderGeometry(2.15, 2.25, 0.05, 28),
-    craftPaperMat(0x5eaab6, { roughness: 0.28, metalness: 0.08 }),
+    craftPaperMat(0x529aa8, { roughness: 0.28, metalness: 0.08 }),
     { p: [0, 0.025, 0.08], s: [1.22, 1, 0.84] }
   );
   waterDeep.userData.noShadow = true;
   root.add(waterDeep);
 
-  const waterSurface = mkMesh(
-    new THREE.CylinderGeometry(2.08, 2.12, 0.04, 28),
-    craftPaperMat(0x88ced6, { roughness: 0.18, metalness: 0.12, transparent: true, opacity: 0.78 }),
-    { p: [0, 0.065, 0.08], s: [1.20, 1, 0.82] }
-  );
-  waterSurface.userData.noShadow = true;
-  root.add(waterSurface);
+  const pondWater = createFlowingWaterMesh(4.95, 3.38, {
+    oval: true, flowX: 0.9, flowZ: 0.2, amp: 0.016,
+    deepColor: 0x4ca2b0, shallowColor: 0x8cd8df, foamColor: 0xf2fcfc
+  });
+  pondWater.mesh.position.set(0, 0.072, 0.08);
+  root.add(pondWater.mesh);
 
   // 左右两阶青苔折纸草岸
   const mossA = craftPaperMat(0x8fb06c, { roughness: 0.88 });
@@ -269,6 +268,7 @@ export function buildSakuraBridgeDiorama() {
     root,
     animRefs: {
       onTick(t) {
+        pondWater.update(t);
         koiList.forEach(k => {
           const a = t * k.speed + k.phase;
           k.grp.position.x = Math.cos(a) * k.radius;

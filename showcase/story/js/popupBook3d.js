@@ -1675,13 +1675,42 @@ export function mountPopupBook3D(container, options = {}) {
   let dragging = false, startX = 0, startY = 0, moved = 0;
   const dom = renderer.domElement;
 
+  function findInteractGroup(node, id) {
+    let best = node;
+    let cur = node;
+    while (cur && cur.parent && cur.parent !== currentDiorama) {
+      if (cur.userData?.interactId === id) best = cur;
+      cur = cur.parent;
+    }
+    return best;
+  }
+
+  function triggerBounce(grp) {
+    if (!grp) return;
+    if (!grp.userData.__baseScale) {
+      grp.userData.__baseScale = grp.scale.clone();
+    }
+    bounces.set(grp, { t: 0, base: grp.userData.__baseScale.clone() });
+  }
+
   const onDown = (e) => {
     const pt = e.touches ? e.touches[0] : e;
     dragging = true; startX = pt.clientX; startY = pt.clientY; moved = 0;
     dom.style.cursor = 'grabbing';
   };
   const onMove = (e) => {
-    if (!dragging) return;
+    if (!dragging) {
+      if (!e.touches && !isClosed && foldCur < 0.15 && currentDiorama) {
+        const rect = dom.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(currentDiorama.children, true);
+        const hit = hits.find(h => h.object.userData?.interactId);
+        dom.style.cursor = hit ? 'pointer' : 'grab';
+      }
+      return;
+    }
     const pt = e.touches ? e.touches[0] : e;
     const dx = pt.clientX - startX, dy = pt.clientY - startY;
     moved += Math.abs(dx) + Math.abs(dy);
@@ -1702,9 +1731,8 @@ export function mountPopupBook3D(container, options = {}) {
       const hit = hits.find(h => h.object.userData?.interactId);
       if (hit) {
         const id = hit.object.userData.interactId;
-        let grp = hit.object;
-        while (grp.parent && grp.parent !== currentDiorama) grp = grp.parent;
-        bounces.set(grp, { t: 0 });
+        const grp = findInteractGroup(hit.object, id);
+        triggerBounce(grp);
         burst3D(hit.point);
         onObjectClick?.(id);
       }
@@ -1750,7 +1778,7 @@ export function mountPopupBook3D(container, options = {}) {
     //   foldCur 0.00 → 0.38：3D 立体微缩建筑顺滑折平并向书脊收拢隐藏（完全在封面盖上之前消失，绝不穿模！）
     //   foldCur 0.12 → 1.00：右封面绕书脊优雅翻转 0°→180° 精准盖合在左封面上，呈现烫金精装硬壳书！
     const targetFold = isClosed ? 1 : 0;
-    foldCur += (targetFold - foldCur) * 0.085;
+    foldCur += (targetFold - foldCur) * (1 - Math.exp(-5.2 * dt));
     if (currentBook && currentDiorama) {
       const coverT = Math.max(0, Math.min(1, (foldCur - 0.12) / 0.88));
       const smoothCover = coverT * coverT * (3 - 2 * coverT);
@@ -1814,10 +1842,12 @@ export function mountPopupBook3D(container, options = {}) {
 
     bounces.forEach((st, grp) => {
       st.t += dt * 5.2;
-      if (st.t >= Math.PI) { grp.scale.set(1, 1, 1); bounces.delete(grp); }
+      const base = st.base || new THREE.Vector3(1, 1, 1);
+      if (st.t >= Math.PI) { grp.scale.copy(base); bounces.delete(grp); }
       else {
         const s = 1 + Math.sin(st.t) * 0.16;
-        grp.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s));
+        const inv = 1 / Math.sqrt(s);
+        grp.scale.set(base.x * inv, base.y * s, base.z * inv);
       }
     });
 
@@ -1844,13 +1874,16 @@ export function mountPopupBook3D(container, options = {}) {
     resetView() { camState.targetYaw = 0.34; camState.targetPitch = 0.48; camState.targetDist = 10.6; },
     pulseObject(interactId) {
       if (!currentDiorama || isClosed) return;
-      for (const ch of currentDiorama.children) {
-        if (ch.userData?.interactId === interactId) {
-          bounces.set(ch, { t: 0 });
-          const box = new THREE.Box3().setFromObject(ch);
-          burst3D(box.getCenter(new THREE.Vector3()));
-          break;
+      let target = null;
+      currentDiorama.traverse((node) => {
+        if (!target && node !== currentDiorama && node.userData?.interactId === interactId) {
+          target = findInteractGroup(node, interactId);
         }
+      });
+      if (target) {
+        triggerBounce(target);
+        const box = new THREE.Box3().setFromObject(target);
+        burst3D(box.getCenter(new THREE.Vector3()));
       }
     },
     snapshotDataUrl() { return renderer.domElement.toDataURL('image/png'); },

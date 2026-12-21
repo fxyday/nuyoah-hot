@@ -14,6 +14,7 @@ import {
   buildFernFrond, buildWildflower, buildSpokedWheel, buildBuntingString,
   buildOrigamiCloud, buildDetailWindow
 } from './papercraftHelpers.js';
+import { createFlowingWaterMesh } from './craftShaders.js';
 
 function buildDrinkingFawn(scale = 1, drinking = true) {
   const g = new THREE.Group();
@@ -107,11 +108,17 @@ export function buildDeerForestBridgeDiorama() {
   bankR.position.set(1.35, 0.07, 0);
   root.add(bankL, bankR);
 
-  // 折纸水波溪流（分段折面渐变薄荷冰蓝）
-  const stream = buildFoldedTerrain(1.25, 2.85, 0.07, 0x9cd8df, { amp: 0.035, segX: 4, segZ: 10, roughness: 0.26 });
-  stream.rotation.y = 0.26;
-  stream.position.set(-0.08, 0.04, 0);
-  root.add(stream);
+  // 动态流动碧蓝清澈溪流（GLSL 实时水波流向 + 阳光粼光）
+  const streamFlow = createFlowingWaterMesh(1.28, 2.86, {
+    deepColor: 0x3b8ea2,
+    shallowColor: 0x8cdde3,
+    foamColor: 0xeefbff,
+    flowX: 0.15,
+    flowZ: 1.0
+  });
+  streamFlow.mesh.rotation.y = 0.26;
+  streamFlow.mesh.position.set(-0.08, 0.085, 0);
+  root.add(streamFlow.mesh);
 
   // 苔藓弯曲木板小拱桥（10 块弧形木板 + 两侧苔藓绿折纸垂瓣）
   const bridge = new THREE.Group();
@@ -187,6 +194,7 @@ export function buildDeerForestBridgeDiorama() {
     root,
     animRefs: {
       onTick(t) {
+        streamFlow.update(t);
         deer1.userData.neckPivot.rotation.x = 1.05 + Math.sin(t * 1.5) * 0.07;
         deer2.userData.neckPivot.rotation.x = 1.05 + Math.cos(t * 1.7) * 0.07;
       }
@@ -205,9 +213,17 @@ export function buildTulipHollandDiorama() {
   lawn.position.set(0, 0.07, -0.46);
   const quay = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.15, 0.18), paperMat(0xeee2cc));
   quay.position.set(0, 0.075, 0.62);
-  const canal = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.08, 0.86), paperMat(0x9cd2e2, { roughness: 0.24 }));
-  canal.position.set(0, 0.04, 1.12);
-  root.add(lawn, quay, canal);
+  const canalBase = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.06, 0.88), paperMat(0x5ea8be, { roughness: 0.35 }));
+  canalBase.position.set(0, 0.03, 1.12);
+  const canalFlow = createFlowingWaterMesh(5.06, 0.84, {
+    deepColor: 0x3888a4,
+    shallowColor: 0x8ad2e4,
+    foamColor: 0xeefaff,
+    flowX: 1.0,
+    flowZ: 0.12
+  });
+  canalFlow.mesh.position.set(0, 0.068, 1.12);
+  root.add(lawn, quay, canalBase, canalFlow.mesh);
 
   // 5 栋马卡龙阿姆斯特丹阶梯/钟形山墙运河排屋（每栋 3 层 7 扇精细白框窗 + 大门 + 红瓦顶）
   const town = new THREE.Group();
@@ -338,6 +354,7 @@ export function buildTulipHollandDiorama() {
     root,
     animRefs: {
       onTick(t) {
+        canalFlow.update(t);
         boat.position.x = Math.sin(t * 0.55) * 0.52;
         boat.rotation.z = Math.sin(t * 1.6) * 0.04;
       }
@@ -848,12 +865,17 @@ function makePalmTree(scale = 1, lean = 0.18) {
   const leafMat = paperMat(0x88bc72);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.10 * scale, 0.46 * scale, 3), leafMat);
-    frond.scale.set(1.0, 1.0, 0.28);
-    frond.position.set(topX + Math.cos(a) * 0.20 * scale, topY + 0.02 * scale, Math.sin(a) * 0.20 * scale);
-    frond.rotation.y = -a;
-    frond.rotation.z = -1.18;
-    g.add(frond);
+    const fGrp = new THREE.Group();
+    fGrp.position.set(topX, topY, 0);
+    fGrp.rotation.y = a;
+    for (let s = 0; s < 3; s++) {
+      const seg = new THREE.Mesh(new THREE.SphereGeometry(0.11 * scale * (1 - s * 0.18), 8, 6), leafMat);
+      seg.scale.set(1.35, 0.26, 0.62);
+      seg.position.set((0.12 + s * 0.12) * scale, (0.04 - s * 0.045) * scale, 0);
+      seg.rotation.z = -0.22 - s * 0.24;
+      fGrp.add(seg);
+    }
+    g.add(fGrp);
   }
   return g;
 }
@@ -861,16 +883,18 @@ function makePalmTree(scale = 1, lean = 0.18) {
 export function buildDolphinLagoonDiorama() {
   const root = new THREE.Group();
 
-  // 三层波浪剪纸薄荷海面叠层
-  [
-    { w: 5.3, d: 2.85, y: 0.02, col: 0x8ccad6 },
-    { w: 4.8, d: 2.45, y: 0.06, col: 0xa4dadf },
-    { w: 4.2, d: 2.05, y: 0.10, col: 0xbce6ea }
-  ].forEach((l, i) => {
-    const sheet = buildFoldedTerrain(l.w, l.d, 0.04, l.col, { amp: 0.025, seed: 3 + i, roughness: 0.32 });
-    sheet.position.y = l.y;
-    root.add(sheet);
+  // 流动海豚珊瑚礁薄荷碧海（GLSL 实时动态海浪与阳光波纹）
+  const seaBase = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.06, 2.85), paperMat(0x52a6b8));
+  seaBase.position.y = 0.03;
+  const lagoonFlow = createFlowingWaterMesh(5.24, 2.78, {
+    deepColor: 0x3596aa,
+    shallowColor: 0x8fe2ea,
+    foamColor: 0xf4fdff,
+    flowX: 0.85,
+    flowZ: 0.35
   });
+  lagoonFlow.mesh.position.y = 0.072;
+  root.add(seaBase, lagoonFlow.mesh);
 
   // 左右两座多面体金沙珊瑚小岛 + 7 棵弯曲椰子树 + 五彩宽幅立体彩虹拱 + 3 朵折纸云
   const isle = new THREE.Group();
@@ -929,14 +953,14 @@ export function buildDolphinLagoonDiorama() {
   d2.rotation.set(-0.25, -1.85, -0.12);
   pods.add(d1, d2);
 
-  // 水面跃起浪花多面体水花
-  [[-0.65, 0.20, 0.08], [0.85, 0.20, 0.54]].forEach(([sx, sy, sz]) => {
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2;
-      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.22, 4), paperMat(0xccf0f6));
-      sp.position.set(sx + Math.cos(a) * 0.12, sy, sz + Math.sin(a) * 0.12);
-      sp.rotation.z = -Math.cos(a) * 0.55;
-      pods.add(sp);
+  // 水面跃起柔圆珍珠水花（零尖刺！）
+  [[-0.65, 0.16, 0.08], [0.85, 0.16, 0.54]].forEach(([sx, sy, sz]) => {
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const drop = new THREE.Mesh(new THREE.SphereGeometry(0.058, 8, 6), paperMat(0xe4f9fd, { roughness: 0.25 }));
+      drop.scale.set(0.85, 1.25, 0.85);
+      drop.position.set(sx + Math.cos(a) * 0.14, sy + (i % 2) * 0.05, sz + Math.sin(a) * 0.14);
+      pods.add(drop);
     }
   });
   root.add(tagInteractive(pods, 'garden'));
@@ -945,6 +969,7 @@ export function buildDolphinLagoonDiorama() {
     root,
     animRefs: {
       onTick(t) {
+        lagoonFlow.update(t);
         d1.position.y = 0.96 + Math.sin(t * 2.0) * 0.14;
         d1.rotation.x = 0.32 + Math.cos(t * 2.0) * 0.16;
         d2.position.y = 0.62 + Math.cos(t * 2.0) * 0.14;

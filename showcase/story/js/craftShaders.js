@@ -592,3 +592,519 @@ export function getQinghuaPorcelainTexture() {
   _qinghuaTex = tex;
   return tex;
 }
+
+// ------------------------------------------------------------
+// 6. X-Designer GLSL 灵动流动水体着色器（绿洲湖 / 威尼斯水巷 / 池塘 / 溪流）
+//    支持波纹流动、焦散光斑、阳光碎金闪点与岸边柔沫，彻底告别死水贴片！
+// ------------------------------------------------------------
+const WATER_VERT = /* glsl */ `
+  uniform float uTime;
+  uniform vec2 uFlowDir;
+  uniform float uAmp;
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+  varying float vWave;
+
+  void main() {
+    vUv = uv;
+    vec3 pos = position;
+    vec2 flow = uv * 8.0 - uFlowDir * uTime * 1.15;
+    float w1 = sin(flow.x * 2.2 + cos(flow.y * 1.8) + uTime * 2.1);
+    float w2 = cos(flow.y * 2.9 - sin(flow.x * 1.5) - uTime * 1.65);
+    float h = (w1 * 0.55 + w2 * 0.45) * uAmp;
+    pos.y += h;
+    vWave = h;
+    vec4 wp = modelMatrix * vec4(pos, 1.0);
+    vWorldPos = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const WATER_FRAG = /* glsl */ `
+  uniform float uTime;
+  uniform vec2 uFlowDir;
+  uniform vec3 uDeepColor;
+  uniform vec3 uShallowColor;
+  uniform vec3 uFoamColor;
+  uniform float uOvalMask;
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+  varying float vWave;
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+      f.y
+    );
+  }
+
+  void main() {
+    // 椭圆水池遮罩与岸边轻柔白沫
+    vec2 centered = (vUv - 0.5) * 2.0;
+    float rDist = length(centered);
+    if (uOvalMask > 0.5 && rDist > 1.0) discard;
+
+    // 双层反向流动水波焦散（Caustics）
+    vec2 uv1 = vUv * 6.5 - uFlowDir * uTime * 0.42;
+    vec2 uv2 = vUv * 9.2 - uFlowDir * uTime * 0.68 + vec2(2.3, -1.7);
+    float n1 = vnoise(uv1 + vec2(sin(uv1.y * 2.0 + uTime), 0.0) * 0.35);
+    float n2 = vnoise(uv2 + vec2(0.0, cos(uv2.x * 2.2 - uTime * 1.2)) * 0.35);
+    float caustic = pow(clamp(n1 * 0.55 + n2 * 0.55, 0.0, 1.0), 2.3);
+
+    // 顺流明暗水纹丝带
+    float streak = sin((dot(vUv, uFlowDir) * 18.0 - uTime * 2.6) + n1 * 4.2) * 0.5 + 0.5;
+    float shore = uOvalMask > 0.5 ? smoothstep(0.55, 0.98, rDist) : smoothstep(0.76, 0.99, max(abs(centered.x), abs(centered.y)));
+
+    vec3 col = mix(uDeepColor, uShallowColor, clamp(shore * 0.65 + streak * 0.28 + vWave * 5.0, 0.0, 1.0));
+    // 叠加焦散亮丝与阳光碎金高光
+    col += uFoamColor * caustic * 0.34;
+    float sparkle = smoothstep(0.84, 0.96, n1 * n2 * 1.35 + streak * 0.25);
+    col = mix(col, vec3(1.0, 0.99, 0.95), sparkle * 0.58);
+    // 岸边柔和拍打浪沫线
+    float foamLine = smoothstep(0.86, 0.97, shore + sin(uTime * 2.4 + n1 * 6.0) * 0.04);
+    col = mix(col, uFoamColor, foamLine * 0.52);
+
+    float alpha = uOvalMask > 0.5 ? smoothstep(1.0, 0.93, rDist) * 0.93 : 0.94;
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+export function createFlowingWaterMesh(w, d, opts = {}) {
+  const geo = new THREE.PlaneGeometry(w, d, 28, 20);
+  geo.rotateX(-Math.PI / 2);
+  const flowX = opts.flowX ?? 1.0;
+  const flowZ = opts.flowZ ?? 0.25;
+  const len = Math.hypot(flowX, flowZ) || 1;
+  const uniforms = {
+    uTime: { value: 0 },
+    uFlowDir: { value: new THREE.Vector2(flowX / len, flowZ / len) },
+    uAmp: { value: opts.amp ?? 0.022 },
+    uDeepColor: { value: new THREE.Color(opts.deepColor ?? 0x2f8e94) },
+    uShallowColor: { value: new THREE.Color(opts.shallowColor ?? 0x76ced0) },
+    uFoamColor: { value: new THREE.Color(opts.foamColor ?? 0xe8faf8) },
+    uOvalMask: { value: opts.oval ? 1.0 : 0.0 }
+  };
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: WATER_VERT,
+    fragmentShader: WATER_FRAG,
+    uniforms,
+    transparent: true,
+    side: THREE.DoubleSide
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.userData.noShadow = true;
+  const update = (t) => { uniforms.uTime.value = t; };
+  update(1.2);
+  return { mesh, update };
+}
+
+// ------------------------------------------------------------
+// 7. X-Designer GLSL 真实丝绸极光帷幕着色器（多层垂坠光柱 + 柔风飘舞 + 翠绿→天青→紫罗兰渐变）
+// ------------------------------------------------------------
+const AURORA_VERT = /* glsl */ `
+  uniform float uTime;
+  uniform float uPhase;
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+    vec3 pos = position;
+    // 丝绸光幕随磁风轻盈起伏波浪
+    float wave1 = sin(uv.x * 7.5 + uTime * 1.15 + uPhase) * 0.16;
+    float wave2 = cos(uv.x * 13.0 - uTime * 0.85 + uPhase * 1.6) * 0.08;
+    float topDrift = uv.y * 0.14 * sin(uv.x * 5.0 - uTime * 0.9 + uPhase);
+    pos.z += (wave1 + wave2) * (0.45 + uv.y * 0.85);
+    pos.x += topDrift;
+    pos.y += sin(uv.x * 4.5 + uTime * 0.7 + uPhase) * 0.07;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+  }
+`;
+
+const AURORA_FRAG = /* glsl */ `
+  uniform float uTime;
+  uniform float uPhase;
+  uniform vec3 uColorBot;
+  uniform vec3 uColorMid;
+  uniform vec3 uColorTop;
+  varying vec2 vUv;
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+      f.y
+    );
+  }
+
+  void main() {
+    // 细腻纵向垂直极光射线光柱（真实北极光标志性光帘条纹！）
+    float ray1 = sin(vUv.x * 42.0 + uTime * 1.8 + uPhase + noise(vec2(vUv.x * 6.0, uTime * 0.35)) * 4.0) * 0.5 + 0.5;
+    float ray2 = sin(vUv.x * 74.0 - uTime * 1.3 + uPhase * 2.1) * 0.5 + 0.5;
+    float curtain = pow(ray1 * 0.65 + ray2 * 0.35, 1.45);
+    float shimmer = 0.68 + 0.32 * noise(vec2(vUv.x * 10.0 - uTime * 0.55, vUv.y * 2.5 - uTime * 0.4));
+
+    // 下亮上柔的垂直极光能量衰减（底部翡翠高亮边缘，向上渐隐入紫罗兰夜空）
+    float vFadeBot = smoothstep(0.0, 0.18, vUv.y);
+    float vFadeTop = pow(smoothstep(1.0, 0.06, vUv.y), 1.35);
+    float hFade = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x);
+
+    vec3 col = mix(uColorBot, uColorMid, smoothstep(0.12, 0.55, vUv.y));
+    col = mix(col, uColorTop, smoothstep(0.48, 0.92, vUv.y));
+    // 底部极光能量亮缘强化
+    col += uColorBot * smoothstep(0.32, 0.08, vUv.y) * 0.32 * ray1;
+
+    float alpha = clamp((0.36 + curtain * 0.64) * shimmer * vFadeBot * vFadeTop * hFade * 0.92, 0.0, 0.90);
+    gl_FragColor = vec4(col * 1.12, alpha);
+  }
+`;
+
+export function createAuroraCurtain(opts = {}) {
+  const group = new THREE.Group();
+  const layers = opts.layers ?? [
+    { pts: [[-1.92, 1.05, -0.58], [-0.96, 1.32, -0.82], [0.02, 1.42, -0.90], [0.98, 1.24, -0.74], [1.88, 1.06, -0.46]], h: 0.96, phase: 0.2, bot: 0x38e4a8, mid: 0x48c8e8, top: 0x8d62d8 },
+    { pts: [[-1.68, 1.18, -0.42], [-0.72, 1.48, -0.66], [0.24, 1.56, -0.74], [1.14, 1.40, -0.56], [1.74, 1.22, -0.34]], h: 0.88, phase: 2.4, bot: 0x56f0bc, mid: 0x62b8f0, top: 0xa674e4 },
+    { pts: [[-1.38, 1.26, -0.72], [-0.46, 1.58, -0.96], [0.42, 1.62, -0.98], [1.34, 1.36, -0.72]], h: 0.82, phase: 4.5, bot: 0x4ae0c0, mid: 0x8678e8, top: 0xc27ce6 }
+  ];
+
+  const uniformsList = [];
+  layers.forEach((ly, li) => {
+    const curve = new THREE.CatmullRomCurve3(ly.pts.map(v => new THREE.Vector3(...v)));
+    const segU = 44, segV = 10;
+    const verts = [], uvs = [], indices = [];
+    for (let iv = 0; iv <= segV; iv++) {
+      const v = iv / segV;
+      for (let iu = 0; iu <= segU; iu++) {
+        const u = iu / segU;
+        const pt = curve.getPoint(u);
+        verts.push(pt.x, pt.y + v * ly.h, pt.z);
+        uvs.push(u, v);
+      }
+    }
+    for (let iv = 0; iv < segV; iv++) {
+      for (let iu = 0; iu < segU; iu++) {
+        const a = iv * (segU + 1) + iu;
+        const b = a + 1;
+        const c = a + (segU + 1);
+        const d = c + 1;
+        indices.push(a, b, c, b, d, c);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uPhase: { value: ly.phase },
+      uColorBot: { value: new THREE.Color(ly.bot) },
+      uColorMid: { value: new THREE.Color(ly.mid) },
+      uColorTop: { value: new THREE.Color(ly.top) }
+    };
+    uniformsList.push(uniforms);
+
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: AURORA_VERT,
+      fragmentShader: AURORA_FRAG,
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.renderOrder = 3 + li;
+    m.userData.noShadow = true;
+    group.add(m);
+  });
+
+  const update = (t) => {
+    for (let i = 0; i < uniformsList.length; i++) uniformsList[i].uTime.value = t;
+  };
+  update(1.4);
+  return { group, update };
+}
+
+// ------------------------------------------------------------
+// 8. 一眼可辨识高精小动物与人物雕塑构件（双峰骆驼 / 威尼斯船夫贡多拉 / 北欧驯鹿 / 零倒刺雏菊）
+// ------------------------------------------------------------
+
+// 零倒刺圆润花瓣白雏菊（彻底替换尖刺锥体花瓣！）
+export function buildRoundedDaisy(scale = 1) {
+  const g = new THREE.Group();
+  const leafDark = craftPaperMat(0x68aa88, { roughness: 0.78 });
+  const leafLight = craftPaperMat(0x82c2a0, { roughness: 0.76 });
+  const creamMat = craftPaperMat(0xfffdf6, { roughness: 0.70 });
+  const pollenMat = craftPaperMat(0xf8cf48, { roughness: 0.62 });
+
+  // 底部圆润托叶
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 6), leafDark)).position.set(0, 0.04, 0);
+  g.children[0].scale.set(1.2, 0.25, 1.2);
+
+  // 柔弯花茎
+  const stemCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.04, 0),
+    new THREE.Vector3(-0.07, 0.56, 0.04),
+    new THREE.Vector3(0.02, 1.06, 0.08)
+  ]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(stemCurve, 12, 0.044, 8, false), leafDark));
+
+  // 两片圆润椭圆形绿叶（绝对无尖刺！）
+  [-1, 1].forEach(side => {
+    const lf = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), leafLight);
+    lf.scale.set(1.55, 0.22, 0.65);
+    lf.position.set(side * 0.24, 0.44, 0.04);
+    lf.rotation.set(0.18, side * 0.25, -side * 0.42);
+    g.add(lf);
+  });
+
+  // 圆润 14 瓣雏菊花头（丝滑椭圆球花瓣 + 饱满鹅黄绒芯）
+  const head = new THREE.Group();
+  head.position.set(0.02, 1.10, 0.10);
+  head.rotation.x = 0.50;
+  const center = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 10), pollenMat);
+  center.scale.set(1, 0.56, 1);
+  head.add(center);
+  const petGeo = new THREE.SphereGeometry(0.11, 10, 8);
+  for (let p = 0; p < 14; p++) {
+    const a = (p / 14) * Math.PI * 2;
+    const pet = new THREE.Mesh(petGeo, creamMat);
+    pet.scale.set(0.68, 0.24, 2.05);
+    pet.position.set(Math.sin(a) * 0.34, -0.015 + (p % 2) * 0.014, Math.cos(a) * 0.34);
+    pet.rotation.y = a;
+    head.add(pet);
+  }
+  g.add(head);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+// 一眼可辨识雕塑级丝路双峰骆驼（S型长颈 + 圆润双峰 + 朱红金边绒毯 + 铜铃铛 + 四条关节长腿）
+export function buildSculptedCamel(scale = 1) {
+  const g = new THREE.Group();
+  const sand    = craftPaperMat(0xd4a46a, { roughness: 0.80 });
+  const sandDk  = craftPaperMat(0xb8864e, { roughness: 0.82 });
+  const sandLt  = craftPaperMat(0xe6be8a, { roughness: 0.78 });
+  const hoofMat = craftPaperMat(0x6b4e38, { roughness: 0.85 });
+  const redMat  = craftPaperMat(0xc8443c, { roughness: 0.74 });
+  const goldMat = craftPaperMat(0xe8be54, { roughness: 0.38, metalness: 0.32 });
+  const eyeMat  = craftPaperMat(0x3a2a20, { roughness: 0.35 });
+
+  // 1. 饱满圆润躯干
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), sand);
+  torso.scale.set(1.52, 0.92, 0.78);
+  torso.position.set(0, 0.54, 0);
+  g.add(torso);
+
+  // 2. 清晰挺拔的两个圆润驼峰（双峰轮廓一眼认出！）
+  const hump1 = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), sandDk);
+  hump1.scale.set(0.95, 1.32, 0.84);
+  hump1.position.set(-0.13, 0.78, 0);
+  const hump2 = new THREE.Mesh(new THREE.SphereGeometry(0.135, 12, 10), sandDk);
+  hump2.scale.set(0.95, 1.24, 0.82);
+  hump2.position.set(0.15, 0.76, 0);
+  g.add(hump1, hump2);
+
+  // 3. 华丽丝路红金锦缎驼鞍毯 + 金流苏边（贴合驼身不遮挡双峰！）
+  const blanket = buildBeveledBlock(0.36, 0.16, 0.42, 0xc8443c, { bevel: 0.022 });
+  blanket.position.set(0.01, 0.61, 0);
+  const goldTrim = buildBeveledBlock(0.38, 0.045, 0.44, 0xe8be54, { bevel: 0.010 });
+  goldTrim.position.set(0.01, 0.52, 0);
+  g.add(blanket, goldTrim);
+
+  // 4. 优雅下弯再昂起的 S 型骆驼长颈（真实骆驼标志性轮廓！）
+  const neckCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.30, 0.54, 0),
+    new THREE.Vector3(-0.44, 0.50, 0),
+    new THREE.Vector3(-0.52, 0.72, 0),
+    new THREE.Vector3(-0.56, 0.90, 0)
+  ]);
+  const neck = new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 14, 0.072, 10, false), sand);
+  g.add(neck);
+  // 颈下金色驼铃铛！
+  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), goldMat);
+  bell.position.set(-0.46, 0.43, 0);
+  g.add(bell);
+
+  // 5. 精致骆驼头部（长吻 + 垂唇 + 小圆耳 + 黑眸）
+  const head = new THREE.Group();
+  head.position.set(-0.62, 0.92, 0);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), sand);
+  skull.scale.set(1.25, 0.92, 0.84);
+  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.078, 10, 8), sandLt);
+  muzzle.scale.set(1.42, 0.76, 0.72);
+  muzzle.position.set(-0.12, -0.025, 0);
+  head.add(skull, muzzle);
+  [-0.065, 0.065].forEach(ez => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.032, 7, 6), sandDk);
+    ear.scale.set(0.7, 1.3, 0.5); ear.position.set(0.05, 0.085, ez);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 7, 6), eyeMat);
+    eye.position.set(-0.04, 0.025, ez * 1.05);
+    head.add(ear, eye);
+  });
+  g.add(head);
+
+  // 6. 四条修长关节骆驼腿 + 宽厚软蹄垫 + 尾毛
+  [[-0.24, -0.10], [-0.24, 0.10], [0.24, -0.10], [0.24, 0.10]].forEach(([lx, lz]) => {
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.028, 0.28, 8), sandDk);
+    upper.position.set(lx, 0.34, lz);
+    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.032, 7, 6), sand);
+    knee.position.set(lx, 0.21, lz);
+    const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.022, 0.22, 8), sand);
+    lower.position.set(lx, 0.11, lz);
+    const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.036, 8), hoofMat);
+    hoof.position.set(lx, 0.018, lz);
+    g.add(upper, knee, lower, hoof);
+  });
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.012, 0.22, 6), sandDk);
+  tail.position.set(0.38, 0.44, 0); tail.rotation.z = 0.35;
+  const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.028, 7, 6), hoofMat);
+  tuft.position.set(0.42, 0.33, 0);
+  g.add(tail, tuft);
+
+  g.scale.setScalar(scale);
+  return g;
+}
+
+// 一眼可辨识威尼斯贡多拉 + 海魂衫草帽船夫（可划桨动画！）
+export function buildGondolaWithGondolier(scale = 1) {
+  const g = new THREE.Group();
+  const hullMat  = craftPaperMat(0x3a322d, { roughness: 0.44 }); // 深胡桃木（零纯黑）
+  const goldMat  = craftPaperMat(0xe2b858, { roughness: 0.36, metalness: 0.38 });
+  const redVelv  = craftPaperMat(0xc84642, { roughness: 0.72 });
+  const whiteMat = craftPaperMat(0xfffdf8, { roughness: 0.76 });
+  const navyMat  = craftPaperMat(0x365884, { roughness: 0.78 });
+  const skinMat  = craftPaperMat(0xf5cfb4, { roughness: 0.74 });
+  const strawMat = craftPaperMat(0xebd08c, { roughness: 0.80 });
+
+  // 优雅新月形船体
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.76, 0.26, 0),
+    new THREE.Vector3(-0.42, 0.04, 0),
+    new THREE.Vector3(0.42, 0.04, 0),
+    new THREE.Vector3(0.78, 0.30, 0)
+  ]);
+  const hull = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.13, 10, false), hullMat);
+  hull.scale.set(1, 0.82, 1.38);
+  g.add(hull);
+  // 镀金船首 Ferro 饰件 + 红色丝绒扶手软座
+  const ferro = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.28, 0.026), goldMat);
+  ferro.position.set(0.80, 0.40, 0); ferro.rotation.z = -0.22;
+  g.add(ferro);
+  const seat = buildBeveledBlock(0.38, 0.09, 0.26, 0xc84642, { bevel: 0.018 });
+  seat.position.set(0.08, 0.15, 0);
+  const backSeat = buildBeveledBlock(0.11, 0.18, 0.26, 0xe2b858, { bevel: 0.016 });
+  backSeat.position.set(0.24, 0.20, 0);
+  g.add(seat, backSeat);
+
+  // 船尾站立的威尼斯海魂衫草帽船夫（100% 一眼可认！）
+  const man = new THREE.Group();
+  man.position.set(-0.38, 0.12, 0);
+  // 双腿深蓝裤子
+  [-0.042, 0.042].forEach(lz => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.025, 0.22, 8), navyMat);
+    leg.position.set(0, 0.11, lz); man.add(leg);
+  });
+  // 蓝白条纹海魂衫躯干
+  for (let s = 0; s < 4; s++) {
+    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.074, 0.055, 10), s % 2 === 0 ? whiteMat : navyMat);
+    stripe.position.set(0, 0.24 + s * 0.055, 0);
+    man.add(stripe);
+  }
+  // 红色船夫丝巾
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 6, 12), redVelv);
+  scarf.rotation.x = Math.PI / 2; scarf.position.y = 0.44; man.add(scarf);
+  // 微笑圆脸 + 经典红丝带草帽
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 10), skinMat);
+  head.position.set(0, 0.52, 0); man.add(head);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.02, 14), strawMat);
+  brim.position.set(0, 0.585, 0); man.add(brim);
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.086, 0.072, 14), strawMat);
+  crown.position.set(0, 0.625, 0); man.add(crown);
+  const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.022, 14), redVelv);
+  ribbon.position.set(0, 0.602, 0); man.add(ribbon);
+  // 握桨双臂 + 划动木长桨
+  [-0.085, 0.085].forEach(az => {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.18, 7), whiteMat);
+    arm.position.set(0.05, 0.36, az); arm.rotation.z = -0.65; arm.rotation.x = az * 2.2;
+    man.add(arm);
+  });
+  const oar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 1.05, 7), craftPaperMat(0xc49458));
+  oar.position.set(0.06, 0.20, 0.18);
+  oar.rotation.set(0.58, 0, -0.35);
+  man.add(oar);
+  g.add(man);
+
+  g.scale.setScalar(scale);
+  g.userData.oar = oar;
+  return g;
+}
+
+// 一眼可辨识雕塑级北欧雪白驯鹿（优雅分叉鹿角 + 圆润躯干与细长鹿腿 + 暖棕眸鼻）
+export function buildSculptedReindeer(scale = 1) {
+  const g = new THREE.Group();
+  const coat   = craftPaperMat(0xf4ece0, { roughness: 0.78 });
+  const shade  = craftPaperMat(0xdfd2be, { roughness: 0.80 });
+  const mane   = craftPaperMat(0xfffaf2, { roughness: 0.84 });
+  const antler = craftPaperMat(0x8e6644, { roughness: 0.82 });
+  const hoof   = craftPaperMat(0x5c4636, { roughness: 0.85 });
+
+  // 圆润身躯与蓬松胸毛
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.20, 12, 10), coat);
+  body.scale.set(1.48, 0.88, 0.76); body.position.set(0, 0.54, 0);
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), mane);
+  chest.position.set(-0.22, 0.58, 0);
+  g.add(body, chest);
+
+  // 优雅昂起鹿颈 + 柔和鹿首吻部 + 双耳 + 暖棕鼻尖眸子
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.105, 0.38, 10), shade);
+  neck.position.set(-0.26, 0.76, 0); neck.rotation.z = 0.28;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 8), coat);
+  head.scale.set(1.48, 0.84, 0.78); head.position.set(-0.38, 0.96, 0); head.rotation.z = 0.20;
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.030, 8, 6), hoof);
+  nose.position.set(-0.53, 0.93, 0);
+  g.add(neck, head, nose);
+
+  [-0.065, 0.065].forEach(az => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 7, 6), hoof);
+    eye.position.set(-0.42, 0.98, az * 1.15);
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.036, 7, 6), shade);
+    ear.scale.set(0.6, 1.4, 0.45); ear.position.set(-0.30, 1.04, az * 1.45); ear.rotation.x = az * 4.5;
+    // 主分叉鹿角 + 2 支优雅枝桠
+    const mainA = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.020, 0.44, 7), antler);
+    mainA.position.set(-0.31, 1.22, az * 1.9); mainA.rotation.set(az * 3.8, 0, -0.25);
+    const tine1 = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.014, 0.22, 6), antler);
+    tine1.position.set(-0.38, 1.26, az * 2.3); tine1.rotation.set(az * 2.5, 0, 0.65);
+    const tine2 = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.013, 0.18, 6), antler);
+    tine2.position.set(-0.26, 1.36, az * 2.5); tine2.rotation.set(az * 2.0, 0, 0.28);
+    g.add(eye, ear, mainA, tine1, tine2);
+  });
+
+  // 4 条修长驯鹿腿与小尾
+  [[-0.20, -0.08], [-0.20, 0.08], [0.20, -0.08], [0.20, 0.08]].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.022, 0.46, 8), shade);
+    leg.position.set(lx, 0.25, lz);
+    const hf = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.032, 0.04, 8), hoof);
+    hf.position.set(lx, 0.02, lz);
+    g.add(leg, hf);
+  });
+  const tail = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 6), mane);
+  tail.position.set(0.30, 0.58, 0);
+  g.add(tail);
+
+  g.scale.setScalar(scale);
+  return g;
+}

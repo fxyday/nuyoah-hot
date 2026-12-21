@@ -12,6 +12,7 @@ import {
   flatMat, tagInteractive, mkMesh,
   buildStar5, buildOrigamiCloud, buildCrescentMoon, buildBuntingString
 } from './papercraftHelpers.js';
+import { craftPaperMat, buildRoundedDaisy } from './craftShaders.js';
 
 const CREAM_WHITE = 0xfffcf5;
 const BUTTER_YEL  = 0xfbe5a4;
@@ -419,51 +420,22 @@ export function buildInfantLadybugDiorama() {
   }
   leafGrp.add(veinGrp);
 
-  // 2. 左右两株立体白色折纸雏菊（12 瓣倾斜纸花瓣 + 鹅黄多面花芯 + 绿茎对生折纸叶）
-  function buildPaperDaisy(x, z, rotY, sc) {
-    const dg = new THREE.Group();
-    dg.position.set(x, 0.04, z);
-    dg.rotation.y = rotY;
-    dg.scale.setScalar(sc);
-    // 底部定位托叶
-    dg.add(mkMesh(new THREE.ConeGeometry(0.32, 0.06, 5), leafDarkMat, { p: [0, 0.03, 0] }));
-    // 微弯花茎
-    const stemCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.04, 0),
-      new THREE.Vector3(-0.08, 0.56, 0.04),
-      new THREE.Vector3(0.02, 1.08, 0.08)
-    ]);
-    dg.add(new THREE.Mesh(new THREE.TubeGeometry(stemCurve, 8, 0.052, 6, false), leafDarkMat));
-    // 两片对生折纸长叶
-    [-1, 1].forEach(side => {
-      const lf = mkMesh(new THREE.ConeGeometry(0.18, 0.64, 4), leafMat, {
-        p: [side * 0.28, 0.44, 0.04],
-        r: [0.18, side * 0.3, -side * 1.05],
-        s: [1.0, 1.0, 0.28]
-      });
-      dg.add(lf);
-    });
-    // 花朵头（面向前方微倾）
-    const head = new THREE.Group();
-    head.position.set(0.02, 1.12, 0.12);
-    head.rotation.x = 0.52;
-    head.add(mkMesh(new THREE.IcosahedronGeometry(0.22, 1), sunMat, { s: [1, 0.72, 1] }));
-    for (let p = 0; p < 12; p++) {
-      const a = (p / 12) * Math.PI * 2;
-      const pet = mkMesh(new THREE.ConeGeometry(0.11, 0.48, 4), creamMat, {
-        p: [Math.cos(a) * 0.38, -0.02 + (p % 2) * 0.03, Math.sin(a) * 0.38],
-        r: [Math.sin(a) * 1.48, -a, -Math.cos(a) * 1.48],
-        s: [1.0, 1.0, 0.22]
-      });
-      head.add(pet);
-    }
-    dg.add(head);
-    return dg;
-  }
-  const daisyL = buildPaperDaisy(-1.68, -0.42, 0.36, 1.05);
-  const daisyR = buildPaperDaisy(1.64, -0.36, -0.40, 1.02);
-  leafGrp.add(daisyL, daisyR);
-  root.add(tagInteractive(leafGrp, 'garden'));
+  // 晶莹小露珠点缀大绿叶
+  [[-1.24, 0.24, 0.34, 0.075], [1.18, 0.22, -0.26, 0.062], [-0.88, 0.21, -0.44, 0.052]].forEach(([dx, dy, dz, dr]) => {
+    leafGrp.add(mkMesh(new THREE.SphereGeometry(dr, 12, 10), craftPaperMat(0xe8f9ff, { roughness: 0.10, metalness: 0.12, transparent: true, opacity: 0.86 }), { p: [dx, dy, dz], s: [1.15, 0.72, 1.15] }));
+  });
+  root.add(tagInteractive(leafGrp, 'leaf'));
+
+  // 2. 左右两株零倒刺圆润花瓣白雏菊（彻底淘汰尖刺三角锥！独立可点击：daisy）
+  const daisyGrp = new THREE.Group();
+  const daisyL = buildRoundedDaisy(1.06);
+  daisyL.position.set(-1.68, 0.04, -0.42);
+  daisyL.rotation.y = 0.36;
+  const daisyR = buildRoundedDaisy(1.02);
+  daisyR.position.set(1.64, 0.04, -0.36);
+  daisyR.rotation.y = -0.40;
+  daisyGrp.add(daisyL, daisyR);
+  root.add(tagInteractive(daisyGrp, 'daisy'));
 
   // 3. 居中樱桃红七星微笑小瓢虫（含暖棕桃色微笑圆脸 + 6 条关节小脚 + 法线精准贴合奶油六角斑点）
   const bug = new THREE.Group();
@@ -536,7 +508,7 @@ export function buildInfantLadybugDiorama() {
 
   // 中缝柔和棕线
   bug.add(mkMesh(new THREE.TorusGeometry(shellR_rad + 0.01, 0.018, 5, 16, Math.PI), cocoaMat, { p: [0, 0.10, 0] }));
-  root.add(tagInteractive(bug, 'house'));
+  root.add(tagInteractive(bug, 'ladybug'));
 
   return {
     root,

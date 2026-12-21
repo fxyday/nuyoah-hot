@@ -173,8 +173,9 @@ export const STORY_SERIES = [
       fr: ['Coccinelle cerise sur la feuille vert tendre.', 'Un, deux, trois jolis points crème !', 'Elle ouvre doucement ses petites ailes.']
     },
     objects: {
-      house: { zh:{word:'樱桃红小瓢虫',tip:'樱桃红背壳配奶油圆点、会轻轻张合翅膀的可爱小瓢虫！'}, en:{word:'Cherry Ladybug',tip:'Cheerful cherry-red ladybug with creamy spots and moving wings.'}, ja:{word:'さくらんぼテントウムシ',tip:'羽がゆっくり開くかわいいテントウムシ。'}, fr:{word:'La Coccinelle Cerise',tip:'Une coccinelle cerise aux jolis points crème.'} },
-      garden: { zh:{word:'嫩绿露珠大叶片',tip:'嫩芽绿配奶油叶脉与小水珠的清新叶片。'}, en:{word:'Fresh Mint Leaf',tip:'Warm tender green leaf with cream veins and dew.'}, ja:{word:'みどりの大きな葉',tip:'やさしい緑色の大きな葉っぱ。'}, fr:{word:'Feuille Vert Tendre',tip:'Une grande feuille verte aux nervures crème.'} }
+      ladybug: { zh:{word:'小瓢虫',spell:'瓢虫',pinyin:'piáo chóng',tip:'樱桃红背壳配奶油圆点、会轻轻张合翅膀的可爱小瓢虫！'}, en:{word:'Ladybug',spell:'LADYBUG',tip:'Cheerful cherry-red ladybug with creamy spots and moving wings.'}, ja:{word:'てんとう虫',spell:'てんとうむし',tip:'羽がゆっくり開くかわいいテントウムシ。'}, fr:{word:'Coccinelle',spell:'COCCINELLE',tip:'Une coccinelle cerise aux jolis points crème.'} },
+      daisy: { zh:{word:'小雏菊',spell:'雏菊',pinyin:'chú jú',tip:'十四片圆润奶白色花瓣配金黄花蕊的温柔小雏菊！'}, en:{word:'Daisy',spell:'DAISY',tip:'Gentle cream daisy with rounded petals and a golden center.'}, ja:{word:'ひなぎく',spell:'ひなぎく',tip:'まるい白い花びらのかわいいヒナギク。'}, fr:{word:'Marguerite',spell:'MARGUERITE',tip:'Une douce marguerite blanche au cœur doré.'} },
+      leaf: { zh:{word:'露珠嫩叶',spell:'嫩叶',pinyin:'nèn yè',tip:'嫩芽绿配奶油叶脉与晶莹小露珠的清新大叶片。'}, en:{word:'Mint Leaf',spell:'LEAF',tip:'Warm tender green leaf with cream veins and shiny dewdrops.'}, ja:{word:'わかば',spell:'わかば',tip:'やさしい緑色の大きな葉っぱと朝つゆ。'}, fr:{word:'Feuille',spell:'FEUILLE',tip:'Une grande feuille verte aux perles de rosée.'} }
     }
   },
   {
@@ -1016,8 +1017,10 @@ export const STORY_SERIES = [
       fr: ['Plie soigneusement un carré de papier : une grue ouvre ses ailes !', 'Cinq grues pastel tournent et battent des ailes sur le pavillon.', 'Chaque pli renferme de la patience et un joli vœu.']
     },
     objects: {
-      house: { zh:{word:'折面和纸亭与彩屏风',tip:'八面折纸穹顶配四折粉黄绿蓝和纸屏风。'}, en:{word:'Washi Pavilion',tip:'Faceted folded-paper roof with a four-panel pastel screen.'}, ja:{word:'和紙の折り紙亭',tip:'八角の折り紙屋根とカラフルな屏風。'}, fr:{word:'Pavillon de Papier',tip:'Un pavillon géométrique et son paravent pastel.'} },
-      garden: { zh:{word:'五彩振翅千纸鹤',tip:'在折纸桌上空缓缓扇动翅膀盘旋的五只多面体千纸鹤。'}, en:{word:'Flying Paper Cranes',tip:'Five colorful flapping origami cranes orbiting the paper desk.'}, ja:{word:'舞う五色の折り鶴',tip:'羽を動かしながら空を回る五羽の折り鶴。'}, fr:{word:'Grues en Vol',tip:'Cinq grues en papier aux ailes qui battent.'} }
+      cranes: { zh:{word:'五彩千纸鹤',spell:'千纸鹤',pinyin:'qiān zhǐ hè',tip:'六只展开折纸双翼、在和风亭上空轻盈盘旋的五彩千纸鹤！'}, en:{word:'Paper Crane',spell:'CRANE',tip:'Six colorful flapping origami cranes soaring above the pavilion.'}, ja:{word:'おりづる',spell:'おりづる',tip:'羽を動かしながら空を舞う六羽の折り鶴。'}, fr:{word:'Grue Origami',spell:'GRUE',tip:'Six grues en papier aux ailes qui battent.'} },
+      pavilion: { zh:{word:'重檐和风亭',spell:'和风亭',pinyin:'hé fēng tíng',tip:'雕花木回廊、细格障子门与双层飞檐屋顶的和纸折纸亭。'}, en:{word:'Washi Pavilion',spell:'PAVILION',tip:'Two-tier timber origami pavilion with warm glowing shoji screens.'}, ja:{word:'わふうてい',spell:'わふうてい',tip:'障子と二層屋根のすてきな和紙のパビリオン。'}, fr:{word:'Pavillon Washi',spell:'PAVILLON',tip:'Un pavillon de papier à double toit élégant.'} },
+      screen: { zh:{word:'三折彩屏风',spell:'屏风',pinyin:'píng fēng',tip:'手绘远山红日纹饰的粉黄蓝三折和风彩屏风。'}, en:{word:'Folding Screen',spell:'SCREEN',tip:'Three-panel painted folding screen in soft pastel shades.'}, ja:{word:'びょうぶ',spell:'びょうぶ',tip:'やさしい三色の和風びょうぶ。'}, fr:{word:'Paravent',spell:'PARAVENT',tip:'Un joli paravent peint aux tons pastel.'} },
+      table: { zh:{word:'折纸手作桌',spell:'手作桌',pinyin:'shǒu zuò zhuō',tip:'摆满彩色和纸、青瓷笔筒与迷你纸鹤的折纸工坊木桌。'}, en:{word:'Craft Table',spell:'TABLE',tip:'Wooden origami desk stacked with colorful paper sheets.'}, ja:{word:'つくえ',spell:'つくえ',tip:'カラフルな折り紙が並ぶ手作りの木製テーブル。'}, fr:{word:'Table Origami',spell:'TABLE',tip:'Une table en bois pleine de carrés de papier colorés.'} }
     }
   },
   {
@@ -1051,8 +1054,10 @@ export const STORY_SERIES = [
       fr: ['La lumière entre par la grande verrière dans l’atelier parisien.', 'Sur le chevalet repose un coucher de soleil doré et bleu mer.', 'Cinq couleurs attendent sur la palette pour peindre tes rêves !']
     },
     objects: {
-      house: { zh:{word:'法式格窗画室阁楼',tip:'高耸 12 格落地窗与挂满三幅金框油画的巴黎艺术阁楼。'}, en:{word:'Parisian Art Loft',tip:'Sunlit French studio with tall grid window and framed gallery wall.'}, ja:{word:'格子窓のアトリエ',tip:'大きな窓と金ぶちの絵が飾られた画室。'}, fr:{word:'L’Atelier Parisien',tip:'Un atelier lumineux aux cadres dorés.'} },
-      garden: { zh:{word:'三角画架与调色盘',tip:'摆着日落印象派油画的木画架和五色颜料调色盘。'}, en:{word:'Easel & Palette',tip:'Three-legged oak easel with sunset canvas and colorful palette.'}, ja:{word:'イーゼルとパレット',tip:'夕日のキャンバスと五色の絵の具パレット。'}, fr:{word:'Chevalet & Palette',tip:'Le chevalet en chêne et sa palette colorée.'} }
+      easel: { zh:{word:'三角油画架',spell:'画架',pinyin:'huà jià',tip:'摆着海面日落印象派风景油画的橡木三角画架！'}, en:{word:'Oak Easel',spell:'EASEL',tip:'Three-legged wooden easel holding a glowing sunset painting.'}, ja:{word:'イーゼル',spell:'イーゼル',tip:'夕日の風景画をのせた木のイーゼル。'}, fr:{word:'Chevalet',spell:'CHEVALET',tip:'Le chevalet en chêne portant un coucher de soleil.'} },
+      window: { zh:{word:'法式格子窗',spell:'格子窗',pinyin:'gé zi chuāng',tip:'洒入巴黎明亮天光的半透明青绿木框法式落地格子窗。'}, en:{word:'French Window',spell:'WINDOW',tip:'Tall sunlit Parisian window pouring bright light onto the oak floor.'}, ja:{word:'こうしまど',spell:'こうしまど',tip:'パリの明るい光が入る大きな格子窓。'}, fr:{word:'Verrière',spell:'FENETRE',tip:'Une grande fenêtre parisienne pleine de lumière.'} },
+      gallery: { zh:{word:'金框油画墙',spell:'油画',pinyin:'yóu huà',tip:'挂满八幅大小不一、色彩丰富的法式金框风景画廊墙。'}, en:{word:'Art Gallery',spell:'GALLERY',tip:'Eight framed colorful paintings arranged on the atelier wall.'}, ja:{word:'かいがかべ',spell:'かいが',tip:'たくさんの額縁の絵が飾られたアトリエの壁。'}, fr:{word:'Galerie',spell:'GALERIE',tip:'Un mur décoré de huit tableaux encadrés.'} },
+      desk: { zh:{word:'五色调色盘',spell:'调色盘',pinyin:'tiáo sè pán',tip:'摆着五色颜料调色盘、五支画笔与素描本的画家工作台。'}, en:{word:'Paint Palette',spell:'PALETTE',tip:'Artist studio desk with colorful paint palette, sketchbook, and brushes.'}, ja:{word:'パレット',spell:'パレット',tip:'五色の絵の具と絵筆が並んだアトリエの机。'}, fr:{word:'Palette',spell:'PALETTE',tip:'La palette multicolore avec ses pinceaux et carnet.'} }
     }
   },
   {
@@ -1086,8 +1091,10 @@ export const STORY_SERIES = [
       fr: ['À Venise, on se déplace en bateau sur les canaux émeraude !', 'Des maisons jaunes et corail bordent le pont en pierre blanche.', 'La gondole noire et dorée glisse près des poteaux rayés.']
     },
     objects: {
-      house: { zh:{word:'威尼斯石拱桥与彩楼',tip:'四栋彩色百叶窗水岸小楼与九级台阶白石拱桥。'}, en:{word:'Venetian Bridge & Houses',tip:'Four pastel shuttered canal houses joined by a white arch bridge.'}, ja:{word:'白い石橋とカラフルな街',tip:'色とりどりの家と運河にかかる石のアーチ橋。'}, fr:{word:'Pont & Maisons',tip:'Un pont blanc entre quatre façades colorées.'} },
-      garden: { zh:{word:'贡多拉小舟与条纹桩',tip:'在运河水面轻柔往复滑行的黑金贡多拉与红白木桩。'}, en:{word:'Gondola & Poles',tip:'Drifting black-and-gold gondola beside red-and-white mooring poles.'}, ja:{word:'ゴンドラとしま模様の杭',tip:'運河をすべる黒いゴンドラと目印の杭だよ。'}, fr:{word:'Gondole & Poteaux',tip:'La gondole glissant près des poteaux rayés.'} }
+      gondola: { zh:{word:'贡多拉与船夫',spell:'贡多拉',pinyin:'gòng duō lā',tip:'戴草帽穿蓝白条纹衫的威尼斯船夫正划着尖头贡多拉小舟！'}, en:{word:'Gondola',spell:'GONDOLA',tip:'Venetian gondola steered by a straw-hat gondolier with a moving oar.'}, ja:{word:'ゴンドラ',spell:'ゴンドラ',tip:'しま模様シャツの船頭さんがこぐヴェネツィアのゴンドラ。'}, fr:{word:'Gondole',spell:'GONDOLE',tip:'La gondole guidée par son gondolier au chapeau de paille.'} },
+      bridge: { zh:{word:'白石拱桥',spell:'石拱桥',pinyin:'shí gǒng qiáo',tip:'连接运河两岸、雕花石栏杆与九级台阶的威尼斯白石拱桥。'}, en:{word:'Stone Bridge',spell:'BRIDGE',tip:'Stepped white marble arch bridge crossing the Venetian canal.'}, ja:{word:'いしばし',spell:'いしばし',tip:'運河の両岸をつなぐ白い石のアーチ橋。'}, fr:{word:'Pont de Pierre',spell:'PONT',tip:'Un pont blanc à escaliers au-dessus du canal.'} },
+      canal: { zh:{word:'流动运河',spell:'运河',pinyin:'yùn hé',tip:'波光粼粼、实时流动并泛着柔白水花的威尼斯碧绿运河。'}, en:{word:'Flowing Canal',spell:'CANAL',tip:'Shimmering emerald Venetian canal with gentle flowing ripples.'}, ja:{word:'うんが',spell:'うんが',tip:'きらきらと流れるエメラルド色の運河だよ。'}, fr:{word:'Canal',spell:'CANAL',tip:'Le canal émeraude aux vagues étincelantes.'} },
+      houses: { zh:{word:'水岸彩楼',spell:'彩楼',pinyin:'cǎi lóu',tip:'鹅黄、珊瑚粉、薄荷绿六栋带阳台花箱的意大利水岸小楼。'}, en:{word:'Canal Houses',spell:'HOUSES',tip:'Six colorful Venetian palazzi with shutters and flower boxes.'}, ja:{word:'いえなみ',spell:'いえなみ',tip:'カラフルな窓と花箱が並ぶ水辺の家並み。'}, fr:{word:'Maisons',spell:'MAISONS',tip:'Six façades vénitiennes colorées aux balcons fleuris.'} }
     }
   },
   {
@@ -1121,8 +1128,10 @@ export const STORY_SERIES = [
       fr: ['Un dôme de verre aux arêtes dorées permet d’admirer les étoiles bien au chaud !', 'Dehors, un beau renne aux grands bois marche doucement dans la neige.', 'Des rubans verts et violets illuminent le ciel du Grand Nord.']
     },
     objects: {
-      house: { zh:{word:'测地线玻璃雪屋',tip:'金色三角测地线骨架撑起的透明观星玻璃穹顶与室内暖炉。'}, en:{word:'Geodesic Glass Dome',tip:'Gold-framed transparent star-gazing dome with warm stove inside.'}, ja:{word:'ガラスの星空ドーム',tip:'三角形で組んだ透明ドームとあたたかいストーブ。'}, fr:{word:'Le Dôme de Verre',tip:'Un dôme géodésique chauffé par un petit poêle.'} },
-      garden: { zh:{word:'北欧驯鹿与极光带',tip:'长着分叉鹿角的小驯鹿与空中波动的三色发光极光。'}, en:{word:'Reindeer & Aurora',tip:'Sculpted Nordic reindeer beneath three glowing aurora arcs.'}, ja:{word:'トナカイとオーロラ',tip:'角のあるトナカイと夜空に揺れる三色オーロラ。'}, fr:{word:'Renne & Aurores',tip:'Un renne nordique sous trois rubans lumineux.'} }
+      aurora: { zh:{word:'灵动北极光',spell:'北极光',pinyin:'běi jí guāng',tip:'翡翠绿、青蓝与极光紫三层丝绸般在夜空流动舞动的真实北极光！'}, en:{word:'Aurora',spell:'AURORA',tip:'Silky emerald, cyan, and violet northern lights dancing across the sky.'}, ja:{word:'オーロラ',spell:'オーロラ',tip:'シルクのように夜空にゆらめく美しいオーロラ。'}, fr:{word:'Aurore Boréale',spell:'AURORE',tip:'Des voiles lumineux verts et violets dansant dans le ciel.'} },
+      reindeer: { zh:{word:'北欧小驯鹿',spell:'驯鹿',pinyin:'xùn lù',tip:'长着分叉鹿角与蓬松绒颈毛、正抬头仰望极光的北欧小驯鹿！'}, en:{word:'Reindeer',spell:'REINDEER',tip:'Graceful Arctic reindeer with branching antlers standing in the snow.'}, ja:{word:'トナカイ',spell:'トナカイ',tip:'りっぱな角をもつ雪原のかわいいトナカイ。'}, fr:{word:'Renne',spell:'RENNE',tip:'Un joli renne aux grands bois dans la neige.'} },
+      igloo: { zh:{word:'玻璃观星雪屋',spell:'雪屋',pinyin:'xuě wū',tip:'金色三角测地线骨架撑起的透明玻璃雪屋，屋里有暖床和小台灯。'}, en:{word:'Glass Igloo',spell:'IGLOO',tip:'Gold-framed transparent star-gazing igloo with cozy bed and warm lamp.'}, ja:{word:'ガラスドーム',spell:'ドーム',tip:'あたたかいベッドから星空が見えるガラス雪屋。'}, fr:{word:'Igloo de Verre',spell:'IGLOO',tip:'Un igloo de verre chaleureux avec un lit douillet.'} },
+      pines: { zh:{word:'覆雪冷杉林',spell:'雪松',pinyin:'xuě sōng',tip:'披着松软白雪斗篷、守护极光雪谷的五棵常青北欧冷杉树。'}, en:{word:'Snowy Pines',spell:'PINES',tip:'Five snow-dusted Nordic evergreen pine trees around the dome.'}, ja:{word:'もみのき',spell:'もみのき',tip:'白い雪をかぶった五本の北欧のもみの木。'}, fr:{word:'Sapins',spell:'SAPINS',tip:'Cinq sapins nordiques recouverts de neige douce.'} }
     }
   },
   {
@@ -1156,8 +1165,10 @@ export const STORY_SERIES = [
       fr: ['Une oasis émeraude brille au cœur des dunes sous trois grands palmiers.', 'Le pavillon au dôme turquoise accueille les voyageurs près de l’eau fraîche.', 'Un chameau au tapis rouge se balance doucement dans le sable doré.']
     },
     objects: {
-      house: { zh:{word:'孔雀蓝穹顶驿站',tip:'白泥尖拱与孔雀蓝双圆顶的丝绸之路绿洲驿站。'}, en:{word:'Turquoise Oasis Post',tip:'Adobe Silk Road pavilion crowned with peacock-blue domes.'}, ja:{word:'青いドームの駅亭',tip:'ターコイズブルーの丸屋根をもつ砂漠の駅亭。'}, fr:{word:'Pavillon Turquoise',tip:'Un relais de la Route de la Soie aux dômes bleus.'} },
-      garden: { zh:{word:'棕榈绿洲与双峰骆驼',tip:'月牙碧泉、三株展开羽叶的棕榈树与披红毯小骆驼。'}, en:{word:'Palms & Camel',tip:'Emerald oasis pool, curving date palms, and a twin-humped camel.'}, ja:{word:'ヤシとラクダ',tip:'オアシスの水辺、ヤシの木、そしてフタコブラクダ。'}, fr:{word:'Palmiers & Chameau',tip:'Trois palmiers et un chameau près de l’oasis.'} }
+      camel: { zh:{word:'双峰小骆驼',spell:'骆驼',pinyin:'luò tuo',tip:'背着红金织锦驼鞍、脖子挂着金色小驼铃、长着两个圆驼峰的沙漠小骆驼！'}, en:{word:'Camel',spell:'CAMEL',tip:'Twin-humped Bactrian camel with crimson saddle rug and golden bell.'}, ja:{word:'ラクダ',spell:'ラクダ',tip:'ふたつのこぶと金の鈴をつけた砂漠のラクダ。'}, fr:{word:'Chameau',spell:'CHAMEAU',tip:'Un chameau à deux bosses vêtu d’un tapis rouge et doré.'} },
+      lake: { zh:{word:'流动月牙泉',spell:'绿洲',pinyin:'lǜ zhōu',tip:'在金色沙海里实时泛起波光涟漪的清澈翡翠绿洲湖！'}, en:{word:'Oasis Lake',spell:'OASIS',tip:'Sparkling flowing emerald oasis lake nestled in golden desert dunes.'}, ja:{word:'オアシス',spell:'オアシス',tip:'砂漠の中できらきらと波立つみどりの泉。'}, fr:{word:'Oasis',spell:'OASIS',tip:'Une source émeraude qui ondule doucement au désert.'} },
+      pavilion: { zh:{word:'孔雀蓝驿站亭',spell:'驿站',pinyin:'yì zhàn',tip:'拱门雕花配孔雀蓝条纹圆顶的丝绸之路旅人休息驿站。'}, en:{word:'Oasis Pavilion',spell:'PAVILION',tip:'Sandstone Silk Road pavilion crowned with a ribbed turquoise dome.'}, ja:{word:'えきてい',spell:'えきてい',tip:'青い丸屋根をもつシルクロードの休憩所。'}, fr:{word:'Pavillon',spell:'PAVILLON',tip:'Un relais turquoise pour les voyageurs du désert.'} },
+      palm: { zh:{word:'椰枣棕榈树',spell:'棕榈',pinyin:'zōng lǘ',tip:'树干弯曲、长满柔圆翠绿羽叶和金甜椰枣的绿洲棕榈树！'}, en:{word:'Date Palm',spell:'PALM',tip:'Curving oasis palm tree with smooth green fronds and sweet dates.'}, ja:{word:'ヤシのき',spell:'ヤシ',tip:'緑の葉を広げたオアシスのヤシの木。'}, fr:{word:'Palmier',spell:'PALMIER',tip:'Un palmier dattier offrant une ombre fraîche.'} }
     }
   },
   {
@@ -1191,8 +1202,10 @@ export const STORY_SERIES = [
       fr: ['Huit lanternes rouges illuminent les toits dorés de la scène traditionnelle.', 'Les pompons dorés se balancent doucement dans la brise du soir.', 'Admirer les lanternes en famille remplit le cœur de joie.']
     },
     objects: {
-      house: { zh:{word:'重檐琉璃古戏台',tip:'青石台基、朱漆四柱、金字匾额与双层琉璃瓦顶古戏台。'}, en:{word:'Classical Lantern Stage',tip:'Two-tier glazed-gold roof stage with vermilion pillars and plaque.'}, ja:{word:'金瓦の古舞台',tip:'赤い柱と二層の金色屋根をもつ伝統の舞台。'}, fr:{word:'La Scène Dorée',tip:'Une scène traditionnelle aux piliers vermillon.'} },
-      garden: { zh:{word:'八盏摇曳红金宫灯',tip:'挂满屋檐与广场灯杆、随晚风轻摆的发光红宫灯。'}, en:{word:'Swaying Red Lanterns',tip:'Eight glowing crimson-and-gold lanterns swaying in the breeze.'}, ja:{word:'ゆれる八つの提灯',tip:'あたたかく光りながら揺れる赤い宮灯だよ。'}, fr:{word:'Huit Lanternes Rouges',tip:'Huit lanternes lumineuses qui dansent dans le vent.'} }
+      stage: { zh:{word:'重檐古戏台',spell:'古戏台',pinyin:'gǔ xì tái',tip:'朱红廊柱、金色斗拱、双层琉璃瓦翘角飞檐与鎏金牌匾的中华古戏台！'}, en:{word:'Opera Stage',spell:'STAGE',tip:'Two-tier classical Chinese stage with crimson pillars and golden eaves.'}, ja:{word:'こぶたい',spell:'ぶたい',tip:'赤い柱と二層の金色瓦屋根が美しい古舞台。'}, fr:{word:'Scène Royale',spell:'SCENE',tip:'Une scène traditionnelle aux piliers rouges et toits dorés.'} },
+      lanterns: { zh:{word:'摇曳红宫灯',spell:'宫灯',pinyin:'gōng dēng',tip:'挂满飞檐、缀着金色流苏随晚风轻摆的八盏暖红发光大宫灯！'}, en:{word:'Red Lantern',spell:'LANTERN',tip:'Eight glowing crimson palace lanterns with swaying golden tassels.'}, ja:{word:'ちょうちん',spell:'ちょうちん',tip:'あたたかく光りながら夜風に揺れる赤い宮灯。'}, fr:{word:'Lanterne',spell:'LANTERNE',tip:'Huit lanternes rouges lumineuses aux pompons dorés.'} },
+      screen: { zh:{word:'山水屏与大鼓',spell:'大鼓',pinyin:'dà gǔ',tip:'戏台内暖光青绿山水画屏风、案桌与喜庆红色戏台大鼓！'}, en:{word:'Stage Drum',spell:'DRUM',tip:'Glowing landscape backdrop screen, opera table, and festive red drum.'}, ja:{word:'たいこ',spell:'たいこ',tip:'山水画のびょうぶと大きな赤いお祭り太鼓。'}, fr:{word:'Tambour',spell:'TAMBOUR',tip:'Un grand tambour rouge devant le paravent peint.'} },
+      steps: { zh:{word:'雕栏青石阶',spell:'石阶',pinyin:'shí jiē',tip:'通往华美古戏台的对称汉白玉栏杆与稳重青石台阶。'}, en:{word:'Stone Steps',spell:'STEPS',tip:'Carved balustrades and stone steps leading up to the festival stage.'}, ja:{word:'いしだん',spell:'いしだん',tip:'舞台へつづく立派な石の階段と手すり。'}, fr:{word:'Marches',spell:'MARCHES',tip:'Des marches en pierre bordées de balustrades.'} }
     }
   },
   {
@@ -1226,8 +1239,9 @@ export const STORY_SERIES = [
       fr: ['Un château de conte se dresse sur son île avec deux flèches bleues.', 'Sur la grande horloge dorée, les aiguilles avancent en rythme.', 'Les deux engrenages d’or tournent ensemble pour célébrer chaque minute !']
     },
     objects: {
-      house: { zh:{word:'双塔钟楼童话城堡',tip:'护城河吊桥、双蓝尖塔飘旗与实时转动的金色大钟楼。'}, en:{word:'Clock Tower Castle',tip:'Moat drawbridge, twin blue spires, and working clock hands.'}, ja:{word:'時計塔のお城',tip:'針が動く大きな時計と青い塔のお城だよ。'}, fr:{word:'Le Château Horloge',tip:'Un château à pont-levis avec une vraie horloge.'} },
-      garden: { zh:{word:'双侧旋转金色齿轮',tip:'一正一反精密配合旋转的八齿童话金齿轮。'}, en:{word:'Spinning Gold Gears',tip:'Pair of counter-rotating 8-tooth golden clockwork gears.'}, ja:{word:'回る金の歯車',tip:'反対向きにくるくる回る二つの金の歯車。'}, fr:{word:'Engrenages Dorés',tip:'Deux roues dorées qui tournent en harmonie.'} }
+      castle: { zh:{word:'钟楼童话城堡',spell:'城堡',pinyin:'chéng bǎo',tip:'双蓝尖塔迎风飘旗与实时转动时针分针的童话大钟楼城堡！'}, en:{word:'Fairy Castle',spell:'CASTLE',tip:'Twin blue spires, drawbridge, and working golden clock hands.'}, ja:{word:'おしろ',spell:'おしろ',tip:'針が動く大きな時計と青い塔の童話のお城。'}, fr:{word:'Château',spell:'CHATEAU',tip:'Un château de conte avec une grande horloge dorée.'} },
+      gears: { zh:{word:'旋转金齿轮',spell:'齿轮',pinyin:'chǐ lún',tip:'一正一反精密啮合转动、记录美妙时光的八齿童话金齿轮！'}, en:{word:'Gold Gears',spell:'GEARS',tip:'Pair of counter-rotating 8-tooth golden clockwork gears.'}, ja:{word:'はぐるま',spell:'はぐるま',tip:'仲良く反対向きに回る二つの金の歯車。'}, fr:{word:'Engrenages',spell:'ROUAGES',tip:'Deux roues dorées qui tournent ensemble.'} },
+      moat: { zh:{word:'流动护城河',spell:'护城河',pinyin:'hù chéng hé',tip:'环绕童话城堡、实时荡起蓝绿色波纹与微光的清澈护城河！'}, en:{word:'Castle Moat',spell:'MOAT',tip:'Shimmering flowing blue moat surrounding the fairy-tale island.'}, ja:{word:'おほり',spell:'おほり',tip:'お城のまわりをきらきら流れる青いお堀だよ。'}, fr:{word:'Fossé',spell:'FOSSE',tip:'Les douves bleues qui entourent le château.'} }
     }
   },
   {

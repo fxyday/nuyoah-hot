@@ -191,12 +191,97 @@
     .modal-bg { position: fixed; inset: 0; background: rgba(34,26,20,.46); backdrop-filter: blur(8px); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 18px; }
     .modal-box { background: #FFFDF9; border: 1px solid var(--line); border-radius: 24px; padding: 26px 22px; max-width: 390px; width: 100%; text-align: center; box-shadow: var(--shadow); }
     .modal-box input { width: 100%; padding: 11px; border: 1.5px solid var(--line-s); border-radius: 12px; text-align: center; font-size: 16px; font-weight: 700; margin: 12px 0; }
-    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--forest); color: #FFFDF8; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 95; }
+    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--forest); color: #FFFDF8; padding: 9px 16px; border-radius: 14px; font-size: 12.5px; font-weight: 600; z-index: 95; max-width: calc(100vw - 28px); text-align: center; line-height: 1.45; box-shadow: 0 10px 28px rgba(29,69,54,0.28); }
 
     @media (max-width: 960px) {
       .book-layout, .garden-panel { grid-template-columns: 1fr; }
       .stage-shell { height: 52vh; min-height: 360px; }
     }
+
+    /* ===== Montessori 3D 物件点读与拼写记忆实验室 ===== */
+    .spell-lab-card { padding: 15px 16px; background: #FFFFFF; border: 1px solid rgba(194,150,86,0.34); }
+    .spell-kicker-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .spell-kicker { font-size: 11px; letter-spacing: 1.3px; color: var(--gold); font-family: Georgia, serif; font-weight: 700; }
+    .spell-hint-badge { font-size: 10.5px; color: #5D5348; background: #FAF6EE; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+    .spell-obj-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .spell-obj-pill {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line-s); background: #FAF7F0;
+      color: #4A4036; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .16s ease;
+    }
+    .spell-obj-pill:hover { border-color: var(--forest); color: var(--forest); }
+    .spell-obj-pill.active { background: var(--forest); color: #FFFDF8; border-color: var(--forest); box-shadow: 0 3px 10px rgba(29,69,54,0.18); }
+    .spell-obj-pill.mastered:not(.active) { background: #EEF6F0; border-color: #6CA57B; color: #1D4536; }
+
+    .spell-focus-head {
+      background: #FAF7F1; border: 1px solid rgba(194,150,86,0.25); border-radius: 14px;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 9px; margin-bottom: 10px;
+    }
+    .spell-word-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .spell-word-title { font-size: 17px; color: var(--ink); font-family: Georgia, "Noto Serif SC", serif; }
+    .spell-pinyin { font-size: 12.5px; color: #8F6836; font-weight: 600; background: #FFF8EA; padding: 1px 7px; border-radius: 999px; border: 1px solid rgba(194,150,86,0.28); }
+    .spell-master-tag { font-size: 10.5px; color: #1D4536; background: #E3F3E7; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+    .spell-word-desc { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.55; }
+
+    .spell-audio-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .spell-lang-switch { display: inline-flex; gap: 4px; background: #FFFFFF; padding: 3px; border-radius: 999px; border: 1px solid var(--line); }
+    .spell-lang-btn {
+      padding: 4px 9px; border: none; border-radius: 999px; background: transparent;
+      color: #5D5348; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all .15s ease;
+    }
+    .spell-lang-btn.active { background: var(--forest); color: #FFFDF8; }
+    .spell-speak-btns { display: inline-flex; gap: 6px; }
+    .spell-audio-btn {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line-s); background: #FFFFFF;
+      color: #3D342C; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all .15s ease;
+    }
+    .spell-audio-btn.primary { background: #1D4536; color: #FFFDF8; border-color: #1D4536; }
+    .spell-audio-btn:hover { transform: translateY(-1px); }
+
+    .spell-pad {
+      background: #FFFDF9; border: 1px dashed rgba(164,132,84,0.44); border-radius: 14px;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .spell-pad-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #3D342C; gap: 6px; flex-wrap: wrap; }
+    .spell-pad-sub { font-size: 11px; font-weight: 500; color: var(--muted); }
+    .spell-slots { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; padding: 4px 0; }
+    .spell-slot {
+      min-width: 36px; height: 38px; padding: 0 8px; border-radius: 10px;
+      border: 1.5px dashed #C7B28E; background: #FAF6EE; color: #241D17;
+      font-size: 16px; font-weight: 700; cursor: pointer; transition: all .15s ease;
+    }
+    .spell-slot.cursor { border-color: #1D4536; background: #F1F8F3; box-shadow: 0 0 0 2px rgba(29,69,54,0.12); }
+    .spell-slot.filled { border-style: solid; border-color: #B48A4E; background: #FFFDF8; box-shadow: 0 2px 6px rgba(34,26,20,0.06); }
+    .spell-slots.ok .spell-slot.filled { border-color: #3C8D5B; background: #EAF8EE; color: #1A5634; }
+    .spell-slots.shake { animation: spellShake .36s ease; }
+    @keyframes spellShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    .spell-bank { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .spell-tile {
+      min-width: 36px; height: 36px; padding: 0 10px; border-radius: 10px;
+      border: 1px solid rgba(194,150,86,0.45); background: #FFFFFF; color: #2B231C;
+      font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 0 rgba(194,150,86,0.34);
+      transition: transform .12s ease, opacity .15s ease;
+    }
+    .spell-tile:hover:not(:disabled) { transform: translateY(-2px); border-color: #1D4536; }
+    .spell-tile.used { opacity: 0.28; box-shadow: none; cursor: default; }
+
+    .spell-tools { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    .spell-tool-btn {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line-s); background: #FAF6EE;
+      color: #4B4035; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .spell-tool-btn.check { background: #C29656; border-color: #C29656; color: #FFFDF8; }
+    .spell-feedback {
+      border-radius: 11px; padding: 8px 11px; font-size: 12.5px; font-weight: 700; text-align: center; line-height: 1.5;
+    }
+    .spell-feedback.ok { background: #E9F7ED; color: #195836; border: 1px solid #82C496; }
+    .spell-feedback.err { background: #FFF5E6; color: #9A5518; border: 1px solid #E5B777; }
+    .spell-feedback.hint { background: #F2F6FA; color: #2D5578; border: 1px solid #A8C6DC; }
   </style>
 </head>
 <body>
@@ -252,10 +337,10 @@
 
         <!-- 右侧：温暖多语种朗读 + 儿童记忆力训练 + C.R.A.F.T. 匠心档案 -->
         <aside class="side-col">
-          <div class="panel-card" style="padding:13px 16px;">
-            <div style="font-size:11px;letter-spacing:1.6px;color:var(--gold);font-family:Georgia,serif;font-weight:700;margin-bottom:3px;">INTERACTIVE DISCOVERY · 3D 物件词卡</div>
-            <strong id="vocabTitle" style="display:block;font-size:14.5px;color:var(--ink);">旋转 3D 立体书，点击任意小物件听双语词卡</strong>
-            <small id="vocabDesc" style="display:block;font-size:12px;color:var(--muted);margin-top:3px;">全套 50 册全龄纯童真零黑色 3D 立体绘本（零方块复用 · 防溢出书页边界 · 正向翻合文字 · 四语真人朗读）</small>
+          <div class="panel-card spell-lab-card" id="spellingLabMount">
+            <div style="font-size:11px;letter-spacing:1.6px;color:var(--gold);font-family:Georgia,serif;font-weight:700;margin-bottom:3px;">INTERACTIVE DISCOVERY · 3D 物件点读与拼写记忆</div>
+            <strong id="vocabTitle" style="display:block;font-size:14.5px;color:var(--ink);">旋转 3D 立体书，点击任意小物件听四语点读并拼写记忆</strong>
+            <small id="vocabDesc" style="display:block;font-size:12px;color:var(--muted);margin-top:3px;">正在载入互动拼写实验室…</small>
           </div>
 
           <div class="panel-card">
@@ -369,6 +454,7 @@
   <script type="module">
     import { mountPopupBook3D } from './js/popupBook3d.js';
     import { STORY_SERIES, STORY_CATEGORIES, AGE_TIERS, SALES_PLAN, LANG_META } from './js/storyData.js';
+    import { createSpellingLab } from './js/spellingLab.js';
 
     const UNLOCK_KEY = 'popup_story_unlocked_v2';
     const STARS_KEY = 'popup_story_stars_v2';
@@ -434,7 +520,7 @@
       return cachedVoices.find(v => v.lang.toLowerCase().startsWith(prefix)) || null;
     }
 
-    function fallbackWebSpeech(text, langKey, doneOnce) {
+    function fallbackWebSpeech(text, langKey, doneOnce, slow = false) {
       if (!('speechSynthesis' in window)) { setTimeout(doneOnce, 900); return; }
       try {
         window.speechSynthesis.cancel();
@@ -443,7 +529,7 @@
         u.lang = meta.code;
         const v = pickWarmVoice(langKey);
         if (v) u.voice = v;
-        u.rate = langKey === 'zh' ? 0.90 : 0.88;
+        u.rate = slow ? 0.66 : (langKey === 'zh' ? 0.90 : 0.88);
         u.pitch = 1.04;
         u.onend = doneOnce;
         u.onerror = doneOnce;
@@ -456,9 +542,10 @@
       }
     }
 
-    function speakWarm(text, langKey = curLang, onEnd = null) {
+    function speakWarm(text, langKey = curLang, onEnd = null, opts = {}) {
       const clean = String(text || '').trim();
       if (!clean) { onEnd?.(); return; }
+      const slow = Boolean(opts?.slow);
       clearTimeout(speechFailTimer);
       try { ttsAudio.pause(); } catch {}
       if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch {} }
@@ -473,19 +560,20 @@
 
       const meta = LANG_META[langKey] || LANG_META.zh;
       const le = meta.youdaoLe || 'zh';
-      // 优先使用有道真人音频流，国内手机浏览器点击即出声
+      // 优先使用有道真人音频流，国内手机浏览器点击即出声；支持慢速跟读倍速调节
       const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&le=${le}&type=2`;
       ttsAudio.onended = doneOnce;
-      ttsAudio.onerror = () => fallbackWebSpeech(clean, langKey, doneOnce);
+      ttsAudio.onerror = () => fallbackWebSpeech(clean, langKey, doneOnce, slow);
       ttsAudio.src = url;
+      ttsAudio.playbackRate = slow ? 0.72 : 1.0;
       const playPromise = ttsAudio.play();
       if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => fallbackWebSpeech(clean, langKey, doneOnce));
+        playPromise.catch(() => fallbackWebSpeech(clean, langKey, doneOnce, slow));
       }
       // 最多等待合理时长防止网络异常卡住队列
       speechFailTimer = setTimeout(() => {
         if (!finished && (ttsAudio.paused || ttsAudio.readyState < 2)) {
-          fallbackWebSpeech(clean, langKey, doneOnce);
+          fallbackWebSpeech(clean, langKey, doneOnce, slow);
         }
       }, 3200);
     }
@@ -520,42 +608,71 @@
     function addStar(n = 1) {
       stars += n;
       localStorage.setItem(STARS_KEY, String(stars));
-      document.getElementById('memStars').textContent = `⭐ ${stars}`;
+      document.getElementById('memStars').textContent = `★ ${stars}`;
     }
 
-    // ===== 挂载真 3D 立体低多边形绘本引擎 =====
+    // ===== 挂载真 3D 立体低多边形绘本引擎 + 蒙台梭利多语点读拼写实验室 =====
     const book3d = mountPopupBook3D(document.getElementById('popupBookCanvasHost'), {
       sceneId: STORY_SERIES[0].id,
       pageText: STORY_SERIES[0].pageText,
       onObjectClick: handle3DObjectClick
     });
 
+    const spellingLab = createSpellingLab({
+      mountEl: document.getElementById('spellingLabMount'),
+      speak: (text, lang, opts) => speakWarm(text, lang, null, opts),
+      playTone: (freq) => playChime(freq),
+      onSelectObject: (objId) => {
+        discovered.add(objId);
+        renderVocabChips();
+        book3d.pulseObject(objId);
+      },
+      onLangChange: (lang) => {
+        if (lang !== curLang) {
+          curLang = lang;
+          stopReading();
+          renderAllUI({ keepSpellObj: true });
+        }
+      },
+      onMastered: ({ objId, target, isNew }) => {
+        discovered.add(objId);
+        renderVocabChips();
+        book3d.pulseObject(objId);
+        if (isNew) {
+          addStar(1);
+          showToast(`太棒啦！学会拼写「${target}」+1 颗记忆星星！`);
+        }
+      }
+    });
+
     function handle3DObjectClick(objId) {
       const series = STORY_SERIES[curSeriesIdx];
-      const obj = series.objects[objId];
+      let resolvedId = objId;
+      if (!series.objects[resolvedId]) {
+        resolvedId = Object.keys(series.objects)[0];
+      }
+      const obj = series.objects[resolvedId];
       if (!obj) return;
       const copy = obj[curLang];
-      discovered.add(objId);
+      discovered.add(resolvedId);
       renderVocabChips();
-
-      document.getElementById('vocabTitle').textContent = copy.word;
-      document.getElementById('vocabDesc').textContent = copy.tip;
+      spellingLab.selectObject(resolvedId, { autoSpeak: false });
       playChime(587);
 
       if (memMode === 'find') {
-        if (objId === findTargetId) {
+        if (resolvedId === findTargetId) {
           addStar(1);
           playChime(659); setTimeout(() => playChime(880), 140);
-          const okTxt = curLang === 'zh' ? `答对啦！你找到了${copy.word}！记忆力超棒！`
+          const okTxt = curLang === 'zh' ? `太棒啦！你找到了${copy.word}！记忆力超棒！`
             : (curLang === 'en' ? `Great job! You found ${copy.word}!`
             : (curLang === 'ja' ? `せいかい！${copy.word}を見つけたよ！` : `Bravo ! Tu as trouvé ${copy.word} !`));
-          document.getElementById('memBanner').innerHTML = `🎉 <strong>${okTxt}</strong>（点击「听音寻宝」继续下一题）`;
+          document.getElementById('memBanner').innerHTML = `<strong>${okTxt}</strong>（点击「听音寻宝」继续下一题）`;
           speakWarm(okTxt, curLang);
           memMode = 'idle';
         } else {
-          const retryTxt = curLang === 'zh' ? `这是${copy.word}哦，我们再旋转书本找一找刚才念的宝贝吧！`
+          const retryTxt = curLang === 'zh' ? `这是${copy.word}哦，继续加油，旋转书本找一找刚才念的宝贝吧！`
             : `That is ${copy.word}. Keep looking!`;
-          document.getElementById('memBanner').textContent = `💡 ${retryTxt}`;
+          document.getElementById('memBanner').textContent = retryTxt;
           speakWarm(retryTxt, curLang);
         }
         return;
@@ -563,22 +680,22 @@
 
       if (memMode === 'sequence') {
         const expected = seqTargets[seqStep];
-        if (objId === expected) {
+        if (resolvedId === expected) {
           seqStep++;
           playChime(523 + seqStep * 120);
           if (seqStep >= seqTargets.length) {
             addStar(2);
-            const winTxt = curLang === 'zh' ? '太厉害了！3 步顺序全部记对，奖励 2 颗记忆星星！' : 'Amazing memory! All 3 steps in order! +2 stars!';
-            document.getElementById('memBanner').innerHTML = `🏆 <strong>${winTxt}</strong>`;
+            const winTxt = curLang === 'zh' ? '太棒啦！3 步顺序全部记对，奖励 2 颗记忆星星！' : 'Amazing memory! All 3 steps in order! +2 stars!';
+            document.getElementById('memBanner').innerHTML = `<strong>${winTxt}</strong>`;
             speakWarm(winTxt, curLang);
             memMode = 'idle';
           } else {
-            document.getElementById('memBanner').textContent = `✨ 对了第 ${seqStep} 步（${copy.word}）！接下来点第 ${seqStep + 1} 个宝贝～`;
+            document.getElementById('memBanner').textContent = `对了第 ${seqStep} 步（${copy.word}）！接下来点第 ${seqStep + 1} 个宝贝～`;
             speakWarm(copy.word, curLang);
           }
         } else {
-          const missTxt = curLang === 'zh' ? `哎呀点到${copy.word}啦，没关系，点「3步顺序记忆」再来一次！` : `Oops, that's ${copy.word}. Try again!`;
-          document.getElementById('memBanner').textContent = `🌿 ${missTxt}`;
+          const missTxt = curLang === 'zh' ? `哎呀点到${copy.word}啦，继续加油，点「3步顺序记忆」再来一次！` : `Oops, that's ${copy.word}. Try again!`;
+          document.getElementById('memBanner').textContent = missTxt;
           speakWarm(missTxt, curLang);
           memMode = 'idle';
         }
@@ -695,7 +812,7 @@
       });
     }
 
-    function renderAllUI() {
+    function renderAllUI(opts = {}) {
       const s = STORY_SERIES[curSeriesIdx];
       const m = s.meta[curLang];
       document.getElementById('stageMiniIco').textContent = String(curSeriesIdx + 1).padStart(2, '0');
@@ -708,9 +825,11 @@
       const tipEl = document.getElementById('parentTipBox');
       if (tipEl) tipEl.textContent = s.parentTip || '引导孩子旋转 3D 立体书页并跟读温暖四语故事。';
       document.getElementById('memStars').textContent = `★ ${stars}`;
-      const uniq = getUniqueObjects(s);
-      document.getElementById('vocabTitle').textContent = `轻触 3D 模型探索：${uniq.map(([,o]) => o[curLang].word).join(' · ')}`;
-      document.getElementById('vocabDesc').textContent = `支持 360° 拖拽、合书零穿模与四语种真人音频朗读。`;
+      if (opts.keepSpellObj) {
+        spellingLab.setLang(curLang, { autoSpeak: false, notifyParent: false });
+      } else {
+        spellingLab.loadSeries(s, curLang);
+      }
       if (s.craft) {
         document.getElementById('craftScoreBadge').textContent = `自评 ${s.craft.score} / 100`;
         const cImg = document.getElementById('craftCoverImg');

@@ -1557,6 +1557,7 @@ export function mountPopupBook3D(container, options = {}) {
   renderer.domElement.style.height = '100%';
   renderer.domElement.style.display = 'block';
   renderer.domElement.style.cursor = 'grab';
+  renderer.domElement.style.touchAction = 'none';
   container.appendChild(renderer.domElement);
 
   const hemi = new THREE.HemisphereLight(0xfffdf6, 0xded2be, 0.92);
@@ -1672,8 +1673,13 @@ export function mountPopupBook3D(container, options = {}) {
 
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  let dragging = false, startX = 0, startY = 0, moved = 0;
+  let dragging = false, pinching = false, pinchStartDist = 0, pinchCamDist = 10.6;
+  let startX = 0, startY = 0, moved = 0;
   const dom = renderer.domElement;
+
+  function touchDist(t0, t1) {
+    return Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+  }
 
   function findInteractGroup(node, id) {
     let best = node;
@@ -1694,11 +1700,26 @@ export function mountPopupBook3D(container, options = {}) {
   }
 
   const onDown = (e) => {
+    if (e.touches && e.touches.length === 2) {
+      pinching = true; dragging = false; moved = 999;
+      pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+      pinchCamDist = camState.targetDist;
+      return;
+    }
     const pt = e.touches ? e.touches[0] : e;
-    dragging = true; startX = pt.clientX; startY = pt.clientY; moved = 0;
+    pinching = false; dragging = true; startX = pt.clientX; startY = pt.clientY; moved = 0;
     dom.style.cursor = 'grabbing';
   };
   const onMove = (e) => {
+    if (e.touches && e.touches.length === 2) {
+      const curD = touchDist(e.touches[0], e.touches[1]);
+      if (pinchStartDist > 10) {
+        const ratio = pinchStartDist / Math.max(10, curD);
+        camState.targetDist = Math.max(6.4, Math.min(14.5, pinchCamDist * ratio));
+      }
+      moved = 999;
+      return;
+    }
     if (!dragging) {
       if (!e.touches && !isClosed && foldCur < 0.15 && currentDiorama) {
         const rect = dom.getBoundingClientRect();
@@ -1719,6 +1740,10 @@ export function mountPopupBook3D(container, options = {}) {
     camState.targetPitch = Math.max(0.18, Math.min(1.18, camState.targetPitch + dy * 0.0055));
   };
   const onUp = (e) => {
+    if (pinching) {
+      if (!e.touches || e.touches.length === 0) pinching = false;
+      return;
+    }
     if (!dragging) return;
     dragging = false; dom.style.cursor = 'grab';
     if (moved < 10 && !isClosed && foldCur < 0.15 && currentDiorama) {

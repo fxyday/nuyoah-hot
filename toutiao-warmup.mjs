@@ -148,43 +148,44 @@ async function consumeOnTopicItem(ctx, url, topic, maxStaySec = 75) {
 }
 
 /**
- * Mute / mark an off-topic homepage card as "不感兴趣 / 屏蔽" using Toutiao's real `.dislike-wrapper` / `.dislike-icon`.
+ * Mute / mark an off-topic homepage card (identified by exact card index from fresh DOM scan)
+ * as "不感兴趣 / 屏蔽" using Toutiao's real `.dislike-wrapper` / `.dislike-icon`.
  */
 async function muteOffTopicCard(page, cardIdx) {
   try {
     const card = page.locator('.feed-card-wrapper').nth(cardIdx);
     if (!(await card.isVisible().catch(() => false))) return false;
     await card.scrollIntoViewIfNeeded().catch(() => {});
-    await sleep(randInt(250, 500));
+    await sleep(randInt(180, 380));
     await card.hover().catch(() => {});
-    await sleep(randInt(280, 520));
+    await sleep(randInt(220, 420));
 
     const dislikeBtn = card.locator('.dislike-wrapper, .dislike-icon, .feed-card-footer-dislike-cmp').first();
     if (!(await dislikeBtn.isVisible().catch(() => false))) return false;
     await dislikeBtn.click({ force: true }).catch(() => {});
-    await sleep(randInt(500, 900));
+    await sleep(randInt(420, 760));
 
     // If Toutiao opens a feedback popup ("不感兴趣" / "屏蔽作者" / "减少此类内容" / "确定"), click it!
     const reasonClicked = await page.evaluate(() => {
-      const pop = document.querySelector('[class*="dislike-popover"], [class*="feedback"], .byte-popover, .ttp-popover, [role="tooltip"]');
-      if (!pop) return false;
-      const items = [...pop.querySelectorAll('li, button, span, div, a')].filter(el => el.offsetParent !== null);
-      const preferred = items.find(el => /不感兴趣|减少此类|屏蔽|不想看|内容质量差/.test((el.innerText || '').trim()));
-      if (preferred) {
-        preferred.click();
-        return true;
-      }
-      const confirm = items.find(el => /^确定$|^提交$/.test((el.innerText || '').trim()));
-      if (confirm) {
-        confirm.click();
-        return true;
+      const pops = [...document.querySelectorAll('[class*="dislike-popover"], [class*="dislike-modal"], [class*="feedback"], .byte-popover, .ttp-popover, [role="tooltip"], [role="dialog"]')].filter(el => el.offsetParent !== null);
+      for (const pop of pops) {
+        const items = [...pop.querySelectorAll('li, button, span, div, a')].filter(el => el.offsetParent !== null && (el.innerText || '').trim().length > 0 && (el.innerText || '').trim().length <= 18);
+        const preferred = items.find(el => /不感兴趣|减少此类|屏蔽|不想看|内容质量差/.test((el.innerText || '').trim()));
+        if (preferred) {
+          preferred.click();
+          return true;
+        }
+        const confirm = items.find(el => /^确定$|^提交$/.test((el.innerText || '').trim()));
+        if (confirm) {
+          confirm.click();
+          return true;
+        }
       }
       return false;
     }).catch(() => false);
 
     if (reasonClicked) {
-      await sleep(randInt(350, 650));
-      // Click confirm if still visible
+      await sleep(randInt(280, 520));
       await page.evaluate(() => {
         const btn = [...document.querySelectorAll('button, span')].find(el => el.offsetParent !== null && /^确定$|^提交$/.test((el.innerText || '').trim()));
         if (btn) btn.click();
@@ -262,125 +263,160 @@ async function main() {
       page.setDefaultTimeout(15000);
       const seenUrls = new Set();
       let round = 0;
+      stats.scrollSweeps = 0;
+      stats.refreshes = 0;
 
-      const scanFeedPurity = async () => {
+      // Scan ALL currently loaded feed cards (not capped at top 20!) so downward scrolling sweeps EVERY off-topic card all the way to the bottom!
+      const scanAllFeedCards = async () => {
         return await page.evaluate(() => {
           const cards = [...document.querySelectorAll('.feed-card-wrapper')];
-          return cards.slice(0, 20).map((c, idx) => {
+          return cards.map((c, idx) => {
+            const rect = c.getBoundingClientRect();
             const a = c.querySelector('a.title, a[href*="/article/"], a[href*="/video/"], a[href*="/w/"]');
             const title = (a?.innerText || c.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 90);
             const href = a?.href || '';
-            return { idx, title, href };
-          });
+            const visible = rect.height > 10 && rect.width > 50;
+            return { idx, title, href, visible };
+          }).filter(x => x.visible && x.title.length >= 6);
         }).catch(() => []);
       };
 
       await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 25000 }).catch(() => {});
-      await sleep(randInt(2500, 4000));
+      await sleep(randInt(2200, 3500));
 
-      const initialCards = await scanFeedPurity();
-      const initMatched = initialCards.filter(c => classifyTitle(c.title) !== 'off_topic' && classifyTitle(c.title) !== 'unknown').length;
+      const initialCards = await scanAllFeedCards();
+      const initMatched = initialCards.filter(c => {
+        const k = classifyTitle(c.title);
+        return k === 'weather' || k === 'sports';
+      }).length;
       stats.startPurityPct = initialCards.length ? Math.round((initMatched / initialCards.length) * 100) : 0;
 
       while (Date.now() < deadlineMs - 15000) {
         round++;
-        const cards = await scanFeedPurity();
-        let actedThisRound = false;
-        let mutedInRound = 0;
+        const triedMuteKeys = new Set();
+        let noNewCardsScrolls = 0;
+        let prevTotalDomCards = 0;
+        let scrollsInPass = 0;
+        let watchedInPass = 0;
 
-        // 1. First watch/read any ON-TOPIC Weather/Sports card on homepage
-        for (const c of cards) {
-          if (Date.now() >= deadlineMs - 12000) break;
-          if (!c.href || seenUrls.has(c.href)) continue;
-          const cls = classifyTitle(c.title);
-          if (cls === 'weather' || cls === 'sports') {
-            seenUrls.add(c.href);
-            const remainSec = Math.max(20, Math.floor((deadlineMs - Date.now()) / 1000));
-            const res = await consumeOnTopicItem(ctx, c.href, cls, Math.min(115, remainSec));
-            if (cls === 'weather') stats.watchedWeather++;
-            else stats.watchedSports++;
-            if (res.kind === 'video' && res.completed) stats.completedVideos++;
-            if (res.kind === 'article') stats.readArticles++;
-            if (stats.sampleWatched.length < 10) stats.sampleWatched.push(`[${cls}/${res.kind}] ${c.title.slice(0, 40)}`);
-            actedThisRound = true;
-            await sleep(randInt(1500, 3200));
-            break; // re-scan homepage after watching 1 item
-          }
-        }
-
-        // 2. Mute up to 3 OFF-TOPIC cards per round on the homepage ("不感兴趣 / 屏蔽") to purify recommendation feed!
-        const freshCards = await scanFeedPurity();
-        for (const c of freshCards) {
-          if (Date.now() >= deadlineMs - 10000) break;
-          if (mutedInRound >= 3) break;
-          if (!c.title || c.title.length < 6) continue;
-          const cls = classifyTitle(c.title);
-          if (cls === 'off_topic') {
-            const ok = await muteOffTopicCard(page, c.idx);
+        // Sweep ALL THE WAY DOWN the current homepage feed:
+        // - Watch/read every matching weather/sports item encountered (up to 2 per scroll pass so muting sweeps fast!)
+        // - Mute EVERY SINGLE off-topic card encountered (no arbitrary 3-card cap!)
+        // - Keep scrolling down until bottom / no new cards load (or max 12 scroll depths per pass), then refresh!
+        while (Date.now() < deadlineMs - 15000 && scrollsInPass < 12 && noNewCardsScrolls < 3) {
+          // 1) Exhaustively mute EVERY visible off-topic card currently loaded in DOM (re-scanning after each mute because DOM indices shift!)
+          let sweepSafety = 0;
+          while (Date.now() < deadlineMs - 14000 && sweepSafety < 25) {
+            sweepSafety++;
+            const curCards = await scanAllFeedCards();
+            const targetOff = curCards.find(c => {
+              const key = `${c.href}|${c.title.slice(0, 32)}`;
+              if (triedMuteKeys.has(key)) return false;
+              return classifyTitle(c.title) === 'off_topic';
+            });
+            if (!targetOff) break;
+            const key = `${targetOff.href}|${targetOff.title.slice(0, 32)}`;
+            triedMuteKeys.add(key);
+            const ok = await muteOffTopicCard(page, targetOff.idx);
             if (ok) {
               stats.mutedOffTopic++;
-              mutedInRound++;
-              if (stats.sampleMuted.length < 10) stats.sampleMuted.push(c.title.slice(0, 36));
-              actedThisRound = true;
-              await sleep(randInt(900, 1800));
+              if (stats.sampleMuted.length < 15) stats.sampleMuted.push(targetOff.title.slice(0, 36));
+              await sleep(randInt(650, 1250));
             }
           }
-        }
 
-        // 3. If homepage still had no weather/sports card this round, actively search & watch 1 relevant weather/sports video/article to train interest graph!
-        if (!actedThisRound || (round % 2 === 0 && (stats.watchedWeather + stats.watchedSports) < Math.ceil(round / 2))) {
-          if (Date.now() < deadlineMs - 30000) {
-            const seed = SEARCH_SEEDS[(round + randInt(0, SEARCH_SEEDS.length - 1)) % SEARCH_SEEDS.length];
-            const sTab = await ctx.newPage();
-            sTab.setDefaultTimeout(12000);
-            try {
-              const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(seed.q)}&pd=video&page_num=0`;
-              await sTab.goto(su, { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
-              await sleep(randInt(1500, 2600));
-              const links = await sTab.evaluate(() => {
-                const out = [];
-                for (const a of document.querySelectorAll('a[href]')) {
-                  let h = a.href || '';
-                  try { h = decodeURIComponent(decodeURIComponent(h)); } catch {}
-                  const mv = h.match(/https?:\/\/(?:www\.)?toutiao\.com\/(?:video|article)\/\d{12,22}\/?/);
-                  const t = (a.innerText || '').replace(/\s+/g, ' ').trim();
-                  if (mv && t.length >= 8) out.push({ url: mv[0], title: t.slice(0, 60) });
-                }
-                return out;
-              }).catch(() => []);
-              const pick = links.find(x => !seenUrls.has(x.url) && classifyTitle(x.title) !== 'off_topic') || links.find(x => !seenUrls.has(x.url));
-              await sTab.close().catch(() => {});
-              if (pick) {
-                seenUrls.add(pick.url);
+          // 2) Watch/read matching ON-TOPIC weather/sports cards found in this scroll slice
+          if (watchedInPass < 2 && Date.now() < deadlineMs - 20000) {
+            const curCards = await scanAllFeedCards();
+            for (const c of curCards) {
+              if (watchedInPass >= 2 || Date.now() >= deadlineMs - 20000) break;
+              if (!c.href || seenUrls.has(c.href)) continue;
+              const cls = classifyTitle(c.title);
+              if (cls === 'weather' || cls === 'sports') {
+                seenUrls.add(c.href);
                 const remainSec = Math.max(20, Math.floor((deadlineMs - Date.now()) / 1000));
-                const res = await consumeOnTopicItem(ctx, pick.url, seed.topic, Math.min(85, remainSec));
-                if (seed.topic === 'weather') stats.watchedWeather++;
+                const res = await consumeOnTopicItem(ctx, c.href, cls, Math.min(115, remainSec));
+                if (cls === 'weather') stats.watchedWeather++;
                 else stats.watchedSports++;
                 if (res.kind === 'video' && res.completed) stats.completedVideos++;
                 if (res.kind === 'article') stats.readArticles++;
-                if (stats.sampleWatched.length < 10) stats.sampleWatched.push(`[search:${seed.topic}/${res.kind}] ${pick.title.slice(0, 36)}`);
+                if (stats.sampleWatched.length < 12) stats.sampleWatched.push(`[${cls}/${res.kind}] ${c.title.slice(0, 40)}`);
+                watchedInPass++;
+                await sleep(randInt(1200, 2400));
               }
-            } catch {
-              await sTab.close().catch(() => {});
             }
+          }
+
+          // 3) Scroll down to trigger infinite-scroll next batch ("往下滑刷新到底")
+          const beforeCount = (await scanAllFeedCards()).length;
+          await page.evaluate(() => window.scrollBy({ top: 1150, behavior: 'smooth' })).catch(() => {});
+          await sleep(randInt(1600, 2600));
+          scrollsInPass++;
+          stats.scrollSweeps++;
+          const afterCount = (await scanAllFeedCards()).length;
+          if (afterCount <= beforeCount && afterCount <= prevTotalDomCards) {
+            noNewCardsScrolls++;
+          } else {
+            noNewCardsScrolls = 0;
+          }
+          prevTotalDomCards = Math.max(prevTotalDomCards, afterCount);
+        }
+
+        // 4) Between full-feed sweeps, actively reinforce vertical weather/sports interest by watching 1 targeted video/article to completion!
+        if (Date.now() < deadlineMs - 30000) {
+          const seed = SEARCH_SEEDS[(round + randInt(0, SEARCH_SEEDS.length - 1)) % SEARCH_SEEDS.length];
+          const sTab = await ctx.newPage();
+          sTab.setDefaultTimeout(12000);
+          try {
+            const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(seed.q)}&pd=video&page_num=0`;
+            await sTab.goto(su, { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
+            await sleep(randInt(1400, 2400));
+            const links = await sTab.evaluate(() => {
+              const out = [];
+              for (const a of document.querySelectorAll('a[href]')) {
+                let h = a.href || '';
+                try { h = decodeURIComponent(decodeURIComponent(h)); } catch {}
+                const mv = h.match(/https?:\/\/(?:www\.)?toutiao\.com\/(?:video|article)\/\d{12,22}\/?/);
+                const t = (a.innerText || '').replace(/\s+/g, ' ').trim();
+                if (mv && t.length >= 8) out.push({ url: mv[0], title: t.slice(0, 60) });
+              }
+              return out;
+            }).catch(() => []);
+            const pick = links.find(x => !seenUrls.has(x.url) && classifyTitle(x.title) !== 'off_topic') || links.find(x => !seenUrls.has(x.url));
+            await sTab.close().catch(() => {});
+            if (pick) {
+              seenUrls.add(pick.url);
+              const remainSec = Math.max(20, Math.floor((deadlineMs - Date.now()) / 1000));
+              const res = await consumeOnTopicItem(ctx, pick.url, seed.topic, Math.min(115, remainSec));
+              if (seed.topic === 'weather') stats.watchedWeather++;
+              else stats.watchedSports++;
+              if (res.kind === 'video' && res.completed) stats.completedVideos++;
+              if (res.kind === 'article') stats.readArticles++;
+              if (stats.sampleWatched.length < 12) stats.sampleWatched.push(`[search:${seed.topic}/${res.kind}] ${pick.title.slice(0, 36)}`);
+            }
+          } catch {
+            await sTab.close().catch(() => {});
           }
         }
 
-        // 4. Scroll or reload homepage naturally to load fresh recommendations
-        if (round % 3 === 0) {
-          await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
-          await sleep(randInt(2000, 3500));
-        } else {
-          await page.evaluate(() => window.scrollBy({ top: 900, behavior: 'smooth' })).catch(() => {});
-          await sleep(randInt(2200, 4200));
+        // 5) Reload homepage fresh to pull a brand-new recommendation batch and verify & sweep again!
+        if (Date.now() < deadlineMs - 15000) {
+          stats.refreshes++;
+          await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 22000 }).catch(() => {});
+          await sleep(randInt(2000, 3200));
         }
       }
 
-      // Measure final homepage vertical purity after curation!
+      // Measure final homepage vertical purity after full bottom-to-top curation & refresh!
       await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
       await sleep(2200);
-      const finalCards = await scanFeedPurity();
-      const finalMatched = finalCards.filter(c => classifyTitle(c.title) !== 'off_topic' && classifyTitle(c.title) !== 'unknown').length;
+      await page.evaluate(() => window.scrollBy({ top: 900, behavior: 'smooth' })).catch(() => {});
+      await sleep(1400);
+      const finalCards = await scanAllFeedCards();
+      const finalMatched = finalCards.filter(c => {
+        const k = classifyTitle(c.title);
+        return k === 'weather' || k === 'sports';
+      }).length;
       stats.endPurityPct = finalCards.length ? Math.round((finalMatched / finalCards.length) * 100) : stats.startPurityPct;
     } finally {
       await ctx.close().catch(() => {});

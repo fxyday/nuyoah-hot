@@ -18,13 +18,14 @@ const SEEN_UPD_KEY = 'paper_story_seen_upd_v2';
 const CODE_SALT    = 'PA2026#K8M';
 
 export const TIER_SPECS = {
-  ONE:  { name: '单册 3D 绘本永久买断',               price: '¥2.9',  days: 0,   scopes: ['single'],    badge: '单册永久买断' },
-  M30:  { name: '月度试用会员（30 天畅读全部 50 册）',  price: '¥9.9',  days: 30,  scopes: ['*', 'story'], badge: '月度会员' },
-  Y365: { name: '年度畅读会员（365 天含期内上新）',     price: '¥29.9', days: 365, scopes: ['*', 'story'], badge: '年度会员' },
-  LIFE: { name: '永久买断（早鸟价 · 含后续全部上新）',  price: '¥39.9', days: 0,   scopes: ['*', 'story'], badge: '永久买断 · 含上新' },
+  ONE:   { name: '单册 3D 绘本永久买断',               price: '¥2.9',  days: 0,   scopes: ['single'],    badge: '单册永久买断' },
+  M30:   { name: '月度试用会员（30 天畅读全部 50 册）',  price: '¥9.9',  days: 30,  scopes: ['*', 'story'], badge: '月度会员' },
+  Y365:  { name: '年度畅读会员（365 天含期内上新）',     price: '¥29.9', days: 365, scopes: ['*', 'story'], badge: '年度会员' },
+  LIFE:  { name: '永久买断（早鸟价 · 含后续全部上新）',  price: '¥39.9', days: 0,   scopes: ['*', 'story'], badge: '永久买断 · 含上新' },
+  ADMIN: { name: '主理人全站管理权限（不限设备）',       price: '内部专用', days: 0, scopes: ['*', 'story'], badge: '主理人专属' },
   // 向下兼容旧版前缀
-  P50:  { name: '3D 绘本 50 册永久买断',              price: '¥39.9', days: 0,   scopes: ['story'],      badge: '50 册永久买断' },
-  H180: { name: '半年会员',                           price: '¥19.9', days: 180, scopes: ['story'],      badge: '半年会员' }
+  P50:   { name: '3D 绘本 50 册永久买断',              price: '¥39.9', days: 0,   scopes: ['story'],      badge: '50 册永久买断' },
+  H180:  { name: '半年会员',                           price: '¥19.9', days: 180, scopes: ['story'],      badge: '半年会员' }
 };
 
 export function computeChecksum(prefix, body) {
@@ -261,8 +262,14 @@ function injectStyles() {
     .pa-sub{font-size:12.5px;color:#6D6155;line-height:1.55}
     .pa-expired-alert{margin-top:8px;padding:8px 11px;border-radius:11px;background:#FFF3E0;border:1px solid #E4AF6A;color:#9A5216;font-size:12px;font-weight:700}
     .pa-tiers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
-    .pa-tier{border:1px solid #E3D8C6;border-radius:15px;padding:11px 11px;background:#FAF7F1;display:flex;flex-direction:column;gap:4px}
-    .pa-tier.hot{background:#FFFDF4;border:1.5px solid #C29656;box-shadow:0 6px 18px rgba(194,150,86,.18)}
+    .pa-tier{border:1.5px solid #E3D8C6;border-radius:15px;padding:11px 11px;background:#FAF7F1;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left;transition:all .16s ease;position:relative}
+    .pa-tier:hover{border-color:#B88B4A;transform:translateY(-1px)}
+    .pa-tier.selected{background:#F1F8F3;border:2px solid #1D4536;box-shadow:0 8px 20px rgba(29,69,54,.15)}
+    .pa-tier.hot:not(.selected){background:#FFFDF4;border-color:#D8B072}
+    .pa-tier-check{position:absolute;top:9px;right:10px;font-size:10.5px;font-weight:800;color:#FFFDF8;background:#1D4536;padding:1px 7px;border-radius:999px;display:none}
+    .pa-tier.selected .pa-tier-check{display:inline-block}
+    .pa-sel-tip{font-size:12px;font-weight:700;color:#1D4536;background:#EEF6F0;border:1px solid #B7D9C1;border-radius:10px;padding:7px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .pa-reset-btn{border:1px solid #D5C7B2;background:#FAF6EE;color:#6E5F50;padding:5px 10px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;margin-top:8px}
     .pa-tier-top{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
     .pa-tier strong{font-size:13px;color:#241D18}
     .pa-price{font-family:Georgia,serif;font-size:19px;font-weight:800;color:#B54334;white-space:nowrap}
@@ -320,24 +327,32 @@ export function openUnlockModal({ reason = '', itemKey = '', itemLabel = '', onU
       <h3 class="pa-title">解锁全部 50 册 3D 立体双语绘本</h3>
       <p class="pa-sub">${targetHint}</p>
       ${st.expired ? `<div class="pa-expired-alert">您之前的会员已到期，已自动切回前 3 册免费试用。可续费或直接升级早鸟永久买断！</div>` : ''}
-      <div class="pa-tiers">
-        <div class="pa-tier">
+      <div class="pa-tiers" id="paTierGrid">
+        <button type="button" class="pa-tier" data-tier="ONE">
+          <span class="pa-tier-check">✓ 已选</span>
           <div class="pa-tier-top"><strong>单册买断</strong><span class="pa-price">¥2.9</span></div>
-          <small>${itemLabel ? `永久解锁「${itemLabel}」这一册，支持逐册叠加购买` : '点选任意 1 册锁定绘本永久解锁，零门槛尝鲜'}</small>
-        </div>
-        <div class="pa-tier">
+          <small>${itemLabel ? `永久解锁「${itemLabel}」这一册，对应 ONE- 激活码` : '点选任意 1 册锁定绘本永久解锁，对应 ONE- 激活码'}</small>
+        </button>
+        <button type="button" class="pa-tier" data-tier="M30">
+          <span class="pa-tier-check">✓ 已选</span>
           <div class="pa-tier-top"><strong>月度试用</strong><span class="pa-price">¥9.9<span style="font-size:11px;font-weight:600;color:#786B5E;">/月</span></span></div>
-          <small>30 天畅读全部 50 册 3D 绘本 + 中英点读拼写 + 3D 动图保存</small>
-        </div>
-        <div class="pa-tier">
+          <small>30 天畅读全部 50 册 + 点读拼写 + 3D 动图，对应 M30- 激活码</small>
+        </button>
+        <button type="button" class="pa-tier" data-tier="Y365">
+          <span class="pa-tier-check">✓ 已选</span>
           <div class="pa-tier-top"><strong>年度畅读</strong><span class="pa-price">¥29.9<span style="font-size:11px;font-weight:600;color:#786B5E;">/年</span></span></div>
-          <small>365 天畅读全部 50 册 + 一年内持续上新绘本，日均不到 8 分钱</small>
-        </div>
-        <div class="pa-tier hot">
+          <small>365 天畅读全部 50 册 + 年内持续上新，对应 Y365- 激活码</small>
+        </button>
+        <button type="button" class="pa-tier hot selected" data-tier="LIFE">
+          <span class="pa-tier-check">✓ 已选</span>
           <span class="pa-hot-badge">前 100 单早鸟特惠 · 含后续全部上新</span>
           <div class="pa-tier-top"><strong>永久买断</strong><span class="pa-price">¥39.9<span class="pa-orig">¥59.9</span></span></div>
-          <small>一次性买断全部 50 册 + <b>后续所有新增 3D 绘本永久免费畅读</b>（100 单后恢复 ¥59.9）</small>
-        </div>
+          <small>一次性买断全部 50 册 + <b>后续全部上新免费畅读</b>，对应 LIFE- 激活码</small>
+        </button>
+      </div>
+      <div class="pa-sel-tip" id="paSelTip">
+        <span>当前选中：<strong>永久买断 ¥39.9（早鸟价）</strong></span>
+        <span>卡密格式：<code>LIFE-XXXXXX-XX</code></span>
       </div>
       <div class="pa-buyout-note">
         <strong>下单与使用须知：</strong><br/>
@@ -348,11 +363,12 @@ export function openUnlockModal({ reason = '', itemKey = '', itemLabel = '', onU
       <div style="display:grid;gap:7px;">
         <input type="text" id="paFamilyInput" class="pa-code-input" style="font-size:12.5px;text-transform:none;letter-spacing:0;padding:8px 11px;" maxlength="10" placeholder="选填：宝宝/家庭署名（如 糖豆一家，激活后展示在顶部）" />
         <div class="pa-code-row">
-          <input type="text" id="paCodeInput" class="pa-code-input" placeholder="输入激活码（ONE / M30 / Y365 / LIFE）" autocomplete="off" />
+          <input type="text" id="paCodeInput" class="pa-code-input" placeholder="输入永久买断激活码（LIFE-XXXXXX-XX）" autocomplete="off" />
           <button type="button" id="paRedeemBtn" class="pa-code-btn">立即激活</button>
         </div>
       </div>
       <div class="pa-msg" id="paCodeMsg"></div>
+      ${st.active ? `<button type="button" class="pa-reset-btn" id="paLogoutTestBtn">切换回未激活游客视图（便于测试）</button>` : ''}
     </div>
   `;
   document.body.appendChild(bg);
@@ -365,6 +381,46 @@ export function openUnlockModal({ reason = '', itemKey = '', itemLabel = '', onU
   const familyInput = bg.querySelector('#paFamilyInput');
   const msgEl = bg.querySelector('#paCodeMsg');
   const btn = bg.querySelector('#paRedeemBtn');
+  const selTip = bg.querySelector('#paSelTip');
+
+  const TIER_HINTS = {
+    ONE:  { label: '单册买断 ¥2.9',          fmt: 'ONE-XXXXXX-XX',  ph: '输入单册激活码（ONE-XXXXXX-XX）' },
+    M30:  { label: '月度试用 ¥9.9 / 月',     fmt: 'M30-XXXXXX-XX',  ph: '输入月度激活码（M30-XXXXXX-XX）' },
+    Y365: { label: '年度畅读 ¥29.9 / 年',    fmt: 'Y365-XXXXXX-XX', ph: '输入年度激活码（Y365-XXXXXX-XX）' },
+    LIFE: { label: '永久买断 ¥39.9（早鸟）', fmt: 'LIFE-XXXXXX-XX', ph: '输入永久买断激活码（LIFE-XXXXXX-XX）' }
+  };
+
+  function selectTier(tierKey) {
+    const info = TIER_HINTS[tierKey] || TIER_HINTS.LIFE;
+    bg.querySelectorAll('#paTierGrid .pa-tier').forEach(c => {
+      c.classList.toggle('selected', c.dataset.tier === tierKey);
+    });
+    if (selTip) {
+      selTip.innerHTML = `<span>当前选中：<strong>${info.label}</strong></span><span>卡密格式：<code>${info.fmt}</code></span>`;
+    }
+    input.placeholder = info.ph;
+  }
+
+  bg.querySelectorAll('#paTierGrid .pa-tier').forEach(card => {
+    card.addEventListener('click', () => {
+      selectTier(card.dataset.tier);
+      input.focus();
+    });
+  });
+
+  // 如果用户直接输入或粘贴某个前缀的卡密，自动联动高亮对应卡片
+  input.addEventListener('input', () => {
+    const pre = input.value.trim().toUpperCase().split('-')[0];
+    if (TIER_HINTS[pre]) selectTier(pre);
+  });
+
+  bg.querySelector('#paLogoutTestBtn')?.addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(ITEMS_KEY);
+    close();
+    onUnlocked?.({ ok: true, reset: true });
+    location.reload();
+  });
 
   async function submit() {
     btn.disabled = true; btn.textContent = '校验中…';

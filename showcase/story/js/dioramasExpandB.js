@@ -14,7 +14,7 @@ import {
   buildFernFrond, buildWildflower, buildSpokedWheel, buildBuntingString,
   buildOrigamiCloud, buildDetailWindow
 } from './papercraftHelpers.js';
-import { createFlowingWaterMesh } from './craftShaders.js';
+import { createFlowingWaterMesh, buildOrganicPapercraftBase } from './craftShaders.js';
 
 function buildDrinkingFawn(scale = 1, drinking = true) {
   const g = new THREE.Group();
@@ -101,24 +101,34 @@ function buildBluebellStem(scale = 1) {
 export function buildDeerForestBridgeDiorama() {
   const root = new THREE.Group();
 
-  // 左右林间苔藓草坡 + 斜穿书页的碧蓝折纸溪流
-  const bankL = buildFoldedTerrain(2.4, 2.7, 0.14, 0xbcd4a2, { amp: 0.06, seed: 1.2 });
-  bankL.position.set(-1.35, 0.07, 0);
-  const bankR = buildFoldedTerrain(2.4, 2.7, 0.14, 0xbcd4a2, { amp: 0.06, seed: 2.8 });
-  bankR.position.set(1.35, 0.07, 0);
+  // 左右有机剪纸苔藓草坡（彻底告别四方平板与窄缝！）+ 宽阔蜿蜒柔彩林间清溪
+  const bankL = buildOrganicPapercraftBase(1.18, 1.32, 0xa8c892, {
+    layers: 2, layerH: 0.06, lobeAmp: 0.10, seed: 3.71,
+    stepColors: [0xa6c690, 0xbcd8a4]
+  });
+  bankL.position.set(-1.52, 0, -0.04);
+  const bankR = buildOrganicPapercraftBase(1.18, 1.32, 0xa8c892, {
+    layers: 2, layerH: 0.06, lobeAmp: 0.10, seed: 3.79,
+    stepColors: [0xa6c690, 0xbcd8a4]
+  });
+  bankR.position.set(1.52, 0, 0.04);
   root.add(bankL, bankR);
 
-  // 动态流动碧蓝清澈溪流（GLSL 实时水波流向 + 阳光粼光）
-  const streamFlow = createFlowingWaterMesh(1.28, 2.86, {
-    deepColor: 0x3b8ea2,
-    shallowColor: 0x8cdde3,
-    foamColor: 0xeefbff,
-    flowX: 0.15,
-    flowZ: 1.0
+  // 宽阔柔美 S 形林间流动水彩清溪（完美衔接两岸、零突出边角！）
+  const streamFlow = createFlowingWaterMesh(2.05, 2.52, {
+    shape: 'curved-river', seed: 1.4, curveAmp: 0.22, riverWidth: 0.62,
+    deepColor: 0x7ac8d6, shallowColor: 0xc2eef4, foamColor: 0xf6feff,
+    amp: 0.010, flowX: 0.18, flowZ: 1.0
   });
-  streamFlow.mesh.rotation.y = 0.26;
-  streamFlow.mesh.position.set(-0.08, 0.085, 0);
+  streamFlow.mesh.position.set(-0.02, 0.062, 0);
   root.add(streamFlow.mesh);
+  // 溪流两岸错落润圆青苔溪石
+  [[-0.64, 0.09, 0.84, 0.15], [-0.52, 0.09, -0.78, 0.14], [0.58, 0.09, -0.68, 0.13], [0.76, 0.09, 0.88, 0.14]].forEach(([rx, ry, rz, rr]) => {
+    const st = new THREE.Mesh(new THREE.DodecahedronGeometry(rr, 0), paperMat(0xb6c6ae));
+    st.scale.set(1.25, 0.68, 0.95);
+    st.position.set(rx, ry, rz);
+    root.add(st);
+  });
 
   // 苔藓弯曲木板小拱桥（10 块弧形木板 + 两侧苔藓绿折纸垂瓣）
   const bridge = new THREE.Group();
@@ -213,16 +223,17 @@ export function buildTulipHollandDiorama() {
   lawn.position.set(0, 0.07, -0.46);
   const quay = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.15, 0.18), paperMat(0xeee2cc));
   quay.position.set(0, 0.075, 0.62);
-  const canalBase = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.06, 0.88), paperMat(0x5ea8be, { roughness: 0.35 }));
-  canalBase.position.set(0, 0.03, 1.12);
+  const canalBase = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.05, 0.88), paperMat(0xa6dce8, { roughness: 0.45 }));
+  canalBase.position.set(0, 0.025, 1.12);
   const canalFlow = createFlowingWaterMesh(5.06, 0.84, {
-    deepColor: 0x3888a4,
-    shallowColor: 0x8ad2e4,
-    foamColor: 0xeefaff,
+    deepColor: 0x88cade,
+    shallowColor: 0xc6eef6,
+    foamColor: 0xf7feff,
+    amp: 0.008,
     flowX: 1.0,
-    flowZ: 0.12
+    flowZ: 0.08
   });
-  canalFlow.mesh.position.set(0, 0.068, 1.12);
+  canalFlow.mesh.position.set(0, 0.062, 1.12);
   root.add(lawn, quay, canalBase, canalFlow.mesh);
 
   // 5 栋马卡龙阿姆斯特丹阶梯/钟形山墙运河排屋（每栋 3 层 7 扇精细白框窗 + 大门 + 红瓦顶）
@@ -530,8 +541,11 @@ export function buildPastelFerrisDiorama() {
 export function buildHerbApothecaryDiorama() {
   const root = new THREE.Group();
 
-  // 普罗旺斯石径花园底盘
-  const ground = buildFoldedTerrain(5.1, 2.8, 0.08, 0xeae2ce, { amp: 0.03, seed: 4.0 });
+  // 普罗旺斯有机剪纸石径花园底盘（告别四方平板！）
+  const ground = buildOrganicPapercraftBase(2.52, 1.38, 0xe8dfc8, {
+    layers: 2, layerH: 0.042, lobeAmp: 0.08, seed: 4.0,
+    stepColors: [0xe0d5bc, 0xefe7d4]
+  });
   root.add(ground);
 
   // 居中偏后普罗旺斯石墙香草小木屋（逐片桃粉陶瓦 + 烟囱 + 薄荷条纹遮阳棚 + 百叶窗 + 木门）
@@ -883,18 +897,22 @@ function makePalmTree(scale = 1, lean = 0.18) {
 export function buildDolphinLagoonDiorama() {
   const root = new THREE.Group();
 
-  // 流动海豚珊瑚礁薄荷碧海（GLSL 实时动态海浪与阳光波纹）
-  const seaBase = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.06, 2.85), paperMat(0x52a6b8));
-  seaBase.position.y = 0.03;
-  const lagoonFlow = createFlowingWaterMesh(5.24, 2.78, {
-    deepColor: 0x3596aa,
-    shallowColor: 0x8fe2ea,
-    foamColor: 0xf4fdff,
+  // 三层手工剪纸波浪轮廓薄荷碧海 + 柔彩流动海波（彻底告别机械方板！1:1 对标 cover-book-42.jpg）
+  const seaWaves = buildOrganicPapercraftBase(2.64, 1.44, 0x90d6e0, {
+    layers: 3, layerH: 0.028, lobeAmp: 0.095, seed: 4.2, segments: 28,
+    stepColors: [0x88d0dc, 0xa2dfe8, 0xbcebf0], layerShrink: 0.08, roughness: 0.55
+  });
+  const lagoonFlow = createFlowingWaterMesh(5.10, 2.74, {
+    shape: 'organic', seed: 4.2,
+    deepColor: 0x7acbd8,
+    shallowColor: 0xbef0f4,
+    foamColor: 0xf7feff,
+    amp: 0.011,
     flowX: 0.85,
     flowZ: 0.35
   });
-  lagoonFlow.mesh.position.y = 0.072;
-  root.add(seaBase, lagoonFlow.mesh);
+  lagoonFlow.mesh.position.y = 0.092;
+  root.add(seaWaves, lagoonFlow.mesh);
 
   // 左右两座多面体金沙珊瑚小岛 + 7 棵弯曲椰子树 + 五彩宽幅立体彩虹拱 + 3 朵折纸云
   const isle = new THREE.Group();

@@ -447,6 +447,7 @@
     import { mountPopupBook3D } from './js/popupBook3d.js';
     import { STORY_SERIES, STORY_CATEGORIES, AGE_TIERS, SALES_PLAN, LANG_META } from './js/storyData.js';
     import { createSpellingLab } from './js/spellingLab.js';
+    import { createBilingualSpeaker } from './js/speechHelper.js';
 
     const UNLOCK_KEY = 'popup_story_unlocked_v2';
     const STARS_KEY = 'popup_story_stars_v2';
@@ -486,94 +487,13 @@
       } catch {}
     }
 
-    // ===== 手机全端可用双引擎真人语音朗读（解决国内夸克/微信/Android WebView 无声痛点） =====
-    // 引擎 1：HTML5 <audio> 真人流式 TTS（有道中/英/日/法，国内免翻墙秒播、点击瞬间解锁音频通道）
-    // 引擎 2：原生 Web Speech API 离线兜底 + 强制防卡死保护计时器
-    const ttsAudio = new Audio();
-    ttsAudio.setAttribute('playsinline', '');
-    ttsAudio.preload = 'auto';
-    let speechFailTimer = null;
-
-    let cachedVoices = [];
-    function loadVoices() {
-      if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || [];
-    }
-    loadVoices();
-    if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = loadVoices;
-
-    function pickWarmVoice(langKey) {
-      const meta = LANG_META[langKey] || LANG_META.zh;
-      if (!cachedVoices.length) loadVoices();
-      for (const hint of meta.voiceHints) {
-        const hit = cachedVoices.find(v => v.name.toLowerCase().includes(hint.toLowerCase()));
-        if (hit) return hit;
-      }
-      const prefix = meta.code.split('-')[0].toLowerCase();
-      return cachedVoices.find(v => v.lang.toLowerCase().startsWith(prefix)) || null;
-    }
-
-    function fallbackWebSpeech(text, langKey, doneOnce, slow = false) {
-      if (!('speechSynthesis' in window)) { setTimeout(doneOnce, 900); return; }
-      try {
-        window.speechSynthesis.cancel();
-        const meta = LANG_META[langKey] || LANG_META.zh;
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = meta.code;
-        const v = pickWarmVoice(langKey);
-        if (v) u.voice = v;
-        u.rate = slow ? 0.66 : (langKey === 'zh' ? 0.90 : 0.88);
-        u.pitch = 1.04;
-        u.onend = doneOnce;
-        u.onerror = doneOnce;
-        window.speechSynthesis.speak(u);
-        // 安全兜底：防止部分手机浏览器 speechSynthesis 永远不触发 onend
-        clearTimeout(speechFailTimer);
-        speechFailTimer = setTimeout(doneOnce, Math.max(2400, text.length * 260));
-      } catch {
-        setTimeout(doneOnce, 900);
-      }
-    }
-
+    // ===== 中英双语真人语音朗读引擎（含多音字精准纠音，100% 对齐拼音） =====
+    const speaker = createBilingualSpeaker(LANG_META);
     function speakWarm(text, langKey = curLang, onEnd = null, opts = {}) {
-      const clean = String(text || '').trim();
-      if (!clean) { onEnd?.(); return; }
-      const slow = Boolean(opts?.slow);
-      clearTimeout(speechFailTimer);
-      try { ttsAudio.pause(); } catch {}
-      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch {} }
-
-      let finished = false;
-      const doneOnce = () => {
-        if (finished) return;
-        finished = true;
-        clearTimeout(speechFailTimer);
-        onEnd?.();
-      };
-
-      const meta = LANG_META[langKey] || LANG_META.zh;
-      const le = meta.youdaoLe || 'zh';
-      // 优先使用有道真人音频流，国内手机浏览器点击即出声；支持慢速跟读倍速调节
-      const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&le=${le}&type=2`;
-      ttsAudio.onended = doneOnce;
-      ttsAudio.onerror = () => fallbackWebSpeech(clean, langKey, doneOnce, slow);
-      ttsAudio.src = url;
-      ttsAudio.playbackRate = slow ? 0.72 : 1.0;
-      const playPromise = ttsAudio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => fallbackWebSpeech(clean, langKey, doneOnce, slow));
-      }
-      // 最多等待合理时长防止网络异常卡住队列
-      speechFailTimer = setTimeout(() => {
-        if (!finished && (ttsAudio.paused || ttsAudio.readyState < 2)) {
-          fallbackWebSpeech(clean, langKey, doneOnce, slow);
-        }
-      }, 3200);
+      speaker.speak(text, langKey, onEnd, opts);
     }
-
     function stopReading() {
-      clearTimeout(speechFailTimer);
-      try { ttsAudio.pause(); ttsAudio.currentTime = 0; } catch {}
-      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch {} }
+      speaker.stop();
     }
 
     function addStar(n = 1) {

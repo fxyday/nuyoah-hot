@@ -390,6 +390,7 @@
     import { mountPopupBook3D } from './js/popupBook3d.js';
     import { STORY_SERIES, AGE_TIERS, LANG_META } from './js/storyData.js';
     import { createSpellingLab } from './js/spellingLab.js';
+    import { createBilingualSpeaker } from './js/speechHelper.js';
 
     const params = new URLSearchParams(location.search);
     const packParam = (params.get('pack') || 'all').toLowerCase();
@@ -439,69 +440,9 @@
       } catch {}
     }
 
-    const ttsAudio = new Audio();
-    ttsAudio.setAttribute('playsinline', '');
-    ttsAudio.preload = 'auto';
-    let speechFailTimer = null;
-    let cachedVoices = [];
-    function loadVoices() {
-      if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || [];
-    }
-    loadVoices();
-    if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = loadVoices;
-
-    function pickWarmVoice(langKey) {
-      const meta = LANG_META[langKey] || LANG_META.zh;
-      if (!cachedVoices.length) loadVoices();
-      for (const hint of meta.voiceHints) {
-        const hit = cachedVoices.find(v => v.name.toLowerCase().includes(hint.toLowerCase()));
-        if (hit) return hit;
-      }
-      const prefix = meta.code.split('-')[0].toLowerCase();
-      return cachedVoices.find(v => v.lang.toLowerCase().startsWith(prefix)) || null;
-    }
-
-    function fallbackWebSpeech(text, langKey, doneOnce, slow = false) {
-      if (!('speechSynthesis' in window)) { setTimeout(doneOnce, 900); return; }
-      try {
-        window.speechSynthesis.cancel();
-        const meta = LANG_META[langKey] || LANG_META.zh;
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = meta.code;
-        const v = pickWarmVoice(langKey);
-        if (v) u.voice = v;
-        u.rate = slow ? 0.66 : (langKey === 'zh' ? 0.90 : 0.88);
-        u.pitch = 1.04;
-        u.onend = doneOnce; u.onerror = doneOnce;
-        window.speechSynthesis.speak(u);
-        clearTimeout(speechFailTimer);
-        speechFailTimer = setTimeout(doneOnce, Math.max(2400, text.length * 260));
-      } catch { setTimeout(doneOnce, 900); }
-    }
-
+    const speaker = createBilingualSpeaker(LANG_META);
     function speakWarm(text, langKey = curLang, onEnd = null, opts = {}) {
-      const clean = String(text || '').trim();
-      if (!clean) { onEnd?.(); return; }
-      const slow = Boolean(opts?.slow);
-      clearTimeout(speechFailTimer);
-      try { ttsAudio.pause(); } catch {}
-      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch {} }
-      let finished = false;
-      const doneOnce = () => {
-        if (finished) return;
-        finished = true; clearTimeout(speechFailTimer); onEnd?.();
-      };
-      const meta = LANG_META[langKey] || LANG_META.zh;
-      const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&le=${meta.youdaoLe}&type=2`;
-      ttsAudio.onended = doneOnce;
-      ttsAudio.onerror = () => fallbackWebSpeech(clean, langKey, doneOnce, slow);
-      ttsAudio.src = url;
-      ttsAudio.playbackRate = slow ? 0.72 : 1.0;
-      const p = ttsAudio.play();
-      if (p && typeof p.catch === 'function') p.catch(() => fallbackWebSpeech(clean, langKey, doneOnce, slow));
-      speechFailTimer = setTimeout(() => {
-        if (!finished && (ttsAudio.paused || ttsAudio.readyState < 2)) fallbackWebSpeech(clean, langKey, doneOnce, slow);
-      }, 3200);
+      speaker.speak(text, langKey, onEnd, opts);
     }
 
     function addStar(n = 1) {

@@ -16,7 +16,7 @@ import {
   buildSteamRibbon, buildFairyLightString, buildOrigamiCloud, buildDetailWindow,
   buildCrescentMoon
 } from './papercraftHelpers.js';
-import { createFluidFlameCluster } from './craftShaders.js';
+import { createFluidFlameCluster, buildOrganicPapercraftBase } from './craftShaders.js';
 
 function makeSculptedStrawberry(scale = 1) {
   const g = new THREE.Group();
@@ -43,8 +43,11 @@ function makeSculptedStrawberry(scale = 1) {
 export function buildStrawberryPicnicDiorama() {
   const root = new THREE.Group();
 
-  // 奶油暖纸折叠地形底板（横跨左右书页 5.2×2.8）
-  const base = buildFoldedTerrain(5.2, 2.8, 0.09, 0xf3e8d2, { amp: 0.04, seed: 2.1 });
+  // 有机多层奶油暖纸地形底盘（告别四方平板！）
+  const base = buildOrganicPapercraftBase(2.56, 1.40, 0xf3e8d2, {
+    layers: 2, layerH: 0.045, lobeAmp: 0.085, seed: 3.1,
+    stepColors: [0xeadcc2, 0xf7efe0]
+  });
   root.add(base);
 
   // 右后方精致白色木栅栏（13 根尖顶木桩 + 双横木）
@@ -575,8 +578,11 @@ export function buildFoxMushroomTeaDiorama() {
 export function buildGingerbreadCocoaDiorama() {
   const root = new THREE.Group();
 
-  // 波浪边奶油雪地底盘
-  const icing = buildFoldedTerrain(5.3, 2.9, 0.08, 0xfffaf2, { amp: 0.03, seed: 3.4 });
+  // 波浪边有机剪纸奶油糖霜雪地底盘
+  const icing = buildOrganicPapercraftBase(2.58, 1.42, 0xfffaf2, {
+    layers: 2, layerH: 0.042, lobeAmp: 0.09, seed: 3.4,
+    stepColors: [0xf7efe2, 0xfffdf8]
+  });
   root.add(icing);
 
   // 左侧精雕姜饼屋（鱼鳞糖饼瓦片屋顶 + 老虎天窗 + 糖霜屋檐花边 + 多格糖果窗 + 拱门）
@@ -748,8 +754,11 @@ export function buildGingerbreadCocoaDiorama() {
 export function buildMermaidShellDiorama() {
   const root = new THREE.Group();
 
-  // 暖沙海底多面体底盘（5.4 × 2.9 铺满双页）
-  const sand = buildFoldedTerrain(5.3, 2.75, 0.10, 0xeedcb8, { amp: 0.045, seed: 5.2 });
+  // 有机多面体暖沙海底轮廓底盘
+  const sand = buildOrganicPapercraftBase(2.58, 1.40, 0xeedcb8, {
+    layers: 2, layerH: 0.048, lobeAmp: 0.09, seed: 3.5,
+    stepColors: [0xe6d2aa, 0xf4e4c4]
+  });
   root.add(sand);
 
   // 前景连续无断层折纸锯齿海浪带（左右翻卷浪花衔接紧密，零空洞零生硬方条！）
@@ -928,25 +937,30 @@ export function buildMermaidShellDiorama() {
 export function buildStarlightCampDiorama() {
   const root = new THREE.Group();
 
-  // 阶梯状折纸青草山谷地形（左侧阶梯坡台）
-  const valley = buildFoldedTerrain(5.3, 2.85, 0.12, 0xb6d6ad, { amp: 0.05, seed: 6.1 });
+  // 三层有机梯级剪纸青草山谷地形（彻底告别四方平板与营地越界！1:1 对标 cover-book-36.jpg）
+  const valley = buildOrganicPapercraftBase(2.60, 1.44, 0xa8cca2, {
+    layers: 3, layerH: 0.044, lobeAmp: 0.09, seed: 3.6, segments: 24,
+    stepColors: [0xa0c69a, 0xb6d6ad, 0xc8e2bc], layerShrink: 0.09
+  });
   root.add(valley);
-  // 左侧 3 层折纸坡地台阶
+  // 左侧 3 层自然折纸阶梯缓坡（严密收束在底盘以内！）
   for (let s = 0; s < 3; s++) {
-    const step = new THREE.Mesh(new THREE.BoxGeometry(1.45 - s * 0.25, 0.08, 1.35 - s * 0.22), paperMat(s % 2 ? 0xa5cca0 : 0xc4e0b8));
-    step.position.set(-1.85 - s * 0.12, 0.14 + s * 0.07, 0.35 - s * 0.18);
-    step.rotation.y = 0.15;
+    const step = new THREE.Mesh(new THREE.CylinderGeometry(0.68 - s * 0.14, 0.74 - s * 0.14, 0.06, 7), paperMat(s % 2 ? 0xa5cca0 : 0xc4e0b8));
+    step.scale.set(1.25, 1, 0.82);
+    step.position.set(-1.58 - s * 0.08, 0.14 + s * 0.055, 0.18 - s * 0.10);
     root.add(step);
   }
-  // 浅暖草坪营地圆坪
-  const clearing = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.68, 0.04, 14), paperMat(0xdce6c0));
-  clearing.position.set(0.05, 0.13, 0.15);
+  // 浅暖草坪营地圆坪（精准收缩至底盘中央安全区，100% 零超出草地边缘！）
+  const clearing = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.14, 0.036, 16), paperMat(0xdce6c0));
+  clearing.scale.set(1.18, 1, 0.84);
+  clearing.position.set(0.12, 0.142, 0.08);
   root.add(clearing);
 
-  // 中央奶油橘红条纹印第安尖顶帐篷（掀开双门帘 + 暖光内里 + 交叉木杆顶）
+  // 中央奶油橘红条纹印第安尖顶帐篷（100% 稳座草坪圆坪内部！）
   const camp = new THREE.Group();
-  camp.position.set(-0.36, 0.14, -0.06);
+  camp.position.set(-0.28, 0.155, -0.06);
   camp.rotation.y = 0.22;
+  camp.scale.setScalar(0.92);
   const tent = new THREE.Mesh(new THREE.ConeGeometry(0.86, 1.34, 8), paperMat(0xf8eedc));
   tent.position.y = 0.67;
   camp.add(tent);
@@ -1020,15 +1034,15 @@ export function buildStarlightCampDiorama() {
   fire.add(campFlame.group);
   forest.add(fire);
 
-  // 两根营地大原木座 + 铺路石 + 彩色小花
-  [[0.32, 0.21, 0.86, 0.6], [1.38, 0.21, 0.30, -0.8]].forEach(([lx, ly, lz, ry]) => {
-    const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.56, 7), paperMat(0xa8784e));
+  // 两根营地大原木座 + 铺路石 + 彩色小花（全部内收于草坪底盘边界之内！）
+  [[0.26, 0.21, 0.68, 0.6], [1.28, 0.21, 0.22, -0.8]].forEach(([lx, ly, lz, ry]) => {
+    const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.52, 7), paperMat(0xa8784e));
     lg.rotation.z = Math.PI / 2;
     lg.rotation.y = ry;
     lg.position.set(lx, ly, lz);
     forest.add(lg);
   });
-  [[-0.32, 0.14, 0.82], [-0.46, 0.14, 1.08], [1.62, 0.14, 0.86], [1.88, 0.14, 0.62]].forEach(([fx, fy, fz], i) => {
+  [[-0.24, 0.15, 0.66], [-0.36, 0.15, 0.88], [1.46, 0.15, 0.68], [1.68, 0.15, 0.44]].forEach(([fx, fy, fz], i) => {
     if (i < 2) {
       const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.04, 6), paperMat(0xdfd2bc));
       pad.position.set(fx, fy, fz);

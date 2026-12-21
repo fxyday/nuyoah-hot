@@ -15,7 +15,8 @@ import {
   buildStar5, buildLayeredPine, buildDetailWindow, buildSpokedWheel, buildGablePrism
 } from './papercraftHelpers.js';
 import {
-  craftPaperMat, createFluidFlameCluster, createSoftSteamColumn, buildBeveledBlock, getKilnBrickTexture
+  craftPaperMat, createFluidFlameCluster, createSoftSteamColumn, buildBeveledBlock, getKilnBrickTexture,
+  createFlowingWaterMesh, buildOrganicPapercraftBase
 } from './craftShaders.js';
 
 function flatMat(color, opts = {}) {
@@ -203,16 +204,23 @@ export function buildSteamTrainDiorama() {
 export function buildHotAirBalloonDiorama() {
   const root = new THREE.Group();
 
-  // 1. 两侧层叠梯田绿丘山谷 + 中央晴蓝溪流 + 拱形石桥 + 小径 + 森林树与5朵浮云
+  // 1. 两侧有机剪纸梯田绿丘山谷 + 宽阔柔彩蜿蜒晴蓝溪流 + 拱形石桥 + 小径 + 森林树与5朵浮云
   const valley = new THREE.Group();
-  const river = buildFoldedTerrain(1.26, 2.75, 0x6cb8cc, 0.05, 5, 8, 14);
-  river.position.set(0, 0.02, 0.05);
-  valley.add(river);
+  const riverFlow = createFlowingWaterMesh(1.96, 2.52, {
+    shape: 'curved-river', seed: 1.4, curveAmp: 0.16, riverWidth: 0.58,
+    deepColor: 0x76c6d6, shallowColor: 0xc0eef4, foamColor: 0xf6feff,
+    amp: 0.010, flowX: 0.1, flowZ: 1.0
+  });
+  riverFlow.mesh.position.set(0, 0.052, 0.02);
+  valley.add(riverFlow.mesh);
 
-  // 左右梯田绿坡
+  // 左右有机层叠梯田绿坡（告别生硬四方草块！）
   [-1, 1].forEach((side, si) => {
-    const bank = buildFoldedTerrain(2.05, 2.75, si === 0 ? 0x82ae64 : 0x8bb66c, 0.08, 7, 7, 14 + si);
-    bank.position.set(side * 1.52, 0.06, 0.05);
+    const bank = buildOrganicPapercraftBase(1.12, 1.32, si === 0 ? 0x82ae64 : 0x8bb66c, {
+      layers: 2, layerH: 0.055, lobeAmp: 0.095, seed: 1.4 + si * 1.1,
+      stepColors: si === 0 ? [0x7da95e, 0x92bc72] : [0x84b066, 0x99c47a]
+    });
+    bank.position.set(side * 1.56, 0, 0.02);
     valley.add(bank);
     // 3 层阶梯山丘
     for (let t = 0; t < 3; t++) {
@@ -304,6 +312,7 @@ export function buildHotAirBalloonDiorama() {
     root,
     animRefs: {
       onTick(t) {
+        riverFlow.update(t);
         balloon.position.y = 1.14 + Math.sin(t * 1.35) * 0.14;
         balloon.rotation.y = Math.sin(t * 0.55) * 0.24;
         burnerFlame.update(t);
@@ -442,7 +451,10 @@ export function buildCoralSubmarineDiorama() {
 
   // 1. 宽展孔雀蓝多阶层海底珊瑚台地（4 座阶梯珊瑚礁岛环绕中央潜艇海沟）
   const reefGrp = new THREE.Group();
-  reefGrp.add(buildFoldedTerrain(5.1, 2.8, 0x458b98, 0.05, 10, 7, 16));
+  reefGrp.add(buildOrganicPapercraftBase(2.54, 1.38, 0x6ab4c0, {
+    layers: 2, layerH: 0.042, lobeAmp: 0.095, seed: 1.6,
+    stepColors: [0x64aebc, 0x82c8d2]
+  }));
 
   function buildBranchCoral(col, sc = 1) {
     const g = new THREE.Group();

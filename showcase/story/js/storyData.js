@@ -101,8 +101,8 @@ export const STORY_SERIES = [
       fr: ['Tourne, tourne, joli soleil doré.', 'Douce lune crème dans les nuages bleus.', 'Les étoiles roses tournent tout doucement.']
     },
     objects: {
-      house: { zh:{word:'暖木太阳月亮床铃',tip:'缓慢旋转的浅枫木柔彩床铃，太阳公公和云朵陪伴宝宝追视！'}, en:{word:'Pastel Sun Mobile',tip:'Slowly turning maple wood mobile with sun, moon, and clouds.'}, ja:{word:'木製メリー',tip:'ゆっくり回るやさしい色の太陽と月のメリーだよ。'}, fr:{word:'Mobile en Bois Doux',tip:'Un mobile pastel en bois clair qui tourne doucement.'} },
-      garden: { zh:{word:'奶油花瓣云朵底盘',tip:'层层叠叠的奶油白与鹅黄色花瓣托盘，温柔呵护宝宝目光。'}, en:{word:'Buttercream Petal Base',tip:'Soft layered cream and butter-yellow scalloped base.'}, ja:{word:'クリーム花びら土台',tip:'やさしいクリーム色の花びらトレイだよ。'}, fr:{word:'Socle Pétales Crème',tip:'Des pétales crème et jaune doux pour apaiser le regard.'} }
+      house: { zh:{word:'暖木太阳月亮床铃',pinyin:'nuǎn mù tài yáng yuè liang chuáng líng',tip:'缓慢旋转的浅枫木柔彩床铃，太阳公公和云朵陪伴宝宝追视！'}, en:{word:'Pastel Sun Mobile',tip:'Slowly turning maple wood mobile with sun, moon, and clouds.'}, ja:{word:'木製メリー',tip:'ゆっくり回るやさしい色の太陽と月のメリーだよ。'}, fr:{word:'Mobile en Bois Doux',tip:'Un mobile pastel en bois clair qui tourne doucement.'} },
+      garden: { zh:{word:'奶油花瓣云朵底盘',pinyin:'nǎi yóu huā bàn yún duǒ dǐ pán',tip:'层层叠叠的奶油白与鹅黄色花瓣托盘，温柔呵护宝宝目光。'}, en:{word:'Buttercream Petal Base',tip:'Soft layered cream and butter-yellow scalloped base.'}, ja:{word:'クリーム花びら土台',tip:'やさしいクリーム色の花びらトレイだよ。'}, fr:{word:'Socle Pétales Crème',tip:'Des pétales crème et jaune doux pour apaiser le regard.'} }
     }
   },
   {
@@ -136,8 +136,8 @@ export const STORY_SERIES = [
       fr: ['Petite baleine bleu ciel au ventre crème.', 'Plouf, plouf, jolies gouttes pastel !', 'Elle se balance sur les vagues douces.']
     },
     objects: {
-      house: { zh:{word:'晴空蓝微笑小鲸鱼',tip:'蓝背白肚、顶着三颗弹跳彩珠的大眼睛微笑鲸鱼。'}, en:{word:'Sky-Blue Whale',tip:'Joyful pastel blue whale spouting bouncing pastel drops.'}, ja:{word:'そらいろクジラ',tip:'かわいい水玉がはずむ笑顔のクジラ。'}, fr:{word:'Baleine Bleu Ciel',tip:'Une baleine bleu ciel aux gouttes pastel.'} },
-      garden: { zh:{word:'薄荷海浪圆盘',tip:'四层薄荷青与奶油白交替的柔和波浪底托。'}, en:{word:'Mint Wave Base',tip:'Soft alternating mint-blue and cream wave rings.'}, ja:{word:'ミント色の波もよう',tip:'水色とクリーム色のやさしい波の輪。'}, fr:{word:'Vagues Menthe & Crème',tip:'Des vagues rondes bleu menthe et crème.'} }
+      house: { zh:{word:'晴空蓝微笑小鲸鱼',pinyin:'qíng kōng lán wēi xiào xiǎo jīng yú',tip:'蓝背白肚、顶着三颗弹跳彩珠的大眼睛微笑鲸鱼。'}, en:{word:'Sky-Blue Whale',tip:'Joyful pastel blue whale spouting bouncing pastel drops.'}, ja:{word:'そらいろクジラ',tip:'かわいい水玉がはずむ笑顔のクジラ。'}, fr:{word:'Baleine Bleu Ciel',tip:'Une baleine bleu ciel aux gouttes pastel.'} },
+      garden: { zh:{word:'薄荷海浪圆盘',pinyin:'bò he hǎi làng yuán pán',tip:'四层薄荷青与奶油白交替的柔和波浪底托。'}, en:{word:'Mint Wave Base',tip:'Soft alternating mint-blue and cream wave rings.'}, ja:{word:'ミント色の波もよう',tip:'水色とクリーム色のやさしい波の輪。'}, fr:{word:'Vagues Menthe & Crème',tip:'Des vagues rondes bleu menthe et crème.'} }
     }
   },
   {
@@ -207,8 +207,8 @@ export const STORY_SERIES = [
       fr: ['Balançons, balançons le petit ourson miel.', 'Oreilles rondes, ventre crème et ruban rose.', 'Touche doucement pour entendre la petite note !']
     },
     objects: {
-      house: { zh:{word:'蜂蜜不倒翁小熊',tip:'左右轻轻摇摆的暖蜜糖棕圆耳小熊，点一下听叮咚声！'}, en:{word:'Honey Tumbler Bear',tip:'Gentle swaying honey-brown bear with pastel bow and chime.'}, ja:{word:'ゆらゆら蜂蜜クマさん',tip:'左右に揺れるやさしい蜂蜜色のクマさん。'}, fr:{word:'L’Ourson Culbuto Miel',tip:'Un petit ourson couleur miel qui se balance.'} },
-      garden: { zh:{word:'马卡龙木质积木台',tip:'由奶黄、樱粉、薄荷与晴空蓝拼成的温润原木积木底盘。'}, en:{word:'Pastel Wood Blocks',tip:'Warm wooden blocks in butter yellow, pink, mint, and sky blue.'}, ja:{word:'パステル積木の土台',tip:'やさしいパステル色の木製つみき台だよ。'}, fr:{word:'Cubes en Bois Pastel',tip:'Un plateau en cubes de bois aux tons pastel.'} }
+      house: { zh:{word:'蜂蜜不倒翁小熊',pinyin:'fēng mì bù dǎo wēng xiǎo xióng',tip:'左右轻轻摇摆的暖蜜糖棕圆耳小熊，点一下听叮咚声！'}, en:{word:'Honey Tumbler Bear',tip:'Gentle swaying honey-brown bear with pastel bow and chime.'}, ja:{word:'ゆらゆら蜂蜜クマさん',tip:'左右に揺れるやさしい蜂蜜色のクマさん。'}, fr:{word:'L’Ourson Culbuto Miel',tip:'Un petit ourson couleur miel qui se balance.'} },
+      garden: { zh:{word:'马卡龙木质积木台',pinyin:'mǎ kǎ lóng mù zhì jī mù tái',tip:'由奶黄、樱粉、薄荷与晴空蓝拼成的温润原木积木底盘。'}, en:{word:'Pastel Wood Blocks',tip:'Warm wooden blocks in butter yellow, pink, mint, and sky blue.'}, ja:{word:'パステル積木の土台',tip:'やさしいパステル色の木製つみき台だよ。'}, fr:{word:'Cubes en Bois Pastel',tip:'Un plateau en cubes de bois aux tons pastel.'} }
     }
   },
   {
@@ -242,8 +242,8 @@ export const STORY_SERIES = [
       fr: ['Remonte la clé dorée : le chapiteau rayé rose et ivoire tourne doucement.', 'Six petits chevaux sculptés dansent sur un air de valse joyeux.', 'Quatre lanternes dorées éclairent les roses sur les pages crème.']
     },
     objects: {
-      house: { zh:{word:'八音盒旋转木马',tip:'12 瓣粉白条纹顶棚与 6 匹精雕奔跑木马！'}, en:{word:'Music Carousel',tip:'12-wedge striped canopy with six sculpted galloping ponies.'}, ja:{word:'回転木馬',tip:'12枚のしま屋根と6頭の精巧な木馬だよ。'}, fr:{word:'Le Carrousel',tip:'Un chapiteau rayé et six chevaux sculptés.'} },
-      garden: { zh:{word:'复古路灯与玫瑰花床',tip:'四角暖光路灯与阶梯旁的柔软樱粉玫瑰。'}, en:{word:'Lanterns & Roses',tip:'Warm park lanterns glowing next to blush paper roses.'}, ja:{word:'街灯とバラ',tip:'あたたかい街灯とピンクのバラの花だん。'}, fr:{word:'Lanternes et Roses',tip:'Quatre lanternes dorées et des roses tendres.'} }
+      house: { zh:{word:'八音盒旋转木马',pinyin:'bā yīn hé xuán zhuǎn mù mǎ',tip:'12 瓣粉白条纹顶棚与 6 匹精雕奔跑木马！'}, en:{word:'Music Carousel',tip:'12-wedge striped canopy with six sculpted galloping ponies.'}, ja:{word:'回転木馬',tip:'12枚のしま屋根と6頭の精巧な木馬だよ。'}, fr:{word:'Le Carrousel',tip:'Un chapiteau rayé et six chevaux sculptés.'} },
+      garden: { zh:{word:'复古路灯与玫瑰花床',pinyin:'fù gǔ lù dēng yǔ méi guī huā chuáng',tip:'四角暖光路灯与阶梯旁的柔软樱粉玫瑰。'}, en:{word:'Lanterns & Roses',tip:'Warm park lanterns glowing next to blush paper roses.'}, ja:{word:'街灯とバラ',tip:'あたたかい街灯とピンクのバラの花だん。'}, fr:{word:'Lanternes et Roses',tip:'Quatre lanternes dorées et des roses tendres.'} }
     }
   },
   {
@@ -277,8 +277,8 @@ export const STORY_SERIES = [
       fr: ['Dans la serre dorée à trois ailes, une lanterne éclaire les roses.', 'Monte trois marches ivoire par les portes ouvertes vers le jardin fleuri.', 'Les vignes émeraude grimpent le long des vitres parmi les fleurs douces.']
     },
     objects: {
-      glasshouse: { zh:{word:'三翼拱形玻璃花房',tip:'中央八角主穹顶搭配左右双翼玻璃花廊。'}, en:{word:'Victorian Glasshouse',tip:'Octagonal central dome with arched wings and open doors.'}, ja:{word:'ガラス花房',tip:'八角ドームと両翼のアーチ廊下をもつ温室。'}, fr:{word:'La Serre Vitrée',tip:'Un dôme octogonal et deux ailes vitrées.'} },
-      flowers: { zh:{word:'重瓣玫瑰与青碧藤蔓',tip:'樱花粉、黎明金与柿橘色的圆润重瓣玫瑰。'}, en:{word:'Roses & Vines',tip:'Layered blush-pink, dawn-gold, and persimmon rose beds.'}, ja:{word:'バラとツタ',tip:'ふっくらした重なりのバラと緑のツタ。'}, fr:{word:'Roses et Vignes',tip:'Des roses en couches douces et des vignes vertes.'} }
+      glasshouse: { zh:{word:'三翼拱形玻璃花房',pinyin:'sān yì gǒng xíng bō li huā fáng',tip:'中央八角主穹顶搭配左右双翼玻璃花廊。'}, en:{word:'Victorian Glasshouse',tip:'Octagonal central dome with arched wings and open doors.'}, ja:{word:'ガラス花房',tip:'八角ドームと両翼のアーチ廊下をもつ温室。'}, fr:{word:'La Serre Vitrée',tip:'Un dôme octogonal et deux ailes vitrées.'} },
+      flowers: { zh:{word:'重瓣玫瑰与青碧藤蔓',pinyin:'chóng bàn méi guī yǔ qīng bì téng màn',tip:'樱花粉、黎明金与柿橘色的圆润重瓣玫瑰。'}, en:{word:'Roses & Vines',tip:'Layered blush-pink, dawn-gold, and persimmon rose beds.'}, ja:{word:'バラとツタ',tip:'ふっくらした重なりのバラと緑のツタ。'}, fr:{word:'Roses et Vignes',tip:'Des roses en couches douces et des vignes vertes.'} }
     }
   },
   {
@@ -312,8 +312,8 @@ export const STORY_SERIES = [
       fr: ['Des briques chaudes forment une arche autour d’une flamme dorée.', 'Une plante verte et une tasse crème reposent sur le manteau en bois.', 'Écoute une douce histoire au coin du feu avant de dormir.']
     },
     objects: {
-      house: { zh:{word:'红砖拱门壁炉',tip:'11 块楔形红砖砌成的拱形炉膛与暖光火焰。'}, en:{word:'Brick Arch Hearth',tip:'Stacked terracotta bricks with warm firelight and mantel mug.'}, ja:{word:'赤レンガの暖炉',tip:'レンガを積んだアーチとあたたかい炎。'}, fr:{word:'La Cheminée',tip:'Une cheminée en briques rouges toute chaude.'} },
-      props: { zh:{word:'书页旁劈柴木堆',tip:'整齐码在奶油书页上的微缩木柴。'}, en:{word:'Stacked Firewood',tip:'Miniature split logs stacked neatly on the cream page.'}, ja:{word:'まきの束',tip:'ページの上に積まれた小さな薪。'}, fr:{word:'Les Bûches',tip:'Des petites bûches posées sur la page.'} }
+      house: { zh:{word:'红砖拱门壁炉',pinyin:'hóng zhuān gǒng mén bì lú',tip:'11 块楔形红砖砌成的拱形炉膛与暖光火焰。'}, en:{word:'Brick Arch Hearth',tip:'Stacked terracotta bricks with warm firelight and mantel mug.'}, ja:{word:'赤レンガの暖炉',tip:'レンガを積んだアーチとあたたかい炎。'}, fr:{word:'La Cheminée',tip:'Une cheminée en briques rouges toute chaude.'} },
+      props: { zh:{word:'书页旁劈柴木堆',pinyin:'shū yè páng pī chái mù duī',tip:'整齐码在奶油书页上的微缩木柴。'}, en:{word:'Stacked Firewood',tip:'Miniature split logs stacked neatly on the cream page.'}, ja:{word:'まきの束',tip:'ページの上に積まれた小さな薪。'}, fr:{word:'Les Bûches',tip:'Des petites bûches posées sur la page.'} }
     }
   },
   {
@@ -347,10 +347,10 @@ export const STORY_SERIES = [
       fr: ['Ouvre le livre vert forêt : un petit cottage brille au soleil.', 'Un oiseau bleu chante sur le toit près du grand chêne.', 'Des fenêtres dorées éclairent le joli potager de carottes.']
     },
     objects: {
-      cottage: { zh:{word:'红瓦小木屋',tip:'7 层红瓦与半木结构暖光小屋。'}, en:{word:'Red-Tiled Cottage',tip:'7-row shingled timber cottage with glowing windows.'}, ja:{word:'赤い屋根の小屋',tip:'あたたかい窓のある木造小屋。'}, fr:{word:'Le Cottage',tip:'Une maison aux tuiles rouges.'} },
-      bird: { zh:{word:'屋脊小青鸟',tip:'停在红瓦屋脊上轻轻扇动翅膀的小青鸟。'}, en:{word:'Roof Bluebird',tip:'A little bluebird fluttering on the roof ridge.'}, ja:{word:'屋根の青い鳥',tip:'屋根の上で歌う小さな青い鳥。'}, fr:{word:'L’Oiseau Bleu',tip:'Un petit oiseau perché sur le toit.'} },
-      tree: { zh:{word:'层叠大橡树',tip:'撑开三层嫩绿树冠投下午后斜影的橡树。'}, en:{word:'Layered Oak Tree',tip:'Three-tier green oak casting soft afternoon shadows.'}, ja:{word:'大きな樫の木',tip:'やさしい木陰をつくる大きな木。'}, fr:{word:'Le Grand Chêne',tip:'Un grand chêne à l’ombre douce.'} },
-      garden: { zh:{word:'胡萝卜小菜园',tip:'弯曲篱笆里种满胡萝卜与小花的菜园。'}, en:{word:'Carrot Garden',tip:'Fresh carrots and flowers behind the curved fence.'}, ja:{word:'ニンジン菜園',tip:'さくの中にニンジンが育つ小さな菜園。'}, fr:{word:'Le Potager',tip:'Un potager de carottes et de fleurs.'} }
+      cottage: { zh:{word:'红瓦小木屋',pinyin:'hóng wǎ xiǎo mù wū',tip:'7 层红瓦与半木结构暖光小屋。'}, en:{word:'Red-Tiled Cottage',tip:'7-row shingled timber cottage with glowing windows.'}, ja:{word:'赤い屋根の小屋',tip:'あたたかい窓のある木造小屋。'}, fr:{word:'Le Cottage',tip:'Une maison aux tuiles rouges.'} },
+      bird: { zh:{word:'屋脊小青鸟',pinyin:'wū jǐ xiǎo qīng niǎo',tip:'停在红瓦屋脊上轻轻扇动翅膀的小青鸟。'}, en:{word:'Roof Bluebird',tip:'A little bluebird fluttering on the roof ridge.'}, ja:{word:'屋根の青い鳥',tip:'屋根の上で歌う小さな青い鳥。'}, fr:{word:'L’Oiseau Bleu',tip:'Un petit oiseau perché sur le toit.'} },
+      tree: { zh:{word:'层叠大橡树',pinyin:'céng dié dà xiàng shù',tip:'撑开三层嫩绿树冠投下午后斜影的橡树。'}, en:{word:'Layered Oak Tree',tip:'Three-tier green oak casting soft afternoon shadows.'}, ja:{word:'大きな樫の木',tip:'やさしい木陰をつくる大きな木。'}, fr:{word:'Le Grand Chêne',tip:'Un grand chêne à l’ombre douce.'} },
+      garden: { zh:{word:'胡萝卜小菜园',pinyin:'hú luó bo xiǎo cài yuán',tip:'弯曲篱笆里种满胡萝卜与小花的菜园。'}, en:{word:'Carrot Garden',tip:'Fresh carrots and flowers behind the curved fence.'}, ja:{word:'ニンジン菜園',tip:'さくの中にニンジンが育つ小さな菜園。'}, fr:{word:'Le Potager',tip:'Un potager de carottes et de fleurs.'} }
     }
   },
   {
@@ -384,8 +384,8 @@ export const STORY_SERIES = [
       fr: ['Le phare rayé tourne sa lumière chaude depuis la falaise.', 'Les vagues bleues bercent doucement le petit voilier blanc.', 'Une lumière fidèle guide toujours chacun vers la maison.']
     },
     objects: {
-      lighthouse: { zh:{word:'海风条纹灯塔',tip:'塔顶灯室会缓缓旋转的海岸守望灯塔。'}, en:{word:'Striped Lighthouse',tip:'Coastal beacon with a gently rotating warm beam.'}, ja:{word:'しま模様の灯台',tip:'光がゆっくり回る海辺の灯台。'}, fr:{word:'Le Phare',tip:'Un phare rayé à la lumière tournante.'} },
-      boat: { zh:{word:'随浪小帆船',tip:'在海面上随着微风轻轻摇摆的小白船。'}, en:{word:'Harbor Sailboat',tip:'A tiny white sailboat rocking softly on the waves.'}, ja:{word:'白いヨット',tip:'波にゆれる小さなヨット。'}, fr:{word:'Le Voilier',tip:'Un petit bateau blanc sur les flots.'} }
+      lighthouse: { zh:{word:'海风条纹灯塔',pinyin:'hǎi fēng tiáo wén dēng tǎ',tip:'塔顶灯室会缓缓旋转的海岸守望灯塔。'}, en:{word:'Striped Lighthouse',tip:'Coastal beacon with a gently rotating warm beam.'}, ja:{word:'しま模様の灯台',tip:'光がゆっくり回る海辺の灯台。'}, fr:{word:'Le Phare',tip:'Un phare rayé à la lumière tournante.'} },
+      boat: { zh:{word:'随浪小帆船',pinyin:'suí làng xiǎo fān chuán',tip:'在海面上随着微风轻轻摇摆的小白船。'}, en:{word:'Harbor Sailboat',tip:'A tiny white sailboat rocking softly on the waves.'}, ja:{word:'白いヨット',tip:'波にゆれる小さなヨット。'}, fr:{word:'Le Voilier',tip:'Un petit bateau blanc sur les flots.'} }
     }
   },
   {
@@ -419,9 +419,9 @@ export const STORY_SERIES = [
       fr: ['Une douce odeur de gâteau flotte devant la pâtisserie rose.', 'Une petite bougie dorée scintille sous le cerisier fleuri.', 'Partager un gâteau double toujours le bonheur !']
     },
     objects: {
-      bakery: { zh:{word:'月光烘焙屋',tip:'飘着黄油香气的粉顶童话甜品小屋。'}, en:{word:'Moonlight Bakery',tip:'A charming pink-roofed pastry cottage.'}, ja:{word:'ケーキ屋さん',tip:'あまい香りのピンク屋根のお店。'}, fr:{word:'La Pâtisserie',tip:'Une jolie boutique au toit rose.'} },
-      cake: { zh:{word:'双层草莓蛋糕',tip:'顶着摇曳暖金蜡烛的节日大蛋糕。'}, en:{word:'Strawberry Cake',tip:'A two-tier birthday cake with a flickering candle.'}, ja:{word:'いちごケーキ',tip:'ろうそくがゆれるお祝いケーキ。'}, fr:{word:'Le Gâteau',tip:'Un gâteau à la fraise avec sa bougie.'} },
-      sakura: { zh:{word:'樱花树',tip:'层层叠叠盛开在门前的温柔樱花树。'}, en:{word:'Sakura Tree',tip:'Soft layered pink blossoms beside the bakery.'}, ja:{word:'桜の木',tip:'ピンクの花が咲いたやさしい桜の木。'}, fr:{word:'Le Cerisier',tip:'Un cerisier aux fleurs roses.'} }
+      bakery: { zh:{word:'月光烘焙屋',pinyin:'yuè guāng hōng bèi wū',tip:'飘着黄油香气的粉顶童话甜品小屋。'}, en:{word:'Moonlight Bakery',tip:'A charming pink-roofed pastry cottage.'}, ja:{word:'ケーキ屋さん',tip:'あまい香りのピンク屋根のお店。'}, fr:{word:'La Pâtisserie',tip:'Une jolie boutique au toit rose.'} },
+      cake: { zh:{word:'双层草莓蛋糕',pinyin:'shuāng céng cǎo méi dàn gāo',tip:'顶着摇曳暖金蜡烛的节日大蛋糕。'}, en:{word:'Strawberry Cake',tip:'A two-tier birthday cake with a flickering candle.'}, ja:{word:'いちごケーキ',tip:'ろうそくがゆれるお祝いケーキ。'}, fr:{word:'Le Gâteau',tip:'Un gâteau à la fraise avec sa bougie.'} },
+      sakura: { zh:{word:'樱花树',pinyin:'yīng huā shù',tip:'层层叠叠盛开在门前的温柔樱花树。'}, en:{word:'Sakura Tree',tip:'Soft layered pink blossoms beside the bakery.'}, ja:{word:'桜の木',tip:'ピンクの花が咲いたやさしい桜の木。'}, fr:{word:'Le Cerisier',tip:'Un cerisier aux fleurs roses.'} }
     }
   },
   {
@@ -455,8 +455,8 @@ export const STORY_SERIES = [
       fr: ['Un joli pont vermillon enjambe l’étang sous les cerisiers en fleurs.', 'Trois carpes koï nagent doucement près des feuilles de nénuphar.', 'La brise de printemps fait danser les pétales roses sur la page.']
     },
     objects: {
-      house: { zh:{word:'朱红曲拱木桥',tip:'13 块木板搭成的弯弯拱桥，顶着金色拟宝珠。'}, en:{word:'Vermilion Arch Bridge',tip:'Curved timber arch bridge with golden finials.'}, ja:{word:'赤い太鼓橋',tip:'丸いアーチが美しい赤い橋だよ。'}, fr:{word:'Le Pont Vermillon',tip:'Un pont courbé aux ornements dorés.'} },
-      garden: { zh:{word:'垂枝樱与游动锦鲤',tip:'粉色樱花树、雪见石灯笼和绕池游动的小锦鲤。'}, en:{word:'Sakura & Koi Pond',tip:'Blooming cherry trees, stone lantern, and swimming koi.'}, ja:{word:'桜と錦鯉の池',tip:'花びらが舞う桜と泳ぐ錦鯉だよ。'}, fr:{word:'Cerisiers et Carpes',tip:'Des cerisiers fleuris et trois poissons joyeux.'} }
+      house: { zh:{word:'朱红曲拱木桥',pinyin:'zhū hóng qū gǒng mù qiáo',tip:'13 块木板搭成的弯弯拱桥，顶着金色拟宝珠。'}, en:{word:'Vermilion Arch Bridge',tip:'Curved timber arch bridge with golden finials.'}, ja:{word:'赤い太鼓橋',tip:'丸いアーチが美しい赤い橋だよ。'}, fr:{word:'Le Pont Vermillon',tip:'Un pont courbé aux ornements dorés.'} },
+      garden: { zh:{word:'垂枝樱与游动锦鲤',pinyin:'chuí zhī yīng yǔ yóu dòng jǐn lǐ',tip:'粉色樱花树、雪见石灯笼和绕池游动的小锦鲤。'}, en:{word:'Sakura & Koi Pond',tip:'Blooming cherry trees, stone lantern, and swimming koi.'}, ja:{word:'桜と錦鯉の池',tip:'花びらが舞う桜と泳ぐ錦鯉だよ。'}, fr:{word:'Cerisiers et Carpes',tip:'Des cerisiers fleuris et trois poissons joyeux.'} }
     }
   },
   {
@@ -490,8 +490,8 @@ export const STORY_SERIES = [
       fr: ['Le vent d’été fait tourner les quatre grandes ailes du moulin.', 'Dix-huit tournesols dorés regardent joyeusement le soleil.', 'Dans le moulin en pierre, le blé devient une douce farine.']
     },
     objects: {
-      house: { zh:{word:'八角风车磨坊',tip:'四翼木格帆叶在微风中匀速旋转的乡村磨坊。'}, en:{word:'Octagonal Windmill',tip:'Stone and plaster mill with four slatted spinning sails.'}, ja:{word:'風車小屋',tip:'四枚の羽根が回る石づくりの風車だよ。'}, fr:{word:'Le Moulin à Vent',tip:'Un moulin octogonal aux quatre ailes tournantes.'} },
-      garden: { zh:{word:'向日葵花田与粮桶',tip:'18 株面向阳光的金黄向日葵与橡木粮桶。'}, en:{word:'Sunflower Field',tip:'Eighteen sculpted sunflowers and oak grain barrels.'}, ja:{word:'ひまわり畑',tip:'元気いっぱいのひまわりと木のたる。'}, fr:{word:'Champ de Tournesols',tip:'Dix-huit tournesols dorés près des tonneaux.'} }
+      house: { zh:{word:'八角风车磨坊',pinyin:'bā jiǎo fēng chē mò fáng',tip:'四翼木格帆叶在微风中匀速旋转的乡村磨坊。'}, en:{word:'Octagonal Windmill',tip:'Stone and plaster mill with four slatted spinning sails.'}, ja:{word:'風車小屋',tip:'四枚の羽根が回る石づくりの風車だよ。'}, fr:{word:'Le Moulin à Vent',tip:'Un moulin octogonal aux quatre ailes tournantes.'} },
+      garden: { zh:{word:'向日葵花田与粮桶',pinyin:'xiàng rì kuí huā tián yǔ liáng tǒng',tip:'18 株面向阳光的金黄向日葵与橡木粮桶。'}, en:{word:'Sunflower Field',tip:'Eighteen sculpted sunflowers and oak grain barrels.'}, ja:{word:'ひまわり畑',tip:'元気いっぱいのひまわりと木のたる。'}, fr:{word:'Champ de Tournesols',tip:'Dix-huit tournesols dorés près des tonneaux.'} }
     }
   },
   {
@@ -525,8 +525,8 @@ export const STORY_SERIES = [
       fr: ['Le chalet en rondins porte un manteau de neige bordé de glaçons brillants.', 'Un bonhomme de neige à l’écharpe rouge sourit sous les flocons.', 'La fenêtre dorée réchauffe doucement la nuit d’hiver.']
     },
     objects: {
-      house: { zh:{word:'榫卯圆木雪屋',tip:'7 层真实错缝圆木与屋檐晶莹冰棱的温暖木屋。'}, en:{word:'Notched Log Cabin',tip:'Seven-tier interlocking log walls topped with snow and icicles.'}, ja:{word:'丸太の雪小屋',tip:'丸太を積んだ壁とつららが輝く小屋。'}, fr:{word:'Le Chalet de Bois',tip:'Un chalet en rondins coiffé de neige et de glaçons.'} },
-      garden: { zh:{word:'雪松与红围巾雪人',tip:'三棵积雪雪松、红围巾小雪人和漫天飘落的雪花。'}, en:{word:'Pines & Snowman',tip:'Snow-dusted evergreens and a scarfed snowman under falling snow.'}, ja:{word:'雪まつと雪だるま',tip:'雪をかぶった木と赤いマフラーの雪だるま。'}, fr:{word:'Sapins et Bonhomme',tip:'Des sapins enneigés et un bonhomme à écharpe rouge.'} }
+      house: { zh:{word:'榫卯圆木雪屋',pinyin:'sǔn mǎo yuán mù xuě wū',tip:'7 层真实错缝圆木与屋檐晶莹冰棱的温暖木屋。'}, en:{word:'Notched Log Cabin',tip:'Seven-tier interlocking log walls topped with snow and icicles.'}, ja:{word:'丸太の雪小屋',tip:'丸太を積んだ壁とつららが輝く小屋。'}, fr:{word:'Le Chalet de Bois',tip:'Un chalet en rondins coiffé de neige et de glaçons.'} },
+      garden: { zh:{word:'雪松与红围巾雪人',pinyin:'xuě sōng yǔ hóng wéi jīn xuě rén',tip:'三棵积雪雪松、红围巾小雪人和漫天飘落的雪花。'}, en:{word:'Pines & Snowman',tip:'Snow-dusted evergreens and a scarfed snowman under falling snow.'}, ja:{word:'雪まつと雪だるま',tip:'雪をかぶった木と赤いマフラーの雪だるま。'}, fr:{word:'Sapins et Bonhomme',tip:'Des sapins enneigés et un bonhomme à écharpe rouge.'} }
     }
   },
   {
@@ -560,8 +560,8 @@ export const STORY_SERIES = [
       fr: ['Le pavillon aux tuiles céladon repose dans un jardin de sable blanc.', 'Une douce vapeur s’élève de la théière posée sur la véranda en cèdre.', 'Les bambous verts bruissent près du bassin de pierre fraîche.']
     },
     objects: {
-      house: { zh:{word:'青瓦茶室与青瓷壶',tip:'格子和纸门、青瓦屋檐与冒着袅袅白烟的青瓷茶壶。'}, en:{word:'Teahouse & Teapot',tip:'Shoji-screen veranda and steaming celadon tea set.'}, ja:{word:'茶室と青磁の急須',tip:'格子戸と湯気の立つ青磁の茶器だよ。'}, fr:{word:'Pavillon & Théière',tip:'Un pavillon en bois avec sa théière fumante.'} },
-      garden: { zh:{word:'翠竹节林与石水钵',tip:'一节节高耸的翠竹林和盛着清泉的庭院石钵。'}, en:{word:'Bamboo & Water Basin',tip:'Segmented green bamboo stalks beside a stone fountain basin.'}, ja:{word:'竹林と石の水鉢',tip:'節のある竹林と涼やかな水鉢。'}, fr:{word:'Bambous & Bassin',tip:'Une forêt de bambous près du bassin de pierre.'} }
+      house: { zh:{word:'青瓦茶室与青瓷壶',pinyin:'qīng wǎ chá shì yǔ qīng cí hú',tip:'格子和纸门、青瓦屋檐与冒着袅袅白烟的青瓷茶壶。'}, en:{word:'Teahouse & Teapot',tip:'Shoji-screen veranda and steaming celadon tea set.'}, ja:{word:'茶室と青磁の急須',tip:'格子戸と湯気の立つ青磁の茶器だよ。'}, fr:{word:'Pavillon & Théière',tip:'Un pavillon en bois avec sa théière fumante.'} },
+      garden: { zh:{word:'翠竹节林与石水钵',pinyin:'cuì zhú jié lín yǔ shí shuǐ bō',tip:'一节节高耸的翠竹林和盛着清泉的庭院石钵。'}, en:{word:'Bamboo & Water Basin',tip:'Segmented green bamboo stalks beside a stone fountain basin.'}, ja:{word:'竹林と石の水鉢',tip:'節のある竹林と涼やかな水鉢。'}, fr:{word:'Bambous & Bassin',tip:'Une forêt de bambous près du bassin de pierre.'} }
     }
   },
   {
@@ -595,8 +595,8 @@ export const STORY_SERIES = [
       fr: ['Sous un auvent rayé rose et blanc attend une jolie charrette fleurie.', 'Six seaux débordent de roses, d’hortensias bleus et de lavande.', 'Un sourire poli et un bouquet illuminent toute la matinée.']
     },
     objects: {
-      house: { zh:{word:'双轮条纹手推花车',tip:'粉白条纹遮阳棚与八辐木轮的法式浪漫花车。'}, en:{word:'Striped Flower Cart',tip:'Spoked vintage cart under a 10-stripe blush awning.'}, ja:{word:'しま模様の花ワゴン',tip:'大きな車輪とピンクの屋根の花屋さん。'}, fr:{word:'La Charrette Rayée',tip:'Une charrette fleurie sous un auvent rose et blanc.'} },
-      garden: { zh:{word:'六色花桶与巴黎街灯',tip:'六种柔和色系鲜花桶与亮着暖光的复古铁艺路灯。'}, en:{word:'Six Buckets & Lamp',tip:'Six color-coded floral buckets beside an iron streetlamp.'}, ja:{word:'六色の花束と街灯',tip:'やさしい六色の花束とあたたかい街灯。'}, fr:{word:'Bouquets & Réverbère',tip:'Six seaux colorés près d’un réverbère parisien.'} }
+      house: { zh:{word:'双轮条纹手推花车',pinyin:'shuāng lún tiáo wén shǒu tuī huā chē',tip:'粉白条纹遮阳棚与八辐木轮的法式浪漫花车。'}, en:{word:'Striped Flower Cart',tip:'Spoked vintage cart under a 10-stripe blush awning.'}, ja:{word:'しま模様の花ワゴン',tip:'大きな車輪とピンクの屋根の花屋さん。'}, fr:{word:'La Charrette Rayée',tip:'Une charrette fleurie sous un auvent rose et blanc.'} },
+      garden: { zh:{word:'六色花桶与巴黎街灯',pinyin:'liù sè huā tǒng yǔ bā lí jiē dēng',tip:'六种柔和色系鲜花桶与亮着暖光的复古铁艺路灯。'}, en:{word:'Six Buckets & Lamp',tip:'Six color-coded floral buckets beside an iron streetlamp.'}, ja:{word:'六色の花束と街灯',tip:'やさしい六色の花束とあたたかい街灯。'}, fr:{word:'Bouquets & Réverbère',tip:'Six seaux colorés près d’un réverbère parisien.'} }
     }
   },
   {
@@ -630,8 +630,8 @@ export const STORY_SERIES = [
       fr: ['Tchou-tchou ! La locomotive verte avance sur les rails en bois.', 'De jolis nuages de vapeur blanche montent de la cheminée.', 'L’horloge de la gare en briques indique l’heure du départ.']
     },
     objects: {
-      house: { zh:{word:'红砖钟楼火车站',tip:'带雨棚站台和转动表针的复古红砖时钟塔楼。'}, en:{word:'Clock Tower Station',tip:'Victorian brick station platform with a ticking clock tower.'}, ja:{word:'時計台の駅舎',tip:'針が動く時計塔のある赤レンガの駅。'}, fr:{word:'La Gare Horloge',tip:'Une gare en briques rouges avec son horloge.'} },
-      garden: { zh:{word:'绿金蒸汽小火车',tip:'沿轨道往复行驶并呼呼冒白烟的绿金机车与暖窗客厢。'}, en:{word:'Steam Locomotive',tip:'Moving green-and-brass steam engine pulling a warm coach.'}, ja:{word:'蒸気機関車',tip:'白いけむりを出して走るみどりの機関車。'}, fr:{word:'La Locomotive',tip:'Une locomotive à vapeur qui avance sur ses rails.'} }
+      house: { zh:{word:'红砖钟楼火车站',pinyin:'hóng zhuān zhōng lóu huǒ chē zhàn',tip:'带雨棚站台和转动表针的复古红砖时钟塔楼。'}, en:{word:'Clock Tower Station',tip:'Victorian brick station platform with a ticking clock tower.'}, ja:{word:'時計台の駅舎',tip:'針が動く時計塔のある赤レンガの駅。'}, fr:{word:'La Gare Horloge',tip:'Une gare en briques rouges avec son horloge.'} },
+      garden: { zh:{word:'绿金蒸汽小火车',pinyin:'lǜ jīn zhēng qì xiǎo huǒ chē',tip:'沿轨道往复行驶并呼呼冒白烟的绿金机车与暖窗客厢。'}, en:{word:'Steam Locomotive',tip:'Moving green-and-brass steam engine pulling a warm coach.'}, ja:{word:'蒸気機関車',tip:'白いけむりを出して走るみどりの機関車。'}, fr:{word:'La Locomotive',tip:'Une locomotive à vapeur qui avance sur ses rails.'} }
     }
   },
   {
@@ -665,8 +665,8 @@ export const STORY_SERIES = [
       fr: ['L’air chaud gonfle la montgolfière rayée et l’élève vers les nuages.', 'D’en haut, les collines vertes et le pont de pierre semblent minuscules.', 'Les nuages blancs glissent doucement autour de la nacelle.']
     },
     objects: {
-      house: { zh:{word:'十二瓣彩条热气球',tip:'带跳动火焰燃烧器与藤编吊篮的轻盈升空热气球。'}, en:{word:'Striped Balloon',tip:'12-gore colorful balloon with flickering burner and basket.'}, ja:{word:'カラフル熱気球',tip:'炎のバーナーとカゴがついた十二色の気球。'}, fr:{word:'La Montgolfière',tip:'Un ballon à douze rayures avec sa nacelle tressée.'} },
-      garden: { zh:{word:'绿丘溪流与飘浮白云',tip:'山谷双丘、跨溪小石桥和环绕飘移的立体云朵。'}, en:{word:'Valley & Clouds',tip:'Rolling emerald hills, stone bridge, and drifting clouds.'}, ja:{word:'緑の谷と白い雲',tip:'小川と石橋、空を漂うふわふわの雲。'}, fr:{word:'Vallée & Nuages',tip:'Des collines verdoyantes et des nuages flottants.'} }
+      house: { zh:{word:'十二瓣彩条热气球',pinyin:'shí èr bàn cǎi tiáo rè qì qiú',tip:'带跳动火焰燃烧器与藤编吊篮的轻盈升空热气球。'}, en:{word:'Striped Balloon',tip:'12-gore colorful balloon with flickering burner and basket.'}, ja:{word:'カラフル熱気球',tip:'炎のバーナーとカゴがついた十二色の気球。'}, fr:{word:'La Montgolfière',tip:'Un ballon à douze rayures avec sa nacelle tressée.'} },
+      garden: { zh:{word:'绿丘溪流与飘浮白云',pinyin:'lǜ qiū xī liú yǔ piāo fú bái yún',tip:'山谷双丘、跨溪小石桥和环绕飘移的立体云朵。'}, en:{word:'Valley & Clouds',tip:'Rolling emerald hills, stone bridge, and drifting clouds.'}, ja:{word:'緑の谷と白い雲',tip:'小川と石橋、空を漂うふわふわの雲。'}, fr:{word:'Vallée & Nuages',tip:'Des collines verdoyantes et des nuages flottants.'} }
     }
   },
   {
@@ -700,8 +700,8 @@ export const STORY_SERIES = [
       fr: ['La coupole vert-de-gris tourne son télescope en laiton vers les étoiles.', 'Dans la cour, les planètes et Saturne tournent autour du soleil doré.', 'Garde toujours ta curiosité pour les secrets du ciel nocturne.']
     },
     objects: {
-      house: { zh:{word:'铜绿穹顶天文台',tip:'会缓缓左右巡天观测的铜绿穹顶与黄铜折射望远镜。'}, en:{word:'Observatory Dome',tip:'Patina-green rotating dome with a glowing brass telescope.'}, ja:{word:'星空天文台',tip:'ゆっくり回るドームと真ちゅうの望遠鏡。'}, fr:{word:'L’Observatoire',tip:'Une coupole pivotante et sa longue-vue dorée.'} },
-      garden: { zh:{word:'三轨黄铜太阳系仪',tip:'发光太阳与三颗不同转速公转的行星模型（含土星环）。'}, en:{word:'Brass Orrery',tip:'Spinning three-orbit solar model with glowing sun and ringed Saturn.'}, ja:{word:'太陽系の惑星儀',tip:'太陽のまわりを三つの惑星が回る模型だよ。'}, fr:{word:'Planétarium Doré',tip:'Un modèle solaire où tournent trois planètes.'} }
+      house: { zh:{word:'铜绿穹顶天文台',pinyin:'tóng lǜ qióng dǐng tiān wén tái',tip:'会缓缓左右巡天观测的铜绿穹顶与黄铜折射望远镜。'}, en:{word:'Observatory Dome',tip:'Patina-green rotating dome with a glowing brass telescope.'}, ja:{word:'星空天文台',tip:'ゆっくり回るドームと真ちゅうの望遠鏡。'}, fr:{word:'L’Observatoire',tip:'Une coupole pivotante et sa longue-vue dorée.'} },
+      garden: { zh:{word:'三轨黄铜太阳系仪',pinyin:'sān guǐ huáng tóng tài yáng xì yí',tip:'发光太阳与三颗不同转速公转的行星模型（含土星环）。'}, en:{word:'Brass Orrery',tip:'Spinning three-orbit solar model with glowing sun and ringed Saturn.'}, ja:{word:'太陽系の惑星儀',tip:'太陽のまわりを三つの惑星が回る模型だよ。'}, fr:{word:'Planétarium Doré',tip:'Un modèle solaire où tournent trois planètes.'} }
     }
   },
   {
@@ -735,8 +735,8 @@ export const STORY_SERIES = [
       fr: ['Le sous-marin jaune fait tourner son hélice au milieu des bulles.', 'Par les hublots lumineux, les coraux roses brillent comme un jardin.', 'Les algues dansent doucement dans ce merveilleux monde marin.']
     },
     objects: {
-      house: { zh:{word:'明黄观光小潜艇',tip:'配发光圆舷窗、潜望镜和高速旋转四叶尾桨的复古潜艇。'}, en:{word:'Yellow Submarine',tip:'Vintage yellow sub with brass portholes and spinning propeller.'}, ja:{word:'黄色い潜水艦',tip:'丸い窓とプロペラが回る探検潜水艦。'}, fr:{word:'Le Sous-Marin Jaune',tip:'Un sous-marin jaune à hélice tournante.'} },
-      garden: { zh:{word:'分枝珊瑚礁与海藻',tip:'四色海底分枝珊瑚、随波摆动的海藻和上升气泡群。'}, en:{word:'Coral Reef & Kelp',tip:'Four-tone branching corals, swaying kelp, and rising bubbles.'}, ja:{word:'サンゴと海藻',tip:'色とりどりのサンゴとゆらゆら揺れる海藻。'}, fr:{word:'Coraux et Algues',tip:'Des récifs colorés et des bulles qui montent.'} }
+      house: { zh:{word:'明黄观光小潜艇',pinyin:'míng huáng guān guāng xiǎo qián tǐng',tip:'配发光圆舷窗、潜望镜和高速旋转四叶尾桨的复古潜艇。'}, en:{word:'Yellow Submarine',tip:'Vintage yellow sub with brass portholes and spinning propeller.'}, ja:{word:'黄色い潜水艦',tip:'丸い窓とプロペラが回る探検潜水艦。'}, fr:{word:'Le Sous-Marin Jaune',tip:'Un sous-marin jaune à hélice tournante.'} },
+      garden: { zh:{word:'分枝珊瑚礁与海藻',pinyin:'fēn zhī shān hú jiāo yǔ hǎi zǎo',tip:'四色海底分枝珊瑚、随波摆动的海藻和上升气泡群。'}, en:{word:'Coral Reef & Kelp',tip:'Four-tone branching corals, swaying kelp, and rising bubbles.'}, ja:{word:'サンゴと海藻',tip:'色とりどりのサンゴとゆらゆら揺れる海藻。'}, fr:{word:'Coraux et Algues',tip:'Des récifs colorés et des bulles qui montent.'} }
     }
   },
   {
@@ -770,8 +770,8 @@ export const STORY_SERIES = [
       fr: ['La brise caresse les bambous près du pavillon au toit de chaume.', 'Maman panda et son petit grignotent joyeusement de jeunes pousses.', 'Chaque forêt de bambous est un refuge précieux de la nature.']
     },
     objects: {
-      house: { zh:{word:'六角茅草观竹亭',tip:'六根杉木柱撑起的暖金茅草尖顶观竹小亭。'}, en:{word:'Bamboo Pavilion',tip:'Six-pillar thatched pavilion overlooking the bamboo grove.'}, ja:{word:'六角あずまや',tip:'竹林をながめるやさしい茅ぶきの東屋。'}, fr:{word:'Le Pavillon de Chaume',tip:'Un pavillon hexagonal au milieu des bambous.'} },
-      garden: { zh:{word:'大熊猫母子与竹林',tip:'抱着嫩竹笋轻轻摇晃的大熊猫妈妈与小团子。'}, en:{word:'Pandas & Bamboo',tip:'Mama panda and cub munching shoots under swaying bamboo.'}, ja:{word:'パンダ親子と竹林',tip:'たけのこを抱えてゆれるパンダ親子だよ。'}, fr:{word:'Pandas et Bambous',tip:'Maman panda et son petit sous les bambous.'} }
+      house: { zh:{word:'六角茅草观竹亭',pinyin:'liù jiǎo máo cǎo guān zhú tíng',tip:'六根杉木柱撑起的暖金茅草尖顶观竹小亭。'}, en:{word:'Bamboo Pavilion',tip:'Six-pillar thatched pavilion overlooking the bamboo grove.'}, ja:{word:'六角あずまや',tip:'竹林をながめるやさしい茅ぶきの東屋。'}, fr:{word:'Le Pavillon de Chaume',tip:'Un pavillon hexagonal au milieu des bambous.'} },
+      garden: { zh:{word:'大熊猫母子与竹林',pinyin:'dà xióng māo mǔ zǐ yǔ zhú lín',tip:'抱着嫩竹笋轻轻摇晃的大熊猫妈妈与小团子。'}, en:{word:'Pandas & Bamboo',tip:'Mama panda and cub munching shoots under swaying bamboo.'}, ja:{word:'パンダ親子と竹林',tip:'たけのこを抱えてゆれるパンダ親子だよ。'}, fr:{word:'Pandas et Bambous',tip:'Maman panda et son petit sous les bambous.'} }
     }
   },
   {
@@ -805,8 +805,8 @@ export const STORY_SERIES = [
       fr: ['Un igloo tout chaud brille doucement sur l’iceberg étincelant.', 'Quatre petits pingouins en écharpe se dandinent joyeusement sur la glace.', 'Des rubans d’aurore boréale dansent dans le ciel polaire.']
     },
     objects: {
-      house: { zh:{word:'冰山与暖光圆穹冰屋',tip:'层叠蓝白冰峰与门内亮着橘光的圆顶冰屋。'}, en:{word:'Iceberg & Igloo',tip:'Faceted polar peaks beside a warmly lit snow dome.'}, ja:{word:'氷山とイグルー',tip:'あたたかい入り口の氷のおうちだよ。'}, fr:{word:'Iceberg & Igloo',tip:'Des pics de glace et un igloo lumineux.'} },
-      garden: { zh:{word:'四只摇摆围巾企鹅',tip:'戴着红黄绿紫四色围巾左右摇摆的小企鹅伙伴。'}, en:{word:'Scarfed Penguins',tip:'Four waddling penguins wearing bright knitted scarves.'}, ja:{word:'マフラーのペンギン',tip:'よちよち揺れる四羽のなかよしペンギン。'}, fr:{word:'Les Pingouins',tip:'Quatre pingouins joyeux avec leurs écharpes colorées.'} }
+      house: { zh:{word:'冰山与暖光圆穹冰屋',pinyin:'bīng shān yǔ nuǎn guāng yuán qióng bīng wū',tip:'层叠蓝白冰峰与门内亮着橘光的圆顶冰屋。'}, en:{word:'Iceberg & Igloo',tip:'Faceted polar peaks beside a warmly lit snow dome.'}, ja:{word:'氷山とイグルー',tip:'あたたかい入り口の氷のおうちだよ。'}, fr:{word:'Iceberg & Igloo',tip:'Des pics de glace et un igloo lumineux.'} },
+      garden: { zh:{word:'四只摇摆围巾企鹅',pinyin:'sì zhī yáo bǎi wéi jīn qǐ é',tip:'戴着红黄绿紫四色围巾左右摇摆的小企鹅伙伴。'}, en:{word:'Scarfed Penguins',tip:'Four waddling penguins wearing bright knitted scarves.'}, ja:{word:'マフラーのペンギン',tip:'よちよち揺れる四羽のなかよしペンギン。'}, fr:{word:'Les Pingouins',tip:'Quatre pingouins joyeux avec leurs écharpes colorées.'} }
     }
   },
   {
@@ -840,8 +840,8 @@ export const STORY_SERIES = [
       fr: ['Trois ruches pastel reposent dans le pré près d’un pot de miel doré.', 'Quatre petites abeilles bourdonnent autour du pommier chargé de fruits.', 'Grâce aux abeilles travailleuses, le verger offre de délicieuses pommes !']
     },
     objects: {
-      house: { zh:{word:'三色彩绘木蜂箱',tip:'鹅黄、奶油与薄荷绿的层叠人字顶木蜂箱与蜂蜜罐。'}, en:{word:'Pastel Beehives',tip:'Three tiered painted beehives beside a golden honey jar.'}, ja:{word:'カラフル巣箱',tip:'三色の木の巣箱と金いろのはちみつ瓶。'}, fr:{word:'Les Ruches Pastel',tip:'Trois ruches colorées et un pot de miel doré.'} },
-      garden: { zh:{word:'红苹果树与采蜜蜂',tip:'挂满红苹果的大树和四只高频振翅飞舞的小蜜蜂。'}, en:{word:'Apple Tree & Bees',tip:'Fruiting apple tree circled by four fluttering honeybees.'}, ja:{word:'りんごの木とみつばち',tip:'赤いりんごがいっぱいの木と飛ぶみつばち。'}, fr:{word:'Pommier & Abeilles',tip:'Un pommier rouge entouré de quatre abeilles.'} }
+      house: { zh:{word:'三色彩绘木蜂箱',pinyin:'sān sè cǎi huì mù fēng xiāng',tip:'鹅黄、奶油与薄荷绿的层叠人字顶木蜂箱与蜂蜜罐。'}, en:{word:'Pastel Beehives',tip:'Three tiered painted beehives beside a golden honey jar.'}, ja:{word:'カラフル巣箱',tip:'三色の木の巣箱と金いろのはちみつ瓶。'}, fr:{word:'Les Ruches Pastel',tip:'Trois ruches colorées et un pot de miel doré.'} },
+      garden: { zh:{word:'红苹果树与采蜜蜂',pinyin:'hóng píng guǒ shù yǔ cǎi mì fēng',tip:'挂满红苹果的大树和四只高频振翅飞舞的小蜜蜂。'}, en:{word:'Apple Tree & Bees',tip:'Fruiting apple tree circled by four fluttering honeybees.'}, ja:{word:'りんごの木とみつばち',tip:'赤いりんごがいっぱいの木と飛ぶみつばち。'}, fr:{word:'Pommier & Abeilles',tip:'Un pommier rouge entouré de quatre abeilles.'} }
     }
   },
   {
@@ -875,8 +875,8 @@ export const STORY_SERIES = [
       fr: ['Deux petits chats roux pêchent côte à côte sur la jetée en bois.', 'Un petit bateau de pêche se balance doucement sur les vagues bleues.', 'Attendre tranquillement face à la mer est déjà un beau moment.']
     },
     objects: {
-      house: { zh:{word:'木栈桥与垂钓橘猫',tip:'架在水面上的木桩栈桥和拿着小钓竿的两只橘猫。'}, en:{word:'Pier & Ginger Cats',tip:'Timber harbor pier with two patient fishing ginger cats.'}, ja:{word:'桟橋と釣り猫',tip:'のんびり釣りを楽しむ二ひきの茶トラ猫。'}, fr:{word:'Quai & Chats Roux',tip:'La jetée en bois et deux chats roux pêcheurs.'} },
-      garden: { zh:{word:'白帆小渔船',tip:'在港湾里随着海浪轻轻摇摆的红白小帆船。'}, en:{word:'Fishing Sailboat',tip:'A charming red-hull sailboat rocking on the harbor.'}, ja:{word:'白い帆の漁船',tip:'波にゆらゆら揺れる赤い小舟。'}, fr:{word:'Le Bateau de Pêche',tip:'Un joli voilier rouge bercé par les flots.'} }
+      house: { zh:{word:'木栈桥与垂钓橘猫',pinyin:'mù zhàn qiáo yǔ chuí diào jú māo',tip:'架在水面上的木桩栈桥和拿着小钓竿的两只橘猫。'}, en:{word:'Pier & Ginger Cats',tip:'Timber harbor pier with two patient fishing ginger cats.'}, ja:{word:'桟橋と釣り猫',tip:'のんびり釣りを楽しむ二ひきの茶トラ猫。'}, fr:{word:'Quai & Chats Roux',tip:'La jetée en bois et deux chats roux pêcheurs.'} },
+      garden: { zh:{word:'白帆小渔船',pinyin:'bái fān xiǎo yú chuán',tip:'在港湾里随着海浪轻轻摇摆的红白小帆船。'}, en:{word:'Fishing Sailboat',tip:'A charming red-hull sailboat rocking on the harbor.'}, ja:{word:'白い帆の漁船',tip:'波にゆらゆら揺れる赤い小舟。'}, fr:{word:'Le Bateau de Pêche',tip:'Un joli voilier rouge bercé par les flots.'} }
     }
   },
   {
@@ -910,8 +910,8 @@ export const STORY_SERIES = [
       fr: ['Dans le tronc du grand chêne brille une bibliothèque remplie de livres colorés.', 'Monsieur Hibou ajuste ses lunettes dorées pour accueillir les petits lecteurs.', 'Sous la lanterne qui balance, chaque livre ouvre un voyage magique.']
     },
     objects: {
-      house: { zh:{word:'橡树洞书馆与提灯',tip:'藏着三层 18 本彩色书卷的暖光树洞书架与摇曳枝头提灯。'}, en:{word:'Oak Hollow Shelves',tip:'Three glowing shelves of 18 colorful books and a swaying lantern.'}, ja:{word:'木のうろの書棚',tip:'カラフルな本が並んだあたたかい本棚とランタン。'}, fr:{word:'L’Arbre Bibliothèque',tip:'Trois étagères de livres et une lanterne suspendue.'} },
-      garden: { zh:{word:'圆眼镜猫头鹰馆长',tip:'戴着金色双环圆眼镜、轻轻转头打招呼的猫头鹰馆长。'}, en:{word:'Owl Librarian',tip:'Spectacled owl librarian greeting curious young readers.'}, ja:{word:'めがねフクロウ館長',tip:'丸めがねをかけたものしりフクロウだよ。'}, fr:{word:'Le Hibou Bibliothécaire',tip:'Un hibou sage à lunettes dorées.'} }
+      house: { zh:{word:'橡树洞书馆与提灯',pinyin:'xiàng shù dòng shū guǎn yǔ tí dēng',tip:'藏着三层 18 本彩色书卷的暖光树洞书架与摇曳枝头提灯。'}, en:{word:'Oak Hollow Shelves',tip:'Three glowing shelves of 18 colorful books and a swaying lantern.'}, ja:{word:'木のうろの書棚',tip:'カラフルな本が並んだあたたかい本棚とランタン。'}, fr:{word:'L’Arbre Bibliothèque',tip:'Trois étagères de livres et une lanterne suspendue.'} },
+      garden: { zh:{word:'圆眼镜猫头鹰馆长',pinyin:'yuán yǎn jìng māo tóu yīng guǎn zhǎng',tip:'戴着金色双环圆眼镜、轻轻转头打招呼的猫头鹰馆长。'}, en:{word:'Owl Librarian',tip:'Spectacled owl librarian greeting curious young readers.'}, ja:{word:'めがねフクロウ館長',tip:'丸めがねをかけたものしりフクロウだよ。'}, fr:{word:'Le Hibou Bibliothécaire',tip:'Un hibou sage à lunettes dorées.'} }
     }
   },
   {
@@ -945,8 +945,8 @@ export const STORY_SERIES = [
       fr: ['Une scène en coquillage ivoire résonne doucement au cœur de la forêt.', 'Le petit piano à queue et le violoncelle jouent une mélodie chaleureuse.', 'Des notes dorées s’envolent au-dessus des bancs en bois.']
     },
     objects: {
-      house: { zh:{word:'扇贝舞台与钢琴提琴',tip:'7 肋金边声学音乐亭，配黑漆三角钢琴与琥珀大提琴。'}, en:{word:'Shell Stage & Cello',tip:'Acoustic shell canopy with miniature grand piano and amber cello.'}, ja:{word:'音楽ステージと楽器',tip:'ピアノとチェロが並ぶ貝がら形の音楽堂。'}, fr:{word:'Scène & Instruments',tip:'Une scène coquillage avec piano et violoncelle.'} },
-      garden: { zh:{word:'原木听众席与金音符',tip:'弧形排列的林间木椅和缓缓升空的金色立体音符。'}, en:{word:'Benches & Gold Notes',tip:'Curved timber seating beneath floating golden music notes.'}, ja:{word:'観客席と金の音符',tip:'木のベンチと空へ舞う金色の音符だよ。'}, fr:{word:'Bancs & Notes Dorées',tip:'Des bancs en arc sous des notes musicales dorées.'} }
+      house: { zh:{word:'扇贝舞台与钢琴提琴',pinyin:'shàn bèi wǔ tái yǔ gāng qín tí qín',tip:'7 肋金边声学音乐亭，配黑漆三角钢琴与琥珀大提琴。'}, en:{word:'Shell Stage & Cello',tip:'Acoustic shell canopy with miniature grand piano and amber cello.'}, ja:{word:'音楽ステージと楽器',tip:'ピアノとチェロが並ぶ貝がら形の音楽堂。'}, fr:{word:'Scène & Instruments',tip:'Une scène coquillage avec piano et violoncelle.'} },
+      garden: { zh:{word:'原木听众席与金音符',pinyin:'yuán mù tīng zhòng xí yǔ jīn yīn fú',tip:'弧形排列的林间木椅和缓缓升空的金色立体音符。'}, en:{word:'Benches & Gold Notes',tip:'Curved timber seating beneath floating golden music notes.'}, ja:{word:'観客席と金の音符',tip:'木のベンチと空へ舞う金色の音符だよ。'}, fr:{word:'Bancs & Notes Dorées',tip:'Des bancs en arc sous des notes musicales dorées.'} }
     }
   },
   {
@@ -980,8 +980,8 @@ export const STORY_SERIES = [
       fr: ['Le tour tourne doucement et façonne un beau vase bleu et blanc.', 'Six petits pots sèchent sur l’étagère près du four en briques chaudes.', 'Avec de la patience, la simple argile devient une œuvre brillante.']
     },
     objects: {
-      house: { zh:{word:'红砖拱顶柴窑',tip:'窑口闪烁暖红火光的高烟囱红砖陶艺小窑。'}, en:{word:'Brick Pottery Kiln',tip:'Domed terracotta kiln glowing warmly with firelight.'}, ja:{word:'赤レンガの陶芸窯',tip:'あたたかい炎がゆれるレンガの窯だよ。'}, fr:{word:'Le Four en Briques',tip:'Un four voûté en briques rouges tout chaud.'} },
-      garden: { zh:{word:'旋转拉坯机与青花瓶',tip:'匀速旋转的拉坯转盘、青花瓷瓶和双层晾坯架。'}, en:{word:'Wheel & Drying Rack',tip:'Spinning pottery turntable with cobalt vase and drying rack.'}, ja:{word:'ろくろと青花の花びん',tip:'くるくる回るろくろの上の美しい花びん。'}, fr:{word:'Tour & Vases',tip:'Le tour qui tourne avec son vase bleu et blanc.'} }
+      house: { zh:{word:'红砖拱顶柴窑',pinyin:'hóng zhuān gǒng dǐng chái yáo',tip:'窑口闪烁暖红火光的高烟囱红砖陶艺小窑。'}, en:{word:'Brick Pottery Kiln',tip:'Domed terracotta kiln glowing warmly with firelight.'}, ja:{word:'赤レンガの陶芸窯',tip:'あたたかい炎がゆれるレンガの窯だよ。'}, fr:{word:'Le Four en Briques',tip:'Un four voûté en briques rouges tout chaud.'} },
+      garden: { zh:{word:'旋转拉坯机与青花瓶',pinyin:'xuán zhuǎn lā pī jī yǔ qīng huā píng',tip:'匀速旋转的拉坯转盘、青花瓷瓶和双层晾坯架。'}, en:{word:'Wheel & Drying Rack',tip:'Spinning pottery turntable with cobalt vase and drying rack.'}, ja:{word:'ろくろと青花の花びん',tip:'くるくる回るろくろの上の美しい花びん。'}, fr:{word:'Tour & Vases',tip:'Le tour qui tourne avec son vase bleu et blanc.'} }
     }
   },
   {
@@ -1273,8 +1273,8 @@ export const STORY_SERIES = [
       fr: ["La charrette rose aux fraises s’arrête sur la pelouse ensoleillée.","Un panier rempli de fraises repose sur la nappe à carreaux.","Partager les fraises rend le pique-nique encore plus doux !"]
     },
     objects: {
-      house: { zh:{word:'草莓采摘花车',tip:'樱粉条纹顶棚与满载鲜红大草莓的木轮花车。'}, en:{word:'Strawberry Picnic Cart',tip:'樱粉条纹顶棚与满载鲜红大草莓的木轮花车。'}, ja:{word:'草莓采摘花车',tip:'樱粉条纹顶棚与满载鲜红大草莓的木轮花车。'}, fr:{word:'Strawberry Picnic Cart',tip:'樱粉条纹顶棚与满载鲜红大草莓的木轮花车。'} },
-      garden: { zh:{word:'格子野餐果篮',tip:'红白格子野餐垫和装满草莓的编织篮。'}, en:{word:'格子野餐果篮',tip:'红白格子野餐垫和装满草莓的编织篮。'}, ja:{word:'格子野餐果篮',tip:'红白格子野餐垫和装满草莓的编织篮。'}, fr:{word:'格子野餐果篮',tip:'红白格子野餐垫和装满草莓的编织篮。'} }
+      house: { zh:{word:'草莓采摘花车',pinyin:'cǎo méi cǎi zhāi huā chē',tip:'樱粉条纹顶棚与满载鲜红大草莓的木轮花车。'}, en:{word:'Strawberry Picnic Cart',tip:'樱粉条纹顶棚与满载鲜红大草莓的木轮花车。'}, ja:{word:'草莓采摘花车',tip:'樱粉条纹顶棚与满载鲜红大草莓的木轮花车。'}, fr:{word:'Strawberry Picnic Cart',tip:'樱粉条纹顶棚与满载鲜红大草莓的木轮花车。'} },
+      garden: { zh:{word:'格子野餐果篮',pinyin:'gé zi yě cān guǒ lán',tip:'红白格子野餐垫和装满草莓的编织篮。'}, en:{word:'格子野餐果篮',tip:'红白格子野餐垫和装满草莓的编织篮。'}, ja:{word:'格子野餐果篮',tip:'红白格子野餐垫和装满草莓的编织篮。'}, fr:{word:'格子野餐果篮',tip:'红白格子野餐垫和装满草莓的编织篮。'} }
     }
   },
   {
@@ -1308,8 +1308,8 @@ export const STORY_SERIES = [
       fr: ["Un doux arc-en-ciel pastel s’élève au-dessus des nuages crème.","La petite balançoire berce doucement sous les étoiles dorées.","Des couleurs tendres pour éveiller bébé en douceur."]
     },
     objects: {
-      house: { zh:{word:'彩虹拱与木秋千',tip:'六色马卡龙彩虹拱下轻轻摇荡的花环木秋千。'}, en:{word:'Cloud Rainbow Swing',tip:'六色马卡龙彩虹拱下轻轻摇荡的花环木秋千。'}, ja:{word:'彩虹拱与木秋千',tip:'六色马卡龙彩虹拱下轻轻摇荡的花环木秋千。'}, fr:{word:'Cloud Rainbow Swing',tip:'六色马卡龙彩虹拱下轻轻摇荡的花环木秋千。'} },
-      garden: { zh:{word:'软绵奶油白云丘',tip:'五朵圆润蓬松的奶油白云底座。'}, en:{word:'软绵奶油白云丘',tip:'五朵圆润蓬松的奶油白云底座。'}, ja:{word:'软绵奶油白云丘',tip:'五朵圆润蓬松的奶油白云底座。'}, fr:{word:'软绵奶油白云丘',tip:'五朵圆润蓬松的奶油白云底座。'} }
+      house: { zh:{word:'彩虹拱与木秋千',pinyin:'cǎi hóng gǒng yǔ mù qiū qiān',tip:'六色马卡龙彩虹拱下轻轻摇荡的花环木秋千。'}, en:{word:'Cloud Rainbow Swing',tip:'六色马卡龙彩虹拱下轻轻摇荡的花环木秋千。'}, ja:{word:'彩虹拱与木秋千',tip:'六色马卡龙彩虹拱下轻轻摇荡的花环木秋千。'}, fr:{word:'Cloud Rainbow Swing',tip:'六色马卡龙彩虹拱下轻轻摇荡的花环木秋千。'} },
+      garden: { zh:{word:'软绵奶油白云丘',pinyin:'ruǎn mián nǎi yóu bái yún qiū',tip:'五朵圆润蓬松的奶油白云底座。'}, en:{word:'软绵奶油白云丘',tip:'五朵圆润蓬松的奶油白云底座。'}, ja:{word:'软绵奶油白云丘',tip:'五朵圆润蓬松的奶油白云底座。'}, fr:{word:'软绵奶油白云丘',tip:'五朵圆润蓬松的奶油白云底座。'} }
     }
   },
   {
@@ -1343,8 +1343,8 @@ export const STORY_SERIES = [
       fr: ["Sous un grand champignon à pois, deux petits renards prennent le thé !","Une théière bleu ciel attend sur la table en gland.","Être poli rend le goûter encore plus chaleureux."]
     },
     objects: {
-      house: { zh:{word:'红白波点蘑菇亭',tip:'带着圆圆奶油波点的童话珊瑚红大蘑菇凉亭。'}, en:{word:'Fox Mushroom Tea Party',tip:'带着圆圆奶油波点的童话珊瑚红大蘑菇凉亭。'}, ja:{word:'红白波点蘑菇亭',tip:'带着圆圆奶油波点的童话珊瑚红大蘑菇凉亭。'}, fr:{word:'Fox Mushroom Tea Party',tip:'带着圆圆奶油波点的童话珊瑚红大蘑菇凉亭。'} },
-      garden: { zh:{word:'茶会双小狐狸',tip:'坐在橡果桌旁摇尾巴喝下午茶的两只橙白小狐狸。'}, en:{word:'茶会双小狐狸',tip:'坐在橡果桌旁摇尾巴喝下午茶的两只橙白小狐狸。'}, ja:{word:'茶会双小狐狸',tip:'坐在橡果桌旁摇尾巴喝下午茶的两只橙白小狐狸。'}, fr:{word:'茶会双小狐狸',tip:'坐在橡果桌旁摇尾巴喝下午茶的两只橙白小狐狸。'} }
+      house: { zh:{word:'红白波点蘑菇亭',pinyin:'hóng bái bō diǎn mó gu tíng',tip:'带着圆圆奶油波点的童话珊瑚红大蘑菇凉亭。'}, en:{word:'Fox Mushroom Tea Party',tip:'带着圆圆奶油波点的童话珊瑚红大蘑菇凉亭。'}, ja:{word:'红白波点蘑菇亭',tip:'带着圆圆奶油波点的童话珊瑚红大蘑菇凉亭。'}, fr:{word:'Fox Mushroom Tea Party',tip:'带着圆圆奶油波点的童话珊瑚红大蘑菇凉亭。'} },
+      garden: { zh:{word:'茶会双小狐狸',pinyin:'chá huì shuāng xiǎo hú li',tip:'坐在橡果桌旁摇尾巴喝下午茶的两只橙白小狐狸。'}, en:{word:'茶会双小狐狸',tip:'坐在橡果桌旁摇尾巴喝下午茶的两只橙白小狐狸。'}, ja:{word:'茶会双小狐狸',tip:'坐在橡果桌旁摇尾巴喝下午茶的两只橙白小狐狸。'}, fr:{word:'茶会双小狐狸',tip:'坐在橡果桌旁摇尾巴喝下午茶的两只橙白小狐狸。'} }
     }
   },
   {
@@ -1378,8 +1378,8 @@ export const STORY_SERIES = [
       fr: ["La maison en pain d’épices brille de sucre glacé et de fenêtres dorées.","Une grande tasse rose fume avec trois guimauves moelleuses.","Un chocolat chaud réchauffe tout l’après-midi !"]
     },
     objects: {
-      house: { zh:{word:'糖霜姜饼小屋',tip:'奶油白屋顶缀满四色糖豆的童话姜饼屋。'}, en:{word:'Gingerbread Cocoa House',tip:'奶油白屋顶缀满四色糖豆的童话姜饼屋。'}, ja:{word:'糖霜姜饼小屋',tip:'奶油白屋顶缀满四色糖豆的童话姜饼屋。'}, fr:{word:'Gingerbread Cocoa House',tip:'奶油白屋顶缀满四色糖豆的童话姜饼屋。'} },
-      garden: { zh:{word:'棉花糖热可可杯',tip:'漂浮三颗白棉花糖并冒着香甜热气的巨型樱粉杯。'}, en:{word:'棉花糖热可可杯',tip:'漂浮三颗白棉花糖并冒着香甜热气的巨型樱粉杯。'}, ja:{word:'棉花糖热可可杯',tip:'漂浮三颗白棉花糖并冒着香甜热气的巨型樱粉杯。'}, fr:{word:'棉花糖热可可杯',tip:'漂浮三颗白棉花糖并冒着香甜热气的巨型樱粉杯。'} }
+      house: { zh:{word:'糖霜姜饼小屋',pinyin:'táng shuāng jiāng bǐng xiǎo wū',tip:'奶油白屋顶缀满四色糖豆的童话姜饼屋。'}, en:{word:'Gingerbread Cocoa House',tip:'奶油白屋顶缀满四色糖豆的童话姜饼屋。'}, ja:{word:'糖霜姜饼小屋',tip:'奶油白屋顶缀满四色糖豆的童话姜饼屋。'}, fr:{word:'Gingerbread Cocoa House',tip:'奶油白屋顶缀满四色糖豆的童话姜饼屋。'} },
+      garden: { zh:{word:'棉花糖热可可杯',pinyin:'mián hua táng rè kě kě bēi',tip:'漂浮三颗白棉花糖并冒着香甜热气的巨型樱粉杯。'}, en:{word:'棉花糖热可可杯',tip:'漂浮三颗白棉花糖并冒着香甜热气的巨型樱粉杯。'}, ja:{word:'棉花糖热可可杯',tip:'漂浮三颗白棉花糖并冒着香甜热气的巨型樱粉杯。'}, fr:{word:'棉花糖热可可杯',tip:'漂浮三颗白棉花糖并冒着香甜热气的巨型樱粉杯。'} }
     }
   },
   {
@@ -1413,8 +1413,8 @@ export const STORY_SERIES = [
       fr: ["Un grand coquillage nacré s’ouvre autour d’une perle lumineuse.","Coraux roses et étoile de mer veillent sur ce pavillon marin.","Avec de la patience naissent les plus beaux trésors."]
     },
     objects: {
-      house: { zh:{word:'珠光扇贝珍珠亭',tip:'缓缓微启的粉色珠光扇贝与中央悬浮发光珍珠。'}, en:{word:'Pearl Shell Pavilion',tip:'缓缓微启的粉色珠光扇贝与中央悬浮发光珍珠。'}, ja:{word:'珠光扇贝珍珠亭',tip:'缓缓微启的粉色珠光扇贝与中央悬浮发光珍珠。'}, fr:{word:'Pearl Shell Pavilion',tip:'缓缓微启的粉色珠光扇贝与中央悬浮发光珍珠。'} },
-      garden: { zh:{word:'珊瑚与五角海星',tip:'粉青双色分枝珊瑚与沙滩上的橘色小海星。'}, en:{word:'珊瑚与五角海星',tip:'粉青双色分枝珊瑚与沙滩上的橘色小海星。'}, ja:{word:'珊瑚与五角海星',tip:'粉青双色分枝珊瑚与沙滩上的橘色小海星。'}, fr:{word:'珊瑚与五角海星',tip:'粉青双色分枝珊瑚与沙滩上的橘色小海星。'} }
+      house: { zh:{word:'珠光扇贝珍珠亭',pinyin:'zhū guāng shàn bèi zhēn zhū tíng',tip:'缓缓微启的粉色珠光扇贝与中央悬浮发光珍珠。'}, en:{word:'Pearl Shell Pavilion',tip:'缓缓微启的粉色珠光扇贝与中央悬浮发光珍珠。'}, ja:{word:'珠光扇贝珍珠亭',tip:'缓缓微启的粉色珠光扇贝与中央悬浮发光珍珠。'}, fr:{word:'Pearl Shell Pavilion',tip:'缓缓微启的粉色珠光扇贝与中央悬浮发光珍珠。'} },
+      garden: { zh:{word:'珊瑚与五角海星',pinyin:'shān hú yǔ wǔ jiǎo hǎi xīng',tip:'粉青双色分枝珊瑚与沙滩上的橘色小海星。'}, en:{word:'珊瑚与五角海星',tip:'粉青双色分枝珊瑚与沙滩上的橘色小海星。'}, ja:{word:'珊瑚与五角海星',tip:'粉青双色分枝珊瑚与沙滩上的橘色小海星。'}, fr:{word:'珊瑚与五角海星',tip:'粉青双色分枝珊瑚与沙滩上的橘色小海星。'} }
     }
   },
   {
@@ -1448,8 +1448,8 @@ export const STORY_SERIES = [
       fr: ["La tente rayée brille doucement au milieu des pins verts.","Un petit feu de camp crépite près du banc en rondin.","Camper apprend à aimer et respecter la nature."]
     },
     objects: {
-      house: { zh:{word:'条纹尖顶露营帐篷',tip:'奶油与珊瑚橘条纹的四杆印第安暖光露营帐篷。'}, en:{word:'Starlight Camping Valley',tip:'奶油与珊瑚橘条纹的四杆印第安暖光露营帐篷。'}, ja:{word:'条纹尖顶露营帐篷',tip:'奶油与珊瑚橘条纹的四杆印第安暖光露营帐篷。'}, fr:{word:'Starlight Camping Valley',tip:'奶油与珊瑚橘条纹的四杆印第安暖光露营帐篷。'} },
-      garden: { zh:{word:'卵石篝火与松林',tip:'跳动暖焰的卵石篝火堆、原木凳与青翠松树。'}, en:{word:'卵石篝火与松林',tip:'跳动暖焰的卵石篝火堆、原木凳与青翠松树。'}, ja:{word:'卵石篝火与松林',tip:'跳动暖焰的卵石篝火堆、原木凳与青翠松树。'}, fr:{word:'卵石篝火与松林',tip:'跳动暖焰的卵石篝火堆、原木凳与青翠松树。'} }
+      house: { zh:{word:'条纹尖顶露营帐篷',pinyin:'tiáo wén jiān dǐng lù yíng zhàng peng',tip:'奶油与珊瑚橘条纹的四杆印第安暖光露营帐篷。'}, en:{word:'Starlight Camping Valley',tip:'奶油与珊瑚橘条纹的四杆印第安暖光露营帐篷。'}, ja:{word:'条纹尖顶露营帐篷',tip:'奶油与珊瑚橘条纹的四杆印第安暖光露营帐篷。'}, fr:{word:'Starlight Camping Valley',tip:'奶油与珊瑚橘条纹的四杆印第安暖光露营帐篷。'} },
+      garden: { zh:{word:'卵石篝火与松林',pinyin:'luǎn shí gōu huǒ yǔ sōng lín',tip:'跳动暖焰的卵石篝火堆、原木凳与青翠松树。'}, en:{word:'卵石篝火与松林',tip:'跳动暖焰的卵石篝火堆、原木凳与青翠松树。'}, ja:{word:'卵石篝火与松林',tip:'跳动暖焰的卵石篝火堆、原木凳与青翠松树。'}, fr:{word:'卵石篝火与松林',tip:'跳动暖焰的卵石篝火堆、原木凳与青翠松树。'} }
     }
   },
   {
@@ -1483,8 +1483,8 @@ export const STORY_SERIES = [
       fr: ["Un pont en rondins franchit un ruisseau bleu étincelant.","Deux petits faons tachetés boivent près des clochettes bleues.","Marcher doucement protège nos amis de la forêt."]
     },
     objects: {
-      house: { zh:{word:'圆木苔藓溪桥',tip:'九根圆木拼成的林间弯弯小拱桥。'}, en:{word:'Fawn Forest Brook Bridge',tip:'九根圆木拼成的林间弯弯小拱桥。'}, ja:{word:'圆木苔藓溪桥',tip:'九根圆木拼成的林间弯弯小拱桥。'}, fr:{word:'Fawn Forest Brook Bridge',tip:'九根圆木拼成的林间弯弯小拱桥。'} },
-      garden: { zh:{word:'梅花鹿与蓝铃花',tip:'两只优雅雕塑级白斑梅花鹿与岸边蓝铃花丛。'}, en:{word:'梅花鹿与蓝铃花',tip:'两只优雅雕塑级白斑梅花鹿与岸边蓝铃花丛。'}, ja:{word:'梅花鹿与蓝铃花',tip:'两只优雅雕塑级白斑梅花鹿与岸边蓝铃花丛。'}, fr:{word:'梅花鹿与蓝铃花',tip:'两只优雅雕塑级白斑梅花鹿与岸边蓝铃花丛。'} }
+      house: { zh:{word:'圆木苔藓溪桥',pinyin:'yuán mù tái xiǎn xī qiáo',tip:'九根圆木拼成的林间弯弯小拱桥。'}, en:{word:'Fawn Forest Brook Bridge',tip:'九根圆木拼成的林间弯弯小拱桥。'}, ja:{word:'圆木苔藓溪桥',tip:'九根圆木拼成的林间弯弯小拱桥。'}, fr:{word:'Fawn Forest Brook Bridge',tip:'九根圆木拼成的林间弯弯小拱桥。'} },
+      garden: { zh:{word:'梅花鹿与蓝铃花',pinyin:'méi huā lù yǔ lán líng huā',tip:'两只优雅雕塑级白斑梅花鹿与岸边蓝铃花丛。'}, en:{word:'梅花鹿与蓝铃花',tip:'两只优雅雕塑级白斑梅花鹿与岸边蓝铃花丛。'}, ja:{word:'梅花鹿与蓝铃花',tip:'两只优雅雕塑级白斑梅花鹿与岸边蓝铃花丛。'}, fr:{word:'梅花鹿与蓝铃花',tip:'两只优雅雕塑级白斑梅花鹿与岸边蓝铃花丛。'} }
     }
   },
   {
@@ -1518,8 +1518,8 @@ export const STORY_SERIES = [
       fr: ["Des maisons hollandaises pastel bordent le canal paisible.","Quatre rangées de tulipes colorées forment un tapis de printemps.","Une barque fleurie glisse lentement sur l’eau bleue."]
     },
     objects: {
-      house: { zh:{word:'荷兰彩色水岸小楼',tip:'三栋马卡龙色阶梯山墙荷兰传统运河小楼。'}, en:{word:'Dutch Tulip Canal',tip:'三栋马卡龙色阶梯山墙荷兰传统运河小楼。'}, ja:{word:'荷兰彩色水岸小楼',tip:'三栋马卡龙色阶梯山墙荷兰传统运河小楼。'}, fr:{word:'Dutch Tulip Canal',tip:'三栋马卡龙色阶梯山墙荷兰传统运河小楼。'} },
-      garden: { zh:{word:'郁金香花田与花船',tip:'四色彩虹郁金香花田与滑行满载花束的小木船。'}, en:{word:'郁金香花田与花船',tip:'四色彩虹郁金香花田与滑行满载花束的小木船。'}, ja:{word:'郁金香花田与花船',tip:'四色彩虹郁金香花田与滑行满载花束的小木船。'}, fr:{word:'郁金香花田与花船',tip:'四色彩虹郁金香花田与滑行满载花束的小木船。'} }
+      house: { zh:{word:'荷兰彩色水岸小楼',pinyin:'hé lán cǎi sè shuǐ àn xiǎo lóu',tip:'三栋马卡龙色阶梯山墙荷兰传统运河小楼。'}, en:{word:'Dutch Tulip Canal',tip:'三栋马卡龙色阶梯山墙荷兰传统运河小楼。'}, ja:{word:'荷兰彩色水岸小楼',tip:'三栋马卡龙色阶梯山墙荷兰传统运河小楼。'}, fr:{word:'Dutch Tulip Canal',tip:'三栋马卡龙色阶梯山墙荷兰传统运河小楼。'} },
+      garden: { zh:{word:'郁金香花田与花船',pinyin:'yù jīn xiāng huā tián yǔ huā chuán',tip:'四色彩虹郁金香花田与滑行满载花束的小木船。'}, en:{word:'郁金香花田与花船',tip:'四色彩虹郁金香花田与滑行满载花束的小木船。'}, ja:{word:'郁金香花田与花船',tip:'四色彩虹郁金香花田与滑行满载花束的小木船。'}, fr:{word:'郁金香花田与花船',tip:'四色彩虹郁金香花田与滑行满载花束的小木船。'} }
     }
   },
   {
@@ -1553,8 +1553,8 @@ export const STORY_SERIES = [
       fr: ["La grande roue dorée fait tourner huit nacelles couleur macaron.","Tout en haut, on aperçoit le joli stand de pop-corn rose.","Tourner doucement offre toujours une vue merveilleuse."]
     },
     objects: {
-      house: { zh:{word:'八舱马卡龙摩天轮',tip:'匀速缓慢旋转、始终保持水平悬挂的八色座舱摩天轮。'}, en:{word:'Pastel Ferris Wheel',tip:'匀速缓慢旋转、始终保持水平悬挂的八色座舱摩天轮。'}, ja:{word:'八舱马卡龙摩天轮',tip:'匀速缓慢旋转、始终保持水平悬挂的八色座舱摩天轮。'}, fr:{word:'Pastel Ferris Wheel',tip:'匀速缓慢旋转、始终保持水平悬挂的八色座舱摩天轮。'} },
-      garden: { zh:{word:'奶油爆米花小摊',tip:'粉红尖顶与奶油柜台的童话游乐园爆米花摊。'}, en:{word:'奶油爆米花小摊',tip:'粉红尖顶与奶油柜台的童话游乐园爆米花摊。'}, ja:{word:'奶油爆米花小摊',tip:'粉红尖顶与奶油柜台的童话游乐园爆米花摊。'}, fr:{word:'奶油爆米花小摊',tip:'粉红尖顶与奶油柜台的童话游乐园爆米花摊。'} }
+      house: { zh:{word:'八舱马卡龙摩天轮',pinyin:'bā cāng mǎ kǎ lóng mó tiān lún',tip:'匀速缓慢旋转、始终保持水平悬挂的八色座舱摩天轮。'}, en:{word:'Pastel Ferris Wheel',tip:'匀速缓慢旋转、始终保持水平悬挂的八色座舱摩天轮。'}, ja:{word:'八舱马卡龙摩天轮',tip:'匀速缓慢旋转、始终保持水平悬挂的八色座舱摩天轮。'}, fr:{word:'Pastel Ferris Wheel',tip:'匀速缓慢旋转、始终保持水平悬挂的八色座舱摩天轮。'} },
+      garden: { zh:{word:'奶油爆米花小摊',pinyin:'nǎi yóu bào mǐ huā xiǎo tān',tip:'粉红尖顶与奶油柜台的童话游乐园爆米花摊。'}, en:{word:'奶油爆米花小摊',tip:'粉红尖顶与奶油柜台的童话游乐园爆米花摊。'}, ja:{word:'奶油爆米花小摊',tip:'粉红尖顶与奶油柜台的童话游乐园爆米花摊。'}, fr:{word:'奶油爆米花小摊',tip:'粉红尖顶与奶油柜台的童话游乐园爆米花摊。'} }
     }
   },
   {
@@ -1588,8 +1588,8 @@ export const STORY_SERIES = [
       fr: ["La boutique en pierre aux volets lilas embaume la lavande fraîche.","Quatre rangées violettes ondulent sous le soleil de Provence.","Connaître les herbes et les fleurs éveille nos sens."]
     },
     objects: {
-      house: { zh:{word:'紫百叶香草石屋',tip:'米白石墙、陶瓦坡顶与薰衣草紫百叶窗的小铺。'}, en:{word:'Lavender Herb Shop',tip:'米白石墙、陶瓦坡顶与薰衣草紫百叶窗的小铺。'}, ja:{word:'紫百叶香草石屋',tip:'米白石墙、陶瓦坡顶与薰衣草紫百叶窗的小铺。'}, fr:{word:'Lavender Herb Shop',tip:'米白石墙、陶瓦坡顶与薰衣草紫百叶窗的小铺。'} },
-      garden: { zh:{word:'普罗旺斯薰衣草田',tip:'四垄错落起伏的深浅紫色薰衣草花垄。'}, en:{word:'普罗旺斯薰衣草田',tip:'四垄错落起伏的深浅紫色薰衣草花垄。'}, ja:{word:'普罗旺斯薰衣草田',tip:'四垄错落起伏的深浅紫色薰衣草花垄。'}, fr:{word:'普罗旺斯薰衣草田',tip:'四垄错落起伏的深浅紫色薰衣草花垄。'} }
+      house: { zh:{word:'紫百叶香草石屋',pinyin:'zǐ bǎi yè xiāng cǎo shí wū',tip:'米白石墙、陶瓦坡顶与薰衣草紫百叶窗的小铺。'}, en:{word:'Lavender Herb Shop',tip:'米白石墙、陶瓦坡顶与薰衣草紫百叶窗的小铺。'}, ja:{word:'紫百叶香草石屋',tip:'米白石墙、陶瓦坡顶与薰衣草紫百叶窗的小铺。'}, fr:{word:'Lavender Herb Shop',tip:'米白石墙、陶瓦坡顶与薰衣草紫百叶窗的小铺。'} },
+      garden: { zh:{word:'普罗旺斯薰衣草田',pinyin:'pǔ luó wàng sī xūn yī cǎo tián',tip:'四垄错落起伏的深浅紫色薰衣草花垄。'}, en:{word:'普罗旺斯薰衣草田',tip:'四垄错落起伏的深浅紫色薰衣草花垄。'}, ja:{word:'普罗旺斯薰衣草田',tip:'四垄错落起伏的深浅紫色薰衣草花垄。'}, fr:{word:'普罗旺斯薰衣草田',tip:'四垄错落起伏的深浅紫色薰衣草花垄。'} }
     }
   },
   {
@@ -1623,8 +1623,8 @@ export const STORY_SERIES = [
       fr: ["La télécabine rouge cerise glisse le long du câble doré vers le sommet.","Au pied des montagnes attend le chalet enneigé tout chaud.","Les câbles relient joliment les vallées aux sommets."]
     },
     objects: {
-      house: { zh:{word:'雪峰与木屋索道站',tip:'阿尔卑斯蓝白雪峰、覆雪木车站与倾斜金色缆索。'}, en:{word:'Alpine Red Cable Car',tip:'阿尔卑斯蓝白雪峰、覆雪木车站与倾斜金色缆索。'}, ja:{word:'雪峰与木屋索道站',tip:'阿尔卑斯蓝白雪峰、覆雪木车站与倾斜金色缆索。'}, fr:{word:'Alpine Red Cable Car',tip:'阿尔卑斯蓝白雪峰、覆雪木车站与倾斜金色缆索。'} },
-      garden: { zh:{word:'滑行樱桃红缆车',tip:'沿缆索稳稳往复滑行、亮着暖窗的红缆车。'}, en:{word:'滑行樱桃红缆车',tip:'沿缆索稳稳往复滑行、亮着暖窗的红缆车。'}, ja:{word:'滑行樱桃红缆车',tip:'沿缆索稳稳往复滑行、亮着暖窗的红缆车。'}, fr:{word:'滑行樱桃红缆车',tip:'沿缆索稳稳往复滑行、亮着暖窗的红缆车。'} }
+      house: { zh:{word:'雪峰与木屋索道站',pinyin:'xuě fēng yǔ mù wū suǒ dào zhàn',tip:'阿尔卑斯蓝白雪峰、覆雪木车站与倾斜金色缆索。'}, en:{word:'Alpine Red Cable Car',tip:'阿尔卑斯蓝白雪峰、覆雪木车站与倾斜金色缆索。'}, ja:{word:'雪峰与木屋索道站',tip:'阿尔卑斯蓝白雪峰、覆雪木车站与倾斜金色缆索。'}, fr:{word:'Alpine Red Cable Car',tip:'阿尔卑斯蓝白雪峰、覆雪木车站与倾斜金色缆索。'} },
+      garden: { zh:{word:'滑行樱桃红缆车',pinyin:'huá xíng yīng táo hóng lǎn chē',tip:'沿缆索稳稳往复滑行、亮着暖窗的红缆车。'}, en:{word:'滑行樱桃红缆车',tip:'沿缆索稳稳往复滑行、亮着暖窗的红缆车。'}, ja:{word:'滑行樱桃红缆车',tip:'沿缆索稳稳往复滑行、亮着暖窗的红缆车。'}, fr:{word:'滑行樱桃红缆车',tip:'沿缆索稳稳往复滑行、亮着暖窗的红缆车。'} }
     }
   },
   {
@@ -1658,8 +1658,8 @@ export const STORY_SERIES = [
       fr: ["Un îlot de sable doré brille sous un arc-en-ciel pastel.","Deux dauphins argentés sautent joyeusement au-dessus du lagon !","Les dauphins adorent jouer ensemble dans la mer bleue."]
     },
     objects: {
-      house: { zh:{word:'椰树彩虹珊瑚岛',tip:'金沙滩、五片羽叶棕榈树与三色彩虹拱。'}, en:{word:'Dolphin Rainbow Lagoon',tip:'金沙滩、五片羽叶棕榈树与三色彩虹拱。'}, ja:{word:'椰树彩虹珊瑚岛',tip:'金沙滩、五片羽叶棕榈树与三色彩虹拱。'}, fr:{word:'Dolphin Rainbow Lagoon',tip:'金沙滩、五片羽叶棕榈树与三色彩虹拱。'} },
-      garden: { zh:{word:'跃水微笑双海豚',tip:'在碧蓝环礁水面欢快跃起盘旋的两只小海豚。'}, en:{word:'跃水微笑双海豚',tip:'在碧蓝环礁水面欢快跃起盘旋的两只小海豚。'}, ja:{word:'跃水微笑双海豚',tip:'在碧蓝环礁水面欢快跃起盘旋的两只小海豚。'}, fr:{word:'跃水微笑双海豚',tip:'在碧蓝环礁水面欢快跃起盘旋的两只小海豚。'} }
+      house: { zh:{word:'椰树彩虹珊瑚岛',pinyin:'yē shù cǎi hóng shān hú dǎo',tip:'金沙滩、五片羽叶棕榈树与三色彩虹拱。'}, en:{word:'Dolphin Rainbow Lagoon',tip:'金沙滩、五片羽叶棕榈树与三色彩虹拱。'}, ja:{word:'椰树彩虹珊瑚岛',tip:'金沙滩、五片羽叶棕榈树与三色彩虹拱。'}, fr:{word:'Dolphin Rainbow Lagoon',tip:'金沙滩、五片羽叶棕榈树与三色彩虹拱。'} },
+      garden: { zh:{word:'跃水微笑双海豚',pinyin:'yuè shuǐ wēi xiào shuāng hǎi tún',tip:'在碧蓝环礁水面欢快跃起盘旋的两只小海豚。'}, en:{word:'跃水微笑双海豚',tip:'在碧蓝环礁水面欢快跃起盘旋的两只小海豚。'}, ja:{word:'跃水微笑双海豚',tip:'在碧蓝环礁水面欢快跃起盘旋的两只小海豚。'}, fr:{word:'跃水微笑双海豚',tip:'在碧蓝环礁水面欢快跃起盘旋的两只小海豚。'} }
     }
   },
   {
@@ -1693,8 +1693,8 @@ export const STORY_SERIES = [
       fr: ["La poste au toit bleu ciel se dresse près de la boîte aux lettres rouge.","Deux petits pingouins facteurs livrent de jolies lettres blanches !","Une petite lettre apporte toujours beaucoup de tendresse."]
     },
     objects: {
-      house: { zh:{word:'冰蓝顶邮局与红邮筒',tip:'奶油墙冰蓝斜顶小邮局与圆顶樱桃红邮筒。'}, en:{word:'Penguin Post Office',tip:'奶油墙冰蓝斜顶小邮局与圆顶樱桃红邮筒。'}, ja:{word:'冰蓝顶邮局与红邮筒',tip:'奶油墙冰蓝斜顶小邮局与圆顶樱桃红邮筒。'}, fr:{word:'Penguin Post Office',tip:'奶油墙冰蓝斜顶小邮局与圆顶樱桃红邮筒。'} },
-      garden: { zh:{word:'企鹅小小邮递员',tip:'戴小红帽、抱着白信封摇摆出发的两只小企鹅。'}, en:{word:'企鹅小小邮递员',tip:'戴小红帽、抱着白信封摇摆出发的两只小企鹅。'}, ja:{word:'企鹅小小邮递员',tip:'戴小红帽、抱着白信封摇摆出发的两只小企鹅。'}, fr:{word:'企鹅小小邮递员',tip:'戴小红帽、抱着白信封摇摆出发的两只小企鹅。'} }
+      house: { zh:{word:'冰蓝顶邮局与红邮筒',pinyin:'bīng lán dǐng yóu jú yǔ hóng yóu tǒng',tip:'奶油墙冰蓝斜顶小邮局与圆顶樱桃红邮筒。'}, en:{word:'Penguin Post Office',tip:'奶油墙冰蓝斜顶小邮局与圆顶樱桃红邮筒。'}, ja:{word:'冰蓝顶邮局与红邮筒',tip:'奶油墙冰蓝斜顶小邮局与圆顶樱桃红邮筒。'}, fr:{word:'Penguin Post Office',tip:'奶油墙冰蓝斜顶小邮局与圆顶樱桃红邮筒。'} },
+      garden: { zh:{word:'企鹅小小邮递员',pinyin:'qǐ é xiǎo xiǎo yóu dì yuán',tip:'戴小红帽、抱着白信封摇摆出发的两只小企鹅。'}, en:{word:'企鹅小小邮递员',tip:'戴小红帽、抱着白信封摇摆出发的两只小企鹅。'}, ja:{word:'企鹅小小邮递员',tip:'戴小红帽、抱着白信封摇摆出发的两只小企鹅。'}, fr:{word:'企鹅小小邮递员',tip:'戴小红帽、抱着白信封摇摆出发的两只小企鹅。'} }
     }
   },
   {
@@ -1728,8 +1728,8 @@ export const STORY_SERIES = [
       fr: ["Trois terrasses de riz doré brillent près du moulin à eau en bois.","Un gentil épouvantail au chapeau de paille veille sur la récolte.","Chaque grain de riz est un cadeau du soleil et de l’eau."]
     },
     objects: {
-      house: { zh:{word:'旋转木水车',tip:'匀速转动灌溉金色梯田的八叶木质古法水车。'}, en:{word:'Golden Rice Terraces',tip:'匀速转动灌溉金色梯田的八叶木质古法水车。'}, ja:{word:'旋转木水车',tip:'匀速转动灌溉金色梯田的八叶木质古法水车。'}, fr:{word:'Golden Rice Terraces',tip:'匀速转动灌溉金色梯田的八叶木质古法水车。'} },
-      garden: { zh:{word:'草帽微笑稻草人',tip:'戴金黄草帽、穿晴空蓝衣守护稻浪的友善稻草人。'}, en:{word:'草帽微笑稻草人',tip:'戴金黄草帽、穿晴空蓝衣守护稻浪的友善稻草人。'}, ja:{word:'草帽微笑稻草人',tip:'戴金黄草帽、穿晴空蓝衣守护稻浪的友善稻草人。'}, fr:{word:'草帽微笑稻草人',tip:'戴金黄草帽、穿晴空蓝衣守护稻浪的友善稻草人。'} }
+      house: { zh:{word:'旋转木水车',pinyin:'xuán zhuǎn mù shuǐ chē',tip:'匀速转动灌溉金色梯田的八叶木质古法水车。'}, en:{word:'Golden Rice Terraces',tip:'匀速转动灌溉金色梯田的八叶木质古法水车。'}, ja:{word:'旋转木水车',tip:'匀速转动灌溉金色梯田的八叶木质古法水车。'}, fr:{word:'Golden Rice Terraces',tip:'匀速转动灌溉金色梯田的八叶木质古法水车。'} },
+      garden: { zh:{word:'草帽微笑稻草人',pinyin:'cǎo mào wēi xiào dào cǎo rén',tip:'戴金黄草帽、穿晴空蓝衣守护稻浪的友善稻草人。'}, en:{word:'草帽微笑稻草人',tip:'戴金黄草帽、穿晴空蓝衣守护稻浪的友善稻草人。'}, ja:{word:'草帽微笑稻草人',tip:'戴金黄草帽、穿晴空蓝衣守护稻浪的友善稻草人。'}, fr:{word:'草帽微笑稻草人',tip:'戴金黄草帽、穿晴空蓝衣守护稻浪的友善稻草人。'} }
     }
   },
   {
@@ -1763,8 +1763,8 @@ export const STORY_SERIES = [
       fr: ["Rose, jaune doux et menthe forment une jolie tour macaron.","Un petit moulin à quatre couleurs tourne tout doucement.","Des teintes tendres pour émerveiller les tout-petits."]
     },
     objects: {
-      house: { zh:{word:'三层马卡龙旋转风车塔',tip:'三层马卡龙奶油塔与顶部慢速旋转四色小风车。'}, en:{word:'Macaron Candy Tower',tip:'三层马卡龙奶油塔与顶部慢速旋转四色小风车。'}, ja:{word:'三层马卡龙旋转风车塔',tip:'三层马卡龙奶油塔与顶部慢速旋转四色小风车。'}, fr:{word:'Macaron Candy Tower',tip:'三层马卡龙奶油塔与顶部慢速旋转四色小风车。'} },
-      garden: { zh:{word:'六色棒棒糖花园',tip:'绕塔缓缓转动的六根柔和糖果色棒棒糖。'}, en:{word:'六色棒棒糖花园',tip:'绕塔缓缓转动的六根柔和糖果色棒棒糖。'}, ja:{word:'六色棒棒糖花园',tip:'绕塔缓缓转动的六根柔和糖果色棒棒糖。'}, fr:{word:'六色棒棒糖花园',tip:'绕塔缓缓转动的六根柔和糖果色棒棒糖。'} }
+      house: { zh:{word:'三层马卡龙旋转风车塔',pinyin:'sān céng mǎ kǎ lóng xuán zhuǎn fēng chē tǎ',tip:'三层马卡龙奶油塔与顶部慢速旋转四色小风车。'}, en:{word:'Macaron Candy Tower',tip:'三层马卡龙奶油塔与顶部慢速旋转四色小风车。'}, ja:{word:'三层马卡龙旋转风车塔',tip:'三层马卡龙奶油塔与顶部慢速旋转四色小风车。'}, fr:{word:'Macaron Candy Tower',tip:'三层马卡龙奶油塔与顶部慢速旋转四色小风车。'} },
+      garden: { zh:{word:'六色棒棒糖花园',pinyin:'liù sè bàng bang táng huā yuán',tip:'绕塔缓缓转动的六根柔和糖果色棒棒糖。'}, en:{word:'六色棒棒糖花园',tip:'绕塔缓缓转动的六根柔和糖果色棒棒糖。'}, ja:{word:'六色棒棒糖花园',tip:'绕塔缓缓转动的六根柔和糖果色棒棒糖。'}, fr:{word:'六色棒棒糖花园',tip:'绕塔缓缓转动的六根柔和糖果色棒棒糖。'} }
     }
   },
   {
@@ -1798,8 +1798,8 @@ export const STORY_SERIES = [
       fr: ["Un grand eucalyptus argenté étend son feuillage parfumé.","Deux petits koalas aux oreilles rondes font une douce sieste !","Bien dormir aide les enfants à grandir heureux."]
     },
     objects: {
-      house: { zh:{word:'银绿尤加利大树',tip:'分叉树干与三层银绿色蓬松树冠的澳洲尤加利树。'}, en:{word:'Koala Eucalyptus Tree',tip:'分叉树干与三层银绿色蓬松树冠的澳洲尤加利树。'}, ja:{word:'银绿尤加利大树',tip:'分叉树干与三层银绿色蓬松树冠的澳洲尤加利树。'}, fr:{word:'Koala Eucalyptus Tree',tip:'分叉树干与三层银绿色蓬松树冠的澳洲尤加利树。'} },
-      garden: { zh:{word:'抱树双小考拉',tip:'抱着树干轻轻摇晃打盹的两只圆耳灰奶油小考拉。'}, en:{word:'抱树双小考拉',tip:'抱着树干轻轻摇晃打盹的两只圆耳灰奶油小考拉。'}, ja:{word:'抱树双小考拉',tip:'抱着树干轻轻摇晃打盹的两只圆耳灰奶油小考拉。'}, fr:{word:'抱树双小考拉',tip:'抱着树干轻轻摇晃打盹的两只圆耳灰奶油小考拉。'} }
+      house: { zh:{word:'银绿尤加利大树',pinyin:'yín lǜ yóu jiā lì dà shù',tip:'分叉树干与三层银绿色蓬松树冠的澳洲尤加利树。'}, en:{word:'Koala Eucalyptus Tree',tip:'分叉树干与三层银绿色蓬松树冠的澳洲尤加利树。'}, ja:{word:'银绿尤加利大树',tip:'分叉树干与三层银绿色蓬松树冠的澳洲尤加利树。'}, fr:{word:'Koala Eucalyptus Tree',tip:'分叉树干与三层银绿色蓬松树冠的澳洲尤加利树。'} },
+      garden: { zh:{word:'抱树双小考拉',pinyin:'bào shù shuāng xiǎo kǎo lā',tip:'抱着树干轻轻摇晃打盹的两只圆耳灰奶油小考拉。'}, en:{word:'抱树双小考拉',tip:'抱着树干轻轻摇晃打盹的两只圆耳灰奶油小考拉。'}, ja:{word:'抱树双小考拉',tip:'抱着树干轻轻摇晃打盹的两只圆耳灰奶油小考拉。'}, fr:{word:'抱树双小考拉',tip:'抱着树干轻轻摇晃打盹的两只圆耳灰奶油小考拉。'} }
     }
   },
   {
@@ -1833,8 +1833,8 @@ export const STORY_SERIES = [
       fr: ["Une source chaude entourée de galets fume doucement dans la neige.","Deux petits singes se détendent avec une serviette blanche sur la tête !","La chaleur de la Terre crée ce bain merveilleux en hiver."]
     },
     objects: {
-      house: { zh:{word:'竹篱卵石温泉汤池',tip:'14 颗天然卵石围成的暖蓝地热温泉与竹篱笆。'}, en:{word:'Snow Monkey Hot Spring',tip:'14 颗天然卵石围成的暖蓝地热温泉与竹篱笆。'}, ja:{word:'竹篱卵石温泉汤池',tip:'14 颗天然卵石围成的暖蓝地热温泉与竹篱笆。'}, fr:{word:'Snow Monkey Hot Spring',tip:'14 颗天然卵石围成的暖蓝地热温泉与竹篱笆。'} },
-      garden: { zh:{word:'顶毛巾泡汤双雪猴',tip:'头顶折叠小白毛巾在暖雾中放松泡汤的两只小雪猴。'}, en:{word:'顶毛巾泡汤双雪猴',tip:'头顶折叠小白毛巾在暖雾中放松泡汤的两只小雪猴。'}, ja:{word:'顶毛巾泡汤双雪猴',tip:'头顶折叠小白毛巾在暖雾中放松泡汤的两只小雪猴。'}, fr:{word:'顶毛巾泡汤双雪猴',tip:'头顶折叠小白毛巾在暖雾中放松泡汤的两只小雪猴。'} }
+      house: { zh:{word:'竹篱卵石温泉汤池',pinyin:'zhú lí luǎn shí wēn quán tāng chí',tip:'14 颗天然卵石围成的暖蓝地热温泉与竹篱笆。'}, en:{word:'Snow Monkey Hot Spring',tip:'14 颗天然卵石围成的暖蓝地热温泉与竹篱笆。'}, ja:{word:'竹篱卵石温泉汤池',tip:'14 颗天然卵石围成的暖蓝地热温泉与竹篱笆。'}, fr:{word:'Snow Monkey Hot Spring',tip:'14 颗天然卵石围成的暖蓝地热温泉与竹篱笆。'} },
+      garden: { zh:{word:'顶毛巾泡汤双雪猴',pinyin:'dǐng máo jīn pào tāng shuāng xuě hóu',tip:'头顶折叠小白毛巾在暖雾中放松泡汤的两只小雪猴。'}, en:{word:'顶毛巾泡汤双雪猴',tip:'头顶折叠小白毛巾在暖雾中放松泡汤的两只小雪猴。'}, ja:{word:'顶毛巾泡汤双雪猴',tip:'头顶折叠小白毛巾在暖雾中放松泡汤的两只小雪猴。'}, fr:{word:'顶毛巾泡汤双雪猴',tip:'头顶折叠小白毛巾在暖雾中放松泡汤的两只小雪猴。'} }
     }
   }
 ];

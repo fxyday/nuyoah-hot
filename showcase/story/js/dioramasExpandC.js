@@ -12,7 +12,7 @@ import {
   paperMat, tagInteractive, buildFoldedTerrain, buildLayeredPine,
   buildWildflower, buildSteamRibbon, buildDetailWindow
 } from './papercraftHelpers.js';
-import { createFlowingWaterMesh } from './craftShaders.js';
+import { createFlowingWaterMesh, buildOrganicPapercraftBase } from './craftShaders.js';
 
 // ============================================================
 // 43 · 小企鹅蓝顶邮局 (penguin_post · 对标 cover-book-43.jpg)
@@ -75,8 +75,11 @@ function buildPostmanPenguin(scale = 1, capHex = 0x7ea2c6) {
 export function buildPenguinPostDiorama() {
   const root = new THREE.Group();
 
-  // 冰白折纸雪地地形
-  const snow = buildFoldedTerrain(5.1, 2.75, 0.10, 0xf2f7fb, { amp: 0.055, seed: 4.3 });
+  // 有机剪纸冰雪丘陵底盘（告别死板四方板！）
+  const snow = buildOrganicPapercraftBase(2.54, 1.38, 0xeaf2f8, {
+    layers: 2, layerH: 0.048, lobeAmp: 0.08, seed: 4.3,
+    stepColors: [0xe4eef6, 0xf3f8fc]
+  });
   root.add(snow);
 
   // 居中偏后奶油蓝顶小邮局（厚覆白雪屋顶 + 烟囱炊烟 + 门廊山墙 + 3 扇暖窗 + 石阶 + 红方邮筒）
@@ -242,22 +245,31 @@ function buildOrigamiEgret(scale = 1) {
 export function buildGoldenPaddyDiorama() {
   const root = new THREE.Group();
 
-  // 三层错落金色田埂水梯田 + 左侧碧蓝梯级小瀑布溪流
-  const baseGreen = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.08, 2.75), paperMat(0xc4d8a2));
-  baseGreen.position.y = 0.04;
+  // 有机多层剪纸青绿山谷底盘 + 宽阔蜿蜒柔彩水车溪流（告别机械方板与暗蓝条！）
+  const baseGreen = buildOrganicPapercraftBase(2.56, 1.38, 0xbcd49a, {
+    layers: 2, layerH: 0.042, lobeAmp: 0.09, seed: 4.4,
+    stepColors: [0xb4ce92, 0xc8dca6]
+  });
   root.add(baseGreen);
 
-  // 左侧动态流动梯级溪水（GLSL 实时水波）
-  const streamFlow = createFlowingWaterMesh(1.16, 2.66, {
-    deepColor: 0x4298ae,
-    shallowColor: 0x90dce2,
-    foamColor: 0xf2fdff,
-    flowX: 0.05,
+  // 左侧柔彩 S 形蜿蜒瀑布清溪（自然流过旋转木水车！）
+  const streamFlow = createFlowingWaterMesh(1.75, 2.38, {
+    shape: 'curved-river', seed: 2.2, curveAmp: 0.24, riverWidth: 0.56,
+    deepColor: 0x7ac8d4,
+    shallowColor: 0xc2eef2,
+    foamColor: 0xf6feff,
+    amp: 0.010,
+    flowX: 0.12,
     flowZ: 1.0
   });
-  streamFlow.mesh.position.set(-1.62, 0.10, 0.04);
-  streamFlow.mesh.rotation.y = -0.18;
+  streamFlow.mesh.position.set(-1.42, 0.092, 0.06);
+  streamFlow.mesh.rotation.y = -0.14;
   root.add(streamFlow.mesh);
+  // 溪畔青苔鹅卵石
+  [[-1.88, 0.12, 0.42, 0.15], [-1.04, 0.12, 0.88, 0.14], [-1.96, 0.12, -0.18, 0.16]].forEach(([rx, ry, rz, rr]) => {
+    const st = new THREE.Mesh(new THREE.DodecahedronGeometry(rr, 0), paperMat(0xaec698));
+    st.scale.set(1.25, 0.65, 1.0); st.position.set(rx, ry, rz); root.add(st);
+  });
   // 左侧浅绿折纸小山丘
   const hillL = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.65, 5), paperMat(0xc8dca2));
   hillL.position.set(-2.02, 0.36, -0.78);
@@ -400,11 +412,12 @@ function makeSculptedMacaron(radius = 0.34, shellCol = 0xf4b4c4, fillCol = 0xfff
 export function buildCandyCarouselTowerDiorama() {
   const root = new THREE.Group();
 
-  // 双层波浪边薄荷奶油糖果底座 + 左右糖霜小山丘
-  const mintBase = buildFoldedTerrain(5.2, 2.75, 0.06, 0xb8ded2, { amp: 0.02, seed: 4.5 });
-  const creamBase = buildFoldedTerrain(4.6, 2.25, 0.06, 0xfdf4df, { amp: 0.02, seed: 4.6 });
-  creamBase.position.y = 0.06;
-  root.add(mintBase, creamBase);
+  // 三层波浪有机剪纸薄荷奶油糖果底座（1:1 对标 cover-book-45.jpg！）
+  const mintBase = buildOrganicPapercraftBase(2.58, 1.38, 0xb8ded2, {
+    layers: 2, layerH: 0.045, lobeAmp: 0.095, seed: 4.5, segments: 28,
+    stepColors: [0xb4dcd0, 0xfdf4df], layerShrink: 0.12
+  });
+  root.add(mintBase);
 
   [-1.78, 1.78].forEach(hx => {
     const hill = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.82, 0.28, 7), paperMat(0xf8eed4));
@@ -544,8 +557,17 @@ function makeSculptedKoala(scale = 1, lounging = false) {
 export function buildKoalaEucalyptusDiorama() {
   const root = new THREE.Group();
 
-  const meadow = buildFoldedTerrain(5.1, 2.75, 0.09, 0xbcd4a8, { amp: 0.05, seed: 4.6 });
+  // 三层有机波浪剪纸青苔草坪小丘（彻底告别四方平板！1:1 对标 cover-book-46.jpg）
+  const meadow = buildOrganicPapercraftBase(2.44, 1.36, 0xa8c694, {
+    layers: 3, layerH: 0.042, lobeAmp: 0.115, seed: 4.6, segments: 26,
+    stepColors: [0xa2c28e, 0xb8d4a2, 0xcbe2b6], layerShrink: 0.13
+  });
   root.add(meadow);
+  // 树根周围青苔小石与草丛
+  [[-1.12, 0.16, 0.28, 0.16], [0.22, 0.16, -0.32, 0.14], [-0.08, 0.16, 0.34, 0.12]].forEach(([rx, ry, rz, rr]) => {
+    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(rr, 0), paperMat(0x98bc86));
+    m.scale.set(1.3, 0.58, 1.0); m.position.set(rx, ry, rz); root.add(m);
+  });
 
   // 多枝干银绿尤加利大树（宽板根 + 主干 + 3 根分叉枝干 + 9 朵银绿折纸树冠球 + 编织吊床）
   const tree = new THREE.Group();
@@ -668,10 +690,11 @@ export function buildHotSpringMonkeyDiorama() {
   waterBase.scale.set(1.16, 1.0, 0.86);
   waterBase.position.set(0, 0.12, 0.12);
   const hotFlow = createFlowingWaterMesh(3.26, 2.42, {
-    oval: true,
-    deepColor: 0x4caab8,
-    shallowColor: 0x9ce4ea,
-    foamColor: 0xf4fdff,
+    shape: 'organic', seed: 4.7,
+    deepColor: 0x76cad4,
+    shallowColor: 0xbcf0f4,
+    foamColor: 0xf7feff,
+    amp: 0.009,
     flowX: 0.45,
     flowZ: 0.35
   });

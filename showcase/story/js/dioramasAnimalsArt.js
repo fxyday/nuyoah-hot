@@ -17,7 +17,8 @@ import {
 } from './papercraftHelpers.js';
 import {
   craftPaperMat, createFluidFlameCluster, createSoftSteamColumn, buildBeveledBlock,
-  getKilnBrickTexture, getQinghuaPorcelainTexture
+  getKilnBrickTexture, getQinghuaPorcelainTexture,
+  createFlowingWaterMesh, buildOrganicPapercraftBase
 } from './craftShaders.js';
 
 // ============================================================
@@ -27,7 +28,10 @@ export function buildBeeApiaryDiorama() {
   const root = new THREE.Group();
 
   // 1. 宽展双页折面绿草坡（r 铺满双页，带纸艺折边）
-  const terrain = buildFoldedTerrain(5.1, 2.75, 0x91b668, 0.08, 12, 7, 19);
+  const terrain = buildOrganicPapercraftBase(2.54, 1.38, 0x91b668, {
+    layers: 2, layerH: 0.048, lobeAmp: 0.09, seed: 1.9,
+    stepColors: [0x8ab062, 0xa2c678]
+  });
   terrain.position.y = 0.02;
   root.add(terrain);
 
@@ -192,10 +196,17 @@ function buildGingerCat(scale = 1) {
 export function buildCatPierDiorama() {
   const root = new THREE.Group();
 
-  // 1. 宽展折面晴蓝海面（覆盖双页，带几何波纹起伏）+ 4 块礁石
-  const sea = buildFoldedTerrain(5.1, 2.75, 0x70b8cc, 0.09, 14, 8, 20);
-  sea.position.y = 0.02;
-  root.add(sea);
+  // 1. 有机双层剪纸晴蓝海面 + 柔彩流动港湾波光（彻底告别生硬四方蓝板！）+ 4 块礁石
+  const sea = buildOrganicPapercraftBase(2.58, 1.40, 0x86ccd8, {
+    layers: 2, layerH: 0.032, lobeAmp: 0.09, seed: 2.0, segments: 26,
+    stepColors: [0x7ec6d4, 0xa4dde6], roughness: 0.56
+  });
+  const harborFlow = createFlowingWaterMesh(5.06, 2.74, {
+    shape: 'organic', seed: 2.0, flowX: 0.85, flowZ: 0.25, amp: 0.011,
+    deepColor: 0x76c2d2, shallowColor: 0xbceaf2, foamColor: 0xf6feff
+  });
+  harborFlow.mesh.position.y = 0.072;
+  root.add(sea, harborFlow.mesh);
 
   const rockMat = flatMat(0x9a9080, { roughness: 0.88 });
   [[-1.85, 0.10, -0.28, 0.24], [-1.38, 0.09, 0.96, 0.18], [-0.10, 0.08, 0.88, 0.16], [1.96, 0.09, 0.52, 0.15]].forEach(([rx, ry, rz, sc]) => {
@@ -336,6 +347,7 @@ export function buildCatPierDiorama() {
     root,
     animRefs: {
       onTick(t) {
+        harborFlow.update(t);
         boat.position.y = 0.14 + Math.sin(t * 1.8) * 0.045;
         boat.rotation.z = Math.sin(t * 1.4) * 0.065;
         rod1.rotation.z = Math.sin(t * 2.0) * 0.06;
@@ -483,7 +495,10 @@ export function buildViolinStageDiorama() {
   const root = new THREE.Group();
 
   // 1. 宽展森林草坡
-  const ground = buildFoldedTerrain(5.2, 2.85, 0x90b16d, 0.06, 12, 7, 22);
+  const ground = buildOrganicPapercraftBase(2.58, 1.40, 0x90b16d, {
+    layers: 2, layerH: 0.048, lobeAmp: 0.09, seed: 2.2,
+    stepColors: [0x88aa66, 0xa0c07c]
+  });
   ground.position.y = 0.02;
   root.add(ground);
 

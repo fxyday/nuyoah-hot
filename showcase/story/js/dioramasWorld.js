@@ -15,7 +15,7 @@ import {
 } from './papercraftHelpers.js';
 import {
   craftPaperMat, buildBeveledBlock, buildRoundedIvyPot, buildSoftRoseBloom,
-  createFlowingWaterMesh, createAuroraCurtain,
+  createFlowingWaterMesh, createAuroraCurtain, buildOrganicPapercraftBase,
   buildSculptedCamel, buildGondolaWithGondolier, buildSculptedReindeer
 } from './craftShaders.js';
 
@@ -360,9 +360,11 @@ export function buildVeniceCanalDiorama() {
 export function buildNordicAuroraDiorama() {
   const root = new THREE.Group();
 
-  // 1. 柔和起伏冰白雪原双页地形
-  const snowField = buildFoldedTerrain(5.1, 2.75, 0.12, 0xf2f6fa, { amp: 0.09, segX: 12, segZ: 7, seed: 27 });
-  snowField.position.y = 0.02;
+  // 1. 柔和起伏粉雪有机剪纸雪谷底盘（告别死板四方板！）
+  const snowField = buildOrganicPapercraftBase(2.58, 1.44, 0xe8f0f6, {
+    layers: 2, layerH: 0.055, lobeAmp: 0.08, seed: 2.7,
+    stepColors: [0xe6eef6, 0xf3f7fb]
+  });
   root.add(snowField);
 
   // 2. 居中拉丝香槟金框测地线玻璃雪屋 + 室内暖居小床与床头灯（独立可点击：igloo）
@@ -465,8 +467,8 @@ export function buildDesertOasisDiorama() {
   lakeGrp.position.set(0.14, 0.16, 0.34);
   lakeGrp.add(mkMesh(new THREE.CylinderGeometry(1.04, 1.12, 0.06, 20), craftPaperMat(0xd4b67c), { p: [0, 0.02, 0], s: [1.18, 1, 0.74] }));
   const oasisWater = createFlowingWaterMesh(2.24, 1.44, {
-    oval: true, flowX: 0.85, flowZ: 0.35, amp: 0.018,
-    deepColor: 0x268a8a, shallowColor: 0x62ccc4, foamColor: 0xeafbf8
+    shape: 'organic', seed: 2.8, flowX: 0.85, flowZ: 0.35, amp: 0.014,
+    deepColor: 0x5ebbb8, shallowColor: 0xa6e4dc, foamColor: 0xf4fdfc
   });
   oasisWater.mesh.position.set(0, 0.068, 0);
   lakeGrp.add(oasisWater.mesh);
@@ -763,14 +765,18 @@ export function buildLanternStreetDiorama() {
 export function buildCastleClockDiorama() {
   const root = new THREE.Group();
 
-  // 1. GLSL 实时流动晴蓝护城河（独立可点击：moat）
+  // 1. 柔润双层手工剪纸有机波浪护城河（彻底告别僵硬四方塑料池！1:1 对标 cover-book-30.jpg，独立可点击：moat）
   const moatGrp = new THREE.Group();
-  moatGrp.add(mkMesh(new THREE.BoxGeometry(5.1, 0.04, 2.75), craftPaperMat(0x3a8ca6), { p: [0, 0.02, 0] }));
-  const flowingMoat = createFlowingWaterMesh(5.06, 2.70, {
-    flowX: 0.9, flowZ: 0.3, amp: 0.018,
-    deepColor: 0x3b8ea8, shallowColor: 0x7acae0, foamColor: 0xeefafe
+  const moatRim = buildOrganicPapercraftBase(2.62, 1.46, 0x9cdde8, {
+    layers: 2, layerH: 0.032, lobeAmp: 0.085, seed: 3.0, segments: 24,
+    stepColors: [0x8cd2e0, 0xaee4ee], roughness: 0.65
   });
-  flowingMoat.mesh.position.set(0, 0.068, 0);
+  moatGrp.add(moatRim);
+  const flowingMoat = createFlowingWaterMesh(5.12, 2.86, {
+    shape: 'organic', seed: 3.0, flowX: 0.9, flowZ: 0.3, amp: 0.012,
+    deepColor: 0x7ac6d8, shallowColor: 0xbcecf4, foamColor: 0xf6feff
+  });
+  flowingMoat.mesh.position.set(0, 0.072, 0);
   moatGrp.add(flowingMoat.mesh);
   root.add(tagInteractive(moatGrp, 'moat'));
 

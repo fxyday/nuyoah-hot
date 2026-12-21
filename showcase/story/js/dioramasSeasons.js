@@ -18,7 +18,8 @@ import {
 } from './papercraftHelpers.js';
 import {
   craftPaperMat, createSoftSteamColumn, buildBeveledBlock,
-  buildSoftRoseBloom, buildHydrangeaBouquet, buildSoftSunflower, createFlowingWaterMesh
+  buildSoftRoseBloom, buildHydrangeaBouquet, buildSoftSunflower,
+  createFlowingWaterMesh, buildOrganicPapercraftBase
 } from './craftShaders.js';
 
 function makeRoundedBlossomCloud(palette, count = 9, scale = 1) {
@@ -110,8 +111,8 @@ export function buildSakuraBridgeDiorama() {
   root.add(waterDeep);
 
   const pondWater = createFlowingWaterMesh(4.95, 3.38, {
-    oval: true, flowX: 0.9, flowZ: 0.2, amp: 0.016,
-    deepColor: 0x4ca2b0, shallowColor: 0x8cd8df, foamColor: 0xf2fcfc
+    shape: 'organic', seed: 0.7, flowX: 0.9, flowZ: 0.2, amp: 0.012,
+    deepColor: 0x6ec0cc, shallowColor: 0xb6e8ec, foamColor: 0xf4fdfd
   });
   pondWater.mesh.position.set(0, 0.072, 0.08);
   root.add(pondWater.mesh);
@@ -294,7 +295,10 @@ export function buildSunflowerMillDiorama() {
   const root = new THREE.Group();
 
   // 1. 双阶阳光折纸草丘 + 蜿蜒倒角石板小径 + 田园双栏木篱笆
-  const meadow = buildFoldedTerrain(5.1, 2.76, 0.12, 0x98b86a, { amp: 0.06, segX: 12, segZ: 7, seed: 8.1 });
+  const meadow = buildOrganicPapercraftBase(2.54, 1.38, 0x98b86a, {
+    layers: 2, layerH: 0.052, lobeAmp: 0.09, seed: 8.1,
+    stepColors: [0x90b062, 0xa8c87a]
+  });
   root.add(meadow);
   const upperHill = mkMesh(new THREE.CylinderGeometry(1.48, 1.72, 0.18, 16), craftPaperMat(0xa4c474, { roughness: 0.88 }), {
     p: [0.15, 0.18, -0.22], s: [1.18, 1, 0.88]
@@ -425,7 +429,10 @@ export function buildSnowCabinDiorama() {
   const root = new THREE.Group();
 
   // 1. 起伏柔厚冬雪折纸坡地 + 踏雪石板路
-  const snowHill = buildFoldedTerrain(5.15, 2.76, 0.14, 0xf6f9fc, { amp: 0.07, segX: 12, segZ: 7, seed: 10.3 });
+  const snowHill = buildOrganicPapercraftBase(2.56, 1.38, 0xf2f6fa, {
+    layers: 2, layerH: 0.055, lobeAmp: 0.09, seed: 10.3,
+    stepColors: [0xeaf0f6, 0xf7fafd]
+  });
   root.add(snowHill);
 
   const logA = craftPaperMat(0x94623c, { roughness: 0.86 });
@@ -575,129 +582,221 @@ export function buildSnowCabinDiorama() {
 }
 
 // ============================================================
-// 11 · 青瓷竹庭茶室 (teahouse_garden) — 1:1 精雕 cover-book-11.jpg
+// 11 · 青瓷竹庭茶室 (teahouse_garden) — 1:1 博物馆级精雕 cover-book-11.jpg
+// 三层有机剪纸青苔庭院 + 逐片青瓷筒瓦歇山顶 + 敞开榻榻米茶室 + 曲嘴高提梁青瓷壶 + 流水惊鹿石水钵 + 修竹节林
 // ============================================================
 export function buildTeahouseGardenDiorama() {
   const root = new THREE.Group();
 
-  // 1. 禅意青苔庭院 + 枯山水白砂垫 + 6 块汀步石
-  const yard = buildFoldedTerrain(5.05, 2.70, 0.10, 0x8ea86c, { amp: 0.04, segX: 10, segZ: 6, seed: 11.2 });
+  // 1. 三层错落有机剪纸青苔庭院（彻底告别四方平板！1:1 对标 cover-book-11.jpg）
+  const yard = buildOrganicPapercraftBase(2.48, 1.40, 0x86ab70, {
+    layers: 3, layerH: 0.044, lobeAmp: 0.11, seed: 1.12, segments: 24,
+    stepColors: [0x7da468, 0x96ba7c, 0xb2cf96], layerShrink: 0.12
+  });
   root.add(yard);
-  const sandPad = buildBeveledBlock(3.85, 0.05, 2.15, 0xf0eadc, { bevel: 0.020 });
-  sandPad.position.set(0.18, 0.11, 0.12);
-  root.add(sandPad);
 
-  // 枯山水踏脚石
-  [[-0.22, 0.14, 1.05], [0.18, 0.14, 0.92], [0.58, 0.14, 0.98], [0.96, 0.14, 0.86]].forEach(([sx, sy, sz]) => {
-    root.add(mkMesh(new THREE.CylinderGeometry(0.16, 0.18, 0.05, 12), craftPaperMat(0xb6b0a2), { p: [sx, sy, sz], s: [1.25, 1, 0.9] }));
+  // 庭院扁平汀步青石小径 + 庭角青苔灌木丛
+  const stoneMat = craftPaperMat(0xc4bdb0, { roughness: 0.88 });
+  [
+    [-1.18, 0.14, 0.68, 0.15], [-0.94, 0.14, 0.90, 0.16],
+    [0.24, 0.14, 0.72, 0.22], [0.52, 0.14, 0.88, 0.16], [0.84, 0.14, 0.96, 0.15]
+  ].forEach(([sx, sy, sz, sr], i) => {
+    root.add(mkMesh(new THREE.CylinderGeometry(sr, sr * 1.12, 0.045, 7), stoneMat, { p: [sx, sy, sz], r: [0, i * 0.6, 0], s: [1.35, 1, 0.82] }));
+  });
+  [[-1.32, 0.22, -0.32, 0.24], [1.14, 0.24, -0.22, 0.26], [1.36, 0.20, 0.08, 0.20]].forEach(([bx, by, bz, br]) => {
+    root.add(mkMesh(new THREE.DodecahedronGeometry(br, 0), craftPaperMat(0x749e62), { p: [bx, by, bz], s: [1.2, 0.82, 1.0] }));
   });
 
-  // 2. 青瓦歇山顶日式茶室（抬高缘侧廊台 + 暖光和纸格子障子门 + 青瓷茶具 + 柔和茶烟）
+  // 2. 青瓷瓦歇山顶日式茶室 + 缘侧廊台 + 精雕曲嘴提梁青瓷壶（独立可点击：house）
   const teaGrp = new THREE.Group();
-  teaGrp.position.set(-0.20, 0.13, -0.22);
+  teaGrp.position.set(-0.08, 0.13, -0.18);
+  teaGrp.rotation.y = 0.20;
 
-  const cedarMat = craftPaperMat(0x886242, { roughness: 0.82 });
-  const shojiMat = craftPaperMat(0xfdf7e6, { emissive: 0xffd584, emissiveIntensity: 0.36, roughness: 0.68 });
-  const tileMat = craftPaperMat(0x52787a, { roughness: 0.72 });
-  const tileDark = craftPaperMat(0x3f6064, { roughness: 0.74 });
-  const celadonMat = craftPaperMat(0x8ec0b6, { roughness: 0.24, metalness: 0.12 });
+  const cedarMat   = craftPaperMat(0x9b724c, { roughness: 0.80 });
+  const cedarDark  = craftPaperMat(0x745032, { roughness: 0.84 });
+  const tatamiMat  = craftPaperMat(0xe4dc9e, { roughness: 0.88 });
+  const shojiGlow  = craftPaperMat(0xfff0c8, { emissive: 0xffc666, emissiveIntensity: 0.44, roughness: 0.62 });
+  const celadonTile = craftPaperMat(0x6ea89c, { roughness: 0.56, metalness: 0.06 });
+  const celadonDark = craftPaperMat(0x52887e, { roughness: 0.58, metalness: 0.08 });
+  const celadonGlaze = craftPaperMat(0x88c2b4, { roughness: 0.20, metalness: 0.14 });
+  const bronzeMat  = craftPaperMat(0x886442, { roughness: 0.36, metalness: 0.42 });
 
-  const veranda = buildBeveledBlock(2.20, 0.20, 1.74, 0x8a6342, { bevel: 0.016 });
-  veranda.position.y = 0.10; teaGrp.add(veranda);
-  // 入口木踏阶
-  const stepWood = buildBeveledBlock(0.74, 0.10, 0.28, 0x9b724e, { bevel: 0.012 });
-  stepWood.position.set(0.08, 0.05, 0.96); teaGrp.add(stepWood);
-
-  teaGrp.add(mkMesh(new THREE.BoxGeometry(1.68, 0.98, 1.22), shojiMat, { p: [0, 0.68, -0.04] }));
-  // 细密格子障子门窗棂
-  for (let i = -3; i <= 3; i++) {
-    teaGrp.add(mkMesh(new THREE.BoxGeometry(0.030, 0.96, 0.038), cedarMat, { p: [i * 0.24, 0.68, 0.58] }));
+  // 架高杉木缘侧廊台（8 根垫脚木柱 + 10 根清晰木地板拼缝）
+  const deck = buildBeveledBlock(2.26, 0.08, 1.72, 0xb28658, { bevel: 0.012 });
+  deck.position.set(0, 0.22, 0.08); teaGrp.add(deck);
+  for (let p = -4; p <= 4; p++) {
+    teaGrp.add(mkMesh(new THREE.BoxGeometry(0.012, 0.015, 1.66), cedarDark, { p: [p * 0.24, 0.262, 0.08] }));
   }
-  [0.42, 0.68, 0.94].forEach(hy => {
-    teaGrp.add(mkMesh(new THREE.BoxGeometry(1.68, 0.030, 0.038), cedarMat, { p: [0, hy, 0.58] }));
+  [[-1.04, -0.70], [0, -0.70], [1.04, -0.70], [-1.04, 0.86], [-0.36, 0.86], [0.36, 0.86], [1.04, 0.86]].forEach(([px, pz]) => {
+    teaGrp.add(mkMesh(new THREE.BoxGeometry(0.08, 0.22, 0.08), cedarDark, { p: [px, 0.11, pz] }));
   });
-  // 四角檐柱
-  [[-1.02, -0.78], [1.02, -0.78], [-1.02, 0.78], [1.02, 0.78]].forEach(([px, pz]) => {
-    teaGrp.add(mkMesh(new THREE.CylinderGeometry(0.042, 0.046, 1.02, 8), cedarMat, { p: [px, 0.68, pz] }));
+  // 踏脚长条青石
+  const stepStone = buildBeveledBlock(0.58, 0.11, 0.22, 0xcac3b6, { bevel: 0.016 });
+  stepStone.position.set(0.26, 0.06, 1.06); teaGrp.add(stepStone);
+
+  // 茶室主体：榻榻米内室 + 左右透光细木格障子门 + 中央敞开茶室入口（可望见室内榻榻米暖光！）
+  teaGrp.add(mkMesh(new THREE.BoxGeometry(1.66, 0.04, 1.18), tatamiMat, { p: [0, 0.28, -0.08] }));
+  // 背墙与侧墙
+  teaGrp.add(mkMesh(new THREE.BoxGeometry(1.66, 0.94, 0.06), shojiGlow, { p: [0, 0.76, -0.66] }));
+  [-0.82, 0.82].forEach(sx => {
+    teaGrp.add(mkMesh(new THREE.BoxGeometry(0.06, 0.94, 1.18), shojiGlow, { p: [sx, 0.76, -0.08] }));
+    for (let r = 0; r < 5; r++) {
+      teaGrp.add(mkMesh(new THREE.BoxGeometry(0.08, 0.022, 1.14), cedarMat, { p: [sx, 0.38 + r * 0.19, -0.08] }));
+    }
+    [-0.36, 0, 0.36].forEach(sz => {
+      teaGrp.add(mkMesh(new THREE.BoxGeometry(0.08, 0.92, 0.022), cedarMat, { p: [sx, 0.76, -0.08 + sz] }));
+    });
   });
-
-  // 双层青瓷色瓦顶 + 12 道精致瓦楞脊线 + 翘角屋脊正吻 + 室内暖光灯！
-  const lowerEave = buildBeveledBlock(2.54, 0.11, 2.04, 0x52787a, { bevel: 0.018 });
-  lowerEave.position.y = 1.22; teaGrp.add(lowerEave);
-  const upperRoof = mkMesh(new THREE.CylinderGeometry(0.56, 1.48, 0.66, 4), tileMat, {
-    p: [0, 1.60, 0], r: [0, Math.PI / 4, 0], s: [1.26, 1, 0.92]
+  // 正面左右两扇推拉木格障子门（中央敞开！）
+  [-0.56, 0.56].forEach(fx => {
+    teaGrp.add(mkMesh(new THREE.BoxGeometry(0.54, 0.92, 0.05), shojiGlow, { p: [fx, 0.75, 0.50] }));
+    for (let r = 0; r < 5; r++) {
+      teaGrp.add(mkMesh(new THREE.BoxGeometry(0.54, 0.020, 0.065), cedarMat, { p: [fx, 0.38 + r * 0.18, 0.50] }));
+    }
+    [-0.18, 0, 0.18].forEach(vx => {
+      teaGrp.add(mkMesh(new THREE.BoxGeometry(0.020, 0.92, 0.065), cedarMat, { p: [fx + vx, 0.75, 0.50] }));
+    });
   });
-  teaGrp.add(upperRoof);
-  // 正面瓦楞细肋（复刻 cover-book-11.jpg 青瓷筒瓦质感）
-  for (let i = -5; i <= 5; i++) {
-    teaGrp.add(mkMesh(new THREE.CylinderGeometry(0.022, 0.022, 0.82, 6), tileDark, {
-      p: [i * 0.21, 1.54, 0.62], r: [-0.72, 0, 0]
-    }));
-  }
-  const ridge = buildBeveledBlock(1.26, 0.11, 0.14, 0x3f6064, { bevel: 0.018 });
-  ridge.position.y = 1.94; teaGrp.add(ridge);
-  const teaGlow = new THREE.PointLight(0xffcb74, 1.2, 4.2);
-  teaGlow.position.set(0, 0.72, 0.35); teaGrp.add(teaGlow);
+  // 8 根方木立柱与门楣檐梁
+  [[-0.83, -0.67], [0.83, -0.67], [-0.83, 0.50], [0.83, 0.50], [-0.28, 0.50], [0.28, 0.50]].forEach(([px, pz]) => {
+    teaGrp.add(mkMesh(new THREE.BoxGeometry(0.075, 0.98, 0.075), cedarDark, { p: [px, 0.77, pz] }));
+  });
+  teaGrp.add(mkMesh(new THREE.BoxGeometry(1.80, 0.08, 1.32), cedarDark, { p: [0, 1.24, -0.08] }));
 
-  // 缘侧矮茶几 + 光滑 Lathe 青瓷茶壶与茶碗 + 柔和茶烟
-  const teaTable = buildBeveledBlock(0.56, 0.15, 0.36, 0x7c5436, { bevel: 0.012 });
-  teaTable.position.set(0.10, 0.27, 0.72); teaGrp.add(teaTable);
-  const potPts = [[0.01, 0], [0.06, 0], [0.10, 0.06], [0.09, 0.12], [0.05, 0.15], [0.02, 0.17]].map(([r, y]) => new THREE.Vector2(r, y));
-  const pot = mkMesh(new THREE.LatheGeometry(potPts, 16), celadonMat, { p: [0.04, 0.35, 0.72] });
-  teaGrp.add(pot);
-  teaGrp.add(mkMesh(new THREE.CylinderGeometry(0.048, 0.036, 0.068, 12), celadonMat, { p: [0.22, 0.38, 0.72] }));
+  // 逐片精雕青瓷歇山瓦顶（双坡 5 排 × 11 列弧形青瓷筒瓦 + 山墙木格花窗 + 翘角飞檐 + 重脊鬼瓦！）
+  const roofGrp = new THREE.Group();
+  roofGrp.position.set(0, 1.28, -0.08);
+  // 屋顶底板与椽木
+  [-1, 1].forEach(side => {
+    const slope = mkMesh(new THREE.BoxGeometry(2.34, 0.06, 1.06), celadonDark, {
+      p: [0, 0.34, side * 0.44], r: [side * 0.54, 0, 0]
+    });
+    roofGrp.add(slope);
+    // 5 排 × 10 列逐片铺叠青瓷瓦片
+    for (let r = 0; r < 5; r++) {
+      const dist = 0.14 + r * 0.19;
+      const yPos = 0.64 - r * 0.125;
+      for (let c = 0; c < 10; c++) {
+        const tx = -0.99 + c * 0.22;
+        const tile = mkMesh(new THREE.CylinderGeometry(0.068, 0.072, 0.21, 6, 1, false, 0, Math.PI), (r + c) % 2 ? celadonTile : celadonDark, {
+          p: [tx, yPos, side * dist], r: [Math.PI / 2 + side * 0.54, 0, 0]
+        });
+        roofGrp.add(tile);
+      }
+    }
+    // 前后微翘檐口青瓷滴水边条
+    roofGrp.add(buildBeveledBlock(2.44, 0.055, 0.12, 0x568d82, { bevel: 0.012 }));
+    roofGrp.children[roofGrp.children.length - 1].position.set(0, 0.06, side * 0.96);
+  });
+  // 左右山墙三角木格纹（入母屋造特征！）
+  [-1, 1].forEach(sx => {
+    const gable = buildGablePrism(1.16, 0.56, 0.08, 0x8a6242);
+    gable.rotation.y = Math.PI / 2;
+    gable.position.set(sx * 0.88, 0.14, 0);
+    roofGrp.add(gable);
+    // 左右微翘山花飞檐
+    roofGrp.add(buildBeveledBlock(0.14, 0.07, 1.98, 0x52887e, { bevel: 0.014 }));
+    roofGrp.children[roofGrp.children.length - 1].position.set(sx * 1.18, 0.09, 0);
+  });
+  // 厚重青瓷正脊梁 + 两端翘首鬼瓦
+  const mainRidge = buildBeveledBlock(1.94, 0.12, 0.14, 0x52887e, { bevel: 0.016 });
+  mainRidge.position.set(0, 0.72, 0); roofGrp.add(mainRidge);
+  [-0.96, 0.96].forEach(rx => {
+    roofGrp.add(mkMesh(new THREE.BoxGeometry(0.12, 0.22, 0.16), celadonDark, { p: [rx, 0.78, 0], r: [0, 0, rx > 0 ? -0.18 : 0.18] }));
+  });
+  teaGrp.add(roofGrp);
 
-  const teaSteam = createSoftSteamColumn({ count: 5, maxH: 0.56, baseR: 0.040, color: 0xfffdf8 });
-  teaSteam.group.position.set(0.04, 0.52, 0.72);
+  const teaGlow = new THREE.PointLight(0xffcb74, 1.45, 4.4);
+  teaGlow.position.set(0, 0.74, 0.20); teaGrp.add(teaGlow);
+
+  // 缘侧主角：博物馆级精雕曲嘴高提梁青瓷壶 + 配套青瓷茶碗 + 柔和茶烟！
+  const potGrp = new THREE.Group();
+  potGrp.position.set(0.46, 0.265, 0.72);
+  const potPts = [
+    [0.01, 0], [0.10, 0], [0.165, 0.07], [0.175, 0.14], [0.145, 0.21], [0.085, 0.24], [0.09, 0.26], [0.04, 0.29], [0.01, 0.30]
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  potGrp.add(mkMesh(new THREE.LatheGeometry(potPts, 14), celadonGlaze));
+  // 盖钮圆珠
+  potGrp.add(mkMesh(new THREE.SphereGeometry(0.032, 10, 8), celadonTile, { p: [0, 0.31, 0] }));
+  // 优雅 S 形弯曲壶嘴
+  const spoutCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.14, 0.13, 0),
+    new THREE.Vector3(-0.22, 0.17, 0),
+    new THREE.Vector3(-0.25, 0.25, 0)
+  ]);
+  potGrp.add(new THREE.Mesh(new THREE.TubeGeometry(spoutCurve, 10, 0.024, 8, false), celadonGlaze));
+  // 古雅高耸藤编/青铜提梁手柄
+  const handle = mkMesh(new THREE.TorusGeometry(0.15, 0.018, 8, 18, Math.PI), bronzeMat, { p: [0, 0.24, 0] });
+  potGrp.add(handle);
+  // 旁侧小巧青瓷茶杯 + 托碟
+  potGrp.add(mkMesh(new THREE.CylinderGeometry(0.068, 0.046, 0.09, 12), celadonGlaze, { p: [-0.28, 0.045, 0.06] }));
+  potGrp.add(mkMesh(new THREE.CylinderGeometry(0.056, 0.056, 0.01, 10), craftPaperMat(0xc4d88c), { p: [-0.28, 0.088, 0.06] }));
+  teaGrp.add(potGrp);
+
+  const teaSteam = createSoftSteamColumn({ count: 6, maxH: 0.62, baseR: 0.042, color: 0xfffdf8 });
+  teaSteam.group.position.set(0.46, 0.56, 0.72);
   teaGrp.add(teaSteam.group);
   root.add(tagInteractive(teaGrp, 'house'));
 
-  // 3. 左右修长青竹林（带竹节与柔和圆弧竹叶簇）+ 惊鹿石水钵
+  // 3. 左侧修长多节青竹林 + 右前流水惊鹿石水钵（独立可点击：garden）
   const bambooGrp = new THREE.Group();
-  const bamA = craftPaperMat(0x5a9256, { roughness: 0.72 });
-  const bamB = craftPaperMat(0x70a664, { roughness: 0.72 });
+  const bamA = craftPaperMat(0x62985c, { roughness: 0.72 });
+  const bamB = craftPaperMat(0x78ae6c, { roughness: 0.72 });
   const bamSpots = [
-    [1.48, -0.74, 2.20], [1.78, -0.40, 2.48], [1.62, 0.10, 1.92], [1.94, 0.44, 2.10],
-    [-1.70, -0.76, 2.08], [-1.92, -0.24, 1.84], [-1.84, 0.32, 1.66]
+    [-1.58, -0.44, 2.22], [-1.78, -0.06, 2.46], [-1.42, 0.26, 1.98],
+    [-1.82, 0.34, 1.82], [-1.24, -0.58, 1.88]
   ];
   const stalks = [];
   bamSpots.forEach(([bx, bz, bh], idx) => {
     const stalk = new THREE.Group();
     const segs = 5;
     for (let s = 0; s < segs; s++) {
-      stalk.add(mkMesh(new THREE.CylinderGeometry(0.045, 0.050, bh / segs - 0.015, 10), s % 2 ? bamA : bamB, {
+      stalk.add(mkMesh(new THREE.CylinderGeometry(0.042 - s * 0.003, 0.048 - s * 0.003, bh / segs - 0.014, 10), s % 2 ? bamA : bamB, {
         p: [0, (s + 0.5) * (bh / segs), 0]
       }));
-      stalk.add(mkMesh(new THREE.TorusGeometry(0.052, 0.012, 6, 12), craftPaperMat(0x88b878), {
+      stalk.add(mkMesh(new THREE.TorusGeometry(0.050 - s * 0.003, 0.011, 6, 12), craftPaperMat(0x90be80), {
         p: [0, (s + 1) * (bh / segs), 0], r: [Math.PI / 2, 0, 0]
       }));
     }
-    // 修长飘逸的日式多层竹叶细枝（彻底淘汰圆球棒棒糖顶！）
-    const leafCols = [0x5e9a58, 0x76b068, 0x4c8448];
+    const leafCols = [0x66a25e, 0x7eb670, 0x528c4e];
     const lfGeo = new THREE.SphereGeometry(0.068, 7, 5);
     for (let lvl = 0; lvl < 3; lvl++) {
-      const ly = bh * (0.58 + lvl * 0.20);
+      const ly = bh * (0.56 + lvl * 0.20);
       for (let b = 0; b < 4; b++) {
         const a = (b / 4) * Math.PI * 2 + lvl * 0.8 + idx;
         const lf = new THREE.Mesh(lfGeo, craftPaperMat(leafCols[(lvl + b) % 3], { roughness: 0.76 }));
-        lf.scale.set(2.15, 0.24, 0.56);
-        lf.position.set(Math.cos(a) * 0.18, ly, Math.sin(a) * 0.18);
-        lf.rotation.set(Math.sin(a) * 0.32, -a, -Math.cos(a) * 0.32);
+        lf.scale.set(2.25, 0.22, 0.52);
+        lf.position.set(Math.cos(a) * 0.19, ly, Math.sin(a) * 0.19);
+        lf.rotation.set(Math.sin(a) * 0.30, -a, -Math.cos(a) * 0.30);
         stalk.add(lf);
       }
     }
-    stalk.position.set(bx, 0.10, bz);
-    stalk.rotation.z = (idx % 2 ? 1 : -1) * 0.05;
+    stalk.position.set(bx, 0.12, bz);
+    stalk.rotation.z = (idx % 2 ? 1 : -1) * 0.04;
     bambooGrp.add(stalk);
     stalks.push({ g: stalk, ph: idx * 0.8 });
   });
 
-  // 惊鹿石水钵 + 竹筒清泉
+  // 右前日式雕塑石水钵 (Tsukubai) + 竹筒流泉 + 动态清澈水面
   const basin = new THREE.Group();
-  basin.position.set(1.36, 0.13, 0.84);
-  basin.add(mkMesh(new THREE.CylinderGeometry(0.30, 0.25, 0.26, 14), craftPaperMat(0x9e9a90), { p: [0, 0.13, 0] }));
-  basin.add(mkMesh(new THREE.CylinderGeometry(0.23, 0.23, 0.04, 14), craftPaperMat(0x7cc8ce, { roughness: 0.18 }), { p: [0, 0.25, 0] }));
-  basin.add(mkMesh(new THREE.CylinderGeometry(0.032, 0.032, 0.44, 8), bamA, { p: [0.24, 0.34, -0.06], r: [0, 0, 0.92] }));
+  basin.position.set(1.38, 0.13, 0.56);
+  basin.add(mkMesh(new THREE.CylinderGeometry(0.36, 0.26, 0.30, 8), craftPaperMat(0xa6a298), { p: [0, 0.15, 0] }));
+  basin.add(mkMesh(new THREE.TorusGeometry(0.30, 0.055, 7, 8), craftPaperMat(0xb6b2a8), { p: [0, 0.29, 0], r: [Math.PI / 2, 0, 0] }));
+  const basinWater = createFlowingWaterMesh(0.52, 0.52, {
+    oval: true, flowX: 0.6, flowZ: 0.6, amp: 0.006,
+    deepColor: 0x7ecad2, shallowColor: 0xc2eff2, foamColor: 0xf6feff
+  });
+  basinWater.mesh.position.set(0, 0.28, 0);
+  basin.add(basinWater.mesh);
+  // 立竹柱 + 斜伸竹筒挂樋 + 清澈落水丝线
+  basin.add(mkMesh(new THREE.CylinderGeometry(0.046, 0.052, 0.64, 8), bamA, { p: [0.42, 0.32, -0.06] }));
+  basin.add(mkMesh(new THREE.CylinderGeometry(0.032, 0.034, 0.42, 8), bamB, { p: [0.26, 0.54, -0.04], r: [0, 0, 1.24] }));
+  const waterStream = mkMesh(new THREE.CylinderGeometry(0.012, 0.018, 0.24, 6), craftPaperMat(0xd4f6fa, { transparent: true, opacity: 0.82 }), { p: [0.08, 0.38, -0.03] });
+  basin.add(waterStream);
+  // 钵旁圆卵石
+  [[-0.36, 0.06, 0.20, 0.10], [0.36, 0.07, 0.22, 0.11], [0.48, 0.05, 0.10, 0.08]].forEach(([rx, ry, rz, rr]) => {
+    basin.add(mkMesh(new THREE.DodecahedronGeometry(rr, 0), stoneMat, { p: [rx, ry, rz], s: [1.2, 0.72, 1.0] }));
+  });
   bambooGrp.add(basin);
   root.add(tagInteractive(bambooGrp, 'garden'));
 
@@ -706,7 +805,9 @@ export function buildTeahouseGardenDiorama() {
     animRefs: {
       onTick(t) {
         teaSteam.update(t);
-        stalks.forEach(s => { s.g.rotation.z = Math.sin(t * 1.15 + s.ph) * 0.035; });
+        basinWater.update(t);
+        waterStream.scale.x = 0.9 + Math.sin(t * 7.5) * 0.14;
+        stalks.forEach(s => { s.g.rotation.z = Math.sin(t * 1.15 + s.ph) * 0.032; });
       }
     }
   };

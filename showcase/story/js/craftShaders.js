@@ -608,9 +608,9 @@ const WATER_VERT = /* glsl */ `
   void main() {
     vUv = uv;
     vec3 pos = position;
-    vec2 flow = uv * 8.0 - uFlowDir * uTime * 1.15;
-    float w1 = sin(flow.x * 2.2 + cos(flow.y * 1.8) + uTime * 2.1);
-    float w2 = cos(flow.y * 2.9 - sin(flow.x * 1.5) - uTime * 1.65);
+    vec2 flow = uv * 6.0 - uFlowDir * uTime * 0.85;
+    float w1 = sin(flow.x * 2.0 + cos(flow.y * 1.7) + uTime * 1.55);
+    float w2 = cos(flow.y * 2.4 - sin(flow.x * 1.4) - uTime * 1.25);
     float h = (w1 * 0.55 + w2 * 0.45) * uAmp;
     pos.y += h;
     vWave = h;
@@ -626,7 +626,10 @@ const WATER_FRAG = /* glsl */ `
   uniform vec3 uDeepColor;
   uniform vec3 uShallowColor;
   uniform vec3 uFoamColor;
-  uniform float uOvalMask;
+  uniform float uShapeMode; // 0=rect, 1=oval, 2=organic lobe, 3=winding river
+  uniform float uSeed;
+  uniform float uCurveAmp;
+  uniform float uRiverWidth;
   varying vec2 vUv;
   varying vec3 vWorldPos;
   varying float vWave;
@@ -644,58 +647,102 @@ const WATER_FRAG = /* glsl */ `
       f.y
     );
   }
+  float fbm(vec2 p) {
+    return vnoise(p) * 0.62 + vnoise(p * 2.13 + vec2(1.7, -2.4)) * 0.38;
+  }
 
   void main() {
-    // 椭圆水池遮罩与岸边轻柔白沫
     vec2 centered = (vUv - 0.5) * 2.0;
-    float rDist = length(centered);
-    if (uOvalMask > 0.5 && rDist > 1.0) discard;
+    float edgeFactor = 0.0;
+    float alphaMask = 1.0;
 
-    // 双层反向流动水波焦散（Caustics）
-    vec2 uv1 = vUv * 6.5 - uFlowDir * uTime * 0.42;
-    vec2 uv2 = vUv * 9.2 - uFlowDir * uTime * 0.68 + vec2(2.3, -1.7);
-    float n1 = vnoise(uv1 + vec2(sin(uv1.y * 2.0 + uTime), 0.0) * 0.35);
-    float n2 = vnoise(uv2 + vec2(0.0, cos(uv2.x * 2.2 - uTime * 1.2)) * 0.35);
-    float caustic = pow(clamp(n1 * 0.55 + n2 * 0.55, 0.0, 1.0), 2.3);
+    if (uShapeMode > 2.5) {
+      // 3 = 自然弯曲 S 形溪流河道（彻底淘汰僵直窄缝！）
+      float curveCenter = sin(centered.y * 2.25 + uSeed) * uCurveAmp + cos(centered.y * 1.15 - uSeed) * (uCurveAmp * 0.38);
+      float halfW = uRiverWidth + 0.09 * sin(centered.y * 3.1 + uSeed * 1.7);
+      float distFromRiver = abs(centered.x - curveCenter) / max(0.08, halfW);
+      if (distFromRiver > 1.04) discard;
+      edgeFactor = smoothstep(0.55, 1.0, distFromRiver);
+      alphaMask = smoothstep(1.04, 0.88, distFromRiver) * smoothstep(1.0, 0.90, abs(centered.y));
+    } else if (uShapeMode > 1.5) {
+      // 2 = 手工剪纸有机波浪湖/护城河轮廓（零生硬四方角！）
+      float ang = atan(centered.y, centered.x);
+      float lobe = 0.86
+        + 0.075 * sin(ang * 4.0 + uSeed)
+        + 0.045 * cos(ang * 7.0 - uSeed * 1.4)
+        + 0.032 * sin(ang * 2.0 + uSeed * 0.6);
+      float rNorm = length(centered) / lobe;
+      if (rNorm > 1.02) discard;
+      edgeFactor = smoothstep(0.62, 1.0, rNorm);
+      alphaMask = smoothstep(1.02, 0.90, rNorm);
+    } else if (uShapeMode > 0.5) {
+      // 1 = 柔润椭圆湖泊
+      float rDist = length(centered);
+      if (rDist > 1.0) discard;
+      edgeFactor = smoothstep(0.56, 0.98, rDist);
+      alphaMask = smoothstep(1.0, 0.90, rDist);
+    } else {
+      // 0 = 柔和直岸运河（去除刺眼塑料青框，改用极轻柔水墨渐变岸边）
+      float boxEdge = max(abs(centered.x), abs(centered.y));
+      edgeFactor = smoothstep(0.84, 0.99, boxEdge) * 0.35;
+      alphaMask = 0.95;
+    }
 
-    // 顺流明暗水纹丝带
-    float streak = sin((dot(vUv, uFlowDir) * 18.0 - uTime * 2.6) + n1 * 4.2) * 0.5 + 0.5;
-    float shore = uOvalMask > 0.5 ? smoothstep(0.55, 0.98, rDist) : smoothstep(0.76, 0.99, max(abs(centered.x), abs(centered.y)));
+    // 柔和奶油水彩风双层流动水波（轻盈通透，彻底去除暗青机械塑料感！）
+    vec2 uv1 = vUv * 4.8 - uFlowDir * uTime * 0.34;
+    vec2 uv2 = vUv * 7.6 - uFlowDir * uTime * 0.52 + vec2(3.1, -1.9);
+    float n1 = fbm(uv1 + vec2(sin(uv1.y * 2.2 + uTime * 0.9), 0.0) * 0.28);
+    float n2 = fbm(uv2 + vec2(0.0, cos(uv2.x * 2.0 - uTime * 0.8)) * 0.26);
 
-    vec3 col = mix(uDeepColor, uShallowColor, clamp(shore * 0.65 + streak * 0.28 + vWave * 5.0, 0.0, 1.0));
-    // 叠加焦散亮丝与阳光碎金高光
-    col += uFoamColor * caustic * 0.34;
-    float sparkle = smoothstep(0.84, 0.96, n1 * n2 * 1.35 + streak * 0.25);
-    col = mix(col, vec3(1.0, 0.99, 0.95), sparkle * 0.58);
-    // 岸边柔和拍打浪沫线
-    float foamLine = smoothstep(0.86, 0.97, shore + sin(uTime * 2.4 + n1 * 6.0) * 0.04);
-    col = mix(col, uFoamColor, foamLine * 0.52);
+    float flowRibbon = sin((dot(vUv, uFlowDir) * 14.0 - uTime * 1.95) + n1 * 3.8) * 0.5 + 0.5;
+    float caustic = pow(clamp(n1 * 0.52 + n2 * 0.52, 0.0, 1.0), 2.1);
 
-    float alpha = uOvalMask > 0.5 ? smoothstep(1.0, 0.93, rDist) * 0.93 : 0.94;
-    gl_FragColor = vec4(col, alpha);
+    // 提亮为温润纸艺水彩渐变，避免深暗蓝绿脏色
+    vec3 softDeep = mix(uDeepColor, vec3(0.56, 0.83, 0.88), 0.32);
+    vec3 softShallow = mix(uShallowColor, vec3(0.78, 0.94, 0.96), 0.25);
+
+    vec3 col = mix(softDeep, softShallow, clamp(edgeFactor * 0.58 + flowRibbon * 0.28 + n1 * 0.18 + vWave * 3.2, 0.0, 1.0));
+    // 柔白水波流纹与自然碎光
+    col = mix(col, uFoamColor, caustic * 0.26);
+    float rippleLine = smoothstep(0.74, 0.90, flowRibbon * 0.65 + n2 * 0.45);
+    col = mix(col, uFoamColor, rippleLine * 0.28);
+    // 柔和岸边浅白水晕（不抢镜、无荧光边框！）
+    float foamShore = smoothstep(0.76, 0.96, edgeFactor + (n1 - 0.5) * 0.14);
+    col = mix(col, uFoamColor, foamShore * 0.42);
+
+    gl_FragColor = vec4(col, alphaMask * 0.92);
   }
 `;
 
 export function createFlowingWaterMesh(w, d, opts = {}) {
-  const geo = new THREE.PlaneGeometry(w, d, 28, 20);
+  const geo = new THREE.PlaneGeometry(w, d, 32, 24);
   geo.rotateX(-Math.PI / 2);
   const flowX = opts.flowX ?? 1.0;
   const flowZ = opts.flowZ ?? 0.25;
   const len = Math.hypot(flowX, flowZ) || 1;
+  let shapeMode = 0.0;
+  if (opts.shape === 'curved-river') shapeMode = 3.0;
+  else if (opts.shape === 'organic' || opts.shape === 'scalloped') shapeMode = 2.0;
+  else if (opts.oval || opts.shape === 'oval') shapeMode = 1.0;
+
   const uniforms = {
     uTime: { value: 0 },
     uFlowDir: { value: new THREE.Vector2(flowX / len, flowZ / len) },
-    uAmp: { value: opts.amp ?? 0.022 },
-    uDeepColor: { value: new THREE.Color(opts.deepColor ?? 0x2f8e94) },
-    uShallowColor: { value: new THREE.Color(opts.shallowColor ?? 0x76ced0) },
-    uFoamColor: { value: new THREE.Color(opts.foamColor ?? 0xe8faf8) },
-    uOvalMask: { value: opts.oval ? 1.0 : 0.0 }
+    uAmp: { value: opts.amp ?? 0.014 },
+    uDeepColor: { value: new THREE.Color(opts.deepColor ?? 0x76c2cf) },
+    uShallowColor: { value: new THREE.Color(opts.shallowColor ?? 0xb8e6ec) },
+    uFoamColor: { value: new THREE.Color(opts.foamColor ?? 0xf5feff) },
+    uShapeMode: { value: shapeMode },
+    uSeed: { value: opts.seed ?? 1.6 },
+    uCurveAmp: { value: opts.curveAmp ?? 0.24 },
+    uRiverWidth: { value: opts.riverWidth ?? 0.56 }
   };
   const mat = new THREE.ShaderMaterial({
     vertexShader: WATER_VERT,
     fragmentShader: WATER_FRAG,
     uniforms,
     transparent: true,
+    depthWrite: false,
     side: THREE.DoubleSide
   });
   const mesh = new THREE.Mesh(geo, mat);
@@ -703,6 +750,61 @@ export function createFlowingWaterMesh(w, d, opts = {}) {
   const update = (t) => { uniforms.uTime.value = t; };
   update(1.2);
   return { mesh, update };
+}
+
+// ------------------------------------------------------------
+// 6B. 有机多层次手工剪纸地形底座（彻底淘汰呆板四方形平板草地/海面！）
+// 返回 THREE.Group（自动含 2–3 层柔和波浪/折纸阶梯等高线 + 轻倒角纸边）
+// ------------------------------------------------------------
+export function buildOrganicPapercraftBase(rx, rz, baseColor, opts = {}) {
+  const g = new THREE.Group();
+  const layers = opts.layers ?? 2;
+  const layerH = opts.layerH ?? 0.055;
+  const ptsCount = opts.segments ?? 26;
+  const lobeAmp = opts.lobeAmp ?? 0.095;
+  const seed = opts.seed ?? 1.4;
+  const stepColors = opts.stepColors || null;
+
+  const baseCol = new THREE.Color(baseColor);
+  for (let l = 0; l < layers; l++) {
+    const shrink = 1.0 - l * (opts.layerShrink ?? 0.14);
+    const shape = new THREE.Shape();
+    for (let i = 0; i <= ptsCount; i++) {
+      const a = (i / ptsCount) * Math.PI * 2;
+      const w1 = Math.sin(a * 3.0 + seed + l * 0.7) * lobeAmp;
+      const w2 = Math.cos(a * 5.0 - seed * 1.3 + l * 1.1) * (lobeAmp * 0.55);
+      const w3 = Math.sin(a * 2.0 + seed * 0.4) * (lobeAmp * 0.45);
+      const rad = shrink * (1.0 + w1 + w2 + w3);
+      const x = Math.cos(a) * rx * rad;
+      const y = Math.sin(a) * rz * rad;
+      if (i === 0) shape.moveTo(x, y);
+      else shape.lineTo(x, y);
+    }
+    shape.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: layerH,
+      bevelEnabled: true,
+      bevelThickness: 0.012,
+      bevelSize: 0.018,
+      bevelSegments: 1
+    });
+    geo.rotateX(Math.PI / 2);
+
+    let colHex = baseColor;
+    if (stepColors && stepColors[l] != null) {
+      colHex = stepColors[l];
+    } else if (l > 0) {
+      const c = baseCol.clone().offsetHSL(0.01 * l, 0.02 * l, 0.045 * l);
+      colHex = c.getHex();
+    }
+    const mesh = new THREE.Mesh(geo, craftPaperMat(colHex, { roughness: opts.roughness ?? 0.86 }));
+    mesh.position.y = (l + 1) * layerH;
+    mesh.receiveShadow = true;
+    mesh.castShadow = l > 0;
+    g.add(mesh);
+  }
+  return g;
 }
 
 // ------------------------------------------------------------

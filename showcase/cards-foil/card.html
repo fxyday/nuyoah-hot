@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>祝你生日快乐 · 专属 3D 立体生日贺卡</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FFFDF8' stroke='%23A98046' stroke-width='3'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='32' fill='%2384602E'%3EB%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #F7F4EE;
+      --card: #FFFFFF;
+      --ink: #221C17;
+      --muted: #7A6E61;
+      --gold: #A98046;
+      --gold-d: #84602E;
+      --forest: #1E4435;
+      --line: rgba(34,28,23,0.08);
+      --line-s: rgba(169,128,70,0.34);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 16px 14px 40px;
+    }
+    .serif { font-family: Georgia, "Songti SC", "STSong", serif; }
+    .nums { font-variant-numeric: tabular-nums; }
+    button { font-family: inherit; }
+
+    .wrap { max-width: 680px; width: 100%; display: flex; flex-direction: column; gap: 14px; }
+
+    .hero-head { text-align: center; padding: 6px 4px 2px; }
+    .hero-kicker { font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2.2px; color: var(--gold); font-weight: 700; }
+    .hero-head h1 { font-size: 24px; font-weight: 700; margin: 4px 0 2px; }
+    .hero-head p { font-size: 13px; color: var(--muted); }
+
+    .stage-card {
+      background: var(--card); border-radius: 26px; padding: 14px;
+      box-shadow: 0 1px 2px rgba(34,28,23,0.04), 0 14px 36px rgba(34,28,23,0.07);
+    }
+    .canvas-shell {
+      position: relative; width: 100%; height: 440px; border-radius: 16px; overflow: hidden;
+      background: #F5F2EB;
+    }
+    @media (max-width: 540px) { .canvas-shell { height: 370px; } }
+    #recipientCanvas { width: 100%; height: 100%; }
+
+    /* Midnight Solar Birthday Lock Overlay */
+    .lock-banner {
+      display: none;
+      margin-top: 12px; padding: 18px 16px; border-radius: 18px;
+      background: linear-gradient(180deg, #FFFDF8 0%, #F6F0E4 100%);
+      border: 1px solid var(--line-s); text-align: center;
+    }
+    .lock-banner.show { display: block; }
+    .lock-kicker { font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2px; color: var(--gold-d); font-weight: 700; }
+    .countdown {
+      font-family: Georgia, serif; font-size: 30px; font-weight: 700; color: var(--ink);
+      margin: 8px 0 6px; letter-spacing: 1px;
+    }
+    .teaser-text { font-size: 13px; color: #54473B; line-height: 1.65; }
+
+    .blow-meter {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(34,28,23,0.85); color: #FAF7F2;
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      display: none; align-items: center; gap: 10px;
+    }
+    .blow-meter.show { display: flex; }
+    .blow-track { width: 88px; height: 5px; background: rgba(255,255,255,0.22); border-radius: 99px; overflow: hidden; }
+    .blow-fill { width: 0%; height: 100%; background: #E9C476; }
+
+    .action-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px;
+    }
+    .btn-primary {
+      border: none; background: var(--forest); color: #FAF7F2;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-dark {
+      border: none; background: var(--ink); color: #FAF7F2;
+      padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-soft {
+      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
+      padding: 9px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    .letter-card {
+      background: var(--card); border-radius: 22px; padding: 20px 22px;
+      box-shadow: 0 8px 28px rgba(34,28,23,0.05);
+    }
+    .letter-to { font-size: 14px; font-weight: 700; color: var(--gold-d); margin-bottom: 8px; }
+    .letter-body { font-size: 14.5px; color: #3D332A; line-height: 1.9; white-space: pre-wrap; }
+    .letter-sign { text-align: right; font-style: italic; font-size: 13.5px; color: var(--gold-d); font-weight: 600; margin-top: 12px; }
+
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 90; background: rgba(24,20,16,0.55);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-mask.show { display: flex; }
+    .modal-box {
+      max-width: 400px; width: 100%; background: #FFFDF9; border-radius: 22px; padding: 22px;
+      text-align: center; box-shadow: 0 24px 60px rgba(24,20,16,0.25);
+    }
+    .voucher-card {
+      border: 1.5px dashed var(--gold); border-radius: 16px; padding: 20px 16px;
+      background: #FAF6EC; margin: 10px 0 16px;
+    }
+    .save-preview { width: 100%; border-radius: 12px; display: block; margin: 12px 0; border: 1px solid var(--line); }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: #FAF7F2; padding: 9px 18px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; z-index: 120; display: none; white-space: nowrap;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero-head">
+      <div class="hero-kicker" id="editionKicker">350GSM COTTON POP-UP BIRTHDAY EDITION</div>
+      <h1 class="serif" id="heroTitle">Happy Birthday</h1>
+      <p id="heroSub">致 亲爱的你 · 单指拖转 360° 欣赏，轻吹蜡烛许下愿望</p>
+    </header>
+
+    <section class="stage-card">
+      <div class="canvas-shell">
+        <div id="recipientCanvas"></div>
+        <div class="blow-meter" id="blowMeter">
+          <span id="blowMeterText">对着麦克风轻吹蜡烛</span>
+          <div class="blow-track"><div class="blow-fill" id="blowFill"></div></div>
+        </div>
+      </div>
+
+      <!-- 阳历生日 00:00 零点时间火漆锁倒计时 -->
+      <div class="lock-banner" id="lockBanner">
+        <div class="lock-kicker">SOLAR BIRTHDAY MIDNIGHT TIME-LOCK · 北京时间 00:00 解封</div>
+        <div class="countdown nums" id="countdownClock">00 : 00 : 00</div>
+        <div class="teaser-text" id="teaserText"></div>
+      </div>
+
+      <!-- 解锁后的互动操作栏 -->
+      <div class="action-bar" id="actionBar">
+        <button type="button" class="btn-primary" id="micBlowBtn">对着手机吹灭蜡烛</button>
+        <button type="button" class="btn-soft" id="holdBlowBtn">长按吹灭</button>
+        <button type="button" class="btn-dark" id="sliceBtn">切蛋糕解锁夹心券</button>
+        <button type="button" class="btn-soft" id="musicBtn">播放生日旋律</button>
+        <button type="button" class="btn-soft" id="savePhotoBtn">存纪念照</button>
+        <button type="button" class="btn-soft" id="saveGifBtn">存3D动图</button>
+      </div>
+    </section>
+
+    <section class="letter-card" id="letterCard">
+      <div class="letter-to" id="letterTo"></div>
+      <div class="letter-body" id="letterBody"></div>
+      <div class="letter-sign serif" id="letterSign"></div>
+    </section>
+  </div>
+
+  <!-- 夹心心愿兑换券 -->
+  <div class="modal-mask" id="voucherModal">
+    <div class="modal-box">
+      <div class="voucher-card">
+        <div style="font-family:Georgia,serif;font-size:10.5px;letter-spacing:2px;color:var(--gold-d);font-weight:700;">HIDDEN SLICE VOUCHER</div>
+        <div class="serif" style="font-size:20px;font-weight:700;margin:6px 0 10px;">夹心心愿兑换券</div>
+        <div style="font-size:14px;color:#453A30;line-height:1.75;" id="voucherBody"></div>
+        <div style="margin-top:12px;font-size:11px;color:var(--muted);" id="voucherFoot"></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button type="button" class="btn-primary" id="saveVoucherBtn">保存兑换券</button>
+        <button type="button" class="btn-soft" id="closeVoucherBtn">收好</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 存照片/动图 -->
+  <div class="modal-mask" id="mediaModal">
+    <div class="modal-box">
+      <div style="font-family:Georgia,serif;font-size:10.5px;letter-spacing:2px;color:var(--gold);font-weight:700;" id="mediaKicker">BIRTHDAY KEEPSAKE</div>
+      <div class="serif" style="font-size:17px;font-weight:700;margin:4px 0 6px;" id="mediaTitle">长按保存至相册</div>
+      <img id="mediaImg" class="save-preview" alt="生日纪念" />
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <a id="mediaDl" class="btn-dark" href="#" download="birthday-memory.png" style="text-decoration:none;">下载保存</a>
+        <button type="button" class="btn-soft" id="closeMediaBtn">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { mountBirthdayCard3D } from './js/birthdayCard3d.js';
+    import { createBlowDetector } from './js/blowDetector.js';
+    import { playMelody, stopMelody, isMelodyPlaying, playBlowSfx, playSliceSfx } from './js/musicBox.js';
+    import { loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs } from './js/cardAuth.js';
+    import { encodeGif89a } from './js/gifRecorder.js';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__rt);
+      window.__rt = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    const payload = (await loadSealedCardPayload()) || {
+      cakeId: 'c01_black_forest',
+      title: 'Happy Birthday',
+      toLine: '致 亲爱的你',
+      body: '愿你新的一岁浓郁丰盈，被温柔与偏爱紧紧环抱。',
+      sign: '— 永远偏爱你的好朋友',
+      age: '24',
+      candleMode: 'number',
+      birthdayDate: '',
+      midnightLock: false,
+      teaserHint: '等阳历生日零点钟声响起，拆开属于你的 3D 蛋糕惊喜。',
+      voucherText: '凭此夹心心愿券，随时找我兑现一顿你最爱的大餐！',
+      melody: 'birthday',
+      polaroid: '',
+      editionNo: 'BD-202601'
+    };
+
+    document.title = `${payload.title} · ${payload.toLine}`;
+    document.getElementById('editionKicker').textContent = `350GSM COTTON POP-UP EDITION · ${payload.editionNo}`;
+    document.getElementById('heroTitle').textContent = payload.title;
+    document.getElementById('heroSub').textContent = `${payload.toLine} · 单指拖转 360° 欣赏，轻吹蜡烛许下愿望`;
+    document.getElementById('letterTo').textContent = payload.toLine;
+    document.getElementById('letterBody').textContent = payload.body;
+    document.getElementById('letterSign').textContent = payload.sign;
+
+    // Network-verified Beijing UTC+8 solar midnight lock check
+    const targetMs = payload.midnightLock ? getSolarMidnightBeijingMs(payload.birthdayDate) : 0;
+    const serverNow = await getVerifiedNowMs();
+    const clockOffset = serverNow - Date.now();
+    let isLocked = Boolean(targetMs && serverNow < targetMs);
+
+    const card3d = mountBirthdayCard3D(document.getElementById('recipientCanvas'), {
+      cakeId: payload.cakeId,
+      title: payload.title,
+      toLine: payload.toLine,
+      body: payload.body,
+      sign: payload.sign,
+      age: payload.age,
+      candleMode: payload.candleMode,
+      dateStr: payload.birthdayDate,
+      editionNo: payload.editionNo,
+      polaroidUrl: payload.polaroid,
+      isOpen: !isLocked,
+      locked: isLocked
+    }, {
+      onBlowOut() {
+        playBlowSfx();
+        setTimeout(() => playMelody(payload.melody), 400);
+        showToast('愿望已随烛烟升空！点击「切蛋糕解锁夹心券」查收隐藏彩蛋');
+        document.getElementById('micBlowBtn').textContent = '重新点亮蜡烛';
+      }
+    });
+
+    const lockBanner = document.getElementById('lockBanner');
+    const actionBar = document.getElementById('actionBar');
+    const letterCard = document.getElementById('letterCard');
+
+    function applyLockUI() {
+      if (isLocked) {
+        lockBanner.classList.add('show');
+        actionBar.style.display = 'none';
+        letterCard.style.display = 'none';
+        document.getElementById('heroSub').textContent = `${payload.toLine} · 专属生日彩蛋已火漆封印，阳历零点自动盛放`;
+        document.getElementById('teaserText').textContent = payload.teaserHint;
+      } else {
+        lockBanner.classList.remove('show');
+        actionBar.style.display = 'flex';
+        letterCard.style.display = 'block';
+        document.getElementById('heroSub').textContent = `${payload.toLine} · 单指拖转 360° 欣赏，轻吹蜡烛许下愿望`;
+      }
+    }
+    applyLockUI();
+
+    if (isLocked) {
+      const clockEl = document.getElementById('countdownClock');
+      const pad = n => String(Math.max(0, Math.floor(n))).padStart(2, '0');
+      const tickLock = () => {
+        const now = Date.now() + clockOffset;
+        const diff = targetMs - now;
+        if (diff <= 0) {
+          isLocked = false;
+          card3d.setLocked(false);
+          card3d.setOpen(true);
+          applyLockUI();
+          playMelody(payload.melody);
+          showToast('零点已到！生日快乐，你的专属 3D 蛋糕已解封！');
+          return;
+        }
+        const days = Math.floor(diff / 86400000);
+        const hrs = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        clockEl.textContent = days > 0
+          ? `${days} 天 ${pad(hrs)} : ${pad(mins)} : ${pad(secs)}`
+          : `${pad(hrs)} : ${pad(mins)} : ${pad(secs)}`;
+        setTimeout(tickLock, 500);
+      };
+      tickLock();
+    }
+
+    // Blow candles
+    const blowMeter = document.getElementById('blowMeter');
+    const blowFill = document.getElementById('blowFill');
+    const blowDetector = createBlowDetector({
+      onLevel(lvl) {
+        card3d.setBlowLevel(lvl);
+        blowFill.style.width = `${Math.round(lvl * 100)}%`;
+      },
+      onBlowOut() {
+        blowMeter.classList.remove('show');
+        card3d.extinguishCandles();
+      },
+      onState(st) {
+        if (st === 'listening') {
+          blowMeter.classList.add('show');
+          document.getElementById('blowMeterText').textContent = '对着手机麦克风轻吹一口气';
+        } else if (st === 'denied' || st === 'unsupported') {
+          blowMeter.classList.remove('show');
+          showToast('未获取到麦克风，可直接按住「长按吹灭」按钮吹灭蜡烛');
+        } else {
+          blowMeter.classList.remove('show');
+        }
+      }
+    });
+
+    document.getElementById('micBlowBtn').addEventListener('click', async (e) => {
+      if (!card3d.isLit()) {
+        card3d.relightCandles();
+        e.currentTarget.textContent = '对着手机吹灭蜡烛';
+        return;
+      }
+      if (blowDetector.isListening()) {
+        blowDetector.stopMic();
+        e.currentTarget.textContent = '对着手机吹灭蜡烛';
+      } else {
+        const ok = await blowDetector.startMic();
+        if (ok) e.currentTarget.textContent = '正在聆听吹气...';
+      }
+    });
+
+    const holdBtn = document.getElementById('holdBlowBtn');
+    holdBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (!card3d.isLit()) { card3d.relightCandles(); return; }
+      blowMeter.classList.add('show');
+      document.getElementById('blowMeterText').textContent = '按住持续吹灭蜡烛...';
+      blowDetector.startHoldBlow();
+    });
+    const endHold = () => {
+      blowDetector.cancelHoldBlow();
+      if (!blowDetector.isListening()) blowMeter.classList.remove('show');
+    };
+    holdBtn.addEventListener('pointerup', endHold);
+    holdBtn.addEventListener('pointerleave', endHold);
+    holdBtn.addEventListener('pointercancel', endHold);
+
+    document.getElementById('sliceBtn').addEventListener('click', () => {
+      const out = card3d.triggerSlice();
+      playSliceSfx();
+      if (out) {
+        document.getElementById('voucherBody').textContent = payload.voucherText;
+        document.getElementById('voucherFoot').textContent = `${payload.toLine} · ${payload.sign}`;
+        setTimeout(() => document.getElementById('voucherModal').classList.add('show'), 460);
+      }
+    });
+    document.getElementById('closeVoucherBtn').addEventListener('click', () => {
+      document.getElementById('voucherModal').classList.remove('show');
+    });
+
+    function openMedia(kicker, title, url, dlName) {
+      document.getElementById('mediaKicker').textContent = kicker;
+      document.getElementById('mediaTitle').textContent = title;
+      document.getElementById('mediaImg').src = url;
+      const dl = document.getElementById('mediaDl');
+      dl.href = url;
+      dl.download = dlName;
+      document.getElementById('mediaModal').classList.add('show');
+    }
+    document.getElementById('closeMediaBtn').addEventListener('click', () => {
+      document.getElementById('mediaModal').classList.remove('show');
+    });
+
+    document.getElementById('saveVoucherBtn').addEventListener('click', () => {
+      const c = document.createElement('canvas');
+      c.width = 900; c.height = 560;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FAF6EC'; ctx.fillRect(0, 0, 900, 560);
+      ctx.strokeStyle = '#A98046'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
+      ctx.strokeRect(36, 36, 828, 488); ctx.setLineDash([]);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#84602E'; ctx.font = '700 20px Georgia, serif';
+      ctx.fillText('HIDDEN SLICE WISH VOUCHER', 450, 118);
+      ctx.fillStyle = '#221C17'; ctx.font = '700 44px Georgia, "Songti SC", serif';
+      ctx.fillText('夹心心愿兑换券', 450, 195);
+      ctx.fillStyle = '#4A3E34'; ctx.font = '500 28px "PingFang SC", sans-serif';
+      const txt = payload.voucherText || '';
+      ctx.fillText(txt.slice(0, 24), 450, 290);
+      if (txt.length > 24) ctx.fillText(txt.slice(24, 48), 450, 340);
+      ctx.fillStyle = '#84602E'; ctx.font = 'italic 22px Georgia, "Songti SC", serif';
+      ctx.fillText(`${payload.toLine}  ·  ${payload.sign}`, 450, 456);
+      openMedia('HIDDEN SLICE VOUCHER', '长按或下载保存夹心心愿兑换券', c.toDataURL('image/png'), '夹心心愿兑换券.png');
+    });
+
+    document.getElementById('musicBtn').addEventListener('click', (e) => {
+      if (isMelodyPlaying()) {
+        stopMelody();
+        e.currentTarget.textContent = '播放生日旋律';
+      } else {
+        e.currentTarget.textContent = '暂停旋律';
+        playMelody(payload.melody, () => { e.currentTarget.textContent = '播放生日旋律'; });
+      }
+    });
+
+    document.getElementById('savePhotoBtn').addEventListener('click', () => {
+      openMedia('3D BIRTHDAY PHOTO', '长按图片保存高清 3D 生日纪念照', card3d.snapshotDataUrl(), `生日贺卡_${payload.editionNo}.png`);
+    });
+
+    document.getElementById('saveGifBtn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = '录制动图中...';
+      try {
+        const frames = [];
+        const srcCanvas = card3d.getCanvas();
+        const tmp = document.createElement('canvas');
+        const gw = 360, gh = 270;
+        tmp.width = gw; tmp.height = gh;
+        const tctx = tmp.getContext('2d');
+        for (let i = 0; i < 24; i++) {
+          card3d.setOrbitAngle(0.22 + (i / 24) * Math.PI * 2, 0.56);
+          tctx.drawImage(srcCanvas, 0, 0, gw, gh);
+          frames.push(tctx.getImageData(0, 0, gw, gh).data);
+          await new Promise(r => setTimeout(r, 15));
+        }
+        card3d.resetView();
+        const blob = encodeGif89a(gw, gh, frames, 9);
+        openMedia('360° 3D ROTATING GIF', '长按动图保存至手机相册', URL.createObjectURL(blob), `生日蛋糕3D动图.gif`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '存3D动图';
+      }
+    });
+  </script>
+</body>
+</html>

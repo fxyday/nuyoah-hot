@@ -2849,7 +2849,7 @@
             <svg class="drama-kpi-geo" width="38" height="38" viewBox="0 0 38 38"><polygon points="22,6 35,32 9,32" fill="none" stroke="var(--dm-primary)" stroke-width="2"/></svg>
             <div class="drama-kpi-lbl"><span>10分流速监测</span><span id="dKpiGateBadge" class="d-badge d-badge-green">-</span></div>
             <div class="drama-kpi-val" id="dKpiVph" style="font-size:15px;">-</div>
-            <div class="drama-kpi-sub" id="dKpiGateMini">发后必养20分 · 冷启后当前视频停涨即发</div>
+            <div class="drama-kpi-sub" id="dKpiGateMini">发后10遍完播+评荐+养20分 · 冷启停涨即发</div>
           </div>
           <div class="drama-kpi">
             <svg class="drama-kpi-geo" width="38" height="38" viewBox="0 0 38 38"><polygon points="21,6 34,19 21,32 8,19" fill="none" stroke="var(--dm-primary)" stroke-width="2"/></svg>
@@ -2862,7 +2862,7 @@
         <!-- Compact Collapsible Dynamic Gate Strip (Saves vertical space on mobile, 1-tap manual override or expand detail!) -->
         <div class="d-gate-bar" id="dramaGateFoldCard">
           <div class="d-gate-bar-head">
-            <span class="d-gate-bar-title" id="dGateBarSummary">🛡️ 冷启与养号门禁（发后必养20分 · 当前视频冷启后10分停涨即发 · 0~1播养后1h/夜6h）</span>
+            <span class="d-gate-bar-title" id="dGateBarSummary">🛡️ 冷启与养号门禁（新剧10遍完播+不引流评+自推荐 → 搜剧养20分 · 当前视频冷启停涨即发）</span>
             <div class="d-gate-bar-actions">
               <button id="btnDmForcePublishTop" type="button" class="btn btn-primary" style="padding:4px 9px;font-size:11.5px;white-space:nowrap;">🚀 立即发第1</button>
               <button id="btnDmCancelForcePublish" type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11px;white-space:nowrap;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;" title="误触可立即退回撤销发布">↩️ 退回</button>
@@ -7918,7 +7918,7 @@
               + '<span class="card-title" style="color:#065f46;">🤖 ' + escapeHtml(acc.nickname) + ' · 自动发片透明看板（无音乐去重）</span>'
               + '<span class="d-badge d-badge-green" style="font-weight:800;">今日 ' + (gate.todayPublishedCount || 0) + '/' + (gate.maxDailyPosts || 8) + ' 条 · 近10分+' + gain10Val + '播</span>'
               + '</div>'
-              + '<div class="card-hint" style="margin-bottom:8px;color:#047857;">规则：电脑端无音乐自动去重发片｜发片后立即搜索养号20分（非 #快来看短剧 一律屏蔽不喜欢），未养完禁发新片｜等当前视频冷启破个位(≥10播)后，仅按当前视频近10分停涨(≤9)发下条｜若维持0~1播则持续养号，养后满1小时（0-8点夜等6小时）无动静再发新剧｜每日≤8条。</div>';
+              + '<div class="card-hint" style="margin-bottom:8px;color:#047857;">规则：电脑端无音乐自动去重发片｜发片后先返回重进自刷当前新剧10遍完播 + 评论区发不引流话语 + 尝试自推荐 → 再搜索 #快来看短剧 养号20分（非短剧一律点屏蔽不喜欢），未完成禁发新片｜待当前视频冷启(≥10播)后仅按当前视频近10分停涨(≤9)发下条｜0~1播持续养号满1h（0-8点夜等6h）无动静再发新剧｜每日≤8条。</div>';
 
             if (repHot && repHot.dramaName) {
               apHtml += '<div style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:12px;font-weight:700;line-height:1.5;">'

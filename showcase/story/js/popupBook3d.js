@@ -1912,6 +1912,21 @@ export function mountPopupBook3D(container, options = {}) {
       }
     },
     snapshotDataUrl() { return renderer.domElement.toDataURL('image/png'); },
+    getCanvas() { return renderer.domElement; },
+    getCameraAngle() { return { yaw: camState.yaw, pitch: camState.pitch, dist: camState.dist }; },
+    setCameraAngle(yaw, pitch = camState.pitch, dist = camState.dist) {
+      camState.autoOrbit = false;
+      camState.yaw = camState.targetYaw = yaw;
+      camState.pitch = camState.targetPitch = pitch;
+      camState.dist = camState.targetDist = dist;
+      camera.position.set(
+        Math.sin(camState.yaw) * Math.cos(camState.pitch) * camState.dist,
+        Math.sin(camState.pitch) * camState.dist + 0.55,
+        Math.cos(camState.yaw) * Math.cos(camState.pitch) * camState.dist
+      );
+      camera.lookAt(0, 0.68, 0);
+    },
+    renderFrame() { renderer.render(scene, camera); },
     destroy() {
       cancelAnimationFrame(rafId);
       ro?.disconnect();

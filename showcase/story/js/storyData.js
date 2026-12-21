@@ -58,21 +58,22 @@ export const SALES_PLAN = [
   }
 ];
 
+export const FREE_STORY_IDS = ['carousel', 'fireplace', 'cottage'];
+
 export const STORY_CATEGORIES = [
-  { key: 'infant',    label: '0–1岁童真暖色 (6)' },
   { key: 'all',       label: '全部主题 (50 册)' },
-  { key: 'seasons',   label: '四季自然 (7)' },
-  { key: 'aesthetic', label: '生活美育 (8)' },
-  { key: 'explore',   label: '探索星海 (7)' },
-  { key: 'animals',   label: '动物栖息 (10)' },
+  { key: 'seasons',   label: '四季自然 (8)' },
+  { key: 'aesthetic', label: '生活美育 (9)' },
+  { key: 'explore',   label: '探索星海 (8)' },
+  { key: 'animals',   label: '动物栖息 (12)' },
   { key: 'art',       label: '音乐手作 (6)' },
-  { key: 'world',     label: '世界奇境 (6)' }
+  { key: 'world',     label: '世界奇境 (7)' }
 ];
 
 export const STORY_SERIES = [
   {
     id: 'infant_sun_moon',
-    category: 'infant',
+    category: 'explore',
     ageTier: '0-1',
     levelLabel: 'Lv.1 萌芽 · 0–1 岁',
     parentTip: '【0–6 月龄柔光追视指引】建议将屏幕置于宝宝眼前 25–30cm，点击右下角「环视」让奶油鹅黄太阳与晴空云朵床铃缓缓转动，引导宝宝目光平稳跟随。',
@@ -107,7 +108,7 @@ export const STORY_SERIES = [
   },
   {
     id: 'infant_whale',
-    category: 'infant',
+    category: 'animals',
     ageTier: '0-1',
     levelLabel: 'Lv.1 萌芽 · 0–1 岁',
     parentTip: '【3–10 月龄聚焦指引】轻点晴空蓝小鲸鱼让它轻轻弹跳并朗读叠词“呼噜呼噜、哗啦哗啦”，同时锻炼听觉定位与微笑回应。',
@@ -142,7 +143,7 @@ export const STORY_SERIES = [
   },
   {
     id: 'infant_ladybug',
-    category: 'infant',
+    category: 'animals',
     ageTier: '0-1',
     levelLabel: 'Lv.1 萌芽 · 0–1 岁',
     parentTip: '【6–12 月龄色彩启蒙指引】鲜亮樱桃红、嫩叶绿与奶黄斑点是 6 个月后宝宝最爱的自然童趣配色，可边指着圆点边轻声数“一、二、三”。',
@@ -178,7 +179,7 @@ export const STORY_SERIES = [
   },
   {
     id: 'infant_bear_blocks',
-    category: 'infant',
+    category: 'art',
     ageTier: '0-1',
     levelLabel: 'Lv.1 萌芽 · 0–1 岁',
     parentTip: '【8–12 月龄因果互动指引】握着宝宝小手轻点屏幕里的蜂蜜焦糖不倒翁小熊，听见清脆音符并观察小熊摇摆，建立“点一点就会响”的早期因果认知。',
@@ -1279,7 +1280,7 @@ export const STORY_SERIES = [
   },
   {
     id: 'cloud_rainbow_swing',
-    category: 'infant',
+    category: 'seasons',
     ageTier: '0-1',
     levelLabel: 'Lv.1 萌芽 · 0–1 岁',
     parentTip: '【0–1 岁童真暖色追视指引】零黑色柔光配色，建议距宝宝 25–30cm 开启「环视」慢转，配合柔和叠词朗读。',
@@ -1734,7 +1735,7 @@ export const STORY_SERIES = [
   },
   {
     id: 'candy_carousel_tower',
-    category: 'infant',
+    category: 'aesthetic',
     ageTier: '0-1',
     levelLabel: 'Lv.1 萌芽 · 0–1 岁',
     parentTip: '【0–1 岁童真暖色追视指引】零黑色柔光配色，建议距宝宝 25–30cm 开启「环视」慢转，配合柔和叠词朗读。',

@@ -72,26 +72,41 @@
 
     .wrap { max-width: 1280px; margin: 0 auto; padding: 12px 16px 40px; }
 
-    /* ===== 触屏友好横滑书架栏 ===== */
+    /* ===== 紧凑折叠书架栏（默认折叠，点「书架与主题」展开，不占首屏高度） ===== */
     .shelf-bar {
-      display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
     }
-    .shelf-row-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    .shelf-summary-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(255,253,249,0.88); border: 1px solid var(--line);
+      border-radius: 16px; padding: 6px 10px; box-shadow: 0 4px 14px rgba(72,56,38,.04);
     }
+    .shelf-toggle-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--forest); background: var(--forest); color: #FFFDF8;
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: all .16s ease;
+    }
+    .shelf-toggle-btn.open { background: #FFFDF9; color: var(--forest); }
+    .shelf-drawer {
+      background: rgba(255,253,249,0.96); border: 1px solid var(--line);
+      border-radius: 18px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 10px 26px rgba(72,56,38,.08);
+    }
+    .shelf-drawer.collapsed { display: none; }
     .age-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .age-btn {
       border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
       padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .age-btn.active { background: var(--forest); color: #FFFDF8; border-color: var(--forest); }
-    .flip-controls { display: inline-flex; align-items: center; gap: 6px; }
+    .flip-controls { display: inline-flex; align-items: center; gap: 5px; }
     .flip-btn {
       border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
-      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .flip-btn:hover { border-color: var(--forest); color: var(--forest); }
-    .book-counter { font-size: 11.5px; color: var(--muted); font-weight: 700; min-width: 52px; text-align: center; }
+    .book-counter { font-size: 11.5px; color: var(--muted); font-weight: 700; min-width: 44px; text-align: center; }
 
     .book-strip {
       display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px;
@@ -278,10 +293,14 @@
       .stage-shell { height: 50dvh; min-height: 360px; max-height: 520px; }
     }
     @media (max-width: 600px) {
-      .topbar { padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; }
-      .brand h1 { font-size: 14.5px; }
-      .wrap { padding: 10px 12px 34px; }
-      .stage-shell { height: 46dvh; min-height: 330px; border-radius: 20px; }
+      .topbar { padding: calc(7px + env(safe-area-inset-top, 0px)) 12px 7px; gap: 6px; }
+      .brand-mark { width: 28px; height: 28px; font-size: 14px; }
+      .brand h1 { font-size: 14px; }
+      .brand p { display: none; }
+      .pill, .star-pill, .pa-upd-btn { padding: 4px 9px !important; font-size: 11.5px !important; }
+      .lang-btn { padding: 3px 8px; font-size: 11px; }
+      .wrap { padding: 8px 12px 34px; }
+      .stage-shell { height: 50dvh; min-height: 360px; border-radius: 20px; }
       .stage-gesture-hint { display: none; }
       .spell-slot, .spell-tile { min-width: 34px; height: 36px; font-size: 15px; }
     }
@@ -297,9 +316,8 @@
       </div>
     </div>
     <div class="top-actions">
-      <button type="button" class="pill active" id="modeBookBtn">立体绘本</button>
-      <button type="button" class="pill" id="modeGardenBtn">自律花园</button>
       <div class="lang-toggle" id="langTabs"></div>
+      <button type="button" class="pill" id="passStatusBtn" style="background:#FFF6E5;border-color:rgba(194,150,86,.5);color:#8A5D1F;">免费试玩 3 册 · 解锁</button>
       <span class="star-pill" id="memStars">★ 0</span>
     </div>
   </header>
@@ -308,15 +326,21 @@
     <!-- 模式一：纯净 3D 立体双语绘本馆 -->
     <section id="bookModeSection">
       <div class="shelf-bar">
-        <div class="shelf-row-top">
-          <div class="age-pills" id="ageTabs"></div>
+        <div class="shelf-summary-bar">
+          <button type="button" class="shelf-toggle-btn" id="shelfToggleBtn" aria-expanded="false">
+            <span id="shelfToggleLabel">书架 · 全部主题 (50)</span>
+            <span id="shelfChevron">▾</span>
+          </button>
           <div class="flip-controls">
             <button type="button" class="flip-btn" id="prevBookBtn">← 上一册</button>
             <span class="book-counter" id="bookCounter">1 / 50</span>
             <button type="button" class="flip-btn" id="nextBookBtn">下一册 →</button>
           </div>
         </div>
-        <div class="book-strip" id="seriesTabs"></div>
+        <div class="shelf-drawer collapsed" id="shelfDrawer">
+          <div class="age-pills" id="ageTabs"></div>
+          <div class="book-strip" id="seriesTabs"></div>
+        </div>
       </div>
 
       <div class="book-layout">
@@ -337,7 +361,7 @@
             <button type="button" class="hud-mini" id="hudOrbitBtn">环视</button>
             <button type="button" class="hud-mini" id="hudResetBtn">重置</button>
             <button type="button" class="hud-mini" id="hudFoldBtn">合上</button>
-            <button type="button" class="hud-mini" id="hudSnapBtn">存图</button>
+            <button type="button" class="hud-mini" id="hudSnapBtn">存3D动图</button>
           </div>
         </div>
 
@@ -359,61 +383,29 @@
         </aside>
       </div>
     </section>
-
-    <!-- 模式二：宝宝自律贴纸花园 & A4 奖状打印 -->
-    <section id="gardenModeSection" class="hidden">
-      <div class="garden-panel">
-        <div>
-          <h2 class="serif" style="font-size:20px;">宝宝每日好习惯打卡</h2>
-          <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">完成刷牙、读绘本、收玩具点一下种一朵花，集满可保存打印 A4 专属荣誉奖状！</p>
-          <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
-            <label style="font-size:12.5px;font-weight:700;">宝宝昵称：</label>
-            <input type="text" id="kidNameInput" value="小糖豆" maxlength="10" style="padding:7px 11px;border:1px solid var(--line-s);border-radius:10px;width:140px;font-weight:700;" />
-          </div>
-          <div class="habit-grid" id="habitGrid"></div>
-        </div>
-        <div class="garden-stage">
-          <div>
-            <h3 class="serif" style="font-size:18px;color:#1D4536;" id="gardenTitle">小糖豆的魔法花园</h3>
-            <p style="font-size:12px;color:#557A58;">每点亮 1 个好习惯，花园就会绽放一朵新花！</p>
-          </div>
-          <div id="bloomBox" style="font-size:38px;padding:24px 10px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:110px;align-items:center;"></div>
-          <button type="button" class="btn-forest" style="width:auto;padding:11px 22px;border-radius:999px;" id="exportCertBtn">生成 A4 可打印荣誉奖状 (.png)</button>
-        </div>
-      </div>
-    </section>
   </main>
 
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
     import { mountPopupBook3D } from './js/popupBook3d.js';
-    import { STORY_SERIES, AGE_TIERS, LANG_META } from './js/storyData.js';
+    import { STORY_SERIES, STORY_CATEGORIES, FREE_STORY_IDS, LANG_META } from './js/storyData.js';
     import { createSpellingLab } from './js/spellingLab.js';
     import { createBilingualSpeaker } from './js/speechHelper.js';
+    import { record3DOrbitGif } from './js/gifRecorder.js';
+    import { syncServerTime, getPassStatus, canAccessItem, openUnlockModal, mountFeedbackWidget, mountUpdatesBell } from './shared/membership.js';
 
-    const params = new URLSearchParams(location.search);
-    const packParam = (params.get('pack') || 'all').toLowerCase();
-    const PACK_MAP = {
-      '0-1':   { tier: '0-1', label: '0–1 岁柔光追视专享礼盒（6 册）' },
-      '1-3':   { tier: '1-3', label: '1–3 岁双语生活探索礼盒（22 册）' },
-      '3plus': { tier: '3+',  label: '3 岁+ 科学奇境跃升礼盒（22 册）' },
-      'all':   { tier: 'all', label: '0–6 岁全龄 50 册典藏双语绘本馆' }
-    };
-    const activePack = PACK_MAP[packParam] || PACK_MAP.all;
-    document.getElementById('packSubtitle').textContent = `${activePack.label} · 手机/平板/电脑直开`;
+    document.getElementById('packSubtitle').textContent = '六大主题 50 册典藏双语绘本 · 手机/平板/电脑免安装直开';
 
-    // 根据购买 SKU 过滤可见绘本（默认 all 展示全套 50 册）
-    const AVAILABLE_BOOKS = activePack.tier === 'all'
-      ? STORY_SERIES
-      : STORY_SERIES.filter(b => b.ageTier === activePack.tier);
+    // 将 3 册永久免费试玩绘本（八音盒旋转木马 / 红砖拱门壁炉 / 红瓦纸上花园）排在最前面，打开即可直接试玩！
+    const freeFirst = FREE_STORY_IDS.map(id => STORY_SERIES.find(b => b.id === id)).filter(Boolean);
+    const restBooks = STORY_SERIES.filter(b => !FREE_STORY_IDS.includes(b.id));
+    const AVAILABLE_BOOKS = [...freeFirst, ...restBooks];
 
     const STARS_KEY = 'popup_story_stars_v2';
-    const HABIT_KEY = 'story_comet_habits_v1';
     let stars = Number(localStorage.getItem(STARS_KEY) || 0);
-    let doneHabits = new Set(JSON.parse(localStorage.getItem(HABIT_KEY) || '[]'));
-    let curAgeFilter = 'all';
-    let curBookIdx = 0; // index within AVAILABLE_BOOKS
+    let curCatFilter = 'all';
+    let curBookIdx = 0; // 默认直开免费第 1 册：雕花八音盒旋转木马
     let curLang = 'zh';
     let audioCtx = null;
 
@@ -452,8 +444,8 @@
     }
 
     function getFilteredList() {
-      if (curAgeFilter === 'all') return AVAILABLE_BOOKS;
-      return AVAILABLE_BOOKS.filter(b => b.ageTier === curAgeFilter);
+      if (curCatFilter === 'all') return AVAILABLE_BOOKS;
+      return AVAILABLE_BOOKS.filter(b => b.category === curCatFilter);
     }
 
     const book3d = mountPopupBook3D(document.getElementById('popupBookCanvasHost'), {
@@ -461,6 +453,7 @@
       pageText: AVAILABLE_BOOKS[0].pageText,
       onObjectClick: handle3DObjectClick
     });
+    window.__paBook3d = book3d;
 
     const spellingLab = createSpellingLab({
       mountEl: document.getElementById('spellingLabMount'),
@@ -538,13 +531,72 @@
       speakWarm(copy.word, curLang);
     }
 
+    function isBookUnlocked(realIdx) {
+      const book = AVAILABLE_BOOKS[realIdx];
+      return canAccessItem('story', realIdx, book?.ageTier, `story:${book?.id}`);
+    }
+
+    function updatePassStatusBtn() {
+      const btn = document.getElementById('passStatusBtn');
+      if (!btn) return;
+      const st = getPassStatus();
+      if (st.active && st.spec) {
+        btn.style.background = '#E9F6ED';
+        btn.style.borderColor = '#74B586';
+        btn.style.color = '#1D4536';
+        const fam = st.pass?.familyName ? `${st.pass.familyName} · ` : '';
+        btn.textContent = st.daysLeft === Infinity ? `${fam}${st.spec.badge}` : `${fam}${st.spec.badge} · 剩${st.daysLeft}天`;
+      } else if (st.singleCount > 0) {
+        btn.style.background = '#E9F6ED';
+        btn.style.borderColor = '#74B586';
+        btn.style.color = '#1D4536';
+        btn.textContent = `已购 ${st.singleCount} 册 · 升级全套`;
+      } else {
+        btn.style.background = '#FFF6E5';
+        btn.style.borderColor = 'rgba(194,150,86,.5)';
+        btn.style.color = '#8A5D1F';
+        btn.textContent = '免费试玩 3 册 · 解锁';
+      }
+    }
+
+    const shelfDrawer = document.getElementById('shelfDrawer');
+    const shelfToggleBtn = document.getElementById('shelfToggleBtn');
+    const shelfChevron = document.getElementById('shelfChevron');
+    function setShelfOpen(open) {
+      shelfDrawer.classList.toggle('collapsed', !open);
+      shelfToggleBtn.classList.toggle('open', open);
+      shelfToggleBtn.setAttribute('aria-expanded', String(open));
+      shelfChevron.textContent = open ? '▴' : '▾';
+    }
+    shelfToggleBtn.addEventListener('click', () => {
+      setShelfOpen(shelfDrawer.classList.contains('collapsed'));
+    });
+
+    let fbWidget = null;
+
     function openBookByIdx(idx) {
       if (idx < 0 || idx >= AVAILABLE_BOOKS.length) return;
+      if (!isBookUnlocked(idx)) {
+        const book = AVAILABLE_BOOKS[idx];
+        const lockedTitle = (book.meta[curLang] || book.meta.zh).name;
+        openUnlockModal({
+          itemKey: `story:${book.id}`,
+          itemLabel: lockedTitle,
+          reason: `「${lockedTitle}」可单册 ¥2.9 买断，或开通 ¥9.9/月、¥29.9/年、¥39.9 早鸟永久买断（含后续全部上新）！`,
+          onUnlocked: () => {
+            updatePassStatusBtn();
+            if (isBookUnlocked(idx)) openBookByIdx(idx);
+            else renderAllUI({ keepSpellObj: true });
+          }
+        });
+        return;
+      }
       curBookIdx = idx;
       memMode = 'idle';
       const s = AVAILABLE_BOOKS[curBookIdx];
       book3d.loadScene(s.id, s.pageText);
       renderAllUI();
+      fbWidget?.refresh?.();
       playChime(523);
     }
 
@@ -572,27 +624,29 @@
         langBox.appendChild(b);
       });
 
-      // 分龄筛选（仅当持有全套 50 册时显示）
+      // 六大主题分类筛选（折叠书架内）
+      const curCatObj = STORY_CATEGORIES.find(c => c.key === curCatFilter) || STORY_CATEGORIES[0];
+      const lblEl = document.getElementById('shelfToggleLabel');
+      if (lblEl) lblEl.textContent = `书架 · ${curCatObj.label}`;
       const ageBox = document.getElementById('ageTabs');
       ageBox.innerHTML = '';
-      if (activePack.tier === 'all') {
-        AGE_TIERS.forEach(a => {
-          const ab = document.createElement('button');
-          ab.type = 'button';
-          ab.className = 'age-btn' + (a.key === curAgeFilter ? ' active' : '');
-          ab.textContent = a.label;
-          ab.addEventListener('click', () => {
-            curAgeFilter = a.key;
-            const list = getFilteredList();
-            if (list.length && !list.includes(AVAILABLE_BOOKS[curBookIdx])) {
-              openBookByIdx(AVAILABLE_BOOKS.indexOf(list[0]));
-            } else {
-              renderAllUI({ keepSpellObj: true });
-            }
-          });
-          ageBox.appendChild(ab);
+      STORY_CATEGORIES.forEach(c => {
+        const cb = document.createElement('button');
+        cb.type = 'button';
+        cb.className = 'age-btn' + (c.key === curCatFilter ? ' active' : '');
+        cb.textContent = c.label;
+        cb.addEventListener('click', () => {
+          curCatFilter = c.key;
+          const list = getFilteredList();
+          const firstUnlocked = list.find(b => isBookUnlocked(AVAILABLE_BOOKS.indexOf(b)));
+          if (firstUnlocked && !list.includes(AVAILABLE_BOOKS[curBookIdx])) {
+            openBookByIdx(AVAILABLE_BOOKS.indexOf(firstUnlocked));
+          } else {
+            renderAllUI({ keepSpellObj: true });
+          }
         });
-      }
+        ageBox.appendChild(cb);
+      });
 
       // 横滑书架
       const strip = document.getElementById('seriesTabs');
@@ -600,16 +654,23 @@
       const visibleList = getFilteredList();
       visibleList.forEach(book => {
         const realIdx = AVAILABLE_BOOKS.indexOf(book);
+        const unlocked = isBookUnlocked(realIdx);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 's-btn' + (realIdx === curBookIdx ? ' active' : '');
-        btn.textContent = (book.meta[curLang] || book.meta.zh).name;
-        btn.addEventListener('click', () => openBookByIdx(realIdx));
+        const label = (book.meta[curLang] || book.meta.zh).name;
+        btn.textContent = unlocked ? label : `🔒 ${label}`;
+        if (!unlocked) btn.style.opacity = '0.78';
+        btn.addEventListener('click', () => {
+          openBookByIdx(realIdx);
+          if (isBookUnlocked(realIdx)) setShelfOpen(false);
+        });
         strip.appendChild(btn);
-        if (realIdx === curBookIdx) {
+        if (realIdx === curBookIdx && !shelfDrawer.classList.contains('collapsed')) {
           requestAnimationFrame(() => btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }));
         }
       });
+      updatePassStatusBtn();
     }
 
     document.getElementById('prevBookBtn').addEventListener('click', () => {
@@ -669,77 +730,59 @@
       e.currentTarget.textContent = closed ? '展开' : '合上';
       playChime(closed ? 392 : 659);
     });
-    document.getElementById('hudSnapBtn').addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.download = `3D立体绘本_${AVAILABLE_BOOKS[curBookIdx].id}.png`;
-      a.href = book3d.snapshotDataUrl();
-      a.click();
-      showToast('3D 立体绘本高清图已保存！');
+    let isRecordingGif = false;
+    document.getElementById('hudSnapBtn').addEventListener('click', async (e) => {
+      if (isRecordingGif) return;
+      isRecordingGif = true;
+      const btn = e.currentTarget;
+      const origLabel = btn.textContent;
+      btn.textContent = '录制中 0%';
+      try {
+        const s = AVAILABLE_BOOKS[curBookIdx];
+        const title = (s.meta[curLang] || s.meta.zh).name;
+        await record3DOrbitGif(book3d, title, (pct) => {
+          btn.textContent = pct < 92 ? `录制 ${pct}%` : '合成中…';
+        });
+        showToast('360° 3D 立体旋转动图已生成！');
+      } catch {
+        const a = document.createElement('a');
+        a.download = `3D立体绘本_${AVAILABLE_BOOKS[curBookIdx].id}.png`;
+        a.href = book3d.snapshotDataUrl();
+        a.click();
+        showToast('3D 高清图已保存！');
+      } finally {
+        btn.textContent = origLabel;
+        isRecordingGif = false;
+      }
     });
 
-    // 模式切换：立体绘本 / 自律花园
-    function switchMode(mode) {
-      document.getElementById('bookModeSection').classList.toggle('hidden', mode !== 'book');
-      document.getElementById('gardenModeSection').classList.toggle('hidden', mode !== 'garden');
-      document.getElementById('modeBookBtn').classList.toggle('active', mode === 'book');
-      document.getElementById('modeGardenBtn').classList.toggle('active', mode === 'garden');
-    }
-    document.getElementById('modeBookBtn').addEventListener('click', () => switchMode('book'));
-    document.getElementById('modeGardenBtn').addEventListener('click', () => switchMode('garden'));
-
-    // 自律贴纸花园 + A4 荣誉奖状
-    const HABITS = [
-      { id: 'brush', emoji: '🦷', name: '早晚认真刷牙', bloom: '🌷' },
-      { id: 'eat',   emoji: '🥦', name: '大口好好吃饭', bloom: '🌻' },
-      { id: 'tidy',  emoji: '🧸', name: '自己收拾玩具', bloom: '🌸' },
-      { id: 'read',  emoji: '📖', name: '读 3D 双语绘本', bloom: '🌼' },
-      { id: 'sleep', emoji: '😴', name: '九点半乖乖睡觉', bloom: '⭐' },
-      { id: 'help',  emoji: '💛', name: '帮爸爸妈妈小忙', bloom: '🦋' }
-    ];
-    function renderGarden() {
-      const kid = document.getElementById('kidNameInput').value.trim() || '小糖豆';
-      document.getElementById('gardenTitle').textContent = `${kid} 的魔法自律花园（${doneHabits.size}/6）`;
-      const g = document.getElementById('habitGrid'), b = document.getElementById('bloomBox');
-      g.innerHTML = ''; b.innerHTML = '';
-      HABITS.forEach(h => {
-        const done = doneHabits.has(h.id);
-        const div = document.createElement('div');
-        div.className = 'habit-card' + (done ? ' done' : '');
-        div.innerHTML = `<div style="font-size:26px;">${h.emoji}</div><strong style="font-size:13px;">${h.name}</strong><small style="display:block;font-size:11px;color:var(--muted);">${done ? '已绽放' : '点我打卡'}</small>`;
-        div.addEventListener('click', () => {
-          if (doneHabits.has(h.id)) doneHabits.delete(h.id); else { doneHabits.add(h.id); playChime(659); }
-          localStorage.setItem(HABIT_KEY, JSON.stringify([...doneHabits]));
-          renderGarden();
-        });
-        g.appendChild(div);
-        if (done) { const s = document.createElement('span'); s.textContent = h.bloom; b.appendChild(s); }
+    document.getElementById('passStatusBtn')?.addEventListener('click', () => {
+      openUnlockModal({
+        onUnlocked: () => {
+          updatePassStatusBtn();
+          renderAllUI({ keepSpellObj: true });
+        }
       });
-      if (!doneHabits.size) b.innerHTML = '<span style="font-size:13px;color:#557A58;">点左侧好习惯，花园立刻开花！</span>';
-    }
-    document.getElementById('kidNameInput').addEventListener('input', renderGarden);
-    document.getElementById('exportCertBtn').addEventListener('click', () => {
-      const kid = document.getElementById('kidNameInput').value.trim() || '小糖豆';
-      const c = document.createElement('canvas'); c.width = 1240; c.height = 1754;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#FFFDF7'; ctx.fillRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = '#C29656'; ctx.lineWidth = 14; ctx.strokeRect(48, 48, c.width - 96, c.height - 96);
-      ctx.strokeStyle = '#1D4536'; ctx.lineWidth = 3; ctx.strokeRect(72, 72, c.width - 144, c.height - 144);
-      ctx.fillStyle = '#1D4536'; ctx.font = 'bold 62px Georgia, serif'; ctx.textAlign = 'center';
-      ctx.fillText('小小自律花园荣誉奖状', c.width / 2, 260);
-      ctx.fillStyle = '#8F6836'; ctx.font = 'bold 34px sans-serif';
-      ctx.fillText(`兹授予 ${kid} 小朋友`, c.width / 2, 420);
-      ctx.fillStyle = '#2E251E'; ctx.font = '32px sans-serif';
-      ctx.fillText(`认真阅读 3D 双语绘本并完成 ${doneHabits.size}/6 项好习惯，集得 ${stars} 颗认知星星！`, c.width / 2, 540);
-      ctx.font = '96px sans-serif';
-      ctx.fillText(doneHabits.size ? [...doneHabits].map(id => HABITS.find(h => h.id === id)?.bloom || '🌸').join(' ') : '🌸 🌻 🌷', c.width / 2, 820);
-      ctx.fillStyle = '#7C6E60'; ctx.font = '26px sans-serif';
-      ctx.fillText('纸上花园 · 3D 立体中英双语绘本馆', c.width / 2, 1520);
-      const a = document.createElement('a'); a.download = `${kid}_自律花园奖状.png`; a.href = c.toDataURL('image/png'); a.click();
-      showToast('A4 荣誉奖状已保存！');
     });
 
     renderAllUI();
-    renderGarden();
+    mountUpdatesBell(document.querySelector('.top-actions'), './');
+    fbWidget = mountFeedbackWidget({
+      getItemKey: () => `story:${AVAILABLE_BOOKS[curBookIdx]?.id || '0'}`,
+      getItemLabel: () => AVAILABLE_BOOKS[curBookIdx]?.meta?.zh?.name || '3D 立体绘本'
+    });
+    syncServerTime().then(() => {
+      updatePassStatusBtn();
+      if (!isBookUnlocked(curBookIdx)) {
+        curBookIdx = 0;
+        const s = AVAILABLE_BOOKS[0];
+        book3d.loadScene(s.id, s.pageText);
+        renderAllUI();
+        showToast('会员时长已到期，已自动切回前 3 册免费试用模式');
+      } else {
+        renderAllUI({ keepSpellObj: true });
+      }
+    });
   </script>
 </body>
 </html>

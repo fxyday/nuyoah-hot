@@ -2329,7 +2329,15 @@
           var imgCount = (d.images || []).length;
           var rowCls = 'compact-row' +
             (effState === 'rejected' ? ' is-rejected' : (local ? ' is-dirty' : (effState === 'approved' ? ' is-approved' : '')));
-          var hotTxt = d.sourceReadCount > 0 ? (fmtHotNum(d.sourceReadCount) + '读') : '';
+          var isWxSiteOrig = !!d.isWeatherSiteOriginal || /自采原创|自采兜底/.test(String(d.sourceName || ''));
+          var realRc = isWxSiteOrig ? 0 : Number(d.sourceReadCount || 0);
+          var srcTagHtml = isWxSiteOrig
+            ? '<span class="badge" style="background:#f1f5f9;color:#475569;border-color:#cbd5e1;font-size:10px;">🌐 气象台自采兜底</span>'
+            : (realRc >= 10000
+                ? '<span class="badge" style="background:#fff1f2;color:#be123c;border-color:#fecdd3;font-size:10px;font-weight:800;">🔥 个人号 ' + escapeHtml(fmtHotNum(realRc)) + '读' + (d.sourceName ? (' · ' + escapeHtml(String(d.sourceName).slice(0, 8))) : '') + '</span>'
+                : (realRc > 0
+                    ? '<span class="badge" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;font-size:10px;">📰 个人号 ' + escapeHtml(fmtHotNum(realRc)) + '读' + (d.sourceName ? (' · ' + escapeHtml(String(d.sourceName).slice(0, 8))) : '') + '</span>'
+                    : ''));
           var globalNum = startIdx + pageIdx + 1;
 
           return '<div class="' + rowCls + '" id="card_' + escapeHtml(d.id) + '" data-open-detail="' + escapeHtml(d.id) + '">' +
@@ -2346,7 +2354,7 @@
                 '<span class="badge blue">' + escapeHtml(assignedName) + '</span>' +
                 revBadge +
                 dirtyTag +
-                (hotTxt ? ('<span>🔥' + escapeHtml(hotTxt) + '</span>') : '') +
+                srcTagHtml +
               '</div>' +
             '</div>' +
             '<div class="compact-chevron">›</div>' +
@@ -2628,13 +2636,19 @@
         var imgEditedBadge = d.userEditedImages ? '<span class="badge ok">🎨 已改图</span>' : '';
 
         var fmtHot = function (n) { n = Number(n || 0); return n >= 10000 ? ((n / 10000).toFixed(1) + '万') : (n > 0 ? String(n) : ''); };
+        var isWxOrigDet = !!d.isWeatherSiteOriginal || /自采原创|自采兜底/.test(String(d.sourceName || ''));
+        var realDetRc = isWxOrigDet ? 0 : Number(d.sourceReadCount || 0);
         var srcBits = [];
-        if (d.sourceReadCount > 0) srcBits.push('原爆文 ' + fmtHot(d.sourceReadCount) + '读');
-        if (d.sourceName) srcBits.push(d.sourceName);
+        if (isWxOrigDet) {
+          srcBits.push('🌐 气象台实况自采兜底（非原爆文）');
+        } else if (realDetRc > 0) {
+          srcBits.push('🔥 个人号原爆文 ' + fmtHot(realDetRc) + '读');
+        }
+        if (d.sourceName && !isWxOrigDet) srcBits.push(d.sourceName);
         if (d.harvestSlot) srcBits.push(d.harvestSlot + '档抓');
         var srcLine = srcBits.length
           ? '<div style="font-size:11.5px;color:#475569;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">' +
-              '<span>🔥 ' + escapeHtml(srcBits.join(' · ')) + '</span>' +
+              '<span>' + escapeHtml(srcBits.join(' · ')) + '</span>' +
               (d.originUrl ? ('<a href="' + escapeHtml(d.originUrl) + '" target="_blank" rel="noopener" style="color:var(--primary-deep);text-decoration:none;font-weight:700;">核对原文 ↗</a>') : '') +
             '</div>'
           : '';

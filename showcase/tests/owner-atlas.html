@@ -118,9 +118,13 @@
       padding: 2px 8px; border-radius: 999px; font-weight: 700;
       box-shadow: 0 0 0 1px rgba(184,139,74,0.22);
     }
-    .res-body { padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .res-body { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .res-body h3 { font-size: 16.5px; color: var(--ink); line-height: 1.38; text-wrap: balance; }
-    .res-sub { font-size: 12px; color: var(--gold); font-style: italic; }
+    .res-sub { font-size: 12px; color: var(--mtc-accent, var(--gold)); font-style: italic; }
+    .sec-ip-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+      padding: 3px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle;
+    }
     .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag {
       font-size: 10.5px; color: var(--muted); background: var(--soft);
@@ -157,9 +161,9 @@
     </header>
     <main class="wrap">
       <section class="hero">
-        <div class="hero-kicker">COMPLETE RESULT INVENTORY · PURE WHITE EDITION</div>
-        <h1 class="serif">全部 13 套测评 · 64 种结局与纯白样图总览</h1>
-        <p>无需逐套重做测试，即可在此直接检阅每一道测评的所有结局数量、完整文案、标签及纯白棉纸水彩样图。本入口未挂载在面向普通客户的测试目录中。</p>
+        <div class="hero-kicker">COMPLETE RESULT INVENTORY · 13 ORIGINAL CARTOON IP &amp; WHITE CARD SYSTEMS</div>
+        <h1 class="serif">全部 13 套测评 · 64 种无性别卡通形象与原创纯白结果卡图鉴</h1>
+        <p>13 套测评各拥有 1 套完全不雷同的无性别极简卡通形象宇宙 + 1 套 MBTI 级纯白底原创卡片版式（同一套测试内部风格统一、跨测试绝不撞款），支持一键预览每张结局的微信转发名片。</p>
         <div class="stat-bar" id="statBar"></div>
       </section>
       <div class="tab-row" id="tabRow"></div>
@@ -167,8 +171,14 @@
     </main>
   </div>
 
+  <script src="./test-card-themes.js"></script>
   <script src="./owner-atlas-data.js"></script>
   <script>
+    if (window.MUSE_TEST_THEMES?.SHARED_CSS) {
+      const st = document.createElement('style');
+      st.textContent = window.MUSE_TEST_THEMES.SHARED_CSS;
+      document.head.appendChild(st);
+    }
     const OWNER_CODE = 'OWNER888';
     const DATA = window.OWNER_ATLAS_DATA || { totalTests: 0, totalOutcomes: 0, tests: [] };
     let activeFile = 'ALL';
@@ -197,9 +207,9 @@
 
     function renderAtlas() {
       document.getElementById('statBar').innerHTML = `
-        <div class="stat-item"><strong>${DATA.totalTests}</strong>套独立测评</div>
-        <div class="stat-item"><strong>${DATA.totalOutcomes}</strong>种完整结局结果</div>
-        <div class="stat-item"><strong>纯白棉纸系</strong>全系样图统一</div>
+        <div class="stat-item"><strong>${DATA.totalTests}</strong>套独立原创卡片版式</div>
+        <div class="stat-item"><strong>${DATA.totalOutcomes}</strong>只无性别极简卡通形象</div>
+        <div class="stat-item"><strong>100% 纯白底</strong>零雷同 · 零性别区分</div>
       `;
 
       const tabRow = document.getElementById('tabRow');
@@ -212,39 +222,53 @@
       });
 
       const list = activeFile === 'ALL' ? DATA.tests : DATA.tests.filter(t => t.file === activeFile);
-      document.getElementById('sectionsHost').innerHTML = list.map((t, ti) => `
+      const MT = window.MUSE_TEST_THEMES;
+      document.getElementById('sectionsHost').innerHTML = list.map((t, ti) => {
+        const theme = MT ? MT.getTheme(t.file) : { id: 'guild-badge', accent: '#B88B4A', accentSoft: '#FAF4E7', accentInk: '#7A5424', cardTitle: '纯白卡片', mascotName: '极简卡通' };
+        return `
         <section class="section-block">
           <div class="sec-head">
             <div>
-              <h2 class="serif">${String(ti + 1).padStart(2, '0')} · ${t.title}</h2>
-              <span>共 ${t.count} 种独立结局</span>
+              <h2 class="serif">${String(ti + 1).padStart(2, '0')} · ${t.title}
+                <span class="sec-ip-pill" style="background:${theme.accentSoft};color:${theme.accentInk};">${theme.cardTitle} · ${theme.mascotName}</span>
+              </h2>
+              <span>共 ${t.count} 种独立结局 · 专属版式 ${theme.seriesLabel || ''}</span>
             </div>
             <a href="./${t.file}" target="_blank">打开该测试 ↗</a>
           </div>
           <div class="grid">
-            ${t.outcomes.map((o, oi) => `
-              <article class="res-card">
-                <div class="res-art">
+            ${t.outcomes.map((o, oi) => {
+              const om = MT ? MT.getOutcomeMeta(t.file, oi) : { theme, code: `NO.0${oi + 1}`, meter: 75, quad: null };
+              const headHtml = MT ? MT.renderCardHeaderDecoration(theme, om.code, om.meter, om.quad) : '';
+              const metricHtml = MT ? MT.renderCardMetricWidget(theme, om.meter, om.quad) : '';
+              const hasTear = theme.id === 'boarding-pass' || theme.id === 'thermal-gauge';
+              return `
+              <article class="mtc-card mtc-layout-${theme.id}" style="--mtc-accent:${theme.accent};">
+                ${headHtml}
+                <div class="mtc-art-stage">
                   ${o.img
-                    ? `<img src="${o.img}" alt="${o.name}" loading="lazy" /><div class="res-art-veil"></div>`
-                    : `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:#FAF8F4;color:#8E7F70;"><span style="font-family:Georgia,serif;font-size:10px;letter-spacing:2px;color:#B88B4A;margin-bottom:6px;">C.R.A.F.T. ZERO-DUPLICATE QUEUE</span><strong style="font-size:13.5px;color:#352C24;font-weight:600;">独立专属纯白水彩插画精绘排期中</strong><small style="font-size:11.5px;margin-top:4px;">严守零雷同红线，绝不复用其他结局配图</small></div>`}
-                  <span class="res-no">RESULT ${String(oi + 1).padStart(2, '0')} / ${String(t.count).padStart(2, '0')}</span>
+                    ? `<img src="${o.img}" alt="${o.name}" loading="lazy" />`
+                    : `<div style="color:#8E7F70;font-size:12px;">卡通形象加载中</div>`}
                 </div>
+                ${hasTear ? '<div class="mtc-tear-line"></div>' : ''}
                 <div class="res-body">
                   <h3 class="serif">${o.name}</h3>
                   ${o.sub ? `<div class="res-sub">${o.sub}</div>` : ''}
-                  ${o.tags && o.tags.length ? `<div class="tag-row">${o.tags.map(tg => `<span class="tag">${tg}</span>`).join('')}</div>` : ''}
-                  <p class="copy">${o.summary || '（该结局包含完整多维雷达解析与专属画像）'}</p>
+                  ${metricHtml}
+                  ${o.tags && o.tags.length ? `<div class="tag-row">${o.tags.map(tg => `<span class="tag" style="background:${theme.accentSoft};color:${theme.accentInk};">#${tg}</span>`).join('')}</div>` : ''}
+                  <p class="copy">${o.summary || '（该结局包含完整多维解析与专属卡通画像）'}</p>
                   ${o.tip ? `<div class="tip"><strong>建议与处方：</strong>${o.tip}</div>` : ''}
                   <div style="display:flex;gap:8px;margin-top:8px;">
-                    <a href="./${t.file}?shared=1&type=${encodeURIComponent(o.name)}&img=${encodeURIComponent(o.img || '')}&tags=${encodeURIComponent((o.tags || []).join('|'))}&q=${encodeURIComponent((o.summary || '').slice(0, 42))}" target="_blank" style="flex:1;text-align:center;text-decoration:none;background:#221C17;color:#FAF7F2;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:600;">预览「我是 ${o.name.replace(/型$/,'')}型」转发卡 ↗</a>
+                    <a href="./${t.file}?shared=1&idx=${oi}&type=${encodeURIComponent(o.name)}&img=${encodeURIComponent(o.img || '')}&tags=${encodeURIComponent((o.tags || []).join('|'))}&q=${encodeURIComponent((o.summary || '').slice(0, 42))}" target="_blank" style="flex:1;text-align:center;text-decoration:none;background:${theme.accent};color:#FFFFFF;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:600;">预览「我是 ${o.name.replace(/型$/,'')}型」专属卡片 ↗</a>
                   </div>
                 </div>
               </article>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         </section>
-      `).join('');
+      `;
+      }).join('');
     }
   </script>
 </body>

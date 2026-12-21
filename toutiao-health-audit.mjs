@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { chromium } from 'playwright-core';
 import { acquireProfileLock } from './profile-lock.mjs';
+import { resolveAccountProxy, resolveAccountViewport } from './proxy-config.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG_PATH = path.join(__dirname, 'accounts-config.json');
@@ -66,13 +67,16 @@ async function auditOneAccount(acc, prevRecord = null) {
 
   let ctx = null;
   try {
-    ctx = await chromium.launchPersistentContext(pDir, {
+    const proxyOpt = resolveAccountProxy(acc);
+    const launchOpts = {
       channel: acc.channel || 'chrome',
       headless: true,
-      viewport: { width: 1440, height: 1000 },
+      viewport: resolveAccountViewport(acc.id),
       ignoreDefaultArgs: ['--enable-automation'],
       args: ['--disable-blink-features=AutomationControlled']
-    });
+    };
+    if (proxyOpt) launchOpts.proxy = proxyOpt;
+    ctx = await chromium.launchPersistentContext(pDir, launchOpts);
 
     const page = ctx.pages()[0] || await ctx.newPage();
     page.setDefaultTimeout(15000);

@@ -1,0 +1,416 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
+import { withProfileLock } from './profile-lock.mjs';
+import { resolveAccountProxy, resolveAccountViewport } from './proxy-config.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright-core');
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ACCOUNTS_CFG_PATH = path.join(__dirname, 'accounts-config.json');
+const WARMUP_LEDGER_PATH = path.join(__dirname, 'toutiao-warmup-ledger.json');
+
+// On-topic vertical matchers: Weather + Clean Sports (matches account positioning!)
+const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|低温|零下|℃|预警|气象|霜冻|湿冷|回暖|积雪|大雾|暴风雪|冰雪|严寒|供暖|台风|高温|沙尘|雷暴|冰雹|初雪|气温|晴朗/;
+const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意甲|世界杯|亚冠|国足|男篮|女篮|男排|女排|排球|乒乓球|国乒|WTT|羽毛球|国羽|网球|大满贯|澳网|法网|温网|美网|斯诺克|F1|赛车|田径|马拉松|游泳|跳水|体操|短道速滑|花样滑冰|滑雪|冬奥|奥运|全运会|世锦赛|总决赛|季后赛|常规赛|联赛|夺冠|绝杀|逆转|湖人|勇士|火箭队|掘金|凯尔特人|快船|詹姆斯|库里|杜兰特|约基奇|杨瀚森|郭艾伦|周琦|王楚钦|孙颖莎|樊振东|马龙|陈梦|林诗栋|郑钦文|丁俊晖|赵心童|梅西|C罗|姆巴佩|哈兰德|全红婵|潘展乐|赛程|战报|比分/;
+const OFF_TOPIC_HARD_BLOCK_RE = /违法|违规经营|舞池|包厢|查处|警方|公安|法院|检察|判刑|拘留|抓获|身亡|坠亡|命案|火灾|车祸|军事|航母|导弹|战机|美军|俄乌|外交|总统|总理|关税|制裁|反腐|落马|被查|股市|A股|涨停|跌停|明星|离婚|出轨|塌房|手游|彩票|赌球/;
+
+const SEARCH_SEEDS = [
+  { topic: 'weather', q: '全国天气预报 降温 降雪 视频' },
+  { topic: 'weather', q: '寒潮 冷空气 暴雪 气象实况' },
+  { topic: 'weather', q: '明天 未来三天 天气 气温 预警' },
+  { topic: 'sports', q: 'NBA 常规赛 比赛集锦 战报' },
+  { topic: 'sports', q: 'CBA 比赛 集锦 常规赛' },
+  { topic: 'sports', q: '国乒 孙颖莎 王楚钦 比赛 视频' },
+  { topic: 'sports', q: '斯诺克 羽毛球 赛事 集锦' },
+];
+
+function getBeijingNow() {
+  const bj = new Date(Date.now() + 8 * 3600 * 1000);
+  return {
+    dateStr: bj.toISOString().slice(0, 10),
+    fullStr: bj.toISOString().replace('T', ' ').slice(0, 19),
+    hm: bj.toISOString().slice(11, 16),
+  };
+}
+
+function sleep(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function parseArgs(argv) {
+  const out = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i].startsWith('--')) {
+      const k = argv[i].slice(2);
+      const v = (i + 1 < argv.length && !argv[i + 1].startsWith('--')) ? argv[++i] : 'true';
+      out[k] = v;
+    } else {
+      out._.push(argv[i]);
+    }
+  }
+  return out;
+}
+
+function classifyTitle(title) {
+  const t = String(title || '').trim();
+  if (!t) return 'unknown';
+  if (OFF_TOPIC_HARD_BLOCK_RE.test(t)) return 'off_topic';
+  if (WEATHER_RE.test(t)) return 'weather';
+  if (SPORTS_RE.test(t)) return 'sports';
+  return 'off_topic';
+}
+
+function readJsonSafe(p, fb) {
+  try {
+    if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch {}
+  return fb;
+}
+
+function writeJsonSafe(p, obj) {
+  const tmp = `${p}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), 'utf8');
+  fs.renameSync(tmp, p);
+}
+
+/**
+ * Watch/read a matched vertical video or article naturally to completion (完播 / 深度浏览).
+ * Strictly personal feed curation only: NO automated likes/comments on third-party posts!
+ */
+async function consumeOnTopicItem(ctx, url, topic, maxStaySec = 75) {
+  const tab = await ctx.newPage();
+  tab.setDefaultTimeout(15000);
+  try {
+    await tab.goto(url, { waitUntil: 'domcontentloaded', timeout: 22000 }).catch(() => {});
+    await sleep(randInt(1800, 3200));
+
+    // Check if there is a playable <video> element; if so, play & watch to natural completion (capped at maxStaySec)
+    const vidInfo = await tab.evaluate(() => {
+      const v = document.querySelector('video');
+      if (!v) return null;
+      try {
+        v.muted = true;
+        v.play().catch(() => {});
+      } catch {}
+      return {
+        duration: Number.isFinite(v.duration) ? v.duration : 0,
+        paused: v.paused,
+      };
+    }).catch(() => null);
+
+    if (vidInfo) {
+      const targetWatch = Math.min(maxStaySec, Math.max(25, Math.ceil((vidInfo.duration || 45) + 2)));
+      const endAt = Date.now() + targetWatch * 1000;
+      let completed = false;
+      while (Date.now() < endAt) {
+        await sleep(3000);
+        const st = await tab.evaluate(() => {
+          const v = document.querySelector('video');
+          if (!v) return { ended: true };
+          if (v.paused && !v.ended) {
+            try { v.muted = true; v.play().catch(() => {}); } catch {}
+          }
+          return {
+            ended: !!v.ended || (v.duration > 5 && v.currentTime >= v.duration - 1.2),
+            cur: Math.round(v.currentTime || 0),
+            dur: Math.round(v.duration || 0),
+          };
+        }).catch(() => ({ ended: true }));
+        if (st.ended) {
+          completed = true;
+          break;
+        }
+      }
+      return { kind: 'video', completed, topic };
+    }
+
+    // Article reading: scroll naturally through the article body like a real reader (25~60s)
+    const stayMs = Math.min(maxStaySec * 1000, randInt(24000, 54000));
+    const endAt = Date.now() + stayMs;
+    while (Date.now() < endAt) {
+      const step = randInt(220, 480);
+      await tab.evaluate((dy) => window.scrollBy({ top: dy, behavior: 'smooth' }), step).catch(() => {});
+      await sleep(randInt(2600, 5200));
+    }
+    return { kind: 'article', completed: true, topic };
+  } catch {
+    return { kind: 'error', completed: false, topic };
+  } finally {
+    await tab.close().catch(() => {});
+  }
+}
+
+/**
+ * Mute / mark an off-topic homepage card as "不感兴趣 / 屏蔽" using Toutiao's real `.dislike-wrapper` / `.dislike-icon`.
+ */
+async function muteOffTopicCard(page, cardIdx) {
+  try {
+    const card = page.locator('.feed-card-wrapper').nth(cardIdx);
+    if (!(await card.isVisible().catch(() => false))) return false;
+    await card.scrollIntoViewIfNeeded().catch(() => {});
+    await sleep(randInt(250, 500));
+    await card.hover().catch(() => {});
+    await sleep(randInt(280, 520));
+
+    const dislikeBtn = card.locator('.dislike-wrapper, .dislike-icon, .feed-card-footer-dislike-cmp').first();
+    if (!(await dislikeBtn.isVisible().catch(() => false))) return false;
+    await dislikeBtn.click({ force: true }).catch(() => {});
+    await sleep(randInt(500, 900));
+
+    // If Toutiao opens a feedback popup ("不感兴趣" / "屏蔽作者" / "减少此类内容" / "确定"), click it!
+    const reasonClicked = await page.evaluate(() => {
+      const pop = document.querySelector('[class*="dislike-popover"], [class*="feedback"], .byte-popover, .ttp-popover, [role="tooltip"]');
+      if (!pop) return false;
+      const items = [...pop.querySelectorAll('li, button, span, div, a')].filter(el => el.offsetParent !== null);
+      const preferred = items.find(el => /不感兴趣|减少此类|屏蔽|不想看|内容质量差/.test((el.innerText || '').trim()));
+      if (preferred) {
+        preferred.click();
+        return true;
+      }
+      const confirm = items.find(el => /^确定$|^提交$/.test((el.innerText || '').trim()));
+      if (confirm) {
+        confirm.click();
+        return true;
+      }
+      return false;
+    }).catch(() => false);
+
+    if (reasonClicked) {
+      await sleep(randInt(350, 650));
+      // Click confirm if still visible
+      await page.evaluate(() => {
+        const btn = [...document.querySelectorAll('button, span')].find(el => el.offsetParent !== null && /^确定$|^提交$/.test((el.innerText || '').trim()));
+        if (btn) btn.click();
+      }).catch(() => {});
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const accountId = String(args.account || 'acc_5').trim();
+  const targetMinutes = Math.max(1, Math.min(35, parseFloat(args.minutes || '20')));
+  const headless = args.headed === 'true' ? false : true;
+  const now = getBeijingNow();
+
+  const cfg = readJsonSafe(ACCOUNTS_CFG_PATH, { accounts: [] });
+  const acc = (cfg.accounts || []).find(a => a.id === accountId);
+  if (!acc || acc.status !== 'active') {
+    console.log(JSON.stringify({ ok: false, error: `ACCOUNT_NOT_ACTIVE:${accountId}` }));
+    process.exit(1);
+  }
+
+  const profileDir = path.join(__dirname, acc.profileDir || '.chrome-profile-toutiao');
+  if (!fs.existsSync(profileDir)) {
+    console.log(JSON.stringify({ ok: false, error: `PROFILE_NOT_FOUND:${profileDir}` }));
+    process.exit(1);
+  }
+
+  const proxyOpt = resolveAccountProxy(acc);
+  const viewport = resolveAccountViewport(accountId);
+  const startMs = Date.now();
+  const deadlineMs = startMs + targetMinutes * 60 * 1000;
+
+  const stats = {
+    ok: true,
+    accountId,
+    accountName: acc.name,
+    date: now.dateStr,
+    startedAt: now.fullStr,
+    finishedAt: '',
+    targetMinutes,
+    durationSec: 0,
+    usingProxy: !!proxyOpt,
+    watchedWeather: 0,
+    watchedSports: 0,
+    completedVideos: 0,
+    readArticles: 0,
+    mutedOffTopic: 0,
+    startPurityPct: 0,
+    endPurityPct: 0,
+    sampleWatched: [],
+    sampleMuted: [],
+  };
+
+  await withProfileLock(accountId, 'toutiao-warmup', async () => {
+    const launchOpts = {
+      channel: acc.channel || 'chrome',
+      headless,
+      viewport,
+      ignoreDefaultArgs: ['--enable-automation'],
+      args: ['--disable-blink-features=AutomationControlled', '--no-first-run', '--no-default-browser-check'],
+    };
+    if (proxyOpt) launchOpts.proxy = proxyOpt;
+
+    const ctx = await chromium.launchPersistentContext(profileDir, launchOpts);
+    await ctx.addInitScript(() => {
+      try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); } catch {}
+    });
+
+    try {
+      const page = ctx.pages()[0] || await ctx.newPage();
+      page.setDefaultTimeout(15000);
+      const seenUrls = new Set();
+      let round = 0;
+
+      const scanFeedPurity = async () => {
+        return await page.evaluate(() => {
+          const cards = [...document.querySelectorAll('.feed-card-wrapper')];
+          return cards.slice(0, 20).map((c, idx) => {
+            const a = c.querySelector('a.title, a[href*="/article/"], a[href*="/video/"], a[href*="/w/"]');
+            const title = (a?.innerText || c.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+            const href = a?.href || '';
+            return { idx, title, href };
+          });
+        }).catch(() => []);
+      };
+
+      await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 25000 }).catch(() => {});
+      await sleep(randInt(2500, 4000));
+
+      const initialCards = await scanFeedPurity();
+      const initMatched = initialCards.filter(c => classifyTitle(c.title) !== 'off_topic' && classifyTitle(c.title) !== 'unknown').length;
+      stats.startPurityPct = initialCards.length ? Math.round((initMatched / initialCards.length) * 100) : 0;
+
+      while (Date.now() < deadlineMs - 15000) {
+        round++;
+        const cards = await scanFeedPurity();
+        let actedThisRound = false;
+        let mutedInRound = 0;
+
+        // 1. First watch/read any ON-TOPIC Weather/Sports card on homepage
+        for (const c of cards) {
+          if (Date.now() >= deadlineMs - 12000) break;
+          if (!c.href || seenUrls.has(c.href)) continue;
+          const cls = classifyTitle(c.title);
+          if (cls === 'weather' || cls === 'sports') {
+            seenUrls.add(c.href);
+            const remainSec = Math.max(20, Math.floor((deadlineMs - Date.now()) / 1000));
+            const res = await consumeOnTopicItem(ctx, c.href, cls, Math.min(115, remainSec));
+            if (cls === 'weather') stats.watchedWeather++;
+            else stats.watchedSports++;
+            if (res.kind === 'video' && res.completed) stats.completedVideos++;
+            if (res.kind === 'article') stats.readArticles++;
+            if (stats.sampleWatched.length < 10) stats.sampleWatched.push(`[${cls}/${res.kind}] ${c.title.slice(0, 40)}`);
+            actedThisRound = true;
+            await sleep(randInt(1500, 3200));
+            break; // re-scan homepage after watching 1 item
+          }
+        }
+
+        // 2. Mute up to 3 OFF-TOPIC cards per round on the homepage ("不感兴趣 / 屏蔽") to purify recommendation feed!
+        const freshCards = await scanFeedPurity();
+        for (const c of freshCards) {
+          if (Date.now() >= deadlineMs - 10000) break;
+          if (mutedInRound >= 3) break;
+          if (!c.title || c.title.length < 6) continue;
+          const cls = classifyTitle(c.title);
+          if (cls === 'off_topic') {
+            const ok = await muteOffTopicCard(page, c.idx);
+            if (ok) {
+              stats.mutedOffTopic++;
+              mutedInRound++;
+              if (stats.sampleMuted.length < 10) stats.sampleMuted.push(c.title.slice(0, 36));
+              actedThisRound = true;
+              await sleep(randInt(900, 1800));
+            }
+          }
+        }
+
+        // 3. If homepage still had no weather/sports card this round, actively search & watch 1 relevant weather/sports video/article to train interest graph!
+        if (!actedThisRound || (round % 2 === 0 && (stats.watchedWeather + stats.watchedSports) < Math.ceil(round / 2))) {
+          if (Date.now() < deadlineMs - 30000) {
+            const seed = SEARCH_SEEDS[(round + randInt(0, SEARCH_SEEDS.length - 1)) % SEARCH_SEEDS.length];
+            const sTab = await ctx.newPage();
+            sTab.setDefaultTimeout(12000);
+            try {
+              const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(seed.q)}&pd=video&page_num=0`;
+              await sTab.goto(su, { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
+              await sleep(randInt(1500, 2600));
+              const links = await sTab.evaluate(() => {
+                const out = [];
+                for (const a of document.querySelectorAll('a[href]')) {
+                  let h = a.href || '';
+                  try { h = decodeURIComponent(decodeURIComponent(h)); } catch {}
+                  const mv = h.match(/https?:\/\/(?:www\.)?toutiao\.com\/(?:video|article)\/\d{12,22}\/?/);
+                  const t = (a.innerText || '').replace(/\s+/g, ' ').trim();
+                  if (mv && t.length >= 8) out.push({ url: mv[0], title: t.slice(0, 60) });
+                }
+                return out;
+              }).catch(() => []);
+              const pick = links.find(x => !seenUrls.has(x.url) && classifyTitle(x.title) !== 'off_topic') || links.find(x => !seenUrls.has(x.url));
+              await sTab.close().catch(() => {});
+              if (pick) {
+                seenUrls.add(pick.url);
+                const remainSec = Math.max(20, Math.floor((deadlineMs - Date.now()) / 1000));
+                const res = await consumeOnTopicItem(ctx, pick.url, seed.topic, Math.min(85, remainSec));
+                if (seed.topic === 'weather') stats.watchedWeather++;
+                else stats.watchedSports++;
+                if (res.kind === 'video' && res.completed) stats.completedVideos++;
+                if (res.kind === 'article') stats.readArticles++;
+                if (stats.sampleWatched.length < 10) stats.sampleWatched.push(`[search:${seed.topic}/${res.kind}] ${pick.title.slice(0, 36)}`);
+              }
+            } catch {
+              await sTab.close().catch(() => {});
+            }
+          }
+        }
+
+        // 4. Scroll or reload homepage naturally to load fresh recommendations
+        if (round % 3 === 0) {
+          await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
+          await sleep(randInt(2000, 3500));
+        } else {
+          await page.evaluate(() => window.scrollBy({ top: 900, behavior: 'smooth' })).catch(() => {});
+          await sleep(randInt(2200, 4200));
+        }
+      }
+
+      // Measure final homepage vertical purity after curation!
+      await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
+      await sleep(2200);
+      const finalCards = await scanFeedPurity();
+      const finalMatched = finalCards.filter(c => classifyTitle(c.title) !== 'off_topic' && classifyTitle(c.title) !== 'unknown').length;
+      stats.endPurityPct = finalCards.length ? Math.round((finalMatched / finalCards.length) * 100) : stats.startPurityPct;
+    } finally {
+      await ctx.close().catch(() => {});
+    }
+  }, { timeoutMs: Math.max(120000, Math.ceil((targetMinutes + 3) * 60 * 1000)) });
+
+  stats.finishedAt = getBeijingNow().fullStr;
+  stats.durationSec = Math.round((Date.now() - startMs) / 1000);
+
+  // Persist to toutiao-warmup-ledger.json
+  const ledger = readJsonSafe(WARMUP_LEDGER_PATH, { updatedAt: '', runs: [], byAccountLatest: {} });
+  ledger.updatedAt = stats.finishedAt;
+  ledger.byAccountLatest = ledger.byAccountLatest || {};
+  ledger.byAccountLatest[accountId] = {
+    date: stats.date,
+    finishedAt: stats.finishedAt,
+    durationSec: stats.durationSec,
+    watchedWeather: stats.watchedWeather,
+    watchedSports: stats.watchedSports,
+    mutedOffTopic: stats.mutedOffTopic,
+    startPurityPct: stats.startPurityPct,
+    endPurityPct: stats.endPurityPct,
+  };
+  ledger.runs = [stats, ...(ledger.runs || [])].slice(0, 100);
+  writeJsonSafe(WARMUP_LEDGER_PATH, ledger);
+
+  console.log(JSON.stringify(stats, null, 2));
+}
+
+main().catch((err) => {
+  console.error(JSON.stringify({ ok: false, error: err && err.message ? err.message : String(err) }));
+  process.exit(1);
+});

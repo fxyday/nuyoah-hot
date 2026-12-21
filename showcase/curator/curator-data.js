@@ -4,7 +4,7 @@
 // ============================================================
 
 window.CURATOR_DATA = {
-  updatedAt: "2026-12-20 09:05",
+  updatedAt: "2026-12-21 08:32",
   items: [
     // ---------- 七大钦定光影油画色板（核心视觉色彩 DNA） ----------
     {
@@ -114,6 +114,66 @@ window.CURATOR_DATA = {
     },
 
     // ---------- 核心 3D 标杆 + X 博主灵感库 ----------
+    {
+      id: "x-2026-12-21-01",
+      group: "x-designer",
+      date: "2026-12-21",
+      creator: "Benji Taylor",
+      handle: "@benjitaylor",
+      url: "https://benji.org",
+      title: "Stageshow：程序化产品演示舞台与三拍电影运镜",
+      image: null,
+      shaderType: "dawn-beams",
+      swatches: ["#1D1812", "#E69F24", "#FFD93D", "#FFF7D6", "#3A2B18"],
+      philosophy: "把静态页面变成「入场聚光 → 核心动作特写 → 余韵定格」三拍自演微舞台，手机直接录屏即可产出电影级 15 秒种草视频。",
+      craft: "程序化镜头节律编排 + 一键完整开礼/巡航演示 + 真实留白焦点控制。",
+      application: "50 册 3D 立体绘本一键巡航展示、礼盒三段开盖种草录屏、治愈游戏高光回放。"
+    },
+    {
+      id: "x-2026-12-21-02",
+      group: "x-designer",
+      date: "2026-12-21",
+      creator: "Emil Kowalski",
+      handle: "@emilkowalski_",
+      url: "https://animations.dev",
+      title: "频次分级物理动效：高频 150ms 利落 · 仪式感才给弹性",
+      image: null,
+      shaderType: "twilight-depth",
+      swatches: ["#181C3A", "#FF7A1A", "#FFE57F", "#F6B7C6", "#FFFDF5"],
+      philosophy: "拒绝到处乱弹的廉价 AI 动画：高频点击严控 120–180ms 零过冲，只把舒展弹性留给拆火漆、开礼盒与通关瞬间，且从指尖触点生长。",
+      craft: "Frequency-Matched Motion 分级曲线 + Trigger-Anchored 变换原点锚定。",
+      application: "心理测试极速顺滑切题、薄纸立卡拆封弹性、拾光收纳师与便当工坊磁吸手感。"
+    },
+    {
+      id: "x-2026-12-21-03",
+      group: "x-designer",
+      date: "2026-12-21",
+      creator: "Jakub Krehel",
+      handle: "@jakubkrehel",
+      url: "https://interfaces.dev",
+      title: "同心嵌套圆角公式与零抖动全状态触觉精修",
+      image: null,
+      shaderType: "afterglow-embers",
+      swatches: ["#261E1B", "#E94E1B", "#FFB91E", "#5C9CE6", "#FAF6EE"],
+      philosophy: "严格执行「内圆角 = 外圆角 - 内边距」让嵌套画框四角平行如装裱艺术品，配合 tabular-nums 等宽数字彻底消灭倒计时抖动。",
+      craft: "同心圆角几何 + 光学视觉中心微调 + 零位移全状态切换（Idle/Hover/Active）。",
+      application: "纯白画册测试海报装裱、婚礼请柬实时倒计时、展厅全系卡片边缘精修。"
+    },
+    {
+      id: "x-2026-12-21-04",
+      group: "x-designer",
+      date: "2026-12-21",
+      creator: "Bruno Simon & Yuri Artiukh",
+      handle: "@bruno_simon · @akella",
+      url: "https://threejs-journey.com",
+      title: "TSL 节点着色器：柔光边缘暖晕与微风顶点轻摆",
+      image: null,
+      shaderType: "roaming-flow",
+      swatches: ["#061824", "#3EF0D0", "#0BC5EA", "#FFD166", "#EF476F"],
+      philosophy: "给低多边形手办边缘覆上一层极柔和的暖金/青碧 Fresnel 边缘光，并为树冠与花瓣叠加微风顶点轻摆，让 3D 纸雕拥有呼吸感。",
+      craft: "Soft Rim Glow 边缘柔光 + 60fps 轻量顶点正弦微风 + 模块化 TSL 着色思维。",
+      application: "后续 3D 绘本新册、立体花房微风飘瓣、冬日阁楼壁炉暖光氛围渲染。"
+    },
     {
       id: "x-dna-garden",
       group: "x-designer",

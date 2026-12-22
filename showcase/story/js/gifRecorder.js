@@ -1,7 +1,7 @@
 // ============================================================
 // CLIENT-SIDE 3D ORBIT GIF RECORDER · 零依赖纯前端 3D 立体书 360° 动图生成器
 // 特性：
-//   1. 自动缓慢环视 360° 采集 28 帧高清画面，零外链依赖，纯本地计算
+//   1. 自动优雅慢速环视 360°（约 9.2 秒一圈，42 帧丝滑画面），零外链依赖，纯本地计算
 //   2. 内置中位切分（Median-Cut）256 色自适应调色板 + 标准 LZW GIF89a 编码，完美还原纸艺暖色
 //   3. 生成后弹出动图预览窗：电脑/安卓支持一键下载 .gif，iPhone/微信支持直接长按保存到相册！
 // ============================================================
@@ -162,15 +162,15 @@ function encodeGif89a(width, height, rgbaFrames, delayCs = 14) {
 
 export async function record3DOrbitGif(book3d, title, onProgress) {
   const srcCanvas = book3d.getCanvas();
-  const outW = 460;
-  const outH = Math.round((srcCanvas.height / srcCanvas.width) * outW) || 340;
+  const outW = 440;
+  const outH = Math.round((srcCanvas.height / srcCanvas.width) * outW) || 326;
   const tmp = document.createElement('canvas');
   tmp.width = outW; tmp.height = outH;
   const ctx = tmp.getContext('2d', { willReadFrequently: true });
 
   const prev = book3d.getCameraAngle();
   const frames = [];
-  const totalFrames = 26;
+  const totalFrames = 42; // 42 帧 × 0.22s ≈ 9.24 秒/圈，缓慢优雅看清每处细节
 
   for (let i = 0; i < totalFrames; i++) {
     const yaw = prev.yaw + (i / totalFrames) * Math.PI * 2;
@@ -178,8 +178,8 @@ export async function record3DOrbitGif(book3d, title, onProgress) {
     book3d.renderFrame();
     ctx.drawImage(srcCanvas, 0, 0, outW, outH);
     frames.push(ctx.getImageData(0, 0, outW, outH).data);
-    onProgress?.(Math.round(((i + 1) / (totalFrames + 4)) * 100));
-    await new Promise(r => setTimeout(r, 18));
+    onProgress?.(Math.round(((i + 1) / (totalFrames + 5)) * 100));
+    await new Promise(r => setTimeout(r, 12));
   }
 
   // Restore original angle
@@ -188,7 +188,7 @@ export async function record3DOrbitGif(book3d, title, onProgress) {
 
   onProgress?.(92);
   await new Promise(r => setTimeout(r, 20));
-  const blob = encodeGif89a(outW, outH, frames, 14);
+  const blob = encodeGif89a(outW, outH, frames, 22);
   onProgress?.(100);
 
   const url = URL.createObjectURL(blob);

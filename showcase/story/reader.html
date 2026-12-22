@@ -318,6 +318,10 @@
       </div>
     </div>
     <div class="top-actions">
+      <div class="lang-toggle" title="切换用户端 / 管理端">
+        <a href="./index.html" class="lang-btn active" style="text-decoration:none;display:inline-flex;align-items:center;">📖 用户端</a>
+        <a href="./boss.html" class="lang-btn" style="text-decoration:none;display:inline-flex;align-items:center;">🔑 管理端</a>
+      </div>
       <div class="lang-toggle" id="langTabs"></div>
       <button type="button" class="pill" id="passStatusBtn" style="background:#FFF6E5;border-color:rgba(194,150,86,.5);color:#8A5D1F;">免费试玩 3 册 · 解锁</button>
     </div>
@@ -390,12 +394,12 @@
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-    import { mountPopupBook3D } from './js/popupBook3d.js?v=20261222v8';
-    import { STORY_SERIES, STORY_CATEGORIES, FREE_STORY_IDS, LANG_META } from './js/storyData.js?v=20261222v8';
-    import { createSpellingLab } from './js/spellingLab.js?v=20261222v8';
-    import { createBilingualSpeaker } from './js/speechHelper.js?v=20261222v8';
-    import { record3DOrbitGif } from './js/gifRecorder.js?v=20261222v8';
-    import { syncServerTime, getPassStatus, canAccessItem, openUnlockModal, mountFeedbackWidget, mountUpdatesBell } from './shared/membership.js?v=20261222v8';
+    import { mountPopupBook3D } from './js/popupBook3d.js?v=20261222v10';
+    import { STORY_SERIES, STORY_CATEGORIES, FREE_STORY_IDS, LANG_META } from './js/storyData.js?v=20261222v10';
+    import { createSpellingLab } from './js/spellingLab.js?v=20261222v10';
+    import { createBilingualSpeaker } from './js/speechHelper.js?v=20261222v10';
+    import { record3DOrbitGif } from './js/gifRecorder.js?v=20261222v10';
+    import { syncServerTime, getPassStatus, canAccessItem, openUnlockModal, mountFeedbackWidget, mountUpdatesBell } from './shared/membership.js?v=20261222v10';
 
     document.getElementById('packSubtitle').textContent = '六大主题 50 册典藏双语绘本 · 手机/平板/电脑免安装直开';
 
@@ -425,6 +429,7 @@
     function playChime(freq = 523.3) {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.type = 'sine'; o.frequency.value = freq;
         g.gain.setValueAtTime(0.001, audioCtx.currentTime);

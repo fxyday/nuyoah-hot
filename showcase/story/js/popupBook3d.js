@@ -1898,7 +1898,7 @@ export function mountPopupBook3D(container, options = {}) {
     }
     if (!dragging) return;
     dragging = false; dom.style.cursor = 'grab';
-    if (moved < 10 && !isClosed && foldCur < 0.15 && currentDiorama) {
+    if (moved < 18 && !isClosed && foldCur < 0.15 && currentDiorama) {
       const pt = e.changedTouches ? e.changedTouches[0] : e;
       const rect = dom.getBoundingClientRect();
       pointer.x = ((pt.clientX - rect.left) / rect.width) * 2 - 1;

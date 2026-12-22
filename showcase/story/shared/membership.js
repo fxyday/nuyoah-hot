@@ -16,6 +16,7 @@ const DEVICE_KEY   = 'paper_atelier_did_v1';
 const LIKE_KEY     = 'paper_atelier_likes_v1';
 const SEEN_UPD_KEY = 'paper_story_seen_upd_v2';
 const CODE_SALT    = 'PA2026#K8M';
+const API_ORIGIN   = (typeof location !== 'undefined' && location.hostname.endsWith('.github.io')) ? 'https://paper-garden-3d.edgeone.dev' : '';
 
 export const TIER_SPECS = {
   ONE:   { name: '单册 3D 绘本永久买断',               price: '¥2.9',    days: 0,   scopes: ['single'],    badge: '单册买断' },
@@ -79,7 +80,7 @@ function saveUnlockedSingleItem(itemKey, meta) {
 
 export async function syncServerTime() {
   try {
-    const res = await fetch('/api/verify', {
+    const res = await fetch(`${API_ORIGIN}/api/verify`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: getStoredPass()?.code || '', deviceId: getDeviceId() })
@@ -177,7 +178,7 @@ export async function redeemCode(rawInput, familyName = '', targetItem = null) {
   const reqItemLabel = targetItem?.itemLabel || '';
 
   try {
-    const res = await fetch('/api/redeem', {
+    const res = await fetch(`${API_ORIGIN}/api/redeem`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: parsed.code, deviceId: did, itemKey: reqItemKey, itemLabel: reqItemLabel })
@@ -523,7 +524,7 @@ export function mountFeedbackWidget({ getItemKey, getItemLabel }) {
       likes.delete(key);
     } else {
       likes.add(key);
-      fetch('/api/feedback', {
+      fetch(`${API_ORIGIN}/api/feedback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type: 'like', itemKey: key, itemLabel: label, deviceId: getDeviceId() })
@@ -560,7 +561,7 @@ export function mountFeedbackWidget({ getItemKey, getItemLabel }) {
       if (!txt) { pop.querySelector('#paFbStatus').textContent = '写一句话再提交哦～'; return; }
       pop.querySelector('#paFbStatus').textContent = '已收到！优先安排上新';
       try {
-        await fetch('/api/feedback', {
+        await fetch(`${API_ORIGIN}/api/feedback`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ type: 'wish', itemKey: key, itemLabel: label, message: txt, deviceId: getDeviceId() })

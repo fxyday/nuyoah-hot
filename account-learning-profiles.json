@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-22 13:35:54",
+  "updatedAt": "2026-12-22 16:45:18",
   "date": "2026-12-22",
   "phase": "midday",
-  "phaseLabel": "☀️ 午间巡检复盘",
+  "phaseLabel": "☀️ 午后熔断巡检",
   "profiles": {
     "acc_4": {
       "accountId": "acc_4",
       "accountName": "周远聊天气",
-      "updatedAt": "2026-12-22 13:35:54",
+      "updatedAt": "2026-12-22 16:45:18",
       "daysAnalyzed": 5,
       "totalArticles7d": 81,
       "winnerCount7d": 49,
@@ -54,15 +54,15 @@
           "province": "广东",
           "count": 6,
           "reads": 2676,
-          "impressions": 30915,
+          "impressions": 30919,
           "avgReads": 446,
-          "ctr": 8.66
+          "ctr": 8.65
         },
         {
           "province": "北京",
           "count": 2,
           "reads": 1170,
-          "impressions": 12757,
+          "impressions": 12761,
           "avgReads": 585,
           "ctr": 9.17
         },
@@ -70,9 +70,9 @@
           "province": "广西",
           "count": 2,
           "reads": 970,
-          "impressions": 18145,
+          "impressions": 18149,
           "avgReads": 485,
-          "ctr": 5.35
+          "ctr": 5.34
         },
         {
           "province": "江西",
@@ -86,17 +86,17 @@
           "province": "内蒙古",
           "count": 2,
           "reads": 736,
-          "impressions": 12326,
+          "impressions": 12348,
           "avgReads": 368,
-          "ctr": 5.97
+          "ctr": 5.96
         },
         {
           "province": "吉林",
           "count": 2,
           "reads": 622,
-          "impressions": 9308,
+          "impressions": 9322,
           "avgReads": 311,
-          "ctr": 6.68
+          "ctr": 6.67
         }
       ],
       "preferredProvinceNames": [
@@ -159,16 +159,16 @@
           "time": "12:42",
           "title": "祝福别只会说冬至快乐，明日冬至反映出球队最新状态变化",
           "reads": 0,
-          "impressions": 0,
+          "impressions": 4,
           "ctr": 0,
-          "reason": "0展现未进推荐池"
+          "reason": "有展0读/低池受限"
         },
         {
           "date": "2026-12-22",
           "time": "10:19",
           "title": "雪后辐射降温更明显，杭州-7℃趋势拆解",
           "reads": 0,
-          "impressions": 627,
+          "impressions": 631,
           "ctr": 0,
           "reason": "有展0读/低池受限"
         },
@@ -177,7 +177,7 @@
           "time": "09:56",
           "title": "雪后辐射降温更明显，广西零下7℃趋势拆解",
           "reads": 0,
-          "impressions": 627,
+          "impressions": 631,
           "ctr": 0,
           "reason": "有展0读/低池受限"
         },
@@ -186,25 +186,46 @@
           "time": "09:25",
           "title": "广西南宁22日起连冷多日，周六最低下探7℃",
           "reads": 0,
-          "impressions": 3145,
+          "impressions": 3149,
           "ctr": 0,
           "reason": "有展0读/低池受限"
         }
       ],
       "errorLessons": [
-        "近7天出现 9 篇「0 展现」（如「祝福别只会说冬至快乐，明日冬至反映出球队」），主因是跨号撞车消重或新号超频熔断。",
-        "有 55 篇拿到推荐但点击率 <2.5%（如「雪后辐射降温更明显，杭州-7℃趋势拆解」627展/0读），标题吸引力偏弱。"
+        "近7天出现 8 篇「0 展现」（如「为什么暖冬年份寒潮次数反倒更多？气象专家」），主因是跨号撞车消重或新号超频熔断。",
+        "有 55 篇拿到推荐但点击率 <2.5%（如「雪后辐射降温更明显，杭州-7℃趋势拆解」631展/0读），标题吸引力偏弱。"
       ],
       "solutions": [
         "复制本号已验证爆款基因：下轮标题优先锁定【具体温度℃ + 时间/量级量化 + 降温反差词】（对标本号冠军「CBA消息！广东官宣博日奇」2075读/14000展），优势省份优先倾斜 广东、北京、广西。",
         "本号严格执行全局独占原爆文与底图（0跨号撞车）+ 正文深度词句改写；若为新号，维持渐进低频日上限直到展现连续稳定再阶梯放量。",
         "下轮自动给本号标题强制补强「具体温度℃ + 强反差/明确时间节点」，长度控制在 19~26 字，优选清晰高对比封面。"
       ],
+      "trafficControl": {
+        "state": "COOLDOWN",
+        "badge": "🟠 冷却修复(3篇/天)",
+        "creditScore": 85,
+        "recentPenaltyHours": 50.3,
+        "dynamicDailyLimit": 3,
+        "dynamicBatchLimit": 1,
+        "minSourceReads": 10000,
+        "priorityWarmup": true,
+        "preferredWindows": [
+          "11:00-12:55",
+          "18:30-20:30"
+        ],
+        "realImpressionsToday": 4,
+        "rawImpressionsToday": 1266,
+        "ghostImpressionsDetected": true,
+        "ghostValue": 631,
+        "ghostCount": 2,
+        "warmupMinutesToday": 22.1,
+        "reason": "距最近扣分仅 50.3 小时（<72h风控冷却期，且检测到 631×2 幽灵假展现），自动降为 3 篇/天精品探活，避开冷池空耗"
+      },
       "lastSlotTrend": {
         "date": "2026-12-22",
         "todayPublished": 3,
         "todayReads": 0,
-        "todayImpressions": 1254,
+        "todayImpressions": 1266,
         "todayCtr": 0,
         "hotProvinces": [
           "广西",
@@ -215,17 +236,17 @@
           "暴雪结冰",
           "强降温"
         ],
-        "summary": "上一档暂未起量（3篇/1254展），下档自动切换高热天气预警与反差标题方向"
+        "summary": "上一档暂未起量（3篇/1266展），下档自动切换高热天气预警与反差标题方向"
       }
     },
     "acc_3": {
       "accountId": "acc_3",
       "accountName": "悠小星随记",
-      "updatedAt": "2026-12-22 13:35:54",
+      "updatedAt": "2026-12-22 16:45:18",
       "daysAnalyzed": 5,
-      "totalArticles7d": 95,
+      "totalArticles7d": 98,
       "winnerCount7d": 6,
-      "errorCount7d": 87,
+      "errorCount7d": 90,
       "avgWinnerCtr": 4.12,
       "idealTitleLenRange": [
         18,
@@ -319,35 +340,35 @@
       "errorSamples": [
         {
           "date": "2026-12-22",
+          "time": "16:20",
+          "title": "22日国乒最新消息，林高远3-2险胜",
+          "reads": 0,
+          "impressions": 0,
+          "ctr": 0,
+          "reason": "0展现未进推荐池"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "16:29",
+          "title": "篮球赛事观察：一场96-107爆冷输球，纳斯或面临难题",
+          "reads": 0,
+          "impressions": 0,
+          "ctr": 0,
+          "reason": "0展现未进推荐池"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "16:13",
+          "title": "CBA常规赛第16轮积分榜更新，广东客胜追平辽宁",
+          "reads": 0,
+          "impressions": 0,
+          "ctr": 0,
+          "reason": "0展现未进推荐池"
+        },
+        {
+          "date": "2026-12-22",
           "time": "11:47",
           "title": "新疆实况速报：-41.1℃，全国低温榜首易主",
-          "reads": 0,
-          "impressions": 0,
-          "ctr": 0,
-          "reason": "0展现未进推荐池"
-        },
-        {
-          "date": "2026-12-22",
-          "time": "11:35",
-          "title": "多地早晚寒意逼人，多地体感骤冷注意防寒",
-          "reads": 0,
-          "impressions": 0,
-          "ctr": 0,
-          "reason": "0展现未进推荐池"
-        },
-        {
-          "date": "2026-12-22",
-          "time": "11:26",
-          "title": "浙江早晚寒意逼人，杭州降温8-11℃注意防寒",
-          "reads": 0,
-          "impressions": 0,
-          "ctr": 0,
-          "reason": "0展现未进推荐池"
-        },
-        {
-          "date": "2026-12-22",
-          "time": "11:11",
-          "title": "山东短暂回暖只是插曲，24日起雨雪大风来袭",
           "reads": 0,
           "impressions": 0,
           "ctr": 0,
@@ -355,7 +376,7 @@
         }
       ],
       "errorLessons": [
-        "近7天出现 10 篇「0 展现」（如「新疆实况速报：-41.1℃，全国低温榜首」），主因是跨号撞车消重或新号超频熔断。",
+        "近7天出现 13 篇「0 展现」（如「22日国乒最新消息，林高远3-2险胜」），主因是跨号撞车消重或新号超频熔断。",
         "有 5 篇拿到推荐但点击率 <2.5%（如「小卡左膝手术再休两月，打两场领顶薪引全美」1854展/18读），标题吸引力偏弱。"
       ],
       "solutions": [
@@ -363,9 +384,30 @@
         "本号严格执行全局独占原爆文与底图（0跨号撞车）+ 正文深度词句改写；若为新号，维持渐进低频日上限直到展现连续稳定再阶梯放量。",
         "下轮自动给本号标题强制补强「具体温度℃ + 强反差/明确时间节点」，长度控制在 18~25 字，优选清晰高对比封面。"
       ],
+      "trafficControl": {
+        "state": "PROBE",
+        "badge": "🟡 探测养权(3篇/天)",
+        "creditScore": 95,
+        "recentPenaltyHours": null,
+        "dynamicDailyLimit": 3,
+        "dynamicBatchLimit": 1,
+        "minSourceReads": 10000,
+        "priorityWarmup": true,
+        "preferredWindows": [
+          "11:00-12:55",
+          "18:30-20:30"
+        ],
+        "realImpressionsToday": 0,
+        "rawImpressionsToday": 0,
+        "ghostImpressionsDetected": false,
+        "ghostValue": 0,
+        "ghostCount": 0,
+        "warmupMinutesToday": 18.1,
+        "reason": "今日 7 篇 0 真阅读 / 昨日 0 读，自动熔断降频至 3 篇/天（优先≥1万读个人爆文+黄金窗发布+60分养号），任一篇出≥30真阅读自动恢复 10 篇/天"
+      },
       "lastSlotTrend": {
         "date": "2026-12-22",
-        "todayPublished": 4,
+        "todayPublished": 7,
         "todayReads": 0,
         "todayImpressions": 0,
         "todayCtr": 0,
@@ -373,21 +415,22 @@
         "coldProvinces": [
           "山东",
           "浙江",
-          "新疆"
+          "新疆",
+          "广东"
         ],
         "hotTopics": [],
-        "summary": "上一档暂未起量（4篇/0展），下档自动切换高热天气预警与反差标题方向"
+        "summary": "上一档暂未起量（7篇/0展），下档自动切换高热天气预警与反差标题方向"
       }
     },
     "acc_5": {
       "accountId": "acc_5",
       "accountName": "林小晴记天",
-      "updatedAt": "2026-12-22 13:35:54",
+      "updatedAt": "2026-12-22 16:45:19",
       "daysAnalyzed": 4,
       "totalArticles7d": 74,
       "winnerCount7d": 7,
       "errorCount7d": 66,
-      "avgWinnerCtr": 2.94,
+      "avgWinnerCtr": 2.93,
       "idealTitleLenRange": [
         20,
         27
@@ -445,9 +488,9 @@
           "province": "四川",
           "count": 1,
           "reads": 361,
-          "impressions": 7951,
+          "impressions": 7973,
           "avgReads": 361,
-          "ctr": 4.54
+          "ctr": 4.53
         },
         {
           "province": "江西",
@@ -461,17 +504,17 @@
           "province": "广东",
           "count": 1,
           "reads": 86,
-          "impressions": 3178,
+          "impressions": 3200,
           "avgReads": 86,
-          "ctr": 2.71
+          "ctr": 2.69
         },
         {
           "province": "重庆",
           "count": 1,
           "reads": 50,
-          "impressions": 1677,
+          "impressions": 1692,
           "avgReads": 50,
-          "ctr": 2.98
+          "ctr": 2.96
         }
       ],
       "preferredProvinceNames": [
@@ -582,6 +625,27 @@
         "本号彻底封杀「刚翻完/翻完预报/早做准备/少受罪」等机械套话，后续标题自动按本号爆款基因重写。",
         "下轮自动给本号标题强制补强「具体温度℃ + 强反差/明确时间节点」，长度控制在 20~27 字，优选清晰高对比封面。"
       ],
+      "trafficControl": {
+        "state": "PROBE",
+        "badge": "🟡 探测养权(3篇/天)",
+        "creditScore": 100,
+        "recentPenaltyHours": null,
+        "dynamicDailyLimit": 3,
+        "dynamicBatchLimit": 1,
+        "minSourceReads": 10000,
+        "priorityWarmup": true,
+        "preferredWindows": [
+          "11:00-12:55",
+          "18:30-20:30"
+        ],
+        "realImpressionsToday": 0,
+        "rawImpressionsToday": 0,
+        "ghostImpressionsDetected": false,
+        "ghostValue": 0,
+        "ghostCount": 0,
+        "warmupMinutesToday": 37.9,
+        "reason": "今日 5 篇 0 真阅读 / 昨日 0 读，自动熔断降频至 3 篇/天（优先≥1万读个人爆文+黄金窗发布+60分养号），任一篇出≥30真阅读自动恢复 10 篇/天"
+      },
       "lastSlotTrend": {
         "date": "2026-12-22",
         "todayPublished": 5,
@@ -601,7 +665,7 @@
     "acc_yisilu": {
       "accountId": "acc_yisilu",
       "accountName": "弈思录",
-      "updatedAt": "2026-12-22 13:35:54",
+      "updatedAt": "2026-12-22 16:45:19",
       "daysAnalyzed": 7,
       "totalArticles7d": 146,
       "winnerCount7d": 40,
@@ -772,7 +836,7 @@
           "time": "13:04",
           "title": "同在四川冷暖差不少，达川2℃而峨眉山低至-9℃",
           "reads": 0,
-          "impressions": 516,
+          "impressions": 566,
           "ctr": 0,
           "reason": "有展0读/低池受限"
         },
@@ -788,13 +852,34 @@
       ],
       "errorLessons": [
         "近7天出现 15 篇「0 展现」（如「浙江降雪降温持续影响，杭州早晚低温探至-」），主因是跨号撞车消重或新号超频熔断。",
-        "有 67 篇拿到推荐但点击率 <2.5%（如「同在四川冷暖差不少，达川2℃而峨眉山低至」516展/0读），标题吸引力偏弱。"
+        "有 67 篇拿到推荐但点击率 <2.5%（如「同在四川冷暖差不少，达川2℃而峨眉山低至」566展/0读），标题吸引力偏弱。"
       ],
       "solutions": [
         "复制本号已验证爆款基因：下轮标题优先锁定【感叹号切分 + 具体温度℃ + 时间/量级量化】（对标本号冠军「今晨-26℃只是前奏！辽宁今夜东部再迎暴雪，」735读/24000展），优势省份优先倾斜 山西、辽宁、上海。",
         "本号严格执行全局独占原爆文与底图（0跨号撞车）+ 正文深度词句改写；若为新号，维持渐进低频日上限直到展现连续稳定再阶梯放量。",
         "下轮自动给本号标题强制补强「具体温度℃ + 强反差/明确时间节点」，长度控制在 24~28 字，优选清晰高对比封面。"
       ],
+      "trafficControl": {
+        "state": "COOLDOWN",
+        "badge": "🟠 60分回分(3篇/天)",
+        "creditScore": 60,
+        "recentPenaltyHours": null,
+        "dynamicDailyLimit": 3,
+        "dynamicBatchLimit": 1,
+        "minSourceReads": 10000,
+        "priorityWarmup": true,
+        "preferredWindows": [
+          "11:00-12:55",
+          "18:30-20:30"
+        ],
+        "realImpressionsToday": 0,
+        "rawImpressionsToday": 0,
+        "ghostImpressionsDetected": false,
+        "ghostValue": 0,
+        "ghostCount": 0,
+        "warmupMinutesToday": 21.9,
+        "reason": "信用分 60 分（无广告冻结池），自动降为 3 篇/天零违规活人回分 + 满额60分钟垂直养号"
+      },
       "lastSlotTrend": {
         "date": "2026-12-22",
         "todayPublished": 0,
@@ -810,7 +895,7 @@
     "acc_2": {
       "accountId": "acc_2",
       "accountName": "晴雨观象记",
-      "updatedAt": "2026-12-22 13:35:54",
+      "updatedAt": "2026-12-22 16:45:19",
       "daysAnalyzed": 5,
       "totalArticles7d": 125,
       "winnerCount7d": 2,
@@ -907,9 +992,9 @@
           "time": "13:51",
           "title": "粤北零下广州仅1℃，广州、清远出门换防滑鞋底",
           "reads": 12,
-          "impressions": 631,
-          "ctr": 1.9,
-          "reason": "点击率偏低(1.9%)"
+          "impressions": 648,
+          "ctr": 1.85,
+          "reason": "点击率偏低(1.85%)"
         },
         {
           "date": "2026-12-21",
@@ -946,6 +1031,27 @@
         "复制本号已验证爆款基因：下轮标题优先锁定【具体温度℃ + 降温反差词 + 感叹号切分】（对标本号冠军「广州今起连雨周六中雨！周日跌到4℃，两天狂降」1803读/25000展），优势省份优先倾斜 广东、重庆。",
         "本号严格执行全局独占原爆文与底图（0跨号撞车）+ 正文深度词句改写；若为新号，维持渐进低频日上限直到展现连续稳定再阶梯放量。"
       ],
+      "trafficControl": {
+        "state": "COOLDOWN",
+        "badge": "🟠 60分回分(3篇/天)",
+        "creditScore": 60,
+        "recentPenaltyHours": null,
+        "dynamicDailyLimit": 3,
+        "dynamicBatchLimit": 1,
+        "minSourceReads": 10000,
+        "priorityWarmup": true,
+        "preferredWindows": [
+          "11:00-12:55",
+          "18:30-20:30"
+        ],
+        "realImpressionsToday": 0,
+        "rawImpressionsToday": 0,
+        "ghostImpressionsDetected": false,
+        "ghostValue": 0,
+        "ghostCount": 0,
+        "warmupMinutesToday": 18,
+        "reason": "信用分 60 分（无广告冻结池），自动降为 3 篇/天零违规活人回分 + 满额60分钟垂直养号"
+      },
       "lastSlotTrend": {
         "date": "2026-12-22",
         "todayPublished": 0,

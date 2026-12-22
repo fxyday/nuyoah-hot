@@ -20,7 +20,7 @@ const WEATHER_SEEDS_PATH = path.join(__dirname, 'weather-author-seeds.json');
 const SPORTS_SEEDS_PATH = path.join(__dirname, 'sports-author-seeds.json');
 const HARVEST_LEDGER_PATH = path.join(__dirname, 'harvest-ledger.json');
 const LEARNING_PROFILES_PATH = path.join(__dirname, 'account-learning-profiles.json');
-const SPORTS_SENSITIVE_RE = /假球|赌球|博彩|足彩|体彩|竞彩|胜负彩|任九|任9|平手盘|半球盘|让球|盘口|赔率|大小球|单选|复式|稳胆|胆材|大乐透|双色球|买球|下注|庄家|禁赛|兴奋剂|药检|被查|严查|带走|落马|受贿|行贿|打架|斗殴|出轨|离婚|家暴|嫖娼|拘留|判刑|辱华|台独|港独|国籍争议|政治|外交|抗议|罢赛|退赛风波|骂战|互撕/;
+const SPORTS_SENSITIVE_RE = /假球|赌球|博彩|足彩|体彩|竞彩|胜负彩|任九|任9|平手盘|半球盘|让球|盘口|赔率|大小球|单选|复式|稳胆|胆材|大乐透|双色球|买球|下注|庄家|禁赛|兴奋剂|药检|被查|严查|带走|落马|受贿|行贿|打架|斗殴|出轨|离婚|家暴|嫖娼|拘留|判刑|辱华|台独|港独|国籍争议|政治|外交|抗议|罢赛|退赛风波|骂战|互撕|太黑了|黑幕|控诉|人脉才能|潜规则|丑闻|被抓|贪腐/;
 
 const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|寒冬|暖冬|低温|零下|℃|(?:气象|暴雪|寒潮|大风|大雾|结冰|低温|寒冷|霜冻|暴雨|台风|高温)预警|气象|霜冻|湿冷|回暖|积雪|停课|停运|高速封闭|大雾|暴风雪|冰雪|严寒|供暖|防冻|台风|高温|干旱|沙尘|强对流|雷暴|冰雹|追雪|看雪|初雪|气温|强降雨|晴朗/;
 const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意甲|世界杯|亚冠|国足|男篮|女篮|男排|女排|排球|乒乓球|国乒|WTT|羽毛球|国羽|网球|大满贯|澳网|法网|温网|美网|斯诺克|F1|赛车|田径|马拉松|游泳|跳水|体操|短道速滑|花样滑冰|滑雪|冬奥|奥运|全运会|亚运会|世锦赛|总决赛|季后赛|常规赛|决赛|半决赛|联赛|夺冠|爆冷|绝杀|逆转|主教练|球星|得分|篮板|助攻|三分|湖人|勇士|火箭队|休斯敦火箭|掘金|凯尔特人|快船|雄鹿|独行侠|太阳队|雷霆|马刺|尼克斯|热火|詹姆斯|库里|杜兰特|约基奇|东契奇|文班亚马|哈登|威少|杨瀚森|崔永熙|易建联|郭艾伦|周琦|王楚钦|孙颖莎|樊振东|马龙|陈梦|林诗栋|郑钦文|丁俊晖|赵心童|奥沙利文|梅西|C罗|姆巴佩|哈兰德|武磊|朱婷|李盈莹|全红婵|潘展乐|苏炳添|赛程|战报|比分|锦标赛|公开赛/;
@@ -400,11 +400,11 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
 
   const rawCands = [
     `${c0}，${c1}${c2 && (c0.length + c1.length < 15) ? `，${c2}` : ''}`,
-    `${c0}，${c2 || c1}成为赛后关注焦点`,
-    `${c1}，${c0}反映出球队最新状态变化`,
+    `${c0}，${c2 || c1}成赛后讨论焦点`,
+    `${c1}，${c0}折射出球队近期变化`,
     bodyLead ? `${c0}，${trimToTitleLen(bodyLead, 14)}` : `${c0}，${c1}看清本场攻防走势`,
-    `${topicTag || '赛场'}观察：${c0}，${c2 || c1}`,
-  ];
+    c0 && c1 ? `${c0}，${c1}细节与走向复盘` : '',
+  ].filter(Boolean);
   const titles = [];
   for (const raw of rawCands) {
     if (titles.length >= 3) break;
@@ -844,7 +844,7 @@ function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag, 
 // 1) Total length 14..29 chars (<=30 Toutiao limit)
 // 2) EVERY clause separated by punctuation MUST be >= 6 visible characters (no short 2~5 char broken fragments!)
 // 3) ZERO truncated / dangling endings or duplicated adjacent words!
-const DANGLING_END_RE = /(?:的|了|着|在|将|把|被|与|和|及|或|但|而|却|并|因|为|对|向|从|到|给|让|使|令|成|成为|表示|认为|直言|强调|指出|注意|提醒|建议|警惕|关注|迎来|出现|开启|进入|持续|超过|达到|预计|可能|将会|已经|正在|可以|需要|必须|应当|应该|开始|结束|发生|带来|导致|引发|造成|面临|值得|了解|一文|最新|刚刚|突发|重磅|消息|跌至|低至|降至|升至|迎|降|达|仅|约)$/;
+const DANGLING_END_RE = /(?:的|了|着|在|将|把|被|与|和|及|或|但|而|却|并|因|为|对|向|从|到|给|让|使|令|成|成为|表示|认为|直言|强调|指出|注意|提醒|建议|警惕|关注|迎来|出现|开启|进入|持续|超过|达到|预计|可能|将会|已经|正在|可以|需要|必须|应当|应该|开始|结束|发生|带来|导致|引发|造成|面临|陷入|遭遇|值得|了解|一文|最新|刚刚|突发|重磅|消息|跌至|低至|降至|升至|迎|降|达|仅|约|难|问|困|危|局)$/;
 
 function isValidCompleteTitle(title) {
   const s = String(title || '').trim();
@@ -1355,7 +1355,7 @@ async function main() {
         weatherTokenMap.set(uTok, source);
       } else if (isPermanentToken(uTok) && readCount >= 2000 && isSafeSportsMatch) {
         sportsTokenMap.set(uTok, source);
-      } else if (isPermanentToken(uTok) && readCount >= 3000 && (isSafeLifeTravel || isSafeTechAuto)) {
+      } else if (isPermanentToken(uTok) && readCount >= 1500 && (isSafeLifeTravel || isSafeTechAuto)) {
         tokenMap.set(uTok, source);
       }
 
@@ -2104,6 +2104,67 @@ async function main() {
         // Phase B2 (Plan B Vertical Safe Hot Topics: life_travel & tech_auto >= 5,000 TRUE reads, 100% personal users ONLY!)
         const deficitAfterSports = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
         if (allowExtraVerticalHot && deficitAfterSports > 0) {
+          // Active MS4w personal-creator discovery for life_travel & tech_auto when existing pool is low!
+          const curExtraCnt = [...extraHotById.values()].filter(x => x.readCount >= Math.max(5000, minReadCount) && !usedOriginIds.has(x.id) && !usedOriginUrls.has(x.url)).length;
+          if (curExtraCnt < deficitAfterSports + 4) {
+            const extraQueries = [
+              '高速 自驾 返乡 出行', '高铁 购票 春运 提醒', '新能源 冬季 续航 实测',
+              '国产 手机 评测 体验', '取暖 省电 冬季 居家', '景区 旅游 避坑 体验'
+            ];
+            const extraToks = new Set();
+            const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage()]);
+            let eqIdx = 0;
+            await Promise.all(exWorkers.map(async (ep) => {
+              ep.setDefaultTimeout(10000);
+              while (eqIdx < extraQueries.length) {
+                const q = extraQueries[eqIdx++];
+                try {
+                  const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=information&action_type=search_subtab_switch&page_num=0`;
+                  await ep.goto(su, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => {});
+                  await ep.waitForTimeout(750);
+                  const foundToks = await ep.evaluate(() => {
+                    const toks = [];
+                    for (const a of document.querySelectorAll('a[href]')) {
+                      let s = a.href || '';
+                      try { s = decodeURIComponent(decodeURIComponent(s)); } catch {}
+                      const mt = s.match(/\/c\/user\/token\/(MS4w[A-Za-z0-9_-]{20,})/);
+                      if (mt) toks.push(mt[1]);
+                    }
+                    return [...new Set(toks)];
+                  }).catch(() => []);
+                  for (const tk of foundToks) {
+                    if (isPermanentToken(tk)) {
+                      extraToks.add(tk);
+                      if (!tokenMap.has(tk)) tokenMap.set(tk, 'extra_vert_search');
+                    }
+                  }
+                } catch {}
+              }
+              await ep.close().catch(() => {});
+            }));
+            if (extraToks.size > 0) {
+              await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
+              const exPosts = await page.evaluate(async (toks) => {
+                const out = [];
+                for (let i = 0; i < toks.length; i += 14) {
+                  await Promise.all(toks.slice(i, i + 14).map(async (token) => {
+                    try {
+                      const r = await fetch(`https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, { credentials: 'include' });
+                      const j = await r.json().catch(() => null);
+                      if (j && Array.isArray(j.data)) for (const it of j.data.slice(0, 12)) out.push(it);
+                    } catch {}
+                  }));
+                  await new Promise(res => setTimeout(res, 45));
+                }
+                return out;
+              }, [...extraToks].slice(0, 90)).catch(() => []);
+              for (const it of exPosts) ingest(it, 'extra_vert_author');
+              const saveToksEx = {};
+              for (const [k, v] of [...tokenMap.entries()].slice(-360)) saveToksEx[k] = v;
+              writeJsonSafe(SEED_TOKENS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveToksEx).length, tokens: saveToksEx });
+            }
+          }
+
           const extraPool = [...extraHotById.values()]
             .filter(x => {
               if (x.readCount < Math.max(5000, minReadCount)) return false;

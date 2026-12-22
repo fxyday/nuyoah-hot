@@ -10,6 +10,8 @@ const ACCOUNTS_CFG_PATH = path.join(__dirname, 'accounts-config.json');
 const STRATEGY_PATH = path.join(__dirname, 'account-strategy.json');
 const REVIEWS_PATH = path.join(__dirname, 'nightly-reviews.json');
 const LEARNING_PROFILES_PATH = path.join(__dirname, 'account-learning-profiles.json');
+const HEALTH_PATH = path.join(__dirname, 'toutiao-health.json');
+const WARMUP_LEDGER_PATH = path.join(__dirname, 'toutiao-warmup-ledger.json');
 
 function parseArgs(argv) {
   const out = {};
@@ -298,17 +300,18 @@ function detectHomogenizationAnomalies(articles) {
     });
   }
 
-  // 1. Identical / near-identical impression clusters (classic zombie homepage-only counter: e.g. 509x12, 302x9, 2x10 with 0 reads!)
+  // 1. Identical / near-identical impression clusters (classic zombie homepage-only counter: e.g. 631x2, 1388x10, 2421x10, 2x10 with 0 reads!)
   const impBuckets = new Map();
   for (const a of chrono) {
     const imp = Number(a.impressions || 0);
-    if (imp <= 0 || imp > 3000) continue;
+    if (imp <= 0 || imp > 4000) continue;
     if (!impBuckets.has(imp)) impBuckets.set(imp, []);
     impBuckets.get(imp).push(a);
   }
   for (const [impVal, list] of impBuckets.entries()) {
-    if (list.length >= 3) {
-      const zeroReads = list.filter(x => Number(x.reads || 0) === 0).length;
+    const zeroReads = list.filter(x => Number(x.reads || 0) === 0).length;
+    const isGhostCluster = (list.length >= 3) || (list.length >= 2 && impVal >= 50 && zeroReads === list.length);
+    if (isGhostCluster) {
       const times = list.map(x => x.time).filter(Boolean);
       const span = times.length >= 2 ? `${times[0]}~${times[times.length - 1]}` : (times[0] || '');
       alerts.push({
@@ -413,7 +416,144 @@ function detectHomogenizationAnomalies(articles) {
   return alerts;
 }
 
-function analyzeAccount(acc, targetDate, articlesIndex) {
+function parseRecentPenaltyHours(healthRec, targetDate) {
+  if (!healthRec || !Array.isArray(healthRec.penaltyNotices) || !healthRec.penaltyNotices.length) return 9999;
+  const nowBjMs = Date.now() + 8 * 3600 * 1000;
+  const curYear = parseInt(String(targetDate || '2026').slice(0, 4), 10) || 2026;
+  let minHours = 9999;
+  for (const p of healthRec.penaltyNotices) {
+    const snip = String(p?.snippet || p?.time || '');
+    // Match "12-20 14:26" or "2026年12月20日14时26分"
+    const m1 = snip.match(/(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+    const m2 = snip.match(/(\d{4})年(\d{1,2})月(\d{1,2})日\s*(\d{1,2})时(\d{1,2})分/);
+    let tsMs = NaN;
+    if (m1) {
+      tsMs = Date.parse(`${curYear}-${m1[1]}-${m1[2]}T${m1[3]}:${m1[4]}:00Z`);
+    } else if (m2) {
+      tsMs = Date.parse(`${m2[1]}-${String(m2[2]).padStart(2, '0')}-${String(m2[3]).padStart(2, '0')}T${String(m2[4]).padStart(2, '0')}:${String(m2[5]).padStart(2, '0')}:00Z`);
+    }
+    if (Number.isFinite(tsMs)) {
+      const diffH = (nowBjMs - tsMs) / 3600000;
+      if (diffH >= 0 && diffH < minHours) minHours = diffH;
+    }
+  }
+  return round1(minHours);
+}
+
+// Compute real (non-ghost) impressions for a single day's article list
+function calcRealImpressionsForDay(articles) {
+  const list = Array.isArray(articles) ? articles : [];
+  const impCount = new Map();
+  for (const a of list) {
+    const imp = Number(a.impressions || 0);
+    const r = Number(a.reads || 0);
+    if (imp > 0 && r === 0) impCount.set(imp, (impCount.get(imp) || 0) + 1);
+  }
+  const ghostVals = new Set();
+  let topGhostVal = 0, topGhostCnt = 0;
+  for (const [val, cnt] of impCount.entries()) {
+    if (cnt >= 3 || (cnt >= 2 && val >= 50)) {
+      ghostVals.add(val);
+      if (cnt > topGhostCnt || (cnt === topGhostCnt && val > topGhostVal)) {
+        topGhostVal = val;
+        topGhostCnt = cnt;
+      }
+    }
+  }
+  let realImp = 0;
+  for (const a of list) {
+    const imp = Number(a.impressions || 0);
+    const r = Number(a.reads || 0);
+    if (r === 0 && ghostVals.has(imp)) continue;
+    realImp += imp;
+  }
+  return {
+    realImpressions: realImp,
+    ghostDetected: ghostVals.size > 0,
+    ghostValue: topGhostVal,
+    ghostCount: topGhostCnt,
+  };
+}
+
+// Closed-loop 3-State Traffic Controller (GREEN / PROBE / COOLDOWN)
+// Automatically throttles cooled-down / 0-read cold-pool accounts to 3 high-bar probes/day
+// and auto-promotes back to 10/day the instant real natural reads resume!
+function computeAccountTrafficControl(acc, targetDate, today, prevDay, healthRec, anomalies, warmupToday) {
+  const creditScore = (healthRec && healthRec.creditScore !== null && healthRec.creditScore !== undefined)
+    ? Number(healthRec.creditScore)
+    : (acc.adMonetization?.creditScore ?? null);
+  const recentPenaltyHours = parseRecentPenaltyHours(healthRec, targetDate);
+  const todayReal = calcRealImpressionsForDay(today.articles || []);
+  const prevReal = prevDay ? calcRealImpressionsForDay(prevDay.articles || []) : { realImpressions: 0, ghostDetected: false, ghostValue: 0, ghostCount: 0 };
+
+  // Check if ANY single article today broke out organically (auto-promotion trigger!)
+  const maxArticleReadsToday = (today.articles || []).reduce((m, a) => Math.max(m, Number(a.reads || 0)), 0);
+  const hasRealOrganicToday = today.reads >= 30 || maxArticleReadsToday >= 25 || (todayReal.realImpressions >= 500 && today.reads >= 10);
+  const hasRealOrganicYesterday = !!(prevDay && (prevDay.reads >= 30 || (prevReal.realImpressions >= 500 && prevDay.reads >= 10)));
+
+  const warmupMinutesToday = round1(Number(warmupToday?.totalSec || 0) / 60);
+  const baseLimit = Math.min(10, Number(acc.dailyLimit || 10));
+
+  let state = 'GREEN';
+  let dynamicDailyLimit = baseLimit;
+  let dynamicBatchLimit = baseLimit >= 10 ? 4 : Math.min(3, baseLimit);
+  let minSourceReads = 5000;
+  let priorityWarmup = false;
+  let badge = `🟢 正常放量(${baseLimit}篇/天)`;
+  let reason = '自然推荐流正常，按日限额错峰运行';
+
+  if (creditScore !== null && creditScore <= 60) {
+    state = 'COOLDOWN';
+    dynamicDailyLimit = Math.min(3, baseLimit);
+    dynamicBatchLimit = 1;
+    minSourceReads = 10000;
+    priorityWarmup = true;
+    badge = `🟠 60分回分(${dynamicDailyLimit}篇/天)`;
+    reason = `信用分 ${creditScore} 分（无广告冻结池），自动降为 ${dynamicDailyLimit} 篇/天零违规活人回分 + 满额60分钟垂直养号`;
+  } else if (recentPenaltyHours <= 72) {
+    state = 'COOLDOWN';
+    dynamicDailyLimit = Math.min(3, baseLimit);
+    dynamicBatchLimit = 1;
+    minSourceReads = 10000;
+    priorityWarmup = true;
+    badge = `🟠 冷却修复(${dynamicDailyLimit}篇/天)`;
+    reason = `距最近扣分仅 ${recentPenaltyHours} 小时（<72h风控冷却期${todayReal.ghostDetected ? `，且检测到 ${todayReal.ghostValue}×${todayReal.ghostCount} 幽灵假展现` : ''}），自动降为 ${dynamicDailyLimit} 篇/天精品探活，避开冷池空耗`;
+  } else if (!hasRealOrganicToday && (
+    todayReal.ghostDetected ||
+    (today.total >= 2 && today.reads === 0 && todayReal.realImpressions < 200) ||
+    (!hasRealOrganicYesterday && prevDay && prevDay.total >= 3 && prevDay.reads < 30)
+  )) {
+    state = 'PROBE';
+    dynamicDailyLimit = Math.min(3, baseLimit);
+    dynamicBatchLimit = 1;
+    minSourceReads = 10000;
+    priorityWarmup = true;
+    badge = `🟡 探测养权(${dynamicDailyLimit}篇/天)`;
+    const ghostNote = todayReal.ghostDetected ? `检测到 ${todayReal.ghostValue}×${todayReal.ghostCount} 幽灵假展现` : `今日 ${today.total} 篇 0 真阅读 / 昨日 ${prevDay ? prevDay.reads : 0} 读`;
+    reason = `${ghostNote}，自动熔断降频至 ${dynamicDailyLimit} 篇/天（优先≥1万读个人爆文+黄金窗发布+60分养号），任一篇出≥30真阅读自动恢复 ${baseLimit} 篇/天`;
+  }
+
+  return {
+    state, // GREEN | PROBE | COOLDOWN
+    badge,
+    creditScore,
+    recentPenaltyHours: recentPenaltyHours < 9000 ? recentPenaltyHours : null,
+    dynamicDailyLimit,
+    dynamicBatchLimit,
+    minSourceReads,
+    priorityWarmup,
+    preferredWindows: ['11:00-12:55', '18:30-20:30'],
+    realImpressionsToday: todayReal.realImpressions,
+    rawImpressionsToday: today.impressions,
+    ghostImpressionsDetected: todayReal.ghostDetected,
+    ghostValue: todayReal.ghostValue,
+    ghostCount: todayReal.ghostCount,
+    warmupMinutesToday,
+    reason,
+  };
+}
+
+function analyzeAccount(acc, targetDate, articlesIndex, healthRec = null, warmupToday = null) {
   const dailyMap = acc.daily || {};
   const allDatesDesc = Object.keys(dailyMap).sort().reverse();
   const todayObj = dailyMap[targetDate];
@@ -587,6 +727,11 @@ function analyzeAccount(acc, targetDate, articlesIndex) {
   }
 
   const selfLearning = buildSingleAccountLearningProfile(acc, targetDate);
+  const trafficControl = computeAccountTrafficControl(acc, targetDate, today, prevDay, healthRec, anomalies, warmupToday);
+  selfLearning.trafficControl = trafficControl;
+  if (trafficControl.state !== 'GREEN') {
+    nextActions.unshift(`【闭环控量·${trafficControl.badge}】${trafficControl.reason}`);
+  }
 
   // Attach live previous-slot trend snapshot so next slot's harvester routes the best-matching articles to THIS account!
   const todayHotProvs = provRanked
@@ -634,6 +779,8 @@ function analyzeAccount(acc, targetDate, articlesIndex) {
       total: today.total,
       reads: today.reads,
       impressions: today.impressions,
+      realImpressions: trafficControl.realImpressionsToday,
+      ghostImpressionsDetected: trafficControl.ghostImpressionsDetected,
       avgReads: today.avgReads,
       avgImpressions: today.avgImpressions,
       ctr: today.ctr,
@@ -660,6 +807,7 @@ function analyzeAccount(acc, targetDate, articlesIndex) {
     anomalies,
     causes,
     strengths,
+    trafficControl,
     nextActions: [...new Set([...(selfLearning.solutions || []), ...nextActions])],
     selfLearning
   };
@@ -697,20 +845,30 @@ async function main() {
     } catch {}
   }
 
+  const healthDoc = fs.existsSync(HEALTH_PATH) ? JSON.parse(fs.readFileSync(HEALTH_PATH, 'utf8')) : { accounts: [] };
+  const healthMap = new Map((healthDoc.accounts || []).map(a => [a.accountId, a]));
+  const warmupDoc = fs.existsSync(WARMUP_LEDGER_PATH) ? JSON.parse(fs.readFileSync(WARMUP_LEDGER_PATH, 'utf8')) : { byAccountDaily: {} };
+  const warmupDayMap = (warmupDoc.byAccountDaily && warmupDoc.byAccountDaily[targetDate]) || {};
+
   const activeAccounts = (stats.accounts || []).filter(a => a.status === 'active');
-  const accountReviews = activeAccounts.map(acc => analyzeAccount(acc, targetDate, articlesIndex));
+  const accountReviews = activeAccounts.map(acc => analyzeAccount(acc, targetDate, articlesIndex, healthMap.get(acc.id) || null, warmupDayMap[acc.id] || null));
 
   // Overall combined summary
   const allTodayReads = accountReviews.reduce((s, r) => s + r.today.reads, 0);
   const allTodayArts = accountReviews.reduce((s, r) => s + r.today.total, 0);
   const allTodayImp = accountReviews.reduce((s, r) => s + r.today.impressions, 0);
+  const allTodayRealImp = accountReviews.reduce((s, r) => s + (r.today.realImpressions ?? r.today.impressions), 0);
   const anyDeclining = accountReviews.some(r => r.trend === 'DECLINING');
   const anyGrowing = accountReviews.some(r => r.trend === 'GROWING');
   const overallTrend = anyGrowing && !anyDeclining ? 'GROWING' : (anyDeclining ? 'DECLINING' : (allTodayArts > 0 ? 'FLAT' : 'NO_DATA'));
 
   const phaseRaw = String(args.phase || '').toLowerCase();
-  const phase = phaseRaw === 'midday' ? 'midday' : (phaseRaw === 'pre_slot' ? 'pre_slot' : 'nightly');
-  const phaseLabel = phase === 'midday' ? '☀️ 午间巡检复盘' : (phase === 'pre_slot' ? '📊 档前实时走势复盘' : '🌙 晚间总复盘');
+  const phase = phaseRaw === 'morning' ? 'morning'
+    : (phaseRaw === 'midday' || phaseRaw === 'afternoon' ? 'midday'
+      : (phaseRaw === 'pre_slot' ? 'pre_slot' : 'nightly'));
+  const phaseLabel = phase === 'morning' ? '🌅 早间探活巡检'
+    : (phase === 'midday' ? '☀️ 午后熔断巡检'
+      : (phase === 'pre_slot' ? '📊 档前实时走势复盘' : '🌙 晚间总复盘'));
 
   const reviewEntry = {
     date: targetDate,
@@ -724,7 +882,13 @@ async function main() {
       totalArticles: allTodayArts,
       totalReads: allTodayReads,
       totalImpressions: allTodayImp,
-      avgCtr: allTodayImp > 0 ? round2((allTodayReads / allTodayImp) * 100) : 0
+      totalRealImpressions: allTodayRealImp,
+      avgCtr: allTodayRealImp > 0 ? round2((allTodayReads / allTodayRealImp) * 100) : 0,
+      controlStates: accountReviews.reduce((m, r) => {
+        const st = r.trafficControl?.state || 'GREEN';
+        m[st] = (m[st] || 0) + 1;
+        return m;
+      }, { GREEN: 0, PROBE: 0, COOLDOWN: 0 })
     },
     accounts: accountReviews
   };

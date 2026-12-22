@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>祝你生日快乐 · 专属 3D 立体生日贺卡</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FFFDF8' stroke='%23A98046' stroke-width='3'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='32' fill='%2384602E'%3EB%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FFFDF8' stroke='%23A98046' stroke-width='3'/%3E%3Cpath d='M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z' fill='%2384602E'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #F7F4EE;
@@ -145,12 +145,13 @@
         <div class="teaser-text" id="teaserText"></div>
       </div>
 
-      <!-- 解锁后的互动操作栏（先拆信封 -> 再展贺卡 -> 吹蜡烛切蛋糕！） -->
+      <!-- 解锁后的互动操作栏（先拆信封 -> 再展贺卡 -> 可随时合上贺卡、吹蜡烛、弹出惊喜彩蛋！） -->
       <div class="action-bar" id="actionBar">
         <button type="button" class="btn-primary" id="ritualBtn" style="display:none;">轻点火漆 · 拆开信封</button>
+        <button type="button" class="btn-soft" id="foldCardBtn">合上贺卡</button>
         <button type="button" class="btn-primary" id="micBlowBtn">对着手机吹灭蜡烛</button>
         <button type="button" class="btn-soft" id="holdBlowBtn">长按吹灭</button>
-        <button type="button" class="btn-dark" id="sliceBtn">切蛋糕解锁夹心券</button>
+        <button type="button" class="btn-dark" id="sliceBtn">🎉 打开惊喜彩蛋</button>
         <button type="button" class="btn-soft" id="musicBtn">播放生日旋律</button>
         <button type="button" class="btn-soft" id="savePhotoBtn">存纪念照</button>
         <button type="button" class="btn-soft" id="saveGifBtn">存3D动图</button>
@@ -168,8 +169,8 @@
   <div class="modal-mask" id="voucherModal">
     <div class="modal-box">
       <div class="voucher-card">
-        <div style="font-family:Georgia,serif;font-size:10.5px;letter-spacing:2px;color:var(--gold-d);font-weight:700;">HIDDEN SLICE VOUCHER</div>
-        <div class="serif" style="font-size:20px;font-weight:700;margin:6px 0 10px;">夹心心愿兑换券</div>
+        <div style="font-family:Georgia,serif;font-size:10.5px;letter-spacing:2px;color:var(--gold-d);font-weight:700;">BIRTHDAY SURPRISE EGG VOUCHER</div>
+        <div class="serif" style="font-size:20px;font-weight:700;margin:6px 0 10px;">🎉 生日惊喜心愿兑换券</div>
         <div style="font-size:14px;color:#453A30;line-height:1.75;" id="voucherBody"></div>
         <div style="margin-top:12px;font-size:11px;color:var(--muted);" id="voucherFoot"></div>
       </div>
@@ -221,8 +222,10 @@
       birthdayDate: '',
       midnightLock: false,
       teaserHint: '等阳历生日零点钟声响起，拆开属于你的 3D 蛋糕惊喜。',
-      voucherText: '凭此夹心心愿券，随时找我兑现一顿你最爱的大餐！',
+      voucherText: '凭此生日惊喜心愿券，随时找我兑现一顿你最爱的大餐！',
       melody: 'birthday',
+      customMusicUrl: '',
+      cardTheme: 'cream',
       polaroid: '',
       editionNo: 'BD-202601'
     };
@@ -242,7 +245,8 @@
     let isLocked = Boolean(targetMs && serverNow < targetMs);
 
     const ritualBtn = document.getElementById('ritualBtn');
-    const openOnlyBtns = ['micBlowBtn', 'holdBlowBtn', 'sliceBtn', 'musicBtn', 'savePhotoBtn', 'saveGifBtn']
+    const foldCardBtn = document.getElementById('foldCardBtn');
+    const openOnlyBtns = ['foldCardBtn', 'micBlowBtn', 'holdBlowBtn', 'sliceBtn', 'musicBtn', 'savePhotoBtn', 'saveGifBtn']
       .map(id => document.getElementById(id));
 
     const card3d = mountBirthdayCard3D(document.getElementById('recipientCanvas'), {
@@ -256,6 +260,7 @@
       dateStr: payload.birthdayDate,
       editionNo: payload.editionNo,
       polaroidUrl: payload.polaroid,
+      cardTheme: payload.cardTheme || 'cream',
       stage: 'envelope',
       isOpen: false,
       locked: isLocked
@@ -265,8 +270,8 @@
       },
       onBlowOut() {
         playBlowSfx();
-        setTimeout(() => playMelody(payload.melody), 400);
-        showToast('愿望已随烛烟升空！点击「切蛋糕解锁夹心券」查收隐藏彩蛋');
+        setTimeout(() => playMelody(payload.melody, null, payload.customMusicUrl), 400);
+        showToast('愿望已随烛烟升空！点击「🎉 打开惊喜彩蛋」查收专属心愿券');
         document.getElementById('micBlowBtn').textContent = '重新点亮蜡烛';
       }
     });
@@ -294,6 +299,7 @@
       }
     }
     ritualBtn.addEventListener('click', () => card3d.advanceStage());
+    foldCardBtn.addEventListener('click', () => card3d.toggleCardFold());
 
     function applyLockUI() {
       if (isLocked) {
@@ -322,7 +328,7 @@
           card3d.setLocked(false);
           card3d.setOpen(true);
           applyLockUI();
-          playMelody(payload.melody);
+          playMelody(payload.melody, null, payload.customMusicUrl);
           showToast('零点已到！生日快乐，你的专属 3D 蛋糕已解封！');
           return;
         }
@@ -395,13 +401,11 @@
     holdBtn.addEventListener('pointercancel', endHold);
 
     document.getElementById('sliceBtn').addEventListener('click', () => {
-      const out = card3d.triggerSlice();
+      card3d.triggerSurpriseEgg();
       playSliceSfx();
-      if (out) {
-        document.getElementById('voucherBody').textContent = payload.voucherText;
-        document.getElementById('voucherFoot').textContent = `${payload.toLine} · ${payload.sign}`;
-        setTimeout(() => document.getElementById('voucherModal').classList.add('show'), 460);
-      }
+      document.getElementById('voucherBody').textContent = payload.voucherText;
+      document.getElementById('voucherFoot').textContent = `${payload.toLine} · ${payload.sign}`;
+      setTimeout(() => document.getElementById('voucherModal').classList.add('show'), 360);
     });
     document.getElementById('closeVoucherBtn').addEventListener('click', () => {
       document.getElementById('voucherModal').classList.remove('show');
@@ -447,7 +451,7 @@
         e.currentTarget.textContent = '播放生日旋律';
       } else {
         e.currentTarget.textContent = '暂停旋律';
-        playMelody(payload.melody, () => { e.currentTarget.textContent = '播放生日旋律'; });
+        playMelody(payload.melody, () => { e.currentTarget.textContent = '播放生日旋律'; }, payload.customMusicUrl);
       }
     });
 

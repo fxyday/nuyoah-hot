@@ -14,7 +14,33 @@ import { buildCakeA } from './cakesBuilderA.js';
 import { buildCakeB } from './cakesBuilderB.js';
 import { buildCakeC } from './cakesBuilderC.js';
 import { buildCandlesRig } from './candleFluidShader.js';
-import { buildInteractiveSlice } from './bakeryGarnishes.js';
+
+export const CARD_THEMES = {
+  cream:    { name: '暖米白棉纸', swatch: '#F7F2E7', cardBg: '#F9F5EC', coverBg: '#F7F2E7', envBg: '#EFE8DA', edge: 0xEDE5D6, crease: 0xD8CEBC, desk: 0xEFECE4, sceneBg: 0xF5F2EB, foil: '#A68046', foilRgb: '180, 142, 84', ink: '#261E18', subInk: '#8F6934', liner: 0xD8BC86 },
+  blush:    { name: '樱花粉棉纸', swatch: '#FBE8EE', cardBg: '#FDF2F5', coverBg: '#FCEBF0', envBg: '#F4DCE3', edge: 0xF0D9E0, crease: 0xDEC0CA, desk: 0xF5ECEF, sceneBg: 0xF9F2F4, foil: '#B56B80', foilRgb: '184, 112, 134', ink: '#331E26', subInk: '#9C556A', liner: 0xE6B8C4 },
+  mist:     { name: '雾霾蓝棉纸', swatch: '#E7F0F7', cardBg: '#EFF5FA', coverBg: '#E8F0F7', envBg: '#DCE7F0', edge: 0xD6E3EE, crease: 0xBACAD8, desk: 0xECF1F5, sceneBg: 0xF2F6F9, foil: '#5D7C99', foilRgb: '98, 130, 160', ink: '#1D2936', subInk: '#4A6884', liner: 0xB8CFE0 },
+  sage:     { name: '鼠尾草棉纸', swatch: '#E9F0E6', cardBg: '#F1F6EE', coverBg: '#EAF1E7', envBg: '#DEE8DA', edge: 0xD8E4D3, crease: 0xBDCCB6, desk: 0xEDF2EB, sceneBg: 0xF3F6F1, foil: '#5E7D58', foilRgb: '104, 136, 98', ink: '#1F2B1E', subInk: '#4B6946', liner: 0xBFD1B6 },
+  lavender: { name: '香芋紫棉纸', swatch: '#F1EBF8', cardBg: '#F6F1FB', coverBg: '#EFE9F7', envBg: '#E4DCF0', edge: 0xDFD5EC, crease: 0xC6B8DA, desk: 0xF1EEF5, sceneBg: 0xF6F3FA, foil: '#8468A4', foilRgb: '136, 108, 168', ink: '#2A2036', subInk: '#6E5290', liner: 0xCEBFE2 },
+  espresso: { name: '复古奶咖纸', swatch: '#EAE0D2', cardBg: '#F1E8DC', coverBg: '#ECE1D3', envBg: '#E1D3C0', edge: 0xDACBB6, crease: 0xC2B098, desk: 0xECE5DC, sceneBg: 0xF3EEE6, foil: '#8F6434', foilRgb: '148, 104, 56', ink: '#2B1F16', subInk: '#785028', liner: 0xCFAF82 }
+};
+
+function getTheme(key) {
+  return CARD_THEMES[key] || CARD_THEMES.cream;
+}
+
+function drawFourPointStar(ctx, cx, cy, rOuter, rInner) {
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    const r = i % 2 === 0 ? rOuter : rInner;
+    const x = cx + Math.cos(a) * r;
+    const y = cy + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
 
 function buildCakeMesh(id) {
   return buildCakeA(id) || buildCakeB(id) || buildCakeC(id) || buildCakeA('c01_black_forest');
@@ -43,27 +69,28 @@ function wrapTextLines(ctx, text, maxW, maxLines = 4) {
   return lines;
 }
 
-function renderInnerCardCanvas({ title, toLine, body, sign, dateStr, editionNo, polaroidImg }) {
+function renderInnerCardCanvas({ title, toLine, body, sign, dateStr, editionNo, polaroidImg, cardTheme }) {
+  const th = getTheme(cardTheme);
   const c = document.createElement('canvas');
   c.width = 1200;
   c.height = 840;
   const ctx = c.getContext('2d');
 
-  // Warm 350gsm ivory cotton background
-  ctx.fillStyle = '#F9F5EC';
+  // Curated 350gsm cold-pressed cotton background
+  ctx.fillStyle = th.cardBg;
   ctx.fillRect(0, 0, c.width, c.height);
 
   // Subtle cotton speckles
   for (let i = 0; i < 1600; i++) {
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(170,152,126,0.05)' : 'rgba(255,255,255,0.08)';
+    ctx.fillStyle = i % 2 === 0 ? `rgba(${th.foilRgb},0.05)` : 'rgba(255,255,255,0.10)';
     ctx.fillRect((i * 197) % 1200, (i * 353) % 840, 2, 2);
   }
 
-  // Debossed double hairline gold frame (respecting fold margin at bottom!)
-  ctx.strokeStyle = 'rgba(180, 142, 84, 0.42)';
+  // Debossed double hairline foil frame (respecting fold margin at bottom!)
+  ctx.strokeStyle = `rgba(${th.foilRgb}, 0.44)`;
   ctx.lineWidth = 2.4;
   ctx.strokeRect(46, 42, c.width - 92, c.height - 96);
-  ctx.strokeStyle = 'rgba(180, 142, 84, 0.22)';
+  ctx.strokeStyle = `rgba(${th.foilRgb}, 0.24)`;
   ctx.lineWidth = 1.2;
   ctx.strokeRect(58, 54, c.width - 116, c.height - 120);
 
@@ -108,17 +135,17 @@ function renderInnerCardCanvas({ title, toLine, body, sign, dateStr, editionNo, 
   const anchorX = hasPhoto ? 450 : 600;
 
   // Kicker
-  ctx.fillStyle = '#A68046';
+  ctx.fillStyle = th.foil;
   ctx.font = '600 18px Georgia, serif';
   ctx.fillText(`ATELIER PAPER CAKE · ${editionNo || 'NO.BD-2026'}`, anchorX, 134);
 
   // Main title
-  ctx.fillStyle = '#261E18';
+  ctx.fillStyle = th.ink;
   ctx.font = '700 54px Georgia, "Songti SC", "STSong", serif';
   ctx.fillText(String(title || 'Happy Birthday').slice(0, 22), anchorX, 206);
 
-  // Thin gold divider
-  ctx.strokeStyle = 'rgba(180, 142, 84, 0.45)';
+  // Thin foil divider
+  ctx.strokeStyle = `rgba(${th.foilRgb}, 0.46)`;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   if (hasPhoto) {
@@ -131,7 +158,7 @@ function renderInnerCardCanvas({ title, toLine, body, sign, dateStr, editionNo, 
   ctx.stroke();
 
   // Recipient name
-  ctx.fillStyle = '#8F6934';
+  ctx.fillStyle = th.subInk;
   ctx.font = '600 30px "PingFang SC", "Noto Sans SC", serif';
   ctx.fillText(String(toLine || '致 亲爱的你').slice(0, 22), anchorX, 282);
 
@@ -144,14 +171,14 @@ function renderInnerCardCanvas({ title, toLine, body, sign, dateStr, editionNo, 
   });
 
   // Signature
-  ctx.fillStyle = '#8F6934';
+  ctx.fillStyle = th.subInk;
   ctx.font = 'italic 600 24px Georgia, "Songti SC", serif';
   ctx.textAlign = 'right';
   ctx.fillText(String(sign || '— 永远偏爱你的好朋友').slice(0, 24), c.width - 96, 560);
 
   // Solar date stamp
   if (dateStr) {
-    ctx.fillStyle = '#9A8A78';
+    ctx.fillStyle = th.foil;
     ctx.font = '500 18px Georgia, serif';
     ctx.textAlign = 'left';
     ctx.fillText(`SOLAR DATE · ${dateStr}`, 96, 560);
@@ -163,68 +190,76 @@ function renderInnerCardCanvas({ title, toLine, body, sign, dateStr, editionNo, 
   return tex;
 }
 
-function renderOuterCoverCanvas({ title, toLine, dateStr, editionNo, locked }) {
+function renderOuterCoverCanvas({ title, toLine, dateStr, editionNo, locked, cardTheme }) {
+  const th = getTheme(cardTheme);
   const c = document.createElement('canvas');
   c.width = 1200;
   c.height = 840;
   const ctx = c.getContext('2d');
 
-  ctx.fillStyle = '#F7F2E7';
+  ctx.fillStyle = th.coverBg;
   ctx.fillRect(0, 0, c.width, c.height);
 
   for (let i = 0; i < 1600; i++) {
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(170,152,126,0.06)' : 'rgba(255,255,255,0.08)';
+    ctx.fillStyle = i % 2 === 0 ? `rgba(${th.foilRgb},0.06)` : 'rgba(255,255,255,0.10)';
     ctx.fillRect((i * 211) % 1200, (i * 389) % 840, 2, 2);
   }
 
   // Outer debossed border
-  ctx.strokeStyle = 'rgba(176, 138, 82, 0.56)';
+  ctx.strokeStyle = `rgba(${th.foilRgb}, 0.56)`;
   ctx.lineWidth = 3;
   ctx.strokeRect(54, 48, c.width - 108, c.height - 96);
-  ctx.strokeStyle = 'rgba(176, 138, 82, 0.28)';
+  ctx.strokeStyle = `rgba(${th.foilRgb}, 0.28)`;
   ctx.lineWidth = 1.4;
   ctx.strokeRect(70, 64, c.width - 140, c.height - 128);
 
   // Top edition kicker
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#A68046';
+  ctx.fillStyle = th.foil;
   ctx.font = '600 20px Georgia, serif';
   ctx.fillText('350GSM COTTON BESPOKE POP-UP CARD', 600, 144);
 
-  // Clean embossed gold botanical crest on greeting card cover (the real 3D wax seal lives on the outer cotton envelope!)
-  ctx.strokeStyle = 'rgba(182, 142, 78, 0.72)';
-  ctx.lineWidth = 2.6;
+  // Clean embossed botanical star-laurel foil crest (ZERO "B" monogram per user request!)
+  ctx.strokeStyle = `rgba(${th.foilRgb}, 0.68)`;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.arc(600, 344, 78, 0, Math.PI * 2);
+  ctx.arc(600, 344, 74, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(182, 142, 78, 0.36)';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = `rgba(${th.foilRgb}, 0.34)`;
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.arc(600, 344, 66, 0, Math.PI * 2);
+  ctx.arc(600, 344, 62, 0, Math.PI * 2);
   ctx.stroke();
-  // Delicate botanical wreath dots around crest
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * Math.PI * 2;
-    ctx.fillStyle = 'rgba(182, 142, 78, 0.55)';
+    ctx.fillStyle = `rgba(${th.foilRgb}, 0.52)`;
     ctx.beginPath();
-    ctx.arc(600 + Math.cos(a) * 72, 344 + Math.sin(a) * 72, 2.2, 0, Math.PI * 2);
+    ctx.arc(600 + Math.cos(a) * 68, 344 + Math.sin(a) * 68, 2.1, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = '#967036';
-  ctx.font = 'italic 700 46px Georgia, serif';
-  ctx.fillText(locked ? '00:00' : 'B', 600, 360);
+  ctx.fillStyle = th.subInk;
+  if (locked) {
+    ctx.font = '700 34px Georgia, serif';
+    ctx.fillText('00:00', 600, 356);
+  } else {
+    // Elegant minimalist 4-point foil sparkle star + tiny companion sparkles
+    drawFourPointStar(ctx, 600, 344, 34, 10);
+    ctx.fillStyle = `rgba(${th.foilRgb}, 0.68)`;
+    drawFourPointStar(ctx, 566, 316, 10, 3.2);
+    drawFourPointStar(ctx, 634, 370, 9, 2.8);
+  }
 
   // Title & Recipient
-  ctx.fillStyle = '#261E18';
+  ctx.fillStyle = th.ink;
   ctx.font = '700 54px Georgia, "Songti SC", serif';
   ctx.fillText(String(title || 'Happy Birthday').slice(0, 22), 600, 512);
 
-  ctx.fillStyle = '#7E6852';
+  ctx.fillStyle = th.subInk;
   ctx.font = '600 30px "PingFang SC", "Noto Sans SC", serif';
   ctx.fillText(String(toLine || '致 亲爱的你').slice(0, 22), 600, 574);
 
   // Bottom date & open prompt
-  ctx.fillStyle = '#A68046';
+  ctx.fillStyle = th.foil;
   ctx.font = '600 20px Georgia, "PingFang SC", serif';
   const foot = locked
     ? `阳历生日 ${dateStr || ''} 00:00 自动解封 · ${editionNo || ''}`
@@ -338,12 +373,25 @@ function createWaxSealMaps(locked = false) {
     ctx.fill();
   }, 0.88);
 
-  // Center raised calligraphic monogram "B" (or "00:00" when midnight-locked)
+  // Center raised embossed vintage botanical starburst emblem (ZERO "B" monogram!)
   drawEmbossed(ctx => {
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = locked ? '700 58px Georgia, serif' : 'italic 700 132px Georgia, "Times New Roman", serif';
-    ctx.fillText(locked ? '00:00' : 'B', 256, 260);
+    if (locked) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '700 56px Georgia, serif';
+      ctx.fillText('00:00', 256, 260);
+    } else {
+      // Sculpted 8-petal vintage star-flower wax crest
+      drawFourPointStar(ctx, 256, 256, 76, 20);
+      ctx.save();
+      ctx.translate(256, 256);
+      ctx.rotate(Math.PI / 4);
+      drawFourPointStar(ctx, 0, 0, 50, 14);
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(256, 256, 15, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }, 0.94, '#FFFFFF');
 
   const map = new THREE.CanvasTexture(colC);
@@ -417,19 +465,20 @@ function build3DArtisanWaxSeal(locked = false) {
   return { group: g, waxTopMat, waxSideMat };
 }
 
-function createEnvelopeFrontTexture(toLine, dateStr, locked) {
+function createEnvelopeFrontTexture(toLine, dateStr, locked, cardTheme) {
+  const th = getTheme(cardTheme);
   const c = document.createElement('canvas');
   c.width = 1200; c.height = 860;
   const ctx = c.getContext('2d');
-  // Warm oatmeal-ivory 350gsm woven linen envelope paper
-  ctx.fillStyle = '#EFE8DA';
+  // Theme-matched 350gsm woven cotton envelope paper
+  ctx.fillStyle = th.envBg;
   ctx.fillRect(0, 0, 1200, 860);
   for (let i = 0; i < 4200; i++) {
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(148,128,100,0.065)' : 'rgba(255,253,248,0.09)';
+    ctx.fillStyle = i % 2 === 0 ? `rgba(${th.foilRgb},0.065)` : 'rgba(255,253,248,0.10)';
     ctx.fillRect((i * 223) % 1200, (i * 379) % 860, 2 + (i % 3), 2);
   }
   // Subtle diagonal envelope side-flap fold crease shadows!
-  ctx.strokeStyle = 'rgba(136, 114, 86, 0.28)';
+  ctx.strokeStyle = `rgba(${th.foilRgb}, 0.30)`;
   ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(0, 860); ctx.lineTo(540, 445); ctx.lineTo(660, 445); ctx.lineTo(1200, 860);
@@ -439,15 +488,15 @@ function createEnvelopeFrontTexture(toLine, dateStr, locked) {
   ctx.moveTo(1200, 0); ctx.lineTo(660, 445);
   ctx.stroke();
 
-  // Elegant bottom gold-foil calligraphy on the envelope pocket
+  // Elegant bottom foil calligraphy on the envelope pocket
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#8F6A36';
+  ctx.fillStyle = th.foil;
   ctx.font = '600 22px Georgia, serif';
   ctx.fillText('BESPOKE 3D BIRTHDAY INVITATION', 600, 685);
-  ctx.fillStyle = '#3B3026';
+  ctx.fillStyle = th.ink;
   ctx.font = '600 32px "PingFang SC", "Noto Sans SC", serif';
   ctx.fillText(String(toLine || '致 亲爱的你').slice(0, 22), 600, 742);
-  ctx.fillStyle = '#9B7A4A';
+  ctx.fillStyle = th.subInk;
   ctx.font = '500 20px "PingFang SC", sans-serif';
   ctx.fillText(
     locked ? `阳历生日 ${dateStr || ''} 00:00 解封火漆` : '轻点火漆蜡章 · 拆开信封取出立体贺卡',
@@ -461,14 +510,15 @@ function createEnvelopeFrontTexture(toLine, dateStr, locked) {
 }
 
 function build3DEnvelopeRig(cardW, cardD, cotton, state) {
+  const th = getTheme(state.cardTheme);
   const envRoot = new THREE.Group();
   const envW = cardW + 0.28;
   const envD = cardD + 0.24;
   const envH = 0.082;
 
-  let envFrontTex = createEnvelopeFrontTexture(state.toLine, state.dateStr, state.locked);
+  let envFrontTex = createEnvelopeFrontTexture(state.toLine, state.dateStr, state.locked, state.cardTheme);
   const envPaperMat = new THREE.MeshStandardMaterial({
-    color: 0xEFE8DA,
+    color: new THREE.Color(th.envBg),
     bumpMap: cotton.bumpMap,
     bumpScale: 0.012,
     roughness: 0.88
@@ -480,7 +530,7 @@ function build3DEnvelopeRig(cardW, cardD, cotton, state) {
     roughness: 0.88
   });
   const goldLinerMat = new THREE.MeshStandardMaterial({
-    color: 0xD8BC86,
+    color: th.liner,
     roughness: 0.42,
     metalness: 0.36,
     side: THREE.DoubleSide
@@ -541,9 +591,12 @@ function build3DEnvelopeRig(cardW, cardD, cotton, state) {
     sealGroup: sealRig.group,
     sealMats: [sealRig.waxTopMat, sealRig.waxSideMat],
     envMats: [envPaperMat, envTopMat, goldLinerMat],
-    refreshTexture(toLine, dateStr, locked) {
+    refreshTexture(toLine, dateStr, locked, cardTheme) {
+      const t = getTheme(cardTheme);
+      envPaperMat.color.set(t.envBg);
+      goldLinerMat.color.setHex(t.liner);
       if (envFrontTex) envFrontTex.dispose();
-      envFrontTex = createEnvelopeFrontTexture(toLine, dateStr, locked);
+      envFrontTex = createEnvelopeFrontTexture(toLine, dateStr, locked, cardTheme);
       envTopMat.map = envFrontTex;
       envTopMat.needsUpdate = true;
       const maps = createWaxSealMaps(locked);
@@ -556,26 +609,27 @@ function build3DEnvelopeRig(cardW, cardD, cotton, state) {
   };
 }
 
-function renderBaseCardCanvas(editionNo) {
+function renderBaseCardCanvas(editionNo, cardTheme) {
+  const th = getTheme(cardTheme);
   const c = document.createElement('canvas');
   c.width = 1200;
   c.height = 840;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#F9F5EC';
+  ctx.fillStyle = th.cardBg;
   ctx.fillRect(0, 0, c.width, c.height);
   for (let i = 0; i < 1400; i++) {
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(170,152,126,0.05)' : 'rgba(255,255,255,0.08)';
+    ctx.fillStyle = i % 2 === 0 ? `rgba(${th.foilRgb},0.05)` : 'rgba(255,255,255,0.10)';
     ctx.fillRect((i * 173) % 1200, (i * 317) % 840, 2, 2);
   }
-  ctx.strokeStyle = 'rgba(180, 142, 84, 0.42)';
+  ctx.strokeStyle = `rgba(${th.foilRgb}, 0.44)`;
   ctx.lineWidth = 2.4;
   ctx.strokeRect(46, 46, c.width - 92, c.height - 92);
-  ctx.strokeStyle = 'rgba(180, 142, 84, 0.22)';
+  ctx.strokeStyle = `rgba(${th.foilRgb}, 0.24)`;
   ctx.lineWidth = 1.2;
   ctx.strokeRect(58, 58, c.width - 116, c.height - 116);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(146, 114, 68, 0.72)';
+  ctx.fillStyle = `rgba(${th.foilRgb}, 0.78)`;
   ctx.font = '600 18px Georgia, serif';
   ctx.fillText(`HANDCRAFTED 3D POP-UP BIRTHDAY EDITION · ${editionNo || '350GSM COTTON'}`, 600, 762);
 
@@ -599,13 +653,15 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
     isOpen: initialState.isOpen !== undefined ? Boolean(initialState.isOpen) : true,
     stage: initialState.stage || (initialState.locked ? 'envelope' : (initialState.isOpen === false ? 'envelope' : 'card_open')),
     locked: Boolean(initialState.locked),
-    polaroidUrl: initialState.polaroidUrl || ''
+    polaroidUrl: initialState.polaroidUrl || '',
+    cardTheme: initialState.cardTheme || 'cream'
   };
 
   let polaroidImgObj = null;
+  const initTheme = getTheme(state.cardTheme);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xF5F2EB);
+  scene.background = new THREE.Color(initTheme.sceneBg);
 
   const W = Math.max(300, container.clientWidth || 640);
   const H = Math.max(280, container.clientHeight || 460);
@@ -661,11 +717,9 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
   fill.position.set(4.0, 3.4, 2.2);
   scene.add(fill);
 
-  // Clean sunlit warm-white studio desk surface
-  const desk = new THREE.Mesh(
-    new THREE.PlaneGeometry(24, 24),
-    new THREE.MeshStandardMaterial({ color: 0xEFECE4, roughness: 0.88, metalness: 0.0 })
-  );
+  // Clean sunlit studio desk surface (harmonizes softly with selected cotton card color!)
+  const deskMat = new THREE.MeshStandardMaterial({ color: initTheme.desk, roughness: 0.88, metalness: 0.0 });
+  const desk = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), deskMat);
   desk.rotation.x = -Math.PI / 2;
   desk.position.y = -0.005;
   desk.receiveShadow = true;
@@ -679,9 +733,9 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
   const cardD = 2.55;
   const cardT = 0.024;
   const cotton = createCottonCardTextures();
-  const edgeMat = new THREE.MeshStandardMaterial({ color: 0xEDE5D6, roughness: 0.86 });
+  const edgeMat = new THREE.MeshStandardMaterial({ color: initTheme.edge, roughness: 0.86 });
 
-  let baseTex = renderBaseCardCanvas(state.editionNo);
+  let baseTex = renderBaseCardCanvas(state.editionNo, state.cardTheme);
   const baseTopMat = new THREE.MeshStandardMaterial({
     map: baseTex,
     bumpMap: cotton.bumpMap,
@@ -698,10 +752,8 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
   cardRoot.add(basePanel);
 
   // Subtle debossed hinge crease bar
-  const crease = new THREE.Mesh(
-    new THREE.BoxGeometry(cardW * 0.96, 0.006, 0.018),
-    new THREE.MeshStandardMaterial({ color: 0xD8CEBC, roughness: 0.9 })
-  );
+  const creaseMat = new THREE.MeshStandardMaterial({ color: initTheme.crease, roughness: 0.9 });
+  const crease = new THREE.Mesh(new THREE.BoxGeometry(cardW * 0.96, 0.006, 0.018), creaseMat);
   crease.position.set(0, cardT + 0.002, -cardD * 0.5);
   cardRoot.add(crease);
 
@@ -753,15 +805,12 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
 
   let cakeGroup = null;
   let candlesRig = null;
-  let sliceGroup = null;
-  let sliceOut = false;
-  let sliceProgress = 0;
+  let eggBounceTimer = -1;
 
   function loadCake(cakeId) {
     state.cakeId = cakeId;
     if (cakeGroup) popupPivot.remove(cakeGroup);
     if (candlesRig) popupPivot.remove(candlesRig.group);
-    if (sliceGroup) popupPivot.remove(sliceGroup);
 
     const meta = CAKES_50.find(c => c.id === cakeId) || CAKES_50[0];
     cakeGroup = buildCakeMesh(meta.id);
@@ -777,7 +826,7 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
     cakeGroup.position.y -= box2.min.y;
     popupPivot.add(cakeGroup);
 
-    // Mount candles on top of cake (offset rearward so hero toppings & bear shine cleanly!)
+    // Mount candles on top of cake (offset rearward so hero toppings shine cleanly!)
     const candleZ = meta.id === 'c49_korean_bear' ? -0.36 : -0.14;
     candlesRig = buildCandlesRig({
       mode: state.candleMode,
@@ -786,14 +835,7 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
       zOffset: candleZ
     });
     popupPivot.add(candlesRig.group);
-
-    // Mount interactive slice wedge matching this cake's sponge & cream palette
-    sliceGroup = buildInteractiveSlice(0.82 * sc, 0.66 * sc, meta.sponge, meta.cream, meta.top);
-    sliceGroup.position.set(0, 0.004, 0);
-    sliceGroup.rotation.y = Math.PI * 0.16;
-    popupPivot.add(sliceGroup);
-    sliceOut = false;
-    sliceProgress = 0;
+    eggBounceTimer = -1;
   }
 
   function rebuildCandles() {
@@ -813,19 +855,24 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
   }
 
   function refreshCardTextures() {
+    const th = getTheme(state.cardTheme);
+    scene.background.setHex(th.sceneBg);
+    deskMat.color.setHex(th.desk);
+    edgeMat.color.setHex(th.edge);
+    creaseMat.color.setHex(th.crease);
     if (innerTex) innerTex.dispose();
     if (coverTex) coverTex.dispose();
     if (baseTex) baseTex.dispose();
     innerTex = renderInnerCardCanvas({ ...state, polaroidImg: polaroidImgObj });
     coverTex = renderOuterCoverCanvas(state);
-    baseTex = renderBaseCardCanvas(state.editionNo);
+    baseTex = renderBaseCardCanvas(state.editionNo, state.cardTheme);
     innerMat.map = innerTex;
     innerMat.needsUpdate = true;
     coverMat.map = coverTex;
     coverMat.needsUpdate = true;
     baseTopMat.map = baseTex;
     baseTopMat.needsUpdate = true;
-    envelopeRig.refreshTexture(state.toLine, state.dateStr, state.locked);
+    envelopeRig.refreshTexture(state.toLine, state.dateStr, state.locked, state.cardTheme);
   }
 
   loadCake(state.cakeId);
@@ -847,12 +894,27 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
   let downX = 0, downY = 0, lastX = 0, lastY = 0;
   let pinchDist0 = 0;
   let openAnim = state.stage === 'card_open' ? 1 : 0;
-  let envAnim = state.stage === 'envelope' ? 1 : 0; // 1 = wrapped in sealed envelope, 0 = envelope dissolved away!
+  let openFrom = openAnim, openTo = openAnim, openStartMs = 0;
+  let envAnim = state.stage === 'envelope' ? 1 : 0; // 1 = wrapped in sealed envelope, 0 = envelope completely gone!
+  let envFrom = envAnim, envTo = envAnim, envStartMs = 0;
 
   function applyStage(nextStage) {
     if (state.locked && nextStage !== 'envelope') return state.stage;
+    const nowMs = performance.now();
     state.stage = nextStage;
     state.isOpen = nextStage === 'card_open';
+    const nextEnv = nextStage === 'envelope' ? 1 : 0;
+    if (nextEnv !== envTo) {
+      envFrom = envAnim;
+      envTo = nextEnv;
+      envStartMs = nowMs;
+    }
+    const nextOpen = nextStage === 'card_open' ? 1 : 0;
+    if (nextOpen !== openTo) {
+      openFrom = openAnim;
+      openTo = nextOpen;
+      openStartMs = nowMs;
+    }
     if (nextStage === 'card_open') {
       targetYaw = 0.20; targetPitch = 0.48; targetDist = 6.08;
     } else if (nextStage === 'card_closed') {
@@ -947,49 +1009,67 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
     curPitch += (targetPitch - curPitch) * Math.min(1, dt * 8);
     curDist += (targetDist - curDist) * Math.min(1, dt * 8);
 
-    // ---- Stage 0: Outer Cotton Envelope & 3D Wax Seal Unsealing Animation ----
-    const wantEnv = state.stage === 'envelope' ? 1 : 0;
-    envAnim += (wantEnv - envAnim) * Math.min(1, dt * 4.2);
-    envelopeRig.root.visible = envAnim > 0.015;
-    if (envelopeRig.root.visible) {
-      // Unsealing sequence: 1->0.55 wax pops & V-flap lifts open; 0.55->0 envelope slides cleanly downward & fades away!
-      const flapOpen = 1 - THREE.MathUtils.smoothstep(envAnim, 0.42, 0.96);
-      envelopeRig.vFlapPivot.rotation.x = -flapOpen * 1.95;
-      const sealLift = 1 - THREE.MathUtils.smoothstep(envAnim, 0.65, 1.0);
-      envelopeRig.sealGroup.position.y = 0.018 + sealLift * 0.28;
-      envelopeRig.sealGroup.rotation.z = sealLift * 0.22;
-      const slideOut = 1 - THREE.MathUtils.smoothstep(envAnim, 0.0, 0.58);
-      envelopeRig.root.position.set(0, -slideOut * 0.16, slideOut * 1.85);
-      const envOpacity = THREE.MathUtils.smoothstep(envAnim, 0.02, 0.45);
+    // ---- Stage 0: Instant Wall-Clock Zero-Delay & Zero-Overlap Cotton Envelope Unsealing (280ms total!) ----
+    if (envAnim !== envTo) {
+      const dur = envTo === 0 ? 280 : 320;
+      const t = Math.min(1, (now - envStartMs) / dur);
+      envAnim = envFrom + (envTo - envFrom) * t;
+    }
+
+    // STRICT MUTUAL EXCLUSION: Envelope & Card can NEVER both be visible on the same frame -> ZERO overlap ever!
+    const showEnv = envAnim > 0.44;
+    envelopeRig.root.visible = showEnv;
+    cardRoot.visible = !showEnv;
+
+    if (showEnv) {
+      // envAnim in (0.44 .. 1.0]: normalized u goes 0 (sealed) -> 1 (swept away!)
+      const u = THREE.MathUtils.clamp((1 - envAnim) / 0.56, 0, 1);
+      const flapOpen = THREE.MathUtils.smoothstep(u, 0.0, 0.62);
+      envelopeRig.vFlapPivot.rotation.x = -flapOpen * 1.75;
+      const sealLift = THREE.MathUtils.smoothstep(u, 0.0, 0.38);
+      envelopeRig.sealGroup.position.y = 0.018 + sealLift * 0.22;
+      envelopeRig.sealGroup.visible = u < 0.46;
+      const slideOut = THREE.MathUtils.smoothstep(u, 0.22, 1.0);
+      envelopeRig.root.position.set(0, -slideOut * 0.14, slideOut * 2.8);
+      const envOpacity = 1 - THREE.MathUtils.smoothstep(u, 0.45, 1.0);
       [...envelopeRig.envMats, ...envelopeRig.sealMats].forEach(mt => {
         mt.transparent = envOpacity < 0.99;
         mt.opacity = envOpacity;
       });
+    } else {
+      // envAnim in [0.0 .. 0.44]: Card cover pops cleanly into view with zero envelope artifacts!
+      const cPop = THREE.MathUtils.smoothstep(0.44 - envAnim, 0.0, 0.44);
+      cardRoot.position.y = (1 - cPop) * -0.05;
+      cardRoot.scale.setScalar(0.96 + cPop * 0.04);
     }
-    // Keep card cleanly tucked inside pocket until envelope lifts & slides away (< 0.55) -> 100% ZERO bleed-through!
-    cardRoot.visible = envAnim < 0.55;
 
-    // Two-stage zero-clipping pop-up card open/close physics!
-    const wantOpen = state.stage === 'card_open' ? 1 : 0;
-    openAnim += (wantOpen - openAnim) * Math.min(1, dt * 4.5);
+    // Two-stage zero-clipping pop-up card open/close physics (wall-clock 400ms smooth transition!)
+    if (openAnim !== openTo) {
+      const t = Math.min(1, (now - openStartMs) / 400);
+      openAnim = openFrom + (openTo - openFrom) * t;
+    }
 
-    // Stage 1: Flap opens from 0° (closed flat) to 104° (-1.815 rad)
-    const flapT = THREE.MathUtils.smoothstep(openAnim, 0.0, 0.85);
+    // Stage 1: Flap opens from 0° (closed flat) to 104° (-1.80 rad)
+    const flapT = THREE.MathUtils.smoothstep(openAnim, 0.0, 0.82);
     flapPivot.rotation.x = -flapT * 1.80;
 
-    // Stage 2: 3D cake pops up ONLY after flap lifts past 35% -> 100% zero penetration!
-    const popT = THREE.MathUtils.smoothstep(openAnim, 0.34, 1.0);
+    // Stage 2: 3D cake pops up ONLY after flap lifts past 32% -> 100% zero penetration!
+    const popT = THREE.MathUtils.smoothstep(openAnim, 0.32, 1.0);
     popupPivot.visible = popT > 0.01;
-    popupPivot.scale.set(0.85 + popT * 0.15, Math.max(0.001, popT), 0.85 + popT * 0.15);
-
-    // Interactive slice slide-out animation
-    if (sliceGroup) {
-      const targetSlice = sliceOut ? 1 : 0;
-      sliceProgress += (targetSlice - sliceProgress) * Math.min(1, dt * 6);
-      sliceGroup.visible = sliceProgress > 0.02;
-      const distOut = sliceProgress * 0.68;
-      sliceGroup.position.set(Math.sin(0.55) * distOut, 0.006, Math.cos(0.55) * distOut);
+    let bounceY = 0;
+    let bounceSc = 1;
+    if (eggBounceTimer >= 0) {
+      eggBounceTimer += dt;
+      if (eggBounceTimer < 0.72) {
+        const b = Math.sin(eggBounceTimer * Math.PI * 3.2) * Math.exp(-eggBounceTimer * 4.2);
+        bounceY = Math.max(0, b) * 0.14;
+        bounceSc = 1 + b * 0.06;
+      } else {
+        eggBounceTimer = -1;
+      }
     }
+    popupPivot.position.y = cardT + bounceY;
+    popupPivot.scale.set((0.85 + popT * 0.15) * bounceSc, Math.max(0.001, popT) * bounceSc, (0.85 + popT * 0.15) * bounceSc);
 
     if (candlesRig) {
       candlesRig.update(dt, elapsed);
@@ -1028,8 +1108,21 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
       applyStage(open ? 'card_open' : 'envelope');
       return state.isOpen;
     },
+    setTheme(themeKey) {
+      state.cardTheme = CARD_THEMES[themeKey] ? themeKey : 'cream';
+      refreshCardTextures();
+    },
+    toggleCardFold() {
+      // Independent fold/unfold of the cotton card itself without stuffing into envelope!
+      if (state.stage === 'card_open') return applyStage('card_closed');
+      return applyStage('card_open');
+    },
+    toggleEnvelope() {
+      if (state.stage === 'envelope') return applyStage('card_closed');
+      return applyStage('envelope');
+    },
     toggleOpen() {
-      if (state.stage === 'card_open') applyStage('envelope');
+      if (state.stage === 'card_open') applyStage('card_closed');
       else if (state.stage === 'envelope') applyStage('card_closed');
       else applyStage('card_open');
       return state.isOpen;
@@ -1056,9 +1149,15 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
       candlesRig?.relight();
     },
     isLit: () => candlesRig ? candlesRig.isLit() : false,
+    triggerSurpriseEgg() {
+      // Joyful elastic celebration bounce + golden petal confetti shower (NO stiff cake slice board!)
+      if (state.stage !== 'card_open') applyStage('card_open');
+      eggBounceTimer = 0;
+      candlesRig?.burstConfetti();
+      return true;
+    },
     triggerSlice() {
-      sliceOut = !sliceOut;
-      return sliceOut;
+      return this.triggerSurpriseEgg();
     },
     updateText(patch = {}) {
       Object.assign(state, patch);

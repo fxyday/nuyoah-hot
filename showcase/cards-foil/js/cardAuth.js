@@ -121,6 +121,8 @@ export async function sealCardPayload(payload, code) {
     ht: payload.teaserHint || '',
     vc: payload.voucherText || '',
     ml: payload.melody || 'birthday',
+    mu: payload.customMusicUrl || '',
+    th: payload.cardTheme || 'cream',
     em: payload.notifyEmail || '',
     ph: payload.polaroid || '',
     no: payload.editionNo || ('BD-' + String(Date.now()).slice(-6))
@@ -191,6 +193,8 @@ function expandPayload(p) {
     teaserHint: p.ht || '等阳历生日零点钟声响起，拆开属于你的 3D 蛋糕惊喜。',
     voucherText: p.vc || '凭此夹心心愿券，随时找我兑现一顿你最爱的大餐或一件小礼物！',
     melody: p.ml || 'birthday',
+    customMusicUrl: p.mu || '',
+    cardTheme: p.th || 'cream',
     notifyEmail: p.em || '',
     polaroid: p.ph || '',
     editionNo: p.no || 'BD-202601'

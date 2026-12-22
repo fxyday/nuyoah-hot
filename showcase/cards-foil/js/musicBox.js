@@ -42,12 +42,24 @@ export const MELODIES = {
       ['C5', 1], ['E5', 1], ['G5', 1], ['A5', 1.5], ['G5', 0.5], ['F5', 1],
       ['E5', 1], ['D5', 1], ['C5', 2.5]
     ]
+  },
+  waltz: {
+    name: '法式香颂温柔圆舞曲',
+    tempo: 350,
+    wave: 'triangle',
+    seq: [
+      ['G4', 1], ['C5', 1], ['E5', 1], ['D5', 1], ['B4', 1], ['G4', 1],
+      ['A4', 1], ['C5', 1], ['F5', 1], ['E5', 2], ['D5', 1],
+      ['E5', 1], ['G5', 1], ['A5', 1], ['G5', 1], ['E5', 1], ['C5', 1],
+      ['D5', 1], ['B4', 1], ['G4', 1], ['C5', 3]
+    ]
   }
 };
 
 let audioCtx = null;
 let playing = false;
 let stopTimer = null;
+let customAudioEl = null;
 
 function ensureCtx() {
   if (!audioCtx) {
@@ -87,8 +99,39 @@ function playTone(ctx, freq, startTime, dur, wave = 'sine', gainVal = 0.14) {
   over.stop(startTime + dur * 1.5);
 }
 
-export function playMelody(key = 'birthday', onEnd) {
+export function playMelody(key = 'birthday', onEnd, customUrl = '') {
   stopMelody();
+  if (key === 'custom' && customUrl) {
+    try {
+      const a = new Audio(customUrl);
+      a.loop = false;
+      a.volume = 0.85;
+      customAudioEl = a;
+      playing = true;
+      a.addEventListener('ended', () => {
+        playing = false;
+        customAudioEl = null;
+        onEnd?.();
+      });
+      a.addEventListener('error', () => {
+        playing = false;
+        customAudioEl = null;
+        // Graceful fallback to built-in music box if external URL cannot be decoded
+        playMelody('birthday', onEnd);
+      });
+      const p = a.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          playing = false;
+          customAudioEl = null;
+          onEnd?.();
+        });
+      }
+      return;
+    } catch (_) {
+      // fall through to built-in melody
+    }
+  }
   const ctx = ensureCtx();
   if (!ctx) return;
   const m = MELODIES[key] || MELODIES.birthday;
@@ -111,6 +154,13 @@ export function stopMelody() {
   playing = false;
   if (stopTimer) clearTimeout(stopTimer);
   stopTimer = null;
+  if (customAudioEl) {
+    try {
+      customAudioEl.pause();
+      customAudioEl.currentTime = 0;
+    } catch (_) {}
+    customAudioEl = null;
+  }
 }
 
 export function isMelodyPlaying() {

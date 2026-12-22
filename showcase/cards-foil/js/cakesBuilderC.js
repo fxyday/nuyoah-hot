@@ -105,18 +105,18 @@ export function buildCakeC(id) {
       return g;
     }
 
-    // 38. 桂花酒酿米乳奶油蛋糕（1:1 复刻设计图：3层光学琥珀桂花冻圆穹 + 165朵自然聚散干桂花 + 悬浮酒酿米粒 + 饱满底部花边！）
+    // 38. 桂花酒酿米乳奶油蛋糕（V9-R2 1:1 复刻设计图：剔透琥珀金桂水晶冻圆饼 + 聚散立体桂花簇 + 悬浮酒酿云絮 + 洁净柔光奶霜！）
     case 'c38_osmanthus_rice': {
-      const side = createButtercreamMaterial('#FFFBF0', { roughness: 0.46 });
-      const top = createButtercreamMaterial('#FFFBF0', { roughness: 0.44 });
-      makeCylinderCake(g, R, H, side, top, { kind: 'frosted', waveAmp: 0.006 });
-      addShellBorder(g, R, 0.02, 28, 0xFFFBF0, 0.88);
-      addPipedRosetteRing(g, R * 0.83, H, 18, 0xFFFBF0, 1.04);
-      // Lush 3-layer optical translucent amber-honey osmanthus & fermented rice jelly dome!
-      addOsmanthusJellyDome(g, H, R * 0.72);
-      // Crisp vivid fresh twin mint leaves perched proudly on top of the amber jelly dome!
-      addMintLeaf(g, 0.12, H + 0.088, 0.08, 1.68, 0.45, 0.18);
-      addMintLeaf(g, -0.04, H + 0.085, -0.02, 1.48, 2.85, 0.22);
+      const side = createButtercreamMaterial('#FFFBF0', { wavy: false, roughness: 0.52 });
+      const top = createButtercreamMaterial('#FFFBF0', { wavy: false, roughness: 0.48 });
+      makeCylinderCake(g, R, H, side, top, { kind: 'frosted', waveAmp: 0.0025 });
+      addShellBorder(g, R, 0.02, 30, 0xFFFBF0, 0.88);
+      addPipedRosetteRing(g, R * 0.84, H, 20, 0xFFFBF0, 0.96);
+      // Luminous beveled golden amber-honey osmanthus & fermented rice crystal jelly puck!
+      addOsmanthusJellyDome(g, H, R * 0.71);
+      // Fresh glossy emerald twin mint leaves crowning the amber honey jelly!
+      addMintLeaf(g, 0.14, H + 0.080, 0.08, 1.56, 0.50, 0.20);
+      addMintLeaf(g, 0.02, H + 0.078, 0.02, 1.24, 2.65, 0.24);
       return g;
     }
 

@@ -388,6 +388,13 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
       });
       return true;
     },
+    burstConfetti() {
+      confettiTimer = 0;
+      confettiBits.forEach(b => {
+        b.mesh.position.set((Math.random() - 0.5) * 0.42, 0.55, (Math.random() - 0.5) * 0.30);
+        b.mesh.material.opacity = 1;
+      });
+    },
     relight() {
       lit = true;
       blowLevel = 0;

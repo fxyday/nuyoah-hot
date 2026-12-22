@@ -1673,84 +1673,134 @@ export function addCrystalCoconutJellyMound(grp, yTop) {
   }
 }
 
-// V8 3-Layer Optical Translucent Amber-Honey Osmanthus & Fermented Rice Jelly Dome (No.38 — matches Image 3 Left 1:1!)
+// V9-R2 Painterly Luminous Amber-Honey Osmanthus & Rice-Wine Crystal Jelly Puck (FIXED upward Lathe normals! Matches cake-v2-38.jpg 1:1!)
 export function addOsmanthusJellyDome(grp, yTop, r = 0.62) {
-  // 1. Warm honey-amber base disc recessed cleanly inside the whipped-cream rosette wreath
-  const baseMat = new THREE.MeshStandardMaterial({ color: 0xE6A022, roughness: 0.28, metalness: 0.04 });
-  const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.98, r * 1.0, 0.022, 48), baseMat);
-  baseDisc.position.y = yTop + 0.011;
-  grp.add(baseDisc);
-
-  // 2. Organic clustered 3D dried golden-amber osmanthus florets + pearly fermented glutinous rice grains (酒酿) suspended at two depths!
-  const osmaMats = [
-    sMat(0xB86208, { roughness: 0.56 }),
-    sMat(0xD68212, { roughness: 0.48 }),
-    sMat(0xF0AC26, { roughness: 0.44 }),
-    sMat(0x944804, { roughness: 0.62 })
+  // 1. Thick beveled crystal-gloss golden amber-honey jelly puck (ordered BOTTOM-TO-TOP so Lathe normals face 100% UPWARD & OUTWARD!)
+  const H_JELLY = 0.072;
+  const pts = [
+    new THREE.Vector2(r * 0.985, 0.0),
+    new THREE.Vector2(r * 1.000, H_JELLY * 0.25),
+    new THREE.Vector2(r * 0.995, H_JELLY * 0.62),
+    new THREE.Vector2(r * 0.968, H_JELLY * 0.84),
+    new THREE.Vector2(r * 0.915, H_JELLY * 0.95),
+    new THREE.Vector2(r * 0.800, H_JELLY * 0.99),
+    new THREE.Vector2(r * 0.520, H_JELLY * 1.00),
+    new THREE.Vector2(r * 0.220, H_JELLY * 1.005),
+    new THREE.Vector2(0.001,     H_JELLY * 1.008)
   ];
-  const riceMat = sMat(0xFFFDF5, { roughness: 0.22, clearcoat: 0.65, transparent: true, opacity: 0.86 });
-  const petalGeo = new THREE.DodecahedronGeometry(0.014, 0);
-  const riceGeo = new THREE.CapsuleGeometry(0.0085, 0.018, 4, 6);
+  const jellyGeo = new THREE.LatheGeometry(pts, 64);
+  const jPos = jellyGeo.attributes.position;
+  const jUvs = [];
+  for (let i = 0; i < jPos.count; i++) {
+    const px = jPos.getX(i), py = jPos.getY(i), pz = jPos.getZ(i);
+    const a = Math.atan2(pz, px);
+    const nr = Math.hypot(px, pz) / r;
+    if (py > H_JELLY * 0.72) {
+      const ripple = Math.sin(nr * 10 + a * 3) * 0.0018 * Math.sin(nr * Math.PI);
+      jPos.setY(i, py + ripple);
+    }
+    jUvs.push(0.5 + px / (r * 2.02), 0.5 + pz / (r * 2.02));
+  }
+  jellyGeo.setAttribute('uv', new THREE.Float32BufferAttribute(jUvs, 2));
+  jellyGeo.computeVertexNormals();
 
-  // 165 naturally clustered osmanthus blossoms (dense organic central drift + feathered scatter — ZERO mechanical Fibonacci polka-dots!)
-  for (let i = 0; i < 165; i++) {
-    const h1 = Math.abs(Math.sin(i * 127.1 + 31.7));
-    const h2 = Math.abs(Math.sin(i * 269.5 + 18.3));
-    const h3 = Math.abs(Math.cos(i * 419.2 + 7.1));
-    // Cluster 65% densely near center drift, 35% gently drifting outward
-    const rad = i < 105 ? Math.pow(h1, 1.35) * r * 0.62 : Math.pow(h1, 0.72) * r * 0.88;
-    const ang = h2 * Math.PI * 2 + (i * 0.37);
-    const yy = yTop + (i % 3 === 0 ? 0.068 : 0.036 + h3 * 0.028);
-    const fl = new THREE.Mesh(petalGeo, osmaMats[i % osmaMats.length]);
-    fl.scale.set(1.25 + h3 * 0.65, 0.42 + h2 * 0.25, 0.85 + h1 * 0.55);
-    fl.position.set(Math.cos(ang) * rad, yy, Math.sin(ang) * rad);
-    fl.rotation.set(h1 * 1.4, ang, h2 * 1.2);
-    grp.add(fl);
-  }
-  // 55 translucent pearly white fermented glutinous rice grains (酒酿米粒) floating inside the amber jelly!
-  for (let i = 0; i < 55; i++) {
-    const h1 = Math.abs(Math.sin(i * 93.7 + 14.2));
-    const h2 = Math.abs(Math.cos(i * 211.3 + 5.9));
-    const rad = Math.pow(h1, 0.85) * r * 0.78;
-    const ang = h2 * Math.PI * 2 + i * 0.61;
-    const rc = new THREE.Mesh(riceGeo, riceMat);
-    rc.position.set(Math.cos(ang) * rad, yTop + 0.032 + (i % 3) * 0.014, Math.sin(ang) * rad);
-    rc.rotation.set(Math.PI * 0.46, ang, h1 * 0.4);
-    grp.add(rc);
-  }
-
-  // 3. Thick crystal-gloss domed translucent amber-honey mirror jelly cap with softly rounded meniscus edge!
-  const pts = [];
-  for (let i = 0; i <= 14; i++) {
-    const t = i / 14;
-    const rad = t * r;
-    // Soft raised meniscus rim gently doming across the crystal jelly top!
-    const domeY = 0.066 * Math.pow(1 - Math.pow(t, 4.5), 0.45);
-    pts.push(new THREE.Vector2(Math.max(0.001, rad), domeY));
-  }
-  const capGeo = new THREE.LatheGeometry(pts, 48);
-  const capMat = new THREE.MeshPhysicalMaterial({
-    color: 0xF0A61E,
-    roughness: 0.05,
+  const jellyTex = createFruitCutTexture('osmanthus_jelly');
+  const jellyMat = new THREE.MeshPhysicalMaterial({
+    map: jellyTex,
+    color: 0xFFF5D8,
+    roughness: 0.08,
     metalness: 0.0,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.04,
+    clearcoatRoughness: 0.05,
     transparent: true,
-    opacity: 0.58,
-    depthWrite: false
+    opacity: 0.90
   });
-  const cap = new THREE.Mesh(capGeo, capMat);
-  cap.position.y = yTop + 0.006;
-  grp.add(cap);
+  const dome = new THREE.Mesh(jellyGeo, jellyMat);
+  dome.position.y = yTop + 0.001;
+  dome.castShadow = true;
+  dome.receiveShadow = true;
+  grp.add(dome);
 
-  // Subtle glistening liquid amber meniscus rim hugging the translucent jelly mirror edge (matches Image 3 Left!)
-  const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(r * 0.96, 0.015, 10, 48),
-    new THREE.MeshPhysicalMaterial({ color: 0xFAD068, roughness: 0.06, clearcoat: 1.0, transparent: true, opacity: 0.52 })
+  // Subtle luminous warm honey rim base disc underneath so translucent edges glow like real backlit crystal agar jelly!
+  const glowDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(r * 0.98, 48),
+    sMat(0xF6BE38, { roughness: 0.25, emissive: 0x6B3A00, emissiveIntensity: 0.16 })
   );
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = yTop + 0.056;
-  grp.add(rim);
+  glowDisc.rotation.x = -Math.PI / 2;
+  glowDisc.position.y = yTop + 0.002;
+  grp.add(glowDisc);
+
+  // 2. Organic plump 4-petal sculpted golden dried osmanthus blossoms (rounded cupped petals + tiny golden heart — ZERO sharp "+" crosses!)
+  const petalGeo = new THREE.SphereGeometry(0.0082, 7, 6);
+  petalGeo.scale(1.35, 0.34, 0.86);
+  const flMats = [
+    sMat(0xE8A018, { roughness: 0.38, clearcoat: 0.35 }),
+    sMat(0xF6C03C, { roughness: 0.34, clearcoat: 0.40 }),
+    sMat(0xC2720C, { roughness: 0.44, clearcoat: 0.28 })
+  ];
+  const budMat = sMat(0x8E4A06, { roughness: 0.55 });
+
+  // Natural artisanal clusters (like cake-v2-38.jpg: dense fragrant sprays near center-left & drifting outward gracefully!)
+  const clusters = [
+    { cx: -0.06, cz:  0.04, n: 18, spread: 0.16 },
+    { cx:  0.10, cz:  0.12, n: 14, spread: 0.15 },
+    { cx: -0.18, cz: -0.06, n: 12, spread: 0.14 },
+    { cx:  0.02, cz: -0.12, n: 11, spread: 0.15 },
+    { cx:  0.22, cz: -0.02, n: 10, spread: 0.14 },
+    { cx:  0.00, cz:  0.00, n: 24, spread: r * 0.78 }
+  ];
+  let idx = 0;
+  clusters.forEach(cl => {
+    for (let k = 0; k < cl.n; k++) {
+      idx++;
+      const h1 = Math.abs(Math.sin(idx * 127.1 + 19.3));
+      const h2 = Math.abs(Math.sin(idx * 269.5 + 41.7));
+      const h3 = Math.abs(Math.cos(idx * 419.2 + 9.4));
+      const a = h2 * Math.PI * 2;
+      const d = Math.pow(h1, 0.85) * cl.spread;
+      const px = cl.cx + Math.cos(a) * d;
+      const pz = cl.cz + Math.sin(a) * d;
+      if (Math.hypot(px, pz) > r * 0.84) continue;
+      const fg = new THREE.Group();
+      const sc = 0.78 + h3 * 0.58;
+      const mat = flMats[idx % flMats.length];
+      for (let p = 0; p < 4; p++) {
+        const pa = (p / 4) * Math.PI * 2 + 0.25;
+        const pm = new THREE.Mesh(petalGeo, mat);
+        pm.position.set(Math.cos(pa) * 0.0085, 0.002, Math.sin(pa) * 0.0085);
+        pm.rotation.set(0.18, -pa, 0.12);
+        fg.add(pm);
+      }
+      const center = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 6, 5), budMat);
+      center.position.y = 0.003;
+      fg.add(center);
+      fg.scale.setScalar(sc);
+      fg.position.set(px, yTop + H_JELLY + 0.001 + (idx % 3) * 0.0012, pz);
+      fg.rotation.set((h1 - 0.5) * 0.24, h2 * Math.PI * 2, (h3 - 0.5) * 0.24);
+      grp.add(fg);
+    }
+  });
+
+  // 3. Soft glistening translucent rice-wine pearls & golden honey micro-droplets nestled smoothly into the jelly surface
+  const riceMat = new THREE.MeshPhysicalMaterial({
+    color: 0xFFFBF0,
+    roughness: 0.12,
+    clearcoat: 0.95,
+    transparent: true,
+    opacity: 0.76
+  });
+  const riceGeo = new THREE.SphereGeometry(0.010, 8, 6);
+  for (let i = 0; i < 32; i++) {
+    const h1 = Math.abs(Math.sin(i * 93.7 + 11.1));
+    const h2 = Math.abs(Math.cos(i * 211.3 + 27.9));
+    const rad = Math.pow(h1, 1.05) * r * 0.74;
+    const ang = h2 * Math.PI * 2 + i * 0.55;
+    const rc = new THREE.Mesh(riceGeo, riceMat);
+    rc.scale.set(1.42, 0.45, 0.85);
+    rc.position.set(Math.cos(ang) * rad, yTop + H_JELLY - 0.001, Math.sin(ang) * rad);
+    rc.rotation.y = ang;
+    grp.add(rc);
+  }
 }
 
 // 15b. V7-R2 Creamy Evenly Hand-Spread Musang King Durian Flesh Frosting Mound (FIXED upward +Y winding! Matches cake-v2-05.jpg!)

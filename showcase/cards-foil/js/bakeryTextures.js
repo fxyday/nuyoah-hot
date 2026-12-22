@@ -1035,6 +1035,58 @@ export function createFruitCutTexture(type) {
     g.addColorStop(1, '#FFF5EC');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 512, 512);
+  } else if (type === 'osmanthus_jelly') {
+    // V9 Painterly sunlit amber-honey osmanthus & fermented rice-wine (酒酿) mirror jelly texture!
+    const g = ctx.createRadialGradient(246, 240, 18, 256, 256, 252);
+    g.addColorStop(0.0, '#FFE784');
+    g.addColorStop(0.38, '#F6C23C');
+    g.addColorStop(0.76, '#E29416');
+    g.addColorStop(0.95, '#C87208');
+    g.addColorStop(1.0, '#B05D04');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    // Soft translucent cloudy fermented rice-wine wisps (酒酿云絮) swirling organically beneath the amber surface!
+    for (let i = 0; i < 42; i++) {
+      const a = rand() * Math.PI * 2;
+      const dist = Math.pow(rand(), 0.72) * 185;
+      const cx = 256 + Math.cos(a) * dist;
+      const cy = 256 + Math.sin(a) * dist;
+      const rad = 16 + rand() * 38;
+      const wg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rad);
+      wg.addColorStop(0, 'rgba(255, 251, 232, 0.34)');
+      wg.addColorStop(0.55, 'rgba(255, 242, 198, 0.15)');
+      wg.addColorStop(1, 'rgba(255, 242, 198, 0)');
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Depth-softened submerged golden osmanthus florets inside the translucent honey jelly
+    for (let i = 0; i < 160; i++) {
+      const a = rand() * Math.PI * 2;
+      const dist = i < 105 ? Math.pow(rand(), 1.45) * 145 : Math.pow(rand(), 0.75) * 218;
+      const x = 256 + Math.cos(a) * dist;
+      const y = 256 + Math.sin(a) * dist;
+      const sz = 3.2 + rand() * 5.2;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rand() * Math.PI * 2);
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(176, 86, 4, 0.34)' : 'rgba(218, 128, 12, 0.38)';
+      for (let p = 0; p < 4; p++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath();
+        ctx.ellipse(sz * 0.55, 0, sz * 0.65, sz * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    // Soft glowing sunlit caustics & translucent specular arcs
+    ctx.strokeStyle = 'rgba(255, 252, 230, 0.24)';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(256, 256, 206, -Math.PI * 0.82, -Math.PI * 0.36);
+    ctx.stroke();
   } else if (type === 'matcha_top' || type === 'cocoa_top' || type === 'sesame_top') {
     const mapCol = {
       matcha_top: ['#5D8436', '#466826', '#7DA44E'],

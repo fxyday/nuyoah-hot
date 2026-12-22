@@ -1107,22 +1107,173 @@ function buildBrickFireplaceDiorama() {
   floorGrp.add(rug);
   root.add(floorGrp);
 
-  // 2. 法式奶油护墙板立体折纸背屏（左翼、中壁炉后墙、右翼，优雅立体书构图）
+  // 2. 双面精雕法式暖墙：正面护墙板 + 背面欧式红砖烟囱庭院（360° 零平面死角！）
   const backScreen = new THREE.Group();
-  backScreen.position.set(0, 0.04, -0.94);
-  backScreen.add(mkMesh(new THREE.BoxGeometry(4.24, 2.38, 0.07), creamWall, { p: [0, 1.19, 0] }));
-  // 下半部护墙板腰线与法式装饰框
-  backScreen.add(mkMesh(new THREE.BoxGeometry(4.28, 0.06, 0.10), trimCream, { p: [0, 0.88, 0.02] }));
-  backScreen.add(mkMesh(new THREE.BoxGeometry(4.28, 0.09, 0.10), trimCream, { p: [0, 0.05, 0.02] }));
+  backScreen.position.set(0, 0.04, -0.78);
+  backScreen.add(mkMesh(new THREE.BoxGeometry(4.24, 2.38, 0.14), creamWall, { p: [0, 1.19, 0] }));
+  // 墙顶一排坡面红陶压顶瓦（告别顶部生硬纸片边）
+  for (let i = 0; i < 14; i++) {
+    const cap = buildBeveledBlock(0.30, 0.09, 0.24, brickCols[i % brickCols.length], { bevel: 0.015 });
+    cap.position.set(-1.96 + i * 0.302, 2.41, 0);
+    backScreen.add(cap);
+  }
+  // 左右两翼立体石砖包角（侧面视角同样饱满精致）
+  for (let r = 0; r < 9; r++) {
+    const qW = r % 2 === 0 ? 0.22 : 0.14;
+    [-2.06, 2.06].forEach((qx, qi) => {
+      const quoin = buildBeveledBlock(qW, 0.21, 0.20, brickCols[(r + qi) % brickCols.length], { bevel: 0.014 });
+      quoin.position.set(qx + (qi === 0 ? qW * 0.15 : -qW * 0.15), 0.18 + r * 0.25, -0.02);
+      backScreen.add(quoin);
+    });
+  }
+  // 正面下半部护墙板腰线与法式装饰框
+  backScreen.add(mkMesh(new THREE.BoxGeometry(4.28, 0.06, 0.08), trimCream, { p: [0, 0.88, 0.06] }));
+  backScreen.add(mkMesh(new THREE.BoxGeometry(4.28, 0.09, 0.08), trimCream, { p: [0, 0.05, 0.06] }));
   [-1.62, -1.04, 1.04, 1.62].forEach(px => {
-    backScreen.add(mkMesh(new THREE.BoxGeometry(0.46, 0.62, 0.04), trimCream, { p: [px, 0.46, 0.04] }));
-    backScreen.add(mkMesh(new THREE.BoxGeometry(0.36, 0.50, 0.05), creamWall, { p: [px, 0.46, 0.046] }));
+    backScreen.add(mkMesh(new THREE.BoxGeometry(0.46, 0.62, 0.04), trimCream, { p: [px, 0.46, 0.08] }));
+    backScreen.add(mkMesh(new THREE.BoxGeometry(0.36, 0.50, 0.05), creamWall, { p: [px, 0.46, 0.086] }));
   });
+
+  // ===== 背面 3D 立体欧式外院（外砖烟囱塔 + 暖光百叶花窗 + 遮雨劈柴棚 + 攀藤花境） =====
+  const backYard = new THREE.Group();
+  backYard.position.set(0, 0, -0.08);
+  const stoneMat = craftPaperMat(0xd6ccbc, { roughness: 0.90 });
+  const mossMat  = craftPaperMat(0x9ab88a, { roughness: 0.92 });
+  const leafA    = craftPaperMat(0x6e9e68, { roughness: 0.84 });
+  const leafB    = craftPaperMat(0x88b478, { roughness: 0.84 });
+  const shutterMat = craftPaperMat(0x88ae9e, { roughness: 0.80 });
+
+  // 背面庭院草坪台基与错落鹅卵石小径
+  backYard.add(mkMesh(new THREE.BoxGeometry(4.22, 0.05, 0.72), mossMat, { p: [0, 0.025, -0.36] }));
+  for (let i = 0; i < 8; i++) {
+    const paver = buildBeveledBlock(0.34, 0.04, 0.24, i % 2 ? 0xd8cfc0 : 0xcbc1b0, { bevel: 0.016 });
+    paver.position.set(-1.72 + i * 0.49, 0.048, -0.46 + (i % 2 ? 0.06 : -0.05));
+    backYard.add(paver);
+  }
+  // 背面石质墙裙腰线
+  backYard.add(mkMesh(new THREE.BoxGeometry(4.24, 0.36, 0.08), stoneMat, { p: [0, 0.18, -0.03] }));
+
+  // 背面中央：逐层收分的 3D 红砖外烟囱塔 + 双陶土烟囱筒 + 袅袅炊烟
+  const chim = new THREE.Group();
+  chim.position.set(0.02, 0, -0.22);
+  // 底部石砖基座
+  chim.add(buildBeveledBlock(1.22, 0.56, 0.46, 0xc9bfb0, { bevel: 0.02 }));
+  chim.children[0].position.set(0, 0.28, 0);
+  // 逐层交错红砖烟囱身（一直升至墙顶上方 y = 2.86）
+  for (let r = 0; r < 11; r++) {
+    const taper = r < 4 ? 1.0 : (r < 8 ? 0.84 : 0.72);
+    const w = 1.04 * taper;
+    const d = 0.38 * (r < 4 ? 1.0 : 0.84);
+    const cols = r < 4 ? 4 : 3;
+    const bw = w / cols;
+    for (let c = 0; c < cols; c++) {
+      const br = buildBeveledBlock(bw * 0.94, 0.17, d, brickCols[(r * 3 + c) % brickCols.length], { bevel: 0.014 });
+      br.position.set(-w / 2 + (c + 0.5) * bw, 0.66 + r * 0.19, (r >= 4 ? 0.03 : 0));
+      chim.add(br);
+    }
+  }
+  // 烟囱顶部装饰檐口 + 双红陶烟囱罐 + 飘升柔和炊烟
+  const chimCrown = buildBeveledBlock(0.92, 0.12, 0.40, 0xb8664c, { bevel: 0.018 });
+  chimCrown.position.set(0, 2.76, 0.03);
+  chim.add(chimCrown);
+  [-0.18, 0.18].forEach((px, pi) => {
+    chim.add(mkMesh(new THREE.CylinderGeometry(0.085, 0.105, 0.26, 12), craftPaperMat(pi ? 0xc47358 : 0xb5644a), { p: [px, 2.94, 0.03] }));
+    chim.add(mkMesh(new THREE.TorusGeometry(0.088, 0.018, 6, 12), craftPaperMat(0xd4856a), { p: [px, 3.07, 0.03], r: [Math.PI / 2, 0, 0] }));
+  });
+  const chimneySmoke = createSoftSteamColumn({ count: 6, maxH: 0.78, baseR: 0.068, color: 0xfefbf4 });
+  chimneySmoke.group.position.set(0, 3.10, 0.03);
+  chim.add(chimneySmoke.group);
+  backYard.add(chim);
+
+  // 背面左翼（x = -1.26）：暖光格子木窗 + 立体微开薄荷绿百叶窗板 + 繁花窗台箱 + 攀爬常春藤
+  const backWin = new THREE.Group();
+  backWin.position.set(-1.26, 1.38, -0.06);
+  backWin.rotation.y = Math.PI; // 面向背面 -z
+  backWin.add(buildGlowingWindow(0.68, 0.78, true));
+  // 两侧微开立体百叶窗扇
+  [-0.44, 0.44].forEach((sx, si) => {
+    const sh = new THREE.Group();
+    sh.position.set(sx, 0, 0.05);
+    sh.rotation.y = si === 0 ? -0.32 : 0.32;
+    sh.add(buildBeveledBlock(0.22, 0.78, 0.045, 0x88ae9e, { bevel: 0.01 }));
+    for (let sl = -3; sl <= 3; sl++) {
+      sh.add(mkMesh(new THREE.BoxGeometry(0.16, 0.022, 0.056), craftPaperMat(0x74998a), { p: [0, sl * 0.095, 0.008] }));
+    }
+    backWin.add(sh);
+  });
+  // 窗顶红瓦小雨披
+  const awning = buildBeveledBlock(0.96, 0.07, 0.24, 0xc27054, { bevel: 0.014 });
+  awning.position.set(0, 0.46, 0.11);
+  awning.rotation.x = 0.24;
+  backWin.add(awning);
+  backYard.add(backWin);
+
+  // 左翼墙面立体攀爬常春藤与小粉花
+  const vinePts = [
+    [-1.82, 0.40], [-1.76, 0.68], [-1.84, 0.96], [-1.74, 1.28], [-1.80, 1.62], [-1.66, 1.94],
+    [-0.78, 0.42], [-0.82, 0.74], [-0.74, 1.06], [-0.80, 1.44]
+  ];
+  vinePts.forEach(([vx, vy], vi) => {
+    backYard.add(mkMesh(new THREE.DodecahedronGeometry(0.085 + (vi % 3) * 0.018, 1), vi % 2 ? leafA : leafB, { p: [vx, vy, -0.07 - (vi % 2) * 0.03] }));
+    if (vi % 3 === 0) {
+      backYard.add(mkMesh(new THREE.DodecahedronGeometry(0.042, 0), craftPaperMat(vi % 6 === 0 ? 0xf2a6b2 : 0xf7d87c), { p: [vx + 0.05, vy + 0.04, -0.12] }));
+    }
+  });
+  // 左翼地面双层小灌木花簇
+  const leftBush = new THREE.Group();
+  leftBush.position.set(-1.42, 0.06, -0.34);
+  [[0, 0.14, 0, 0.20], [-0.18, 0.10, 0.05, 0.15], [0.19, 0.11, -0.04, 0.16]].forEach(([bx, by, bz, br], bi) => {
+    leftBush.add(mkMesh(new THREE.DodecahedronGeometry(br, 1), bi % 2 ? leafA : leafB, { p: [bx, by, bz] }));
+  });
+  [[-0.06, 0.26, -0.10, 0xf2a6b2], [0.10, 0.24, -0.08, 0xf6d878], [-0.16, 0.20, -0.06, 0xf8f2e4]].forEach(([fx, fy, fz, fc]) => {
+    leftBush.add(mkMesh(new THREE.DodecahedronGeometry(0.045, 0), craftPaperMat(fc), { p: [fx, fy, fz] }));
+  });
+  backYard.add(leftBush);
+
+  // 背面右翼（x = +1.28）：立体木顶遮雨劈柴棚 + 整齐叠放白桦圆木 + 暖光复古挂壁提灯
+  const shed = new THREE.Group();
+  shed.position.set(1.28, 0.05, -0.28);
+  // 4 根木立柱 + 横梁
+  [[-0.50, -0.18], [0.50, -0.18], [-0.50, 0.18], [0.50, 0.18]].forEach(([px, pz], pi) => {
+    const h = pi < 2 ? 0.92 : 1.12;
+    shed.add(mkMesh(new THREE.BoxGeometry(0.075, h, 0.075), oakDark, { p: [px, h / 2, pz] }));
+  });
+  // 斜坡红瓦棚顶
+  const shedRoof = buildBeveledBlock(1.22, 0.08, 0.56, 0xc27054, { bevel: 0.015 });
+  shedRoof.position.set(0, 1.05, 0);
+  shedRoof.rotation.x = -0.34;
+  shed.add(shedRoof);
+  // 棚内 3 排整齐圆润木柴堆
+  for (let row = 0; row < 3; row++) {
+    const cnt = 5 - (row % 2);
+    for (let col = 0; col < cnt; col++) {
+      const log = mkMesh(
+        new THREE.CylinderGeometry(0.068, 0.072, 0.34, 10),
+        (row + col) % 2 ? oakLight : oakMid,
+        { p: [-0.34 + col * 0.17 + (row % 2 ? 0.08 : 0), 0.11 + row * 0.13, 0], r: [Math.PI / 2, 0, 0] }
+      );
+      shed.add(log);
+      // 木头切面奶油年轮端
+      shed.add(mkMesh(new THREE.CylinderGeometry(0.052, 0.052, 0.012, 10), craftPaperMat(0xf4e8d2), { p: [-0.34 + col * 0.17 + (row % 2 ? 0.08 : 0), 0.11 + row * 0.13, -0.172], r: [Math.PI / 2, 0, 0] }));
+    }
+  }
+  backYard.add(shed);
+
+  // 右翼墙上暖光复古黄铜壁灯
+  const lantern = new THREE.Group();
+  lantern.position.set(1.28, 1.66, -0.10);
+  lantern.add(mkMesh(new THREE.BoxGeometry(0.08, 0.18, 0.04), craftPaperMat(0x523c2c), { p: [0, 0.06, 0.04] }));
+  lantern.add(mkMesh(new THREE.BoxGeometry(0.04, 0.04, 0.18), craftPaperMat(0x523c2c), { p: [0, 0.12, -0.05] }));
+  lantern.add(mkMesh(new THREE.CylinderGeometry(0.08, 0.06, 0.16, 6), craftPaperMat(0xffe79c, { emissive: 0xffbc4c, emissiveIntensity: 0.92 }), { p: [0, -0.02, -0.11] }));
+  lantern.add(mkMesh(new THREE.ConeGeometry(0.11, 0.08, 6), craftPaperMat(0x523c2c), { p: [0, 0.09, -0.11] }));
+  backYard.add(lantern);
+
+  backScreen.add(backYard);
   root.add(backScreen);
 
   // 3. 逐块倒角红砖拱门壁炉主体（零毛刺倒角红砖 + 蜜糖橡木壁炉台 + 锥形抹灰烟罩）
   const fp = new THREE.Group();
-  fp.position.set(0.02, 0.04, -0.46);
+  fp.position.set(0.02, 0.04, -0.34);
 
   // 炉台底部 9 块柔和倒角红陶地砖
   for (let i = 0; i < 9; i++) {
@@ -1297,6 +1448,7 @@ function buildBrickFireplaceDiorama() {
   animRefs.onTick = (t) => {
     fluidFlame.update(t);
     cocoaSteam.update(t);
+    chimneySmoke.update(t);
   };
   return { root, animRefs };
 }

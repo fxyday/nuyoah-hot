@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 09:18:23",
+  "updatedAt": "2026-12-22 09:46:35",
   "latestDate": "2026-12-22",
   "latestPhase": "nightly",
   "reviews": [
@@ -7,10 +7,10 @@
       "date": "2026-12-22",
       "phase": "nightly",
       "phaseLabel": "🌙 晚间总复盘",
-      "generatedAt": "2026-12-22 09:18:23",
+      "generatedAt": "2026-12-22 09:46:35",
       "overallTrend": "DECLINING",
       "incomeSummary": {
-        "updatedAt": "2026-12-22 09:18:00",
+        "updatedAt": "2026-12-22 09:45:52",
         "yesterdayDate": "2026-12-21",
         "totalAllAccounts": 62.72,
         "yesterdayAllAccounts": 0,
@@ -215,7 +215,7 @@
       },
       "summary": {
         "activeAccounts": 5,
-        "totalArticles": 3,
+        "totalArticles": 4,
         "totalReads": 0,
         "totalImpressions": 0,
         "avgCtr": 0
@@ -284,7 +284,7 @@
           "selfLearning": {
             "accountId": "acc_4",
             "accountName": "周远聊天气",
-            "updatedAt": "2026-12-22 09:18:23",
+            "updatedAt": "2026-12-22 09:46:35",
             "daysAnalyzed": 4,
             "totalArticles7d": 78,
             "winnerCount7d": 39,
@@ -363,7 +363,7 @@
                 "province": "内蒙古",
                 "count": 2,
                 "reads": 736,
-                "impressions": 11686,
+                "impressions": 11687,
                 "avgReads": 368,
                 "ctr": 6.3
               },
@@ -371,9 +371,9 @@
                 "province": "吉林",
                 "count": 1,
                 "reads": 622,
-                "impressions": 7543,
+                "impressions": 7545,
                 "avgReads": 622,
-                "ctr": 8.25
+                "ctr": 8.24
               }
             ],
             "preferredProvinceNames": [
@@ -553,7 +553,7 @@
           "selfLearning": {
             "accountId": "acc_3",
             "accountName": "悠小星随记",
-            "updatedAt": "2026-12-22 09:18:23",
+            "updatedAt": "2026-12-22 09:46:35",
             "daysAnalyzed": 4,
             "totalArticles7d": 91,
             "winnerCount7d": 6,
@@ -718,7 +718,7 @@
           "vsPrevDayPct": null,
           "vsPrev3Pct": -100,
           "today": {
-            "total": 3,
+            "total": 4,
             "reads": 0,
             "impressions": 0,
             "avgReads": 0,
@@ -728,7 +728,7 @@
             "t5k": 0,
             "t1k": 0,
             "t100": 0,
-            "tLow": 3,
+            "tLow": 4,
             "ge1kRate": 0,
             "firstPubRate": 0,
             "pushedRate": 0,
@@ -750,7 +750,7 @@
               "avgDailyReads": 1294,
               "avgReadsPerArt": 56,
               "avgImpressionsPerArt": 1624,
-              "avgCtr": 3.47,
+              "avgCtr": 3.46,
               "avgGe1kRate": 1.4
             }
           },
@@ -828,6 +828,15 @@
               "impressions": 0,
               "ctr": 0,
               "firstPub": false
+            },
+            {
+              "title": "杭州暴雪脚步加快，浙江-9℃早晚偏冷",
+              "province": "浙江",
+              "time": "09:17",
+              "reads": 0,
+              "impressions": 0,
+              "ctr": 0,
+              "firstPub": false
             }
           ],
           "winningProvinces": [
@@ -848,10 +857,29 @@
               "ge1k": 0,
               "avgReads": 0,
               "ctr": 0
+            },
+            {
+              "province": "浙江",
+              "count": 1,
+              "reads": 0,
+              "impressions": 0,
+              "ge1k": 0,
+              "avgReads": 0,
+              "ctr": 0
             }
           ],
-          "anomalies": [],
+          "anomalies": [
+            {
+              "type": "ZERO_IMPRESSION_SURGE",
+              "severity": "HIGH",
+              "count": 3,
+              "timeSpan": "08:46~09:09",
+              "summary": "🚨 检测到 3 篇文章发布超 35 分钟仍为「0 展现 / 0 阅读」（时段 08:46~09:09）——高概率触发跨号同源/同图消重、模板标题限流或新号频次熔断！",
+              "remedy": "立刻核查是否存在跨号撞车原文/底图或机械模板标题，开启全局独占选题并拉大跨号错峰间隔，新号执行渐进低频养号。"
+            }
+          ],
           "causes": [
+            "🚨 检测到 3 篇文章发布超 35 分钟仍为「0 展现 / 0 阅读」（时段 08:46~09:09）——高概率触发跨号同源/同图消重、模板标题限流或新号频次熔断！",
             "篇均展现 0 较前3日均值 1624 下降 100%，可能受发稿时间窗口、低流省份占比偏高或刚发布尚处于6~24小时延迟推荐发酵期影响。"
           ],
           "strengths": [
@@ -863,16 +891,17 @@
             "本号严格执行全局独占原爆文与底图（0跨号撞车）+ 正文深度词句改写；若为新号，维持渐进低频日上限直到展现连续稳定再阶梯放量。",
             "本号彻底封杀「刚翻完/翻完预报/早做准备/少受罪」等机械套话，后续标题自动按本号爆款基因重写。",
             "下轮自动给本号标题强制补强「具体温度℃ + 强反差/明确时间节点」，长度控制在 20~27 字，优选清晰高对比封面。",
+            "立刻核查是否存在跨号撞车原文/底图或机械模板标题，开启全局独占选题并拉大跨号错峰间隔，新号执行渐进低频养号。",
             "次日继续将 70% 名额锁死在历史高展现省份，避开连续两天阅读 <100 的冷门省；同时次日早间再复核今日傍晚稿的二次发酵数据。"
           ],
           "selfLearning": {
             "accountId": "acc_5",
             "accountName": "林小晴记天",
-            "updatedAt": "2026-12-22 09:18:23",
+            "updatedAt": "2026-12-22 09:46:35",
             "daysAnalyzed": 4,
-            "totalArticles7d": 72,
+            "totalArticles7d": 73,
             "winnerCount7d": 7,
-            "errorCount7d": 64,
+            "errorCount7d": 65,
             "avgWinnerCtr": 2.94,
             "idealTitleLenRange": [
               20,
@@ -931,7 +960,7 @@
                 "province": "四川",
                 "count": 1,
                 "reads": 361,
-                "impressions": 7910,
+                "impressions": 7912,
                 "avgReads": 361,
                 "ctr": 4.56
               },
@@ -947,17 +976,17 @@
                 "province": "广东",
                 "count": 1,
                 "reads": 86,
-                "impressions": 3143,
+                "impressions": 3145,
                 "avgReads": 86,
-                "ctr": 2.74
+                "ctr": 2.73
               },
               {
                 "province": "重庆",
                 "count": 1,
                 "reads": 49,
-                "impressions": 1652,
+                "impressions": 1654,
                 "avgReads": 49,
-                "ctr": 2.97
+                "ctr": 2.96
               }
             ],
             "preferredProvinceNames": [
@@ -1022,6 +1051,15 @@
             "errorSamples": [
               {
                 "date": "2026-12-22",
+                "time": "09:17",
+                "title": "杭州暴雪脚步加快，浙江-9℃早晚偏冷",
+                "reads": 0,
+                "impressions": 0,
+                "ctr": 0,
+                "reason": "0展现未进推荐池"
+              },
+              {
+                "date": "2026-12-22",
                 "time": "08:46",
                 "title": "23日起两轮暴雪压中东部，这轮雨雪到底凭什么这么凶",
                 "reads": 0,
@@ -1046,19 +1084,10 @@
                 "impressions": 0,
                 "ctr": 0,
                 "reason": "0展现未进推荐池"
-              },
-              {
-                "date": "2026-12-21",
-                "time": "09:13",
-                "title": "多地冷空气落到实处了，23日降温10度夹带雨雪",
-                "reads": 0,
-                "impressions": 0,
-                "ctr": 0,
-                "reason": "0展现未进推荐池"
               }
             ],
             "errorLessons": [
-              "近7天出现 46 篇「0 展现」（如「23日起两轮暴雪压中东部，这轮雨雪到底凭」），主因是跨号撞车消重或新号超频熔断。",
+              "近7天出现 47 篇「0 展现」（如「杭州暴雪脚步加快，浙江-9℃早晚偏冷」），主因是跨号撞车消重或新号超频熔断。",
               "出现 13 篇机械模板标题（如「身边在江西的朋友留神，江西暴雪叠加气温骤降早」），触发低质同质化限流。",
               "有 2 篇拿到推荐但点击率 <2.5%（如「身边在江西的朋友留神，江西暴雪叠加气温骤」16000展/291读），标题吸引力偏弱。"
             ],
@@ -1070,16 +1099,17 @@
             ],
             "lastSlotTrend": {
               "date": "2026-12-22",
-              "todayPublished": 3,
+              "todayPublished": 4,
               "todayReads": 0,
               "todayImpressions": 0,
               "todayCtr": 0,
               "hotProvinces": [],
               "coldProvinces": [
-                "湖南"
+                "湖南",
+                "浙江"
               ],
               "hotTopics": [],
-              "summary": "上一档暂未起量（3篇/0展），下档自动切换高热天气预警与反差标题方向"
+              "summary": "上一档暂未起量（4篇/0展），下档自动切换高热天气预警与反差标题方向"
             }
           }
         },
@@ -1124,7 +1154,7 @@
               "avgDailyArts": 9.3,
               "avgDailyReads": 1,
               "avgReadsPerArt": 0,
-              "avgImpressionsPerArt": 164,
+              "avgImpressionsPerArt": 165,
               "avgCtr": 0.04,
               "avgGe1kRate": 0
             }
@@ -1146,7 +1176,7 @@
           "selfLearning": {
             "accountId": "acc_yisilu",
             "accountName": "弈思录",
-            "updatedAt": "2026-12-22 09:18:23",
+            "updatedAt": "2026-12-22 09:46:35",
             "daysAnalyzed": 7,
             "totalArticles7d": 146,
             "winnerCount7d": 39,
@@ -1317,7 +1347,7 @@
                 "time": "13:04",
                 "title": "同在四川冷暖差不少，达川2℃而峨眉山低至-9℃",
                 "reads": 0,
-                "impressions": 420,
+                "impressions": 431,
                 "ctr": 0,
                 "reason": "有展0读/低池受限"
               },
@@ -1333,7 +1363,7 @@
             ],
             "errorLessons": [
               "近7天出现 15 篇「0 展现」（如「浙江降雪降温持续影响，杭州早晚低温探至-」），主因是跨号撞车消重或新号超频熔断。",
-              "有 66 篇拿到推荐但点击率 <2.5%（如「福建发布寒潮警报：19日夜起降温6至12」1401展/0读），标题吸引力偏弱。"
+              "有 66 篇拿到推荐但点击率 <2.5%（如「福建发布寒潮警报：19日夜起降温6至12」1412展/0读），标题吸引力偏弱。"
             ],
             "solutions": [
               "复制本号已验证爆款基因：下轮标题优先锁定【感叹号切分 + 具体温度℃ + 时间/量级量化】（对标本号冠军「今晨-26℃只是前奏！辽宁今夜东部再迎暴雪，」735读/24000展），优势省份优先倾斜 山西、辽宁、上海。",
@@ -1395,7 +1425,7 @@
               "avgDailyReads": 4,
               "avgReadsPerArt": 0,
               "avgImpressionsPerArt": 24,
-              "avgCtr": 1.68,
+              "avgCtr": 1.67,
               "avgGe1kRate": 0
             }
           },
@@ -1415,7 +1445,7 @@
           "selfLearning": {
             "accountId": "acc_2",
             "accountName": "晴雨观象记",
-            "updatedAt": "2026-12-22 09:18:23",
+            "updatedAt": "2026-12-22 09:46:35",
             "daysAnalyzed": 5,
             "totalArticles7d": 125,
             "winnerCount7d": 2,
@@ -1512,9 +1542,9 @@
                 "time": "13:51",
                 "title": "粤北零下广州仅1℃，广州、清远出门换防滑鞋底",
                 "reads": 12,
-                "impressions": 603,
-                "ctr": 1.99,
-                "reason": "点击率偏低(1.99%)"
+                "impressions": 605,
+                "ctr": 1.98,
+                "reason": "点击率偏低(1.98%)"
               },
               {
                 "date": "2026-12-21",

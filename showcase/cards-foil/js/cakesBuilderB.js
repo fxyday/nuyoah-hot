@@ -105,18 +105,18 @@ export function buildCakeB(id) {
   const H = 0.68;
 
   switch (id) {
-    // 18. 复古韩式奶油樱桃裱花蛋糕（女生生日预订王）
+    // 18. 复古韩式奶油樱桃裱花蛋糕（饱满立体底部花边 + 珍珠串花环 + 垂坠花结 + 亮红车厘子！）
     case 'c18_korean_lambeth': {
       const side = createButtercreamMaterial('#FAF3E6', { roughness: 0.46 });
       const top = createButtercreamMaterial('#FAF3E6', { roughness: 0.44 });
-      makeCylinderCake(g, R, H, side, top);
-      addShellBorder(g, R * 0.99, 0.03, 24, 0xFAF3E6, 0.72);
-      addPipedRosetteRing(g, R * 0.84, H, 16, 0xFAF3E6, 1.05);
+      makeCylinderCake(g, R, H, side, top, { kind: 'frosted', waveAmp: 0.005 });
+      addShellBorder(g, R, 0.02, 28, 0xFAF3E6, 0.88);
+      addPipedRosetteRing(g, R * 0.84, H, 18, 0xFAF3E6, 1.04);
       addLambethSwags(g, R, H, 8, 0xFAF3E6, 0xE7B0BE);
-      // 8 bright glossy maraschino stemmed cherries on top rosettes + tiny pearl sugar beads
+      // 8 bright glossy maraschino stemmed cherries perched proudly on top rosettes + tiny pearl sugar beads
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
-        addCherry(g, Math.cos(a) * R * 0.62, H + 0.01, Math.sin(a) * R * 0.62, 1.15, false);
+        addCherry(g, Math.cos(a) * R * 0.62, H + 0.02, Math.sin(a) * R * 0.62, 1.24, false);
       }
       const pearlMat = sMat(0xFFFDF8, { roughness: 0.16, metalness: 0.18 });
       for (let i = 0; i < 16; i++) {
@@ -157,25 +157,27 @@ export function buildCakeB(id) {
       return g;
     }
 
-    // 20. 新中式鲜果寿桃低糖蛋糕
+    // 20. 新中式鲜果寿桃低糖蛋糕（饱满立体底部花边 + 3颗粉红寿桃 + 丰盛鲜橙青提草莓环！）
     case 'c20_longevity_peach': {
       const side = createButtercreamMaterial('#FFFBF2', { roughness: 0.46 });
       const top = createButtercreamMaterial('#FFFBF2', { roughness: 0.44 });
-      makeCylinderCake(g, R, H, side, top, { kind: 'frosted' });
-      addShellBorder(g, R * 0.99, 0.02, 32, 0xFFFBF2, 0.72);
-      addPipedRosetteRing(g, R * 0.83, H, 16, 0xFFFBF2, 1.04);
-      addLongevityPeach(g, -0.22, H, 0.06, 1.22, 0.35);
-      addLongevityPeach(g, 0.22, H, 0.10, 1.22, -0.45);
-      addLongevityPeach(g, 0.0, H + 0.01, -0.22, 1.28, 0.08);
-      // Whole plump berries & whole Shine Muscat grapes (ZERO awkward half-fruits!)
-      addStrawberryWhole(g, -0.02, H, 0.42, 1.16, 0.32, 0.1);
-      addStrawberryWhole(g, -0.46, H, -0.18, 1.12, 0.35, 1.2);
-      addStrawberryWhole(g, 0.44, H, -0.12, 1.12, 0.34, -1.1);
-      addShineMuscatWhole(g, -0.34, H + 0.01, 0.28, 1.15, 0.5);
-      addShineMuscatWhole(g, 0.34, H + 0.01, 0.26, 1.15, -0.5);
-      addShineMuscatWhole(g, -0.34, H + 0.01, -0.34, 1.10, 0.8);
-      addShineMuscatWhole(g, 0.34, H + 0.01, -0.32, 1.10, -0.8);
-      addGoldLeafFlake(g, 0.14, H + 0.14, 0.24, 1.15);
+      makeCylinderCake(g, R, H, side, top, { kind: 'frosted', waveAmp: 0.006 });
+      addShellBorder(g, R, 0.02, 28, 0xFFFBF2, 0.88);
+      addPipedRosetteRing(g, R * 0.83, H, 18, 0xFFFBF2, 1.04);
+      addLongevityPeach(g, -0.22, H, 0.08, 1.28, 0.35);
+      addLongevityPeach(g, 0.22, H, 0.10, 1.28, -0.45);
+      addLongevityPeach(g, 0.0, H + 0.02, -0.22, 1.34, 0.08);
+      // Abundant festive fruit medley encircling the 3 longevity peaches (matches Image 6 Left 1:1!)
+      addStrawberryWhole(g, -0.02, H, 0.44, 1.22, 0.32, 0.1);
+      addStrawberryWhole(g, -0.46, H, -0.16, 1.18, 0.35, 1.2);
+      addStrawberryWhole(g, 0.46, H, -0.14, 1.18, 0.34, -1.1);
+      addCitrusSlice(g, -0.34, H + 0.07, -0.34, 1.08, 0.8, false);
+      addCitrusSlice(g, 0.36, H + 0.07, -0.32, 1.08, -0.8, false);
+      addShineMuscatWhole(g, -0.32, H + 0.01, 0.32, 1.18, 0.5);
+      addShineMuscatWhole(g, 0.32, H + 0.01, 0.30, 1.18, -0.5);
+      addShineMuscatWhole(g, -0.48, H + 0.01, 0.12, 1.14, 0.8);
+      addShineMuscatWhole(g, 0.48, H + 0.01, 0.12, 1.14, -0.8);
+      addGoldLeafFlake(g, 0.14, H + 0.16, 0.24, 1.2);
       return g;
     }
 
@@ -239,7 +241,7 @@ export function buildCakeB(id) {
       const side = createButtercreamMaterial('#FCE4EA', { style: 'ombre', topHex: '#F9D6E0', accentHex: '#FFF6F8', roughness: 0.46 });
       const top = createButtercreamMaterial('#FCE6EC', { roughness: 0.44 });
       makeCylinderCake(g, R, H, side, top, { kind: 'frosted' });
-      addShellBorder(g, R * 0.99, 0.02, 32, 0xFCE8EE, 0.68);
+      addShellBorder(g, R, 0.02, 28, 0xFCE8EE, 0.86);
       addPipedRosetteRing(g, R * 0.83, H, 16, 0xFCE8EE, 1.02);
       // Center bouquet of 4 cleanly separated lush multi-petal botanical French garden roses (ZERO tangling — matches cake-v2-24.jpg!)
       addEdibleRose(g, -0.18, H + 0.015, 0.19, 0xE67294, 1.34);
@@ -258,31 +260,30 @@ export function buildCakeB(id) {
       return g;
     }
 
-    // 25. 白桃乌龙鲜果奶油蛋糕
+    // 25. 白桃乌龙鲜果奶油蛋糕（丰盈粉晕白桃扇形叠瓣 + 晶莹琥珀乌龙茶冻！）
     case 'c25_white_peach': {
       const side = createLayeredSideMaterial({ spongeHex: '#F0D8B4', creamHex: '#FDF0EE', fruitType: 'peach', layers: 3, nakedAmount: 0.66 });
       const top = createButtercreamMaterial('#FDECEB', { roughness: 0.44 });
       makeCylinderCake(g, R, H, side, top, { kind: 'naked' });
       addPipedRosetteRing(g, R * 0.84, H, 16, 0xFFF7F5, 1.04);
-      for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * Math.PI * 2;
-        addPeachSlice(g, Math.cos(a) * 0.46, H + 0.055, Math.sin(a) * 0.46, 1.22, -a + Math.PI / 2, 0.28);
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        addPeachSlice(g, Math.cos(a) * 0.45, H + 0.06, Math.sin(a) * 0.45, 1.38, -a + Math.PI / 2, 0.30);
       }
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + 0.35;
-        addPeachSlice(g, Math.cos(a) * 0.24, H + 0.095, Math.sin(a) * 0.24, 1.05, -a + Math.PI / 2, 0.22);
+        addPeachSlice(g, Math.cos(a) * 0.23, H + 0.11, Math.sin(a) * 0.23, 1.24, -a + Math.PI / 2, 0.24);
       }
-      // Softly rounded translucent amber oolong tea jelly drops (ZERO sharp cubes!)
-      const teaMat = sMat(0xC97E34, { roughness: 0.14, clearcoat: 0.88, transparent: true, opacity: 0.84 });
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2 + 0.5;
-        const j = new THREE.Mesh(new THREE.SphereGeometry(0.058, 14, 10), teaMat);
-        j.scale.set(1.15, 0.68, 1.0);
-        j.position.set(Math.cos(a) * 0.13, H + 0.095, Math.sin(a) * 0.13);
+      const teaMat = sMat(0xC97E34, { roughness: 0.12, clearcoat: 0.92, transparent: true, opacity: 0.82 });
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.5;
+        const j = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 10), teaMat);
+        j.scale.set(1.18, 0.70, 1.02);
+        j.position.set(Math.cos(a) * 0.16, H + 0.10, Math.sin(a) * 0.16);
         g.add(j);
       }
-      addMintLeaf(g, 0.04, H + 0.145, 0.06, 1.15, 0.4);
-      addMintLeaf(g, -0.06, H + 0.14, -0.04, 1.05, 2.8);
+      addMintLeaf(g, 0.05, H + 0.155, 0.06, 1.18, 0.4);
+      addMintLeaf(g, -0.06, H + 0.15, -0.04, 1.08, 2.8);
       return g;
     }
 
@@ -398,21 +399,25 @@ export function buildCakeB(id) {
       return g;
     }
 
-    // 29. 炙烤柠檬蛋白霜蛋糕
+    // 29. 炙烤柠檬蛋白霜蛋糕（高耸焦糖炙烤蛋白霜云冠 + 亮黄柠檬凝乳淋面 + 鲜柠檬片！）
     case 'c29_lemon_meringue': {
       const side = createButtercreamMaterial('#F8ECAE', { roughness: 0.46 });
-      const top = createButtercreamMaterial('#F6DA52', { roughness: 0.20 });
+      const top = createButtercreamMaterial('#F6DA52', { roughness: 0.18 });
       makeCylinderCake(g, R, H, side, top, { kind: 'frosted' });
-      addGanacheDripSkirt(g, R, H, 0.26, 0xF5D242, { roughness: 0.16, count: 18 });
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * Math.PI * 2;
-        addTorchedMeringuePeak(g, Math.cos(a) * R * 0.76, H + 0.02, Math.sin(a) * R * 0.76, 1.24);
+      addGanacheDripSkirt(g, R, H, 0.28, 0xF5D242, { roughness: 0.14, count: 20 });
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        addTorchedMeringuePeak(g, Math.cos(a) * R * 0.78, H + 0.02, Math.sin(a) * R * 0.78, 1.32);
+      }
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + 0.3;
+        addTorchedMeringuePeak(g, Math.cos(a) * 0.28, H + 0.03, Math.sin(a) * 0.28, 1.18);
       }
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * Math.PI * 2 + 0.4;
-        addCitrusSlice(g, Math.cos(a) * 0.34, H + 0.065, Math.sin(a) * 0.34, 1.12, a, false);
+        addCitrusSlice(g, Math.cos(a) * 0.46, H + 0.09, Math.sin(a) * 0.46, 1.18, a, false);
       }
-      addMintLeaf(g, 0.04, H + 0.06, 0.12, 1.18, 0.5);
+      addMintLeaf(g, 0.04, H + 0.12, 0.14, 1.22, 0.5);
       return g;
     }
 
@@ -466,36 +471,49 @@ export function buildCakeB(id) {
       return g;
     }
 
-    // 33. 伯爵红茶无花果奶油蛋糕
+    // 33. 伯爵红茶无花果奶油蛋糕（1:1 复刻设计图：细茶末伯爵奶茶抹面 + 同色茶奶油裱花 + 7瓣大块四分切红籽无花果正对镜头！）
     case 'c33_earlgrey_fig': {
-      const side = createButtercreamMaterial('#EFE2D2', { style: 'earlgrey', accentHex: '#6E523A', roughness: 0.50 });
-      const top = createButtercreamMaterial('#EFE2D2', { style: 'earlgrey', accentHex: '#6E523A', roughness: 0.48 });
-      makeCylinderCake(g, R, H, side, top, { kind: 'frosted' });
-      addPipedRosetteRing(g, R * 0.83, H, 16, 0xF5EAE0, 0.98);
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        addFigWedge(g, Math.cos(a) * 0.38, H, Math.sin(a) * 0.38, 1.12, -a + Math.PI / 2);
-      }
-      addFigWedge(g, 0, H + 0.03, 0, 1.18, 0.4);
-      addRosemarySprig(g, 0.24, H + 0.04, -0.22, 1.08, 0.8);
-      addGoldLeafFlake(g, -0.14, H + 0.15, 0.12, 1.1);
+      const side = createButtercreamMaterial('#DFD0BE', { style: 'earlgrey', accentHex: '#6A4E36', wavy: false, roughness: 0.54 });
+      const top = createButtercreamMaterial('#DFD0BE', { style: 'earlgrey', accentHex: '#6A4E36', wavy: false, roughness: 0.50 });
+      makeCylinderCake(g, R, H, side, top, { kind: 'frosted', waveAmp: 0.0015 });
+      // Matching warm Earl Grey milk-tea star-tip rosettes (18 tight plump rosettes — matches Image 2 Left!)
+      addPipedRosetteRing(g, R * 0.83, H, 18, 0xDFCEBA, 1.02);
+      // 7 generous dramatic overlapping fresh quartered ruby-seeded fig wedges angled so EVERY broad ruby cut face gleams toward camera (matches Image 2 Left 1:1!)
+      const figLayout = [
+        [-0.32,  0.16, 1.32, 2.55, 0.44],
+        [-0.04,  0.34, 1.38, 3.12, 0.46],
+        [ 0.30,  0.18, 1.34, 3.72, 0.44],
+        [ 0.28, -0.18, 1.28, 4.35, 0.48],
+        [-0.10, -0.26, 1.28, 3.20, 0.42],
+        [-0.34, -0.10, 1.26, 2.15, 0.48],
+        [ 0.04,  0.04, 1.38, 3.40, 0.36]
+      ];
+      figLayout.forEach(([fx, fz, sc, ry, lean], idx) => {
+        addFigWedge(g, fx, H + (idx === 6 ? 0.042 : 0.004), fz, sc, ry, lean);
+      });
+      addRosemarySprig(g, 0.20, H + 0.09, 0.04, 1.32, 0.55);
+      addRosemarySprig(g, -0.16, H + 0.08, -0.06, 1.15, 2.45);
+      addGoldLeafFlake(g, 0.06, H + 0.20, 0.14, 1.2);
       return g;
     }
 
-    // 34. 香橙黑巧慕斯蛋糕
+    // 34. 香橙黑巧慕斯蛋糕（丰盈重叠糖渍香橙片冠 + 黑巧卷花 + 迷迭香！）
     case 'c34_orange_choco': {
       const side = createButtercreamMaterial('#5A3322', { wavy: false, roughness: 0.26 });
       const top = createButtercreamMaterial('#492618', { wavy: false, roughness: 0.15 });
       makeCylinderCake(g, R, H * 0.94, side, top, { kind: 'smooth' });
       const yT = H * 0.94;
-      addGanacheDripSkirt(g, R, yT, 0.30, 0x432114, { roughness: 0.12, count: 18 });
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        addCitrusSlice(g, Math.cos(a) * 0.44, yT + 0.05, Math.sin(a) * 0.44, 1.24, a, false);
+      addGanacheDripSkirt(g, R, yT, 0.30, 0x432114, { roughness: 0.12, count: 20 });
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        addCitrusSlice(g, Math.cos(a) * 0.42, yT + 0.055, Math.sin(a) * 0.42, 1.32, a, false);
       }
-      addPipedRosetteRing(g, R * 0.78, yT + 0.02, 12, 0x764632, 0.98);
-      addChocolateCurl(g, 0, yT + 0.09, 0.08, 1.0, 0.3, 0.8, 0.2, 0x643826);
-      addRosemarySprig(g, -0.15, yT + 0.05, 0.14, 0.98, 1.5);
+      addPipedRosetteRing(g, R * 0.80, yT + 0.02, 14, 0x764632, 0.98);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + 0.3;
+        addChocolateCurl(g, Math.cos(a) * 0.18, yT + 0.09, Math.sin(a) * 0.18, 0.88, 0.35, a + 0.6, 0.2, 0x643826);
+      }
+      addRosemarySprig(g, -0.14, yT + 0.06, 0.14, 1.08, 1.5);
       return g;
     }
 

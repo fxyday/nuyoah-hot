@@ -197,23 +197,23 @@ export function buildCakeA(id) {
       return g;
     }
 
-    // 07. 芋泥肉松麻薯奶油蛋糕（中间高凸弯折芋泥丝带 + 紫芋泥巢托举扑粉白麻薯 + 海苔肉松围边！）
+    // 07. 芋泥肉松麻薯奶油蛋糕（极薄 7 折压纹芋泥丝带 + 细紫芋泥巢托举扑粉麻薯 + 浓密酥松海苔肉松围边！）
     case 'c07_taro_mochi': {
       const side = createButtercreamMaterial('#CBB2CF', { roughness: 0.54 });
       const top = createButtercreamMaterial('#D3BCD6', { roughness: 0.50 });
-      makeCylinderCake(g, R, H, side, top, { kind: 'frosted' });
-      addCrumbleRim(g, R, 0.02, 0.34, [0xD69A4C, 0xBC7E34, 0xE6B468, 0x324B2C], 240);
-      // Prominent S-folded pleated purple taro puree ribbons across center (matches user Image 2!)
-      addTaroRibbons(g, H, 0.42, 0xB68EC4);
+      makeCylinderCake(g, R, H, side, top, { kind: 'frosted', waveAmp: 0.008 });
+      addCrumbleRim(g, R, 0.02, 0.34, [0xD69A4C, 0xBC7E34, 0xE6B468, 0x2F492A], 290);
+      // Ultra-delicate thin 7-fold silk-pleated purple taro ribbon across center (matches Image 5 Left 1:1!)
+      addTaroRibbons(g, H, 0.45, 0xB890C6);
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
-        const mx = Math.cos(a) * R * 0.68;
-        const mz = Math.sin(a) * R * 0.68;
-        // Coiled ribbed purple taro nest cradling each soft flour-dusted mochi cushion!
-        addTaroMochiNest(g, mx, H, mz, 0xB68EC4);
-        addMochiBall(g, mx, H + 0.024, mz, 0.098, 0xFAF6EE);
+        const mx = Math.cos(a) * R * 0.67;
+        const mz = Math.sin(a) * R * 0.67;
+        // Delicate thin fluted purple taro cradle under each snowy flour-dusted mochi cushion!
+        addTaroMochiNest(g, mx, H, mz, 0xB890C6);
+        addMochiBall(g, mx, H + 0.016, mz, 0.102, 0xFAF6EE);
         const a2 = a + Math.PI / 8;
-        addPipedRosette(g, Math.cos(a2) * R * 0.80, H, Math.sin(a2) * R * 0.80, 0xFFFBF0, 1.06);
+        addPipedRosette(g, Math.cos(a2) * R * 0.80, H, Math.sin(a2) * R * 0.80, 0xFFFBF0, 1.04);
       }
       return g;
     }
@@ -376,24 +376,30 @@ export function buildCakeA(id) {
       return g;
     }
 
-    // 12. 经典红丝绒奶油芝士蛋糕
+    // 12. 经典红丝绒奶油芝士蛋糕（浓密丝绒绯红蛋糕碎环 + 饱满红颜草莓冠！）
     case 'c12_red_velvet': {
       const side = createLayeredSideMaterial({ spongeHex: '#821B24', creamHex: '#FFFDF8', fruitType: 'none', layers: 3, nakedAmount: 0.66, crumbHex: '#7A161F' });
       const top = createButtercreamMaterial('#FFFDF8', { roughness: 0.46 });
       makeCylinderCake(g, R, H, side, top, { kind: 'naked' });
-      addCrumbleRim(g, R, 0.02, 0.18, [0x7E1720, 0x99242E, 0x631118], 165);
+      addCrumbleRim(g, R, 0.02, 0.20, [0x7E1720, 0x99242E, 0x631118], 200);
       addPipedRosetteRing(g, R * 0.83, H, 16, 0xFFFDF8, 1.04);
-      for (let i = 0; i < 75; i++) {
-        const a = i * 2.399;
-        const d = Math.sqrt(i / 75) * 0.54;
-        const c = new THREE.Mesh(new THREE.DodecahedronGeometry(0.020 + (i % 3) * 0.006, 0), sMat(0x881A24, { roughness: 0.86 }));
-        c.position.set(Math.cos(a) * d, H + 0.015, Math.sin(a) * d);
+      // Lush dense velvety crimson sponge-crumb ring bed across top!
+      const cMats = [sMat(0x881A24, { roughness: 0.88 }), sMat(0x9E2430, { roughness: 0.86 }), sMat(0x6E121A, { roughness: 0.90 })];
+      const cGeo = new THREE.DodecahedronGeometry(0.024, 0);
+      for (let i = 0; i < 140; i++) {
+        const a = i * 2.39996;
+        const d = 0.14 + Math.sqrt((i + 0.5) / 140) * 0.44;
+        const c = new THREE.Mesh(cGeo, cMats[i % 3]);
+        c.scale.set(0.75 + (i % 4) * 0.22, 0.45 + (i % 3) * 0.18, 0.72 + ((i + 1) % 3) * 0.22);
+        c.position.set(Math.cos(a) * d, H + 0.016, Math.sin(a) * d);
+        c.rotation.set(i * 1.1, a, i * 0.7);
         g.add(c);
       }
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + 0.35;
-        addStrawberryWhole(g, Math.cos(a) * 0.36, H + 0.01, Math.sin(a) * 0.36, 1.18, 0.28, -a);
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2 + 0.35;
+        addStrawberryWhole(g, Math.cos(a) * 0.36, H + 0.015, Math.sin(a) * 0.36, 1.24, 0.30, -a);
       }
+      addStrawberryWhole(g, 0, H + 0.03, 0.06, 1.28, 0.12, 0.3);
       return g;
     }
 
@@ -446,7 +452,7 @@ export function buildCakeA(id) {
       const side = createButtercreamMaterial('#FFFDF7', { roughness: 0.46 });
       const top = createButtercreamMaterial('#FFFDF7', { roughness: 0.44 });
       makeCylinderCake(g, R, H, side, top, { kind: 'frosted' });
-      addShellBorder(g, R * 0.99, 0.02, 32, 0xFFFBF0, 0.72);
+      addShellBorder(g, R, 0.02, 28, 0xFFFBF0, 0.86);
       addPipedRosetteRing(g, R * 0.83, H, 16, 0xFFFBF0, 1.06);
       for (let i = 0; i < 13; i++) {
         const a = (i / 13) * Math.PI * 2;

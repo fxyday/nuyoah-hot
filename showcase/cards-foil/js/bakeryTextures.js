@@ -179,18 +179,26 @@ export function createButtercreamMaterial(baseHex, opts = {}) {
     }
   }
 
-  // Flecks for Cookie / Sesame / Earl Grey / Pistachio / Matcha
+  // Flecks for Cookie / Sesame / Earl Grey / Pistachio / Matcha (aspect-corrected on 512x256 cylinder wrap -> crisp round tea specks, ZERO stretched dashes!)
   if (style === 'flecked' || style === 'sesame' || style === 'earlgrey') {
-    const count = style === 'sesame' ? 1500 : 820;
+    const count = style === 'sesame' ? 1500 : style === 'earlgrey' ? 1400 : 820;
     for (let i = 0; i < count; i++) {
       const x = rand() * w;
       const y = rand() * h;
-      const r = 0.7 + rand() * (style === 'flecked' ? 2.6 : 1.7);
+      const r = style === 'earlgrey'
+        ? (0.65 + rand() * 1.15)
+        : (0.7 + rand() * (style === 'flecked' ? 2.4 : 1.6));
+      const rx = style === 'earlgrey' ? r * 0.42 : r * 0.65;
+      const ry = style === 'earlgrey' ? r * 1.35 : r * 1.10;
       ctx.fillStyle = accentHex;
-      ctx.globalAlpha = 0.45 + rand() * 0.45;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = style === 'earlgrey' ? (0.32 + rand() * 0.36) : (0.45 + rand() * 0.45);
+      for (const ox of [-w, 0, w]) {
+        const xx = x + ox;
+        if (xx + rx < 0 || xx - rx > w) continue;
+        ctx.beginPath();
+        ctx.ellipse(xx, y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
   }
@@ -597,42 +605,42 @@ export function createFruitCutTexture(type) {
   const rand = seededRand(type.split('').reduce((a, ch) => a * 37 + ch.charCodeAt(0), 19));
 
   if (type === 'strawberry') {
-    // Rich photorealistic halved strawberry cross-section (deep ruby rim -> coral flesh -> marbled white core + juicy vascular rays)
-    const g = ctx.createRadialGradient(256, 268, 22, 256, 260, 248);
-    g.addColorStop(0, '#FFF8F7');
-    g.addColorStop(0.24, '#FCE4E5');
-    g.addColorStop(0.46, '#F29DA4');
-    g.addColorStop(0.72, '#D92635');
-    g.addColorStop(0.92, '#B61422');
-    g.addColorStop(1, '#8F0C18');
+    // V8 Rich juicy all-crimson ripe Hongyan strawberry cross-section (ZERO ugly chalky white core — translucent ruby-red flesh with delicate rosy vascular threads!)
+    const g = ctx.createRadialGradient(256, 266, 16, 256, 256, 252);
+    g.addColorStop(0.0, '#EB6E7B');
+    g.addColorStop(0.22, '#DE3E4E');
+    g.addColorStop(0.50, '#CA1E2E');
+    g.addColorStop(0.78, '#AE1220');
+    g.addColorStop(0.94, '#920B17');
+    g.addColorStop(1.0, '#780812');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 512, 512);
 
-    // Subtle moist pink-red center heart pocket
-    ctx.fillStyle = 'rgba(218, 72, 86, 0.28)';
+    // Subtle juicy translucent ruby heart pocket (warm coral-crimson, NOT white!)
+    ctx.fillStyle = 'rgba(244, 118, 128, 0.34)';
     ctx.beginPath();
-    ctx.ellipse(256, 286, 36, 54, 0, 0, Math.PI * 2);
+    ctx.ellipse(256, 276, 40, 56, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Organic radiating pale vascular fibers from core toward skin
-    for (let i = 0; i < 22; i++) {
-      const a = (i / 22) * Math.PI * 2 + (rand() - 0.5) * 0.12;
-      const len = 120 + rand() * 75;
-      ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,244,244,0.52)' : 'rgba(246,178,184,0.40)';
-      ctx.lineWidth = 2.5 + rand() * 3.5;
+    // Delicate fine coral-rose vascular juice fibers radiating outward
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2 + (rand() - 0.5) * 0.10;
+      const len = 115 + rand() * 88;
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(248, 138, 148, 0.36)' : 'rgba(232, 92, 106, 0.32)';
+      ctx.lineWidth = 1.8 + rand() * 2.4;
       ctx.beginPath();
-      ctx.moveTo(256 + Math.cos(a) * 28, 268 + Math.sin(a) * 32);
+      ctx.moveTo(256 + Math.cos(a) * 18, 268 + Math.sin(a) * 22);
       ctx.quadraticCurveTo(
-        256 + Math.cos(a + 0.12) * len * 0.6,
-        268 + Math.sin(a + 0.12) * len * 0.6,
+        256 + Math.cos(a + 0.12) * len * 0.58,
+        268 + Math.sin(a + 0.12) * len * 0.58,
         256 + Math.cos(a) * len,
         268 + Math.sin(a) * len
       );
       ctx.stroke();
     }
-    // Fine juicy cellular sparkle micro-grain
-    for (let i = 0; i < 900; i++) {
-      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(140,12,24,0.10)';
+    // Fine glistening ruby cellular micro-texture
+    for (let i = 0; i < 1400; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255, 165, 170, 0.14)' : 'rgba(110, 6, 16, 0.16)';
       ctx.fillRect(rand() * 512, rand() * 512, 2 + rand() * 3, 2 + rand() * 3);
     }
   } else if (type === 'strawberry_skin') {
@@ -906,22 +914,62 @@ export function createFruitCutTexture(type) {
       ctx.fill();
     }
   } else if (type === 'fig') {
-    const g = ctx.createRadialGradient(256, 278, 18, 256, 260, 244);
-    g.addColorStop(0, '#961935');
-    g.addColorStop(0.56, '#C83F5C');
-    g.addColorStop(0.76, '#E89098');
-    g.addColorStop(0.88, '#F6E7D4');
-    g.addColorStop(1, '#582848');
+    // V8 Ultra-detailed quartered fresh fig wedge cross-section (u=0 -> inner ruby seed cavity, u=1 -> thin cream pith & plum-green outer skin!)
+    const g = ctx.createLinearGradient(0, 256, 512, 256);
+    g.addColorStop(0.0, '#7A1228');
+    g.addColorStop(0.26, '#A8223E');
+    g.addColorStop(0.56, '#C83B54');
+    g.addColorStop(0.74, '#DF7682');
+    g.addColorStop(0.84, '#F5E6CE');
+    g.addColorStop(0.92, '#EFE2C6');
+    g.addColorStop(0.96, '#7C8644');
+    g.addColorStop(1.0, '#4E243C');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 512, 512);
-    // Juicy crimson seed filaments
-    for (let i = 0; i < 130; i++) {
-      const a = rand() * Math.PI * 2;
-      const d = 16 + rand() * 145;
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,224,178,0.82)' : 'rgba(125,18,40,0.65)';
+    // Dense juicy radiating crimson fig drupelet filaments & glistening golden-amber seeds!
+    for (let i = 0; i < 340; i++) {
+      const fx = 16 + rand() * 340;
+      const fy = 24 + rand() * 464;
+      const ang = (rand() - 0.5) * 0.7;
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(110, 12, 30, 0.52)' : 'rgba(218, 62, 86, 0.44)';
       ctx.beginPath();
-      ctx.ellipse(256 + Math.cos(a) * d, 272 + Math.sin(a) * d, 4.5, 2.8, a, 0, Math.PI * 2);
+      ctx.ellipse(fx, fy, 11 + rand() * 14, 3.2 + rand() * 3.5, ang, 0, Math.PI * 2);
       ctx.fill();
+    }
+    for (let i = 0; i < 240; i++) {
+      const sx = 24 + rand() * 320;
+      const sy = 36 + rand() * 440;
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 224, 162, 0.88)' : 'rgba(246, 178, 134, 0.82)';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 3.6, 2.2, rand() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Delicate pale cream pith cellular rim near skin
+    for (let i = 0; i < 180; i++) {
+      ctx.fillStyle = 'rgba(255, 248, 232, 0.35)';
+      ctx.beginPath();
+      ctx.arc(415 + rand() * 58, rand() * 512, 2 + rand() * 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (type === 'fig_skin') {
+    // Realistic ripe Turkish black-mission / green-blush fig outer skin (olive-green neck grading to dusky plum-violet belly!)
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0.0, '#7B8A42');
+    g.addColorStop(0.24, '#8A7648');
+    g.addColorStop(0.52, '#6A3648');
+    g.addColorStop(0.84, '#4C2038');
+    g.addColorStop(1.0, '#3D182E');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    // Fine vertical botanical fig skin striations & dusty waxy bloom
+    for (let i = 0; i < 220; i++) {
+      const x = rand() * 512;
+      ctx.strokeStyle = rand() > 0.5 ? 'rgba(138, 152, 82, 0.16)' : 'rgba(52, 18, 36, 0.22)';
+      ctx.lineWidth = 1.5 + rand() * 3.0;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + (rand() - 0.5) * 18, 512);
+      ctx.stroke();
     }
   } else if (type === 'orange' || type === 'grapefruit') {
     const isPink = type === 'grapefruit';

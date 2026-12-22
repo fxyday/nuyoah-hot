@@ -15,7 +15,9 @@ const WARMUP_LEDGER_PATH = path.join(__dirname, 'toutiao-warmup-ledger.json');
 // On-topic vertical matchers: Weather + Clean Sports (matches account positioning!)
 const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|低温|零下|℃|预警|气象|霜冻|湿冷|回暖|积雪|大雾|暴风雪|冰雪|严寒|供暖|台风|高温|沙尘|雷暴|冰雹|初雪|气温|晴朗/;
 const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意甲|世界杯|亚冠|国足|男篮|女篮|男排|女排|排球|乒乓球|国乒|WTT|羽毛球|国羽|网球|大满贯|澳网|法网|温网|美网|斯诺克|F1|赛车|田径|马拉松|游泳|跳水|体操|短道速滑|花样滑冰|滑雪|冬奥|奥运|全运会|世锦赛|总决赛|季后赛|常规赛|联赛|夺冠|绝杀|逆转|湖人|勇士|火箭队|掘金|凯尔特人|快船|詹姆斯|库里|杜兰特|约基奇|杨瀚森|郭艾伦|周琦|王楚钦|孙颖莎|樊振东|马龙|陈梦|林诗栋|郑钦文|丁俊晖|赵心童|梅西|C罗|姆巴佩|哈兰德|全红婵|潘展乐|赛程|战报|比分/;
-const OFF_TOPIC_HARD_BLOCK_RE = /违法|违规经营|舞池|包厢|查处|警方|公安|法院|检察|判刑|拘留|抓获|身亡|坠亡|命案|火灾|车祸|军事|航母|导弹|战机|美军|俄乌|外交|总统|总理|关税|制裁|反腐|落马|被查|股市|A股|涨停|跌停|明星|离婚|出轨|塌房|手游|彩票|赌球/;
+const LIFE_TRAVEL_RE = /高铁|火车|春运|高速|自驾|地铁|景区|古镇|滑雪场|冰雪大世界|旅游|出游|徒步|露营|取暖|地暖|暖气|冬至|元旦|跨年|春节|年货|长白山|黄山|泰山|三亚|大理|丽江/;
+const TECH_AUTO_RE = /华为|小米|苹果|iPhone|鸿蒙|手机|电脑|芯片|人工智能|大模型|机器人|新能源车|电动车|充电桩|续航|固态电池|智驾|航天|空间站|卫星|科普/;
+const OFF_TOPIC_HARD_BLOCK_RE = /违法|违规经营|舞池|包厢|查处|警方|公安|法院|检察|判刑|拘留|抓获|身亡|坠亡|命案|火灾|车祸|军事|航母|导弹|战机|美军|俄军|乌军|温压弹|俄乌|外交|总统|总理|关税|制裁|反腐|落马|被查|股市|A股|涨停|跌停|明星|离婚|出轨|塌房|手游|彩票|赌球/;
 
 const SEARCH_SEEDS = [
   { topic: 'weather', q: '全国天气预报 降温 降雪 视频' },
@@ -58,12 +60,16 @@ function parseArgs(argv) {
   return out;
 }
 
+let ACTIVE_ACCOUNT_VERTICALS = ['weather', 'sports'];
+
 function classifyTitle(title) {
   const t = String(title || '').trim();
   if (!t) return 'unknown';
   if (OFF_TOPIC_HARD_BLOCK_RE.test(t)) return 'off_topic';
-  if (WEATHER_RE.test(t)) return 'weather';
-  if (SPORTS_RE.test(t)) return 'sports';
+  if (ACTIVE_ACCOUNT_VERTICALS.includes('weather') && WEATHER_RE.test(t)) return 'weather';
+  if (ACTIVE_ACCOUNT_VERTICALS.includes('sports') && SPORTS_RE.test(t)) return 'sports';
+  if (ACTIVE_ACCOUNT_VERTICALS.includes('life_travel') && LIFE_TRAVEL_RE.test(t)) return 'weather';
+  if (ACTIVE_ACCOUNT_VERTICALS.includes('tech_auto') && TECH_AUTO_RE.test(t)) return 'weather';
   return 'off_topic';
 }
 
@@ -209,6 +215,9 @@ async function main() {
   if (!acc || acc.status !== 'active') {
     console.log(JSON.stringify({ ok: false, error: `ACCOUNT_NOT_ACTIVE:${accountId}` }));
     process.exit(1);
+  }
+  if (Array.isArray(acc.verticals) && acc.verticals.length) {
+    ACTIVE_ACCOUNT_VERTICALS = acc.verticals;
   }
 
   const profileDir = path.join(__dirname, acc.profileDir || '.chrome-profile-toutiao');

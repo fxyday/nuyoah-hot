@@ -23,7 +23,10 @@ const LEARNING_PROFILES_PATH = path.join(__dirname, 'account-learning-profiles.j
 const SPORTS_SENSITIVE_RE = /假球|赌球|博彩|足彩|体彩|竞彩|胜负彩|任九|任9|平手盘|半球盘|让球|盘口|赔率|大小球|单选|复式|稳胆|胆材|大乐透|双色球|买球|下注|庄家|禁赛|兴奋剂|药检|被查|严查|带走|落马|受贿|行贿|打架|斗殴|出轨|离婚|家暴|嫖娼|拘留|判刑|辱华|台独|港独|国籍争议|政治|外交|抗议|罢赛|退赛风波|骂战|互撕/;
 
 const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|寒冬|暖冬|低温|零下|℃|(?:气象|暴雪|寒潮|大风|大雾|结冰|低温|寒冷|霜冻|暴雨|台风|高温)预警|气象|霜冻|湿冷|回暖|积雪|停课|停运|高速封闭|大雾|暴风雪|冰雪|严寒|供暖|防冻|台风|高温|干旱|沙尘|强对流|雷暴|冰雹|追雪|看雪|初雪|气温|强降雨|晴朗/;
-const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意甲|世界杯|亚冠|国足|男篮|女篮|男排|女排|排球|乒乓球|国乒|WTT|羽毛球|国羽|网球|大满贯|澳网|法网|温网|美网|斯诺克|台球|F1|赛车|田径|马拉松|游泳|跳水|体操|短道速滑|花样滑冰|滑雪|冬奥|奥运|全运会|亚运会|世锦赛|总决赛|季后赛|常规赛|决赛|半决赛|联赛|夺冠|爆冷|绝杀|逆转|主教练|球星|得分|篮板|助攻|三分|湖人|勇士|火箭队|休斯敦火箭|掘金|凯尔特人|快船|雄鹿|独行侠|太阳队|雷霆|马刺|尼克斯|热火|詹姆斯|库里|杜兰特|约基奇|东契奇|文班亚马|哈登|威少|杨瀚森|崔永熙|易建联|郭艾伦|周琦|王楚钦|孙颖莎|樊振东|马龙|陈梦|林诗栋|郑钦文|丁俊晖|赵心童|奥沙利文|梅西|C罗|姆巴佩|哈兰德|武磊|朱婷|李盈莹|全红婵|潘展乐|苏炳添|赛程|战报|比分|锦标赛|公开赛/;
+const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意甲|世界杯|亚冠|国足|男篮|女篮|男排|女排|排球|乒乓球|国乒|WTT|羽毛球|国羽|网球|大满贯|澳网|法网|温网|美网|斯诺克|F1|赛车|田径|马拉松|游泳|跳水|体操|短道速滑|花样滑冰|滑雪|冬奥|奥运|全运会|亚运会|世锦赛|总决赛|季后赛|常规赛|决赛|半决赛|联赛|夺冠|爆冷|绝杀|逆转|主教练|球星|得分|篮板|助攻|三分|湖人|勇士|火箭队|休斯敦火箭|掘金|凯尔特人|快船|雄鹿|独行侠|太阳队|雷霆|马刺|尼克斯|热火|詹姆斯|库里|杜兰特|约基奇|东契奇|文班亚马|哈登|威少|杨瀚森|崔永熙|易建联|郭艾伦|周琦|王楚钦|孙颖莎|樊振东|马龙|陈梦|林诗栋|郑钦文|丁俊晖|赵心童|奥沙利文|梅西|C罗|姆巴佩|哈兰德|武磊|朱婷|李盈莹|全红婵|潘展乐|苏炳添|赛程|战报|比分|锦标赛|公开赛/;
+// Safe non-sensitive vertical hot topics (ONLY personal users, >=5,000 TRUE reads, ZERO politics/military/crime/celeb/stocks/gambling/medical!)
+const SAFE_LIFE_TRAVEL_RE = /高铁|火车|春运|高速|自驾|地铁|航班|机场|景区|古镇|滑雪场|冰雪大世界|公园|博物馆|旅游|出游|徒步|露营|取暖|地暖|暖气|电费|水费|物业|快递|外卖|家电|空调|羽绒服|保暖|除湿|除霜|防冻|元旦|跨年|春节|年货|故宫|西湖|长白山|尔滨|哈尔滨冰雪|黄山|泰山|三亚|大理|丽江/;
+const SAFE_TECH_AUTO_RE = /华为|小米|苹果|iPhone|鸿蒙|安卓|手机|电脑|芯片|人工智能|AI模型|大模型|机器人|新能源车|电动车|充电桩|续航|电池|固态电池|智驾|自动驾驶|高铁技术|航天|空间站|卫星|探测器|天文|流星雨|日食|月食|望远镜|科普|无人机|单反|相机|路由器|宽带/;
 // Strictly allow ONLY weather forecast & sports events; HARD-BLOCK all political/policy/legal/sensitive/financial/gossip content!
 const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人大|中央|省委|市委|厅长|局长|市长|省长|县长|书记|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪|违法|外交|外交部|使馆|中方|美方|特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|温压弹|齐射|炮击|坦克|轰炸|前线|战场|火炮|防空|战事|袭击|历史观|火箭军|军队|军演|开战|干掉|航母|导弹|战机|核武|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|韩国总统|日本自卫队|高市|日官员|菲律宾|南海|台海|台湾|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉|维和|联合国|北约|欧盟|关税|制裁|贸易战|换届|监狱|坐牢|刑拘|洗钱|诈骗|电诈|报警|警方|公安局|检察院|法院|起诉|判刑|断骨|针头|阻断药|问题猪肉|12345|公转私|医保|社保|养老金|延迟退休|房贷|房价|楼市|以旧换新|存款|银行|储户|利率|车船税|股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|霍震霆|霍启刚|郭晶晶|游戏|手游|王者荣耀|原神|穿搭推荐|星座|运势|算命|彩票|双色球|冷链|产业园|招商引资|签约仪式|入驻|晶圆|稀土|GDP|毕业生|失业率|常住人口|氨氯地平|降压药|吃药|\d{3,}度高温/;
 const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|作品声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究|\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})[:：]?/;
@@ -300,7 +303,7 @@ function buildFaithfulBodyFromSource(rawText, sourceTitle, sourceName, province)
   return finalBody;
 }
 
-const WEATHER_FOOD_NOISE_RE = /菜谱|食谱|家宴|吃饺子|吃羊肉|炖三肉|美食|狗肉|牛肉|羊肉|猪肉|煲汤|进补|食补|最补|种菜|血管|血脂|血糖|养胃|护肝|脾胃|长寿|冬至吃|入冬吃|清肝明目|润肠通便|补钙|菜贩子|比亚迪|汽车|早市|俄罗斯|旅游攻略|民宿|酒店|甲流|流感|中医|发痒|癌症|肿瘤|糖尿病|高血压|降压药|养生|体检|医院/;
+const WEATHER_FOOD_NOISE_RE = /菜谱|食谱|家宴|吃饺子|吃羊肉|炖三肉|美食|狗肉|牛肉|羊肉|猪肉|煲汤|进补|食补|最补|种菜|血管|血脂|血糖|养胃|护肝|脾胃|长寿|冬至吃|入冬吃|清肝明目|润肠通便|补钙|菜贩子|比亚迪|汽车|早市|俄罗斯|旅游攻略|民宿|酒店|甲流|流感|中医|发痒|癌症|肿瘤|糖尿病|高血压|降压药|养生|体检|医院|祝福语|问候语|祝福别只会说|早餐吃|中老年|吃这\d+种|多吃这/;
 
 // ===== V9 ANTI-ZERO-IMPRESSION ORIGINALITY ENGINE =====
 // 1. Measure real 6-gram Jaccard similarity against raw source text (stops verbatim copy-paste!)
@@ -416,8 +419,13 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
     titles.push(t);
   }
   if (!titles.length) {
-    const fb = trimToTitleLen(`${c0}，${c1}，本场${topicTag || '赛事'}走势清晰`, 27);
-    titles.push(fb.length >= 15 ? fb : trimToTitleLen(`${topicTag || '体坛'}动态：${c0}，${c1}`, 27));
+    const cleanSrc = trimToTitleLen(srcTitle.replace(/[!！]/g, '，'), 29);
+    if (isValidCompleteTitle(cleanSrc)) {
+      titles.push(cleanSrc);
+    } else {
+      const fb = trimToTitleLen(`${c0.length >= 6 ? c0 : `${topicTag || '焦点赛事'}最新赛况出炉`}，${c1.length >= 6 ? c1 : '本场攻防走势与关键数据梳理'}`, 29);
+      titles.push(isValidCompleteTitle(fb) ? fb : `${topicTag || '热点赛事'}赛场走势清晰，关键节点表现引发球迷关注`);
+    }
   }
 
   const paras = splitToAtLeastThreeParas(
@@ -437,7 +445,69 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
   ];
   const body = [...rwParas, closeOpts[seed % closeOpts.length]].join('\n\n');
   const overlap = calcNgramJaccard(body, cleanBaseBody);
-  const vObj = { key: 'sports_v1', label: '体育万读补位版', paraOrder: '0-1-2', title: titles[0], titles, body, sourceOverlap: overlap };
+  const vObj = { key: 'sports_v1', label: '体育热文二创版', paraOrder: '0-1-2', title: titles[0], titles, body, sourceOverlap: overlap };
+  return { titles, body, rewriteVersions: [vObj], sourceOverlap: overlap };
+}
+
+// Dedicated clean 2nd-creation engine for non-sports safe verticals (life_travel / tech_auto):
+// ZERO sports vocabulary (no 球队/赛况/球迷!), 100% grounded in source clauses, every clause >= 6 chars & complete!
+function buildExtraVerticalContent(item, cleanBaseBody, topicTag, batchUsedOpeners, batchUsedTitles) {
+  const srcTitle = String(item.title || '')
+    .replace(/【[^】]*】/g, '')
+    .replace(/^(?:爆|重磅|突发|刚刚|最新|官宣|炸裂|大消息|快讯)[！!：:\s]*/g, '')
+    .trim();
+  const clauses = srcTitle
+    .replace(/[|｜]/g, '，')
+    .split(/[！!？?，,。：:；;\s]+/)
+    .map(c => c.replace(/[+＋\/\-]+$/, '').trim())
+    .filter(c => c.length >= 6 && c.length <= 22);
+  const c0 = clauses[0] || '';
+  const c1 = clauses[1] || '';
+  const c2 = clauses[2] || '';
+  const seed = hashSeedInt(item.id || srcTitle);
+  const tagLabel = topicTag || '生活热点';
+
+  const bodyLead = String(cleanBaseBody || '')
+    .split(/[。！？\n]+/)
+    .map(s => s.trim())
+    .find(s => s.length >= 8 && s.length <= 16) || '';
+
+  const rawCands = [
+    c0 && c1 ? `${c0}，${c1}` : '',
+    c0 && c2 ? `${c0}，${c2}` : '',
+    srcTitle.replace(/[!！]/g, '，'),
+    c0 && bodyLead ? `${c0}，${bodyLead}` : '',
+    c0 ? `${c0}，背后原因与实用细节一次讲清` : '',
+    c1 ? `${tagLabel}关注：${c1}，这些细节值得提前了解` : '',
+  ].filter(Boolean);
+
+  const titles = [];
+  for (const raw of rawCands) {
+    if (titles.length >= 3) break;
+    const t = trimToTitleLen(raw.replace(/[!！]/g, '，'), 29);
+    if (!isValidCompleteTitle(t)) continue;
+    if (CLICKBAIT_TITLE_RE.test(t)) continue;
+    const op4 = t.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
+    if (titles.length === 0 && op4.length >= 4 && batchUsedOpeners.has(op4)) continue;
+    if (titles.some(u => u === t || titleSimilarity(u, t) >= 0.62)) continue;
+    if (titles.length === 0 && batchUsedTitles.some(u => titleSimilarity(u, t) >= 0.45)) continue;
+    titles.push(t);
+  }
+  if (!titles.length) {
+    const cleanSrc = trimToTitleLen(srcTitle.replace(/[!！]/g, '，'), 29);
+    titles.push(isValidCompleteTitle(cleanSrc) ? cleanSrc : `${tagLabel}引发全网热议，实用细节与变化趋势梳理`);
+  }
+
+  const paras = splitToAtLeastThreeParas(
+    String(cleanBaseBody || '').split(/\n+/).map(p => p.trim()).filter(p => p.length >= 16)
+  );
+  const closeOpts = [
+    `结合眼下实际变化来看，提前把关键节点和实用细节摸清楚，日常出行与生活安排都会省心不少。`,
+    `综合多方反馈与实际情况，这类贴近日常的实用变化最值得提前留意，按需做好准备才更稳妥。`,
+  ];
+  const body = [...paras, closeOpts[seed % closeOpts.length]].join('\n\n');
+  const overlap = calcNgramJaccard(body, cleanBaseBody);
+  const vObj = { key: 'vertical_v1', label: `${tagLabel}二创版`, paraOrder: '0-1-2', title: titles[0], titles, body, sourceOverlap: overlap };
   return { titles, body, rewriteVersions: [vObj], sourceOverlap: overlap };
 }
 
@@ -1240,22 +1310,27 @@ async function main() {
 
     const nowSec = Math.floor(Date.now() / 1000);
     const byId = new Map();
-    const sportsById = new Map(); // Strict deficit-only fallback pool: personal accounts ONLY, >=10,000 reads, ZERO politics/sensitive!
+    const sportsById = new Map(); // Clean personal-account sports >= 5,000 TRUE reads (>=10k prioritized)
+    const extraHotById = new Map(); // Clean personal-account life_travel / tech_auto >= 5,000 TRUE reads (>=10k prioritized)
     const hotBoardKeywords = new Set();
-    const minSportsFallbackReads = Math.max(10000, Number(cfg.globalRules?.minSportsFallbackReadCount || 10000));
+    const minSportsFallbackReads = Math.max(5000, Number(cfg.globalRules?.minSportsFallbackReadCount || 5000));
     const allowSportsFallback = cfg.globalRules?.allowHighReadSportsFallback !== false;
+    const allowExtraVerticalHot = cfg.globalRules?.allowExtraVerticalHot !== false;
 
     function ingest(it, tag) {
       if (!it || typeof it !== 'object') return;
       const title = String(it.title || '').trim();
       const id = String(it.item_id || it.group_id || '');
-      // Exclude micro-toutiao long walls (>90 chars / newlines) and noise verticals (foreign geopolitics, celeb gossip, stocks, games)
+      // Exclude micro-toutiao long walls (>90 chars / newlines) and noise verticals (foreign geopolitics, military, celeb gossip, stocks, crime, games)
       if (!title || title.length < 10 || title.length > 90 || title.includes('\n') || !id || !/^\d{10,}$/.test(id)) return;
       if (NOISE_RE.test(title)) return;
       const hayNiche = `${title} ${String(it.abstract || '')}`;
+      if (NOISE_RE.test(hayNiche)) return;
       const isWeatherMatch = WEATHER_RE.test(title) && !SPORTS_RE.test(title) && !WEATHER_FOOD_NOISE_RE.test(hayNiche);
-      const isSafeSportsMatch = allowSportsFallback && SPORTS_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche) && !NOISE_RE.test(hayNiche);
-      if (!isWeatherMatch && !isSafeSportsMatch) return;
+      const isSafeSportsMatch = allowSportsFallback && SPORTS_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
+      const isSafeLifeTravel = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && SAFE_LIFE_TRAVEL_RE.test(title) && !WEATHER_FOOD_NOISE_RE.test(hayNiche) && !SPORTS_SENSITIVE_RE.test(hayNiche);
+      const isSafeTechAuto = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !isSafeLifeTravel && SAFE_TECH_AUTO_RE.test(title) && !WEATHER_FOOD_NOISE_RE.test(hayNiche) && !SPORTS_SENSITIVE_RE.test(hayNiche);
+      if (!isWeatherMatch && !isSafeSportsMatch && !isSafeLifeTravel && !isSafeTechAuto) return;
       // Skip pure video posts with no text
       if (it.has_video && !it.article_type && Number(it.video_duration || 0) > 0 && !it.abstract) return;
       const source = String(it.source || it.media_name || it.user_info?.name || '').trim();
@@ -1273,21 +1348,22 @@ async function main() {
       const commentCount = Number(it.comment_count || it.itemCell?.itemCounter?.commentCount || 0);
       const diggCount = Number(it.digg_count || it.like_count || it.itemCell?.itemCounter?.diggCount || 0);
 
-      // Persist ONLY permanent MS4w... personal weather/sports creator tokens!
+      // Persist ONLY permanent MS4w... personal creators across weather, sports, and safe life/tech!
       const uTok = it.user_info?.token || '';
       if (isPermanentToken(uTok) && readCount >= 20 && isWeatherMatch) {
         tokenMap.set(uTok, source);
         weatherTokenMap.set(uTok, source);
-      } else if (isPermanentToken(uTok) && readCount >= 3000 && isSafeSportsMatch) {
+      } else if (isPermanentToken(uTok) && readCount >= 2000 && isSafeSportsMatch) {
         sportsTokenMap.set(uTok, source);
+      } else if (isPermanentToken(uTok) && readCount >= 3000 && (isSafeLifeTravel || isSafeTechAuto)) {
+        tokenMap.set(uTok, source);
       }
 
       const ageHours = pubTs ? Number(((nowSec - pubTs) / 3600).toFixed(2)) : 999;
-      // Use 24h freshness window so 07:00 morning slot captures real 10k+ personal-account viral news from yesterday afternoon/evening too!
       const effMaxAge = Math.max(maxFreshHours, 24);
       if (!pubTs || ageHours > effMaxAge || ageHours < 0) return;
 
-      // Real personal-account sports fallback STRICTLY requires >= 10,000 TRUE reads!
+      // STRICT >= 5,000 TRUE-read floor across ALL non-weather verticals!
       if (!isWeatherMatch && readCount < minSportsFallbackReads) return;
 
       const imgs = [];
@@ -1300,7 +1376,8 @@ async function main() {
         if (u && u.startsWith('http')) imgs.push(u);
       }
 
-      const targetMap = isWeatherMatch ? byId : sportsById;
+      const vertical = isWeatherMatch ? 'weather' : (isSafeSportsMatch ? 'sports' : (isSafeLifeTravel ? 'life_travel' : 'tech_auto'));
+      const targetMap = isWeatherMatch ? byId : (isSafeSportsMatch ? sportsById : extraHotById);
       const prev = targetMap.get(id);
       if (!prev || readCount > prev.readCount || showCount > prev.showCount) {
         targetMap.set(id, {
@@ -1318,7 +1395,9 @@ async function main() {
           abstract: String(it.abstract || '').trim(),
           images: [...new Set([...imgs, ...(prev ? prev.images : [])])],
           tag,
-          isSportsFallback: !isWeatherMatch,
+          vertical,
+          isSportsFallback: isSafeSportsMatch,
+          isExtraVerticalHot: isSafeLifeTravel || isSafeTechAuto,
         });
       }
     }
@@ -2003,10 +2082,12 @@ async function main() {
             } catch {}
           }
 
+          // Vertical-aware sports assignment: ONLY assign sports to accounts whose `acc.verticals` explicitly allows 'sports'!
+          const sportsEligibleQuotas = perAccQuotas.filter(({ acc }) => Array.isArray(acc.verticals) ? acc.verticals.includes('sports') : true);
           let spProgress = true;
           while (spProgress) {
             spProgress = false;
-            for (const { acc } of perAccQuotas) {
+            for (const { acc } of sportsEligibleQuotas) {
               const rem = accRemain.get(acc.id) || 0;
               if (rem <= 0) continue;
               const chosen = pickBestForAcc(acc, false, enrichedSports);
@@ -2016,6 +2097,63 @@ async function main() {
               accRemain.set(acc.id, rem - 1);
               selectedAssignments.push({ item: chosen, accs: [acc] });
               spProgress = true;
+            }
+          }
+        }
+
+        // Phase B2 (Plan B Vertical Safe Hot Topics: life_travel & tech_auto >= 5,000 TRUE reads, 100% personal users ONLY!)
+        const deficitAfterSports = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
+        if (allowExtraVerticalHot && deficitAfterSports > 0) {
+          const extraPool = [...extraHotById.values()]
+            .filter(x => {
+              if (x.readCount < Math.max(5000, minReadCount)) return false;
+              if (usedOriginIds.has(x.id) || usedOriginUrls.has(x.url)) return false;
+              if (recentTitles24h.some(prevT => titleSimilarity(x.title, prevT) >= 0.45)) return false;
+              return true;
+            })
+            .sort((a, b) => b.readCount - a.readCount);
+
+          const enrichedExtra = [];
+          const exSlice = extraPool.slice(0, Math.min(extraPool.length, deficitAfterSports * 2 + 20));
+          const exDetailMap = await fetchArticleDetailsFast(exSlice, deficitAfterSports + 8);
+          for (const cand of exSlice) {
+            if (enrichedExtra.length >= deficitAfterSports + 6) break;
+            try {
+              const detail = exDetailMap.get(cand.url) || { text: '', imgs: [] };
+              if (!detail.text || detail.text.length < 220) continue;
+              if (NOISE_RE.test(detail.text.slice(0, 600)) || WEATHER_FOOD_NOISE_RE.test(detail.text.slice(0, 400))) continue;
+              const vTag = cand.vertical === 'tech_auto' ? '科技汽车' : '出行生活';
+              const body = buildFaithfulBodyFromSource(detail.text, cand.title, cand.source, '全国');
+              if (!body) continue;
+              const allImgUrls = [...new Set([...(detail.imgs || []), ...(cand.images || [])])];
+              if (allImgUrls.length < 2) continue;
+              enrichedExtra.push({
+                ...cand,
+                province: inferProvince(`${cand.title} ${detail.text.slice(0, 120)}`),
+                topicTag: vTag,
+                body,
+                allImgUrls,
+                isExtraVerticalHot: true,
+                viralScore: 300000000 + cand.readCount * 3,
+              });
+            } catch {}
+          }
+
+          let exProgress = true;
+          while (exProgress) {
+            exProgress = false;
+            for (const { acc } of perAccQuotas) {
+              const rem = accRemain.get(acc.id) || 0;
+              if (rem <= 0) continue;
+              const accVerts = Array.isArray(acc.verticals) ? acc.verticals : ['weather', 'life_travel', 'tech_auto'];
+              const matchingPool = enrichedExtra.filter(c => accVerts.includes(c.vertical));
+              const chosen = pickBestForAcc(acc, false, matchingPool);
+              if (!chosen) continue;
+              pickedIds.add(chosen.id);
+              selectedTitles.push(chosen.title);
+              accRemain.set(acc.id, rem - 1);
+              selectedAssignments.push({ item: chosen, accs: [acc] });
+              exProgress = true;
             }
           }
         }
@@ -2074,10 +2212,10 @@ async function main() {
         const baseImgDir = path.join(__dirname, 'images', `src_${now.compactTs}_${safeTag}`);
 
         let baseImgs = [];
-        const storyMinImgs = item.isSportsFallback ? 2 : minImgsRequired;
+        const storyMinImgs = (item.isSportsFallback || item.isExtraVerticalHot) ? 2 : minImgsRequired;
         if (!dryRun) {
-          // NEVER pad sports fallback articles with NMC weather maps!
-          const rotatedNmc = (!item.isSportsFallback && nmcFallbackUrls.length)
+          // NEVER pad non-weather vertical articles with NMC weather maps!
+          const rotatedNmc = (!item.isSportsFallback && !item.isExtraVerticalHot && nmcFallbackUrls.length)
             ? nmcFallbackUrls.map((_, k) => nmcFallbackUrls[(k + i) % nmcFallbackUrls.length])
             : [];
           baseImgs = await downloadValidImages(ctx, page, item.allImgUrls, baseImgDir, usedImgHashes, 4, rotatedNmc);
@@ -2093,6 +2231,9 @@ async function main() {
         if (item.isSportsFallback) {
           const sp = buildSportsFallbackContent(item, cleanBaseBody, item.topicTag, batchUsedOpeners, batchUsedTitles);
           rewriteVersions = sp.rewriteVersions;
+        } else if (item.isExtraVerticalHot) {
+          const ex = buildExtraVerticalContent(item, cleanBaseBody, item.topicTag, batchUsedOpeners, batchUsedTitles);
+          rewriteVersions = ex.rewriteVersions;
         } else {
           const editionTitleSets = buildEditionTitlePool(item, cleanBaseBody, item.province, item.topicTag, batchUsedOpeners, batchUsedTitles);
           rewriteVersions = buildMultiVersionWeatherRewrites(cleanBaseBody, titles, item.province, item.topicTag, editionTitleSets, item.id);
@@ -2154,11 +2295,15 @@ async function main() {
             storyGroupId: item.id,
             exclusiveAccountId: multiCreation ? '' : acc.id,
             isSportsFallback: !!item.isSportsFallback,
+            isExtraVerticalHot: !!item.isExtraVerticalHot,
+            vertical: item.vertical || (item.isSportsFallback ? 'sports' : 'weather'),
             creativeEdition: ed.label,
             creativeEditionIndex: edIdx,
             sourceOverlap: ed.sourceOverlap,
             learnedHint,
-            category: item.isSportsFallback ? `体育补位 · ${item.topicTag}` : `${item.province}天气 · ${item.topicTag}`,
+            category: item.isSportsFallback
+              ? `体育热文 · ${item.topicTag}`
+              : (item.isExtraVerticalHot ? `${item.topicTag || '热点二创'} · ${item.province !== '全国' ? item.province : '全网热议'}` : `${item.province}天气 · ${item.topicTag}`),
             createdAt: now.fullStr.slice(0, 16),
             targetAccountId: acc.id,
             reviewStatus: 'pending',

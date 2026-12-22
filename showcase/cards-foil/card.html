@@ -145,8 +145,9 @@
         <div class="teaser-text" id="teaserText"></div>
       </div>
 
-      <!-- 解锁后的互动操作栏 -->
+      <!-- 解锁后的互动操作栏（先拆信封 -> 再展贺卡 -> 吹蜡烛切蛋糕！） -->
       <div class="action-bar" id="actionBar">
+        <button type="button" class="btn-primary" id="ritualBtn" style="display:none;">轻点火漆 · 拆开信封</button>
         <button type="button" class="btn-primary" id="micBlowBtn">对着手机吹灭蜡烛</button>
         <button type="button" class="btn-soft" id="holdBlowBtn">长按吹灭</button>
         <button type="button" class="btn-dark" id="sliceBtn">切蛋糕解锁夹心券</button>
@@ -240,6 +241,10 @@
     const clockOffset = serverNow - Date.now();
     let isLocked = Boolean(targetMs && serverNow < targetMs);
 
+    const ritualBtn = document.getElementById('ritualBtn');
+    const openOnlyBtns = ['micBlowBtn', 'holdBlowBtn', 'sliceBtn', 'musicBtn', 'savePhotoBtn', 'saveGifBtn']
+      .map(id => document.getElementById(id));
+
     const card3d = mountBirthdayCard3D(document.getElementById('recipientCanvas'), {
       cakeId: payload.cakeId,
       title: payload.title,
@@ -251,9 +256,13 @@
       dateStr: payload.birthdayDate,
       editionNo: payload.editionNo,
       polaroidUrl: payload.polaroid,
-      isOpen: !isLocked,
+      stage: 'envelope',
+      isOpen: false,
       locked: isLocked
     }, {
+      onStageChange(st) {
+        syncRecipientStageUI(st);
+      },
       onBlowOut() {
         playBlowSfx();
         setTimeout(() => playMelody(payload.melody), 400);
@@ -266,6 +275,26 @@
     const actionBar = document.getElementById('actionBar');
     const letterCard = document.getElementById('letterCard');
 
+    function syncRecipientStageUI(st) {
+      if (isLocked) return;
+      if (st === 'envelope') {
+        ritualBtn.style.display = 'inline-block';
+        ritualBtn.textContent = '轻点火漆 · 拆开信封';
+        openOnlyBtns.forEach(b => { b.style.display = 'none'; });
+        document.getElementById('heroSub').textContent = `${payload.toLine} · 轻点 3D 火漆蜡章，拆开你的专属生日信封`;
+      } else if (st === 'card_closed') {
+        ritualBtn.style.display = 'inline-block';
+        ritualBtn.textContent = '展开 3D 立体生日贺卡';
+        openOnlyBtns.forEach(b => { b.style.display = 'none'; });
+        document.getElementById('heroSub').textContent = `${payload.toLine} · 轻点纯棉贺卡封面，绽放你的 3D 立体生日蛋糕`;
+      } else {
+        ritualBtn.style.display = 'none';
+        openOnlyBtns.forEach(b => { b.style.display = 'inline-block'; });
+        document.getElementById('heroSub').textContent = `${payload.toLine} · 单指拖转 360° 欣赏，轻吹蜡烛许下愿望`;
+      }
+    }
+    ritualBtn.addEventListener('click', () => card3d.advanceStage());
+
     function applyLockUI() {
       if (isLocked) {
         lockBanner.classList.add('show');
@@ -277,7 +306,7 @@
         lockBanner.classList.remove('show');
         actionBar.style.display = 'flex';
         letterCard.style.display = 'block';
-        document.getElementById('heroSub').textContent = `${payload.toLine} · 单指拖转 360° 欣赏，轻吹蜡烛许下愿望`;
+        syncRecipientStageUI(card3d.getStage());
       }
     }
     applyLockUI();

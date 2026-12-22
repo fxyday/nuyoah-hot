@@ -191,47 +191,369 @@ function renderOuterCoverCanvas({ title, toLine, dateStr, editionNo, locked }) {
   ctx.font = '600 20px Georgia, serif';
   ctx.fillText('350GSM COTTON BESPOKE POP-UP CARD', 600, 144);
 
-  // Center embossed champagne wax seal
-  const grad = ctx.createRadialGradient(586, 336, 12, 600, 352, 92);
-  grad.addColorStop(0, locked ? '#D99E68' : '#E7C47C');
-  grad.addColorStop(0.65, locked ? '#A45A36' : '#B98C46');
-  grad.addColorStop(1, locked ? '#763B20' : '#8A642C');
-  ctx.fillStyle = grad;
+  // Clean embossed gold botanical crest on greeting card cover (the real 3D wax seal lives on the outer cotton envelope!)
+  ctx.strokeStyle = 'rgba(182, 142, 78, 0.72)';
+  ctx.lineWidth = 2.6;
   ctx.beginPath();
-  ctx.arc(600, 352, 86, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.strokeStyle = 'rgba(255, 246, 224, 0.65)';
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.arc(600, 352, 68, 0, Math.PI * 2);
+  ctx.arc(600, 344, 78, 0, Math.PI * 2);
   ctx.stroke();
-
-  ctx.fillStyle = '#FFF9EC';
-  ctx.font = 'italic 700 42px Georgia, serif';
-  ctx.fillText(locked ? '00:00' : 'B', 600, 366);
+  ctx.strokeStyle = 'rgba(182, 142, 78, 0.36)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(600, 344, 66, 0, Math.PI * 2);
+  ctx.stroke();
+  // Delicate botanical wreath dots around crest
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    ctx.fillStyle = 'rgba(182, 142, 78, 0.55)';
+    ctx.beginPath();
+    ctx.arc(600 + Math.cos(a) * 72, 344 + Math.sin(a) * 72, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#967036';
+  ctx.font = 'italic 700 46px Georgia, serif';
+  ctx.fillText(locked ? '00:00' : 'B', 600, 360);
 
   // Title & Recipient
   ctx.fillStyle = '#261E18';
   ctx.font = '700 54px Georgia, "Songti SC", serif';
-  ctx.fillText(String(title || 'Happy Birthday').slice(0, 22), 600, 520);
+  ctx.fillText(String(title || 'Happy Birthday').slice(0, 22), 600, 512);
 
   ctx.fillStyle = '#7E6852';
   ctx.font = '600 30px "PingFang SC", "Noto Sans SC", serif';
-  ctx.fillText(String(toLine || '致 亲爱的你').slice(0, 22), 600, 582);
+  ctx.fillText(String(toLine || '致 亲爱的你').slice(0, 22), 600, 574);
 
-  // Bottom date & seal status
+  // Bottom date & open prompt
   ctx.fillStyle = '#A68046';
   ctx.font = '600 20px Georgia, "PingFang SC", serif';
   const foot = locked
     ? `阳历生日 ${dateStr || ''} 00:00 自动解封 · ${editionNo || ''}`
-    : `轻触开启属于你的 3D 立体蛋糕 · ${dateStr || editionNo || ''}`;
-  ctx.fillText(foot, 600, 690);
+    : `轻点封面 · 展开属于你的 3D 立体生日蛋糕`;
+  ctx.fillText(foot, 600, 686);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   return tex;
+}
+
+// ============================================================
+// V6 PHOTOREALISTIC 3D ARTISAN WAX SEAL + COTTON ENVELOPE RIG
+// ============================================================
+function createWaxSealMaps(locked = false) {
+  const S = 512;
+  const colC = document.createElement('canvas');
+  colC.width = S; colC.height = S;
+  const c = colC.getContext('2d');
+
+  const bmpC = document.createElement('canvas');
+  bmpC.width = S; bmpC.height = S;
+  const b = bmpC.getContext('2d');
+
+  // Rich translucent antique crimson-burgundy sealing wax base (deep vintage rose-red + warm molten depth)
+  const bg = c.createRadialGradient(242, 232, 24, 256, 256, 250);
+  if (locked) {
+    bg.addColorStop(0, '#9E4C32');
+    bg.addColorStop(0.58, '#7A2E1E');
+    bg.addColorStop(0.88, '#541B12');
+    bg.addColorStop(1, '#3D120C');
+  } else {
+    bg.addColorStop(0, '#B23338');
+    bg.addColorStop(0.54, '#8E1E24');
+    bg.addColorStop(0.84, '#6B1319');
+    bg.addColorStop(1, '#4C0B10');
+  }
+  c.fillStyle = bg;
+  c.fillRect(0, 0, S, S);
+
+  b.fillStyle = '#585858';
+  b.fillRect(0, 0, S, S);
+
+  // Subtle hand-poured molten wax micro-swirls & fine waxy dimple texture
+  for (let i = 0; i < 1400; i++) {
+    const ang = (i * 2.399) % (Math.PI * 2);
+    const rad = Math.sqrt(i / 1400) * 245;
+    const x = 256 + Math.cos(ang) * rad;
+    const y = 256 + Math.sin(ang) * rad;
+    c.fillStyle = i % 2 === 0 ? 'rgba(255,190,170,0.045)' : 'rgba(38,4,8,0.065)';
+    c.beginPath(); c.arc(x, y, 2 + (i % 5), 0, Math.PI * 2); c.fill();
+    b.fillStyle = i % 2 === 0 ? 'rgba(130,130,130,0.12)' : 'rgba(65,65,65,0.12)';
+    b.beginPath(); b.arc(x, y, 2 + (i % 4), 0, Math.PI * 2); b.fill();
+  }
+
+  // Thick raised rolled outer wax lip + stamped sunken circular basin
+  b.strokeStyle = '#EFEFEF';
+  b.lineWidth = 42;
+  b.beginPath(); b.arc(256, 256, 208, 0, Math.PI * 2); b.stroke();
+
+  c.strokeStyle = 'rgba(218, 166, 98, 0.34)';
+  c.lineWidth = 14;
+  c.beginPath(); c.arc(256, 256, 184, 0, Math.PI * 2); c.stroke();
+
+  // Inner embossed gold-rubbed ring + beaded pearl border!
+  const drawEmbossed = (fn, goldAlpha = 0.85, bumpVal = '#F6F6F6') => {
+    b.save(); b.strokeStyle = bumpVal; b.fillStyle = bumpVal; fn(b); b.restore();
+    // Subtle dark stamp shadow offset
+    c.save(); c.translate(2.5, 3.0); c.strokeStyle = 'rgba(42,4,8,0.52)'; c.fillStyle = 'rgba(42,4,8,0.52)'; fn(c); c.restore();
+    // Antique champagne-gold wax-pen rubbed highlight on raised relief!
+    c.save(); c.strokeStyle = `rgba(232, 194, 120, ${goldAlpha})`; c.fillStyle = `rgba(232, 194, 120, ${goldAlpha})`; fn(c); c.restore();
+  };
+
+  drawEmbossed(ctx => {
+    ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(256, 256, 166, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.arc(256, 256, 152, 0, Math.PI * 2); ctx.stroke();
+  }, 0.82);
+
+  // Botanical laurel wreath (left & right curved olive/rosemary leaves wrapping the monogram!)
+  drawEmbossed(ctx => {
+    for (const side of [-1, 1]) {
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.arc(256, 256, 122, side > 0 ? -Math.PI * 0.34 : Math.PI * 0.66, side > 0 ? Math.PI * 0.34 : Math.PI * 1.34);
+      ctx.stroke();
+      for (let k = 0; k < 8; k++) {
+        const t = -0.30 + (k / 7) * 0.60;
+        const a = side > 0 ? t * Math.PI : Math.PI - t * Math.PI;
+        const lx = 256 + Math.cos(a) * 122;
+        const ly = 256 + Math.sin(a) * 122;
+        for (const out of [-1, 1]) {
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(a + out * 0.62);
+          ctx.beginPath();
+          ctx.ellipse(0, -14, 6.2, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+    // Delicate 4-point vintage star crown at top & tiny bow at bottom
+    ctx.beginPath();
+    ctx.arc(256, 134, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(256, 378, 7, 0, Math.PI * 2);
+    ctx.fill();
+  }, 0.88);
+
+  // Center raised calligraphic monogram "B" (or "00:00" when midnight-locked)
+  drawEmbossed(ctx => {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = locked ? '700 58px Georgia, serif' : 'italic 700 132px Georgia, "Times New Roman", serif';
+    ctx.fillText(locked ? '00:00' : 'B', 256, 260);
+  }, 0.94, '#FFFFFF');
+
+  const map = new THREE.CanvasTexture(colC);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  const bumpMap = new THREE.CanvasTexture(bmpC);
+  bumpMap.anisotropy = 4;
+  return { map, bumpMap };
+}
+
+function build3DArtisanWaxSeal(locked = false) {
+  const g = new THREE.Group();
+  const { map, bumpMap } = createWaxSealMaps(locked);
+
+  // Organic irregular hand-poured molten wax puddle geometry (thick rolled irregular outer rim + sunken stamped basin!)
+  const R = 0.34;
+  const H = 0.056;
+  const geo = new THREE.CylinderGeometry(R, R * 1.08, H, 72, 10, false);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+    const rad = Math.hypot(vx, vz);
+    const ang = Math.atan2(vz, vx);
+    // Natural hand-poured wavy molten puddle silhouette (NEVER a rigid compass circle!)
+    const puddle = 1.0
+      + 0.095 * Math.sin(ang * 3 + 0.5)
+      + 0.062 * Math.cos(ang * 5 - 1.1)
+      + 0.036 * Math.sin(ang * 8 + 2.2)
+      + 0.022 * Math.cos(ang * 11);
+    const nr = rad / R;
+    // Soft melted shoulder & thick rolled raised wax lip around r = 0.72..0.96, sunken flat-stamped center basin!
+    if (vy > 0) {
+      let topRelief = 0;
+      if (nr < 0.68) topRelief = -0.015; // crisp sunken brass-stamped inner basin
+      else if (nr < 0.95) {
+        const rimT = Math.sin(((nr - 0.68) / 0.27) * Math.PI);
+        topRelief = rimT * 0.024 * (0.85 + 0.30 * Math.sin(ang * 4 + 0.7)); // plump rolled molten wax ridge!
+      } else {
+        topRelief = -0.012;
+      }
+      vy += topRelief;
+    }
+    pos.setXYZ(i, vx * puddle, vy, vz * puddle);
+  }
+  geo.computeVertexNormals();
+
+  const waxSideMat = new THREE.MeshPhysicalMaterial({
+    color: locked ? 0x6E2618 : 0x7E181E,
+    roughness: 0.34,
+    metalness: 0.06,
+    clearcoat: 0.42,
+    clearcoatRoughness: 0.28
+  });
+  const waxTopMat = new THREE.MeshPhysicalMaterial({
+    map,
+    bumpMap,
+    bumpScale: 0.052,
+    roughness: 0.30,
+    metalness: 0.16,
+    clearcoat: 0.44,
+    clearcoatRoughness: 0.24
+  });
+
+  const sealMesh = new THREE.Mesh(geo, [waxSideMat, waxTopMat, waxSideMat]);
+  sealMesh.position.y = H * 0.5;
+  // Rotate +90° so the embossed calligraphic "B" & laurel wreath stand 100% upright facing the viewer!
+  sealMesh.rotation.y = Math.PI / 2;
+  sealMesh.castShadow = true;
+  sealMesh.receiveShadow = true;
+  g.add(sealMesh);
+  return { group: g, waxTopMat, waxSideMat };
+}
+
+function createEnvelopeFrontTexture(toLine, dateStr, locked) {
+  const c = document.createElement('canvas');
+  c.width = 1200; c.height = 860;
+  const ctx = c.getContext('2d');
+  // Warm oatmeal-ivory 350gsm woven linen envelope paper
+  ctx.fillStyle = '#EFE8DA';
+  ctx.fillRect(0, 0, 1200, 860);
+  for (let i = 0; i < 4200; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(148,128,100,0.065)' : 'rgba(255,253,248,0.09)';
+    ctx.fillRect((i * 223) % 1200, (i * 379) % 860, 2 + (i % 3), 2);
+  }
+  // Subtle diagonal envelope side-flap fold crease shadows!
+  ctx.strokeStyle = 'rgba(136, 114, 86, 0.28)';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(0, 860); ctx.lineTo(540, 445); ctx.lineTo(660, 445); ctx.lineTo(1200, 860);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(540, 445);
+  ctx.moveTo(1200, 0); ctx.lineTo(660, 445);
+  ctx.stroke();
+
+  // Elegant bottom gold-foil calligraphy on the envelope pocket
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#8F6A36';
+  ctx.font = '600 22px Georgia, serif';
+  ctx.fillText('BESPOKE 3D BIRTHDAY INVITATION', 600, 685);
+  ctx.fillStyle = '#3B3026';
+  ctx.font = '600 32px "PingFang SC", "Noto Sans SC", serif';
+  ctx.fillText(String(toLine || '致 亲爱的你').slice(0, 22), 600, 742);
+  ctx.fillStyle = '#9B7A4A';
+  ctx.font = '500 20px "PingFang SC", sans-serif';
+  ctx.fillText(
+    locked ? `阳历生日 ${dateStr || ''} 00:00 解封火漆` : '轻点火漆蜡章 · 拆开信封取出立体贺卡',
+    600, 796
+  );
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function build3DEnvelopeRig(cardW, cardD, cotton, state) {
+  const envRoot = new THREE.Group();
+  const envW = cardW + 0.28;
+  const envD = cardD + 0.24;
+  const envH = 0.082;
+
+  let envFrontTex = createEnvelopeFrontTexture(state.toLine, state.dateStr, state.locked);
+  const envPaperMat = new THREE.MeshStandardMaterial({
+    color: 0xEFE8DA,
+    bumpMap: cotton.bumpMap,
+    bumpScale: 0.012,
+    roughness: 0.88
+  });
+  const envTopMat = new THREE.MeshStandardMaterial({
+    map: envFrontTex,
+    bumpMap: cotton.bumpMap,
+    bumpScale: 0.011,
+    roughness: 0.88
+  });
+  const goldLinerMat = new THREE.MeshStandardMaterial({
+    color: 0xD8BC86,
+    roughness: 0.42,
+    metalness: 0.36,
+    side: THREE.DoubleSide
+  });
+
+  // Tactile cotton-paper outer envelope pocket cleanly enclosing the closed card
+  const pocket = new THREE.Mesh(
+    new THREE.BoxGeometry(envW, envH, envD),
+    [envPaperMat, envPaperMat, envTopMat, envPaperMat, envPaperMat, envPaperMat]
+  );
+  pocket.position.set(0, envH * 0.5 + 0.002, 0);
+  pocket.castShadow = true;
+  pocket.receiveShadow = true;
+  envRoot.add(pocket);
+
+  // Hinged pointed triangular V-flap pivoting at top edge (z = -envD/2)
+  const vFlapPivot = new THREE.Group();
+  vFlapPivot.position.set(0, envH + 0.004, -envD * 0.5);
+  envRoot.add(vFlapPivot);
+
+  const fShape = new THREE.Shape();
+  fShape.moveTo(-envW * 0.498, 0);
+  fShape.lineTo(envW * 0.498, 0);
+  fShape.lineTo(0.16, -(envD * 0.55));
+  fShape.quadraticCurveTo(0, -(envD * 0.60), -0.16, -(envD * 0.55));
+  fShape.closePath();
+
+  const fGeo = new THREE.ExtrudeGeometry(fShape, {
+    depth: 0.012,
+    bevelEnabled: true,
+    bevelThickness: 0.004,
+    bevelSize: 0.004,
+    bevelSegments: 2
+  });
+  fGeo.rotateX(-Math.PI / 2); // now lies flat in XZ extending toward +Z from z=0 to z=+envD*0.60!
+  const vFlapMesh = new THREE.Mesh(fGeo, envPaperMat);
+  vFlapMesh.position.y = 0.004;
+  vFlapMesh.castShadow = true;
+  vFlapMesh.receiveShadow = true;
+  vFlapPivot.add(vFlapMesh);
+
+  // Brushed champagne-gold inner envelope liner lining the underside of the V-flap!
+  const linerGeo = new THREE.ShapeGeometry(fShape);
+  linerGeo.rotateX(-Math.PI / 2);
+  const liner = new THREE.Mesh(linerGeo, goldLinerMat);
+  liner.scale.set(0.94, 1, 0.92);
+  liner.position.set(0, 0.001, 0.02);
+  vFlapPivot.add(liner);
+
+  // Photorealistic 3D Sculpted Embossed Artisan Wax Seal stamped right on the V-flap tip!
+  const sealRig = build3DArtisanWaxSeal(state.locked);
+  sealRig.group.position.set(0, 0.018, envD * 0.54);
+  vFlapPivot.add(sealRig.group);
+
+  return {
+    root: envRoot,
+    vFlapPivot,
+    sealGroup: sealRig.group,
+    sealMats: [sealRig.waxTopMat, sealRig.waxSideMat],
+    envMats: [envPaperMat, envTopMat, goldLinerMat],
+    refreshTexture(toLine, dateStr, locked) {
+      if (envFrontTex) envFrontTex.dispose();
+      envFrontTex = createEnvelopeFrontTexture(toLine, dateStr, locked);
+      envTopMat.map = envFrontTex;
+      envTopMat.needsUpdate = true;
+      const maps = createWaxSealMaps(locked);
+      sealRig.waxTopMat.map?.dispose();
+      sealRig.waxTopMat.bumpMap?.dispose();
+      sealRig.waxTopMat.map = maps.map;
+      sealRig.waxTopMat.bumpMap = maps.bumpMap;
+      sealRig.waxTopMat.needsUpdate = true;
+    }
+  };
 }
 
 function renderBaseCardCanvas(editionNo) {
@@ -275,6 +597,7 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
     dateStr: initialState.dateStr || '',
     editionNo: initialState.editionNo || 'NO.BD-202601',
     isOpen: initialState.isOpen !== undefined ? Boolean(initialState.isOpen) : true,
+    stage: initialState.stage || (initialState.locked ? 'envelope' : (initialState.isOpen === false ? 'envelope' : 'card_open')),
     locked: Boolean(initialState.locked),
     polaroidUrl: initialState.polaroidUrl || ''
   };
@@ -419,6 +742,10 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
   coverDecal.position.set(0, cardT + 0.002, cardD * 0.5);
   flapPivot.add(coverDecal);
 
+  // ---- V6 Real 3D Hand-Crafted Cotton Envelope + Sculpted Embossed Wax Seal ----
+  const envelopeRig = build3DEnvelopeRig(cardW, cardD, cotton, state);
+  scene.add(envelopeRig.root);
+
   // ---- 3D Pop-Up Cake & Candles Container ----
   const popupPivot = new THREE.Group();
   popupPivot.position.set(0, cardT, 0.08);
@@ -498,6 +825,7 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
     coverMat.needsUpdate = true;
     baseTopMat.map = baseTex;
     baseTopMat.needsUpdate = true;
+    envelopeRig.refreshTexture(state.toLine, state.dateStr, state.locked);
   }
 
   loadCake(state.cakeId);
@@ -509,22 +837,38 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
     img.src = state.polaroidUrl;
   }
 
-  // ---- Orbit Camera Controls (Mouse + Single-finger drag + Pinch zoom) ----
-  let targetYaw = 0.20;
-  let targetPitch = 0.48;
-  let targetDist = 6.08;
+  // ---- Orbit Camera Controls (Mouse + Single-finger drag + Pinch zoom + Click-to-Unseal Envelope / Open Card!) ----
+  let targetYaw = state.stage === 'card_open' ? 0.20 : 0.04;
+  let targetPitch = state.stage === 'card_open' ? 0.48 : 0.96;
+  let targetDist = state.stage === 'card_open' ? 6.08 : 5.65;
   let curYaw = targetYaw, curPitch = targetPitch, curDist = targetDist;
   let autoOrbit = false;
   let dragging = false;
-  let lastX = 0, lastY = 0;
+  let downX = 0, downY = 0, lastX = 0, lastY = 0;
   let pinchDist0 = 0;
-  let openAnim = state.isOpen ? 1 : 0;
+  let openAnim = state.stage === 'card_open' ? 1 : 0;
+  let envAnim = state.stage === 'envelope' ? 1 : 0; // 1 = wrapped in sealed envelope, 0 = envelope dissolved away!
+
+  function applyStage(nextStage) {
+    if (state.locked && nextStage !== 'envelope') return state.stage;
+    state.stage = nextStage;
+    state.isOpen = nextStage === 'card_open';
+    if (nextStage === 'card_open') {
+      targetYaw = 0.20; targetPitch = 0.48; targetDist = 6.08;
+    } else if (nextStage === 'card_closed') {
+      targetYaw = 0.05; targetPitch = 0.92; targetDist = 5.65;
+    } else {
+      targetYaw = 0.04; targetPitch = 0.98; targetDist = 5.55;
+    }
+    callbacks.onStageChange?.(state.stage);
+    return state.stage;
+  }
 
   const dom = renderer.domElement;
   dom.addEventListener('pointerdown', (e) => {
     dragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
+    downX = lastX = e.clientX;
+    downY = lastY = e.clientY;
     autoOrbit = false;
     dom.setPointerCapture?.(e.pointerId);
   });
@@ -537,7 +881,17 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
     targetYaw -= dx * 0.0075;
     targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.0055, 0.20, 1.24);
   });
-  dom.addEventListener('pointerup', () => { dragging = false; });
+  dom.addEventListener('pointerup', (e) => {
+    if (dragging) {
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      // Clean click/tap (< 8px drag): Stage 1 Envelope -> Dissolve Envelope & Show Card Cover; Stage 2 Card Cover -> Open Pop-Up Cake!
+      if (moved < 8 && !state.locked) {
+        if (state.stage === 'envelope') applyStage('card_closed');
+        else if (state.stage === 'card_closed') applyStage('card_open');
+      }
+    }
+    dragging = false;
+  });
   dom.addEventListener('pointercancel', () => { dragging = false; });
   dom.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -593,8 +947,30 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
     curPitch += (targetPitch - curPitch) * Math.min(1, dt * 8);
     curDist += (targetDist - curDist) * Math.min(1, dt * 8);
 
+    // ---- Stage 0: Outer Cotton Envelope & 3D Wax Seal Unsealing Animation ----
+    const wantEnv = state.stage === 'envelope' ? 1 : 0;
+    envAnim += (wantEnv - envAnim) * Math.min(1, dt * 4.2);
+    envelopeRig.root.visible = envAnim > 0.015;
+    if (envelopeRig.root.visible) {
+      // Unsealing sequence: 1->0.55 wax pops & V-flap lifts open; 0.55->0 envelope slides cleanly downward & fades away!
+      const flapOpen = 1 - THREE.MathUtils.smoothstep(envAnim, 0.42, 0.96);
+      envelopeRig.vFlapPivot.rotation.x = -flapOpen * 1.95;
+      const sealLift = 1 - THREE.MathUtils.smoothstep(envAnim, 0.65, 1.0);
+      envelopeRig.sealGroup.position.y = 0.018 + sealLift * 0.28;
+      envelopeRig.sealGroup.rotation.z = sealLift * 0.22;
+      const slideOut = 1 - THREE.MathUtils.smoothstep(envAnim, 0.0, 0.58);
+      envelopeRig.root.position.set(0, -slideOut * 0.16, slideOut * 1.85);
+      const envOpacity = THREE.MathUtils.smoothstep(envAnim, 0.02, 0.45);
+      [...envelopeRig.envMats, ...envelopeRig.sealMats].forEach(mt => {
+        mt.transparent = envOpacity < 0.99;
+        mt.opacity = envOpacity;
+      });
+    }
+    // Keep card cleanly tucked inside pocket until envelope lifts & slides away (< 0.55) -> 100% ZERO bleed-through!
+    cardRoot.visible = envAnim < 0.55;
+
     // Two-stage zero-clipping pop-up card open/close physics!
-    const wantOpen = state.isOpen ? 1 : 0;
+    const wantOpen = state.stage === 'card_open' ? 1 : 0;
     openAnim += (wantOpen - openAnim) * Math.min(1, dt * 4.5);
 
     // Stage 1: Flap opens from 0° (closed flat) to 104° (-1.815 rad)
@@ -637,18 +1013,30 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
     setCake(id) {
       loadCake(id);
     },
+    setStage(st) {
+      return applyStage(st);
+    },
+    getStage() {
+      return state.stage;
+    },
+    advanceStage() {
+      if (state.stage === 'envelope') return applyStage('card_closed');
+      if (state.stage === 'card_closed') return applyStage('card_open');
+      return applyStage('envelope');
+    },
     setOpen(open) {
-      state.isOpen = Boolean(open);
-      if (state.isOpen) { targetYaw = 0.20; targetPitch = 0.48; }
-      else { targetYaw = 0.08; targetPitch = 0.88; }
+      applyStage(open ? 'card_open' : 'envelope');
       return state.isOpen;
     },
     toggleOpen() {
-      return this.setOpen(!state.isOpen);
+      if (state.stage === 'card_open') applyStage('envelope');
+      else if (state.stage === 'envelope') applyStage('card_closed');
+      else applyStage('card_open');
+      return state.isOpen;
     },
     setLocked(locked) {
       state.locked = Boolean(locked);
-      if (state.locked) this.setOpen(false);
+      if (state.locked) applyStage('envelope');
       refreshCardTextures();
     },
     setCandles({ mode, age }) {

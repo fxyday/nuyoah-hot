@@ -295,6 +295,52 @@
       font-size: 12.5px; font-weight: 600; z-index: 120; display: none; white-space: nowrap;
     }
     .toast.show { display: block; }
+
+    /* V6 Stage Envelope / Cover Ritual Hint Pill */
+    .stage-ritual-hint {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      background: rgba(34, 28, 23, 0.80); color: #FAF5EB;
+      backdrop-filter: blur(8px); padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+      display: none; pointer-events: none; white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(24,18,12,0.18);
+    }
+    .stage-ritual-hint.show { display: block; }
+
+    /* V6 Admin Full-Screen Design Image Lightbox Zoom Viewer */
+    .lightbox-mask {
+      position: fixed; inset: 0; z-index: 140; background: rgba(16, 13, 10, 0.90);
+      backdrop-filter: blur(10px); display: none; flex-direction: column;
+      align-items: center; justify-content: center; padding: 18px;
+    }
+    .lightbox-mask.show { display: flex; }
+    .lightbox-bar {
+      width: 100%; max-width: 980px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; color: #FAF6EE; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .lightbox-bar h4 { font-size: 15px; font-weight: 700; }
+    .lightbox-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lb-btn {
+      border: 1px solid rgba(255,250,240,0.28); background: rgba(255,250,240,0.12); color: #FFFDF8;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .lb-btn:hover { background: rgba(255,250,240,0.22); }
+    .lb-btn.primary { background: var(--gold); border-color: var(--gold); color: #FFFFFF; }
+    .lightbox-viewport {
+      width: 100%; max-width: 980px; height: min(76vh, 720px);
+      overflow: hidden; border-radius: 16px; background: #1B1713;
+      border: 1px solid rgba(255,248,236,0.14);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; cursor: zoom-in; touch-action: none;
+    }
+    .lightbox-viewport.zoomed { cursor: grab; }
+    .lightbox-viewport.zoomed:active { cursor: grabbing; }
+    .lightbox-viewport img {
+      max-width: 96%; max-height: 96%; object-fit: contain;
+      transform-origin: center center; transition: transform 0.16s ease-out;
+      user-select: none; -webkit-user-drag: none;
+    }
+    .admin-ref-strip img { cursor: zoom-in; }
   </style>
 </head>
 <body>
@@ -316,6 +362,7 @@
     <!-- 左侧：纯 350g 棉纸 3D 生日贺卡舞台 -->
     <section class="stage-panel">
       <div class="canvas-shell">
+        <div class="stage-ritual-hint" id="stageRitualHint">轻点 3D 火漆蜡章 · 拆开信封</div>
         <div class="stage-badge" id="stageBadge">No.01 · 经典黑森林樱桃巧克力 · 350GSM 棉纸薄卡</div>
         <div id="cardCanvasHost"></div>
         <div class="blow-meter" id="blowMeter">
@@ -326,7 +373,7 @@
 
       <div class="hud-bar">
         <div class="hud-group">
-          <button type="button" class="btn-dark" id="toggleOpenBtn">合上薄纸卡</button>
+          <button type="button" class="btn-dark" id="toggleOpenBtn">装入火漆信封</button>
           <button type="button" class="btn-forest" id="micBlowBtn">麦克风吹蜡烛</button>
           <button type="button" class="btn-soft" id="holdBlowBtn" title="按住吹灭蜡烛">长按吹灭</button>
           <button type="button" class="btn-soft" id="sliceBtn">切蛋糕彩蛋</button>
@@ -353,8 +400,9 @@
         <div class="ref-meta">
           <span class="admin-tag">仅管理员可见 · 原创设计原图</span>
           <h3 id="refPhotoTitle">No.01 · 经典黑森林樱桃巧克力</h3>
-          <div style="margin-top:6px;">
-            <button type="button" class="btn-soft" id="openAdminGalleryBtn" style="padding:4px 10px;font-size:11px;">查看全部 50 款原创设计图</button>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-dark" id="zoomAdminDesignBtn" style="padding:4px 10px;font-size:11px;">放大查看设计原图</button>
+            <button type="button" class="btn-soft" id="openAdminGalleryBtn" style="padding:4px 10px;font-size:11px;">查看全部 50 款设计图库</button>
           </div>
         </div>
       </div>
@@ -541,6 +589,25 @@
     </div>
   </div>
 
+  <!-- 管理员专属：高清原图放大灯箱（支持 1x/1.8x/2.6x 滚轮/点击缩放 + 拖拽平移 + 上下款切换） -->
+  <div class="lightbox-mask" id="adminLightbox">
+    <div class="lightbox-bar">
+      <h4 id="lbTitle">No.01 · 经典黑森林樱桃巧克力（原创设计原图）</h4>
+      <div class="lightbox-tools">
+        <button type="button" class="lb-btn" id="lbPrevBtn">← 上一款</button>
+        <button type="button" class="lb-btn" id="lbNextBtn">下一款 →</button>
+        <button type="button" class="lb-btn" id="lbZoomOutBtn">缩小 -</button>
+        <button type="button" class="lb-btn" id="lbZoomInBtn">放大 +</button>
+        <button type="button" class="lb-btn" id="lbResetBtn">1:1 复位</button>
+        <button type="button" class="lb-btn primary" id="lbApplyBtn">预览该款 3D 成品</button>
+        <button type="button" class="lb-btn" id="lbCloseBtn">关闭 ✕</button>
+      </div>
+    </div>
+    <div class="lightbox-viewport" id="lbViewport">
+      <img id="lbImg" src="" alt="管理员设计原图放大预览" />
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script type="module">
@@ -605,26 +672,89 @@
       }
     });
 
+    // ---- Admin High-Res Design Lightbox Zoom (1x .. 3.2x wheel/click zoom + drag pan + prev/next!) ----
+    let lbIndex = 0, lbScale = 1, lbTx = 0, lbTy = 0, lbDrag = false, lbDx = 0, lbDy = 0, lbMoved = 0;
+    const lbMask = document.getElementById('adminLightbox');
+    const lbViewport = document.getElementById('lbViewport');
+    const lbImg = document.getElementById('lbImg');
+    const lbTitle = document.getElementById('lbTitle');
+
+    function applyLbTransform() {
+      lbImg.style.transform = `translate(${lbTx}px, ${lbTy}px) scale(${lbScale})`;
+      lbViewport.classList.toggle('zoomed', lbScale > 1.02);
+    }
+    function openAdminLightbox(cakeId) {
+      if (!isAdminMode) return;
+      const idx = Math.max(0, CAKES_50.findIndex(c => c.id === cakeId));
+      lbIndex = idx;
+      const meta = CAKES_50[lbIndex];
+      lbImg.src = meta.refImg;
+      lbTitle.textContent = `No.${meta.no} · ${meta.name}（原创设计原图 · 滚轮或点击可放大）`;
+      lbScale = 1; lbTx = 0; lbTy = 0;
+      applyLbTransform();
+      lbMask.classList.add('show');
+    }
+    document.getElementById('refPhotoImg').addEventListener('click', () => openAdminLightbox(state.cakeId));
+    document.getElementById('zoomAdminDesignBtn').addEventListener('click', () => openAdminLightbox(state.cakeId));
+    document.getElementById('lbCloseBtn').addEventListener('click', () => lbMask.classList.remove('show'));
+    document.getElementById('lbPrevBtn').addEventListener('click', () => openAdminLightbox(CAKES_50[(lbIndex - 1 + CAKES_50.length) % CAKES_50.length].id));
+    document.getElementById('lbNextBtn').addEventListener('click', () => openAdminLightbox(CAKES_50[(lbIndex + 1) % CAKES_50.length].id));
+    document.getElementById('lbZoomInBtn').addEventListener('click', () => { lbScale = Math.min(3.5, +(lbScale + 0.6).toFixed(2)); applyLbTransform(); });
+    document.getElementById('lbZoomOutBtn').addEventListener('click', () => { lbScale = Math.max(1, +(lbScale - 0.6).toFixed(2)); if (lbScale <= 1.02) { lbTx = 0; lbTy = 0; } applyLbTransform(); });
+    document.getElementById('lbResetBtn').addEventListener('click', () => { lbScale = 1; lbTx = 0; lbTy = 0; applyLbTransform(); });
+    document.getElementById('lbApplyBtn').addEventListener('click', () => {
+      const meta = CAKES_50[lbIndex];
+      state.cakeId = meta.id;
+      state.body = meta.msg;
+      document.getElementById('inBody').value = state.body;
+      card3d.setCake(meta.id);
+      card3d.updateText({ body: state.body });
+      syncSelectedCakeUI();
+      lbMask.classList.remove('show');
+      document.getElementById('adminGalleryModal').classList.remove('show');
+    });
+    lbViewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      lbScale = Math.min(3.6, Math.max(1, +(lbScale + (e.deltaY < 0 ? 0.35 : -0.35)).toFixed(2)));
+      if (lbScale <= 1.02) { lbTx = 0; lbTy = 0; }
+      applyLbTransform();
+    }, { passive: false });
+    lbViewport.addEventListener('pointerdown', (e) => {
+      lbDrag = true; lbDx = e.clientX; lbDy = e.clientY; lbMoved = 0;
+      lbViewport.setPointerCapture?.(e.pointerId);
+    });
+    lbViewport.addEventListener('pointermove', (e) => {
+      if (!lbDrag) return;
+      const mx = e.clientX - lbDx, my = e.clientY - lbDy;
+      lbDx = e.clientX; lbDy = e.clientY;
+      lbMoved += Math.hypot(mx, my);
+      if (lbScale > 1.02) { lbTx += mx; lbTy += my; applyLbTransform(); }
+    });
+    lbViewport.addEventListener('pointerup', () => {
+      if (lbDrag && lbMoved < 6) {
+        lbScale = lbScale < 1.5 ? 2.0 : (lbScale < 2.4 ? 2.8 : 1.0);
+        if (lbScale <= 1.02) { lbTx = 0; lbTy = 0; }
+        applyLbTransform();
+      }
+      lbDrag = false;
+    });
+    window.addEventListener('keydown', (e) => {
+      if (!lbMask.classList.contains('show')) return;
+      if (e.key === 'Escape') lbMask.classList.remove('show');
+      if (e.key === 'ArrowLeft') openAdminLightbox(CAKES_50[(lbIndex - 1 + CAKES_50.length) % CAKES_50.length].id);
+      if (e.key === 'ArrowRight') openAdminLightbox(CAKES_50[(lbIndex + 1) % CAKES_50.length].id);
+    });
+
     document.getElementById('openAdminGalleryBtn').addEventListener('click', () => {
       const gal = document.getElementById('adminGalleryGrid');
       gal.innerHTML = CAKES_50.map(c => `
         <div class="admin-gal-item" data-id="${c.id}">
           <img src="${c.refImg}" alt="${c.name}" loading="lazy" />
-          <span>No.${c.no} · ${c.name}</span>
+          <span>No.${c.no} · ${c.name}（点击放大）</span>
         </div>
       `).join('');
       gal.querySelectorAll('.admin-gal-item').forEach(el => {
-        el.addEventListener('click', () => {
-          const meta = CAKES_50.find(x => x.id === el.dataset.id);
-          if (!meta) return;
-          state.cakeId = meta.id;
-          state.body = meta.msg;
-          document.getElementById('inBody').value = state.body;
-          card3d.setCake(meta.id);
-          card3d.updateText({ body: state.body });
-          syncSelectedCakeUI();
-          document.getElementById('adminGalleryModal').classList.remove('show');
-        });
+        el.addEventListener('click', () => openAdminLightbox(el.dataset.id));
       });
       document.getElementById('adminGalleryModal').classList.add('show');
     });
@@ -640,11 +770,33 @@
       window.__ct = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
+    const toggleOpenBtn = document.getElementById('toggleOpenBtn');
+    const stageRitualHint = document.getElementById('stageRitualHint');
+    function syncStageControls(st) {
+      state.isOpen = st === 'card_open';
+      if (st === 'envelope') {
+        toggleOpenBtn.textContent = '拆开火漆信封';
+        stageRitualHint.textContent = '轻点 3D 火漆蜡章 · 拆开信封露出贺卡封面';
+        stageRitualHint.classList.add('show');
+      } else if (st === 'card_closed') {
+        toggleOpenBtn.textContent = '展开 3D 贺卡';
+        stageRitualHint.textContent = '轻点贺卡封面 · 展开 3D 立体生日蛋糕';
+        stageRitualHint.classList.add('show');
+      } else {
+        toggleOpenBtn.textContent = '装入火漆信封';
+        stageRitualHint.classList.remove('show');
+      }
+    }
+
     const card3d = mountBirthdayCard3D(document.getElementById('cardCanvasHost'), {
       ...state,
+      stage: 'card_open',
       dateStr: state.birthdayDate,
       polaroidUrl: state.polaroid
     }, {
+      onStageChange(st) {
+        syncStageControls(st);
+      },
       onBlowOut() {
         playBlowSfx();
         setTimeout(() => playMelody(state.melody), 420);
@@ -652,6 +804,7 @@
         document.getElementById('micBlowBtn').textContent = '重新点亮蜡烛';
       }
     });
+    syncStageControls('card_open');
 
     // ---- 50-Cake Picker ----
     let activeCat = 'all';
@@ -799,10 +952,9 @@
       card3d.updateText({ polaroidUrl: '' });
     });
 
-    // ---- Stage Interactive Buttons ----
-    document.getElementById('toggleOpenBtn').addEventListener('click', (e) => {
-      state.isOpen = card3d.toggleOpen();
-      e.currentTarget.textContent = state.isOpen ? '合上薄纸卡' : '展开薄纸卡';
+    // ---- Stage Interactive Buttons (Envelope -> Closed Card Cover -> Open Pop-Up Cake!) ----
+    toggleOpenBtn.addEventListener('click', () => {
+      card3d.toggleOpen();
     });
 
     const blowMeter = document.getElementById('blowMeter');

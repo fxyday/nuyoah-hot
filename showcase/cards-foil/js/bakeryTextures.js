@@ -155,22 +155,28 @@ export function createButtercreamMaterial(baseHex, opts = {}) {
     }
   }
 
-  // Soft palette-knife organic cream strokes & whipped micro air-pores
+  // Soft palette-knife organic cream strokes (100% SEAMLESSLY WRAPPED across x=0..w -> ZERO vertical seam!)
   for (let i = 0; i < 420; i++) {
     const x = rand() * w;
     const y = rand() * h;
     const sw = 24 + rand() * 84;
     const sh = 2.5 + rand() * 8.5;
     const alpha = 0.04 + rand() * 0.055;
-    ctx.fillStyle = rand() > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(80,55,35,${alpha * 0.62})`;
-    ctx.beginPath();
-    ctx.ellipse(x, y, sw * 0.5, sh * 0.5, (rand() - 0.5) * 0.22, 0, Math.PI * 2);
-    ctx.fill();
-
-    bctx.fillStyle = rand() > 0.5 ? 'rgba(162,162,162,0.26)' : 'rgba(96,96,96,0.26)';
-    bctx.beginPath();
-    bctx.ellipse(x, y, sw * 0.5, sh * 0.5, (rand() - 0.5) * 0.18, 0, Math.PI * 2);
-    bctx.fill();
+    const rot = (rand() - 0.5) * 0.22;
+    const cStyle = rand() > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(80,55,35,${alpha * 0.62})`;
+    const bStyle = rand() > 0.5 ? 'rgba(162,162,162,0.26)' : 'rgba(96,96,96,0.26)';
+    for (const ox of [-w, 0, w]) {
+      const xx = x + ox;
+      if (xx + sw < 0 || xx - sw > w) continue;
+      ctx.fillStyle = cStyle;
+      ctx.beginPath();
+      ctx.ellipse(xx, y, sw * 0.5, sh * 0.5, rot, 0, Math.PI * 2);
+      ctx.fill();
+      bctx.fillStyle = bStyle;
+      bctx.beginPath();
+      bctx.ellipse(xx, y, sw * 0.5, sh * 0.5, rot * 0.85, 0, Math.PI * 2);
+      bctx.fill();
+    }
   }
 
   // Flecks for Cookie / Sesame / Earl Grey / Pistachio / Matcha
@@ -298,37 +304,40 @@ export function createLayeredSideMaterial(opts = {}) {
           const cy = y0 + bandH * (0.46 + (rand() - 0.5) * 0.22);
           const szVar = 0.78 + rand() * 0.42;
           if (fruitType === 'strawberry' || fruitType === 'fraisier') {
+            // Irregular hand-diced fresh strawberry jam & berry chunks softly peeking through semi-naked cream (ZERO concentric ovals!)
             ctx.save();
             ctx.translate(cx, cy);
-            ctx.rotate((rand() - 0.5) * 0.55);
-            const sw = (fruitType === 'fraisier' ? 28 : 22) * szVar;
-            const sh = (fruitType === 'fraisier' ? bandH * 0.68 : bandH * 0.46) * szVar;
-            // Organic rounded-tip plump strawberry cross-section (soft natural edges!)
-            ctx.fillStyle = '#B81826';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, sw * 0.86, sh * 0.68, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#DE3B49';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, sw * 0.68, sh * 0.52, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#F8C4C8';
-            ctx.beginPath();
-            ctx.ellipse(0, 1, sw * 0.36, sh * 0.28, 0, 0, Math.PI * 2);
-            ctx.fill();
+            for (let b = 0; b < 3; b++) {
+              const bx = (b - 1) * 14 * szVar + (rand() - 0.5) * 8;
+              const by = (rand() - 0.5) * 10;
+              const bw = (9 + rand() * 8) * szVar;
+              const bh = (6 + rand() * 6) * szVar;
+              ctx.fillStyle = b === 1 ? '#B81C2A' : '#D63846';
+              ctx.globalAlpha = 0.72 + rand() * 0.22;
+              ctx.beginPath();
+              ctx.ellipse(bx, by, bw, bh, (rand() - 0.5) * 1.4, 0, Math.PI * 2);
+              ctx.fill();
+              // Soft pink-cream juice blush
+              ctx.fillStyle = 'rgba(248, 178, 184, 0.45)';
+              ctx.beginPath();
+              ctx.ellipse(bx + 2, by + 1, bw * 0.55, bh * 0.5, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
             ctx.restore();
           } else if (fruitType === 'mango') {
             ctx.save();
             ctx.translate(cx, cy);
-            ctx.rotate((rand() - 0.5) * 0.45);
-            ctx.fillStyle = '#EB9A16';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 15 * szVar, bandH * 0.24 * szVar, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#FFCA4A';
-            ctx.beginPath();
-            ctx.ellipse(-2 * szVar, -2 * szVar, 9 * szVar, bandH * 0.14 * szVar, 0, 0, Math.PI * 2);
-            ctx.fill();
+            for (let b = 0; b < 2; b++) {
+              const bx = (b - 0.5) * 14 * szVar;
+              const by = (rand() - 0.5) * 8;
+              ctx.fillStyle = b === 0 ? '#E89614' : '#F8B92E';
+              ctx.globalAlpha = 0.78;
+              ctx.beginPath();
+              ctx.ellipse(bx, by, (10 + rand() * 6) * szVar, (6 + rand() * 5) * szVar, (rand() - 0.5) * 0.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
             ctx.restore();
           } else if (fruitType === 'redbean') {
             for (let bIdx = 0; bIdx < 3; bIdx++) {
@@ -355,22 +364,29 @@ export function createLayeredSideMaterial(opts = {}) {
     }
   }
 
-  // Generous organic hand-scraped semi-naked cream spatula smears (breaks up uniform bands naturally!)
+  // Generous organic hand-scraped semi-naked cream spatula smears (100% SEAMLESSLY WRAPPED across x=0..w!)
   if (nakedAmount > 0) {
     for (let i = 0; i < Math.round(420 * nakedAmount); i++) {
       const x = rand() * w;
       const y = rand() * h;
       const sw = 45 + rand() * 165;
       const sh = 7 + rand() * 26;
-      ctx.fillStyle = creamHex;
-      ctx.globalAlpha = 0.22 + rand() * 0.55 * nakedAmount;
-      ctx.beginPath();
-      ctx.ellipse(x, y, sw * 0.5, sh * 0.5, (rand() - 0.5) * 0.14, 0, Math.PI * 2);
-      ctx.fill();
-      bctx.fillStyle = rand() > 0.45 ? 'rgba(180,180,180,0.30)' : 'rgba(95,95,95,0.22)';
-      bctx.beginPath();
-      bctx.ellipse(x, y, sw * 0.5, sh * 0.4, (rand() - 0.5) * 0.12, 0, Math.PI * 2);
-      bctx.fill();
+      const rot = (rand() - 0.5) * 0.14;
+      const alpha = 0.22 + rand() * 0.55 * nakedAmount;
+      const bStyle = rand() > 0.45 ? 'rgba(180,180,180,0.30)' : 'rgba(95,95,95,0.22)';
+      for (const ox of [-w, 0, w]) {
+        const xx = x + ox;
+        if (xx + sw < 0 || xx - sw > w) continue;
+        ctx.fillStyle = creamHex;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.ellipse(xx, y, sw * 0.5, sh * 0.5, rot, 0, Math.PI * 2);
+        ctx.fill();
+        bctx.fillStyle = bStyle;
+        bctx.beginPath();
+        bctx.ellipse(xx, y, sw * 0.5, sh * 0.4, rot * 0.85, 0, Math.PI * 2);
+        bctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
   }
@@ -620,40 +636,78 @@ export function createFruitCutTexture(type) {
       ctx.fillRect(rand() * 512, rand() * 512, 2 + rand() * 3, 2 + rand() * 3);
     }
   } else if (type === 'strawberry_skin') {
-    // Authentic deep ripe Hongyan crimson skin with natural tonal mottling & pale shoulder near calyx
+    // V6 Photorealistic deeply-dimpled matte-dewy Hongyan strawberry skin (ZERO glass marble look!)
     const g = ctx.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, '#8E0E1A');
-    g.addColorStop(0.24, '#B91624');
-    g.addColorStop(0.72, '#D32230');
-    g.addColorStop(0.92, '#E45B56');
-    g.addColorStop(1, '#F2B4A4');
+    g.addColorStop(0, '#8C101A');
+    g.addColorStop(0.22, '#B61926');
+    g.addColorStop(0.68, '#CF2430');
+    g.addColorStop(0.90, '#E25E58');
+    g.addColorStop(1, '#F1B4A2');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 512, 512);
 
-    // Subtle natural organic ripe skin blush mottling
-    for (let i = 0; i < 160; i++) {
-      ctx.fillStyle = rand() > 0.5 ? 'rgba(130,10,20,0.10)' : 'rgba(255,115,105,0.08)';
+    // Rich organic micro-cellular berry flesh grain (breaks up smooth CG surface completely!)
+    for (let i = 0; i < 2400; i++) {
+      ctx.fillStyle = rand() > 0.48 ? 'rgba(120,10,18,0.12)' : 'rgba(255,148,136,0.10)';
       ctx.beginPath();
-      ctx.arc(rand() * 512, rand() * 512, 14 + rand() * 34, 0, Math.PI * 2);
+      ctx.arc(rand() * 512, rand() * 512, 1.5 + rand() * 4.5, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 260 fine realistic sunken dark-dimple golden-amber achene seeds (natural scale, NOT cartoonish polka dots!)
-    const rows = 13, cols = 22;
+    // 300 deeply-pitted diamond-grid strawberry seed dimples with soft flesh rim + recessed golden-brown achene!
+    const rows = 14, cols = 22;
     for (let r = 1; r < rows; r++) {
       const y = (r / rows) * 512;
       const offset = (r % 2) * (512 / cols) * 0.5;
       for (let col = 0; col < cols; col++) {
-        const x = (col / cols) * 512 + offset + (rand() - 0.5) * 5;
-        ctx.fillStyle = 'rgba(58, 4, 10, 0.55)';
+        const x = (col / cols) * 512 + offset + (rand() - 0.5) * 4.5;
+        // Soft swollen berry-flesh collar around each seed pit
+        ctx.fillStyle = 'rgba(255, 130, 120, 0.22)';
         ctx.beginPath();
-        ctx.ellipse(x, y + 1.2, 3.6, 4.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y + 2.2, 6.2, 7.6, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#D4A858';
+        // Deep shadowed recessed crater pit
+        ctx.fillStyle = 'rgba(64, 5, 12, 0.72)';
         ctx.beginPath();
-        ctx.ellipse(x, y, 1.8, 2.9, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y, 4.4, 5.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Tiny warm golden-ochre seed nestled inside crater
+        ctx.fillStyle = '#C99648';
+        ctx.beginPath();
+        ctx.ellipse(x, y + 0.5, 1.9, 3.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(248, 224, 155, 0.75)';
+        ctx.beginPath();
+        ctx.ellipse(x - 0.4, y - 0.4, 0.9, 1.4, 0, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+  } else if (type === 'mochi_flour') {
+    // Soft powdery matte glutinous rice cake skin with starch dusting (ZERO glossy white eggs!)
+    ctx.fillStyle = '#F7F3EA';
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 3600; i++) {
+      ctx.fillStyle = rand() > 0.45 ? 'rgba(255,255,255,0.42)' : 'rgba(210,198,178,0.16)';
+      ctx.beginPath();
+      ctx.arc(rand() * 512, rand() * 512, 1.2 + rand() * 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (type === 'durian_flesh') {
+    // Rich creamy fibrous Musang King durian pulp texture
+    const g = ctx.createLinearGradient(0, 0, 512, 512);
+    g.addColorStop(0, '#F3D268');
+    g.addColorStop(0.5, '#FBE28A');
+    g.addColorStop(1, '#E6BC4C');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 900; i++) {
+      const x = rand() * 512, y = rand() * 512, len = 25 + rand() * 85;
+      ctx.strokeStyle = rand() > 0.5 ? 'rgba(255,250,220,0.34)' : 'rgba(188,136,28,0.22)';
+      ctx.lineWidth = 1.4 + rand() * 2.6;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + len * 0.5, y + (rand() - 0.5) * 14, x + len, y + (rand() - 0.5) * 18);
+      ctx.stroke();
     }
   } else if (type === 'mango_flesh') {
     // Authentic warm golden Tainong ripe mango flesh with prominent juicy parallel fibers (zero neon plastic!)
@@ -836,19 +890,27 @@ export function createFruitBumpTexture(type) {
   ctx.fillRect(0, 0, 256, 256);
 
   if (type === 'strawberry_skin') {
-    const rows = 13, cols = 22;
+    // High-contrast deep pitted achene crater relief bump map so light models every single strawberry dimple!
+    const rows = 14, cols = 22;
     for (let r = 1; r < rows; r++) {
       const y = (r / rows) * 256;
       const off = (r % 2) * (256 / cols) * 0.5;
       for (let col = 0; col < cols; col++) {
         const x = (col / cols) * 256 + off;
-        ctx.fillStyle = '#363636';
+        // Swollen bumpy rim surrounding each dimple
+        ctx.fillStyle = '#D8D8D8';
         ctx.beginPath();
-        ctx.ellipse(x, y, 2.6, 3.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y, 4.6, 5.4, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#CFCFCF';
+        // Deep crater depression
+        ctx.fillStyle = '#1C1C1C';
         ctx.beginPath();
-        ctx.ellipse(x, y, 1.0, 1.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y, 2.8, 3.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Raised tiny seed bump in center of pit
+        ctx.fillStyle = '#B8B8B8';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 1.0, 1.6, 0, 0, Math.PI * 2);
         ctx.fill();
       }
     }

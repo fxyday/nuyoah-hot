@@ -40,96 +40,108 @@ function getFruitMats() {
     strawberrySkin: new THREE.MeshPhysicalMaterial({
       map: createFruitCutTexture('strawberry_skin'),
       bumpMap: createFruitBumpTexture('strawberry_skin'),
-      bumpScale: 0.016,
-      roughness: 0.30,
-      metalness: 0.01,
-      clearcoat: 0.64,
-      clearcoatRoughness: 0.16
+      bumpScale: 0.048,
+      roughness: 0.50,
+      metalness: 0.0,
+      clearcoat: 0.14,
+      clearcoatRoughness: 0.44
     }),
     strawberryCut: new THREE.MeshPhysicalMaterial({
       map: createFruitCutTexture('strawberry'),
-      roughness: 0.28,
+      roughness: 0.36,
       metalness: 0.0,
-      clearcoat: 0.62,
-      clearcoatRoughness: 0.16,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.30,
       side: THREE.DoubleSide
     }),
     mangoFlesh: new THREE.MeshPhysicalMaterial({
       map: createFruitCutTexture('mango_flesh'),
       bumpMap: createFruitBumpTexture('mango_flesh'),
-      bumpScale: 0.018,
-      roughness: 0.32,
-      metalness: 0.01,
-      clearcoat: 0.48,
-      clearcoatRoughness: 0.22
+      bumpScale: 0.026,
+      roughness: 0.40,
+      metalness: 0.0,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.34
     }),
     muscatCut: new THREE.MeshPhysicalMaterial({
       map: createFruitCutTexture('muscat_cut'),
-      roughness: 0.18,
-      clearcoat: 0.94,
-      clearcoatRoughness: 0.08,
+      roughness: 0.28,
+      clearcoat: 0.34,
+      clearcoatRoughness: 0.26,
       side: THREE.DoubleSide
     }),
     muscatSkin: new THREE.MeshPhysicalMaterial({
       color: 0x8BC344,
-      roughness: 0.16,
-      clearcoat: 0.96,
-      clearcoatRoughness: 0.06,
+      roughness: 0.28,
+      clearcoat: 0.32,
+      clearcoatRoughness: 0.28,
       transparent: true,
-      opacity: 0.93
+      opacity: 0.94
     }),
     blueberrySkin: new THREE.MeshStandardMaterial({
       map: createFruitCutTexture('blueberry_skin'),
-      roughness: 0.46,
-      metalness: 0.02
+      roughness: 0.62,
+      metalness: 0.0
     }),
     figCut: new THREE.MeshPhysicalMaterial({
       map: createFruitCutTexture('fig'),
-      roughness: 0.24,
-      clearcoat: 0.82,
-      clearcoatRoughness: 0.14,
+      roughness: 0.36,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.30,
       side: THREE.DoubleSide
     }),
     orangeCut: new THREE.MeshPhysicalMaterial({
       map: createFruitCutTexture('orange'),
-      roughness: 0.20,
-      clearcoat: 0.90,
-      clearcoatRoughness: 0.10,
+      roughness: 0.30,
+      clearcoat: 0.38,
+      clearcoatRoughness: 0.26,
       side: THREE.DoubleSide
     }),
     grapefruitCut: new THREE.MeshPhysicalMaterial({
       map: createFruitCutTexture('grapefruit'),
-      roughness: 0.20,
-      clearcoat: 0.90,
-      clearcoatRoughness: 0.10,
+      roughness: 0.30,
+      clearcoat: 0.38,
+      clearcoatRoughness: 0.26,
       side: THREE.DoubleSide
     }),
     melonGreen: new THREE.MeshPhysicalMaterial({
       map: createFruitCutTexture('melon_green'),
       bumpMap: createFruitBumpTexture('melon'),
-      bumpScale: 0.008,
-      roughness: 0.22,
-      clearcoat: 0.92,
-      clearcoatRoughness: 0.10
+      bumpScale: 0.022,
+      roughness: 0.38,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.34
     }),
     melonOrange: new THREE.MeshPhysicalMaterial({
       map: createFruitCutTexture('melon_orange'),
       bumpMap: createFruitBumpTexture('melon'),
-      bumpScale: 0.008,
-      roughness: 0.22,
-      clearcoat: 0.92,
-      clearcoatRoughness: 0.10
+      bumpScale: 0.022,
+      roughness: 0.38,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.34
+    }),
+    mochiFlour: new THREE.MeshStandardMaterial({
+      map: createFruitCutTexture('mochi_flour'),
+      roughness: 0.92,
+      metalness: 0.0
+    }),
+    durianFlesh: new THREE.MeshStandardMaterial({
+      map: createFruitCutTexture('durian_flesh'),
+      bumpMap: createFruitBumpTexture('mango_flesh'),
+      bumpScale: 0.024,
+      roughness: 0.54,
+      metalness: 0.0
     }),
     torchedMeringue: new THREE.MeshPhysicalMaterial({
       map: createFruitCutTexture('torched_meringue'),
-      roughness: 0.34,
-      clearcoat: 0.22
+      roughness: 0.38,
+      clearcoat: 0.14
     }),
     peachSlice: new THREE.MeshPhysicalMaterial({
       map: createFruitCutTexture('peach_slice'),
-      roughness: 0.22,
-      clearcoat: 0.90,
-      clearcoatRoughness: 0.10
+      roughness: 0.38,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.34
     }),
     leafGreen: new THREE.MeshStandardMaterial({ color: 0x3E7B32, roughness: 0.48, side: THREE.DoubleSide })
   };
@@ -141,44 +153,39 @@ export function makeArtisanCakeBody(grp, r, h, sideMat, topMat, opts = {}) {
   const kind = opts.kind || 'frosted'; // 'frosted' | 'crepe' | 'smooth' | 'naked'
 
   if (kind === 'crepe') {
-    // 16 ACTUAL 3D PHYSICALLY STACKED UNDULATING RUFFLED CREPE LAYERS (zero flat painted cylinder!)
+    // V6 Continuous Seamless Ultra-High-Res Sculpted 16-Layer Wavy Mille-Crepe Body (ZERO flat clipping sawtooth discs!)
     const layers = opts.layers || 16;
-    const layerH = h / layers;
-    const crepeCol = opts.crepeCol || 0xEBD296;
-    const creamCol = opts.creamCol || 0xFFF8E6;
-    const cMat = opts.crepeEdgeMat || sMat(crepeCol, { roughness: 0.62 });
-    const fMat = opts.creamFillMat || sMat(creamCol, { roughness: 0.48 });
-
-    // Core inner cream cylinder
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.975, r * 0.985, h * 0.97, 48), fMat);
-    core.position.y = h * 0.485;
-    core.castShadow = true;
-    core.receiveShadow = true;
-    grp.add(core);
-
-    // 16 individually wavy ruffled crepe sheets!
-    for (let li = 0; li < layers; li++) {
-      const geo = new THREE.CylinderGeometry(r, r * 1.004, layerH * 0.56, 56, 1, false);
-      const pos = geo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
-        const rad = Math.hypot(vx, vz);
-        if (rad > r * 0.5) {
-          const ang = Math.atan2(vz, vx);
-          const ruffle = 1 + 0.018 * Math.sin(ang * 6 + li * 1.65) + 0.011 * Math.cos(ang * 11 - li * 2.1);
-          const yWave = Math.sin(ang * 5 + li * 1.3) * 0.0048;
-          pos.setXYZ(i, vx * ruffle, vy + yWave, vz * ruffle);
-        }
+    const geo = new THREE.CylinderGeometry(r, r * 1.012, h, 80, 64, false);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+      const rad = Math.hypot(vx, vz);
+      const v = (vy + h * 0.5) / h; // 0..1
+      const ang = Math.atan2(vz, vx);
+      if (rad > r * 0.80) {
+        let bevel = 1.0;
+        if (v > 0.93) bevel = 1.0 - Math.pow((v - 0.93) / 0.07, 2.0) * 0.032;
+        else if (v < 0.04) bevel = 1.0 - Math.pow((0.04 - v) / 0.04, 2.0) * 0.015;
+        // Soft continuous billowing 16-layer horizontal crepe ripples + organic hand-draped cloth folds!
+        const clothFold = 0.012 * Math.sin(ang * 5 + v * 4.5) + 0.007 * Math.cos(ang * 9 - v * 7.2);
+        const crepeBillow = Math.sin(v * Math.PI * 2 * layers + Math.sin(ang * 3) * 1.1) * 0.015 * Math.sin(v * Math.PI * 0.96 + 0.06);
+        const sc = bevel * (1 + clothFold) + (crepeBillow / r);
+        vx *= sc;
+        vz *= sc;
+      } else if (v > 0.99) {
+        const nr = rad / r;
+        vy += Math.sin(nr * 10 + ang * 2) * 0.004 * (1 - nr * 0.3);
       }
-      geo.computeVertexNormals();
-      const sheet = new THREE.Mesh(geo, li === layers - 1 ? [cMat, topMat, cMat] : [cMat, cMat, cMat]);
-      sheet.position.y = (li + 0.55) * layerH;
-      sheet.castShadow = true;
-      sheet.receiveShadow = true;
-      grp.add(sheet);
+      pos.setXYZ(i, vx, vy, vz);
     }
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, [sideMat, topMat, opts.botMat || topMat]);
+    m.position.y = h * 0.5;
+    m.castShadow = true;
+    m.receiveShadow = true;
+    grp.add(m);
     addPaperMountingTabs(grp, r);
-    return grp;
+    return m;
   }
 
   // Sculpted high-res organic cylinder with soft rounded hand-frosted top shoulder & optional 3D horizontal spatula waves ("波纹抹面")
@@ -249,98 +256,31 @@ export function makeArtisanCakeBody(grp, r, h, sideMat, topMat, opts = {}) {
   return m;
 }
 
-// 1. V5 Plump Coiled French 1M Swirled Buttercream Rosette (lush spiraled swirl, ZERO stiff pointed traffic cones!)
-function makeSwirledRosetteGeo() {
-  // Sweep an 8-fluted star-tip buttercream ribbon along a plump 1.55-turn rising spiral!
-  const turns = 1.55;
-  const steps = 42;
-  const ringSegs = 16;
-  const flutes = 8;
+// 1. V6 Crisp 12-Flute Deep-Grooved French 8B/1M Extruded Star-Tip Whipped-Cream Rosette (restores authentic piped cream peaks across ALL 50 cakes!)
+function makeFlutedRosetteGeo() {
+  const segsU = 48;
+  const segsV = 18;
   const positions = [];
   const uvs = [];
   const indices = [];
-
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps; // 0 = outer base start, 1 = soft creamy center curl
-    const theta = t * turns * Math.PI * 2;
-    const spiralR = (1 - Math.pow(t, 0.88)) * 0.068;
-    const cx = Math.cos(theta) * spiralR;
-    const cz = Math.sin(theta) * spiralR;
-    const cy = 0.024 + t * 0.068 + Math.sin(t * Math.PI) * 0.016;
-
-    // Tangent & local frame along spiral
-    const dt = 0.01;
-    const t2 = Math.min(1, t + dt);
-    const th2 = t2 * turns * Math.PI * 2;
-    const sr2 = (1 - Math.pow(t2, 0.88)) * 0.068;
-    const tx = Math.cos(th2) * sr2 - cx;
-    const tz = Math.sin(th2) * sr2 - cz;
-    const ty = (0.024 + t2 * 0.068 + Math.sin(t2 * Math.PI) * 0.016) - cy;
-    const tangent = new THREE.Vector3(tx, ty, tz).normalize();
-    if (tangent.lengthSq() < 0.001) tangent.set(1, 0.2, 0).normalize();
-    const up = new THREE.Vector3(0, 1, 0);
-    const right = new THREE.Vector3().crossVectors(tangent, up).normalize();
-    const normal = new THREE.Vector3().crossVectors(right, tangent).normalize();
-
-    const tubeR = 0.041 * (0.48 + 0.65 * Math.sin(Math.pow(t, 0.55) * Math.PI * 0.92)) * (1 - t * 0.30);
-    for (let j = 0; j <= ringSegs; j++) {
-      const u = (j / ringSegs) * Math.PI * 2;
-      const starR = tubeR * (1 + 0.24 * Math.cos(flutes * u + t * 4.0));
-      const off = new THREE.Vector3()
-        .addScaledVector(right, Math.cos(u) * starR)
-        .addScaledVector(normal, Math.sin(u) * starR * 0.85);
-      positions.push(cx + off.x, Math.max(0, cy + off.y), cz + off.z);
-      uvs.push(j / ringSegs, 1 - t);
-    }
-  }
-  const stride = ringSegs + 1;
-  for (let i = 0; i < steps; i++) {
-    for (let j = 0; j < ringSegs; j++) {
-      const a = i * stride + j;
-      const b = a + 1;
-      const c = a + stride;
-      const d = c + 1;
-      // Outward-facing CCW winding so buttercream rosettes catch bright warm studio light!
-      indices.push(a, c, b, b, c, d);
-    }
-  }
-  // Close both start & end tips of the spiral ribbon with outward-facing normals (ZERO gray center dot!)
-  const startCenterIdx = positions.length / 3;
-  positions.push(0.068, 0.024, 0);
-  uvs.push(0.5, 1);
-  for (let j = 0; j < ringSegs; j++) {
-    indices.push(startCenterIdx, j + 1, j);
-  }
-  const endCenterIdx = positions.length / 3;
-  const lastBase = steps * stride;
-  positions.push(0, 0.102, 0);
-  uvs.push(0.5, 0);
-  for (let j = 0; j < ringSegs; j++) {
-    indices.push(endCenterIdx, lastBase + j, lastBase + j + 1);
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
-}
-
-// Dedicated soft-swirled meringue peak specifically for flame-torched No.29!
-function makeTorchedMeringueGeo() {
-  const segsU = 36, segsV = 16;
-  const positions = [], uvs = [], indices = [];
+  const flutes = 11;
   for (let iv = 0; iv <= segsV; iv++) {
-    const v = iv / segsV;
-    const y = v * 0.145;
-    const baseR = Math.pow(1 - v * 0.95, 0.55) * 0.098 * (1 + 0.14 * Math.sin(v * Math.PI));
-    const twist = v * 2.4;
-    const fluteAmp = (1 - v * 0.58) * 0.18;
+    const v = iv / segsV; // 0 = plump whipped base, 1 = soft delicate hooked cream peak
+    const y = v * 0.148;
+    // Plump billowy whipped-cream belly tapering smoothly into a delicate curved star-tip peak
+    const belly = Math.pow(1 - v * 0.965, 0.54) * 0.100 * (1 + 0.14 * Math.sin(v * Math.PI));
+    const twist = v * 2.35;
+    // Crisp deep star-nozzle extruded flutes radiating from base up to tip!
+    const fluteAmp = (1 - v * 0.52) * 0.26;
     for (let iu = 0; iu <= segsU; iu++) {
       const u = (iu / segsU) * Math.PI * 2;
-      const r = baseR * (1 + fluteAmp * Math.cos(8 * u + twist));
-      const tipBend = v * v * 0.022;
-      positions.push(Math.cos(u) * r + tipBend, y, Math.sin(u) * r);
+      const starWave = Math.cos(flutes * u + twist);
+      // Slight sharpened ridge crest + rounded trough like a real metal star piping nozzle!
+      const sharpFlute = starWave + 0.18 * Math.cos(2 * (flutes * u + twist));
+      const r = belly * (1 + fluteAmp * sharpFlute);
+      const tipCurlX = Math.pow(v, 2.2) * 0.022;
+      const tipCurlZ = Math.pow(v, 2.5) * 0.008;
+      positions.push(Math.cos(u) * r + tipCurlX, y, Math.sin(u) * r + tipCurlZ);
       uvs.push(iu / segsU, 1 - v);
     }
   }
@@ -348,7 +288,10 @@ function makeTorchedMeringueGeo() {
   for (let iv = 0; iv < segsV; iv++) {
     for (let iu = 0; iu < segsU; iu++) {
       const a = iv * stride + iu;
-      indices.push(a, a + stride, a + 1, a + 1, a + stride, a + stride + 1);
+      const b = a + 1;
+      const c = a + stride;
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
     }
   }
   const geo = new THREE.BufferGeometry();
@@ -359,13 +302,13 @@ function makeTorchedMeringueGeo() {
   return geo;
 }
 
-const rosetteGeoShared = makeSwirledRosetteGeo();
-const meringuePeakGeoShared = makeTorchedMeringueGeo();
+const rosetteGeoShared = makeFlutedRosetteGeo();
+const meringuePeakGeoShared = rosetteGeoShared;
 
 export function addPipedRosette(grp, x, y, z, col = 0xFFFBF2, sc = 1) {
-  const m = new THREE.Mesh(rosetteGeoShared, sMat(col, { roughness: 0.42, clearcoat: 0.08, clearcoatRoughness: 0.42 }));
-  m.position.set(x, y - 0.006, z);
-  m.scale.setScalar(sc * 1.06);
+  const m = new THREE.Mesh(rosetteGeoShared, sMat(col, { roughness: 0.42, clearcoat: 0.08, clearcoatRoughness: 0.45 }));
+  m.position.set(x, y - 0.004, z);
+  m.scale.setScalar(sc * 1.02);
   m.rotation.y = (x * 7 + z * 11) % (Math.PI * 2);
   m.castShadow = true;
   m.receiveShadow = true;
@@ -447,21 +390,20 @@ export function addGanacheDripSkirt(grp, r, yTop, height = 0.42, col = 0x2F1810,
   }
 }
 
-// 3. V5-R2 C.R.A.F.T. True Botanical Plump Rounded-Apex Hongyan Whole Strawberry (cosine-dome apex -> ZERO pointy Hershey's-kiss cone!)
+// 3. V6 C.R.A.F.T. Authentic Sculpted Hongyan Heart Strawberry (classic conical-heart berry with softly rounded apex + physical seed-dimple surface ripple + matte-dewy skin!)
 function makeStrawberryGeo(phiLength = Math.PI * 2, phiStart = 0, isHalf = false) {
   const pts = [];
-  const segs = 28;
+  const segs = 32;
   for (let i = 0; i <= segs; i++) {
-    const t = i / segs; // 0 = calyx base, 1 = plump softly rounded berry apex
-    // Cosine-distributed y gives true smooth spherical rounding at BOTH base and tip (dr/dy -> inf at apex!)
-    const y = (1 - Math.cos(t * Math.PI)) * 0.5 * 0.188;
-    // Full broad plump strawberry shoulders (t=0.28..0.45) tapering naturally into a rounded blunted apex!
+    const t = i / segs; // 0 = calyx base shoulder, 1 = softly blunted heart apex
+    const y = (1 - Math.cos(t * Math.PI)) * 0.5 * 0.212;
+    // Classic ripe Hongyan strawberry profile: plump broad shoulder -> graceful heart taper -> softly rounded apex (neither fat apple nor sharp cone!)
     const dome = Math.sin(t * Math.PI);
-    const taper = 1.24 - 0.54 * Math.pow(t, 0.85);
-    const r = dome * 0.104 * taper;
+    const heartTaper = 1.32 * Math.pow(1 - t * 0.66, 0.82);
+    const r = dome * 0.092 * heartTaper;
     pts.push(new THREE.Vector2(Math.max(0.0008, r), y));
   }
-  const geo = new THREE.LatheGeometry(pts, 30, phiStart, phiLength);
+  const geo = new THREE.LatheGeometry(pts, 36, phiStart, phiLength);
   if (!isHalf) {
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
@@ -469,10 +411,12 @@ function makeStrawberryGeo(phiLength = Math.PI * 2, phiStart = 0, isHalf = false
       const a = Math.atan2(vz, vx);
       const r = Math.hypot(vx, vz);
       if (r > 0.004) {
-        const lobe = 1 + 0.048 * Math.sin(a * 3 + vy * 6) + 0.025 * Math.cos(a * 4 - 0.7);
+        // Gentle organic 3-lobe heart irregularity + subtle physical diamond-seed-dimple micro-relief!
+        const lobe = 1 + 0.042 * Math.sin(a * 3 + vy * 5.5) + 0.022 * Math.cos(a * 4 - 0.7);
+        const dimple = 1 - 0.018 * Math.pow(Math.sin(a * 11 + vy * 75) * Math.cos(a * 11 - vy * 75), 2);
         const oval = 1 + 0.045 * Math.cos(a * 2);
-        pos.setX(i, vx * lobe * oval);
-        pos.setZ(i, vz * lobe / oval);
+        pos.setX(i, vx * lobe * dimple * oval);
+        pos.setZ(i, vz * lobe * dimple / oval);
       }
     }
     geo.computeVertexNormals();
@@ -676,25 +620,37 @@ export function addCherry(grp, x, y, z, sc = 1, dark = true) {
   return g;
 }
 
-// 5. V5 C.R.A.F.T. Authentic Irregular Knife-Cut Fibrous Mango Chunks, Overlapping Lotus Mango Petal Skirt, Ruby Pomelo Pulp & Sago Pearls!
+// 5. V6 C.R.A.F.T. Authentic Soft Juicy Curved Hand-Sliced Mango Chunks (ZERO wooden bricks / "板砖"!)
 function makeOrganicMangoChunkGeo() {
-  // Hand-diced irregular knife-cut ripe mango chunk (crisp subtle bevels + organic knife skew — NEVER a glossy smooth orange pillow!)
-  const geo = new THREE.BoxGeometry(1.06, 0.72, 0.88, 6, 5, 6);
+  // Sculpted organic curved juicy mango chunk from an arched irregular hand-cut mango cheek slab!
+  const s = new THREE.Shape();
+  s.moveTo(-0.46, -0.34);
+  s.quadraticCurveTo(0.02, -0.44, 0.48, -0.28);
+  s.quadraticCurveTo(0.56, 0.04, 0.42, 0.36);
+  s.quadraticCurveTo(-0.04, 0.46, -0.44, 0.30);
+  s.quadraticCurveTo(-0.54, -0.02, -0.46, -0.34);
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: 0.38,
+    bevelEnabled: true,
+    bevelThickness: 0.13,
+    bevelSize: 0.11,
+    bevelSegments: 5,
+    curveSegments: 10
+  });
+  geo.center();
+  // Gently bend into an organic juicy curved mango cheek slice + subtle knife-cut fibrous undulation!
   const pos = geo.attributes.position;
+  const uvs = [];
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    // Higher superellipsoid exponent (p=11) preserves crisp freshly-diced knife planes with juicy micro-beveled edges!
-    const nx = x / 0.53, ny = y / 0.36, nz = z / 0.44;
-    const len = Math.pow(Math.pow(Math.abs(nx), 11) + Math.pow(Math.abs(ny), 11) + Math.pow(Math.abs(nz), 11), 1 / 11);
-    if (len > 0.001) {
-      const pull = Math.min(1, 0.985 / len);
-      x *= pull; y *= pull; z *= pull;
-    }
-    // Natural hand-cut diagonal knife slant & gentle curved mango-cheek contour
-    const slant = 1 - y * 0.22 + x * 0.08;
-    const fiberRipple = 1 + 0.028 * Math.sin(x * 11 + z * 8) + 0.020 * Math.cos(y * 12);
-    pos.setXYZ(i, x * slant * fiberRipple, y * fiberRipple + x * 0.04, z * (1 + y * 0.12) * fiberRipple);
+    const arch = (x * x + y * y) * 0.28;
+    const ripple = 0.032 * Math.sin(x * 7.5 + y * 5.2) + 0.024 * Math.cos(z * 8.4 - x * 4.0);
+    pos.setXYZ(i, x * (1 - z * 0.14), y * (1 + x * 0.06), z * 0.88 - arch + ripple);
+    // Smooth normalized UV mapping across curved mango chunk (ZERO ExtrudeGeometry plaid tiling!)
+    uvs.push(THREE.MathUtils.clamp((x + 0.62) / 1.24, 0.05, 0.95), THREE.MathUtils.clamp((y + 0.55) / 1.10, 0.05, 0.95));
   }
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.rotateX(-Math.PI / 2);
   geo.computeVertexNormals();
   return geo;
 }
@@ -1278,30 +1234,95 @@ export function addCrumbleRim(grp, r, yBase = 0.02, height = 0.24, cols = [0x9A6
   }
 }
 
-// 15. Mochi balls & wavy piped taro puree ribbons
-export function addMochiBall(grp, x, y, z, r = 0.095, col = 0xFAF6EE) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), sMat(col, { roughness: 0.72 }));
-  m.scale.set(1.08, 0.82, 1.08);
-  m.position.set(x, y + r * 0.75, z);
+// 15. V6 Soft Flour-Dusted Hand-Pinched Mochi Cushion & Lush Multi-Layer Piped Taro Puree (ZERO smooth white eggs!)
+function makeMochiGeo() {
+  const geo = new THREE.SphereGeometry(1, 22, 16);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const a = Math.atan2(z, x);
+    // Soft hand-pinched glutinous rice cake cushion: slightly settled broad base, gentle top dimple & subtle organic pinch folds!
+    const pinch = 1 + 0.055 * Math.sin(a * 3 + y * 2) + 0.035 * Math.cos(a * 5);
+    const skirt = y < 0 ? 1 + (-y) * 0.14 : 1;
+    let ny = y * 0.68;
+    if (y > 0.65) ny -= (y - 0.65) * 0.18; // soft natural hand-settled top dimple!
+    pos.setXYZ(i, x * pinch * skirt, ny, z * pinch * skirt);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+const mochiGeoShared = makeMochiGeo();
+
+export function addMochiBall(grp, x, y, z, r = 0.088, col = 0xFAF6EE) {
+  const mats = getFruitMats();
+  const mat = col === 0xFAF6EE || col === 0xFDFBF5 ? mats.mochiFlour : new THREE.MeshStandardMaterial({
+    map: createFruitCutTexture('mochi_flour'),
+    color: col,
+    roughness: 0.92,
+    metalness: 0.0
+  });
+  const m = new THREE.Mesh(mochiGeoShared, mat);
+  m.scale.setScalar(r * 0.92);
+  m.position.set(x, y + r * 0.56, z);
+  m.rotation.y = x * 9 + z * 11;
   m.castShadow = true;
+  m.receiveShadow = true;
   grp.add(m);
   return m;
 }
 
-export function addTaroRibbons(grp, y, r = 0.46, col = 0xB892C4) {
-  const mat = sMat(col, { roughness: 0.46 });
-  const pts = [];
-  for (let i = 0; i <= 30; i++) {
-    const t = i / 30;
-    const z = -r * 0.80 + t * r * 1.60;
-    const x = Math.sin(t * Math.PI * 5.5) * r * (0.88 - Math.abs(t - 0.5) * 0.85);
-    pts.push(new THREE.Vector3(x, y + 0.042 + Math.abs(Math.sin(t * Math.PI * 5.5)) * 0.022, z));
+export function addTaroRibbons(grp, y, r = 0.48, col = 0xB892C4) {
+  const mat1 = sMat(col, { roughness: 0.56 });
+  const mat2 = sMat(0xC9A8D4, { roughness: 0.54 });
+  // Lush layered criss-cross piped taro puree ribbons + creamy center mound!
+  for (let layer = 0; layer < 2; layer++) {
+    const pts = [];
+    const rot = layer * 1.12;
+    const cycles = layer === 0 ? 5.5 : 4.5;
+    for (let i = 0; i <= 38; i++) {
+      const t = i / 38;
+      const u = -r * 0.84 + t * r * 1.68;
+      const v = Math.sin(t * Math.PI * cycles) * r * (0.86 - Math.abs(t - 0.5) * 0.92);
+      const x = u * Math.cos(rot) - v * Math.sin(rot);
+      const z = u * Math.sin(rot) + v * Math.cos(rot);
+      const yy = y + 0.036 + layer * 0.034 + Math.abs(Math.sin(t * Math.PI * cycles)) * 0.018;
+      pts.push(new THREE.Vector3(x, yy, z));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 110, 0.044 - layer * 0.006, 10, false), layer === 0 ? mat1 : mat2);
+    tube.scale.set(1, 0.72, 1);
+    tube.castShadow = true;
+    grp.add(tube);
   }
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 104, 0.052, 10, false), mat);
-  tube.scale.set(1, 0.68, 1);
-  tube.castShadow = true;
-  grp.add(tube);
+}
+
+// 15b. Artisan Piped Musang King Durian Flesh Rosette Mound (No.05 — replaces smooth yellow pancake lump!)
+export function addDurianFleshMound(grp, yTop, r = 0.52) {
+  const mats = getFruitMats();
+  // Organic layered hand-piped fibrous durian flesh swirls & piped peaks!
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const pk = new THREE.Mesh(rosetteGeoShared, mats.durianFlesh);
+    pk.position.set(Math.cos(a) * r * 0.68, yTop - 0.005, Math.sin(a) * r * 0.68);
+    pk.scale.set(1.22, 0.95 + (i % 3) * 0.14, 1.22);
+    pk.rotation.y = a + 0.4;
+    pk.castShadow = true;
+    grp.add(pk);
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.3;
+    const pk = new THREE.Mesh(rosetteGeoShared, mats.durianFlesh);
+    pk.position.set(Math.cos(a) * r * 0.34, yTop + 0.035, Math.sin(a) * r * 0.34);
+    pk.scale.set(1.26, 1.15 + (i % 2) * 0.15, 1.26);
+    pk.rotation.y = a;
+    pk.castShadow = true;
+    grp.add(pk);
+  }
+  const topPk = new THREE.Mesh(rosetteGeoShared, mats.durianFlesh);
+  topPk.position.set(0, yTop + 0.075, 0.02);
+  topPk.scale.set(1.32, 1.25, 1.32);
+  topPk.castShadow = true;
+  grp.add(topPk);
 }
 
 // 16. V5 Mont Blanc dense cascading woven chestnut vermicelli noodles & caramelized candied chestnuts

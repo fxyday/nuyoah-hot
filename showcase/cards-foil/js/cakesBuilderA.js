@@ -33,6 +33,7 @@ import {
   addCrumbleRim,
   addMochiBall,
   addTaroRibbons,
+  addDurianFleshMound,
   addMontBlancStrands,
   addCandiedChestnut,
   addMintLeaf,
@@ -153,25 +154,16 @@ export function buildCakeA(id) {
       return g;
     }
 
-    // 05. 猫山王榴莲千层蛋糕（真实 16 层 3D 波浪褶皱手工班戟皮！）
+    // 05. 猫山王榴莲千层蛋糕（连续 3D 波浪褶皱千层皮 + 手挤纤维感猫山王榴莲肉簇！）
     case 'c05_durian_crepe': {
       const { sideMat, topMat } = createCrepeStackMaterials('#E8CF92', '#F8E8AA', '#B87A34', 16);
-      makeCylinderCake(g, R, H * 0.96, sideMat, topMat, { kind: 'crepe', layers: 16, crepeCol: 0xE6CA86, creamCol: 0xFAF0C4 });
+      makeCylinderCake(g, R, H * 0.96, sideMat, topMat, { kind: 'crepe', layers: 16 });
       const yT = H * 0.96;
       addPipedRosetteRing(g, R * 0.81, yT, 16, 0xFFF9E6, 1.04);
-      // Lush swirled golden Musang King durian flesh mound + piped durian cream ripples on top!
-      const durMat = createButtercreamMaterial('#F5DC78', { style: 'smooth', roughness: 0.42, bumpScale: 0.036 });
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(R * 0.58, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.46), durMat);
-      dome.scale.set(1, 0.44, 1);
-      dome.position.y = yT - 0.02;
-      dome.castShadow = true;
-      g.add(dome);
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        addPipedRosette(g, Math.cos(a) * 0.30, yT + 0.06, Math.sin(a) * 0.30, 0xF7E286, 0.86);
-      }
-      addMintLeaf(g, 0.06, yT + 0.14, 0.04, 1.15, 0.4);
-      addMintLeaf(g, -0.07, yT + 0.14, -0.02, 1.05, 2.7);
+      // Textured hand-piped fibrous Musang King durian flesh swirls (ZERO smooth yellow lump!)
+      addDurianFleshMound(g, yT, 0.50);
+      addMintLeaf(g, 0.08, yT + 0.19, 0.05, 1.15, 0.4);
+      addMintLeaf(g, -0.09, yT + 0.18, -0.03, 1.05, 2.7);
       return g;
     }
 
@@ -204,18 +196,19 @@ export function buildCakeA(id) {
       return g;
     }
 
-    // 07. 芋泥肉松麻薯奶油蛋糕
+    // 07. 芋泥肉松麻薯奶油蛋糕（双层手挤波浪芋泥 + 软糯扑粉小麻薯 + 饱满肉松围边！）
     case 'c07_taro_mochi': {
       const side = createButtercreamMaterial('#CBB2CF', { roughness: 0.54 });
       const top = createButtercreamMaterial('#D3BCD6', { roughness: 0.50 });
       makeCylinderCake(g, R, H, side, top, { kind: 'frosted' });
       addCrumbleRim(g, R, 0.02, 0.34, [0xD69A4C, 0xBC7E34, 0xE6B468, 0x324B2C], 240);
-      addTaroRibbons(g, H, 0.48, 0xB892C4);
+      addTaroRibbons(g, H, 0.50, 0xB892C4);
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
-        addMochiBall(g, Math.cos(a) * R * 0.64, H, Math.sin(a) * R * 0.64, 0.125, 0xFAF6EE);
+        // Dainty soft flour-dusted hand-pinched mochi cushions nestled neatly with crisp star-tip rosettes (ZERO giant white eggs!)
+        addMochiBall(g, Math.cos(a) * R * 0.64, H, Math.sin(a) * R * 0.64, 0.092, 0xFAF6EE);
         const a2 = a + Math.PI / 8;
-        addPipedRosette(g, Math.cos(a2) * R * 0.78, H, Math.sin(a2) * R * 0.78, 0xFFFBF0, 0.98);
+        addPipedRosette(g, Math.cos(a2) * R * 0.78, H, Math.sin(a2) * R * 0.78, 0xFFFBF0, 1.02);
       }
       return g;
     }

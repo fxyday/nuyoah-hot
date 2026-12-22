@@ -9,17 +9,35 @@ import * as THREE from '../../vendor/three.module.js';
 
 function createTeardropFlameGeo() {
   const pts = [];
-  const segs = 18;
+  const segs = 22;
   for (let i = 0; i <= segs; i++) {
     const t = i / segs;
-    const y = t * 0.24;
-    const r = Math.sin(Math.pow(t, 0.72) * Math.PI) * 0.056 * (1 - t * 0.28);
-    pts.push(new THREE.Vector2(Math.max(0.001, r), y));
+    const y = t * 0.25;
+    // Authentic slender candle-flame teardrop: rounded cupped base tapering smoothly into a wispy flickering tip
+    const r = Math.sin(Math.pow(t, 0.62) * Math.PI) * 0.050 * (1.06 - t * 0.42);
+    pts.push(new THREE.Vector2(Math.max(0.0008, r), y));
   }
-  return new THREE.LatheGeometry(pts, 18);
+  return new THREE.LatheGeometry(pts, 22);
 }
 
 const flameGeoShared = createTeardropFlameGeo();
+
+function createHaloGlowTex() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 68, 4, 64, 64, 60);
+  g.addColorStop(0, 'rgba(255, 198, 72, 0.52)');
+  g.addColorStop(0.35, 'rgba(255, 146, 36, 0.24)');
+  g.addColorStop(0.70, 'rgba(255, 118, 20, 0.06)');
+  g.addColorStop(1, 'rgba(255, 118, 20, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const flameHaloTex = createHaloGlowTex();
 
 export function createFluidCandleFlame(seed = 0) {
   const uniforms = {
@@ -28,12 +46,13 @@ export function createFluidCandleFlame(seed = 0) {
     uLit:  { value: 1 }      // 1 = lit, 0 = extinguished
   };
 
+  // CRITICAL FIX: NormalBlending (NOT AdditiveBlending!) so blue base, dark wick core & rich golden-orange flame NEVER wash out to flat white on bright ivory cotton paper!
   const mat = new THREE.ShaderMaterial({
     uniforms,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
+    blending: THREE.NormalBlending,
+    side: THREE.FrontSide,
     vertexShader: `
       uniform float uTime;
       uniform float uBlow;
@@ -45,18 +64,19 @@ export function createFluidCandleFlame(seed = 0) {
 
       void main() {
         vUv = uv;
-        float h = clamp(position.y / 0.24, 0.0, 1.0);
+        float h = clamp(position.y / 0.25, 0.0, 1.0);
         vH = h;
         vec3 p = position;
-        float scaleLit = smoothstep(0.0, 0.25, uLit);
+        float scaleLit = smoothstep(0.0, 0.22, uLit);
         p *= scaleLit;
 
-        // Organic fluid sway + strong breath bend when uBlow > 0
-        float sway = sin(uTime * 6.5 + h * 4.2) * 0.014 * h * h;
-        float flutter = cos(uTime * 11.0 + h * 7.0) * (0.007 + uBlow * 0.036) * h;
-        p.x += sway + flutter + uBlow * 0.14 * h * h;
-        p.z += cos(uTime * 5.2 + h * 3.8) * (0.01 + uBlow * 0.025) * h * h;
-        p.y *= (1.0 - uBlow * 0.34);
+        // Subtle realistic convection flicker & upward taper dance + responsive wind bend
+        float sway = sin(uTime * 5.8 + h * 4.5) * 0.011 * h * h;
+        float flutter = cos(uTime * 11.5 + h * 7.8) * (0.006 + uBlow * 0.038) * h;
+        float pulse = 1.0 + sin(uTime * 9.2 + h * 3.0) * 0.045;
+        p.x = p.x * pulse + sway + flutter + uBlow * 0.145 * h * h;
+        p.z = p.z * pulse + cos(uTime * 4.8 + h * 3.6) * (0.009 + uBlow * 0.025) * h * h;
+        p.y *= (1.0 + sin(uTime * 7.4) * 0.035) * (1.0 - uBlow * 0.34);
 
         vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
         vNormal = normalize(normalMatrix * normal);
@@ -89,31 +109,80 @@ export function createFluidCandleFlame(seed = 0) {
 
       void main() {
         if (uLit <= 0.01) discard;
-        float n = noise(vec2(vUv.x * 5.0, vH * 6.0 - uTime * 5.5)) * 0.65
-                + noise(vec2(vUv.x * 11.0, vH * 12.0 - uTime * 9.5)) * 0.35;
-        float rim = clamp(abs(dot(normalize(vNormal), normalize(vViewDir))), 0.0, 1.0);
-        float softEdge = pow(rim, 0.72);
+        float n = noise(vec2(vUv.x * 5.0, vH * 6.5 - uTime * 6.2)) * 0.62
+                + noise(vec2(vUv.x * 11.0, vH * 13.0 - uTime * 11.0)) * 0.38;
+        float centerFactor = clamp(abs(dot(normalize(vNormal), normalize(vViewDir))), 0.0, 1.0);
 
-        vec3 blueBase = vec3(0.28, 0.54, 1.0);
-        vec3 whiteCore = vec3(1.0, 0.98, 0.86);
-        vec3 amberMid = vec3(1.0, 0.72, 0.22);
-        vec3 orangeTip = vec3(0.98, 0.36, 0.08);
+        // Authentic 4-zone physical candle flame optics (calibrated for ACESFilmic on sunlit ivory card!)
+        vec3 deepBlue   = vec3(0.14, 0.36, 0.96);   // Oxygen-rich sapphire blue base cup
+        vec3 wickCavity = vec3(0.42, 0.16, 0.04);   // Translucent dark-amber inner soot cone near wick
+        vec3 richOrange = vec3(0.98, 0.44, 0.05);   // Outer luminous orange flame mantle
+        vec3 warmGold   = vec3(1.00, 0.78, 0.16);   // Mid golden-amber luminous body
+        vec3 hotCream   = vec3(1.00, 0.95, 0.68);   // Soft warm incandescent core (NEVER clipped flat white!)
 
-        vec3 col = mix(blueBase, whiteCore, smoothstep(0.04, 0.28, vH));
-        col = mix(col, amberMid, smoothstep(0.32, 0.68, vH));
-        col = mix(col, orangeTip, smoothstep(0.68, 0.98, vH));
-        col *= (0.88 + n * 0.32);
+        // Outer silhouette rim is richer orange/blue, inner core glows warm cream-gold
+        vec3 outerCol = mix(deepBlue, richOrange, smoothstep(0.08, 0.34, vH));
+        outerCol = mix(outerCol, warmGold, smoothstep(0.32, 0.62, vH));
+        outerCol = mix(outerCol, vec3(0.94, 0.32, 0.04), smoothstep(0.72, 0.98, vH));
 
-        float alpha = softEdge * smoothstep(0.0, 0.14, vH) * (1.0 - smoothstep(0.84, 1.0, vH + n * 0.08));
-        alpha *= smoothstep(0.0, 0.25, uLit) * (1.0 - uBlow * 0.28);
-        gl_FragColor = vec4(col * 1.18, clamp(alpha, 0.0, 0.96));
+        vec3 innerCol = mix(wickCavity, hotCream, smoothstep(0.18, 0.48, vH));
+        innerCol = mix(innerCol, warmGold, smoothstep(0.68, 0.96, vH));
+
+        vec3 col = mix(outerCol, innerCol, pow(centerFactor, 1.35) * smoothstep(0.08, 0.28, vH));
+        col *= (0.90 + n * 0.22);
+
+        // Soft translucent feathered flame edges + wispy flickering tip
+        float edgeAlpha = pow(centerFactor, 0.58);
+        float baseFade = smoothstep(0.0, 0.10, vH);
+        float tipFade = 1.0 - smoothstep(0.78, 1.0, vH + (n - 0.5) * 0.12);
+        // Slightly more translucent in the dark inner cavity right above the wick
+        float cavityTrans = 1.0 - 0.26 * exp(-pow((vH - 0.16) / 0.08, 2.0)) * centerFactor;
+        float alpha = edgeAlpha * baseFade * tipFade * cavityTrans * 0.92;
+        alpha *= smoothstep(0.0, 0.22, uLit) * (1.0 - uBlow * 0.25);
+
+        gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.94));
       }
     `
   });
 
+  const grp = new THREE.Group();
   const mesh = new THREE.Mesh(flameGeoShared, mat);
-  mesh.userData.flameUniforms = uniforms;
-  return mesh;
+  grp.add(mesh);
+
+  // Tiny glowing red-orange charred wick ember right at the flame base!
+  const ember = new THREE.Mesh(
+    new THREE.SphereGeometry(0.011, 8, 6),
+    new THREE.MeshBasicMaterial({ color: 0xFF5A14 })
+  );
+  ember.position.y = 0.016;
+  grp.add(ember);
+
+  // Soft warm golden light halo sprite hugging the flame
+  const haloMat = new THREE.SpriteMaterial({
+    map: flameHaloTex,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.72
+  });
+  const halo = new THREE.Sprite(haloMat);
+  halo.scale.set(0.32, 0.40, 1);
+  halo.position.y = 0.11;
+  grp.add(halo);
+
+  // Sync ember & halo visibility when extinguished via uLit proxy
+  const origUniforms = uniforms;
+  Object.defineProperty(grp, 'userData', {
+    value: {
+      flameUniforms: origUniforms,
+      syncVisuals: () => {
+        const lit = origUniforms.uLit.value > 0.05;
+        ember.visible = lit;
+        halo.visible = lit;
+        haloMat.opacity = 0.65 * origUniforms.uLit.value * (1 - origUniforms.uBlow.value * 0.35);
+      }
+    }
+  });
+  return grp;
 }
 
 // Smooth vector stroke paths for digits 0-9 (refined bakery proportion: x in [-0.15, 0.15], y in [0, 0.40])
@@ -339,6 +408,7 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
         u.uTime.value = elapsed + idx * 1.7;
         u.uBlow.value += (blowLevel - u.uBlow.value) * Math.min(1, dt * 14);
         u.uLit.value = litAmount;
+        f.userData.syncVisuals?.();
       });
 
       if (smokeTimer >= 0) {

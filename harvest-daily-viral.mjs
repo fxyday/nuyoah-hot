@@ -25,7 +25,7 @@ const SPORTS_SENSITIVE_RE = /假球|赌球|博彩|足彩|体彩|竞彩|胜负彩
 const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|寒冬|暖冬|低温|零下|℃|(?:气象|暴雪|寒潮|大风|大雾|结冰|低温|寒冷|霜冻|暴雨|台风|高温)预警|气象|霜冻|湿冷|回暖|积雪|停课|停运|高速封闭|大雾|暴风雪|冰雪|严寒|供暖|防冻|台风|高温|干旱|沙尘|强对流|雷暴|冰雹|追雪|看雪|初雪|气温|强降雨|晴朗/;
 const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意甲|世界杯|亚冠|国足|男篮|女篮|男排|女排|排球|乒乓球|国乒|WTT|羽毛球|国羽|网球|大满贯|澳网|法网|温网|美网|斯诺克|台球|F1|赛车|田径|马拉松|游泳|跳水|体操|短道速滑|花样滑冰|滑雪|冬奥|奥运|全运会|亚运会|世锦赛|总决赛|季后赛|常规赛|决赛|半决赛|联赛|夺冠|爆冷|绝杀|逆转|主教练|球星|得分|篮板|助攻|三分|湖人|勇士|火箭队|休斯敦火箭|掘金|凯尔特人|快船|雄鹿|独行侠|太阳队|雷霆|马刺|尼克斯|热火|詹姆斯|库里|杜兰特|约基奇|东契奇|文班亚马|哈登|威少|杨瀚森|崔永熙|易建联|郭艾伦|周琦|王楚钦|孙颖莎|樊振东|马龙|陈梦|林诗栋|郑钦文|丁俊晖|赵心童|奥沙利文|梅西|C罗|姆巴佩|哈兰德|武磊|朱婷|李盈莹|全红婵|潘展乐|苏炳添|赛程|战报|比分|锦标赛|公开赛/;
 // Strictly allow ONLY weather forecast & sports events; HARD-BLOCK all political/policy/legal/sensitive/financial/gossip content!
-const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人大|中央|省委|市委|厅长|局长|市长|省长|县长|书记|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪|违法|外交|外交部|使馆|中方|美方|特朗普|拜登|普京|泽连斯基|美军|以军|火箭军|军队|军演|开战|干掉|航母|导弹|战机|核武|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|韩国总统|日本自卫队|高市|日官员|菲律宾|南海|台海|台湾|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉|维和|联合国|北约|欧盟|关税|制裁|贸易战|换届|监狱|坐牢|刑拘|洗钱|诈骗|电诈|报警|警方|公安局|检察院|法院|起诉|判刑|断骨|针头|阻断药|问题猪肉|12345|公转私|医保|社保|养老金|延迟退休|房贷|房价|楼市|以旧换新|存款|银行|储户|利率|车船税|股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|霍震霆|霍启刚|郭晶晶|游戏|手游|王者荣耀|原神|穿搭推荐|星座|运势|算命|彩票|双色球|冷链|产业园|招商引资|签约仪式|入驻|晶圆|稀土|GDP|毕业生|失业率|常住人口|氨氯地平|降压药|吃药/;
+const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人大|中央|省委|市委|厅长|局长|市长|省长|县长|书记|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪|违法|外交|外交部|使馆|中方|美方|特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|温压弹|齐射|炮击|坦克|轰炸|前线|战场|火炮|防空|战事|袭击|历史观|火箭军|军队|军演|开战|干掉|航母|导弹|战机|核武|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|韩国总统|日本自卫队|高市|日官员|菲律宾|南海|台海|台湾|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉|维和|联合国|北约|欧盟|关税|制裁|贸易战|换届|监狱|坐牢|刑拘|洗钱|诈骗|电诈|报警|警方|公安局|检察院|法院|起诉|判刑|断骨|针头|阻断药|问题猪肉|12345|公转私|医保|社保|养老金|延迟退休|房贷|房价|楼市|以旧换新|存款|银行|储户|利率|车船税|股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|霍震霆|霍启刚|郭晶晶|游戏|手游|王者荣耀|原神|穿搭推荐|星座|运势|算命|彩票|双色球|冷链|产业园|招商引资|签约仪式|入驻|晶圆|稀土|GDP|毕业生|失业率|常住人口|氨氯地平|降压药|吃药|\d{3,}度高温/;
 const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|作品声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究|\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})[:：]?/;
 // Strictly exclude official news agencies, state/local media, newspapers, TV/radio, government & institutional blue-V accounts
 // Only harvest from personal creator accounts (个人号) to avoid official media copyright/originality flags on 100% first-publish!
@@ -405,8 +405,8 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
   const titles = [];
   for (const raw of rawCands) {
     if (titles.length >= 3) break;
-    const t = trimToTitleLen(raw.replace(/[!！]/g, '，'), 28);
-    if (t.length < 15 || t.length > 29) continue;
+    const t = trimToTitleLen(raw.replace(/[!！]/g, '，'), 29);
+    if (!isValidCompleteTitle(t)) continue;
     if (CLICKBAIT_TITLE_RE.test(t)) continue;
     if (/(?:找到|认为|表示|直言|因为|以及|或者|但是|而且|通过|关于|成为|已经|正在|可以|将会|打球)$/.test(t) && !raw.endsWith(t)) continue;
     const op4 = t.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
@@ -561,54 +561,55 @@ function buildEditionTitlePool(item, body, province, topicTag, batchUsedOpeners 
   const c2 = clauses[2] || '';
   const seed = hashSeedInt(item.id || srcTitle);
 
-  const degPart = anc.degAnchor || (anc.wAnchor || '体感骤冷');
-  const warnPart = anc.warnAnchor || `${anc.prov}${anc.sAnchor}`;
+  const degPart = anc.degAnchor || (anc.wAnchor || '体感偏冷');
+  const warnPart = anc.warnAnchor || `${anc.prov}寒潮降温`;
+  const loc2 = anc.loc !== anc.prov ? anc.loc : `${anc.prov}多地`;
+  const tSafe = anc.tAnchor === '眼下这轮' ? '未来三天' : anc.tAnchor;
 
-  // 5 genuinely diverse natural human-journalism perspectives with cryptographic randomness (ZERO canned AI templates!)
+  // 5 genuinely diverse natural human-journalism perspectives (EVERY clause >= 6 chars, 100% complete semantics, ZERO truncation!)
   const rndPick = (arr) => arr[crypto.randomInt(0, arr.length)];
   const rawPools = [
-    // v1: 实况速报风（平实自然，少感叹号）
+    // v1: 实况速报风
     [
-      `${anc.loc}${anc.tAnchor}迎来${degPart}，${warnPart}同步生效`,
+      `${loc2}${tSafe}气温明显走低，${warnPart}持续影响出行`,
       `${c0.replace(/[!！]/g, '')}，${c1.replace(/[!！]/g, '')}`,
-      `${anc.loc}${anc.tAnchor}${anc.sAnchor}推进中，${degPart}体感转冷`,
-      `${anc.prov}冷空气影响扩大，${anc.loc}${degPart}${anc.hasSnow ? '防路面积雪' : '北风偏强'}`,
+      `${loc2}${tSafe}出现${anc.sAnchor}，${degPart}早晚注意防寒`,
+      `${anc.prov}冷空气影响范围扩大，${loc2}${anc.hasSnow ? '雨雪结冰注意防滑' : '偏北风力明显增强'}`,
     ],
-    // v2: 出行通勤风（口语自然、不套固定结尾）
+    // v2: 出行通勤风
     [
-      `${anc.loc}${anc.tAnchor}早晚通勤留意，${anc.sAnchor}伴随${degPart}`,
-      `${anc.hasSnow ? `${anc.prov}桥面背阴路易起薄冰，` : `${anc.prov}早晚迎风透凉，`}${anc.loc}${degPart}多加件衣`,
-      `${c1.replace(/[!！]/g, '')}，${anc.loc}出门${anc.hasSnow ? '换防滑鞋底' : '穿防风外层'}`,
-      `途经${anc.prov}高速与山区留心，${anc.tAnchor}${anc.sAnchor}节奏明显`,
+      `${loc2}${tSafe}早晚通勤偏冷，${anc.sAnchor}叠加${degPart}多添衣`,
+      `${anc.hasSnow ? `${anc.prov}桥面与背阴路易起薄冰，` : `${anc.prov}早晚迎风体感寒凉，`}${loc2}出门备好厚冬装`,
+      `${c1.replace(/[!！]/g, '')}，${loc2}外出${anc.hasSnow ? '记得换上防滑鞋底' : '优先穿好防风外套'}`,
+      `途经${anc.prov}高速与山区请留心，${tSafe}${anc.sAnchor}影响交通出行`,
     ],
-    // v3: 居家生活风（随机多样表达，绝不用固定「雪后寒才最扎人/护好老人孩子」）
+    // v3: 居家生活风
     [
-      `${anc.loc}这波${anc.sAnchor}挺冻手，家里长辈${anc.tAnchor}尽量晚些出门`,
-      `${rndPick([`${anc.prov}早晚寒意逼人`, `${anc.prov}清晨气温跌得实`, `这轮${anc.prov}降温不糊弄`])}，${anc.loc}${degPart}注意防寒`,
-      `${anc.loc}${anc.tAnchor}${degPart}，厚冬装和围巾先别收`,
-      `${anc.hasSnow ? `${anc.loc}山区大棚与外露水管提前防冻，` + degPart : `${c0.replace(/[!！]/g, '')}，${anc.prov}居家防寒记好几点`}`,
+      `${loc2}这轮${anc.sAnchor}寒意明显，家里长辈${tSafe}尽量晚些出门`,
+      `${rndPick([`${anc.prov}早晚寒意持续加重`, `${anc.prov}清晨气温跌幅明显`, `这轮${anc.prov}冷空气实力不弱`])}，${loc2}${degPart}注意保暖`,
+      `${loc2}${tSafe}气温降至低位，厚羽绒服与围巾暂时别收起`,
+      `${anc.hasSnow ? `${loc2}山区大棚与外露水管提前做好防冻` : `${c0.replace(/[!！]/g, '')}，${anc.prov}居家防寒记好细节`}`,
     ],
-    // v4: 趋势对比/问答风（随机问法）
+    // v4: 趋势对比/问答风
     [
-      `${anc.prov}这轮${anc.sAnchor}要持续到哪天？${anc.loc !== anc.prov ? anc.loc : '多地'}最低点临近`,
-      `${anc.hasSnow ? `雪后辐射降温更明显，` : `冷暖起伏有多大？`}${anc.loc}${degPart}趋势拆解`,
-      `${c0.replace(/[!！?？]/g, '')}，${anc.prov}后两天转折在哪？`,
-      `${anc.loc}${anc.tAnchor}降温后何时回暖，气温变化一目了然`,
+      `${anc.prov}这轮${anc.sAnchor}要持续到哪天？${loc2}气温低点即将到来`,
+      `${anc.hasSnow ? `雪后晴空辐射降温更明显，` : `这轮冷暖起伏究竟有多大？`}${loc2}${degPart}变化趋势看清`,
+      `${c0.replace(/[!！?？]/g, '')}，${anc.prov}后续气温何时迎来转折？`,
+      `${loc2}${tSafe}降温后何时回暖？未来几天气温走势一目了然`,
     ],
-    // v5: 邻家真实口语风（随机起手，完全去呆板）
+    // v5: 邻家真实口语风
     [
-      `${anc.loc}冷空气落到实处了，${anc.tAnchor}${degPart}${anc.hasSnow ? '夹带雨雪' : '风大偏冷'}`,
-      `${c0.replace(/[!！]/g, '')}，${anc.loc}${anc.tAnchor}出行穿衣实用参考`,
-      `${anc.hasSnow ? `${anc.loc}${anc.sAnchor}脚步加快，` : `午后略回温别减衣，`}${anc.prov}${degPart}早晚偏冷`,
-      `${c2 ? `${c0.replace(/[!！]/g, '')}，${c2.replace(/[!！]/g, '')}` : `${anc.prov}${anc.tAnchor}气温往下走，${anc.loc}${degPart}留好余量`}`,
+      `${loc2}冷空气影响落到实处，${tSafe}${anc.hasSnow ? '雨雪叠加气温骤降' : '北风偏大体感湿冷'}`,
+      `${c0.replace(/[!！]/g, '')}，${loc2}${tSafe}穿衣出行实用参考`,
+      `${anc.hasSnow ? `${loc2}${anc.sAnchor}节奏明显加快，` : `午后略微回温也别急着减衣，`}${anc.prov}早晚依旧偏冷`,
+      `${c2 ? `${c0.replace(/[!！]/g, '')}，${c2.replace(/[!！]/g, '')}` : `${anc.prov}${tSafe}气温持续下探，${loc2}早晚出行留好余量`}`,
     ],
   ];
 
-  const BANNED_TITLE_RE = /刚翻完|翻完.{1,6}预报|身边在.{1,6}的朋友留神|冷暖切换很快|早做准备$|气温明显走低|少受罪$|别大意$|雪后寒才最扎人|护好老人孩子|昼夜温差拉到|未来四天哪天最冻人|最冷谷底锁定|最冷时段定了|雨雪节奏变了|早晚出门防滑|这轮.{1,8}持续不短|一边是.{1,12}一边是|消息！/;
+  const BANNED_TITLE_RE = /刚翻完|翻完.{1,6}预报|身边在.{1,6}的朋友留神|冷暖切换很快|早做准备$|气温明显走低$|少受罪$|别大意$|雪后寒才最扎人|护好老人孩子|昼夜温差拉到|未来四天哪天最冻人|最冷谷底锁定|最冷时段定了|雨雪节奏变了|早晚出门防滑|这轮.{1,8}持续不短|一边是.{1,12}一边是|消息！|体感骤冷体感|迎来仅|篮球赛事|足球赛事|同步生效/;
   const localUsed = [];
   const result = [];
   for (let ei = 0; ei < 5; ei++) {
-    // True cryptographic Fisher-Yates shuffle per edition so identical patterns NEVER lock in!
     const shuffled = [...rawPools[ei]];
     for (let k = shuffled.length - 1; k > 0; k--) {
       const j = crypto.randomInt(0, k + 1);
@@ -617,8 +618,8 @@ function buildEditionTitlePool(item, body, province, topicTag, batchUsedOpeners 
     const picked = [];
     for (const raw of shuffled) {
       if (picked.length >= 3) break;
-      const t = trimToTitleLen(raw, 28);
-      if (t.length < 11 || t.length > 29) continue;
+      const t = trimToTitleLen(raw, 29);
+      if (!isValidCompleteTitle(t)) continue;
       if (BANNED_TITLE_RE.test(t)) continue;
       const opener3 = t.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 3);
       if (picked.length === 0 && opener3.length >= 3 && batchUsedOpeners.has(opener3)) continue;
@@ -632,16 +633,16 @@ function buildEditionTitlePool(item, body, province, topicTag, batchUsedOpeners 
       if (op3.length >= 3) batchUsedOpeners.add(op3);
       batchUsedTitles.push(picked[0]);
     }
-    // Clean concrete fallback from real source clauses
+    // Clean complete-clause fallbacks (EVERY clause >= 6 chars, ZERO truncation!)
     let fbTry = 0;
     const fbList = [
-      `${anc.loc}${anc.tAnchor}${anc.sAnchor}最新实况，${degPart}`,
-      `${anc.prov}${degPart}在路上，${anc.loc}${anc.hasSnow ? '雨雪防滑' : '大风降温'}别忽视`,
-      `${c0.replace(/[!！]/g, '')}，${anc.prov}这轮过程重点看清`,
+      `${loc2}${tSafe}冷空气影响持续，早晚气温偏低注意防寒`,
+      `${anc.prov}新一轮降温过程展开，${loc2}${anc.hasSnow ? '雨雪路面注意防滑' : '大风降温添衣保暖'}`,
+      `${anc.prov}${tSafe}天气变化节奏加快，日常通勤出行做好防护`,
     ];
     while (picked.length < 3 && fbTry < fbList.length) {
-      const fb = trimToTitleLen(fbList[fbTry++], 28);
-      if (fb.length >= 10 && !picked.includes(fb)) {
+      const fb = trimToTitleLen(fbList[fbTry++], 29);
+      if (isValidCompleteTitle(fb) && !picked.includes(fb)) {
         picked.push(fb);
         localUsed.push(fb);
       }
@@ -769,6 +770,30 @@ function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag, 
   ];
 }
 
+// Strict title semantic completeness validator:
+// 1) Total length 14..29 chars (<=30 Toutiao limit)
+// 2) EVERY clause separated by punctuation MUST be >= 6 visible characters (no short 2~5 char broken fragments!)
+// 3) ZERO truncated / dangling endings or duplicated adjacent words!
+const DANGLING_END_RE = /(?:的|了|着|在|将|把|被|与|和|及|或|但|而|却|并|因|为|对|向|从|到|给|让|使|令|成|成为|表示|认为|直言|强调|指出|注意|提醒|建议|警惕|关注|迎来|出现|开启|进入|持续|超过|达到|预计|可能|将会|已经|正在|可以|需要|必须|应当|应该|开始|结束|发生|带来|导致|引发|造成|面临|值得|了解|一文|最新|刚刚|突发|重磅|消息|跌至|低至|降至|升至|迎|降|达|仅|约)$/;
+
+function isValidCompleteTitle(title) {
+  const s = String(title || '').trim();
+  if (s.length < 14 || s.length > 29) return false;
+  if (DANGLING_END_RE.test(s)) return false;
+  if (/体感骤冷体感|迎来仅|(.{2,4})\1/.test(s)) return false;
+  const clauses = s.split(/[，,！!？?：:；;]+/).map(c => c.replace(/\s+/g, '').trim()).filter(Boolean);
+  if (!clauses.length) return false;
+  for (const c of clauses) {
+    if (c.length < 6) return false;
+  }
+  // Reject duplicate province/place opener repeated at start of both clauses (e.g., "多地...，多地...")
+  if (clauses.length >= 2 && clauses[0].slice(0, 2) === clauses[1].slice(0, 2) && /^[\u4e00-\u9fa5]{2}$/.test(clauses[0].slice(0, 2))) {
+    return false;
+  }
+  return true;
+}
+
+// NEVER hard-slice mid-word/mid-sentence! Only accept naturally complete clauses <= maxLen with every clause >= 6 chars.
 function trimToTitleLen(raw, maxLen = 29) {
   let s = String(raw || '')
     .replace(/【[^】]*】/g, '')
@@ -779,12 +804,20 @@ function trimToTitleLen(raw, maxLen = 29) {
     .replace(/^[,，、。：:；;！？!+＋\-\s]+/, '')
     .replace(/[,，、：:；;+＋\/\-\s]+$/, '')
     .trim();
-  if (s.length <= maxLen) return s;
-  // Cut cleanly at last natural punctuation or space before maxLen
-  const cut = s.slice(0, maxLen);
-  const lastP = Math.max(cut.lastIndexOf('，'), cut.lastIndexOf('？'), cut.lastIndexOf('！'), cut.lastIndexOf('：'), cut.lastIndexOf('、'), cut.lastIndexOf(' '));
-  if (lastP >= 12) return cut.slice(0, lastP).replace(/[,，、：:；;+＋\/\-\s]+$/, '');
-  return cut.replace(/[,，、：:；;+＋\/\-\s]+$/, '');
+  if (s.length <= maxLen) return isValidCompleteTitle(s) ? s : '';
+  // Try dropping whole trailing clauses at punctuation ONLY if remaining title is still complete (all clauses >= 6 chars, len >= 14)
+  const parts = s.split(/([，,！!？?：:；;])/);
+  let cur = '';
+  let best = '';
+  for (let i = 0; i < parts.length; i += 2) {
+    const seg = (parts[i] || '').trim();
+    const sep = (i > 0 ? (parts[i - 1] || '，') : '');
+    const candidate = (cur ? `${cur}${sep}${seg}` : seg).replace(/[,，、：:；;+＋\/\-\s]+$/, '');
+    if (candidate.length > maxLen) break;
+    cur = candidate;
+    if (isValidCompleteTitle(cur)) best = cur;
+  }
+  return best;
 }
 
 // Content-bound, anti-homogenized 8-style title generator
@@ -971,9 +1004,10 @@ function generateDiverseTitles(cand, body, province, topicTag, styleState) {
     if (picks.length >= 3) break;
     if (!picks.includes(r.title)) picks.push(r.title);
   }
-  // Hard-cap every single title (primary + alternatives) strictly <= 29 chars (NEVER > 30!)
-  const safePicks = picks.slice(0, 3).map(t => trimToTitleLen(String(t || '').trim(), 28)).filter(t => t.length >= 8 && t.length <= 29);
-  return { titles: safePicks.length ? safePicks : [trimToTitleLen(srcTitle.replace(/[!！]/g, '，'), 26)], primaryStyle: primary.style };
+  // Hard-cap every single title strictly complete (14..29 chars, every clause >= 6 chars, ZERO truncation!)
+  const safePicks = picks.slice(0, 3).map(t => trimToTitleLen(String(t || '').trim(), 29)).filter(t => isValidCompleteTitle(t));
+  const cleanFallback = trimToTitleLen(srcTitle.replace(/[!！]/g, '，'), 29) || `${provPrefix || '多地'}新一轮冷空气来袭，早晚降温注意防寒`;
+  return { titles: safePicks.length ? safePicks : [cleanFallback], primaryStyle: primary.style };
 }
 
 function getTodayLedgerProvinces(accountId, dateStr) {
@@ -1144,9 +1178,14 @@ async function main() {
   const gDup = readJsonSafe(GLOBAL_DUP_PATH, { usedArticleIds: [], usedOriginUrls: [] });
   const harvestLedger = readJsonSafe(HARVEST_LEDGER_PATH, { runs: [], harvestedOriginIds: [] });
 
-  // Build strict dedup sets across ALL existing drafts, published ledger, and past harvests
-  const usedOriginIds = new Set(harvestLedger.harvestedOriginIds || []);
+  // Build strict dedup sets across ALL currently-existing drafts & ALREADY-PUBLISHED records
+  // (NEVER permanently lock out unpublished/deleted sub-5,000 drafts that later grew past 5,000 reads!)
+  const usedOriginIds = new Set();
   const usedOriginUrls = new Set(gDup.usedOriginUrls || []);
+  for (const u of usedOriginUrls) {
+    const m = String(u).match(/\/article\/(\d{10,})/);
+    if (m) usedOriginIds.add(m[1]);
+  }
   const recentTitles24h = [];
   const todayPendingProvByAcc = {};
   for (const acc of activeAccounts) {
@@ -1171,13 +1210,18 @@ async function main() {
     }
   }
 
-  // Load & merge seed author tokens — ALWAYS prioritize verified personal weather creators FIRST!
+  // ONLY permanent MS4w... Toutiao user tokens work on /api/pc/list/user/feed!
+  // Encrypted/ephemeral Ci... tokens silently fall back to returning our own logged-in account's feed!
+  const isPermanentToken = (tk) => /^MS4w[A-Za-z0-9_-]{20,}$/.test(String(tk || ''));
   const weatherSeedStore = readJsonSafe(WEATHER_SEEDS_PATH, { tokens: {}, updatedAt: '' });
-  const weatherTokenMap = new Map(Object.entries(weatherSeedStore.tokens || {}));
+  const weatherTokenMap = new Map(Object.entries(weatherSeedStore.tokens || {}).filter(([k]) => isPermanentToken(k)));
   const sportsSeedStore = readJsonSafe(SPORTS_SEEDS_PATH, { tokens: {}, updatedAt: '' });
-  const sportsTokenMap = new Map(Object.entries(sportsSeedStore.tokens || {}));
+  const sportsTokenMap = new Map(Object.entries(sportsSeedStore.tokens || {}).filter(([k]) => isPermanentToken(k)));
   const seedStore = readJsonSafe(SEED_TOKENS_PATH, { tokens: {}, updatedAt: '' });
-  const tokenMap = new Map([...Object.entries(seedStore.tokens || {}), ...Object.entries(weatherSeedStore.tokens || {})]);
+  const tokenMap = new Map([
+    ...Object.entries(seedStore.tokens || {}).filter(([k]) => isPermanentToken(k)),
+    ...Object.entries(weatherSeedStore.tokens || {}).filter(([k]) => isPermanentToken(k)),
+  ]);
 
   const harvestAcc = activeAccounts[0];
   const harvestProfileDir = path.join(__dirname, harvestAcc.profileDir || '.chrome-profile-toutiao');
@@ -1229,12 +1273,12 @@ async function main() {
       const commentCount = Number(it.comment_count || it.itemCell?.itemCounter?.commentCount || 0);
       const diggCount = Number(it.digg_count || it.like_count || it.itemCell?.itemCounter?.diggCount || 0);
 
-      // Persist EVERY personal weather creator token into weather-author-seeds.json (even >=20 reads so personal weather bank expands fast!)
+      // Persist ONLY permanent MS4w... personal weather/sports creator tokens!
       const uTok = it.user_info?.token || '';
-      if (uTok && readCount >= 20 && isWeatherMatch) {
+      if (isPermanentToken(uTok) && readCount >= 20 && isWeatherMatch) {
         tokenMap.set(uTok, source);
         weatherTokenMap.set(uTok, source);
-      } else if (uTok && readCount >= 5000 && isSafeSportsMatch) {
+      } else if (isPermanentToken(uTok) && readCount >= 3000 && isSafeSportsMatch) {
         sportsTokenMap.set(uTok, source);
       }
 
@@ -1322,7 +1366,7 @@ async function main() {
         } catch {}
         return { tokens: [...new Set(tokens)], titles };
       }).catch(() => ({ tokens: [], titles: [] }));
-      for (const tk of hotInfo.tokens) if (!tokenMap.has(tk)) tokenMap.set(tk, 'hotboard');
+      for (const tk of hotInfo.tokens) if (isPermanentToken(tk) && !tokenMap.has(tk)) tokenMap.set(tk, 'hotboard');
       for (const ht of hotInfo.titles) {
         const pr = inferProvince(ht);
         if (pr && pr !== '全国') hotBoardKeywords.add(pr);
@@ -1376,8 +1420,10 @@ async function main() {
                 return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 22) };
               }).catch(() => ({ toks: [], gids: [] }));
               for (const tk of found.toks) {
-                weatherSearchToks.add(tk);
-                if (!tokenMap.has(tk)) tokenMap.set(tk, 'weather_search');
+                if (isPermanentToken(tk)) {
+                  weatherSearchToks.add(tk);
+                  if (!tokenMap.has(tk)) tokenMap.set(tk, 'weather_search');
+                }
               }
               for (const gid of found.gids) weatherArticleUrls.add(`https://www.toutiao.com/article/${gid}/`);
             } catch {}
@@ -1403,8 +1449,10 @@ async function main() {
           return [...new Set(found)];
         }, wUrls).catch(() => []);
         for (const tk of wToks) {
-          weatherSearchToks.add(tk);
-          if (!tokenMap.has(tk)) tokenMap.set(tk, 'weather_search');
+          if (isPermanentToken(tk)) {
+            weatherSearchToks.add(tk);
+            if (!tokenMap.has(tk)) tokenMap.set(tk, 'weather_search');
+          }
         }
       }
 
@@ -1489,25 +1537,41 @@ async function main() {
       }, scanTokens);
       for (const it of authorPosts) ingest(it, 'author_feed');
 
-      // 5. Parallel 4-tab Stage-2 Sibling Snowball (24h window!)
+      // 5. Parallel 4-tab Stage-2 Sibling Snowball: visit top 16 weather articles (including fresh search URLs!) to harvest real MS4w... author tokens via DOM + passive related JSON!
       const prelimTop = [...byId.values()]
-        .filter(x => x.pubTs && x.ageHours <= Math.max(maxFreshHours, 24) && x.readCount >= Math.min(1000, minReadCount))
+        .filter(x => x.pubTs && x.ageHours <= Math.max(maxFreshHours, 24) && x.readCount >= 500)
         .sort((a, b) => b.readCount - a.readCount)
         .slice(0, 12);
+      const snowballUrls = [...new Set([
+        ...prelimTop.map(x => x.url),
+        ...[...weatherArticleUrls].slice(0, 24),
+      ])].slice(0, 32);
       const siblingTokens = new Set();
-      if (prelimTop.length > 0) {
-        const workers = await Promise.all(Array.from({ length: Math.min(4, prelimTop.length) }, () => ctx.newPage()));
+      if (snowballUrls.length > 0) {
+        const workers = await Promise.all(Array.from({ length: Math.min(4, snowballUrls.length) }, () => ctx.newPage()));
         let idx = 0;
         await Promise.all(workers.map(async (wp) => {
           wp.setDefaultTimeout(10000);
-          while (idx < prelimTop.length) {
-            const sa = prelimTop[idx++];
+          wp.on('response', async (resp) => {
             try {
-              await wp.goto(sa.url, { waitUntil: 'domcontentloaded', timeout: 9000 }).catch(() => {});
-              await wp.waitForTimeout(450);
+              const u = resp.url();
+              if (!/related|recommend|feed|list/.test(u)) return;
+              const ct = resp.headers()['content-type'] || '';
+              if (!ct.includes('json')) return;
+              const j = await resp.json().catch(() => null);
+              if (!j) return;
+              const arrs = [j.data, j.data?.data, j.data?.related_articles, j.data?.list].filter(Array.isArray);
+              for (const arr of arrs) for (const it of arr) ingest(it, 'snowball_related');
+            } catch {}
+          });
+          while (idx < snowballUrls.length) {
+            const targetUrl = snowballUrls[idx++];
+            try {
+              await wp.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 9000 }).catch(() => {});
+              await wp.waitForTimeout(550);
               const sideToks = await wp.evaluate(() =>
-                [...document.querySelectorAll('a[href*="/c/user/token/"]')].map(a => {
-                  const m = (a.href || '').match(/\/c\/user\/token\/([^/?#]+)/);
+                [...document.querySelectorAll('a[href*="/c/user/token/MS4w"]')].map(a => {
+                  const m = (a.href || '').match(/\/c\/user\/token\/(MS4w[A-Za-z0-9_-]{20,})/);
                   return m ? m[1] : null;
                 }).filter(Boolean)
               ).catch(() => []);
@@ -1563,7 +1627,8 @@ async function main() {
         return 10000000 + x.readCount * 5;
       }
 
-      const weatherFloor = Math.min(50, minReadCount);
+      // STRICT >= 5,000 TRUE-READ HARD FLOOR (ZERO low-read sub-5,000 articles ever enter pool!)
+      const weatherFloor = Math.max(5000, minReadCount);
       const pool = [...byId.values()]
         .filter(x => {
           if (!isWeatherCand(x)) return false;
@@ -1644,7 +1709,7 @@ async function main() {
         try {
           const detail = wDetailMap.get(cand.url) || { text: '', imgs: [] };
           if (!detail.text || detail.text.length < 220) continue;
-          if (NOISE_RE.test(detail.text.slice(0, 300))) continue;
+          if (NOISE_RE.test(detail.text.slice(0, 300)) || SPORTS_RE.test(detail.text.slice(0, 350))) continue;
           const province = inferProvince(`${cand.title} ${cand.source}`, detail.text.slice(0, 120));
           const topicTag = inferTopicTag(`${cand.title} ${detail.text.slice(0, 240)}`);
           const body = buildFaithfulBodyFromSource(detail.text, cand.title, cand.source, province);
@@ -1813,7 +1878,7 @@ async function main() {
                   }
                   return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 18) };
                 }).catch(() => ({ toks: [], gids: [] }));
-                for (const tk of sf.toks) if (!sportsTokenMap.has(tk)) sportsTokenMap.set(tk, 'sports_search');
+                for (const tk of sf.toks) if (isPermanentToken(tk) && !sportsTokenMap.has(tk)) sportsTokenMap.set(tk, 'sports_search');
                 for (const gid of sf.gids) spArtUrls.add(`https://www.toutiao.com/article/${gid}/`);
               } catch {}
             }
@@ -1834,7 +1899,7 @@ async function main() {
                 }
                 return [...new Set(found)];
               }, [...spArtUrls].slice(0, 60)).catch(() => []);
-              for (const tk of sToks) if (!sportsTokenMap.has(tk)) sportsTokenMap.set(tk, 'sports_art');
+              for (const tk of sToks) if (isPermanentToken(tk) && !sportsTokenMap.has(tk)) sportsTokenMap.set(tk, 'sports_art');
             }
 
             // Scan 60 pages of Sports Channel (3189398957) + pc_profile_article (pure articles!) of 220 personal sports authors!
@@ -1875,7 +1940,7 @@ async function main() {
                 ? Number(it.itemCell.itemCounter.readCount)
                 : Number(it?.read_count || it?.go_detail_count || 0);
               const src = String(it?.source || it?.user_info?.name || '').trim();
-              if (tk && rc >= 5000 && !isOfficialOrMediaAccount(it, src) && !sportsTokenMap.has(tk)) {
+              if (isPermanentToken(tk) && rc >= 5000 && !isOfficialOrMediaAccount(it, src) && !sportsTokenMap.has(tk)) {
                 sportsTokenMap.set(tk, src || 'sp_ch_snowball');
                 freshHighSpToks.push(tk);
               }
@@ -2065,7 +2130,7 @@ async function main() {
           const candidatePool = [...new Set([
             ...((Array.isArray(ed.titles) ? ed.titles : [ed.title])),
             ...(item.isSportsFallback ? [] : (titles || [])),
-          ])].filter(t => t && t.length >= 10 && t.length <= 29);
+          ])].filter(t => isValidCompleteTitle(t));
 
           let rankedTitles = candidatePool;
           let learnedHint = '';

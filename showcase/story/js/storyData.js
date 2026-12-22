@@ -72,154 +72,13 @@ export const STORY_CATEGORIES = [
 
 export const STORY_SERIES = [
   {
-    id: 'infant_sun_moon',
-    category: 'explore',
-    ageTier: '0-1',
-    levelLabel: 'Lv.1 萌芽 · 0–1 岁',
-    parentTip: '【0–6 月龄柔光追视指引】建议将屏幕置于宝宝眼前 25–30cm，点击右下角「环视」让奶油鹅黄太阳与晴空云朵床铃缓缓转动，引导宝宝目光平稳跟随。',
-    free: true,
-    seriesNo: 'LV.1 INFANT 01 · PASTEL SUN MOBILE',
-    coverImg: '../curator/assets/covers/cover-infant-01.jpg',
-    craft: {
-      time: '童真零黑色婴儿视觉美学研究 6 分钟 · 暖枫木云朵太阳月亮床铃精雕 14 分钟',
-      what: '专为未满 1 岁宝宝打造的《暖木云朵太阳月亮床铃》童真暖色 3D 启蒙立体书。',
-      why: '彻底摒弃冰冷压抑的暗黑色调，以温暖原木、奶油鹅黄、樱花粉星与晴空柔蓝构筑安心摇篮氛围，单主角慢速自转护眼追视。',
-      how: '花瓣波浪奶油底座 + 浅枫木拱形吊架 + 慢速自转四臂风车（微笑暖黄太阳 + 奶白弯月 + 晴空云朵与粉嫩小星星）。',
-      details: '零黑色童真马卡龙色板（#FFD859 / #8CC9EB / #F7B8C9 / #DFB889）；低速恒定自转保护婴儿追视节律。',
-      score: 97
-    },
-    pageText: { leftPlate: 'LV.1 · 0–12 MONTHS', leftTitle: 'Pastel Sun Mobile', leftSub: '暖木童真 · 柔和追视', rightPlate: 'NURSERY CRAFT · 97', rightTitle: '太阳月亮柔彩床铃', rightSub: '零黑色童心 · 慢速旋转' },
-    meta: {
-      zh: { name: 'Lv.1-01 · 暖木云朵太阳月亮床铃', tag: '0–1岁 · 暖木追视' },
-      en: { name: 'Lv.1-01 · Pastel Sun & Moon Mobile', tag: '0–12m · Gentle Tracking' },
-      ja: { name: 'Lv.1-01 · 太陽とお月の木製メリー', tag: '0歳・やさしい追視' },
-      fr: { name: 'Lv.1-01 · Mobile Soleil Pastel', tag: '0–1 an · Douceur' }
-    },
-    sentences: {
-      zh: ['转呀转，暖黄小太阳笑眯眯。', '摇呀摇，奶油月亮飘云端。', '粉粉星星慢慢转，宝宝眼睛跟着看。'],
-      en: ['Spin, spin, sunny golden smiling sun.', 'Sway, sway, creamy crescent moon in clouds.', 'Soft pink stars turn nice and slow.'],
-      ja: ['くるくる、にっこりおひさま。', 'ゆらゆら、クリーム色のおつきさま。', 'やさしいお星さま、ゆっくり見てね。'],
-      fr: ['Tourne, tourne, joli soleil doré.', 'Douce lune crème dans les nuages bleus.', 'Les étoiles roses tournent tout doucement.']
-    },
-    objects: {
-      house: { zh:{word:'暖木太阳月亮床铃',pinyin:'nuǎn mù tài yáng yuè liang chuáng líng',tip:'缓慢旋转的浅枫木柔彩床铃，太阳公公和云朵陪伴宝宝追视！'}, en:{word:'Pastel Sun Mobile',tip:'Slowly turning maple wood mobile with sun, moon, and clouds.'}, ja:{word:'木製メリー',tip:'ゆっくり回るやさしい色の太陽と月のメリーだよ。'}, fr:{word:'Mobile en Bois Doux',tip:'Un mobile pastel en bois clair qui tourne doucement.'} },
-      garden: { zh:{word:'奶油花瓣云朵底盘',pinyin:'nǎi yóu huā bàn yún duǒ dǐ pán',tip:'层层叠叠的奶油白与鹅黄色花瓣托盘，温柔呵护宝宝目光。'}, en:{word:'Buttercream Petal Base',tip:'Soft layered cream and butter-yellow scalloped base.'}, ja:{word:'クリーム花びら土台',tip:'やさしいクリーム色の花びらトレイだよ。'}, fr:{word:'Socle Pétales Crème',tip:'Des pétales crème et jaune doux pour apaiser le regard.'} }
-    }
-  },
-  {
-    id: 'infant_whale',
-    category: 'animals',
-    ageTier: '0-1',
-    levelLabel: 'Lv.1 萌芽 · 0–1 岁',
-    parentTip: '【3–10 月龄聚焦指引】轻点晴空蓝小鲸鱼让它轻轻弹跳并朗读叠词“呼噜呼噜、哗啦哗啦”，同时锻炼听觉定位与微笑回应。',
-    free: true,
-    seriesNo: 'LV.1 INFANT 02 · PASTEL SKY WHALE',
-    coverImg: '../curator/assets/covers/cover-infant-02.jpg',
-    craft: {
-      time: '童真海洋柔彩配色研究 5 分钟 · 晴空蓝微笑小鲸鱼与彩虹水滴喷泉精雕 13 分钟',
-      what: '专为 0–1 岁宝宝设计的《晴空蓝微笑小鲸鱼》拟声韵律启蒙 3D 书。',
-      why: '通透温柔的晴空蓝与奶白肚皮搭配樱花粉腮红、薄荷与奶黄弹跳水滴，既亲和又充满童趣。',
-      how: '4 层薄荷海蓝与奶白交替波浪圆盘 + 居中圆润晴空蓝微笑小鲸鱼 + 顶部三颗节拍弹跳的暖彩喷水珠。',
-      details: '零黑色温柔海蓝奶白撞色、灵动粉腮红、柔和波浪上下律动。',
-      score: 96
-    },
-    pageText: { leftPlate: 'LV.1 · 0–12 MONTHS', leftTitle: 'Pastel Sky Whale', leftSub: '晴空海蓝 · 拟声韵律', rightPlate: 'NURSERY CRAFT · 96', rightTitle: '晴空蓝微笑小鲸鱼', rightSub: '波浪浮沉 · 柔彩喷水滴' },
-    meta: {
-      zh: { name: 'Lv.1-02 · 晴空蓝微笑小鲸鱼', tag: '0–1岁 · 晴空拟声' },
-      en: { name: 'Lv.1-02 · Pastel Sky Whale', tag: '0–12m · Gentle Splash' },
-      ja: { name: 'Lv.1-02 · そらいろニコニコクジラ', tag: '0歳・やさしい海' },
-      fr: { name: 'Lv.1-02 · Baleine Bleu Ciel', tag: '0–1 an · Douces Vagues' }
-    },
-    sentences: {
-      zh: ['小鲸鱼，蓝蓝背脊白肚肚。', '噗噗噗，喷出彩色小水珠！', '哗啦哗啦摇呀摇，宝宝笑眯眯。'],
-      en: ['Little sky-blue whale with a creamy belly.', 'Splash, splash, playful pastel water drops!', 'Rocking gently on the minty waves.'],
-      ja: ['そらいろクジラ、ぷかぷか泳ぐよ。', 'ぴゅーっ、かわいい水しぶき！', 'ゆらゆら波の上、にっこり笑顔。'],
-      fr: ['Petite baleine bleu ciel au ventre crème.', 'Plouf, plouf, jolies gouttes pastel !', 'Elle se balance sur les vagues douces.']
-    },
-    objects: {
-      house: { zh:{word:'晴空蓝微笑小鲸鱼',pinyin:'qíng kōng lán wēi xiào xiǎo jīng yú',tip:'蓝背白肚、顶着三颗弹跳彩珠的大眼睛微笑鲸鱼。'}, en:{word:'Sky-Blue Whale',tip:'Joyful pastel blue whale spouting bouncing pastel drops.'}, ja:{word:'そらいろクジラ',tip:'かわいい水玉がはずむ笑顔のクジラ。'}, fr:{word:'Baleine Bleu Ciel',tip:'Une baleine bleu ciel aux gouttes pastel.'} },
-      garden: { zh:{word:'薄荷海浪圆盘',pinyin:'bò he hǎi làng yuán pán',tip:'四层薄荷青与奶油白交替的柔和波浪底托。'}, en:{word:'Mint Wave Base',tip:'Soft alternating mint-blue and cream wave rings.'}, ja:{word:'ミント色の波もよう',tip:'水色とクリーム色のやさしい波の輪。'}, fr:{word:'Vagues Menthe & Crème',tip:'Des vagues rondes bleu menthe et crème.'} }
-    }
-  },
-  {
-    id: 'infant_ladybug',
-    category: 'animals',
-    ageTier: '0-1',
-    levelLabel: 'Lv.1 萌芽 · 0–1 岁',
-    parentTip: '【6–12 月龄色彩启蒙指引】鲜亮樱桃红、嫩叶绿与奶黄斑点是 6 个月后宝宝最爱的自然童趣配色，可边指着圆点边轻声数“一、二、三”。',
-    free: true,
-    seriesNo: 'LV.1 INFANT 03 · CHERRY LEAF LADYBUG',
-    coverImg: '../curator/assets/covers/cover-infant-03.jpg',
-    craft: {
-      time: '自然童趣樱桃红与嫩绿色彩拆解 5 分钟 · 呼吸开合翅鞘小瓢虫精雕 13 分钟',
-      what: '面向 6–12 个月宝宝的《嫩叶樱桃红小瓢虫》自然色彩启蒙 3D 立体书。',
-      why: '摒弃生硬冷黑点，改用暖樱桃红背壳配奶油白与可可棕斑点，卧于嫩芽绿清透大叶片上，生机盎然。',
-      how: '嫩芽绿奶油脉大叶片 + 居中樱桃红七星小瓢虫（暖棕圆脸 + 鹅黄触角球 + 缓缓呼吸开合的左右斑点翅鞘）。',
-      details: '左右翅鞘柔和张合动画、奶油与暖棕圆斑、清晰嫩绿叶脉与露珠。',
-      score: 97
-    },
-    pageText: { leftPlate: 'LV.1 · 6–12 MONTHS', leftTitle: 'Cherry Leaf Ladybug', leftSub: '嫩绿樱桃 · 斑点数数', rightPlate: 'NURSERY CRAFT · 97', rightTitle: '嫩叶樱桃红小瓢虫', rightSub: '开合翅鞘 · 嫩芽大叶片' },
-    meta: {
-      zh: { name: 'Lv.1-03 · 嫩叶樱桃红小瓢虫', tag: '0–1岁 · 樱桃嫩叶' },
-      en: { name: 'Lv.1-03 · Cherry Leaf Ladybug', tag: '6–12m · Nature Colors' },
-      ja: { name: 'Lv.1-03 · 若葉のさくらんぼてんとう虫', tag: '0歳・自然の色' },
-      fr: { name: 'Lv.1-03 · Coccinelle Cerise', tag: '6–12m · Couleurs Douces' }
-    },
-    sentences: {
-      zh: ['红瓢虫，趴在绿绿嫩叶上。', '一二三，背上奶油小圆点！', '拍拍小翅膀，轻轻飞起来。'],
-      en: ['Cherry-red ladybug on a fresh mint leaf.', 'One, two, three cute creamy dots!', 'Open little wings, gentle and slow.'],
-      ja: ['さくらんぼ色のテントウムシ、みどりの葉っぱ。', 'いち、に、さん、クリーム色の水玉！', '羽をひらいて、パタパタ楽しいね。'],
-      fr: ['Coccinelle cerise sur la feuille vert tendre.', 'Un, deux, trois jolis points crème !', 'Elle ouvre doucement ses petites ailes.']
-    },
-    objects: {
-      ladybug: { zh:{word:'小瓢虫',pinyin:'xiǎo piáo chóng',tip:'樱桃红背壳配奶油圆点、会轻轻张合翅膀的可爱小瓢虫！'}, en:{word:'Ladybug',tip:'Cheerful cherry-red ladybug with creamy spots and moving wings.'} },
-      daisy: { zh:{word:'小雏菊',pinyin:'xiǎo chú jú',tip:'十四片圆润奶白色花瓣配金黄花蕊的温柔小雏菊！'}, en:{word:'Daisy',tip:'Gentle cream daisy with rounded petals and a golden center.'} },
-      leaf: { zh:{word:'露珠嫩叶',pinyin:'lù zhū nèn yè',tip:'嫩芽绿配奶油叶脉与晶莹小露珠的清新大叶片。'}, en:{word:'Mint Leaf',tip:'Warm tender green leaf with cream veins and shiny dewdrops.'} }
-    }
-  },
-  {
-    id: 'infant_bear_blocks',
-    category: 'art',
-    ageTier: '0-1',
-    levelLabel: 'Lv.1 萌芽 · 0–1 岁',
-    parentTip: '【8–12 月龄因果互动指引】握着宝宝小手轻点屏幕里的蜂蜜焦糖不倒翁小熊，听见清脆音符并观察小熊摇摆，建立“点一点就会响”的早期因果认知。',
-    free: true,
-    seriesNo: 'LV.1 INFANT 04 · HONEY BEAR BLOCKS',
-    coverImg: '../curator/assets/covers/cover-infant-04.jpg',
-    craft: {
-      time: '马卡龙木质早教积木视觉研究 5 分钟 · 蜂蜜不倒翁小熊与彩格积木台精雕 13 分钟',
-      what: '面向 8–12 个月宝宝的《马卡龙积木蜂蜜小熊》因果互动 3D 书。',
-      why: '将冷硬黑白格升级为马卡龙鹅黄/樱粉/薄荷/晴空木积木格，搭配暖蜜糖棕小熊摇铃，温暖童趣又高级。',
-      how: '4×4 马卡龙原木积木底座 + 居中蜂蜜焦糖色不倒翁小熊（奶油圆肚 + 樱粉蝴蝶结 + 恒定节拍左右摇摆）。',
-      details: '零黑色柔和马卡龙木块、奶糖圆耳小熊、左右节拍不倒翁摇摆。',
-      score: 96
-    },
-    pageText: { leftPlate: 'LV.1 · 8–12 MONTHS', leftTitle: 'Honey Bear Blocks', leftSub: '马卡龙木块 · 因果摇摆', rightPlate: 'NURSERY CRAFT · 96', rightTitle: '马卡龙积木蜂蜜小熊', rightSub: '彩木底座 · 摇摆不倒翁' },
-    meta: {
-      zh: { name: 'Lv.1-04 · 马卡龙积木蜂蜜小熊', tag: '0–1岁 · 木块因果' },
-      en: { name: 'Lv.1-04 · Honey Bear Blocks', tag: '8–12m · Cause & Effect' },
-      ja: { name: 'Lv.1-04 · はちみつクマとパステル積木', tag: '0歳・ゆらゆら遊び' },
-      fr: { name: 'Lv.1-04 · Ourson Miel et Cubes', tag: '8–12m · Éveil Doux' }
-    },
-    sentences: {
-      zh: ['摇摇摇，蜂蜜小熊点点头。', '圆耳朵，奶白肚肚系粉结。', '小手点一点，叮咚响起来！'],
-      en: ['Rock, rock, honey tumbler bear nods hello.', 'Round golden ears, cream tummy, pink ribbon.', 'Tap gently to hear a happy chime!'],
-      ja: ['ゆらゆら、はちみつ色のクマさん。', '丸いお耳にクリームお腹、かわいいね。', 'そっとタッチすると音が鳴るよ！'],
-      fr: ['Balançons, balançons le petit ourson miel.', 'Oreilles rondes, ventre crème et ruban rose.', 'Touche doucement pour entendre la petite note !']
-    },
-    objects: {
-      house: { zh:{word:'蜂蜜不倒翁小熊',pinyin:'fēng mì bù dǎo wēng xiǎo xióng',tip:'左右轻轻摇摆的暖蜜糖棕圆耳小熊，点一下听叮咚声！'}, en:{word:'Honey Tumbler Bear',tip:'Gentle swaying honey-brown bear with pastel bow and chime.'}, ja:{word:'ゆらゆら蜂蜜クマさん',tip:'左右に揺れるやさしい蜂蜜色のクマさん。'}, fr:{word:'L’Ourson Culbuto Miel',tip:'Un petit ourson couleur miel qui se balance.'} },
-      garden: { zh:{word:'马卡龙木质积木台',pinyin:'mǎ kǎ lóng mù zhì jī mù tái',tip:'由奶黄、樱粉、薄荷与晴空蓝拼成的温润原木积木底盘。'}, en:{word:'Pastel Wood Blocks',tip:'Warm wooden blocks in butter yellow, pink, mint, and sky blue.'}, ja:{word:'パステル積木の土台',tip:'やさしいパステル色の木製つみき台だよ。'}, fr:{word:'Cubes en Bois Pastel',tip:'Un plateau en cubes de bois aux tons pastel.'} }
-    }
-  },
-  {
     id: 'carousel',
     category: 'art',
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
-    seriesNo: 'BOOK 01 / 30 · MUSIC-BOX CAROUSEL',
+    seriesNo: 'BOOK 01 / 50',
     coverImg: '../curator/assets/covers/cover-book-01-carousel.jpg',
     craft: {
       time: '概念封面 4 分钟 · 11 零件解剖级精雕木马与 12 瓣条纹顶棚建模 18 分钟',
@@ -248,48 +107,13 @@ export const STORY_SERIES = [
     }
   },
   {
-    id: 'glasshouse',
-    category: 'aesthetic',
-    ageTier: '3+',
-    levelLabel: 'Lv.3 跃升 · 3 岁以上',
-    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 02 / 30 · VICTORIAN GLASSHOUSE',
-    coverImg: '../curator/assets/covers/cover-book-02-glasshouse.jpg',
-    craft: {
-      time: '概念封面 3 分钟 · 三翼拱形玻璃亭与重瓣玫瑰精雕 22 分钟',
-      what: '1:1 复刻封面级《维多利亚三翼繁花玻璃花房》3D 立体书，用于植物色彩与空间结构美育。',
-      why: '完整还原封面三翼香槟金玻璃穹顶、敞开法式双门与满室圆润重瓣玫瑰。',
-      how: '中央八角主穹顶 + 左右拱形翼楼 + 三级石阶与暖琥珀吊灯 + 15 簇多层低饱和玫瑰与青碧藤蔓。',
-      details: '28 处窗格金肋、双扇敞开木门、暖光吊灯氛围与圆润多面体花瓣层次。',
-      score: 95
-    },
-    pageText: { leftPlate: 'BOOK 02 · BOTANICAL ART', leftTitle: 'Floral Glasshouse', leftSub: '植物美育 · 三翼花亭', rightPlate: 'CRAFT SCORE · 95', rightTitle: '三翼繁花玻璃花房', rightSub: '中央穹顶 · 满室重瓣玫瑰' },
-    meta: {
-      zh: { name: '02 · 维多利亚三翼玻璃花房', tag: '植物美育 · 1:1 精雕' },
-      en: { name: '02 · Floral Glasshouse', tag: 'Botanical Art · 3D' },
-      ja: { name: '02 · 三翼ガラス花温室', tag: '植物と色彩・3D' },
-      fr: { name: '02 · La Serre Fleurie', tag: 'Botanique · 3D' }
-    },
-    sentences: {
-      zh: ['香槟金色的三翼玻璃花房中央，一盏暖琥珀吊灯照亮了满室重瓣玫瑰。', '推开正面拱形双开木门，顺着三级奶白石阶就能走进花香四溢的花园。', '青碧色藤蔓沿着细密窗格悄悄向上生长，樱粉与暖金花朵层层绽放。'],
-      en: ['Inside the three-wing champagne-gold glasshouse, an amber lantern lights blooming roses.', 'Step up three ivory stairs through the open arched wooden doors into the garden.', 'Emerald vines climb the glass mullions amid soft pink and honey-gold blossoms.'],
-      ja: ['三翼のガラス温室の中で、あたたかいランプがバラを照らしています。', '三段の白い階段をのぼり、開いたアーチの扉から花の世界へ入ろう。', 'みどりのつるが窓辺を登り、やさしい色の花々が咲いています。'],
-      fr: ['Dans la serre dorée à trois ailes, une lanterne éclaire les roses.', 'Monte trois marches ivoire par les portes ouvertes vers le jardin fleuri.', 'Les vignes émeraude grimpent le long des vitres parmi les fleurs douces.']
-    },
-    objects: {
-      glasshouse: { zh:{word:'三翼拱形玻璃花房',pinyin:'sān yì gǒng xíng bō li huā fáng',tip:'中央八角主穹顶搭配左右双翼玻璃花廊。'}, en:{word:'Victorian Glasshouse',tip:'Octagonal central dome with arched wings and open doors.'}, ja:{word:'ガラス花房',tip:'八角ドームと両翼のアーチ廊下をもつ温室。'}, fr:{word:'La Serre Vitrée',tip:'Un dôme octogonal et deux ailes vitrées.'} },
-      flowers: { zh:{word:'重瓣玫瑰与青碧藤蔓',pinyin:'chóng bàn méi guī yǔ qīng bì téng màn',tip:'樱花粉、黎明金与柿橘色的圆润重瓣玫瑰。'}, en:{word:'Roses & Vines',tip:'Layered blush-pink, dawn-gold, and persimmon rose beds.'}, ja:{word:'バラとツタ',tip:'ふっくらした重なりのバラと緑のツタ。'}, fr:{word:'Roses et Vignes',tip:'Des roses en couches douces et des vignes vertes.'} }
-    }
-  },
-  {
     id: 'fireplace',
     category: 'aesthetic',
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
-    seriesNo: 'BOOK 03 / 30 · PAPER BRICK HEARTH',
+    seriesNo: 'BOOK 02 / 50',
     coverImg: '../curator/assets/covers/cover-book-03-hearth.jpg',
     craft: {
       time: '阳光精装设计图 4 分钟 · GLSL 流体火焰着色器 + 倒角红砖拱门 + 扶手椅暖居精雕 26 分钟',
@@ -301,8 +125,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 03 · BEDTIME CALM', leftTitle: 'The Paper Hearth', leftSub: '情绪安抚 · 睡前故事', rightPlate: 'CRAFT SCORE · 95', rightTitle: '逐砖拱门纸上壁炉', rightSub: '11 块楔形砖拱 · 暖光炉火' },
     meta: {
-      zh: { name: '03 · 逐砖拱门纸上壁炉', tag: '睡前安抚 · 1:1 精雕' },
-      en: { name: '03 · Brick Paper Hearth', tag: 'Bedtime Calm · 3D' },
+      zh: { name: '02 · 逐砖拱门纸上壁炉', tag: '睡前安抚 · 1:1 精雕' },
+      en: { name: '02 · Brick Paper Hearth', tag: 'Bedtime Calm · 3D' },
       ja: { name: '03 · レンガの紙の暖炉', tag: 'おやすみ絵本・3D' },
       fr: { name: '03 · La Cheminée de Papier', tag: 'Histoire du Soir · 3D' }
     },
@@ -324,7 +148,7 @@ export const STORY_SERIES = [
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
     free: true,
-    seriesNo: 'BOOK 04 / 30 · THE PAPER GARDEN',
+    seriesNo: 'BOOK 03 / 50',
     coverImg: '../curator/assets/covers/cover-book-04-cottage.jpg',
     craft: {
       time: '标杆参考拆解 10 分钟 · 7 层红瓦屋顶与半木结构精雕 25 分钟',
@@ -336,8 +160,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 04 · SEASONS & HOME', leftTitle: 'The Paper Garden', leftSub: '家园词汇 · 记忆寻宝', rightPlate: 'CRAFT SCORE · 97', rightTitle: '红瓦纸上花园', rightSub: '7 层红瓦 · 半木结构标杆' },
     meta: {
-      zh: { name: '04 · 红瓦纸上花园', tag: '家园启蒙 · 标杆精雕' },
-      en: { name: '04 · The Paper Garden', tag: 'Home & Nature · Flagship' },
+      zh: { name: '03 · 红瓦纸上花园', tag: '家园启蒙 · 标杆精雕' },
+      en: { name: '03 · The Paper Garden', tag: 'Home & Nature · Flagship' },
       ja: { name: '04 · 赤い屋根の紙の庭', tag: '自然と暮らし・代表作' },
       fr: { name: '04 · Le Jardin de Papier', tag: 'Nature & Maison · Phare' }
     },
@@ -355,13 +179,189 @@ export const STORY_SERIES = [
     }
   },
   {
+    id: 'infant_sun_moon',
+    category: 'explore',
+    ageTier: '0-1',
+    levelLabel: 'Lv.1 萌芽 · 0–1 岁',
+    parentTip: '【0–6 月龄柔光追视指引】建议将屏幕置于宝宝眼前 25–30cm，点击右下角「环视」让奶油鹅黄太阳与晴空云朵床铃缓缓转动，引导宝宝目光平稳跟随。',
+    free: false,
+    seriesNo: 'BOOK 04 / 50',
+    coverImg: '../curator/assets/covers/cover-infant-01.jpg',
+    craft: {
+      time: '童真零黑色婴儿视觉美学研究 6 分钟 · 暖枫木云朵太阳月亮床铃精雕 14 分钟',
+      what: '专为未满 1 岁宝宝打造的《暖木云朵太阳月亮床铃》童真暖色 3D 启蒙立体书。',
+      why: '彻底摒弃冰冷压抑的暗黑色调，以温暖原木、奶油鹅黄、樱花粉星与晴空柔蓝构筑安心摇篮氛围，单主角慢速自转护眼追视。',
+      how: '花瓣波浪奶油底座 + 浅枫木拱形吊架 + 慢速自转四臂风车（微笑暖黄太阳 + 奶白弯月 + 晴空云朵与粉嫩小星星）。',
+      details: '零黑色童真马卡龙色板（#FFD859 / #8CC9EB / #F7B8C9 / #DFB889）；低速恒定自转保护婴儿追视节律。',
+      score: 97
+    },
+    pageText: { leftPlate: 'LV.1 · 0–12 MONTHS', leftTitle: 'Pastel Sun Mobile', leftSub: '暖木童真 · 柔和追视', rightPlate: 'NURSERY CRAFT · 97', rightTitle: '太阳月亮柔彩床铃', rightSub: '零黑色童心 · 慢速旋转' },
+    meta: {
+      zh: { name: '04 · 暖木云朵太阳月亮床铃', tag: '0–1岁 · 暖木追视' },
+      en: { name: '04 · Pastel Sun & Moon Mobile', tag: '0–12m · Gentle Tracking' },
+      ja: { name: 'Lv.1-01 · 太陽とお月の木製メリー', tag: '0歳・やさしい追視' },
+      fr: { name: 'Lv.1-01 · Mobile Soleil Pastel', tag: '0–1 an · Douceur' }
+    },
+    sentences: {
+      zh: ['转呀转，暖黄小太阳笑眯眯。', '摇呀摇，奶油月亮飘云端。', '粉粉星星慢慢转，宝宝眼睛跟着看。'],
+      en: ['Spin, spin, sunny golden smiling sun.', 'Sway, sway, creamy crescent moon in clouds.', 'Soft pink stars turn nice and slow.'],
+      ja: ['くるくる、にっこりおひさま。', 'ゆらゆら、クリーム色のおつきさま。', 'やさしいお星さま、ゆっくり見てね。'],
+      fr: ['Tourne, tourne, joli soleil doré.', 'Douce lune crème dans les nuages bleus.', 'Les étoiles roses tournent tout doucement.']
+    },
+    objects: {
+      house: { zh:{word:'暖木太阳月亮床铃',pinyin:'nuǎn mù tài yáng yuè liang chuáng líng',tip:'缓慢旋转的浅枫木柔彩床铃，太阳公公和云朵陪伴宝宝追视！'}, en:{word:'Pastel Sun Mobile',tip:'Slowly turning maple wood mobile with sun, moon, and clouds.'}, ja:{word:'木製メリー',tip:'ゆっくり回るやさしい色の太陽と月のメリーだよ。'}, fr:{word:'Mobile en Bois Doux',tip:'Un mobile pastel en bois clair qui tourne doucement.'} },
+      garden: { zh:{word:'奶油花瓣云朵底盘',pinyin:'nǎi yóu huā bàn yún duǒ dǐ pán',tip:'层层叠叠的奶油白与鹅黄色花瓣托盘，温柔呵护宝宝目光。'}, en:{word:'Buttercream Petal Base',tip:'Soft layered cream and butter-yellow scalloped base.'}, ja:{word:'クリーム花びら土台',tip:'やさしいクリーム色の花びらトレイだよ。'}, fr:{word:'Socle Pétales Crème',tip:'Des pétales crème et jaune doux pour apaiser le regard.'} }
+    }
+  },
+  {
+    id: 'infant_whale',
+    category: 'animals',
+    ageTier: '0-1',
+    levelLabel: 'Lv.1 萌芽 · 0–1 岁',
+    parentTip: '【3–10 月龄聚焦指引】轻点晴空蓝小鲸鱼让它轻轻弹跳并朗读叠词“呼噜呼噜、哗啦哗啦”，同时锻炼听觉定位与微笑回应。',
+    free: false,
+    seriesNo: 'BOOK 05 / 50',
+    coverImg: '../curator/assets/covers/cover-infant-02.jpg',
+    craft: {
+      time: '童真海洋柔彩配色研究 5 分钟 · 晴空蓝微笑小鲸鱼与彩虹水滴喷泉精雕 13 分钟',
+      what: '专为 0–1 岁宝宝设计的《晴空蓝微笑小鲸鱼》拟声韵律启蒙 3D 书。',
+      why: '通透温柔的晴空蓝与奶白肚皮搭配樱花粉腮红、薄荷与奶黄弹跳水滴，既亲和又充满童趣。',
+      how: '4 层薄荷海蓝与奶白交替波浪圆盘 + 居中圆润晴空蓝微笑小鲸鱼 + 顶部三颗节拍弹跳的暖彩喷水珠。',
+      details: '零黑色温柔海蓝奶白撞色、灵动粉腮红、柔和波浪上下律动。',
+      score: 96
+    },
+    pageText: { leftPlate: 'LV.1 · 0–12 MONTHS', leftTitle: 'Pastel Sky Whale', leftSub: '晴空海蓝 · 拟声韵律', rightPlate: 'NURSERY CRAFT · 96', rightTitle: '晴空蓝微笑小鲸鱼', rightSub: '波浪浮沉 · 柔彩喷水滴' },
+    meta: {
+      zh: { name: '05 · 晴空蓝微笑小鲸鱼', tag: '0–1岁 · 晴空拟声' },
+      en: { name: '05 · Pastel Sky Whale', tag: '0–12m · Gentle Splash' },
+      ja: { name: 'Lv.1-02 · そらいろニコニコクジラ', tag: '0歳・やさしい海' },
+      fr: { name: 'Lv.1-02 · Baleine Bleu Ciel', tag: '0–1 an · Douces Vagues' }
+    },
+    sentences: {
+      zh: ['小鲸鱼，蓝蓝背脊白肚肚。', '噗噗噗，喷出彩色小水珠！', '哗啦哗啦摇呀摇，宝宝笑眯眯。'],
+      en: ['Little sky-blue whale with a creamy belly.', 'Splash, splash, playful pastel water drops!', 'Rocking gently on the minty waves.'],
+      ja: ['そらいろクジラ、ぷかぷか泳ぐよ。', 'ぴゅーっ、かわいい水しぶき！', 'ゆらゆら波の上、にっこり笑顔。'],
+      fr: ['Petite baleine bleu ciel au ventre crème.', 'Plouf, plouf, jolies gouttes pastel !', 'Elle se balance sur les vagues douces.']
+    },
+    objects: {
+      house: { zh:{word:'晴空蓝微笑小鲸鱼',pinyin:'qíng kōng lán wēi xiào xiǎo jīng yú',tip:'蓝背白肚、顶着三颗弹跳彩珠的大眼睛微笑鲸鱼。'}, en:{word:'Sky-Blue Whale',tip:'Joyful pastel blue whale spouting bouncing pastel drops.'}, ja:{word:'そらいろクジラ',tip:'かわいい水玉がはずむ笑顔のクジラ。'}, fr:{word:'Baleine Bleu Ciel',tip:'Une baleine bleu ciel aux gouttes pastel.'} },
+      garden: { zh:{word:'薄荷海浪圆盘',pinyin:'bò he hǎi làng yuán pán',tip:'四层薄荷青与奶油白交替的柔和波浪底托。'}, en:{word:'Mint Wave Base',tip:'Soft alternating mint-blue and cream wave rings.'}, ja:{word:'ミント色の波もよう',tip:'水色とクリーム色のやさしい波の輪。'}, fr:{word:'Vagues Menthe & Crème',tip:'Des vagues rondes bleu menthe et crème.'} }
+    }
+  },
+  {
+    id: 'infant_ladybug',
+    category: 'animals',
+    ageTier: '0-1',
+    levelLabel: 'Lv.1 萌芽 · 0–1 岁',
+    parentTip: '【6–12 月龄色彩启蒙指引】鲜亮樱桃红、嫩叶绿与奶黄斑点是 6 个月后宝宝最爱的自然童趣配色，可边指着圆点边轻声数“一、二、三”。',
+    free: false,
+    seriesNo: 'BOOK 06 / 50',
+    coverImg: '../curator/assets/covers/cover-infant-03.jpg',
+    craft: {
+      time: '自然童趣樱桃红与嫩绿色彩拆解 5 分钟 · 呼吸开合翅鞘小瓢虫精雕 13 分钟',
+      what: '面向 6–12 个月宝宝的《嫩叶樱桃红小瓢虫》自然色彩启蒙 3D 立体书。',
+      why: '摒弃生硬冷黑点，改用暖樱桃红背壳配奶油白与可可棕斑点，卧于嫩芽绿清透大叶片上，生机盎然。',
+      how: '嫩芽绿奶油脉大叶片 + 居中樱桃红七星小瓢虫（暖棕圆脸 + 鹅黄触角球 + 缓缓呼吸开合的左右斑点翅鞘）。',
+      details: '左右翅鞘柔和张合动画、奶油与暖棕圆斑、清晰嫩绿叶脉与露珠。',
+      score: 97
+    },
+    pageText: { leftPlate: 'LV.1 · 6–12 MONTHS', leftTitle: 'Cherry Leaf Ladybug', leftSub: '嫩绿樱桃 · 斑点数数', rightPlate: 'NURSERY CRAFT · 97', rightTitle: '嫩叶樱桃红小瓢虫', rightSub: '开合翅鞘 · 嫩芽大叶片' },
+    meta: {
+      zh: { name: '06 · 嫩叶樱桃红小瓢虫', tag: '0–1岁 · 樱桃嫩叶' },
+      en: { name: '06 · Cherry Leaf Ladybug', tag: '6–12m · Nature Colors' },
+      ja: { name: 'Lv.1-03 · 若葉のさくらんぼてんとう虫', tag: '0歳・自然の色' },
+      fr: { name: 'Lv.1-03 · Coccinelle Cerise', tag: '6–12m · Couleurs Douces' }
+    },
+    sentences: {
+      zh: ['红瓢虫，趴在绿绿嫩叶上。', '一二三，背上奶油小圆点！', '拍拍小翅膀，轻轻飞起来。'],
+      en: ['Cherry-red ladybug on a fresh mint leaf.', 'One, two, three cute creamy dots!', 'Open little wings, gentle and slow.'],
+      ja: ['さくらんぼ色のテントウムシ、みどりの葉っぱ。', 'いち、に、さん、クリーム色の水玉！', '羽をひらいて、パタパタ楽しいね。'],
+      fr: ['Coccinelle cerise sur la feuille vert tendre.', 'Un, deux, trois jolis points crème !', 'Elle ouvre doucement ses petites ailes.']
+    },
+    objects: {
+      ladybug: { zh:{word:'小瓢虫',pinyin:'xiǎo piáo chóng',tip:'樱桃红背壳配奶油圆点、会轻轻张合翅膀的可爱小瓢虫！'}, en:{word:'Ladybug',tip:'Cheerful cherry-red ladybug with creamy spots and moving wings.'} },
+      daisy: { zh:{word:'小雏菊',pinyin:'xiǎo chú jú',tip:'十四片圆润奶白色花瓣配金黄花蕊的温柔小雏菊！'}, en:{word:'Daisy',tip:'Gentle cream daisy with rounded petals and a golden center.'} },
+      leaf: { zh:{word:'露珠嫩叶',pinyin:'lù zhū nèn yè',tip:'嫩芽绿配奶油叶脉与晶莹小露珠的清新大叶片。'}, en:{word:'Mint Leaf',tip:'Warm tender green leaf with cream veins and shiny dewdrops.'} }
+    }
+  },
+  {
+    id: 'infant_bear_blocks',
+    category: 'art',
+    ageTier: '0-1',
+    levelLabel: 'Lv.1 萌芽 · 0–1 岁',
+    parentTip: '【8–12 月龄因果互动指引】握着宝宝小手轻点屏幕里的蜂蜜焦糖不倒翁小熊，听见清脆音符并观察小熊摇摆，建立“点一点就会响”的早期因果认知。',
+    free: false,
+    seriesNo: 'BOOK 07 / 50',
+    coverImg: '../curator/assets/covers/cover-infant-04.jpg',
+    craft: {
+      time: '马卡龙木质早教积木视觉研究 5 分钟 · 蜂蜜不倒翁小熊与彩格积木台精雕 13 分钟',
+      what: '面向 8–12 个月宝宝的《马卡龙积木蜂蜜小熊》因果互动 3D 书。',
+      why: '将冷硬黑白格升级为马卡龙鹅黄/樱粉/薄荷/晴空木积木格，搭配暖蜜糖棕小熊摇铃，温暖童趣又高级。',
+      how: '4×4 马卡龙原木积木底座 + 居中蜂蜜焦糖色不倒翁小熊（奶油圆肚 + 樱粉蝴蝶结 + 恒定节拍左右摇摆）。',
+      details: '零黑色柔和马卡龙木块、奶糖圆耳小熊、左右节拍不倒翁摇摆。',
+      score: 96
+    },
+    pageText: { leftPlate: 'LV.1 · 8–12 MONTHS', leftTitle: 'Honey Bear Blocks', leftSub: '马卡龙木块 · 因果摇摆', rightPlate: 'NURSERY CRAFT · 96', rightTitle: '马卡龙积木蜂蜜小熊', rightSub: '彩木底座 · 摇摆不倒翁' },
+    meta: {
+      zh: { name: '07 · 马卡龙积木蜂蜜小熊', tag: '0–1岁 · 木块因果' },
+      en: { name: '07 · Honey Bear Blocks', tag: '8–12m · Cause & Effect' },
+      ja: { name: 'Lv.1-04 · はちみつクマとパステル積木', tag: '0歳・ゆらゆら遊び' },
+      fr: { name: 'Lv.1-04 · Ourson Miel et Cubes', tag: '8–12m · Éveil Doux' }
+    },
+    sentences: {
+      zh: ['摇摇摇，蜂蜜小熊点点头。', '圆耳朵，奶白肚肚系粉结。', '小手点一点，叮咚响起来！'],
+      en: ['Rock, rock, honey tumbler bear nods hello.', 'Round golden ears, cream tummy, pink ribbon.', 'Tap gently to hear a happy chime!'],
+      ja: ['ゆらゆら、はちみつ色のクマさん。', '丸いお耳にクリームお腹、かわいいね。', 'そっとタッチすると音が鳴るよ！'],
+      fr: ['Balançons, balançons le petit ourson miel.', 'Oreilles rondes, ventre crème et ruban rose.', 'Touche doucement pour entendre la petite note !']
+    },
+    objects: {
+      house: { zh:{word:'蜂蜜不倒翁小熊',pinyin:'fēng mì bù dǎo wēng xiǎo xióng',tip:'左右轻轻摇摆的暖蜜糖棕圆耳小熊，点一下听叮咚声！'}, en:{word:'Honey Tumbler Bear',tip:'Gentle swaying honey-brown bear with pastel bow and chime.'}, ja:{word:'ゆらゆら蜂蜜クマさん',tip:'左右に揺れるやさしい蜂蜜色のクマさん。'}, fr:{word:'L’Ourson Culbuto Miel',tip:'Un petit ourson couleur miel qui se balance.'} },
+      garden: { zh:{word:'马卡龙木质积木台',pinyin:'mǎ kǎ lóng mù zhì jī mù tái',tip:'由奶黄、樱粉、薄荷与晴空蓝拼成的温润原木积木底盘。'}, en:{word:'Pastel Wood Blocks',tip:'Warm wooden blocks in butter yellow, pink, mint, and sky blue.'}, ja:{word:'パステル積木の土台',tip:'やさしいパステル色の木製つみき台だよ。'}, fr:{word:'Cubes en Bois Pastel',tip:'Un plateau en cubes de bois aux tons pastel.'} }
+    }
+  },
+  {
+    id: 'glasshouse',
+    category: 'aesthetic',
+    ageTier: '3+',
+    levelLabel: 'Lv.3 跃升 · 3 岁以上',
+    parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
+    free: false,
+    seriesNo: 'BOOK 08 / 50',
+    coverImg: '../curator/assets/covers/cover-book-02-glasshouse.jpg',
+    craft: {
+      time: '概念封面 3 分钟 · 三翼拱形玻璃亭与重瓣玫瑰精雕 22 分钟',
+      what: '1:1 复刻封面级《维多利亚三翼繁花玻璃花房》3D 立体书，用于植物色彩与空间结构美育。',
+      why: '完整还原封面三翼香槟金玻璃穹顶、敞开法式双门与满室圆润重瓣玫瑰。',
+      how: '中央八角主穹顶 + 左右拱形翼楼 + 三级石阶与暖琥珀吊灯 + 15 簇多层低饱和玫瑰与青碧藤蔓。',
+      details: '28 处窗格金肋、双扇敞开木门、暖光吊灯氛围与圆润多面体花瓣层次。',
+      score: 95
+    },
+    pageText: { leftPlate: 'BOOK 02 · BOTANICAL ART', leftTitle: 'Floral Glasshouse', leftSub: '植物美育 · 三翼花亭', rightPlate: 'CRAFT SCORE · 95', rightTitle: '三翼繁花玻璃花房', rightSub: '中央穹顶 · 满室重瓣玫瑰' },
+    meta: {
+      zh: { name: '08 · 维多利亚三翼玻璃花房', tag: '植物美育 · 1:1 精雕' },
+      en: { name: '08 · Floral Glasshouse', tag: 'Botanical Art · 3D' },
+      ja: { name: '02 · 三翼ガラス花温室', tag: '植物と色彩・3D' },
+      fr: { name: '02 · La Serre Fleurie', tag: 'Botanique · 3D' }
+    },
+    sentences: {
+      zh: ['香槟金色的三翼玻璃花房中央，一盏暖琥珀吊灯照亮了满室重瓣玫瑰。', '推开正面拱形双开木门，顺着三级奶白石阶就能走进花香四溢的花园。', '青碧色藤蔓沿着细密窗格悄悄向上生长，樱粉与暖金花朵层层绽放。'],
+      en: ['Inside the three-wing champagne-gold glasshouse, an amber lantern lights blooming roses.', 'Step up three ivory stairs through the open arched wooden doors into the garden.', 'Emerald vines climb the glass mullions amid soft pink and honey-gold blossoms.'],
+      ja: ['三翼のガラス温室の中で、あたたかいランプがバラを照らしています。', '三段の白い階段をのぼり、開いたアーチの扉から花の世界へ入ろう。', 'みどりのつるが窓辺を登り、やさしい色の花々が咲いています。'],
+      fr: ['Dans la serre dorée à trois ailes, une lanterne éclaire les roses.', 'Monte trois marches ivoire par les portes ouvertes vers le jardin fleuri.', 'Les vignes émeraude grimpent le long des vitres parmi les fleurs douces.']
+    },
+    objects: {
+      glasshouse: { zh:{word:'三翼拱形玻璃花房',pinyin:'sān yì gǒng xíng bō li huā fáng',tip:'中央八角主穹顶搭配左右双翼玻璃花廊。'}, en:{word:'Victorian Glasshouse',tip:'Octagonal central dome with arched wings and open doors.'}, ja:{word:'ガラス花房',tip:'八角ドームと両翼のアーチ廊下をもつ温室。'}, fr:{word:'La Serre Vitrée',tip:'Un dôme octogonal et deux ailes vitrées.'} },
+      flowers: { zh:{word:'重瓣玫瑰与青碧藤蔓',pinyin:'chóng bàn méi guī yǔ qīng bì téng màn',tip:'樱花粉、黎明金与柿橘色的圆润重瓣玫瑰。'}, en:{word:'Roses & Vines',tip:'Layered blush-pink, dawn-gold, and persimmon rose beds.'}, ja:{word:'バラとツタ',tip:'ふっくらした重なりのバラと緑のツタ。'}, fr:{word:'Roses et Vignes',tip:'Des roses en couches douces et des vignes vertes.'} }
+    }
+  },
+  {
     id: 'lighthouse',
     category: 'explore',
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 05 / 30 · HARBOR LIGHTHOUSE',
+    free: false,
+    seriesNo: 'BOOK 09 / 50',
     coverImg: '../curator/assets/covers/cover-book-05.jpg',
     craft: {
       time: '概念封面 3 分钟 · 海岸条纹灯塔与旋转光束帆船建模 18 分钟',
@@ -373,8 +373,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 05 · OCEAN & COMPASS', leftTitle: 'Harbor Lighthouse', leftSub: '海洋方向 · 几何条纹', rightPlate: 'CRAFT SCORE · 94', rightTitle: '海风条纹灯塔', rightSub: '旋转暖光 · 随浪小帆船' },
     meta: {
-      zh: { name: '05 · 海风条纹灯塔', tag: '海洋探索 · 旋转光束' },
-      en: { name: '05 · Harbor Lighthouse', tag: 'Ocean & Direction · 3D' },
+      zh: { name: '09 · 海风条纹灯塔', tag: '海洋探索 · 旋转光束' },
+      en: { name: '09 · Harbor Lighthouse', tag: 'Ocean & Direction · 3D' },
       ja: { name: '05 · 海風のしま灯台', tag: '海と方向・3D' },
       fr: { name: '05 · Le Phare Marin', tag: 'Océan & Repères · 3D' }
     },
@@ -395,8 +395,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 06 / 30 · MOONLIGHT BAKERY',
+    free: false,
+    seriesNo: 'BOOK 10 / 50',
     coverImg: '../curator/assets/covers/cover-book-06.jpg',
     craft: {
       time: '概念封面 3 分钟 · 条纹遮阳棚烘焙屋与双层草莓蛋糕建模 18 分钟',
@@ -408,8 +408,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 06 · SHARING & JOY', leftTitle: 'Moonlight Bakery', leftSub: '分享快乐 · 烘焙职业', rightPlate: 'CRAFT SCORE · 94', rightTitle: '月光蛋糕烘焙屋', rightSub: '樱花庭院 · 摇曳生日烛光' },
     meta: {
-      zh: { name: '06 · 月光蛋糕烘焙屋', tag: '食物分享 · 摇曳烛光' },
-      en: { name: '06 · Moonlight Bakery', tag: 'Sharing & Baking · 3D' },
+      zh: { name: '10 · 月光蛋糕烘焙屋', tag: '食物分享 · 摇曳烛光' },
+      en: { name: '10 · Moonlight Bakery', tag: 'Sharing & Baking · 3D' },
       ja: { name: '06 · 月あかりのケーキ屋', tag: 'お祝いと共有・3D' },
       fr: { name: '06 · La Pâtisserie Lunaire', tag: 'Partage & Douceur · 3D' }
     },
@@ -431,8 +431,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 07 / 30 · SPRING SAKURA BRIDGE',
+    free: false,
+    seriesNo: 'BOOK 11 / 50',
     coverImg: '../curator/assets/covers/cover-book-07.jpg',
     craft: {
       time: '概念封面 3 分钟 · 13 板曲拱朱桥、双株垂樱、游动锦鲤与飘瓣精雕 16 分钟',
@@ -444,8 +444,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 07 · SPRING BLOSSOMS', leftTitle: 'Sakura Arch Bridge', leftSub: '春季物候 · 拱桥曲线', rightPlate: 'CRAFT SCORE · 95', rightTitle: '樱花朱桥茶亭', rightSub: '曲拱朱桥 · 游鲤飘樱' },
     meta: {
-      zh: { name: '07 · 樱花朱桥茶亭', tag: '春季物候 · 游鲤飘樱' },
-      en: { name: '07 · Sakura Arch Bridge', tag: 'Spring & Motion · 3D' },
+      zh: { name: '11 · 樱花朱桥茶亭', tag: '春季物候 · 游鲤飘樱' },
+      en: { name: '11 · Sakura Arch Bridge', tag: 'Spring & Motion · 3D' },
       ja: { name: '07 · 桜の太鼓橋と錦鯉', tag: '春の自然・3D' },
       fr: { name: '07 · Le Pont aux Cerisiers', tag: 'Printemps · 3D' }
     },
@@ -466,8 +466,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 08 / 30 · SUNFLOWER WINDMILL',
+    free: false,
+    seriesNo: 'BOOK 12 / 50',
     coverImg: '../curator/assets/covers/cover-book-08.jpg',
     craft: {
       time: '概念封面 3 分钟 · 八角石塔磨坊、四翼木格帆叶与 18 株向日葵花田精雕 17 分钟',
@@ -479,8 +479,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 08 · SUMMER WIND', leftTitle: 'Sunflower Windmill', leftSub: '风能启蒙 · 夏日花田', rightPlate: 'CRAFT SCORE · 95', rightTitle: '向日葵风车磨坊', rightSub: '四翼木格风帆 · 18 株向日葵' },
     meta: {
-      zh: { name: '08 · 向日葵风车磨坊', tag: '夏日风能 · 旋转帆叶' },
-      en: { name: '08 · Sunflower Windmill', tag: 'Wind & Summer · 3D' },
+      zh: { name: '12 · 向日葵风车磨坊', tag: '夏日风能 · 旋转帆叶' },
+      en: { name: '12 · Sunflower Windmill', tag: 'Wind & Summer · 3D' },
       ja: { name: '08 · ひまわり風車小屋', tag: '夏の風と光・3D' },
       fr: { name: '08 · Le Moulin aux Tournesols', tag: 'Été & Vent · 3D' }
     },
@@ -501,8 +501,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 10 / 30 · WINTER SNOW CABIN',
+    free: false,
+    seriesNo: 'BOOK 13 / 50',
     coverImg: '../curator/assets/covers/cover-book-10.jpg',
     craft: {
       time: '概念封面 3 分钟 · 7 层榫卯圆木墙、冰棱雪顶、雾凇松林与围巾雪人精雕 17 分钟',
@@ -514,8 +514,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 10 · WINTER WONDER', leftTitle: 'Snowy Pine Cabin', leftSub: '冬雪结晶 · 暖屋守望', rightPlate: 'CRAFT SCORE · 96', rightTitle: '冬日雪松木屋', rightSub: '榫卯圆木 · 冰棱雪人' },
     meta: {
-      zh: { name: '10 · 冬日雪松木屋', tag: '冬雪童话 · 飞雪冰棱' },
-      en: { name: '10 · Snowy Pine Cabin', tag: 'Winter Cozy · 3D' },
+      zh: { name: '13 · 冬日雪松木屋', tag: '冬雪童话 · 飞雪冰棱' },
+      en: { name: '13 · Snowy Pine Cabin', tag: 'Winter Cozy · 3D' },
       ja: { name: '10 · 雪まつと丸太小屋', tag: '冬の物語・3D' },
       fr: { name: '10 · Le Chalet Enneigé', tag: 'Hiver Doux · 3D' }
     },
@@ -536,8 +536,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 11 / 30 · CELADON TEAHOUSE',
+    free: false,
+    seriesNo: 'BOOK 14 / 50',
     coverImg: '../curator/assets/covers/cover-book-11.jpg',
     craft: {
       time: '概念封面 3 分钟 · 飞檐歇山青瓦茶室、障子格门、青瓷茶器与竹林水钵精雕 16 分钟',
@@ -549,8 +549,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 11 · MINDFUL TEA', leftTitle: 'Celadon Teahouse', leftSub: '东方礼仪 · 静心之美', rightPlate: 'CRAFT SCORE · 95', rightTitle: '青瓷竹庭茶室', rightSub: '青瓦障子 · 竹林茶烟' },
     meta: {
-      zh: { name: '11 · 青瓷竹庭茶室', tag: '东方美育 · 竹风茶烟' },
-      en: { name: '11 · Celadon Teahouse', tag: 'Mindful Calm · 3D' },
+      zh: { name: '14 · 青瓷竹庭茶室', tag: '东方美育 · 竹风茶烟' },
+      en: { name: '14 · Celadon Teahouse', tag: 'Mindful Calm · 3D' },
       ja: { name: '11 · 青磁と竹庭の茶室', tag: '和の心と礼儀・3D' },
       fr: { name: '11 · Salon de Thé Céladon', tag: 'Sérénité · 3D' }
     },
@@ -571,8 +571,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 12 / 30 · PARISIAN FLOWER CART',
+    free: false,
+    seriesNo: 'BOOK 15 / 50',
     coverImg: '../curator/assets/covers/cover-book-12.jpg',
     craft: {
       time: '概念封面 3 分钟 · 10 条粉白遮阳棚、八辐双轮花车与 6 桶多色花束精雕 16 分钟',
@@ -584,8 +584,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 12 · COLOR PALETTE', leftTitle: 'Paris Flower Cart', leftSub: '色彩美育 · 礼貌表达', rightPlate: 'CRAFT SCORE · 95', rightTitle: '巴黎手推繁花摊', rightSub: '粉白条纹棚 · 六色花桶' },
     meta: {
-      zh: { name: '12 · 巴黎手推繁花摊', tag: '色彩美育 · 条纹花车' },
-      en: { name: '12 · Paris Flower Cart', tag: 'Colors & Kindness · 3D' },
+      zh: { name: '15 · 巴黎手推繁花摊', tag: '色彩美育 · 条纹花车' },
+      en: { name: '15 · Paris Flower Cart', tag: 'Colors & Kindness · 3D' },
       ja: { name: '12 · パリの花屋さんワゴン', tag: '色彩センス・3D' },
       fr: { name: '12 · La Charrette aux Fleurs', tag: 'Couleurs & Grâce · 3D' }
     },
@@ -606,8 +606,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 13 / 30 · VINTAGE STEAM STATION',
+    free: false,
+    seriesNo: 'BOOK 16 / 50',
     coverImg: '../curator/assets/covers/cover-book-13.jpg',
     craft: {
       time: '概念封面 3 分钟 · 红砖钟楼车站、森林绿蒸汽机车、客厢与白烟动效精雕 18 分钟',
@@ -619,8 +619,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 13 · TIME & TRAVEL', leftTitle: 'Steam Train Station', leftSub: '机械传动 · 守时启蒙', rightPlate: 'CRAFT SCORE · 96', rightTitle: '复古蒸汽火车站', rightSub: '钟楼站台 · 喷烟绿火车' },
     meta: {
-      zh: { name: '13 · 复古蒸汽火车站', tag: '机械探索 · 喷烟行进' },
-      en: { name: '13 · Steam Train Station', tag: 'Travel & Clocks · 3D' },
+      zh: { name: '16 · 复古蒸汽火车站', tag: '机械探索 · 喷烟行进' },
+      en: { name: '16 · Steam Train Station', tag: 'Travel & Clocks · 3D' },
       ja: { name: '13 · レトロ蒸気機関車駅', tag: '乗り物と時間・3D' },
       fr: { name: '13 · La Gare à Vapeur', tag: 'Trains & Heure · 3D' }
     },
@@ -641,8 +641,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 14 / 30 · CLOUD VALLEY BALLOON',
+    free: false,
+    seriesNo: 'BOOK 17 / 50',
     coverImg: '../curator/assets/covers/cover-book-14.jpg',
     craft: {
       time: '概念封面 3 分钟 · 12 瓣拼色热气球、燃烧器火苗、四索吊篮与绿丘白云精雕 16 分钟',
@@ -654,8 +654,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 14 · AIR & FLIGHT', leftTitle: 'Hot Air Balloon Valley', leftSub: '热气浮力 · 云端视角', rightPlate: 'CRAFT SCORE · 95', rightTitle: '云端热气球山谷', rightSub: '12 瓣彩条气囊 · 漂浮白云' },
     meta: {
-      zh: { name: '14 · 云端热气球山谷', tag: '科学浮力 · 云端升空' },
-      en: { name: '14 · Hot Air Balloon Valley', tag: 'Flight & Air · 3D' },
+      zh: { name: '17 · 云端热气球山谷', tag: '科学浮力 · 云端升空' },
+      en: { name: '17 · Hot Air Balloon Valley', tag: 'Flight & Air · 3D' },
       ja: { name: '14 · 雲の谷の熱気球', tag: '空と浮力・3D' },
       fr: { name: '14 · Vallée en Montgolfière', tag: 'Air & Vol · 3D' }
     },
@@ -676,8 +676,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 15 / 30 · HILLTOP OBSERVATORY',
+    free: false,
+    seriesNo: 'BOOK 18 / 50',
     coverImg: '../curator/assets/covers/cover-book-15.jpg',
     craft: {
       time: '概念封面 3 分钟 · 铜绿旋转穹顶天文台、黄铜望远镜与三轨太阳系星仪精雕 17 分钟',
@@ -689,8 +689,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 15 · COSMOS & ORBITS', leftTitle: 'Starlight Observatory', leftSub: '行星公转 · 星空探索', rightPlate: 'CRAFT SCORE · 96', rightTitle: '山顶星空天文台', rightSub: '铜绿旋转穹顶 · 太阳系仪' },
     meta: {
-      zh: { name: '15 · 山顶星空天文台', tag: '天文科普 · 行星公转' },
-      en: { name: '15 · Starlight Observatory', tag: 'Space & Orbits · 3D' },
+      zh: { name: '18 · 山顶星空天文台', tag: '天文科普 · 行星公转' },
+      en: { name: '18 · Starlight Observatory', tag: 'Space & Orbits · 3D' },
       ja: { name: '15 · 山頂の星空天文台', tag: '宇宙と惑星・3D' },
       fr: { name: '15 · Observatoire des Étoiles', tag: 'Astronomie · 3D' }
     },
@@ -711,8 +711,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 16 / 30 · CORAL REEF SUBMARINE',
+    free: false,
+    seriesNo: 'BOOK 19 / 50',
     coverImg: '../curator/assets/covers/cover-book-16.jpg',
     craft: {
       time: '概念封面 3 分钟 · 明黄观光潜艇、高速尾桨、四色珊瑚礁与上升气泡群精雕 16 分钟',
@@ -724,8 +724,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 16 · DEEP SEA REEF', leftTitle: 'Coral Reef Submarine', leftSub: '海洋生态 · 浮沉探索', rightPlate: 'CRAFT SCORE · 96', rightTitle: '珊瑚海底潜艇站', rightSub: '旋转尾桨 · 珊瑚泡泡' },
     meta: {
-      zh: { name: '16 · 珊瑚海底潜艇站', tag: '海洋探索 · 旋转尾桨' },
-      en: { name: '16 · Coral Reef Submarine', tag: 'Ocean Biology · 3D' },
+      zh: { name: '19 · 珊瑚海底潜艇站', tag: '海洋探索 · 旋转尾桨' },
+      en: { name: '19 · Coral Reef Submarine', tag: 'Ocean Biology · 3D' },
       ja: { name: '16 · サンゴ礁の潜水艦', tag: '海の探検・3D' },
       fr: { name: '16 · Sous-Marin des Coraux', tag: 'Océan & Vie · 3D' }
     },
@@ -746,8 +746,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 17 / 30 · PANDA BAMBOO PAVILION',
+    free: false,
+    seriesNo: 'BOOK 20 / 50',
     coverImg: '../curator/assets/covers/cover-book-17.jpg',
     craft: {
       time: '概念封面 3 分钟 · 六角茅草观竹亭、2 只多零件圆润坐姿大熊猫与摇曳翠竹精雕 16 分钟',
@@ -759,8 +759,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 17 · WILDLIFE CARE', leftTitle: 'Panda Bamboo Courtyard', leftSub: '国宝栖息 · 亲子温暖', rightPlate: 'CRAFT SCORE · 95', rightTitle: '竹林熊猫亭院', rightSub: '六角茅草亭 · 抱竹双熊猫' },
     meta: {
-      zh: { name: '17 · 竹林熊猫亭院', tag: '国宝动物 · 抱竹熊猫' },
-      en: { name: '17 · Panda Bamboo Garden', tag: 'Pandas & Habitat · 3D' },
+      zh: { name: '20 · 竹林熊猫亭院', tag: '国宝动物 · 抱竹熊猫' },
+      en: { name: '20 · Panda Bamboo Garden', tag: 'Pandas & Habitat · 3D' },
       ja: { name: '17 · パンダの竹林あずまや', tag: '動物と自然・3D' },
       fr: { name: '17 · Jardin des Pandas', tag: 'Animaux · 3D' }
     },
@@ -781,8 +781,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 18 / 30 · PENGUIN ICEBERG STATION',
+    free: false,
+    seriesNo: 'BOOK 21 / 50',
     coverImg: '../curator/assets/covers/cover-book-18.jpg',
     craft: {
       time: '概念封面 3 分钟 · 晶莹冰山、暖光圆穹雪屋、4 只摇摆围巾企鹅与三色极光幕精雕 17 分钟',
@@ -794,8 +794,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 18 · POLAR FRIENDS', leftTitle: 'Penguin Iceberg Station', leftSub: '极地生态 · 围巾企鹅', rightPlate: 'CRAFT SCORE · 96', rightTitle: '企鹅冰山极地站', rightSub: '暖光冰屋 · 四只摇摆企鹅' },
     meta: {
-      zh: { name: '18 · 企鹅冰山极地站', tag: '极地动物 · 围巾企鹅' },
-      en: { name: '18 · Penguin Iceberg', tag: 'Polar Animals · 3D' },
+      zh: { name: '21 · 企鹅冰山极地站', tag: '极地动物 · 围巾企鹅' },
+      en: { name: '21 · Penguin Iceberg', tag: 'Polar Animals · 3D' },
       ja: { name: '18 · ペンギンと氷山の家', tag: '南極の仲間・3D' },
       fr: { name: '18 · Banquise des Pingouins', tag: 'Pôle & Aurores · 3D' }
     },
@@ -816,8 +816,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 19 / 30 · HONEYBEE ORCHARD',
+    free: false,
+    seriesNo: 'BOOK 22 / 50',
     coverImg: '../curator/assets/covers/cover-book-19.jpg',
     craft: {
       time: '概念封面 3 分钟 · 3 座彩绘木蜂箱、硕果苹果树与 4 只振翅采蜜小蜜蜂精雕 15 分钟',
@@ -829,8 +829,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 19 · NATURE CYCLE', leftTitle: 'Honeybee Orchard', leftSub: '授粉循环 · 辛勤协作', rightPlate: 'CRAFT SCORE · 94', rightTitle: '蜂蜜果园蜂箱谷', rightSub: '彩绘木蜂箱 · 振翅采蜜蜂' },
     meta: {
-      zh: { name: '19 · 蜂蜜果园蜂箱谷', tag: '昆虫科普 · 振翅蜜蜂' },
-      en: { name: '19 · Honeybee Orchard', tag: 'Pollination · 3D' },
+      zh: { name: '22 · 蜂蜜果园蜂箱谷', tag: '昆虫科普 · 振翅蜜蜂' },
+      en: { name: '22 · Honeybee Orchard', tag: 'Pollination · 3D' },
       ja: { name: '19 · みつばちのりんご果樹園', tag: '自然のめぐり・3D' },
       fr: { name: '19 · Le Verger aux Abeilles', tag: 'Nature & Miel · 3D' }
     },
@@ -851,8 +851,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听一遍温暖中文故事，再请宝宝旋转 3D 书页点击「听音寻宝」，建立具象词汇与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 20 / 30 · GINGER CAT PIER',
+    free: false,
+    seriesNo: 'BOOK 23 / 50',
     coverImg: '../curator/assets/covers/cover-book-20.jpg',
     craft: {
       time: '概念封面 3 分钟 · 木桩渔港栈桥、2 只垂钓橘猫与随浪白帆渔船精雕 15 分钟',
@@ -864,8 +864,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 20 · PATIENCE & SEA', leftTitle: 'Ginger Cat Pier', leftSub: '耐心陪伴 · 海港日常', rightPlate: 'CRAFT SCORE · 94', rightTitle: '橘猫渔港木栈桥', rightSub: '垂钓双橘猫 · 摇曳渔船' },
     meta: {
-      zh: { name: '20 · 橘猫渔港木栈桥', tag: '治愈萌宠 · 垂钓橘猫' },
-      en: { name: '20 · Ginger Cat Pier', tag: 'Harbor & Patience · 3D' },
+      zh: { name: '23 · 橘猫渔港木栈桥', tag: '治愈萌宠 · 垂钓橘猫' },
+      en: { name: '23 · Ginger Cat Pier', tag: 'Harbor & Patience · 3D' },
       ja: { name: '20 · 茶トラ猫の港の桟橋', tag: '港の暮らし・3D' },
       fr: { name: '20 · Le Quai des Chats Roux', tag: 'Patience & Mer · 3D' }
     },
@@ -886,8 +886,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 21 / 30 · OWL HOLLOW LIBRARY',
+    free: false,
+    seriesNo: 'BOOK 24 / 50',
     coverImg: '../curator/assets/covers/cover-book-21.jpg',
     craft: {
       time: '概念封面 3 分钟 · 巨型镂空橡树书馆、18 本彩脊书架、圆镜猫头鹰与摇曳提灯精雕 16 分钟',
@@ -899,8 +899,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 21 · LOVE OF BOOKS', leftTitle: 'Owl Hollow Library', leftSub: '阅读习惯 · 夜行智慧', rightPlate: 'CRAFT SCORE · 95', rightTitle: '树洞猫头鹰书馆', rightSub: '18 卷彩脊书架 · 眼镜猫头鹰' },
     meta: {
-      zh: { name: '21 · 树洞猫头鹰书馆', tag: '阅读启蒙 · 眼镜猫头鹰' },
-      en: { name: '21 · Owl Hollow Library', tag: 'Reading Habit · 3D' },
+      zh: { name: '24 · 树洞猫头鹰书馆', tag: '阅读启蒙 · 眼镜猫头鹰' },
+      en: { name: '24 · Owl Hollow Library', tag: 'Reading Habit · 3D' },
       ja: { name: '21 · フクロウの木の図書館', tag: '読書習慣・3D' },
       fr: { name: '21 · Bibliothèque du Hibou', tag: 'Plaisir de Lire · 3D' }
     },
@@ -921,8 +921,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 22 / 30 · FOREST CONCERT SHELL',
+    free: false,
+    seriesNo: 'BOOK 25 / 50',
     coverImg: '../curator/assets/covers/cover-book-22.jpg',
     craft: {
       time: '概念封面 3 分钟 · 扇贝声学音乐亭、微缩三角钢琴、大提琴与飘浮音符精雕 17 分钟',
@@ -934,8 +934,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 22 · SYMPHONY ART', leftTitle: 'Forest Violin Stage', leftSub: '乐器音色 · 合奏美学', rightPlate: 'CRAFT SCORE · 95', rightTitle: '森林露天提琴舞台', rightSub: '扇贝音乐亭 · 钢琴大提琴' },
     meta: {
-      zh: { name: '22 · 森林露天提琴舞台', tag: '音乐启蒙 · 钢琴提琴' },
-      en: { name: '22 · Forest Violin Stage', tag: 'Instruments · 3D' },
+      zh: { name: '25 · 森林露天提琴舞台', tag: '音乐启蒙 · 钢琴提琴' },
+      en: { name: '25 · Forest Violin Stage', tag: 'Instruments · 3D' },
       ja: { name: '22 · 森の野外バイオリン舞台', tag: '楽器と合奏・3D' },
       fr: { name: '22 · Scène Musicale en Forêt', tag: 'Instruments · 3D' }
     },
@@ -956,8 +956,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 23 / 30 · CELADON POTTERY KILN',
+    free: false,
+    seriesNo: 'BOOK 26 / 50',
     coverImg: '../curator/assets/covers/cover-book-23.jpg',
     craft: {
       time: '概念封面 3 分钟 · 红砖拱顶柴窑、旋转拉坯青花瓶与晾坯木架精雕 16 分钟',
@@ -969,8 +969,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 23 · CERAMIC CRAFT', leftTitle: 'Blue Pottery Kiln', leftSub: '泥土塑形 · 专注匠心', rightPlate: 'CRAFT SCORE · 95', rightTitle: '青花陶艺拉坯工坊', rightSub: '旋转青花瓶 · 红砖柴窑' },
     meta: {
-      zh: { name: '23 · 青花陶艺拉坯工坊', tag: '手作匠心 · 旋转拉坯' },
-      en: { name: '23 · Blue Pottery Kiln', tag: 'Ceramics & Focus · 3D' },
+      zh: { name: '26 · 青花陶艺拉坯工坊', tag: '手作匠心 · 旋转拉坯' },
+      en: { name: '26 · Blue Pottery Kiln', tag: 'Ceramics & Focus · 3D' },
       ja: { name: '23 · 染付の陶芸ろくろ工房', tag: 'ものづくり・3D' },
       fr: { name: '23 · Atelier de Poterie Bleue', tag: 'Artisanat · 3D' }
     },
@@ -991,8 +991,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 24 / 30 · ORIGAMI CRANE HOUSE',
+    free: false,
+    seriesNo: 'BOOK 27 / 50',
     coverImg: '../curator/assets/covers/cover-book-24.jpg',
     craft: {
       time: '概念封面 3 分钟 · 折面和纸亭、四折彩屏风与 5 只展翅盘旋千纸鹤精雕 16 分钟',
@@ -1004,8 +1004,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 24 · PAPER GEOMETRY', leftTitle: 'Origami Crane House', leftSub: '空间几何 · 折纸祝福', rightPlate: 'CRAFT SCORE · 95', rightTitle: '千纸鹤折纸和风屋', rightSub: '折面和纸亭 · 五彩飞鹤' },
     meta: {
-      zh: { name: '24 · 千纸鹤折纸和风屋', tag: '空间几何 · 五彩飞鹤' },
-      en: { name: '24 · Origami Crane House', tag: 'Geometry & Art · 3D' },
+      zh: { name: '27 · 千纸鹤折纸和风屋', tag: '空间几何 · 五彩飞鹤' },
+      en: { name: '27 · Origami Crane House', tag: 'Geometry & Art · 3D' },
       ja: { name: '24 · 折り鶴の和紙パビリオン', tag: 'かたちと折り紙・3D' },
       fr: { name: '24 · Maison des Grues Origami', tag: 'Géométrie · 3D' }
     },
@@ -1028,8 +1028,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 25 / 30 · SEINE PAINTER ATELIER',
+    free: false,
+    seriesNo: 'BOOK 28 / 50',
     coverImg: '../curator/assets/covers/cover-book-25.jpg',
     craft: {
       time: '概念封面 3 分钟 · 法式落地格窗画室阁楼、三角油画架与五色调色盘精雕 16 分钟',
@@ -1041,8 +1041,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 25 · PARIS ART LOFT', leftTitle: 'Seine Painter Atelier', leftSub: '光影配色 · 创意表达', rightPlate: 'CRAFT SCORE · 94', rightTitle: '塞纳河畔画室阁楼', rightSub: '落地格窗 · 印象派画架' },
     meta: {
-      zh: { name: '25 · 塞纳河畔画室阁楼', tag: '巴黎美育 · 光影画架' },
-      en: { name: '25 · Seine Painter Atelier', tag: 'Light & Painting · 3D' },
+      zh: { name: '28 · 塞纳河畔画室阁楼', tag: '巴黎美育 · 光影画架' },
+      en: { name: '28 · Seine Painter Atelier', tag: 'Light & Painting · 3D' },
       ja: { name: '25 · セーヌ川のアトリエ', tag: '光と色彩・3D' },
       fr: { name: '25 · Atelier de la Seine', tag: 'Peinture & Lumière · 3D' }
     },
@@ -1065,8 +1065,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 26 / 30 · VENICE CANAL BRIDGE',
+    free: false,
+    seriesNo: 'BOOK 29 / 50',
     coverImg: '../curator/assets/covers/cover-book-26.jpg',
     craft: {
       time: '概念封面 3 分钟 · 威尼斯白石阶拱桥、四色水岸小楼、摇曳贡多拉与红白木桩精雕 17 分钟',
@@ -1078,8 +1078,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 26 · WORLD CITIES', leftTitle: 'Venice Canal Bridge', leftSub: '水城地理 · 拱桥建筑', rightPlate: 'CRAFT SCORE · 96', rightTitle: '威尼斯拱桥水巷', rightSub: '彩墙水巷 · 摇曳贡多拉' },
     meta: {
-      zh: { name: '26 · 威尼斯拱桥水巷', tag: '世界地理 · 摇曳贡多拉' },
-      en: { name: '26 · Venice Canal Bridge', tag: 'World Geography · 3D' },
+      zh: { name: '29 · 威尼斯拱桥水巷', tag: '世界地理 · 摇曳贡多拉' },
+      en: { name: '29 · Venice Canal Bridge', tag: 'World Geography · 3D' },
       ja: { name: '26 · ヴェネツィアの運河橋', tag: '世界の街・3D' },
       fr: { name: '26 · Le Canal de Venise', tag: 'Villes du Monde · 3D' }
     },
@@ -1102,8 +1102,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 27 / 30 · NORDIC AURORA DOME',
+    free: false,
+    seriesNo: 'BOOK 30 / 50',
     coverImg: '../curator/assets/covers/cover-book-27.jpg',
     craft: {
       time: '概念封面 3 分钟 · 测地线玻璃雪穹、暖火炉床铺、立体北欧驯鹿与三带极光精雕 17 分钟',
@@ -1115,8 +1115,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 27 · NORDIC LIGHTS', leftTitle: 'Nordic Aurora Dome', leftSub: '测地结构 · 极光奇观', rightPlate: 'CRAFT SCORE · 96', rightTitle: '北欧极光玻璃雪屋', rightSub: '金色玻璃穹顶 · 驯鹿极光' },
     meta: {
-      zh: { name: '27 · 北欧极光玻璃雪屋', tag: '北欧奇境 · 透明穹顶' },
-      en: { name: '27 · Nordic Aurora Dome', tag: 'Arctic Architecture · 3D' },
+      zh: { name: '30 · 北欧极光玻璃雪屋', tag: '北欧奇境 · 透明穹顶' },
+      en: { name: '30 · Nordic Aurora Dome', tag: 'Arctic Architecture · 3D' },
       ja: { name: '27 · 北欧オーロラガラスドーム', tag: '北欧の不思議・3D' },
       fr: { name: '27 · Dôme des Aurores', tag: 'Architecture Nordique · 3D' }
     },
@@ -1139,8 +1139,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 28 / 30 · SILK ROAD OASIS',
+    free: false,
+    seriesNo: 'BOOK 31 / 50',
     coverImg: '../curator/assets/covers/cover-book-28.jpg',
     craft: {
       time: '概念封面 3 分钟 · 孔雀蓝马赛克圆顶驿站、月牙绿洲湖、羽叶棕榈与双峰骆驼精雕 16 分钟',
@@ -1152,8 +1152,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 28 · SILK ROAD', leftTitle: 'Silk Road Oasis', leftSub: '丝路地理 · 珍惜水源', rightPlate: 'CRAFT SCORE · 94', rightTitle: '丝路绿洲驼铃亭', rightSub: '孔雀蓝圆顶 · 双峰驼铃' },
     meta: {
-      zh: { name: '28 · 丝路绿洲驼铃亭', tag: '丝路奇境 · 绿洲驼铃' },
-      en: { name: '28 · Silk Road Oasis', tag: 'Desert & Water · 3D' },
+      zh: { name: '31 · 丝路绿洲驼铃亭', tag: '丝路奇境 · 绿洲驼铃' },
+      en: { name: '31 · Silk Road Oasis', tag: 'Desert & Water · 3D' },
       ja: { name: '28 · シルクロードのオアシス', tag: '砂漠と水・3D' },
       fr: { name: '28 · Oasis de la Route de la Soie', tag: 'Désert & Eau · 3D' }
     },
@@ -1176,8 +1176,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 29 / 30 · LANTERN FESTIVAL STAGE',
+    free: false,
+    seriesNo: 'BOOK 32 / 50',
     coverImg: '../curator/assets/covers/cover-book-29.jpg',
     craft: {
       time: '概念封面 3 分钟 · 双层重檐琉璃古戏台、朱漆四柱与 8 盏摇曳红金宫灯精雕 17 分钟',
@@ -1189,8 +1189,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 29 · FESTIVAL LIGHT', leftTitle: 'Lantern Festival Stage', leftSub: '传统节俗 · 花灯古韵', rightPlate: 'CRAFT SCORE · 96', rightTitle: '上元花灯古戏台', rightSub: '重檐金瓦 · 八盏摇曳宫灯' },
     meta: {
-      zh: { name: '29 · 上元花灯古戏台', tag: '传统佳节 · 摇曳宫灯' },
-      en: { name: '29 · Lantern Festival Stage', tag: 'Festivals & Light · 3D' },
+      zh: { name: '32 · 上元花灯古戏台', tag: '传统佳节 · 摇曳宫灯' },
+      en: { name: '32 · Lantern Festival Stage', tag: 'Festivals & Light · 3D' },
       ja: { name: '29 · 元宵花灯の古舞台', tag: '伝統の祭り・3D' },
       fr: { name: '29 · Scène des Lanternes', tag: 'Fête & Tradition · 3D' }
     },
@@ -1213,8 +1213,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】切换英文/日文/法文跟读科学文化小知识，再挑战「3 步顺序记忆」锻炼工作记忆与专注力。',
-    free: true,
-    seriesNo: 'BOOK 30 / 30 · CLOCKWORK FAIRY CASTLE',
+    free: false,
+    seriesNo: 'BOOK 33 / 50',
     coverImg: '../curator/assets/covers/cover-book-30.jpg',
     craft: {
       time: '概念封面 3 分钟 · 双尖塔童话城堡、走时大钟楼、啮合旋转金齿轮与飘旗精雕 18 分钟',
@@ -1226,8 +1226,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 30 · GRAND FINALE', leftTitle: 'Clockwork Fairy Castle', leftSub: '时间认知 · 齿轮协作', rightPlate: 'CRAFT SCORE · 97', rightTitle: '童话齿轮钟楼城堡', rightSub: '走时大钟面 · 旋转金齿轮' },
     meta: {
-      zh: { name: '30 · 童话齿轮钟楼城堡', tag: '压轴大作 · 旋转齿轮钟' },
-      en: { name: '30 · Clockwork Castle', tag: 'Time & Gears · 3D' },
+      zh: { name: '33 · 童话齿轮钟楼城堡', tag: '压轴大作 · 旋转齿轮钟' },
+      en: { name: '33 · Clockwork Castle', tag: 'Time & Gears · 3D' },
       ja: { name: '30 · 歯車と時計塔のお城', tag: '時間と歯車・3D' },
       fr: { name: '30 · Château de l’Horloge', tag: 'Temps & Engrenages · 3D' }
     },
@@ -1249,8 +1249,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听温暖四语短句，再旋转书页点击「听音寻宝」，强化具象名词与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 31 / 50 · STRAWBERRY PICNIC CART',
+    free: false,
+    seriesNo: 'BOOK 34 / 50',
     coverImg: '../curator/assets/covers/cover-book-31.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1262,8 +1262,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 31 · 1-3', leftTitle: 'Strawberry Picnic Cart', leftSub: '水果分享 · 樱粉野餐', rightPlate: 'CRAFT SCORE · 95', rightTitle: '草莓小火车野餐园', rightSub: '草莓采摘花车 · 格子野餐果篮' },
     meta: {
-      zh: { name: '31 · 草莓小火车野餐园', tag: '水果分享 · 樱粉野餐' },
-      en: { name: '31 · Strawberry Picnic Cart', tag: 'Lv.2 探索 · 1–3 岁' },
+      zh: { name: '34 · 草莓小火车野餐园', tag: '水果分享 · 樱粉野餐' },
+      en: { name: '34 · Strawberry Picnic Cart', tag: 'Lv.2 探索 · 1–3 岁' },
       ja: { name: '31 · 草莓小火车野餐园', tag: '精巧3D絵本' },
       fr: { name: '31 · Strawberry Picnic Cart', tag: 'Livre 3D' }
     },
@@ -1284,8 +1284,8 @@ export const STORY_SERIES = [
     ageTier: '0-1',
     levelLabel: 'Lv.1 萌芽 · 0–1 岁',
     parentTip: '【0–1 岁童真暖色追视指引】零黑色柔光配色，建议距宝宝 25–30cm 开启「环视」慢转，配合柔和叠词朗读。',
-    free: true,
-    seriesNo: 'BOOK 32 / 50 · CLOUD RAINBOW SWING',
+    free: false,
+    seriesNo: 'BOOK 35 / 50',
     coverImg: '../curator/assets/covers/cover-book-32.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1297,8 +1297,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 32 · 0-1', leftTitle: 'Cloud Rainbow Swing', leftSub: '0–1岁 · 柔和彩虹追视', rightPlate: 'CRAFT SCORE · 95', rightTitle: '云端彩虹秋千园', rightSub: '彩虹拱与木秋千 · 软绵奶油白云丘' },
     meta: {
-      zh: { name: '32 · 云端彩虹秋千园', tag: '0–1岁 · 柔和彩虹追视' },
-      en: { name: '32 · Cloud Rainbow Swing', tag: 'Lv.1 萌芽 · 0–1 岁' },
+      zh: { name: '35 · 云端彩虹秋千园', tag: '0–1岁 · 柔和彩虹追视' },
+      en: { name: '35 · Cloud Rainbow Swing', tag: 'Lv.1 萌芽 · 0–1 岁' },
       ja: { name: '32 · 云端彩虹秋千园', tag: '精巧3D絵本' },
       fr: { name: '32 · Cloud Rainbow Swing', tag: 'Livre 3D' }
     },
@@ -1319,8 +1319,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听温暖四语短句，再旋转书页点击「听音寻宝」，强化具象名词与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 33 / 50 · FOX MUSHROOM TEA PARTY',
+    free: false,
+    seriesNo: 'BOOK 36 / 50',
     coverImg: '../curator/assets/covers/cover-book-33.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1332,8 +1332,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 33 · 1-3', leftTitle: 'Fox Mushroom Tea Party', leftSub: '森林萌宠 · 礼貌茶会', rightPlate: 'CRAFT SCORE · 95', rightTitle: '小狐狸蘑菇茶会', rightSub: '红白波点蘑菇亭 · 茶会双小狐狸' },
     meta: {
-      zh: { name: '33 · 小狐狸蘑菇茶会', tag: '森林萌宠 · 礼貌茶会' },
-      en: { name: '33 · Fox Mushroom Tea Party', tag: 'Lv.2 探索 · 1–3 岁' },
+      zh: { name: '36 · 小狐狸蘑菇茶会', tag: '森林萌宠 · 礼貌茶会' },
+      en: { name: '36 · Fox Mushroom Tea Party', tag: 'Lv.2 探索 · 1–3 岁' },
       ja: { name: '33 · 小狐狸蘑菇茶会', tag: '精巧3D絵本' },
       fr: { name: '33 · Fox Mushroom Tea Party', tag: 'Livre 3D' }
     },
@@ -1354,8 +1354,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听温暖四语短句，再旋转书页点击「听音寻宝」，强化具象名词与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 34 / 50 · GINGERBREAD COCOA HOUSE',
+    free: false,
+    seriesNo: 'BOOK 37 / 50',
     coverImg: '../curator/assets/covers/cover-book-34.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1367,8 +1367,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 34 · 1-3', leftTitle: 'Gingerbread Cocoa House', leftSub: '冬日甜香 · 暖心可可', rightPlate: 'CRAFT SCORE · 95', rightTitle: '热可可姜饼糖果屋', rightSub: '糖霜姜饼小屋 · 棉花糖热可可杯' },
     meta: {
-      zh: { name: '34 · 热可可姜饼糖果屋', tag: '冬日甜香 · 暖心可可' },
-      en: { name: '34 · Gingerbread Cocoa House', tag: 'Lv.2 探索 · 1–3 岁' },
+      zh: { name: '37 · 热可可姜饼糖果屋', tag: '冬日甜香 · 暖心可可' },
+      en: { name: '37 · Gingerbread Cocoa House', tag: 'Lv.2 探索 · 1–3 岁' },
       ja: { name: '34 · 热可可姜饼糖果屋', tag: '精巧3D絵本' },
       fr: { name: '34 · Gingerbread Cocoa House', tag: 'Livre 3D' }
     },
@@ -1389,8 +1389,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】跟读科学文化知识，再挑战「3 步顺序记忆」提升专注力与工作记忆。',
-    free: true,
-    seriesNo: 'BOOK 35 / 50 · PEARL SHELL PAVILION',
+    free: false,
+    seriesNo: 'BOOK 38 / 50',
     coverImg: '../curator/assets/covers/cover-book-35.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1402,8 +1402,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 35 · 3+', leftTitle: 'Pearl Shell Pavilion', leftSub: '海洋奇境 · 珍珠微光', rightPlate: 'CRAFT SCORE · 95', rightTitle: '珍珠贝壳海底屋', rightSub: '珠光扇贝珍珠亭 · 珊瑚与五角海星' },
     meta: {
-      zh: { name: '35 · 珍珠贝壳海底屋', tag: '海洋奇境 · 珍珠微光' },
-      en: { name: '35 · Pearl Shell Pavilion', tag: 'Lv.3 跃升 · 3 岁以上' },
+      zh: { name: '38 · 珍珠贝壳海底屋', tag: '海洋奇境 · 珍珠微光' },
+      en: { name: '38 · Pearl Shell Pavilion', tag: 'Lv.3 跃升 · 3 岁以上' },
       ja: { name: '35 · 珍珠贝壳海底屋', tag: '精巧3D絵本' },
       fr: { name: '35 · Pearl Shell Pavilion', tag: 'Livre 3D' }
     },
@@ -1424,8 +1424,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】跟读科学文化知识，再挑战「3 步顺序记忆」提升专注力与工作记忆。',
-    free: true,
-    seriesNo: 'BOOK 36 / 50 · STARLIGHT CAMPING VALLEY',
+    free: false,
+    seriesNo: 'BOOK 39 / 50',
     coverImg: '../curator/assets/covers/cover-book-36.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1437,8 +1437,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 36 · 3+', leftTitle: 'Starlight Camping Valley', leftSub: '户外探索 · 篝火自然', rightPlate: 'CRAFT SCORE · 95', rightTitle: '星空露营帐篷谷', rightSub: '条纹尖顶露营帐篷 · 卵石篝火与松林' },
     meta: {
-      zh: { name: '36 · 星空露营帐篷谷', tag: '户外探索 · 篝火自然' },
-      en: { name: '36 · Starlight Camping Valley', tag: 'Lv.3 跃升 · 3 岁以上' },
+      zh: { name: '39 · 星空露营帐篷谷', tag: '户外探索 · 篝火自然' },
+      en: { name: '39 · Starlight Camping Valley', tag: 'Lv.3 跃升 · 3 岁以上' },
       ja: { name: '36 · 星空露营帐篷谷', tag: '精巧3D絵本' },
       fr: { name: '36 · Starlight Camping Valley', tag: 'Livre 3D' }
     },
@@ -1459,8 +1459,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听温暖四语短句，再旋转书页点击「听音寻宝」，强化具象名词与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 37 / 50 · FAWN FOREST BROOK BRIDGE',
+    free: false,
+    seriesNo: 'BOOK 40 / 50',
     coverImg: '../curator/assets/covers/cover-book-37.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1472,8 +1472,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 37 · 1-3', leftTitle: 'Fawn Forest Brook Bridge', leftSub: '林间萌鹿 · 溪水清音', rightPlate: 'CRAFT SCORE · 95', rightTitle: '梅花鹿森林溪桥', rightSub: '圆木苔藓溪桥 · 梅花鹿与蓝铃花' },
     meta: {
-      zh: { name: '37 · 梅花鹿森林溪桥', tag: '林间萌鹿 · 溪水清音' },
-      en: { name: '37 · Fawn Forest Brook Bridge', tag: 'Lv.2 探索 · 1–3 岁' },
+      zh: { name: '40 · 梅花鹿森林溪桥', tag: '林间萌鹿 · 溪水清音' },
+      en: { name: '40 · Fawn Forest Brook Bridge', tag: 'Lv.2 探索 · 1–3 岁' },
       ja: { name: '37 · 梅花鹿森林溪桥', tag: '精巧3D絵本' },
       fr: { name: '37 · Fawn Forest Brook Bridge', tag: 'Livre 3D' }
     },
@@ -1494,8 +1494,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】跟读科学文化知识，再挑战「3 步顺序记忆」提升专注力与工作记忆。',
-    free: true,
-    seriesNo: 'BOOK 38 / 50 · DUTCH TULIP CANAL',
+    free: false,
+    seriesNo: 'BOOK 41 / 50',
     coverImg: '../curator/assets/covers/cover-book-38.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1507,8 +1507,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 38 · 3+', leftTitle: 'Dutch Tulip Canal', leftSub: '欧洲风情 · 花田运河', rightPlate: 'CRAFT SCORE · 95', rightTitle: '荷兰郁金香花船河', rightSub: '荷兰彩色水岸小楼 · 郁金香花田与花船' },
     meta: {
-      zh: { name: '38 · 荷兰郁金香花船河', tag: '欧洲风情 · 花田运河' },
-      en: { name: '38 · Dutch Tulip Canal', tag: 'Lv.3 跃升 · 3 岁以上' },
+      zh: { name: '41 · 荷兰郁金香花船河', tag: '欧洲风情 · 花田运河' },
+      en: { name: '41 · Dutch Tulip Canal', tag: 'Lv.3 跃升 · 3 岁以上' },
       ja: { name: '38 · 荷兰郁金香花船河', tag: '精巧3D絵本' },
       fr: { name: '38 · Dutch Tulip Canal', tag: 'Livre 3D' }
     },
@@ -1529,8 +1529,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听温暖四语短句，再旋转书页点击「听音寻宝」，强化具象名词与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 39 / 50 · PASTEL FERRIS WHEEL',
+    free: false,
+    seriesNo: 'BOOK 42 / 50',
     coverImg: '../curator/assets/covers/cover-book-39.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1542,8 +1542,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 39 · 1-3', leftTitle: 'Pastel Ferris Wheel', leftSub: '色彩节拍 · 旋转乐园', rightPlate: 'CRAFT SCORE · 95', rightTitle: '棉花糖摩天轮乐园', rightSub: '八舱马卡龙摩天轮 · 奶油爆米花小摊' },
     meta: {
-      zh: { name: '39 · 棉花糖摩天轮乐园', tag: '色彩节拍 · 旋转乐园' },
-      en: { name: '39 · Pastel Ferris Wheel', tag: 'Lv.2 探索 · 1–3 岁' },
+      zh: { name: '42 · 棉花糖摩天轮乐园', tag: '色彩节拍 · 旋转乐园' },
+      en: { name: '42 · Pastel Ferris Wheel', tag: 'Lv.2 探索 · 1–3 岁' },
       ja: { name: '39 · 棉花糖摩天轮乐园', tag: '精巧3D絵本' },
       fr: { name: '39 · Pastel Ferris Wheel', tag: 'Livre 3D' }
     },
@@ -1564,8 +1564,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】跟读科学文化知识，再挑战「3 步顺序记忆」提升专注力与工作记忆。',
-    free: true,
-    seriesNo: 'BOOK 40 / 50 · LAVENDER HERB SHOP',
+    free: false,
+    seriesNo: 'BOOK 43 / 50',
     coverImg: '../curator/assets/covers/cover-book-40.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1577,8 +1577,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 40 · 3+', leftTitle: 'Lavender Herb Shop', leftSub: '芳草认知 · 法式田园', rightPlate: 'CRAFT SCORE · 95', rightTitle: '薰衣草香草小木铺', rightSub: '紫百叶香草石屋 · 普罗旺斯薰衣草田' },
     meta: {
-      zh: { name: '40 · 薰衣草香草小木铺', tag: '芳草认知 · 法式田园' },
-      en: { name: '40 · Lavender Herb Shop', tag: 'Lv.3 跃升 · 3 岁以上' },
+      zh: { name: '43 · 薰衣草香草小木铺', tag: '芳草认知 · 法式田园' },
+      en: { name: '43 · Lavender Herb Shop', tag: 'Lv.3 跃升 · 3 岁以上' },
       ja: { name: '40 · 薰衣草香草小木铺', tag: '精巧3D絵本' },
       fr: { name: '40 · Lavender Herb Shop', tag: 'Livre 3D' }
     },
@@ -1599,8 +1599,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】跟读科学文化知识，再挑战「3 步顺序记忆」提升专注力与工作记忆。',
-    free: true,
-    seriesNo: 'BOOK 41 / 50 · ALPINE RED CABLE CAR',
+    free: false,
+    seriesNo: 'BOOK 44 / 50',
     coverImg: '../curator/assets/covers/cover-book-41.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1612,8 +1612,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 41 · 3+', leftTitle: 'Alpine Red Cable Car', leftSub: '山地交通 · 索道原理', rightPlate: 'CRAFT SCORE · 95', rightTitle: '雪山红缆车木屋站', rightSub: '雪峰与木屋索道站 · 滑行樱桃红缆车' },
     meta: {
-      zh: { name: '41 · 雪山红缆车木屋站', tag: '山地交通 · 索道原理' },
-      en: { name: '41 · Alpine Red Cable Car', tag: 'Lv.3 跃升 · 3 岁以上' },
+      zh: { name: '44 · 雪山红缆车木屋站', tag: '山地交通 · 索道原理' },
+      en: { name: '44 · Alpine Red Cable Car', tag: 'Lv.3 跃升 · 3 岁以上' },
       ja: { name: '41 · 雪山红缆车木屋站', tag: '精巧3D絵本' },
       fr: { name: '41 · Alpine Red Cable Car', tag: 'Livre 3D' }
     },
@@ -1634,8 +1634,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听温暖四语短句，再旋转书页点击「听音寻宝」，强化具象名词与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 42 / 50 · DOLPHIN RAINBOW LAGOON',
+    free: false,
+    seriesNo: 'BOOK 45 / 50',
     coverImg: '../curator/assets/covers/cover-book-42.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1647,8 +1647,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 42 · 1-3', leftTitle: 'Dolphin Rainbow Lagoon', leftSub: '海洋朋友 · 快乐跃水', rightPlate: 'CRAFT SCORE · 95', rightTitle: '海豚音符珊瑚岛', rightSub: '椰树彩虹珊瑚岛 · 跃水微笑双海豚' },
     meta: {
-      zh: { name: '42 · 海豚音符珊瑚岛', tag: '海洋朋友 · 快乐跃水' },
-      en: { name: '42 · Dolphin Rainbow Lagoon', tag: 'Lv.2 探索 · 1–3 岁' },
+      zh: { name: '45 · 海豚音符珊瑚岛', tag: '海洋朋友 · 快乐跃水' },
+      en: { name: '45 · Dolphin Rainbow Lagoon', tag: 'Lv.2 探索 · 1–3 岁' },
       ja: { name: '42 · 海豚音符珊瑚岛', tag: '精巧3D絵本' },
       fr: { name: '42 · Dolphin Rainbow Lagoon', tag: 'Livre 3D' }
     },
@@ -1669,8 +1669,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听温暖四语短句，再旋转书页点击「听音寻宝」，强化具象名词与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 43 / 50 · PENGUIN POST OFFICE',
+    free: false,
+    seriesNo: 'BOOK 46 / 50',
     coverImg: '../curator/assets/covers/cover-book-43.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1682,8 +1682,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 43 · 1-3', leftTitle: 'Penguin Post Office', leftSub: '书信传递 · 温暖守信', rightPlate: 'CRAFT SCORE · 95', rightTitle: '小企鹅蓝顶邮局', rightSub: '冰蓝顶邮局与红邮筒 · 企鹅小小邮递员' },
     meta: {
-      zh: { name: '43 · 小企鹅蓝顶邮局', tag: '书信传递 · 温暖守信' },
-      en: { name: '43 · Penguin Post Office', tag: 'Lv.2 探索 · 1–3 岁' },
+      zh: { name: '46 · 小企鹅蓝顶邮局', tag: '书信传递 · 温暖守信' },
+      en: { name: '46 · Penguin Post Office', tag: 'Lv.2 探索 · 1–3 岁' },
       ja: { name: '43 · 小企鹅蓝顶邮局', tag: '精巧3D絵本' },
       fr: { name: '43 · Penguin Post Office', tag: 'Livre 3D' }
     },
@@ -1704,8 +1704,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】跟读科学文化知识，再挑战「3 步顺序记忆」提升专注力与工作记忆。',
-    free: true,
-    seriesNo: 'BOOK 44 / 50 · GOLDEN RICE TERRACES',
+    free: false,
+    seriesNo: 'BOOK 47 / 50',
     coverImg: '../curator/assets/covers/cover-book-44.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1717,8 +1717,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 44 · 3+', leftTitle: 'Golden Rice Terraces', leftSub: '农耕惜粮 · 水车原理', rightPlate: 'CRAFT SCORE · 95', rightTitle: '稻浪草帽风车田', rightSub: '旋转木水车 · 草帽微笑稻草人' },
     meta: {
-      zh: { name: '44 · 稻浪草帽风车田', tag: '农耕惜粮 · 水车原理' },
-      en: { name: '44 · Golden Rice Terraces', tag: 'Lv.3 跃升 · 3 岁以上' },
+      zh: { name: '47 · 稻浪草帽风车田', tag: '农耕惜粮 · 水车原理' },
+      en: { name: '47 · Golden Rice Terraces', tag: 'Lv.3 跃升 · 3 岁以上' },
       ja: { name: '44 · 稻浪草帽风车田', tag: '精巧3D絵本' },
       fr: { name: '44 · Golden Rice Terraces', tag: 'Livre 3D' }
     },
@@ -1739,8 +1739,8 @@ export const STORY_SERIES = [
     ageTier: '0-1',
     levelLabel: 'Lv.1 萌芽 · 0–1 岁',
     parentTip: '【0–1 岁童真暖色追视指引】零黑色柔光配色，建议距宝宝 25–30cm 开启「环视」慢转，配合柔和叠词朗读。',
-    free: true,
-    seriesNo: 'BOOK 45 / 50 · MACARON CANDY TOWER',
+    free: false,
+    seriesNo: 'BOOK 48 / 50',
     coverImg: '../curator/assets/covers/cover-book-45.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1752,8 +1752,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 45 · 0-1', leftTitle: 'Macaron Candy Tower', leftSub: '0–1岁 · 柔粉风车追视', rightPlate: 'CRAFT SCORE · 95', rightTitle: '马卡龙糖果旋转塔', rightSub: '三层马卡龙旋转风车塔 · 六色棒棒糖花园' },
     meta: {
-      zh: { name: '45 · 马卡龙糖果旋转塔', tag: '0–1岁 · 柔粉风车追视' },
-      en: { name: '45 · Macaron Candy Tower', tag: 'Lv.1 萌芽 · 0–1 岁' },
+      zh: { name: '48 · 马卡龙糖果旋转塔', tag: '0–1岁 · 柔粉风车追视' },
+      en: { name: '48 · Macaron Candy Tower', tag: 'Lv.1 萌芽 · 0–1 岁' },
       ja: { name: '45 · 马卡龙糖果旋转塔', tag: '精巧3D絵本' },
       fr: { name: '45 · Macaron Candy Tower', tag: 'Livre 3D' }
     },
@@ -1774,8 +1774,8 @@ export const STORY_SERIES = [
     ageTier: '1-3',
     levelLabel: 'Lv.2 探索 · 1–3 岁',
     parentTip: '【1–3 岁词汇探索指引】先听温暖四语短句，再旋转书页点击「听音寻宝」，强化具象名词与双语语感。',
-    free: true,
-    seriesNo: 'BOOK 46 / 50 · KOALA EUCALYPTUS TREE',
+    free: false,
+    seriesNo: 'BOOK 49 / 50',
     coverImg: '../curator/assets/covers/cover-book-46.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1787,8 +1787,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 46 · 1-3', leftTitle: 'Koala Eucalyptus Tree', leftSub: '澳洲萌宠 · 安心拥抱', rightPlate: 'CRAFT SCORE · 95', rightTitle: '考拉尤加利树冠屋', rightSub: '银绿尤加利大树 · 抱树双小考拉' },
     meta: {
-      zh: { name: '46 · 考拉尤加利树冠屋', tag: '澳洲萌宠 · 安心拥抱' },
-      en: { name: '46 · Koala Eucalyptus Tree', tag: 'Lv.2 探索 · 1–3 岁' },
+      zh: { name: '49 · 考拉尤加利树冠屋', tag: '澳洲萌宠 · 安心拥抱' },
+      en: { name: '49 · Koala Eucalyptus Tree', tag: 'Lv.2 探索 · 1–3 岁' },
       ja: { name: '46 · 考拉尤加利树冠屋', tag: '精巧3D絵本' },
       fr: { name: '46 · Koala Eucalyptus Tree', tag: 'Livre 3D' }
     },
@@ -1809,8 +1809,8 @@ export const STORY_SERIES = [
     ageTier: '3+',
     levelLabel: 'Lv.3 跃升 · 3 岁以上',
     parentTip: '【3 岁+ 逻辑记忆指引】跟读科学文化知识，再挑战「3 步顺序记忆」提升专注力与工作记忆。',
-    free: true,
-    seriesNo: 'BOOK 47 / 50 · SNOW MONKEY HOT SPRING',
+    free: false,
+    seriesNo: 'BOOK 50 / 50',
     coverImg: '../curator/assets/covers/cover-book-47.jpg',
     craft: {
       time: '16:9 概念封面 3 分钟 · 多零件独立精雕与动态建模 15 分钟',
@@ -1822,8 +1822,8 @@ export const STORY_SERIES = [
     },
     pageText: { leftPlate: 'BOOK 47 · 3+', leftTitle: 'Snow Monkey Hot Spring', leftSub: '地热科普 · 暖汤冬趣', rightPlate: 'CRAFT SCORE · 95', rightTitle: '温泉雪猴竹石汤池', rightSub: '竹篱卵石温泉汤池 · 顶毛巾泡汤双雪猴' },
     meta: {
-      zh: { name: '47 · 温泉雪猴竹石汤池', tag: '地热科普 · 暖汤冬趣' },
-      en: { name: '47 · Snow Monkey Hot Spring', tag: 'Lv.3 跃升 · 3 岁以上' },
+      zh: { name: '50 · 温泉雪猴竹石汤池', tag: '地热科普 · 暖汤冬趣' },
+      en: { name: '50 · Snow Monkey Hot Spring', tag: 'Lv.3 跃升 · 3 岁以上' },
       ja: { name: '47 · 温泉雪猴竹石汤池', tag: '精巧3D絵本' },
       fr: { name: '47 · Snow Monkey Hot Spring', tag: 'Livre 3D' }
     },

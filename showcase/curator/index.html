@@ -323,7 +323,7 @@
     </div>
   </div>
 
-  <script src="./curator-data.js"></script>
+  <script>document.write('<script src="./curator-data.js?v=' + Date.now() + '"><\/script>');</script>
   <script>
     const STORE_KEY = 'nuyoah_taste_curator_v1';
     const DATA = window.CURATOR_DATA || { updatedAt: '', items: [] };

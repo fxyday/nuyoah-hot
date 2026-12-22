@@ -262,7 +262,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./radar-data.js"></script>
+  <script>document.write('<script src="./radar-data.js?v=' + Date.now() + '"><\/script>');</script>
   <script>
     const STATUS_KEY = 'muse_radar_item_status_v1';
     const data = window.RADAR_DATA || { updatedAt: '—', runs: [] };

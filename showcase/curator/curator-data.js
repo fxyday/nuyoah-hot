@@ -4,8 +4,130 @@
 // ============================================================
 
 window.CURATOR_DATA = {
-  updatedAt: "2026-12-21 08:32",
+  updatedAt: "2026-12-22 22:32",
   items: [
+    // ---------- 最新 X 设计博主每日灵感（按日期倒序置顶，打开即见今日上新） ----------
+    {
+      id: "x-2026-12-22-01",
+      group: "x-designer",
+      date: "2026-12-22",
+      creator: "Maxime Heckel",
+      handle: "@MaximeHeckel",
+      url: "https://blog.maximeheckel.com",
+      title: "各向异性 Kuwahara 水粉笔触与莫比乌斯手绘 Shader",
+      image: null,
+      shaderType: "dawn-beams",
+      swatches: ["#1D1812", "#FFD93D", "#FFF7D6", "#E69F24", "#38A169"],
+      philosophy: "用保边各向异性 Kuwahara 滤镜把生硬 3D 几何揉成流动水粉笔触，再以 Depth/Normal Sobel 轻描替代笨重黑边，让 3D 模型与绘本画册融为一张画。",
+      craft: "Anisotropic Kuwahara 保边笔触 + 深度/法线铅笔细线描边 + 棉纸颗粒后处理消除塑料感。",
+      application: "《纸上花园》50 册 3D 绘本进阶「原木纸雕 ↔ 水粉绘本」渲染模式切换与封面精雕。"
+    },
+    {
+      id: "x-2026-12-22-02",
+      group: "x-designer",
+      date: "2026-12-22",
+      creator: "Raphael Salaja",
+      handle: "@raphaelsalaja",
+      url: "https://userinterface.wiki",
+      title: "userinterface.wiki：可打断弹簧物理与微距 WebAudio 声景",
+      image: null,
+      shaderType: "reflection-ripples",
+      swatches: ["#0E131D", "#56CCF2", "#F0F7FF", "#1D4ED8", "#CBD5E1"],
+      philosophy: "拒绝固定时长的单行道缓动，用保留速度矢量的弹簧物理实现任意毫秒手势打断回弹；结合单例 AudioContext（gain<1 防削波）打造 25ms 级纸木触觉拟声。",
+      craft: "Spring 可打断速度延续 + Presence 防子元素退场截断 + 零 MP3 外链程序化纸/木/火漆拟音。",
+      application: "3D 立体书半途松手回弹、薄纸礼盒退场不截断、《拾光收纳师》与《奶油便当工坊》手感升级。"
+    },
+    {
+      id: "x-2026-12-22-03",
+      group: "x-designer",
+      date: "2026-12-22",
+      creator: "Josh Puckett",
+      handle: "@joshpuckett",
+      url: "https://interfacecraft.dev",
+      title: "Interface Craft：图书馆借书卡实体隐喻与 DialKit 实景调参",
+      image: null,
+      shaderType: "twilight-depth",
+      swatches: ["#0F1116", "#FFE94A", "#FFF8E2", "#5F8BFF", "#FF88B4"],
+      philosophy: "抛弃 SaaS 填表味，以老派图书馆借书卡亲笔落款建立纸张重量感；用分镜脚本 DSL 串联开礼节奏，并用 DialKit 实景旋钮调校光影与阻尼直到极致用心。",
+      craft: "Physical Library Card 文具仪式感 + Storyboard 分镜编排 + Live Tuning 实景调参面板。",
+      application: "高定婚礼请柬借书卡式宾客落款回执、3D 绘本/礼盒 `?tune=1` 内部实景调光调阻尼开关。"
+    },
+    {
+      id: "x-2026-12-22-04",
+      group: "x-designer",
+      date: "2026-12-22",
+      creator: "Rauno Freiberg",
+      handle: "@raunofreiberg",
+      url: "https://devouringdetails.com",
+      title: "Devouring Details：瑞士极简微缩标尺与代码即实体材料哲学",
+      image: null,
+      shaderType: "afterglow-embers",
+      swatches: ["#261E1B", "#E94E1B", "#FFB91E", "#5C9CE6", "#D9468F"],
+      philosophy: "把代码当成有脾气的木头与纸张在真实浏览器里直接雕塑；用边缘 1px 随动游标微缩标尺（Line Minimap）取代笨重胶囊进度条，把 90%+ 舞台还给作品本身。",
+      craft: "1px 瑞士印刷游标微缩标尺 + 真实交互边界回弹物理 + 极低视觉占用的隐形秩序感。",
+      application: "《50 册 3D 绘本馆》右侧画册游标导览、心理测试发丝级答题印刷标尺与展厅精修。"
+    },
+    {
+      id: "x-2026-12-21-01",
+      group: "x-designer",
+      date: "2026-12-21",
+      creator: "Benji Taylor",
+      handle: "@benjitaylor",
+      url: "https://benji.org",
+      title: "Stageshow：程序化产品演示舞台与三拍电影运镜",
+      image: null,
+      shaderType: "dawn-beams",
+      swatches: ["#1D1812", "#E69F24", "#FFD93D", "#FFF7D6", "#3A2B18"],
+      philosophy: "把静态页面变成「入场聚光 → 核心动作特写 → 余韵定格」三拍自演微舞台，手机直接录屏即可产出电影级 15 秒种草视频。",
+      craft: "程序化镜头节律编排 + 一键完整开礼/巡航演示 + 真实留白焦点控制。",
+      application: "50 册 3D 立体绘本一键巡航展示、礼盒三段开盖种草录屏、治愈游戏高光回放。"
+    },
+    {
+      id: "x-2026-12-21-02",
+      group: "x-designer",
+      date: "2026-12-21",
+      creator: "Emil Kowalski",
+      handle: "@emilkowalski_",
+      url: "https://animations.dev",
+      title: "频次分级物理动效：高频 150ms 利落 · 仪式感才给弹性",
+      image: null,
+      shaderType: "twilight-depth",
+      swatches: ["#181C3A", "#FF7A1A", "#FFE57F", "#F6B7C6", "#FFFDF5"],
+      philosophy: "拒绝到处乱弹的廉价 AI 动画：高频点击严控 120–180ms 零过冲，只把舒展弹性留给拆火漆、开礼盒与通关瞬间，且从指尖触点生长。",
+      craft: "Frequency-Matched Motion 分级曲线 + Trigger-Anchored 变换原点锚定。",
+      application: "心理测试极速顺滑切题、薄纸立卡拆封弹性、拾光收纳师与便当工坊磁吸手感。"
+    },
+    {
+      id: "x-2026-12-21-03",
+      group: "x-designer",
+      date: "2026-12-21",
+      creator: "Jakub Krehel",
+      handle: "@jakubkrehel",
+      url: "https://interfaces.dev",
+      title: "同心嵌套圆角公式与零抖动全状态触觉精修",
+      image: null,
+      shaderType: "afterglow-embers",
+      swatches: ["#261E1B", "#E94E1B", "#FFB91E", "#5C9CE6", "#FAF6EE"],
+      philosophy: "严格执行「内圆角 = 外圆角 - 内边距」让嵌套画框四角平行如装裱艺术品，配合 tabular-nums 等宽数字彻底消灭倒计时抖动。",
+      craft: "同心圆角几何 + 光学视觉中心微调 + 零位移全状态切换（Idle/Hover/Active）。",
+      application: "纯白画册测试海报装裱、婚礼请柬实时倒计时、展厅全系卡片边缘精修。"
+    },
+    {
+      id: "x-2026-12-21-04",
+      group: "x-designer",
+      date: "2026-12-21",
+      creator: "Bruno Simon & Yuri Artiukh",
+      handle: "@bruno_simon · @akella",
+      url: "https://threejs-journey.com",
+      title: "TSL 节点着色器：柔光边缘暖晕与微风顶点轻摆",
+      image: null,
+      shaderType: "roaming-flow",
+      swatches: ["#061824", "#3EF0D0", "#0BC5EA", "#FFD166", "#EF476F"],
+      philosophy: "给低多边形手办边缘覆上一层极柔和的暖金/青碧 Fresnel 边缘光，并为树冠与花瓣叠加微风顶点轻摆，让 3D 纸雕拥有呼吸感。",
+      craft: "Soft Rim Glow 边缘柔光 + 60fps 轻量顶点正弦微风 + 模块化 TSL 着色思维。",
+      application: "后续 3D 绘本新册、立体花房微风飘瓣、冬日阁楼壁炉暖光氛围渲染。"
+    },
+
     // ---------- 七大钦定光影油画色板（核心视觉色彩 DNA） ----------
     {
       id: "palette-02",
@@ -113,67 +235,7 @@ window.CURATOR_DATA = {
       application: "跨年许愿树、生日惊喜烟火绽放页、仪式感数字礼盒开箱瞬间。"
     },
 
-    // ---------- 核心 3D 标杆 + X 博主灵感库 ----------
-    {
-      id: "x-2026-12-21-01",
-      group: "x-designer",
-      date: "2026-12-21",
-      creator: "Benji Taylor",
-      handle: "@benjitaylor",
-      url: "https://benji.org",
-      title: "Stageshow：程序化产品演示舞台与三拍电影运镜",
-      image: null,
-      shaderType: "dawn-beams",
-      swatches: ["#1D1812", "#E69F24", "#FFD93D", "#FFF7D6", "#3A2B18"],
-      philosophy: "把静态页面变成「入场聚光 → 核心动作特写 → 余韵定格」三拍自演微舞台，手机直接录屏即可产出电影级 15 秒种草视频。",
-      craft: "程序化镜头节律编排 + 一键完整开礼/巡航演示 + 真实留白焦点控制。",
-      application: "50 册 3D 立体绘本一键巡航展示、礼盒三段开盖种草录屏、治愈游戏高光回放。"
-    },
-    {
-      id: "x-2026-12-21-02",
-      group: "x-designer",
-      date: "2026-12-21",
-      creator: "Emil Kowalski",
-      handle: "@emilkowalski_",
-      url: "https://animations.dev",
-      title: "频次分级物理动效：高频 150ms 利落 · 仪式感才给弹性",
-      image: null,
-      shaderType: "twilight-depth",
-      swatches: ["#181C3A", "#FF7A1A", "#FFE57F", "#F6B7C6", "#FFFDF5"],
-      philosophy: "拒绝到处乱弹的廉价 AI 动画：高频点击严控 120–180ms 零过冲，只把舒展弹性留给拆火漆、开礼盒与通关瞬间，且从指尖触点生长。",
-      craft: "Frequency-Matched Motion 分级曲线 + Trigger-Anchored 变换原点锚定。",
-      application: "心理测试极速顺滑切题、薄纸立卡拆封弹性、拾光收纳师与便当工坊磁吸手感。"
-    },
-    {
-      id: "x-2026-12-21-03",
-      group: "x-designer",
-      date: "2026-12-21",
-      creator: "Jakub Krehel",
-      handle: "@jakubkrehel",
-      url: "https://interfaces.dev",
-      title: "同心嵌套圆角公式与零抖动全状态触觉精修",
-      image: null,
-      shaderType: "afterglow-embers",
-      swatches: ["#261E1B", "#E94E1B", "#FFB91E", "#5C9CE6", "#FAF6EE"],
-      philosophy: "严格执行「内圆角 = 外圆角 - 内边距」让嵌套画框四角平行如装裱艺术品，配合 tabular-nums 等宽数字彻底消灭倒计时抖动。",
-      craft: "同心圆角几何 + 光学视觉中心微调 + 零位移全状态切换（Idle/Hover/Active）。",
-      application: "纯白画册测试海报装裱、婚礼请柬实时倒计时、展厅全系卡片边缘精修。"
-    },
-    {
-      id: "x-2026-12-21-04",
-      group: "x-designer",
-      date: "2026-12-21",
-      creator: "Bruno Simon & Yuri Artiukh",
-      handle: "@bruno_simon · @akella",
-      url: "https://threejs-journey.com",
-      title: "TSL 节点着色器：柔光边缘暖晕与微风顶点轻摆",
-      image: null,
-      shaderType: "roaming-flow",
-      swatches: ["#061824", "#3EF0D0", "#0BC5EA", "#FFD166", "#EF476F"],
-      philosophy: "给低多边形手办边缘覆上一层极柔和的暖金/青碧 Fresnel 边缘光，并为树冠与花瓣叠加微风顶点轻摆，让 3D 纸雕拥有呼吸感。",
-      craft: "Soft Rim Glow 边缘柔光 + 60fps 轻量顶点正弦微风 + 模块化 TSL 着色思维。",
-      application: "后续 3D 绘本新册、立体花房微风飘瓣、冬日阁楼壁炉暖光氛围渲染。"
-    },
+    // ---------- 核心 3D 标杆 + 历史 X 博主灵感库 ----------
     {
       id: "x-dna-garden",
       group: "x-designer",
@@ -338,6 +400,21 @@ window.CURATOR_DATA = {
       philosophy: "决定作品是否高级的往往是看不见的 5%：快速连点不鬼畜、动画中途可丝滑打断回弹、手指触摸不遮挡反馈。",
       craft: "物理弹簧参数调校 + 指针捕获 + 无死角打断过渡。",
       application: "所有测试切题、立体书合页中断回弹、双人合盘平滑交接。"
+    },
+    {
+      id: "x-2026-12-19-07",
+      group: "x-designer",
+      date: "2026-12-19",
+      creator: "Jhey Tompkins & Yuri Artiukh & Xor",
+      handle: "@jh3yy · @akella · @XorDev",
+      url: "https://twigl.app",
+      title: "前沿 WebGL 流体果冻 Shader 与可玩性微玩具魔法",
+      image: null,
+      shaderType: "roaming-flow",
+      swatches: ["#061824", "#3EF0D0", "#0BC5EA", "#FFD166", "#EF476F"],
+      philosophy: "用极轻数学公式与径向折光替代臃肿贴图，模拟玻璃、水波、软体果冻与焦外散景光斑，把按钮卡片做成让人忍不住反复戳的小玩具。",
+      craft: "程序化光影折光 + Playful Craft 软体弹跳 + 微信端秒开轻量渲染。",
+      application: "奶油果冻合成物理弹跳、压花贺卡金属扫光与全站 3D 散景粒子。"
     }
   ]
 };

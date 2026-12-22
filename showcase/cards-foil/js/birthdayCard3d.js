@@ -289,21 +289,39 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
 
   const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 40);
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
   renderer.setSize(W, H);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.09;
+  renderer.toneMappingExposure = 1.02;
   container.innerHTML = '';
   container.appendChild(renderer.domElement);
   renderer.domElement.style.touchAction = 'none';
 
-  // Warm afternoon window sunlight matching cover-cake-18.jpg studio look!
-  const hemi = new THREE.HemisphereLight(0xFFFDF8, 0xEAE0D2, 1.02);
+  // Procedural Patisserie Softbox Studio Environment (dark studio room + 2 bright window softboxes -> crisp specular glints on glazed fruits & ganache WITHOUT washing out cream shadows!)
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x2E2822);
+    const softbox1 = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 4.5), new THREE.MeshBasicMaterial({ color: 0xFFF9EE, side: THREE.DoubleSide }));
+    softbox1.position.set(-5.5, 5.2, 4.2);
+    softbox1.lookAt(0, 0, 0);
+    envScene.add(softbox1);
+    const softbox2 = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.2), new THREE.MeshBasicMaterial({ color: 0xFFEED2, side: THREE.DoubleSide }));
+    softbox2.position.set(5.2, 4.0, 2.0);
+    softbox2.lookAt(0, 0, 0);
+    envScene.add(softbox2);
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    scene.environmentIntensity = 0.42;
+    pmrem.dispose();
+  } catch (_) {}
+
+  // Warm afternoon window sunlight with rich sculptural shadow contrast
+  const hemi = new THREE.HemisphereLight(0xFFFDF8, 0xDFD4C4, 0.72);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xFFF6E6, 1.48);
+  const sun = new THREE.DirectionalLight(0xFFF5E2, 1.45);
   sun.position.set(-4.2, 6.2, 3.8);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -316,7 +334,7 @@ export function mountBirthdayCard3D(container, initialState = {}, callbacks = {}
   sun.shadow.bias = -0.0004;
   scene.add(sun);
 
-  const fill = new THREE.DirectionalLight(0xF8F2EA, 0.68);
+  const fill = new THREE.DirectionalLight(0xF6EFE6, 0.44);
   fill.position.set(4.0, 3.4, 2.2);
   scene.add(fill);
 

@@ -122,17 +122,39 @@
     .btn-soft:active { transform: scale(0.98); }
     .btn-soft.on { background: var(--gold); color: #FFF; border-color: var(--gold); }
 
-    .ref-strip {
-      display: grid; grid-template-columns: 152px 1fr; gap: 12px; align-items: center;
-      background: var(--soft); border-radius: 14px; padding: 10px;
+    .product-note-bar {
+      background: var(--soft); border-radius: 14px; padding: 11px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    @media (max-width: 520px) { .ref-strip { grid-template-columns: 112px 1fr; } }
-    .ref-strip img {
-      width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; display: block;
+    .product-note-bar h3 { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+    .product-note-bar p { font-size: 11.5px; color: var(--muted); line-height: 1.48; }
+
+    /* Admin-Only Original Design Drawing Comparison Strip (100% hidden from regular users!) */
+    .admin-ref-strip {
+      display: none; grid-template-columns: 152px 1fr; gap: 12px; align-items: center;
+      background: #FFF9EE; border: 1px dashed var(--gold); border-radius: 14px; padding: 10px;
+    }
+    .admin-ref-strip.show { display: grid; }
+    @media (max-width: 520px) { .admin-ref-strip { grid-template-columns: 112px 1fr; } }
+    .admin-ref-strip img {
+      width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 9px; display: block;
       background: #FFFFFF; box-shadow: 0 2px 8px rgba(34,28,23,0.08);
     }
-    .ref-meta h3 { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
-    .ref-meta p { font-size: 11.5px; color: var(--muted); line-height: 1.48; }
+    .admin-tag {
+      display: inline-block; font-size: 10px; font-weight: 700; color: #FFFFFF;
+      background: var(--gold-d); padding: 2px 8px; border-radius: 999px; margin-bottom: 4px;
+    }
+    .admin-gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px;
+      max-height: 68vh; overflow-y: auto; text-align: left; padding-right: 4px; margin: 12px 0;
+    }
+    .admin-gal-item {
+      background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; padding: 7px;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .admin-gal-item:hover { border-color: var(--gold); }
+    .admin-gal-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; display: block; }
+    .admin-gal-item span { display: block; font-size: 11px; font-weight: 700; margin-top: 5px; color: var(--ink); }
 
     .controls { display: flex; flex-direction: column; gap: 14px; }
     .ctrl-card {
@@ -304,12 +326,23 @@
         </div>
       </div>
 
-      <!-- 1:1 真实烘焙参考原图对照 -->
-      <div class="ref-strip">
-        <img id="refPhotoImg" src="./v2-designs/cake-v2-01.jpg" alt="真实烘焙参考原图" />
+      <!-- 普通用户仅看当前电子 3D 成品说明（严禁暴露设计原图） -->
+      <div class="product-note-bar">
+        <div>
+          <h3 id="productTitle">No.01 · 经典黑森林樱桃巧克力</h3>
+          <p id="productDesc">当前所见即所得：您挑选的正是最终发给寿星的 3D 立体电子贺卡成品。单指拖动 360° 旋转，双指缩放，点「麦克风吹蜡烛」或「长按吹灭」体验吹气摇曳与升烟礼花。</p>
+        </div>
+      </div>
+
+      <!-- 管理员专属：原创设计图对照（普通用户完全不可见，仅 ?admin=1 或输入主理人码解锁） -->
+      <div class="admin-ref-strip" id="adminRefStrip">
+        <img id="refPhotoImg" src="./v2-designs/cake-v2-01.jpg" alt="主理人原创设计图" />
         <div class="ref-meta">
+          <span class="admin-tag">仅管理员可见 · 原创设计原图</span>
           <h3 id="refPhotoTitle">No.01 · 经典黑森林樱桃巧克力</h3>
-          <p id="refPhotoDesc">1:1 复刻真实外卖爆款蛋糕质感。单指拖动可 360° 旋转，双指可缩放，点「麦克风吹蜡烛」或「长按吹灭」体验实时吹气摇曳与升烟礼花。</p>
+          <div style="margin-top:6px;">
+            <button type="button" class="btn-soft" id="openAdminGalleryBtn" style="padding:4px 10px;font-size:11px;">查看全部 50 款原创设计图</button>
+          </div>
         </div>
       </div>
     </section>
@@ -318,10 +351,10 @@
     <aside class="controls">
       <!-- 01 选款 -->
       <div class="ctrl-card">
-        <div class="ctrl-kicker">STEP 01 · 50 REAL BAKERY BESTSELLERS</div>
-        <div class="ctrl-title">挑选 50 款真实外卖爆款 3D 蛋糕（全款自由试玩预览）</div>
+        <div class="ctrl-kicker">STEP 01 · 50 REAL 3D ELECTRONIC CAKES</div>
+        <div class="ctrl-title">挑选 50 款 3D 立体电子蛋糕成品（所见即所得，全款自由试玩）</div>
         <div class="chip-row" id="catRow"></div>
-        <input type="text" class="search-box" id="cakeSearch" placeholder="搜索口味，如：草莓、榴莲、黑森林、巴斯克、奥利奥、寿桃..." />
+        <input type="text" class="search-box" id="cakeSearch" placeholder="搜索口味，如：草莓、榴莲、黑森林、生椰拿铁、蜜瓜、蝴蝶结..." />
         <div class="cake-grid" id="cakeGrid"></div>
       </div>
 
@@ -485,6 +518,16 @@
     </div>
   </div>
 
+  <!-- 管理员专属：全部 50 款原创设计图总览弹窗 -->
+  <div class="modal-mask" id="adminGalleryModal">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="ctrl-kicker">ADMIN ONLY · 50 ORIGINAL DESIGN CONCEPTS</div>
+      <div class="ctrl-title serif" style="margin-bottom:4px;">主理人专属 · 全部 50 款原创设计图库（普通用户不可见）</div>
+      <div class="admin-gallery-grid" id="adminGalleryGrid"></div>
+      <button type="button" class="btn-dark" id="closeAdminGalleryBtn">关闭设计图库</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script type="module">
@@ -494,6 +537,7 @@
     import { playMelody, stopMelody, isMelodyPlaying, playBlowSfx, playSliceSfx } from './js/musicBox.js';
     import {
       getSavedSession,
+      verifyCodeFormat,
       redeemSingleCode,
       sealCardPayload,
       buildIcsReminder
@@ -531,6 +575,50 @@
     const saved = getSavedSession();
     if (saved?.code) document.getElementById('inCode').value = saved.code;
 
+    // Admin-only design reference visibility (100% hidden for regular buyers!)
+    let isAdminMode = qs.get('admin') === '1' || location.hash === '#admin' || Boolean(saved?.isAdmin);
+    function updateAdminVisibility() {
+      const strip = document.getElementById('adminRefStrip');
+      if (strip) strip.classList.toggle('show', isAdminMode);
+    }
+    updateAdminVisibility();
+
+    document.getElementById('inCode').addEventListener('input', (e) => {
+      const chk = verifyCodeFormat(e.target.value);
+      if (chk.ok && chk.isAdmin && !isAdminMode) {
+        isAdminMode = true;
+        updateAdminVisibility();
+        showToast('已识别主理人身份，已开启原创设计图对照面板');
+      }
+    });
+
+    document.getElementById('openAdminGalleryBtn').addEventListener('click', () => {
+      const gal = document.getElementById('adminGalleryGrid');
+      gal.innerHTML = CAKES_50.map(c => `
+        <div class="admin-gal-item" data-id="${c.id}">
+          <img src="${c.refImg}" alt="${c.name}" loading="lazy" />
+          <span>No.${c.no} · ${c.name}</span>
+        </div>
+      `).join('');
+      gal.querySelectorAll('.admin-gal-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const meta = CAKES_50.find(x => x.id === el.dataset.id);
+          if (!meta) return;
+          state.cakeId = meta.id;
+          state.body = meta.msg;
+          document.getElementById('inBody').value = state.body;
+          card3d.setCake(meta.id);
+          card3d.updateText({ body: state.body });
+          syncSelectedCakeUI();
+          document.getElementById('adminGalleryModal').classList.remove('show');
+        });
+      });
+      document.getElementById('adminGalleryModal').classList.add('show');
+    });
+    document.getElementById('closeAdminGalleryBtn').addEventListener('click', () => {
+      document.getElementById('adminGalleryModal').classList.remove('show');
+    });
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -559,8 +647,9 @@
     function syncSelectedCakeUI() {
       const meta = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];
       document.getElementById('stageBadge').textContent = `No.${meta.no} · ${meta.name} · 350GSM 棉纸薄卡`;
+      document.getElementById('productTitle').textContent = `No.${meta.no} · ${meta.name}（${meta.tag}）`;
       document.getElementById('refPhotoImg').src = meta.refImg;
-      document.getElementById('refPhotoTitle').textContent = `No.${meta.no} · ${meta.name}（${meta.tag}）`;
+      document.getElementById('refPhotoTitle').textContent = `No.${meta.no} · ${meta.name}（原创设计稿）`;
       document.querySelectorAll('#cakeGrid .cake-item').forEach(el => {
         el.classList.toggle('active', el.dataset.id === meta.id);
       });
@@ -590,7 +679,7 @@
       });
       grid.innerHTML = list.map(c => `
         <button type="button" class="cake-item ${c.id === state.cakeId ? 'active' : ''}" data-id="${c.id}">
-          <img class="cake-thumb" src="${c.refImg}" alt="${c.name}" loading="lazy" />
+          <img class="cake-thumb" src="./renders/cake-3d-${c.no}.jpg" alt="${c.name} 3D成品" loading="lazy" />
           <span class="cake-meta">
             <span class="cake-name">${c.no} · ${c.name}</span>
             <span class="cake-tag">${c.tag}</span>
@@ -646,7 +735,11 @@
       }, 220);
     }
     ['inTitle', 'inTo', 'inBody', 'inSign', 'inDate', 'inMidnightLock', 'inTeaser', 'inVoucher', 'inEmail', 'inMelody']
-      .forEach(id => document.getElementById(id).addEventListener('input', syncText));
+      .forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', syncText);
+        el.addEventListener('change', syncText);
+      });
 
     document.getElementById('inAge').addEventListener('input', (e) => {
       const v = String(e.target.value || '24').replace(/[^0-9]/g, '').slice(0, 2) || '24';
@@ -866,6 +959,22 @@
         document.getElementById('inCode').focus();
         return;
       }
+      if (check.session?.isAdmin) {
+        isAdminMode = true;
+        updateAdminVisibility();
+      }
+      // Synchronously flush all latest form values before sealing (zero debounce race!)
+      state.title = document.getElementById('inTitle').value.trim() || 'Happy Birthday';
+      state.toLine = document.getElementById('inTo').value.trim() || '致 亲爱的你';
+      state.body = document.getElementById('inBody').value.trim();
+      state.sign = document.getElementById('inSign').value.trim();
+      state.birthdayDate = document.getElementById('inDate').value;
+      state.midnightLock = document.getElementById('inMidnightLock').checked;
+      state.teaserHint = document.getElementById('inTeaser').value.trim();
+      state.voucherText = document.getElementById('inVoucher').value.trim();
+      state.notifyEmail = document.getElementById('inEmail').value.trim();
+      state.melody = document.getElementById('inMelody').value;
+
       const btn = document.getElementById('sealBtn');
       btn.disabled = true;
       btn.textContent = '封存中...';

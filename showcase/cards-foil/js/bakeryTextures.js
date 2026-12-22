@@ -489,99 +489,276 @@ export function createBasqueMaterials(flavor = 'classic') {
 }
 
 export function createFruitCutTexture(type) {
-  const key = `fruit_cut_${type}`;
+  const key = `fruit_cut_v2_${type}`;
   if (texCache.has(key)) return texCache.get(key);
-  const c = makeCanvas(256, 256);
+  const c = makeCanvas(512, 512);
   const ctx = c.getContext('2d');
+  const rand = seededRand(type.split('').reduce((a, ch) => a * 37 + ch.charCodeAt(0), 19));
 
   if (type === 'strawberry') {
-    const g = ctx.createRadialGradient(128, 128, 14, 128, 128, 126);
-    g.addColorStop(0, '#FFF5F5');
-    g.addColorStop(0.38, '#F6C1C4');
-    g.addColorStop(0.75, '#DB2E39');
-    g.addColorStop(1, '#B31924');
+    // Rich photorealistic halved strawberry cross-section (deep ruby rim -> coral flesh -> marbled white core + juicy vascular rays)
+    const g = ctx.createRadialGradient(256, 268, 22, 256, 260, 248);
+    g.addColorStop(0, '#FFF8F7');
+    g.addColorStop(0.24, '#FCE4E5');
+    g.addColorStop(0.46, '#F29DA4');
+    g.addColorStop(0.72, '#D92635');
+    g.addColorStop(0.92, '#B61422');
+    g.addColorStop(1, '#8F0C18');
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Subtle moist pink-red center heart pocket
+    ctx.fillStyle = 'rgba(218, 72, 86, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(256, 286, 36, 54, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Organic radiating pale vascular fibers from core toward skin
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2 + (rand() - 0.5) * 0.12;
+      const len = 120 + rand() * 75;
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,244,244,0.52)' : 'rgba(246,178,184,0.40)';
+      ctx.lineWidth = 2.5 + rand() * 3.5;
       ctx.beginPath();
-      ctx.moveTo(128, 128);
-      ctx.lineTo(128 + Math.cos(a) * 84, 128 + Math.sin(a) * 84);
+      ctx.moveTo(256 + Math.cos(a) * 28, 268 + Math.sin(a) * 32);
+      ctx.quadraticCurveTo(
+        256 + Math.cos(a + 0.12) * len * 0.6,
+        268 + Math.sin(a + 0.12) * len * 0.6,
+        256 + Math.cos(a) * len,
+        268 + Math.sin(a) * len
+      );
       ctx.stroke();
     }
+    // Fine juicy cellular sparkle micro-grain
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(140,12,24,0.10)';
+      ctx.fillRect(rand() * 512, rand() * 512, 2 + rand() * 3, 2 + rand() * 3);
+    }
+  } else if (type === 'strawberry_skin') {
+    // Deep glossy crimson skin fading subtly lighter near calyx shoulder (top V=0 / bottom V=1)
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, '#A8111E');
+    g.addColorStop(0.28, '#CC1B29');
+    g.addColorStop(0.76, '#DE2936');
+    g.addColorStop(0.94, '#EA5E5C');
+    g.addColorStop(1, '#F5B8AA');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // 180 sunken golden-yellow achene seeds in authentic diagonal diamond rows
+    const rows = 10, cols = 18;
+    for (let r = 1; r < rows; r++) {
+      const y = (r / rows) * 512;
+      const offset = (r % 2) * (512 / cols) * 0.5;
+      for (let col = 0; col < cols; col++) {
+        const x = (col / cols) * 512 + offset + (rand() - 0.5) * 6;
+        // Dark recessed dimple halo around each seed
+        ctx.fillStyle = 'rgba(72, 6, 12, 0.52)';
+        ctx.beginPath();
+        ctx.ellipse(x, y + 1.5, 5.2, 6.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Plump golden-amber seed
+        ctx.fillStyle = '#F2CF78';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 2.7, 4.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,250,220,0.65)';
+        ctx.beginPath();
+        ctx.arc(x - 0.7, y - 1.2, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  } else if (type === 'mango_flesh') {
+    // Deep saturated Alphonso/Tainong ripe mango pulp with fibrous streaks & wet warmth (calibrated for ACESFilmic!)
+    const g = ctx.createLinearGradient(0, 0, 512, 512);
+    g.addColorStop(0, '#E87600');
+    g.addColorStop(0.38, '#FF9E0A');
+    g.addColorStop(0.75, '#FFB81C');
+    g.addColorStop(1, '#D86400');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 420; i++) {
+      const x = rand() * 512;
+      const y = rand() * 512;
+      const len = 35 + rand() * 110;
+      ctx.strokeStyle = rand() > 0.45 ? 'rgba(255, 240, 165, 0.24)' : 'rgba(218, 112, 8, 0.18)';
+      ctx.lineWidth = 1.2 + rand() * 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + len * 0.5, y + (rand() - 0.5) * 14, x + len, y + (rand() - 0.5) * 18);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 650; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,250,205,0.14)' : 'rgba(210,104,0,0.10)';
+      ctx.beginPath();
+      ctx.arc(rand() * 512, rand() * 512, 1.5 + rand() * 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (type === 'muscat_cut') {
+    // Translucent emerald Shine Muscat grape flesh interior with subtle crystalline veins
+    const g = ctx.createRadialGradient(256, 256, 20, 256, 256, 246);
+    g.addColorStop(0, '#EBF7C8');
+    g.addColorStop(0.45, '#C8E882');
+    g.addColorStop(0.84, '#9AC94A');
+    g.addColorStop(1, '#71A630');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      ctx.strokeStyle = 'rgba(255,255,235,0.34)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(256, 256);
+      ctx.lineTo(256 + Math.cos(a) * 190, 256 + Math.sin(a) * 190);
+      ctx.stroke();
+    }
+  } else if (type === 'blueberry_skin') {
+    // Deep indigo skin with powdery soft sky-blue waxy bloom mottled over surface
+    ctx.fillStyle = '#2B355C';
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 280; i++) {
+      const r = 16 + rand() * 52;
+      ctx.fillStyle = rand() > 0.35 ? 'rgba(138, 158, 206, 0.14)' : 'rgba(30, 38, 72, 0.22)';
+      ctx.beginPath();
+      ctx.arc(rand() * 512, rand() * 512, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (type === 'melon_green' || type === 'melon_orange') {
+    const isGreen = type === 'melon_green';
+    const g = ctx.createRadialGradient(256, 256, 20, 256, 256, 256);
+    g.addColorStop(0, isGreen ? '#C6EA82' : '#FFB95C');
+    g.addColorStop(0.62, isGreen ? '#92CC48' : '#F68224');
+    g.addColorStop(1, isGreen ? '#6AA62C' : '#D66010');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 1400; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,245,0.16)' : (isGreen ? 'rgba(105,155,48,0.14)' : 'rgba(205,96,24,0.14)');
+      ctx.beginPath();
+      ctx.arc(rand() * 512, rand() * 512, 1.4 + rand() * 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
   } else if (type === 'fig') {
-    const g = ctx.createRadialGradient(128, 134, 10, 128, 128, 122);
-    g.addColorStop(0, '#9E1F3A');
-    g.addColorStop(0.62, '#C84860');
-    g.addColorStop(0.84, '#F5E4D0');
+    const g = ctx.createRadialGradient(256, 278, 18, 256, 260, 244);
+    g.addColorStop(0, '#961935');
+    g.addColorStop(0.56, '#C83F5C');
+    g.addColorStop(0.76, '#E89098');
+    g.addColorStop(0.88, '#F6E7D4');
     g.addColorStop(1, '#582848');
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 256, 256);
-    const rand = seededRand(88);
-    ctx.fillStyle = 'rgba(255,220,180,0.75)';
-    for (let i = 0; i < 65; i++) {
+    ctx.fillRect(0, 0, 512, 512);
+    // Juicy crimson seed filaments
+    for (let i = 0; i < 130; i++) {
       const a = rand() * Math.PI * 2;
-      const d = 15 + rand() * 68;
+      const d = 16 + rand() * 145;
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,224,178,0.82)' : 'rgba(125,18,40,0.65)';
       ctx.beginPath();
-      ctx.arc(128 + Math.cos(a) * d, 132 + Math.sin(a) * d, 2.5, 0, Math.PI * 2);
+      ctx.ellipse(256 + Math.cos(a) * d, 272 + Math.sin(a) * d, 4.5, 2.8, a, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (type === 'orange' || type === 'grapefruit') {
     const isPink = type === 'grapefruit';
-    ctx.fillStyle = isPink ? '#F29A86' : '#F69A24';
-    ctx.fillRect(0, 0, 256, 256);
-    ctx.fillStyle = '#FFF5E2';
+    ctx.fillStyle = isPink ? '#F4927A' : '#F4941A';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = '#FFF6E6';
     ctx.beginPath();
-    ctx.arc(128, 128, 118, 0, Math.PI * 2);
+    ctx.arc(256, 256, 236, 0, Math.PI * 2);
     ctx.fill();
     for (let i = 0; i < 10; i++) {
-      const a0 = (i / 10) * Math.PI * 2 + 0.06;
-      const a1 = ((i + 1) / 10) * Math.PI * 2 - 0.06;
-      ctx.fillStyle = isPink ? '#E55A64' : '#F8A928';
+      const a0 = (i / 10) * Math.PI * 2 + 0.055;
+      const a1 = ((i + 1) / 10) * Math.PI * 2 - 0.055;
+      ctx.fillStyle = isPink ? '#E5505E' : '#F8A31E';
       ctx.beginPath();
-      ctx.moveTo(128, 128);
-      ctx.arc(128, 128, 106, a0, a1);
+      ctx.moveTo(256, 256);
+      ctx.arc(256, 256, 214, a0, a1);
       ctx.closePath();
       ctx.fill();
+      // Individual glistening citrus pulp vesicles inside each segment
+      for (let v = 0; v < 22; v++) {
+        const av = a0 + 0.04 + rand() * (a1 - a0 - 0.08);
+        const dv = 48 + rand() * 150;
+        ctx.fillStyle = isPink ? 'rgba(255,180,185,0.38)' : 'rgba(255,235,155,0.40)';
+        ctx.beginPath();
+        ctx.ellipse(256 + Math.cos(av) * dv, 256 + Math.sin(av) * dv, 10, 4.5, av, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   } else if (type === 'cookie') {
-    ctx.fillStyle = '#2B1F1B';
-    ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = '#4A3832';
-    ctx.lineWidth = 6;
+    ctx.fillStyle = '#362620';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = '#584239';
+    ctx.lineWidth = 10;
     ctx.beginPath();
-    ctx.arc(128, 128, 106, 0, Math.PI * 2);
+    ctx.arc(256, 256, 212, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(128, 128, 74, 0, Math.PI * 2);
+    ctx.arc(256, 256, 148, 0, Math.PI * 2);
     ctx.stroke();
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2;
-      ctx.fillStyle = '#3E2D28';
+      ctx.fillStyle = '#4B362E';
       ctx.beginPath();
-      ctx.arc(128 + Math.cos(a) * 90, 128 + Math.sin(a) * 90, 8, 0, Math.PI * 2);
+      ctx.arc(256 + Math.cos(a) * 180, 256 + Math.sin(a) * 180, 15, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (type === 'matcha_top' || type === 'cocoa_top' || type === 'sesame_top') {
     const mapCol = {
       matcha_top: ['#5D8436', '#466826', '#7DA44E'],
-      cocoa_top:  ['#5C3220', '#3F1F12', '#7A4832'],
-      sesame_top: ['#4A4848', '#2E2D2D', '#6C6968']
+      cocoa_top:  ['#683A26', '#4A2616', '#865038'],
+      sesame_top: ['#504E4E', '#353434', '#726E6D']
     }[type];
     ctx.fillStyle = mapCol[0];
-    ctx.fillRect(0, 0, 256, 256);
-    const rand = seededRand(type.length * 41);
-    for (let i = 0; i < 5200; i++) {
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 7200; i++) {
       ctx.fillStyle = rand() > 0.5 ? mapCol[1] : mapCol[2];
       ctx.globalAlpha = 0.28 + rand() * 0.35;
-      ctx.fillRect(rand() * 256, rand() * 256, 2 + rand() * 2, 2 + rand() * 2);
+      ctx.fillRect(rand() * 512, rand() * 512, 2 + rand() * 3, 2 + rand() * 3);
     }
     ctx.globalAlpha = 1;
   }
 
   const tex = finalizeTex(c, 1, 1, true);
+  texCache.set(key, tex);
+  return tex;
+}
+
+export function createFruitBumpTexture(type) {
+  const key = `fruit_bump_${type}`;
+  if (texCache.has(key)) return texCache.get(key);
+  const c = makeCanvas(256, 256);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, 256, 256);
+
+  if (type === 'strawberry_skin') {
+    const rows = 10, cols = 18;
+    for (let r = 1; r < rows; r++) {
+      const y = (r / rows) * 256;
+      const off = (r % 2) * (256 / cols) * 0.5;
+      for (let col = 0; col < cols; col++) {
+        const x = (col / cols) * 256 + off;
+        ctx.fillStyle = '#383838';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 3.6, 4.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#D8D8D8';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 1.5, 2.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  } else if (type === 'mango_flesh' || type === 'melon') {
+    const rand = seededRand(type.length * 101);
+    for (let i = 0; i < 480; i++) {
+      ctx.strokeStyle = rand() > 0.5 ? 'rgba(190,190,190,0.32)' : 'rgba(70,70,70,0.30)';
+      ctx.lineWidth = 1.5;
+      const x = rand() * 256, y = rand() * 256;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 18 + rand() * 34, y + (rand() - 0.5) * 8);
+      ctx.stroke();
+    }
+  }
+  const tex = finalizeTex(c, 1, 1, false);
   texCache.set(key, tex);
   return tex;
 }

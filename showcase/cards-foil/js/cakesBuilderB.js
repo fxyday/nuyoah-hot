@@ -28,6 +28,9 @@ import {
   addCitrusSlice,
   addChocolateCurl,
   addCrumbleRim,
+  addMochiBall,
+  addHazelnut,
+  addFerreroPraline,
   addLambethSwags,
   addLongevityPeach,
   addEdibleRose,
@@ -297,26 +300,26 @@ export function buildCakeB(id) {
       return g;
     }
 
-    // 27. 浓醇生巧熔岩甘纳许蛋糕
-    case 'c27_raw_ganache': {
-      const side = createButtercreamMaterial('#4D291C', { roughness: 0.34 });
-      const top = new THREE.MeshStandardMaterial({ map: createFruitCutTexture('cocoa_top'), roughness: 0.68 });
-      makeCylinderCake(g, R, H * 0.94, side, top);
-      const yT = H * 0.94;
-      addGanacheDripSkirt(g, R, yT, 0.28, 0x3A1C12, { roughness: 0.12, count: 18 });
-      // Neat square grid of rich nama raw chocolate cubes on top
-      const namaMat = sMat(0x4E2B1E, { roughness: 0.58 });
-      for (let ix = -1; ix <= 1; ix++) {
-        for (let iz = -1; iz <= 1; iz++) {
-          const cb = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.18), namaMat);
-          cb.position.set(ix * 0.22, yT + 0.075, iz * 0.22);
-          cb.rotation.y = (ix + iz) * 0.06;
-          cb.castShadow = true;
-          g.add(cb);
-        }
+    // 27. 费列罗黑巧榛子脆皮蛋糕（全新替换爆款！）
+    case 'c27_ferrero_hazelnut': {
+      const side = createButtercreamMaterial('#6D402C', { roughness: 0.44 });
+      const top = createButtercreamMaterial('#5A3120', { roughness: 0.24 });
+      makeCylinderCake(g, R, H, side, top);
+      // Crunchy chopped roasted hazelnut & golden feuilletine lower shell
+      addCrumbleRim(g, R, 0.02, 0.26, [0xC99654, 0x9C6534, 0xE2BA78, 0x5E341E], 210);
+      // Warm milk-dark chocolate ganache drip skirt
+      addGanacheDripSkirt(g, R, H, 0.36, 0x4B2616, { roughness: 0.12, count: 22 });
+      addPipedRosetteRing(g, R * 0.82, H + 0.02, 16, 0xB88B68, 1.04);
+      // 7 Ferrero Rocher crunchy hazelnut praline truffles in gold cups + roasted hazelnuts + 24k gold leaf
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        addFerreroPraline(g, Math.cos(a) * 0.48, H + 0.02, Math.sin(a) * 0.48, 1.08);
+        const a2 = a + Math.PI / 6;
+        addHazelnut(g, Math.cos(a2) * 0.56, H + 0.04, Math.sin(a2) * 0.56, 1.2, true);
       }
-      addGoldLeafFlake(g, 0, yT + 0.138, 0, 1.5);
-      addGoldLeafFlake(g, 0.22, yT + 0.136, 0.22, 1.0);
+      addFerreroPraline(g, 0, H + 0.03, 0.10, 1.15);
+      addGoldLeafFlake(g, 0.02, H + 0.24, 0.12, 1.35);
+      addGoldLeafFlake(g, -0.38, H + 0.18, 0.28, 1.05);
       return g;
     }
 
@@ -393,12 +396,23 @@ export function buildCakeB(id) {
       return g;
     }
 
-    // 31. 宇治抹茶流心巴斯克芝士
-    case 'c31_matcha_basque': {
-      const bH = buildBasqueFlavor(g, R, H, 'matcha');
-      addPipedRosette(g, 0, bH, 0, 0xF5F9EB, 2.0);
-      addStrawberryHalf(g, 0.12, bH + 0.08, 0.08, 1.0, 0.4);
-      addMintLeaf(g, -0.10, bH + 0.16, -0.05, 1.0, 2.3);
+    // 31. 宇治抹茶草莓雪媚娘（全新替换爆款！）
+    case 'c31_matcha_daifuku': {
+      const side = createLayeredSideMaterial({ spongeHex: '#7A9F4E', creamHex: '#F7FBF0', fruitType: 'strawberry', layers: 3, nakedAmount: 0.52 });
+      const top = new THREE.MeshStandardMaterial({ map: createFruitCutTexture('matcha_top'), roughness: 0.72 });
+      makeCylinderCake(g, R, H, side, top);
+      addPipedRosetteRing(g, R * 0.83, H, 16, 0xFFFDF8, 1.04);
+      // Alternating plump glossy red strawberries & powdery white Japanese mochi daifuku balls!
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        if (i % 2 === 0) addStrawberryWhole(g, Math.cos(a) * 0.46, H, Math.sin(a) * 0.46, 1.28, 0.22, -a);
+        else addStrawberryHalf(g, Math.cos(a) * 0.46, H, Math.sin(a) * 0.46, 1.26, -a + Math.PI / 2, 0.24);
+        const a2 = a + Math.PI / 6;
+        addMochiBall(g, Math.cos(a2) * 0.46, H, Math.sin(a2) * 0.46, 0.118, 0xFDFBF5);
+      }
+      addStrawberryWhole(g, 0, H + 0.02, 0.10, 1.32, 0.12, 0.3);
+      addMintLeaf(g, 0.18, H + 0.06, 0.16, 1.15, 0.5);
+      addMintLeaf(g, -0.18, H + 0.06, 0.08, 1.08, 2.6);
       return g;
     }
 

@@ -21,6 +21,8 @@ import {
   addBlueberry,
   addRaspberry,
   addCitrusSlice,
+  addMelonBall,
+  addSatinBalletBow,
   addLadyfingerRing,
   addCrumbleRim,
   addMochiBall,
@@ -138,24 +140,34 @@ export function buildCakeC(id) {
       return g;
     }
 
-    // 39. 焦糖布蕾烤奶冻蛋糕（Crème Brûlée）
-    case 'c39_creme_brulee': {
-      const side = createButtercreamMaterial('#FFF4DC', { roughness: 0.48 });
-      const top = createButtercreamMaterial('#B86218', { roughness: 0.10, metalness: 0.12 });
-      makeCylinderCake(g, R, H * 0.94, side, top);
-      const yT = H * 0.94;
-      addPipedRosetteRing(g, R * 0.82, yT, 16, 0xFFF7E4, 0.96);
-      // Glossy caramelized sugar crust disc
-      const crust = new THREE.Mesh(
-        new THREE.CylinderGeometry(R * 0.72, R * 0.72, 0.022, 36),
-        sMat(0xAA5210, { roughness: 0.08, metalness: 0.14 })
-      );
-      crust.position.y = yT + 0.012;
-      g.add(crust);
-      addStrawberryHalf(g, -0.14, yT + 0.02, 0.10, 1.15, 0.5);
-      addBlueberry(g, 0.12, yT + 0.02, 0.08, 1.18);
-      addBlueberry(g, 0.04, yT + 0.02, -0.10, 1.15);
-      addMintLeaf(g, -0.02, yT + 0.04, -0.16, 1.05, 2.2);
+    // 39. 双色鲜蜜瓜哈密瓜奶油（全新替换爆款！）
+    case 'c39_melon_cream': {
+      const side = createButtercreamMaterial('#FFFDF8', { roughness: 0.44 });
+      const top = createButtercreamMaterial('#FFFDF8', { roughness: 0.42 });
+      makeCylinderCake(g, R, H, side, top);
+      addShellBorder(g, R * 0.99, 0.03, 24, 0xFFFDF7, 0.74);
+      addPipedRosetteRing(g, R * 0.84, H, 16, 0xFFFDF8, 1.06);
+      // Generous glistening dome of alternating emerald honeydew & amber cantaloupe scooped melon balls!
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        addMelonBall(g, Math.cos(a) * 0.48, H, Math.sin(a) * 0.48, 0.122, i % 2 === 0);
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.25;
+        addMelonBall(g, Math.cos(a) * 0.24, H + 0.09, Math.sin(a) * 0.24, 0.118, i % 2 === 1);
+      }
+      addMelonBall(g, 0, H + 0.15, 0.06, 0.124, true);
+      // Translucent pale-green melon jelly cubes & rosemary sprig
+      const jelMat = sMat(0xDCF2B8, { roughness: 0.10, clearcoat: 0.95, transparent: true, opacity: 0.80 });
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + 0.6;
+        const jb = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.075, 0.085), jelMat);
+        jb.position.set(Math.cos(a) * 0.36, H + 0.13, Math.sin(a) * 0.36);
+        jb.rotation.y = a;
+        g.add(jb);
+      }
+      addRosemarySprig(g, 0.14, H + 0.16, 0.18, 1.12, 0.6);
+      addMintLeaf(g, -0.16, H + 0.16, 0.14, 1.1, 2.3);
       return g;
     }
 
@@ -231,29 +243,36 @@ export function buildCakeC(id) {
       return g;
     }
 
-    // 44. 树莓红宝石镜面慕斯蛋糕
-    case 'c44_ruby_mirror': {
-      const mirror = sMat(0xBE1A34, { roughness: 0.07, metalness: 0.12 });
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.96, R * 0.98, H * 0.90, 48), mirror);
-      body.position.y = H * 0.45;
-      body.castShadow = true;
-      body.receiveShadow = true;
-      g.add(body);
-      // Rounded dome bevel top + delicate ivory pearl base trim
-      const bevel = new THREE.Mesh(new THREE.TorusGeometry(R * 0.88, 0.08, 14, 48), mirror);
-      bevel.rotation.x = Math.PI / 2;
-      bevel.position.y = H * 0.88;
-      g.add(bevel);
-      addShellBorder(g, R * 0.99, 0.03, 28, 0xFFF7F8, 0.65);
-      addPaperMountingTabs(g, R * 0.98);
-      const yT = H * 0.94;
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2;
-        addRaspberry(g, Math.cos(a) * 0.44, yT, Math.sin(a) * 0.44, 1.28);
+    // 44. 草莓芭蕾丝带蝴蝶结（全新替换 2026 断货爆款！）
+    case 'c44_strawberry_ribbon': {
+      const side = createButtercreamMaterial('#FFFDF9', { roughness: 0.44 });
+      const top = createButtercreamMaterial('#FFFDF9', { roughness: 0.42 });
+      makeCylinderCake(g, R, H, side, top);
+      addShellBorder(g, R * 0.99, 0.03, 28, 0xFFFBF5, 0.72);
+      addPipedRosetteRing(g, R * 0.84, H, 18, 0xFFFDF9, 1.04);
+      // 6 sculpted glossy blush-pink satin ballet ribbon bows spaced gracefully around cake sides!
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        addSatinBalletBow(g, Math.cos(a) * (R + 0.022), H * 0.62, Math.sin(a) * (R + 0.022), -a + Math.PI / 2, 0xEA8FA6, 1.32);
       }
-      addEdibleRose(g, 0, yT, 0.06, 0xEC5A78, 1.38);
-      addGoldLeafFlake(g, 0.24, yT + 0.04, 0.20, 1.35);
-      addGoldLeafFlake(g, -0.22, yT + 0.04, -0.18, 1.15);
+      // Lush crown of glossy red whole & halved strawberries + champagne pearl dragees
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2;
+        if (i % 2 === 0) addStrawberryWhole(g, Math.cos(a) * 0.48, H, Math.sin(a) * 0.48, 1.30, 0.22, -a);
+        else addStrawberryHalf(g, Math.cos(a) * 0.48, H, Math.sin(a) * 0.48, 1.28, -a + Math.PI / 2, 0.24);
+      }
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + 0.4;
+        addStrawberryWhole(g, Math.cos(a) * 0.19, H + 0.03, Math.sin(a) * 0.19, 1.24, 0.14, -a);
+      }
+      const pearlMat = sMat(0xFFFDF6, { roughness: 0.12, metalness: 0.25, clearcoat: 1.0 });
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        const p = new THREE.Mesh(new THREE.SphereGeometry(0.020, 10, 8), pearlMat);
+        p.position.set(Math.cos(a) * 0.66, H + 0.03, Math.sin(a) * 0.66);
+        g.add(p);
+      }
+      addMintLeaf(g, 0.14, H + 0.09, 0.18, 1.1, 0.6);
       return g;
     }
 
@@ -324,20 +343,39 @@ export function buildCakeC(id) {
       return g;
     }
 
-    // 49. 韩式奶油小熊生日蛋糕
-    case 'c49_korean_bear': {
-      const side = createButtercreamMaterial('#FFF7EB', { roughness: 0.48 });
-      const top = createButtercreamMaterial('#FFF7EB', { roughness: 0.46 });
-      makeCylinderCake(g, R, H * 0.92, side, top);
-      const yT = H * 0.92;
-      addShellBorder(g, R * 0.99, 0.03, 24, 0xFFF5E6, 0.74);
-      addPipedRosetteRing(g, R * 0.82, yT, 16, 0xF8DFC6, 1.04);
-      // Plump sculpted Korean buttercream bear sitting happily slightly forward (clear of rear candles!)
-      addSculptedCreamBear(g, 0, yT, 0.14, 1.22);
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + 0.25;
-        addStrawberryHalf(g, Math.cos(a) * 0.54, yT, Math.sin(a) * 0.54, 0.98, -a + Math.PI / 2);
+    // 49. 芒果草莓双拼鲜果奶油（全新替换聚会双拼销冠！）
+    case 'c49_mango_berry_duo': {
+      const side = createLayeredSideMaterial({ spongeHex: '#EED08E', creamHex: '#FFFDF7', fruitType: 'strawberry', layers: 3, nakedAmount: 0.48 });
+      const top = createButtercreamMaterial('#FFFDF7', { roughness: 0.45 });
+      makeCylinderCake(g, R, H, side, top);
+      addPipedRosetteRing(g, R * 0.84, H, 16, 0xFFFDF7, 1.06);
+      // Center piped ivory cream divider splitting left (mango) & right (strawberry)
+      for (let z = -3; z <= 3; z++) {
+        addPipedRosette(g, 0, H, z * 0.16, 0xFFFDF8, 0.96);
       }
+      // Left half (-X): abundant glistening beveled ripe golden mango chunks!
+      const mangoSpots = [
+        [-0.24, 0.06, 0.28], [-0.44, 0.06, 0.18], [-0.48, 0.06, -0.04],
+        [-0.36, 0.06, -0.26], [-0.22, 0.06, -0.38], [-0.24, 0.06, 0.02],
+        [-0.32, 0.14, 0.10], [-0.28, 0.14, -0.14], [-0.18, 0.12, 0.22]
+      ];
+      mangoSpots.forEach(([mx, my, mz], i) => {
+        addMangoCube(g, mx, H + my, mz, 0.155, 0.12 * (i % 2 ? 1 : -1), i * 0.7, 0.09);
+      });
+      // Right half (+X): abundant plump glossy whole & halved fresh strawberries!
+      const berrySpots = [
+        [0.26, 0.30, true], [0.46, 0.16, false], [0.48, -0.06, true],
+        [0.36, -0.28, false], [0.22, -0.40, true], [0.24, 0.04, false],
+        [0.30, 0.16, true], [0.28, -0.14, true]
+      ];
+      berrySpots.forEach(([bx, bz, isWhole], i) => {
+        if (isWhole) addStrawberryWhole(g, bx, H + (i >= 6 ? 0.04 : 0), bz, 1.24, 0.18, -i * 0.6);
+        else addStrawberryHalf(g, bx, H, bz, 1.22, -i * 0.7 + 0.5, 0.25);
+      });
+      addBlueberry(g, -0.08, H + 0.10, 0.20, 1.22);
+      addBlueberry(g, 0.08, H + 0.10, 0.14, 1.20);
+      addMintLeaf(g, 0, H + 0.14, 0.06, 1.15, 0.5);
+      addMintLeaf(g, -0.04, H + 0.14, -0.08, 1.05, 2.7);
       return g;
     }
 

@@ -56,7 +56,7 @@ export function buildCakeC(id) {
       const tH = H * 0.92;
       const side = createButtercreamMaterial('#FFF4F4', { roughness: 0.45 });
       makeCylinderCake(g, tR, tH, side, side, { kind: 'smooth' });
-      addLadyfingerRing(g, tR, tH + 0.06, 24, 0xDF768B);
+      addLadyfingerRing(g, tR, tH + 0.06, 22, 0xDF768B);
       for (let i = 0; i < 10; i++) {
         const a = (i / 10) * Math.PI * 2;
         addStrawberryWhole(g, Math.cos(a) * 0.46, tH, Math.sin(a) * 0.46, 1.15, 0.30, -a);
@@ -391,10 +391,10 @@ export function buildCakeC(id) {
         const a = (i / 6) * Math.PI * 2;
         addMacaron(g, Math.cos(a) * 0.52, H + 0.10, Math.sin(a) * 0.52, macCols[i], 1.28, 0.22, -a + Math.PI / 2);
       }
-      addEdibleRose(g, -0.18, H + 0.01, 0.14, 0xEC8EA6, 1.48);
-      addEdibleRose(g, 0.18, H + 0.01, 0.06, 0xF6C6D2, 1.42);
-      addEdibleRose(g, 0.02, H + 0.01, -0.22, 0xFFF5EC, 1.36);
-      addEdibleRose(g, -0.02, H + 0.03, 0.02, 0xF2A4B8, 1.26);
+      addEdibleRose(g, -0.19, H + 0.01, 0.17, 0xEC8EA6, 1.26);
+      addEdibleRose(g, 0.20, H + 0.01, 0.11, 0xF6C6D2, 1.24);
+      addEdibleRose(g, -0.02, H + 0.01, -0.21, 0xFFF5EC, 1.22);
+      addEdibleRose(g, 0.02, H + 0.025, 0.01, 0xF2A4B8, 1.14);
       addGoldLeafFlake(g, 0.04, H + 0.15, 0.16, 1.25);
       return g;
     }

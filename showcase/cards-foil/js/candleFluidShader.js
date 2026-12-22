@@ -113,31 +113,29 @@ export function createFluidCandleFlame(seed = 0) {
                 + noise(vec2(vUv.x * 11.0, vH * 13.0 - uTime * 11.0)) * 0.38;
         float centerFactor = clamp(abs(dot(normalize(vNormal), normalize(vViewDir))), 0.0, 1.0);
 
-        // Authentic 4-zone physical candle flame optics (calibrated for ACESFilmic on sunlit ivory card!)
-        vec3 deepBlue   = vec3(0.14, 0.36, 0.96);   // Oxygen-rich sapphire blue base cup
-        vec3 wickCavity = vec3(0.42, 0.16, 0.04);   // Translucent dark-amber inner soot cone near wick
-        vec3 richOrange = vec3(0.98, 0.44, 0.05);   // Outer luminous orange flame mantle
-        vec3 warmGold   = vec3(1.00, 0.78, 0.16);   // Mid golden-amber luminous body
-        vec3 hotCream   = vec3(1.00, 0.95, 0.68);   // Soft warm incandescent core (NEVER clipped flat white!)
+        // Warm candlelit golden-amber flame optics (ZERO blue/purple base tint; calibrated for ACESFilmic on ivory card!)
+        vec3 warmAmber  = vec3(0.96, 0.52, 0.06);   // Soft warm golden-amber flame base (no blue!)
+        vec3 wickGlow   = vec3(0.72, 0.34, 0.05);   // Subtle warm dark-amber near charred wick
+        vec3 richOrange = vec3(0.99, 0.56, 0.08);   // Outer luminous honey-orange flame mantle
+        vec3 warmGold   = vec3(1.00, 0.80, 0.20);   // Mid golden-honey luminous body
+        vec3 hotCream   = vec3(1.00, 0.96, 0.74);   // Soft warm incandescent ivory-cream core
 
-        // Outer silhouette rim is richer orange/blue, inner core glows warm cream-gold
-        vec3 outerCol = mix(deepBlue, richOrange, smoothstep(0.08, 0.34, vH));
-        outerCol = mix(outerCol, warmGold, smoothstep(0.32, 0.62, vH));
-        outerCol = mix(outerCol, vec3(0.94, 0.32, 0.04), smoothstep(0.72, 0.98, vH));
+        // Outer silhouette glows rich warm amber-gold; inner core glows luminous candlelit cream-gold
+        vec3 outerCol = mix(warmAmber, richOrange, smoothstep(0.06, 0.30, vH));
+        outerCol = mix(outerCol, warmGold, smoothstep(0.28, 0.62, vH));
+        outerCol = mix(outerCol, vec3(0.95, 0.42, 0.06), smoothstep(0.74, 0.98, vH));
 
-        vec3 innerCol = mix(wickCavity, hotCream, smoothstep(0.18, 0.48, vH));
-        innerCol = mix(innerCol, warmGold, smoothstep(0.68, 0.96, vH));
+        vec3 innerCol = mix(wickGlow, hotCream, smoothstep(0.14, 0.44, vH));
+        innerCol = mix(innerCol, warmGold, smoothstep(0.70, 0.96, vH));
 
-        vec3 col = mix(outerCol, innerCol, pow(centerFactor, 1.35) * smoothstep(0.08, 0.28, vH));
-        col *= (0.90 + n * 0.22);
+        vec3 col = mix(outerCol, innerCol, pow(centerFactor, 1.32) * smoothstep(0.06, 0.26, vH));
+        col *= (0.92 + n * 0.20);
 
         // Soft translucent feathered flame edges + wispy flickering tip
         float edgeAlpha = pow(centerFactor, 0.58);
-        float baseFade = smoothstep(0.0, 0.10, vH);
+        float baseFade = smoothstep(0.0, 0.12, vH);
         float tipFade = 1.0 - smoothstep(0.78, 1.0, vH + (n - 0.5) * 0.12);
-        // Slightly more translucent in the dark inner cavity right above the wick
-        float cavityTrans = 1.0 - 0.26 * exp(-pow((vH - 0.16) / 0.08, 2.0)) * centerFactor;
-        float alpha = edgeAlpha * baseFade * tipFade * cavityTrans * 0.92;
+        float alpha = edgeAlpha * baseFade * tipFade * 0.92;
         alpha *= smoothstep(0.0, 0.22, uLit) * (1.0 - uBlow * 0.25);
 
         gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.94));

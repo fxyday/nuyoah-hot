@@ -43,6 +43,7 @@ import {
   addLambethSwags,
   addLongevityPeach,
   addEdibleRose,
+  addPeeledLychee,
   addMintLeaf,
   addRosemarySprig,
   addGoldLeafFlake,
@@ -131,8 +132,8 @@ export function buildCakeB(id) {
     case 'c19_mango_pomelo': {
       const side = createButtercreamMaterial('#FAF0C8', { roughness: 0.48 });
       const top = createButtercreamMaterial('#FAF0C8', { roughness: 0.44 });
-      makeCylinderCake(g, R, H, side, top, { kind: 'frosted' });
-      // 28 tightly overlapping curved golden mango petals wrapping smoothly around entire foot!
+      makeCylinderCake(g, R, H, side, top, { kind: 'frosted', waveAmp: 0.007 });
+      // 28 tightly overlapping solid notch-free curved golden mango petals wrapping smoothly around entire foot!
       addMangoPetalSkirt(g, R, 0.21, 28);
       addPipedRosetteRing(g, R * 0.83, H, 16, 0xFFFDF6, 1.04);
       // 16 irregular knife-cut fibrous golden mango chunks piled naturally
@@ -233,27 +234,26 @@ export function buildCakeB(id) {
       return g;
     }
 
-    // 24. 玫瑰荔枝树莓奶油蛋糕
+    // 24. 玫瑰荔枝树莓奶油蛋糕（高立体多瓣花园玫瑰簇 + 晶莹去壳荔枝 + 丝绒树莓！）
     case 'c24_ispahan_rose': {
       const side = createButtercreamMaterial('#FCE4EA', { style: 'ombre', topHex: '#F9D6E0', accentHex: '#FFF6F8', roughness: 0.46 });
       const top = createButtercreamMaterial('#FCE6EC', { roughness: 0.44 });
       makeCylinderCake(g, R, H, side, top, { kind: 'frosted' });
       addShellBorder(g, R * 0.99, 0.02, 32, 0xFCE8EE, 0.68);
-      addPipedRosetteRing(g, R * 0.82, H, 16, 0xFCE8EE, 1.02);
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2 + 0.3;
-        addEdibleRose(g, Math.cos(a) * 0.36, H + 0.02, Math.sin(a) * 0.36, i % 2 === 0 ? 0xEC829E : 0xF5AFC0, 1.48);
+      addPipedRosetteRing(g, R * 0.83, H, 16, 0xFCE8EE, 1.02);
+      // Center bouquet of 4 cleanly separated lush multi-petal botanical French garden roses (ZERO tangling — matches cake-v2-24.jpg!)
+      addEdibleRose(g, -0.18, H + 0.015, 0.19, 0xE67294, 1.34);
+      addEdibleRose(g, 0.21, H + 0.015, 0.15, 0xEF8EA8, 1.28);
+      addEdibleRose(g, -0.17, H + 0.015, -0.17, 0xF29BB2, 1.26);
+      addEdibleRose(g, 0.18, H + 0.015, -0.18, 0xE26A8D, 1.22);
+      // Outer garland alternating plump velvety ruby raspberries & dewy translucent peeled lychees!
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.15;
+        addRaspberry(g, Math.cos(a) * 0.52, H, Math.sin(a) * 0.52, 1.28);
       }
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        addRaspberry(g, Math.cos(a) * 0.56, H, Math.sin(a) * 0.56, 1.24);
-      }
-      const lycheeMat = sMat(0xFFFDF8, { roughness: 0.18, clearcoat: 0.72, transparent: true, opacity: 0.92 });
       for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2 + 0.2;
-        const ly = new THREE.Mesh(new THREE.SphereGeometry(0.082, 16, 12), lycheeMat);
-        ly.position.set(Math.cos(a) * 0.17, H + 0.072, Math.sin(a) * 0.17);
-        g.add(ly);
+        const a = (i / 4) * Math.PI * 2 + 0.68;
+        addPeeledLychee(g, Math.cos(a) * 0.46, H, Math.sin(a) * 0.46, 1.16);
       }
       return g;
     }

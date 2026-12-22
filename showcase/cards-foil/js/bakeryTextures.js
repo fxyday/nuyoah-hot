@@ -115,7 +115,7 @@ export function createButtercreamMaterial(baseHex, opts = {}) {
   bctx.fillStyle = '#808080';
   bctx.fillRect(0, 0, w, h);
 
-  // Authentic hand-spatula horizontal buttercream wave ridges ("波纹抹面" — seamless 0..w!)
+  // Authentic hand-spatula horizontal buttercream wave ridges ("波纹抹面" — 100% periodic -48..w+48 -> ZERO edge seam!)
   if (wavy) {
     const waveBands = 7;
     for (let wb = 0; wb < waveBands; wb++) {
@@ -125,10 +125,10 @@ export function createButtercreamMaterial(baseHex, opts = {}) {
       // Soft highlight crest + gentle shadow trough
       ctx.beginPath();
       bctx.beginPath();
-      for (let x = 0; x <= w; x += 8) {
+      for (let x = -48; x <= w + 48; x += 6) {
         const t = (x / w) * Math.PI * 2;
         const dy = Math.sin(t * 2 + phase) * amp + Math.cos(t * 3 - phase) * (amp * 0.38);
-        if (x === 0) { ctx.moveTo(x, yBase + dy); bctx.moveTo(x, yBase + dy); }
+        if (x === -48) { ctx.moveTo(x, yBase + dy); bctx.moveTo(x, yBase + dy); }
         else { ctx.lineTo(x, yBase + dy); bctx.lineTo(x, yBase + dy); }
       }
       ctx.strokeStyle = 'rgba(255,255,252,0.11)';
@@ -140,10 +140,10 @@ export function createButtercreamMaterial(baseHex, opts = {}) {
 
       ctx.beginPath();
       bctx.beginPath();
-      for (let x = 0; x <= w; x += 8) {
+      for (let x = -48; x <= w + 48; x += 6) {
         const t = (x / w) * Math.PI * 2;
         const dy = Math.sin(t * 2 + phase) * amp + Math.cos(t * 3 - phase) * (amp * 0.38) + 7.5;
-        if (x === 0) { ctx.moveTo(x, yBase + dy); bctx.moveTo(x, yBase + dy); }
+        if (x === -48) { ctx.moveTo(x, yBase + dy); bctx.moveTo(x, yBase + dy); }
         else { ctx.lineTo(x, yBase + dy); bctx.lineTo(x, yBase + dy); }
       }
       ctx.strokeStyle = 'rgba(72,48,28,0.065)';
@@ -195,18 +195,18 @@ export function createButtercreamMaterial(baseHex, opts = {}) {
     ctx.globalAlpha = 1;
   }
 
-  // Organic undulating pressed biscuit crumb base if specified (ZERO straight ruler line!)
+  // Organic undulating pressed biscuit crumb base if specified (100% periodic across 0..w!)
   if (opts.biscuitBaseHex) {
     const bh = Math.round(h * 0.19);
     ctx.fillStyle = opts.biscuitBaseHex;
     ctx.beginPath();
-    ctx.moveTo(0, h);
-    for (let x = 0; x <= w; x += 6) {
+    ctx.moveTo(-16, h);
+    for (let x = -16; x <= w + 16; x += 6) {
       const t = (x / w) * Math.PI * 2;
-      const rough = Math.sin(t * 7) * 3.5 + Math.cos(t * 13) * 2.2 + (rand() - 0.5) * 2.5;
+      const rough = Math.sin(t * 7) * 3.5 + Math.cos(t * 13) * 2.2 + Math.sin(t * 23 + 0.8) * 1.4;
       ctx.lineTo(x, h - bh + rough);
     }
-    ctx.lineTo(w, h);
+    ctx.lineTo(w + 16, h);
     ctx.closePath();
     ctx.fill();
     for (let i = 0; i < 1600; i++) {
@@ -263,16 +263,16 @@ export function createLayeredSideMaterial(opts = {}) {
     const isSponge = i % 2 === 1;
     const y0 = i * bandH;
     if (isSponge) {
-      // Organic undulating hand-baked sponge band (ZERO ruler-straight horizontal stripes!)
+      // Organic undulating hand-baked sponge band (100% periodic -24..w+24 -> ZERO seam!)
       ctx.fillStyle = spongeHex;
       ctx.beginPath();
-      for (let x = 0; x <= w; x += 12) {
+      for (let x = -24; x <= w + 24; x += 12) {
         const t = (x / w) * Math.PI * 2;
         const topWave = Math.sin(t * 3 + i * 1.4) * 5.5 + Math.cos(t * 7 - i) * 2.5;
-        if (x === 0) ctx.moveTo(x, y0 + topWave);
+        if (x === -24) ctx.moveTo(x, y0 + topWave);
         else ctx.lineTo(x, y0 + topWave);
       }
-      for (let x = w; x >= 0; x -= 12) {
+      for (let x = w + 24; x >= -24; x -= 12) {
         const t = (x / w) * Math.PI * 2;
         const botWave = Math.sin(t * 4 + i * 2.1) * 5.0 + Math.cos(t * 6 + i) * 2.5;
         ctx.lineTo(x, y0 + bandH + botWave);
@@ -440,21 +440,21 @@ export function createCrepeStackMaterials(crepeHex = '#EBD39C', creamHex = '#F9E
     sbctx.lineWidth = Math.max(4, step * 0.38);
     sbctx.beginPath();
     const phase = rand() * Math.PI * 2;
-    for (let x = 0; x <= sw; x += 16) {
+    for (let x = -48; x <= sw + 48; x += 12) {
       const y = baseY + Math.sin((x / sw) * Math.PI * 10 + phase) * 3.5 + Math.sin((x / sw) * Math.PI * 22 + i) * 1.5;
-      if (x === 0) { sctx.moveTo(x, y); sbctx.moveTo(x, y); }
+      if (x === -48) { sctx.moveTo(x, y); sbctx.moveTo(x, y); }
       else { sctx.lineTo(x, y); sbctx.lineTo(x, y); }
     }
     sctx.stroke();
     sbctx.stroke();
 
-    // subtle shadow crease under each crepe sheet
+    // subtle shadow crease under each crepe sheet (100% seamless across 0..sw!)
     sctx.strokeStyle = 'rgba(110,72,28,0.28)';
     sctx.lineWidth = 2;
     sctx.beginPath();
-    for (let x = 0; x <= sw; x += 16) {
+    for (let x = -48; x <= sw + 48; x += 12) {
       const y = baseY + step * 0.24 + Math.sin((x / sw) * Math.PI * 10 + phase) * 3.5;
-      if (x === 0) sctx.moveTo(x, y);
+      if (x === -48) sctx.moveTo(x, y);
       else sctx.lineTo(x, y);
     }
     sctx.stroke();
@@ -693,46 +693,173 @@ export function createFruitCutTexture(type) {
       ctx.fill();
     }
   } else if (type === 'durian_flesh') {
-    // Rich creamy fibrous Musang King durian pulp texture
-    const g = ctx.createLinearGradient(0, 0, 512, 512);
-    g.addColorStop(0, '#F3D268');
-    g.addColorStop(0.5, '#FBE28A');
-    g.addColorStop(1, '#E6BC4C');
+    // Rich creamy hand-spread Musang King durian flesh frosting with organic fibrous spatula swirls!
+    const g = ctx.createRadialGradient(256, 256, 24, 256, 256, 252);
+    g.addColorStop(0, '#FBE592');
+    g.addColorStop(0.55, '#F4D164');
+    g.addColorStop(0.88, '#E6BC44');
+    g.addColorStop(1, '#D8A832');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 900; i++) {
-      const x = rand() * 512, y = rand() * 512, len = 25 + rand() * 85;
-      ctx.strokeStyle = rand() > 0.5 ? 'rgba(255,250,220,0.34)' : 'rgba(188,136,28,0.22)';
-      ctx.lineWidth = 1.4 + rand() * 2.6;
+    // Creamy swirling spatula smear ridges + silky durian flesh fibers
+    for (let i = 0; i < 65; i++) {
+      const rad = 28 + (i / 65) * 215;
+      const a0 = rand() * Math.PI * 2;
+      const span = 0.6 + rand() * 1.8;
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,252,226,0.34)' : 'rgba(182,128,22,0.18)';
+      ctx.lineWidth = 5 + rand() * 9;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(256 + (rand() - 0.5) * 16, 256 + (rand() - 0.5) * 16, rad, a0, a0 + span);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 1100; i++) {
+      const x = rand() * 512, y = rand() * 512, len = 18 + rand() * 55;
+      const ang = Math.atan2(y - 256, x - 256) + Math.PI / 2 + (rand() - 0.5) * 0.6;
+      ctx.strokeStyle = rand() > 0.45 ? 'rgba(255,250,218,0.32)' : 'rgba(180,124,20,0.20)';
+      ctx.lineWidth = 1.2 + rand() * 2.2;
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.quadraticCurveTo(x + len * 0.5, y + (rand() - 0.5) * 14, x + len, y + (rand() - 0.5) * 18);
+      ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
       ctx.stroke();
     }
   } else if (type === 'mango_flesh') {
-    // Authentic warm golden Tainong ripe mango flesh with prominent juicy parallel fibers (zero neon plastic!)
+    // V7-R2 Lush juicy Tainong golden-amber mango flesh (vibrant warm mango glow + delicate fine translucent fibers, ZERO harsh dark croissant stripes!)
     const g = ctx.createLinearGradient(0, 0, 512, 512);
-    g.addColorStop(0, '#DE840C');
-    g.addColorStop(0.38, '#F6A91A');
-    g.addColorStop(0.75, '#FFC236');
-    g.addColorStop(1, '#D67B0A');
+    g.addColorStop(0, '#EA9210');
+    g.addColorStop(0.30, '#FAB422');
+    g.addColorStop(0.62, '#FFCA3C');
+    g.addColorStop(0.88, '#F6A81A');
+    g.addColorStop(1, '#E48B0E');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 620; i++) {
+    // Soft juicy ripening translucency mottling
+    for (let i = 0; i < 200; i++) {
+      const r = 18 + rand() * 52;
+      ctx.fillStyle = rand() > 0.48 ? 'rgba(255, 232, 118, 0.16)' : 'rgba(226, 122, 12, 0.10)';
+      ctx.beginPath();
+      ctx.arc(rand() * 512, rand() * 512, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Delicate silky translucent mango fibers (subtle, natural, appetizing!)
+    for (let i = 0; i < 650; i++) {
       const x = rand() * 512;
       const y = rand() * 512;
-      const len = 45 + rand() * 140;
-      ctx.strokeStyle = rand() > 0.42 ? 'rgba(255, 242, 182, 0.30)' : 'rgba(198, 96, 8, 0.22)';
-      ctx.lineWidth = 1.1 + rand() * 2.2;
+      const len = 32 + rand() * 110;
+      const curve = (rand() - 0.5) * 10;
+      ctx.strokeStyle = rand() > 0.42 ? 'rgba(255, 246, 198, 0.24)' : 'rgba(218, 118, 12, 0.13)';
+      ctx.lineWidth = 0.9 + rand() * 1.6;
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.quadraticCurveTo(x + len * 0.5, y + (rand() - 0.5) * 10, x + len, y + (rand() - 0.5) * 12);
+      ctx.quadraticCurveTo(x + curve, y + len * 0.5, x + curve * 1.3, y + len);
       ctx.stroke();
     }
-    for (let i = 0; i < 850; i++) {
-      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,248,200,0.14)' : 'rgba(186,88,6,0.12)';
+    // Fine glistening cellular juice micro-shimmer
+    for (let i = 0; i < 1200; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,252,220,0.16)' : 'rgba(210,108,8,0.08)';
       ctx.beginPath();
-      ctx.arc(rand() * 512, rand() * 512, 1.2 + rand() * 3.2, 0, Math.PI * 2);
+      ctx.arc(rand() * 512, rand() * 512, 1.0 + rand() * 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (type === 'rose_petal') {
+    // V7 Botanical velvety garden rose petal shading map (multiplies cleanly with any rose hue: deep lush heart -> soft creamy blush ruffled lip + delicate radiating veins!)
+    const g = ctx.createLinearGradient(0, 512, 0, 0);
+    g.addColorStop(0.0, '#A66C78');
+    g.addColorStop(0.24, '#CFA0AC');
+    g.addColorStop(0.58, '#EFE2E6');
+    g.addColorStop(0.86, '#FBF3F5');
+    g.addColorStop(1.0, '#FFFDFD');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    // Subtle velvety petal surface micro-grain
+    for (let i = 0; i < 1800; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(120,60,78,0.06)';
+      ctx.beginPath();
+      ctx.arc(rand() * 512, rand() * 512, 1.5 + rand() * 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Delicate radiating organic botanical petal veins fanning from claw base to ruffled tip
+    for (let i = 0; i < 42; i++) {
+      const spread = ((i / 41) - 0.5) * 2.0;
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(130,68,86,0.15)' : 'rgba(255,248,250,0.22)';
+      ctx.lineWidth = 1.2 + rand() * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(256 + spread * 48, 512);
+      ctx.quadraticCurveTo(256 + spread * 185, 290, 256 + spread * 250, 12);
+      ctx.stroke();
+    }
+  } else if (type === 'toasted_coconut_chip') {
+    // V7 Authentic curved crispy toasted coconut flake: snowy coconut flesh grading to golden-caramel roasted rim!
+    ctx.fillStyle = '#B86E28';
+    ctx.fillRect(0, 0, 512, 512);
+    const g = ctx.createRadialGradient(256, 260, 40, 256, 256, 252);
+    g.addColorStop(0.0, '#FFFDF8');
+    g.addColorStop(0.52, '#FAF1E2');
+    g.addColorStop(0.76, '#E8C592');
+    g.addColorStop(0.90, '#C8843B');
+    g.addColorStop(1.0, '#8E4D1B');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    // Fine fibrous longitudinal coconut meat striations & toasted speckles
+    for (let i = 0; i < 750; i++) {
+      const x = rand() * 512, y = rand() * 512, len = 35 + rand() * 110;
+      ctx.strokeStyle = rand() > 0.45 ? 'rgba(255,255,252,0.34)' : 'rgba(148,88,32,0.16)';
+      ctx.lineWidth = 1.0 + rand() * 2.0;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + len, y + (rand() - 0.5) * 10);
+      ctx.stroke();
+    }
+    // Crisp toasted golden-brown edge mottling along top & bottom edges
+    for (let i = 0; i < 240; i++) {
+      const edgeY = rand() > 0.5 ? rand() * 72 : 440 + rand() * 72;
+      ctx.fillStyle = rand() > 0.4 ? 'rgba(142, 74, 22, 0.28)' : 'rgba(196, 118, 44, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(rand() * 512, edgeY, 10 + rand() * 28, 6 + rand() * 16, (rand() - 0.5) * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (type === 'lychee_flesh') {
+    // V7 Translucent dewy pearlescent peeled fresh lychee flesh (subtle fibrous warm cream-blush depth!)
+    const g = ctx.createRadialGradient(256, 240, 20, 256, 256, 256);
+    g.addColorStop(0, '#FFFDF9');
+    g.addColorStop(0.55, '#F5ECE0');
+    g.addColorStop(0.88, '#E6D6C6');
+    g.addColorStop(1, '#D8C2B2');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 600; i++) {
+      ctx.strokeStyle = rand() > 0.5 ? 'rgba(255,255,255,0.28)' : 'rgba(182,152,130,0.14)';
+      ctx.lineWidth = 1.2 + rand() * 2.0;
+      const x = rand() * 512, y = rand() * 512;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + 18, y + 14, x + 36, y + (rand() - 0.5) * 18);
+      ctx.stroke();
+    }
+  } else if (type === 'ladyfinger_biscuit') {
+    // V7 Golden baked Savoiardi ladyfinger biscuit with airy sponge pores & crispy cracked powdered-sugar crust!
+    const g = ctx.createLinearGradient(0, 0, 512, 0);
+    g.addColorStop(0.0, '#C28946');
+    g.addColorStop(0.18, '#DCA866');
+    g.addColorStop(0.50, '#EBC58A');
+    g.addColorStop(0.82, '#DCA866');
+    g.addColorStop(1.0, '#C28946');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    // Airy baked sponge pores
+    for (let i = 0; i < 1600; i++) {
+      ctx.fillStyle = rand() > 0.45 ? 'rgba(116,66,22,0.18)' : 'rgba(255,244,218,0.22)';
+      ctx.beginPath();
+      ctx.arc(rand() * 512, rand() * 512, 1.2 + rand() * 3.0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Crisp white powdered-sugar baked crackle dusting along front face
+    for (let i = 0; i < 1100; i++) {
+      const x = 90 + rand() * 332;
+      const y = 24 + rand() * 464;
+      ctx.fillStyle = 'rgba(255, 252, 244, 0.34)';
+      ctx.beginPath();
+      ctx.arc(x, y, 1.5 + rand() * 5.2, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (type === 'muscat_cut') {
@@ -916,14 +1043,33 @@ export function createFruitBumpTexture(type) {
     }
   } else if (type === 'mango_flesh' || type === 'melon') {
     const rand = seededRand(type.length * 101);
-    for (let i = 0; i < 480; i++) {
-      ctx.strokeStyle = rand() > 0.5 ? 'rgba(190,190,190,0.32)' : 'rgba(70,70,70,0.30)';
-      ctx.lineWidth = 1.5;
+    for (let i = 0; i < 680; i++) {
+      ctx.strokeStyle = rand() > 0.5 ? 'rgba(198,198,198,0.36)' : 'rgba(64,64,64,0.34)';
+      ctx.lineWidth = 1.4;
       const x = rand() * 256, y = rand() * 256;
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(x + 18 + rand() * 34, y + (rand() - 0.5) * 8);
+      ctx.lineTo(x + (rand() - 0.5) * 8, y + 20 + rand() * 40);
       ctx.stroke();
+    }
+  } else if (type === 'rose_petal') {
+    // Delicate radiating rose petal vein micro-relief bump map
+    for (let i = 0; i < 36; i++) {
+      const spread = ((i / 35) - 0.5) * 2.0;
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(175,175,175,0.42)' : 'rgba(95,95,95,0.34)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(128 + spread * 24, 256);
+      ctx.quadraticCurveTo(128 + spread * 92, 145, 128 + spread * 124, 6);
+      ctx.stroke();
+    }
+  } else if (type === 'ladyfinger_biscuit' || type === 'durian_flesh' || type === 'toasted_coconut_chip') {
+    const rand = seededRand(type.length * 223);
+    for (let i = 0; i < 950; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(195,195,195,0.38)' : 'rgba(62,62,62,0.38)';
+      ctx.beginPath();
+      ctx.arc(rand() * 256, rand() * 256, 1.2 + rand() * 3.2, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
   const tex = finalizeTex(c, 1, 1, false);

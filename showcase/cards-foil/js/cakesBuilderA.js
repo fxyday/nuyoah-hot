@@ -33,6 +33,7 @@ import {
   addCrumbleRim,
   addMochiBall,
   addTaroRibbons,
+  addTaroMochiNest,
   addDurianFleshMound,
   addMontBlancStrands,
   addCandiedChestnut,
@@ -154,16 +155,16 @@ export function buildCakeA(id) {
       return g;
     }
 
-    // 05. 猫山王榴莲千层蛋糕（连续 3D 波浪褶皱千层皮 + 手挤纤维感猫山王榴莲肉簇！）
+    // 05. 猫山王榴莲千层蛋糕（连续 3D 无缝波浪千层皮 + 均匀手抹猫山王榴莲肉抹面！）
     case 'c05_durian_crepe': {
       const { sideMat, topMat } = createCrepeStackMaterials('#E8CF92', '#F8E8AA', '#B87A34', 16);
       makeCylinderCake(g, R, H * 0.96, sideMat, topMat, { kind: 'crepe', layers: 16 });
       const yT = H * 0.96;
-      addPipedRosetteRing(g, R * 0.81, yT, 16, 0xFFF9E6, 1.04);
-      // Textured hand-piped fibrous Musang King durian flesh swirls (ZERO smooth yellow lump!)
-      addDurianFleshMound(g, yT, 0.50);
-      addMintLeaf(g, 0.08, yT + 0.19, 0.05, 1.15, 0.4);
-      addMintLeaf(g, -0.09, yT + 0.18, -0.03, 1.05, 2.7);
+      addPipedRosetteRing(g, R * 0.82, yT, 16, 0xFFF9E6, 1.04);
+      // Evenly hand-spread creamy wavy Musang King durian flesh frosting mound (matches cake-v2-05.jpg!)
+      addDurianFleshMound(g, yT, 0.58);
+      addMintLeaf(g, 0.04, yT + 0.135, 0.04, 1.18, 0.45);
+      addMintLeaf(g, -0.05, yT + 0.132, -0.03, 1.05, 2.75);
       return g;
     }
 
@@ -196,54 +197,93 @@ export function buildCakeA(id) {
       return g;
     }
 
-    // 07. 芋泥肉松麻薯奶油蛋糕（双层手挤波浪芋泥 + 软糯扑粉小麻薯 + 饱满肉松围边！）
+    // 07. 芋泥肉松麻薯奶油蛋糕（中间高凸弯折芋泥丝带 + 紫芋泥巢托举扑粉白麻薯 + 海苔肉松围边！）
     case 'c07_taro_mochi': {
       const side = createButtercreamMaterial('#CBB2CF', { roughness: 0.54 });
       const top = createButtercreamMaterial('#D3BCD6', { roughness: 0.50 });
       makeCylinderCake(g, R, H, side, top, { kind: 'frosted' });
       addCrumbleRim(g, R, 0.02, 0.34, [0xD69A4C, 0xBC7E34, 0xE6B468, 0x324B2C], 240);
-      addTaroRibbons(g, H, 0.50, 0xB892C4);
+      // Prominent S-folded pleated purple taro puree ribbons across center (matches user Image 2!)
+      addTaroRibbons(g, H, 0.42, 0xB68EC4);
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
-        // Dainty soft flour-dusted hand-pinched mochi cushions nestled neatly with crisp star-tip rosettes (ZERO giant white eggs!)
-        addMochiBall(g, Math.cos(a) * R * 0.64, H, Math.sin(a) * R * 0.64, 0.092, 0xFAF6EE);
+        const mx = Math.cos(a) * R * 0.68;
+        const mz = Math.sin(a) * R * 0.68;
+        // Coiled ribbed purple taro nest cradling each soft flour-dusted mochi cushion!
+        addTaroMochiNest(g, mx, H, mz, 0xB68EC4);
+        addMochiBall(g, mx, H + 0.024, mz, 0.098, 0xFAF6EE);
         const a2 = a + Math.PI / 8;
-        addPipedRosette(g, Math.cos(a2) * R * 0.78, H, Math.sin(a2) * R * 0.78, 0xFFFBF0, 1.02);
+        addPipedRosette(g, Math.cos(a2) * R * 0.80, H, Math.sin(a2) * R * 0.80, 0xFFFBF0, 1.06);
       }
       return g;
     }
 
-    // 08. 生椰拿铁厚乳可可蛋糕
+    // 08. 生椰拿铁厚乳可可蛋糕（轻盈弯曲烤椰片堆叠 + 奶白晶莹椰果冻 + 雕刻咖啡豆！）
     case 'c08_coconut_latte': {
-      const side = createButtercreamMaterial('#E5D2BC', { roughness: 0.48 });
-      const top = createButtercreamMaterial('#E8D7C3', { roughness: 0.44 });
+      const side = createButtercreamMaterial('#DFCAB2', { roughness: 0.48 });
+      const top = createButtercreamMaterial('#E6D4BE', { roughness: 0.44 });
       makeCylinderCake(g, R, H, side, top, { kind: 'frosted' });
-      addCrumbleRim(g, R, 0.02, 0.24, [0xF6E8D0, 0xD69E58, 0xB87A38, 0xFFFBF2], 200);
-      addGanacheDripSkirt(g, R, H, 0.32, 0x542D1C, { roughness: 0.15, count: 22 });
-      addPipedRosetteRing(g, R * 0.82, H + 0.02, 16, 0xFFFBF2, 1.04);
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2;
-        addToastedCoconutChip(g, Math.cos(a) * 0.48, H + 0.10, Math.sin(a) * 0.48, 1.16, -a + Math.PI / 2, 0.30);
-      }
-      // Softly rounded translucent coconut milk jelly pillows (ZERO sharp BoxGeometry Lego blocks!)
-      const cocoMat = sMat(0xFFFDF8, { roughness: 0.16, clearcoat: 0.86, transparent: true, opacity: 0.90 });
+      addCrumbleRim(g, R, 0.02, 0.24, [0xF6E8D0, 0xD69E58, 0xB87A38, 0xFFFBF2], 210);
+      addGanacheDripSkirt(g, R, H, 0.32, 0x522B1A, { roughness: 0.14, count: 22 });
+      // Bright creamy coconut-latte foam swirl bed inside the drip rim (matches cake-v2-08.jpg!)
+      const foamBed = new THREE.Mesh(
+        new THREE.CylinderGeometry(R * 0.78, R * 0.80, 0.032, 42),
+        createButtercreamMaterial('#F8EFE2', { roughness: 0.46 })
+      );
+      foamBed.position.y = H + 0.024;
+      foamBed.receiveShadow = true;
+      g.add(foamBed);
+      addPipedRosetteRing(g, R * 0.81, H + 0.028, 16, 0xFFFBF2, 1.06);
+
+      // Natural layered cluster of 14 thin curved golden-edged toasted coconut flakes in center!
+      const chipSpots = [
+        [0.0, 0.055, 0.02, 1.15, 0.2, 0.26],
+        [0.14, 0.068, 0.08, 1.08, 1.1, 0.42],
+        [-0.14, 0.062, 0.10, 1.10, -0.8, 0.36],
+        [0.06, 0.088, -0.10, 1.05, 2.2, 0.52],
+        [-0.12, 0.082, -0.12, 1.08, -2.1, 0.48],
+        [0.24, 0.052, -0.04, 1.02, 0.7, 0.34],
+        [-0.25, 0.052, -0.02, 1.04, 2.5, 0.32],
+        [0.04, 0.105, 0.12, 0.98, 1.6, 0.58],
+        [-0.04, 0.112, -0.02, 1.02, -0.4, 0.62],
+        [0.18, 0.054, 0.22, 0.96, -1.2, 0.30],
+        [-0.18, 0.054, 0.22, 0.98, 1.4, 0.28],
+        [0.16, 0.054, -0.22, 0.96, 2.8, 0.34],
+        [-0.16, 0.054, -0.22, 0.96, -2.7, 0.30],
+        [0.0, 0.054, 0.28, 0.95, 0.5, 0.25]
+      ];
+      chipSpots.forEach(([cx, cy, cz, sc, ry, tl]) => {
+        addToastedCoconutChip(g, cx, H + cy, cz, sc, ry, tl);
+      });
+
+      // 5 translucent milky-pearl soft-beveled nata-de-coco coconut jelly cubes (matches cake-v2-08.jpg!)
+      const jShape = new THREE.Shape();
+      const jw = 0.046;
+      jShape.moveTo(-jw + 0.012, -jw);
+      jShape.lineTo(jw - 0.012, -jw); jShape.quadraticCurveTo(jw, -jw, jw, -jw + 0.012);
+      jShape.lineTo(jw, jw - 0.012); jShape.quadraticCurveTo(jw, jw, jw - 0.012, jw);
+      jShape.lineTo(-jw + 0.012, jw); jShape.quadraticCurveTo(-jw, jw, -jw, jw - 0.012);
+      jShape.lineTo(-jw, -jw + 0.012); jShape.quadraticCurveTo(-jw, -jw, -jw + 0.012, -jw);
+      const jellyGeo = new THREE.ExtrudeGeometry(jShape, { depth: 0.068, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.010, bevelSegments: 3 });
+      jellyGeo.center();
+      const jellyMat = sMat(0xF6F2EB, { roughness: 0.16, clearcoat: 0.72, clearcoatRoughness: 0.18, transparent: true, opacity: 0.80 });
       for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2 + 0.2;
-        const cb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 10), cocoMat);
-        cb.scale.set(1.15, 0.68, 0.95);
-        cb.position.set(Math.cos(a) * 0.22, H + 0.055, Math.sin(a) * 0.22);
-        cb.rotation.y = a;
-        cb.castShadow = true;
-        g.add(cb);
+        const a = (i / 5) * Math.PI * 2 + 0.35;
+        const jb = new THREE.Mesh(jellyGeo, jellyMat);
+        jb.position.set(Math.cos(a) * 0.36, H + 0.072, Math.sin(a) * 0.36);
+        jb.rotation.set(0.08 * (i % 2 ? 1 : -1), a + 0.4, 0.06);
+        jb.castShadow = true;
+        g.add(jb);
       }
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * Math.PI * 2 + 0.4;
-        addCoffeeBean(g, Math.cos(a) * 0.36, H + 0.05, Math.sin(a) * 0.36, 1.25, a);
+      // 5 authentic carved dark roasted espresso beans nestled around perimeter!
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + 0.98;
+        addCoffeeBean(g, Math.cos(a) * 0.44, H + 0.046, Math.sin(a) * 0.44, 1.32, a + 0.5);
       }
       return g;
     }
 
-    // 09. 意式经典手指饼干提拉米苏
+    // 09. 意式经典手指饼干提拉米苏（紧实肩并肩胖手指饼干围边 + 丝绒可可穹顶！）
     case 'c09_tiramisu': {
       const side = createButtercreamMaterial('#F6EEDB', { roughness: 0.5 });
       const top = new THREE.MeshStandardMaterial({ map: createFruitCutTexture('cocoa_top'), roughness: 0.86 });
@@ -255,11 +295,11 @@ export function buildCakeA(id) {
       cocoaDome.scale.set(1, 0.26, 1);
       cocoaDome.position.y = tH - 0.13;
       g.add(cocoaDome);
-      addLadyfingerRing(g, tR, tH + 0.05, 24, 0xE9DAC2);
+      addLadyfingerRing(g, tR, tH + 0.05, 22, 0xE9DAC2);
       addPipedRosetteRing(g, tR * 0.78, tH, 16, 0xFFFBF0, 0.98);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + 0.25;
-        addCoffeeBean(g, Math.cos(a) * tR * 0.76, tH + 0.11, Math.sin(a) * tR * 0.76, 1.15, a);
+        addCoffeeBean(g, Math.cos(a) * tR * 0.76, tH + 0.11, Math.sin(a) * tR * 0.76, 1.18, a);
       }
       return g;
     }
@@ -287,23 +327,52 @@ export function buildCakeA(id) {
       return g;
     }
 
-    // 11. 开心果树莓奶油蛋糕
+    // 11. 开心果树莓奶油蛋糕（外圈单环 8 颗树莓 + 中央留空满铺烘焙开心果碎与开心果酱淋丝！）
     case 'c11_pistachio': {
       const side = createButtercreamMaterial('#B5C690', { roughness: 0.50 });
       const top = createButtercreamMaterial('#BCCB99', { roughness: 0.48 });
       makeCylinderCake(g, R, H, side, top, { kind: 'frosted' });
       addCrumbleRim(g, R, 0.02, 0.24, [0x7EA444, 0xA8C662, 0x628032, 0xC8A86B], 210);
       addPipedRosetteRing(g, R * 0.82, H, 16, 0xC9D7A8, 1.05);
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        addRaspberry(g, Math.cos(a) * R * 0.52, H, Math.sin(a) * R * 0.52, 1.28);
+      // Clean single outer ring of 8 plump velvety ruby raspberries (leaving center open per cake-v2-11.jpg & user feedback!)
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.20;
+        addRaspberry(g, Math.cos(a) * R * 0.60, H, Math.sin(a) * R * 0.60, 1.26);
       }
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + 0.35;
-        addRaspberry(g, Math.cos(a) * 0.22, H + 0.03, Math.sin(a) * 0.22, 1.22);
+      // Open center: glossy roasted pistachio-paste zigzag drizzle + abundant chopped roasted pistachio nut fragments!
+      const sauceMat = sMat(0x7FA338, { roughness: 0.20, clearcoat: 0.64 });
+      const drizzlePts = [];
+      for (let i = 0; i <= 44; i++) {
+        const t = i / 44;
+        const zz = -0.34 + t * 0.68;
+        const env = Math.sqrt(Math.max(0.06, 1 - Math.pow((t - 0.5) * 1.88, 2)));
+        const xx = Math.sin(t * Math.PI * 6.0) * 0.34 * env;
+        drizzlePts.push(new THREE.Vector3(xx, H + 0.022, zz));
       }
-      addMintLeaf(g, 0.22, H + 0.04, -0.22, 1.05, 0.8);
-      addMintLeaf(g, -0.24, H + 0.04, 0.18, 1.05, 2.5);
+      const dCurve = new THREE.CatmullRomCurve3(drizzlePts);
+      const dMesh = new THREE.Mesh(new THREE.TubeGeometry(dCurve, 90, 0.015, 7, false), sauceMat);
+      dMesh.scale.set(1, 0.52, 1);
+      g.add(dMesh);
+
+      const nutMats = [
+        sMat(0x7FA83E, { roughness: 0.68 }),
+        sMat(0x9EC258, { roughness: 0.64 }),
+        sMat(0x5E7E2E, { roughness: 0.72 }),
+        sMat(0xC9A86A, { roughness: 0.66 })
+      ];
+      const nutGeo = new THREE.DodecahedronGeometry(0.025, 0);
+      for (let i = 0; i < 58; i++) {
+        const a = i * 2.39996;
+        const d = Math.sqrt((i + 0.5) / 58) * 0.38;
+        const n = new THREE.Mesh(nutGeo, nutMats[i % nutMats.length]);
+        n.scale.set(0.75 + (i % 4) * 0.24, 0.44 + (i % 3) * 0.16, 0.68 + ((i + 1) % 3) * 0.22);
+        n.position.set(Math.cos(a) * d, H + 0.014, Math.sin(a) * d);
+        n.rotation.set(i * 0.9, a, i * 1.3);
+        n.castShadow = true;
+        g.add(n);
+      }
+      addMintLeaf(g, 0.30, H + 0.04, -0.24, 1.12, 0.8);
+      addMintLeaf(g, -0.32, H + 0.04, 0.22, 1.10, 2.5);
       return g;
     }
 

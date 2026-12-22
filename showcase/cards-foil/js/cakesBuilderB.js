@@ -14,10 +14,12 @@ import {
   sMat,
   addPipedRosette,
   addPipedRosetteRing,
+  addTorchedMeringuePeak,
   addShellBorder,
   addGanacheDripSkirt,
   addStrawberryWhole,
   addStrawberryHalf,
+  addStrawberrySideSlice,
   addCherry,
   addMangoCube,
   addMangoSlice,
@@ -25,6 +27,8 @@ import {
   addBlueberry,
   addRaspberry,
   addFigWedge,
+  addPeachSlice,
+  addCaramelBiscuit,
   addCitrusSlice,
   addChocolateCurl,
   addCrumbleRim,
@@ -253,49 +257,42 @@ export function buildCakeB(id) {
       const side = createLayeredSideMaterial({ spongeHex: '#F0D8B4', creamHex: '#FDF0EE', fruitType: 'peach', layers: 3, nakedAmount: 0.62 });
       const top = createButtercreamMaterial('#FDECEB', { roughness: 0.44 });
       makeCylinderCake(g, R, H, side, top);
-      addPipedRosetteRing(g, R * 0.83, H, 16, 0xFFF7F5, 1.0);
-      // Fresh rosy-white sliced peach wedges arranged in a bloom
-      const peachMat = sMat(0xF9C6C2, { roughness: 0.24 });
-      const skinMat = sMat(0xEE8494, { roughness: 0.28 });
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2;
-        const sl = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 10, 0, Math.PI), i % 2 === 0 ? peachMat : skinMat);
-        sl.scale.set(1.25, 0.72, 0.35);
-        sl.position.set(Math.cos(a) * 0.38, H + 0.06, Math.sin(a) * 0.38);
-        sl.rotation.set(0.35, -a + Math.PI / 2, 0.2);
-        sl.castShadow = true;
-        g.add(sl);
+      addPipedRosetteRing(g, R * 0.84, H, 16, 0xFFF7F5, 1.02);
+      // Lush overlapping reclining white-peach wedges forming an appetizing rosy floral bloom!
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2;
+        addPeachSlice(g, Math.cos(a) * 0.46, H + 0.055, Math.sin(a) * 0.46, 1.22, -a + Math.PI / 2, 0.28);
       }
-      // Amber oolong tea jelly cubes in center
-      const teaMat = sMat(0xC97E34, { roughness: 0.10, transparent: true, opacity: 0.82 });
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2;
-        const j = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.082, 0.088), teaMat);
-        j.position.set(Math.cos(a) * 0.16, H + 0.05, Math.sin(a) * 0.16);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.35;
+        addPeachSlice(g, Math.cos(a) * 0.24, H + 0.095, Math.sin(a) * 0.24, 1.05, -a + Math.PI / 2, 0.22);
+      }
+      // Translucent amber oolong tea jelly cubes glistening in center
+      const teaMat = sMat(0xC97E34, { roughness: 0.10, clearcoat: 0.9, transparent: true, opacity: 0.84 });
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + 0.5;
+        const j = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.075, 0.088), teaMat);
+        j.position.set(Math.cos(a) * 0.12, H + 0.095, Math.sin(a) * 0.12);
         j.rotation.y = a;
         g.add(j);
       }
-      addMintLeaf(g, 0, H + 0.10, 0, 1.1, 0.4);
+      addMintLeaf(g, 0.04, H + 0.145, 0.06, 1.15, 0.4);
+      addMintLeaf(g, -0.06, H + 0.14, -0.04, 1.05, 2.8);
       return g;
     }
 
-    // 26. 海盐焦糖饼干奶油蛋糕（Lotus Biscoff）
+    // 26. 海盐肉桂焦糖饼干奶油蛋糕
     case 'c26_biscoff_lotus': {
       const side = createButtercreamMaterial('#EED8BA', { style: 'flecked', accentHex: '#9C5B24', roughness: 0.50 });
       const top = createButtercreamMaterial('#C27430', { roughness: 0.22 });
       makeCylinderCake(g, R, H, side, top);
       addCrumbleRim(g, R, 0.02, 0.20, [0xB66C2C, 0xCE8844, 0x8F4E1C], 150);
       addGanacheDripSkirt(g, R, H, 0.32, 0xB86624, { roughness: 0.16, count: 20 });
-      addPipedRosetteRing(g, R * 0.80, H + 0.02, 14, 0xF5E5CC, 1.0);
-      // 7 crisp rectangular caramelized cinnamon biscuits tucked around top
-      const bisMat = sMat(0xB5682A, { roughness: 0.62 });
+      addPipedRosetteRing(g, R * 0.80, H + 0.02, 14, 0xF5E5CC, 1.04);
+      // 7 beveled embossed caramelized cinnamon biscuits tucked gracefully around top!
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * Math.PI * 2;
-        const b = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.13, 0.024), bisMat);
-        b.position.set(Math.cos(a) * 0.54, H + 0.11, Math.sin(a) * 0.54);
-        b.rotation.set(0.24, -a + Math.PI / 2, 0.12);
-        b.castShadow = true;
-        g.add(b);
+        addCaramelBiscuit(g, Math.cos(a) * 0.54, H + 0.115, Math.sin(a) * 0.54, 1.08, -a + Math.PI / 2, -0.24);
       }
       return g;
     }
@@ -323,59 +320,96 @@ export function buildCakeB(id) {
       return g;
     }
 
-    // 28. 草莓拿破仑千层酥蛋糕
+    // 28. 草莓拿破仑千层酥蛋糕（C.R.A.F.T. 多层酥皮 + 真实 3D 侧边夹层草莓 + 饱满整颗/半颗顶草莓！）
     case 'c28_napoleon': {
-      const w = 1.46, d = 1.18;
-      const puffMat = createButtercreamMaterial('#D9A050', { style: 'flecked', accentHex: '#9A6020', roughness: 0.68 });
-      const custMat = createButtercreamMaterial('#FFF6D8', { roughness: 0.42 });
-      // 3 crisp golden puff-pastry slabs sandwiching 2 thick vanilla custard & strawberry layers
-      [0.08, 0.32, 0.56].forEach(yy => {
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.085, d), puffMat);
-        slab.position.y = yy;
-        slab.castShadow = true;
-        g.add(slab);
+      const w = 1.44, d = 1.16;
+      const puffMat1 = createButtercreamMaterial('#D9A04E', { style: 'flecked', accentHex: '#94581C', roughness: 0.66 });
+      const puffMat2 = createButtercreamMaterial('#E6B56A', { style: 'flecked', accentHex: '#A66828', roughness: 0.62 });
+      const custMat = createButtercreamMaterial('#FFF6D6', { roughness: 0.38 });
+      // 3 multi-layer caramelized flaky puff-pastry tiers (each composed of 3 staggered flaky pastry leaves!)
+      [0.06, 0.30, 0.54].forEach((yy, ti) => {
+        for (let lf = 0; lf < 3; lf++) {
+          const fw = w * (1.0 - (lf === 1 ? 0.015 : 0)) + (lf === 2 ? 0.02 : 0);
+          const fd = d * (1.0 - (lf === 1 ? 0.015 : 0)) + (lf === 2 ? 0.02 : 0);
+          const flake = new THREE.Mesh(new THREE.BoxGeometry(fw, 0.028, fd), lf % 2 === 0 ? puffMat1 : puffMat2);
+          flake.position.set((lf - 1) * 0.008, yy + (lf - 1) * 0.026, (lf % 2 ? 0.006 : -0.006));
+          flake.castShadow = true;
+          flake.receiveShadow = true;
+          g.add(flake);
+        }
+        // Subtle powdered sugar snow veil on top pastry slab
+        if (ti === 2) {
+          const sugar = new THREE.Mesh(
+            new THREE.BoxGeometry(w * 0.96, 0.006, d * 0.96),
+            sMat(0xFFFDF8, { roughness: 0.92, transparent: true, opacity: 0.42 })
+          );
+          sugar.position.y = yy + 0.044;
+          g.add(sugar);
+        }
       });
-      [0.20, 0.44].forEach(yy => {
-        const fill = new THREE.Mesh(new THREE.BoxGeometry(w * 0.94, 0.15, d * 0.94), custMat);
+      // 2 lush vanilla diplomat custard layers + piped cream bulbs + REAL 3D side strawberry slices peeking out!
+      [0.18, 0.42].forEach(yy => {
+        const fill = new THREE.Mesh(new THREE.BoxGeometry(w * 0.92, 0.145, d * 0.92), custMat);
         fill.position.y = yy;
         g.add(fill);
-        // Piped cream bulbs along sides
+        // Front & back sides: alternating lush piped custard bulbs & 3D sliced strawberries!
         for (let i = -3; i <= 3; i++) {
-          addPipedRosette(g, i * 0.20, yy - 0.05, d * 0.48, 0xFFF8E2, 0.72);
-          addPipedRosette(g, i * 0.20, yy - 0.05, -d * 0.48, 0xFFF8E2, 0.72);
+          const px = i * 0.20;
+          if (Math.abs(i) % 2 === 1) {
+            addStrawberrySideSlice(g, px, yy + 0.01, d * 0.48, 0, 0.78);
+            addStrawberrySideSlice(g, px, yy + 0.01, -d * 0.48, Math.PI, 0.78);
+          } else {
+            addPipedRosette(g, px, yy - 0.055, d * 0.47, 0xFFF8E2, 0.82);
+            addPipedRosette(g, px, yy - 0.055, -d * 0.47, 0xFFF8E2, 0.82);
+          }
+        }
+        // Left & right sides: alternating custard bulbs & 3D sliced strawberries!
+        for (let i = -2; i <= 2; i++) {
+          const pz = i * 0.22;
+          if (Math.abs(i) % 2 === 1) {
+            addStrawberrySideSlice(g, w * 0.48, yy + 0.01, pz, Math.PI / 2, 0.78);
+            addStrawberrySideSlice(g, -w * 0.48, yy + 0.01, pz, -Math.PI / 2, 0.78);
+          } else {
+            addPipedRosette(g, w * 0.47, yy - 0.055, pz, 0xFFF8E2, 0.82);
+            addPipedRosette(g, -w * 0.47, yy - 0.055, pz, 0xFFF8E2, 0.82);
+          }
         }
       });
       addPaperMountingTabs(g, 0.80);
-      // Top powdered sugar + piped custard swirls + fresh strawberries
+      // Generous top garnish: piped vanilla custard rosettes + plump watertight halved & whole strawberries + fresh mint!
+      const yTop = 0.585;
       for (let ix = -2; ix <= 2; ix++) {
         for (let iz = -1; iz <= 1; iz++) {
-          if ((ix + iz) % 2 === 0) addStrawberryHalf(g, ix * 0.24, 0.60, iz * 0.30, 1.1, ix * 0.4);
-          else addPipedRosette(g, ix * 0.24, 0.60, iz * 0.30, 0xFFFBF0, 0.92);
+          const tx = ix * 0.26, tz = iz * 0.34;
+          if ((ix + iz) % 2 === 0) {
+            if (iz === 0) addStrawberryWhole(g, tx, yTop, tz, 1.18, 0.14, ix * 0.6);
+            else addStrawberryHalf(g, tx, yTop, tz, 1.15, iz > 0 ? 0.2 : Math.PI - 0.2, 0.22);
+          } else {
+            addPipedRosette(g, tx, yTop, tz, 0xFFFBF0, 1.02);
+          }
         }
       }
+      addMintLeaf(g, 0.14, yTop + 0.06, 0.16, 1.08, 0.5);
+      addMintLeaf(g, -0.18, yTop + 0.06, 0.14, 1.02, 2.4);
       return g;
     }
 
-    // 29. 炙烤柠檬蛋白霜蛋糕
+    // 29. 炙烤柠檬蛋白霜蛋糕（无缝火焰焦糖渐变蛋白霜塔，零悬浮球！）
     case 'c29_lemon_meringue': {
       const side = createButtercreamMaterial('#F8ECAE', { roughness: 0.46 });
-      const top = createButtercreamMaterial('#F6DA52', { roughness: 0.24 });
+      const top = createButtercreamMaterial('#F6DA52', { roughness: 0.20 });
       makeCylinderCake(g, R, H, side, top);
-      addGanacheDripSkirt(g, R, H, 0.26, 0xF5D242, { roughness: 0.18, count: 18 });
-      // Torched meringue peaks (white base with warm toasted golden tips!)
+      addGanacheDripSkirt(g, R, H, 0.26, 0xF5D242, { roughness: 0.16, count: 18 });
+      // 14 seamless flame-torched golden-tipped meringue peaks!
       for (let i = 0; i < 14; i++) {
         const a = (i / 14) * Math.PI * 2;
-        addPipedRosette(g, Math.cos(a) * R * 0.74, H + 0.02, Math.sin(a) * R * 0.74, 0xFFFDF8, 1.25);
-        // Toasted caramel-kissed tip cap
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 6), sMat(0xCE8E3E, { roughness: 0.45 }));
-        tip.position.set(Math.cos(a) * R * 0.74, H + 0.18, Math.sin(a) * R * 0.74);
-        g.add(tip);
+        addTorchedMeringuePeak(g, Math.cos(a) * R * 0.76, H + 0.02, Math.sin(a) * R * 0.76, 1.24);
       }
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * Math.PI * 2 + 0.4;
-        addCitrusSlice(g, Math.cos(a) * 0.32, H + 0.06, Math.sin(a) * 0.32, 1.05, a, false);
+        addCitrusSlice(g, Math.cos(a) * 0.34, H + 0.065, Math.sin(a) * 0.34, 1.12, a, false);
       }
-      addMintLeaf(g, 0.04, H + 0.06, 0.06, 1.15, 0.5);
+      addMintLeaf(g, 0.04, H + 0.06, 0.12, 1.18, 0.5);
       return g;
     }
 
@@ -396,11 +430,15 @@ export function buildCakeB(id) {
       return g;
     }
 
-    // 31. 宇治抹茶草莓雪媚娘（全新替换爆款！）
+    // 31. 宇治抹茶草莓雪媚娘（半裸抹茶夹层 + 真实 3D 侧边草莓切片 + 顶饰饱满草莓雪媚娘！）
     case 'c31_matcha_daifuku': {
-      const side = createLayeredSideMaterial({ spongeHex: '#7A9F4E', creamHex: '#F7FBF0', fruitType: 'strawberry', layers: 3, nakedAmount: 0.52 });
+      const side = createLayeredSideMaterial({ spongeHex: '#7A9F4E', creamHex: '#F7FBF0', fruitType: 'none', layers: 3, nakedAmount: 0.52 });
       const top = new THREE.MeshStandardMaterial({ map: createFruitCutTexture('matcha_top'), roughness: 0.72 });
       makeCylinderCake(g, R, H, side, top);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        addStrawberrySideSlice(g, Math.cos(a) * (R + 0.008), H * 0.50, Math.sin(a) * (R + 0.008), -a + Math.PI / 2, 0.86);
+      }
       addPipedRosetteRing(g, R * 0.83, H, 16, 0xFFFDF8, 1.04);
       // Alternating plump glossy red strawberries & powdery white Japanese mochi daifuku balls!
       for (let i = 0; i < 6; i++) {

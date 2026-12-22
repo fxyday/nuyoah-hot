@@ -18,9 +18,11 @@ import {
   addGanacheDripSkirt,
   addStrawberryWhole,
   addStrawberryHalf,
+  addStrawberrySideSlice,
   addCherry,
   addMangoCube,
   addShineMuscatHalf,
+  addShineMuscatWhole,
   addBlueberry,
   addRaspberry,
   addFigWedge,
@@ -89,11 +91,16 @@ export function buildCakeA(id) {
       return g;
     }
 
-    // 02. 鲜草莓动物奶油蛋糕（山姆/好利来 No.1）
+    // 02. 鲜草莓动物奶油蛋糕（鲜果奶油 · 人气款）
     case 'c02_strawberry': {
-      const side = createLayeredSideMaterial({ spongeHex: '#ECCE8E', creamHex: '#FFFDF8', fruitType: 'strawberry', layers: 3, nakedAmount: 0.45 });
+      const side = createLayeredSideMaterial({ spongeHex: '#ECCE8E', creamHex: '#FFFDF8', fruitType: 'none', layers: 3, nakedAmount: 0.45 });
       const top = createButtercreamMaterial('#FFFDF8', { roughness: 0.46 });
       makeCylinderCake(g, R, H, side, top);
+      // Real 3D protruding strawberry cross-section slices embedded in middle cream band!
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        addStrawberrySideSlice(g, Math.cos(a) * (R + 0.008), H * 0.50, Math.sin(a) * (R + 0.008), -a + Math.PI / 2, 0.88);
+      }
       addPipedRosetteRing(g, R * 0.84, H, 16, 0xFFFDF8, 1.06);
       // Lush abundant crown of whole & halved glossy red strawberries
       for (let i = 0; i < 9; i++) {
@@ -113,11 +120,16 @@ export function buildCakeA(id) {
       return g;
     }
 
-    // 03. 鲜芒果动物奶油蛋糕（21cake/美团销冠）
+    // 03. 鲜芒果动物奶油蛋糕（台农鲜芒 · 经典款）
     case 'c03_mango': {
       const side = createLayeredSideMaterial({ spongeHex: '#F0D48C', creamHex: '#FFF9EC', fruitType: 'mango', layers: 3, nakedAmount: 0.48 });
       const top = createButtercreamMaterial('#FFF9EC', { roughness: 0.45 });
       makeCylinderCake(g, R, H, side, top);
+      // Real 3D beveled mango dice peeking along the side cream layer!
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        addMangoCube(g, Math.cos(a) * (R - 0.025), H * 0.50, Math.sin(a) * (R - 0.025), 0.105, 0.05, -a, 0.08);
+      }
       addPipedRosetteRing(g, R * 0.84, H, 16, 0xFFFBF0, 1.05);
       // Abundant glistening golden mound of freshly hand-diced ripe mango chunks (23 pieces!)
       const ring1 = 12, ring2 = 8;
@@ -178,25 +190,33 @@ export function buildCakeA(id) {
       return g;
     }
 
-    // 06. 海盐奥利奥咸奶油蛋糕
+    // 06. 海盐黑巧饼干咸奶油蛋糕
     case 'c06_oreo_seasalt': {
       const side = createButtercreamMaterial('#F6F1E7', { style: 'flecked', accentHex: '#2E201C', roughness: 0.50 });
       const top = createButtercreamMaterial('#F6F1E7', { style: 'flecked', accentHex: '#2E201C', roughness: 0.48 });
       makeCylinderCake(g, R, H, side, top);
       addCrumbleRim(g, R, 0.02, 0.18, [0x3A2922, 0x4E3930, 0x2D201B], 150);
       addGanacheDripSkirt(g, R, H, 0.34, 0x3C2016, { roughness: 0.13, count: 22 });
-      addPipedRosetteRing(g, R * 0.80, H + 0.02, 16, 0xFFFDF8, 1.02);
-      // 8 embossed dark sandwich cookies tucked at jaunty angles
+      // Crisp bright sea-salt cream dome inside the dark drip edge so embossed cookies pop clearly!
+      const creamBed = new THREE.Mesh(
+        new THREE.CylinderGeometry(R * 0.78, R * 0.80, 0.032, 40),
+        createButtercreamMaterial('#FAF6EE', { style: 'flecked', accentHex: '#3B2822', roughness: 0.44 })
+      );
+      creamBed.position.y = H + 0.028;
+      creamBed.receiveShadow = true;
+      g.add(creamBed);
+      addPipedRosetteRing(g, R * 0.79, H + 0.03, 16, 0xFFFDF8, 1.06);
+      // 8 bold embossed dark-cocoa sandwich cookies with crisp white creme filling tucked around top
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
-        addSandwichCookie(g, Math.cos(a) * R * 0.62, H + 0.13, Math.sin(a) * R * 0.62, 1.05, -a + Math.PI / 2, 0.18);
+        addSandwichCookie(g, Math.cos(a) * R * 0.58, H + 0.155, Math.sin(a) * R * 0.58, 1.18, -a + Math.PI / 2, -0.26);
       }
-      // Center cocoa cookie crumble mound
-      for (let i = 0; i < 45; i++) {
+      // Fine cocoa cookie crumble sprinkle cluster in center
+      for (let i = 0; i < 42; i++) {
         const a = i * 2.399;
-        const d = Math.sqrt(i / 45) * 0.36;
-        const c = new THREE.Mesh(new THREE.DodecahedronGeometry(0.024 + (i % 3) * 0.008, 0), sMat(0x281B16, { roughness: 0.82 }));
-        c.position.set(Math.cos(a) * d, H + 0.032, Math.sin(a) * d);
+        const d = Math.sqrt(i / 42) * 0.32;
+        const c = new THREE.Mesh(new THREE.DodecahedronGeometry(0.020 + (i % 3) * 0.007, 0), sMat(0x36241E, { roughness: 0.78 }));
+        c.position.set(Math.cos(a) * d, H + 0.048, Math.sin(a) * d);
         g.add(c);
       }
       return g;
@@ -389,28 +409,31 @@ export function buildCakeA(id) {
       return g;
     }
 
-    // 15. 晴王青提茉莉清茶奶油蛋糕
+    // 15. 晴王青提茉莉清茶奶油蛋糕（饱满透亮双层晴王青提宝石穹顶！）
     case 'c15_shine_muscat': {
       const side = createButtercreamMaterial('#FFFDF7', { roughness: 0.46 });
       const top = createButtercreamMaterial('#FFFDF7', { roughness: 0.44 });
       makeCylinderCake(g, R, H, side, top);
       addShellBorder(g, R * 0.98, 0.03, 24, 0xFFFBF0, 0.76);
       addPipedRosetteRing(g, R * 0.84, H, 16, 0xFFFBF0, 1.06);
-      // Glistening emerald rosette of peeled halved Shine Muscat grapes
+      // Lush brimming jewel dome of 24 overlapping halved & whole translucent Shine Muscat grapes!
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
-        addShineMuscatHalf(g, Math.cos(a) * 0.48, H + 0.075, Math.sin(a) * 0.48, 1.32, -a + Math.PI / 2, 0.36);
+        if (i % 3 === 0) addShineMuscatWhole(g, Math.cos(a) * 0.52, H + 0.01, Math.sin(a) * 0.52, 1.15, a);
+        else addShineMuscatHalf(g, Math.cos(a) * 0.50, H + 0.065, Math.sin(a) * 0.50, 1.32, -a + Math.PI / 2, -0.72);
       }
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * Math.PI * 2 + 0.3;
-        addShineMuscatHalf(g, Math.cos(a) * 0.23, H + 0.11, Math.sin(a) * 0.23, 1.28, -a + Math.PI / 2, 0.30);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.25;
+        if (i % 2 === 0) addShineMuscatHalf(g, Math.cos(a) * 0.29, H + 0.115, Math.sin(a) * 0.29, 1.28, -a + Math.PI / 2, -0.88);
+        else addShineMuscatWhole(g, Math.cos(a) * 0.28, H + 0.045, Math.sin(a) * 0.28, 1.12, a);
       }
-      addShineMuscatHalf(g, 0, H + 0.13, 0.04, 1.26, 0.4, 0.18);
-      addJasmineFlower(g, 0.26, H + 0.16, 0.20, 1.32);
-      addJasmineFlower(g, -0.28, H + 0.16, -0.08, 1.25);
-      addJasmineFlower(g, 0.04, H + 0.17, -0.30, 1.22);
-      addMintLeaf(g, -0.30, H + 0.14, 0.14, 1.0, 1.2);
-      addMintLeaf(g, 0.30, H + 0.14, -0.14, 1.0, 4.1);
+      addShineMuscatWhole(g, -0.07, H + 0.08, 0.08, 1.15, 0.5);
+      addShineMuscatHalf(g, 0.08, H + 0.14, 0.04, 1.24, 0.2, -1.05);
+      addJasmineFlower(g, 0.26, H + 0.17, 0.22, 1.32);
+      addJasmineFlower(g, -0.28, H + 0.17, -0.08, 1.26);
+      addJasmineFlower(g, 0.04, H + 0.18, -0.28, 1.24);
+      addMintLeaf(g, -0.32, H + 0.14, 0.16, 1.05, 1.2);
+      addMintLeaf(g, 0.30, H + 0.14, -0.14, 1.05, 4.1);
       return g;
     }
 

@@ -17,6 +17,7 @@ import {
   addGanacheDripSkirt,
   addStrawberryWhole,
   addStrawberryHalf,
+  addStrawberrySideSlice,
   addMangoCube,
   addBlueberry,
   addRaspberry,
@@ -32,6 +33,7 @@ import {
   addMintLeaf,
   addRosemarySprig,
   addHazelnut,
+  addWalnutHalf,
   addCoffeeBean,
   addGoldLeafFlake,
   addPaperMountingTabs
@@ -202,12 +204,12 @@ export function buildCakeC(id) {
       makeCylinderCake(g, R, H, side, top);
       addCrumbleRim(g, R, 0.02, 0.20, [0x9C6838, 0xB8824C, 0x7A4E28], 150);
       addPipedRosetteRing(g, R * 0.82, H, 14, 0xFFFBF2, 1.05);
-      // Roasted walnut halves perched on rosettes + cinnamon dusting
+      // Authentic butterfly twin-lobed roasted walnut halves perched on rosettes!
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * Math.PI * 2;
-        addHazelnut(g, Math.cos(a) * 0.58, H + 0.02, Math.sin(a) * 0.58, 1.25, false);
+        addWalnutHalf(g, Math.cos(a) * 0.58, H + 0.04, Math.sin(a) * 0.58, 1.25, -a + Math.PI / 2);
       }
-      addRosemarySprig(g, 0, H + 0.02, 0, 1.05, 0.6);
+      addRosemarySprig(g, 0, H + 0.02, 0.08, 1.08, 0.6);
       return g;
     }
 
@@ -221,25 +223,34 @@ export function buildCakeC(id) {
       addPipedRosetteRing(g, R * 0.80, H + 0.02, 14, 0xD8BC9E, 1.02);
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * Math.PI * 2;
-        addHazelnut(g, Math.cos(a) * 0.54, H + 0.03, Math.sin(a) * 0.54, 1.22, true);
-        addCoffeeBean(g, Math.cos(a + 0.45) * 0.38, H + 0.03, Math.sin(a + 0.45) * 0.38, 1.15, a);
+        addWalnutHalf(g, Math.cos(a) * 0.56, H + 0.05, Math.sin(a) * 0.56, 1.22, -a + Math.PI / 2);
+        addCoffeeBean(g, Math.cos(a + 0.45) * 0.38, H + 0.03, Math.sin(a + 0.45) * 0.38, 1.18, a);
       }
       return g;
     }
 
-    // 43. 法式杏仁草莓芙蕾杰（Fraisier）
+    // 43. 法式杏仁草莓芙蕾杰（Fraisier — 整圈真实 3D 立体草莓切片贴壁围边！）
     case 'c43_fraisier': {
-      const side = createLayeredSideMaterial({ spongeHex: '#EDD08E', creamHex: '#FCF0CA', fruitType: 'fraisier', layers: 2, nakedAmount: 0.05 });
-      const top = createButtercreamMaterial('#F6C6CE', { roughness: 0.38 });
+      const side = createLayeredSideMaterial({ spongeHex: '#EDD08E', creamHex: '#FCF0CA', fruitType: 'none', layers: 2, nakedAmount: 0.05 });
+      const top = createButtercreamMaterial('#F6C6CE', { roughness: 0.36 });
       makeCylinderCake(g, R, H * 0.92, side, top);
       const yT = H * 0.92;
-      addPipedRosetteRing(g, R * 0.82, yT, 16, 0xFFFBF2, 0.98);
+      // 18 unmistakable tightly aligned sculpted 3D heart-shaped strawberry slices lining the entire mousseline wall!
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        const sl = addStrawberrySideSlice(g, Math.cos(a) * (R + 0.010), yT * 0.49, Math.sin(a) * (R + 0.010), -a + Math.PI / 2, 1.24);
+        sl.scale.y *= 1.12;
+      }
+      addPipedRosetteRing(g, R * 0.82, yT, 16, 0xFFFBF2, 1.02);
+      // Lush crown of watertight halved & whole glossy strawberries + sculpted mint leaves
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
-        addStrawberryHalf(g, Math.cos(a) * 0.45, yT, Math.sin(a) * 0.45, 1.32, -a + Math.PI / 2);
+        if (i % 2 === 0) addStrawberryHalf(g, Math.cos(a) * 0.46, yT, Math.sin(a) * 0.46, 1.28, -a + Math.PI / 2, 0.22);
+        else addStrawberryWhole(g, Math.cos(a) * 0.46, yT, Math.sin(a) * 0.46, 1.24, 0.18, -a);
       }
-      addStrawberryWhole(g, 0, yT, 0.06, 1.34, 0.05, 0.3);
-      addMintLeaf(g, 0.16, yT + 0.05, 0.12, 1.08, 0.7);
+      addStrawberryWhole(g, 0, yT + 0.01, 0.10, 1.34, 0.08, 0.3);
+      addMintLeaf(g, 0.16, yT + 0.06, 0.18, 1.12, 0.6);
+      addMintLeaf(g, -0.18, yT + 0.06, 0.14, 1.05, 2.5);
       return g;
     }
 
@@ -343,11 +354,17 @@ export function buildCakeC(id) {
       return g;
     }
 
-    // 49. 芒果草莓双拼鲜果奶油（全新替换聚会双拼销冠！）
+    // 49. 芒果草莓双拼鲜果奶油（左右半边分别嵌入真实 3D 芒果块与 3D 草莓切片！）
     case 'c49_mango_berry_duo': {
-      const side = createLayeredSideMaterial({ spongeHex: '#EED08E', creamHex: '#FFFDF7', fruitType: 'strawberry', layers: 3, nakedAmount: 0.48 });
+      const side = createLayeredSideMaterial({ spongeHex: '#EED08E', creamHex: '#FFFDF7', fruitType: 'none', layers: 3, nakedAmount: 0.48 });
       const top = createButtercreamMaterial('#FFFDF7', { roughness: 0.45 });
       makeCylinderCake(g, R, H, side, top);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const cx = Math.cos(a), cz = Math.sin(a);
+        if (cx >= 0) addStrawberrySideSlice(g, cx * (R + 0.008), H * 0.50, cz * (R + 0.008), -a + Math.PI / 2, 0.88);
+        else addMangoCube(g, cx * (R - 0.025), H * 0.50, cz * (R - 0.025), 0.105, 0.05, -a, 0.08);
+      }
       addPipedRosetteRing(g, R * 0.84, H, 16, 0xFFFDF7, 1.06);
       // Center piped ivory cream divider splitting left (mango) & right (strawberry)
       for (let z = -3; z <= 3; z++) {

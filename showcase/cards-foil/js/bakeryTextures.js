@@ -228,20 +228,39 @@ export function createLayeredSideMaterial(opts = {}) {
           const cx = ((k + 0.5) / chunks) * w + (rand() - 0.5) * 18;
           const cy = y0 + bandH * 0.52;
           if (fruitType === 'strawberry' || fruitType === 'fraisier') {
-            const rx = fruitType === 'fraisier' ? 28 : 26;
-            const ry = fruitType === 'fraisier' ? bandH * 0.58 : bandH * 0.42;
-            ctx.fillStyle = '#C92530';
-            ctx.beginPath();
-            ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            // Authentic pointed heart-shaped strawberry cross-section (NEVER a flat concentric oval!)
+            const sw = fruitType === 'fraisier' ? 28 : 24;
+            const sh = fruitType === 'fraisier' ? bandH * 0.72 : bandH * 0.56;
+            const drawBerryPath = (scale) => {
+              const w2 = sw * scale, h2 = sh * scale;
+              ctx.beginPath();
+              ctx.moveTo(cx, cy - h2 * 0.85); // pointed tip upward
+              ctx.bezierCurveTo(cx + w2 * 0.95, cy - h2 * 0.25, cx + w2 * 1.05, cy + h2 * 0.65, cx, cy + h2 * 0.82);
+              ctx.bezierCurveTo(cx - w2 * 1.05, cy + h2 * 0.65, cx - w2 * 0.95, cy - h2 * 0.25, cx, cy - h2 * 0.85);
+              ctx.closePath();
+            };
+            ctx.fillStyle = '#B81624';
+            drawBerryPath(1.0);
             ctx.fill();
-            ctx.fillStyle = '#F7C6C8';
-            ctx.beginPath();
-            ctx.ellipse(cx, cy + 2, rx * 0.55, ry * 0.52, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#E03644';
+            drawBerryPath(0.84);
+            ctx.fill();
+            ctx.fillStyle = '#F7BCC0';
+            drawBerryPath(0.56);
             ctx.fill();
             ctx.fillStyle = '#FFF5F5';
-            ctx.beginPath();
-            ctx.ellipse(cx, cy + 2, rx * 0.25, ry * 0.28, 0, 0, Math.PI * 2);
+            drawBerryPath(0.28);
             ctx.fill();
+            // Delicate vascular rays
+            ctx.strokeStyle = 'rgba(255,245,245,0.55)';
+            ctx.lineWidth = 1.6;
+            for (let rv = 0; rv < 6; rv++) {
+              const ra = (rv / 6) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(cx + Math.cos(ra) * sw * 0.68, cy + Math.sin(ra) * sh * 0.52);
+              ctx.stroke();
+            }
           } else if (fruitType === 'mango') {
             ctx.fillStyle = '#F5A623';
             ctx.beginPath();
@@ -700,6 +719,25 @@ export function createFruitCutTexture(type) {
       ctx.arc(256 + Math.cos(a) * 180, 256 + Math.sin(a) * 180, 15, 0, Math.PI * 2);
       ctx.fill();
     }
+  } else if (type === 'torched_meringue') {
+    // Seamless vertical flame-torched white-to-golden-caramel meringue texture!
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, '#9E541A');
+    g.addColorStop(0.18, '#CC8032');
+    g.addColorStop(0.38, '#F2CE96');
+    g.addColorStop(0.58, '#FFF9EE');
+    g.addColorStop(1, '#FFFDF9');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+  } else if (type === 'peach_slice') {
+    // Rosy blush skin fading smoothly to creamy juicy white-peach flesh
+    const g = ctx.createLinearGradient(0, 0, 512, 0);
+    g.addColorStop(0, '#E8687C');
+    g.addColorStop(0.22, '#F7A4AE');
+    g.addColorStop(0.58, '#FCE0D8');
+    g.addColorStop(1, '#FFF5EC');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
   } else if (type === 'matcha_top' || type === 'cocoa_top' || type === 'sesame_top') {
     const mapCol = {
       matcha_top: ['#5D8436', '#466826', '#7DA44E'],

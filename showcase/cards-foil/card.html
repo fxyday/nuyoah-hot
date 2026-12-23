@@ -21,26 +21,36 @@
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html {
-      scroll-behavior: smooth;
-      scroll-snap-type: y proximity;
-      background: var(--bg-bottom);
-    }
-    body {
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
       background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-      background-attachment: fixed;
       color: var(--text);
       font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif;
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      transition: background 0.55s var(--ease), color 0.45s var(--ease);
     }
     .serif { font-family: "Didot", "Palatino Linotype", "Songti SC", "STSong", "Noto Serif SC", Georgia, serif; }
     .nums { font-variant-numeric: tabular-nums; }
 
+    /* STRICT 100% FULL-PAGE SNAP DECK (NEVER STOPS AT 1.5 PAGES!) */
+    .scroll-deck {
+      height: 100dvh;
+      height: 100svh;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-deck::-webkit-scrollbar { display: none; }
+
     /* Floating minimalist top-right music capsule + right-edge 8-page progress rail */
     .music-fab {
-      position: fixed; top: 16px; right: 16px; z-index: 60;
+      position: fixed; top: 14px; right: 14px; z-index: 60;
       display: inline-flex; align-items: center; gap: 7px;
       padding: 7px 14px; border-radius: 999px;
       background: var(--surface); backdrop-filter: blur(14px);
@@ -50,19 +60,15 @@
     }
     .music-fab:hover { border-color: var(--accent); }
     .music-fab .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
-    .music-fab .bars i {
-      width: 2px; height: 4px; background: var(--accent); border-radius: 2px;
-      transition: height 0.2s;
-    }
+    .music-fab .bars i { width: 2px; height: 4px; background: var(--accent); border-radius: 2px; }
     .music-fab.playing .bars i:nth-child(1) { animation: eq 0.7s infinite alternate ease-in-out; }
     .music-fab.playing .bars i:nth-child(2) { animation: eq 0.55s 0.15s infinite alternate ease-in-out; }
     .music-fab.playing .bars i:nth-child(3) { animation: eq 0.8s 0.3s infinite alternate ease-in-out; }
     @keyframes eq { from { height: 3px; } to { height: 11px; } }
 
     .page-rail {
-      position: fixed; right: 10px; top: 50%; transform: translateY(-50%);
-      z-index: 55; display: flex; flex-direction: column; gap: 8px;
-      padding: 6px 4px;
+      position: fixed; right: 9px; top: 50%; transform: translateY(-50%);
+      z-index: 55; display: flex; flex-direction: column; gap: 8px; padding: 6px 4px;
     }
     .rail-dot {
       width: 6px; height: 6px; border-radius: 99px; border: none; padding: 0;
@@ -71,60 +77,70 @@
     }
     .rail-dot.active { height: 18px; background: var(--accent); opacity: 1; }
 
-    /* Common 8-Page Full-Viewport Chapter Shell */
+    /* STRICT FULL-VIEWPORT CHAPTER SHELL */
     .chapter {
       position: relative;
+      height: 100dvh;
+      height: 100svh;
       min-height: 100svh;
       width: 100%;
       scroll-snap-align: start;
+      scroll-snap-stop: always;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 64px 24px 56px;
+      padding: 52px 22px 44px;
       overflow: hidden;
     }
     .chapter.locked-hide { display: none !important; }
     .chapter-inner {
       position: relative; z-index: 4;
-      width: 100%; max-width: 520px;
+      width: 100%; max-width: 500px;
       display: flex; flex-direction: column; align-items: center; text-align: center;
     }
     .chap-kicker {
-      font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 3.2px;
-      color: var(--accent); text-transform: uppercase; opacity: 0.9;
+      font-family: Georgia, serif; font-size: 10px; letter-spacing: 3.2px;
+      color: var(--accent); text-transform: uppercase; opacity: 0.88;
     }
     .chap-title {
-      font-size: clamp(21px, 5vw, 28px); font-weight: 400; letter-spacing: 2px;
-      margin-top: 8px; color: var(--text);
+      font-size: clamp(20px, 5vw, 27px); font-weight: 400; letter-spacing: 2px;
+      margin-top: 6px; color: var(--text);
     }
     .chap-sub {
-      font-size: 12.5px; color: var(--muted); line-height: 1.85; margin-top: 8px;
+      font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 6px;
     }
     .hairline {
-      width: 44px; height: 1px; background: var(--accent); opacity: 0.45; margin: 18px auto;
+      width: 44px; height: 1px; background: var(--accent); opacity: 0.45; margin: 16px auto;
     }
 
-    /* Jakub blur-stagger scroll entrance */
+    /* Jakub blur-stagger kinetic scroll entrance */
     .reveal {
-      opacity: 0; transform: translateY(20px); filter: blur(8px);
-      transition: opacity 0.9s var(--ease), transform 0.9s var(--ease), filter 0.9s var(--ease);
+      opacity: 0; transform: translateY(22px) scale(0.985); filter: blur(8px);
+      transition: opacity 0.85s var(--ease), transform 0.85s var(--ease), filter 0.85s var(--ease);
     }
-    .chapter.in-view .reveal { opacity: 1; transform: translateY(0); filter: blur(0); }
-    .chapter.in-view .reveal.d1 { transition-delay: 0.14s; }
-    .chapter.in-view .reveal.d2 { transition-delay: 0.30s; }
-    .chapter.in-view .reveal.d3 { transition-delay: 0.48s; }
-    .chapter.in-view .reveal.d4 { transition-delay: 0.66s; }
+    .chapter.in-view .reveal { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    .chapter.in-view .reveal.d1 { transition-delay: 0.12s; }
+    .chapter.in-view .reveal.d2 { transition-delay: 0.26s; }
+    .chapter.in-view .reveal.d3 { transition-delay: 0.42s; }
 
-    /* ---- PAGE 01: MECHANICAL FLIP-CLOCK COUNTDOWN ---- */
+    /* ---- PAGE 01: KINETIC 3D SPLIT-FLAP COUNTDOWN + FLOATING STARDUST ---- */
     .ambient-halo {
       position: absolute; inset: 0; pointer-events: none; z-index: 1;
       background: radial-gradient(circle at 50% 44%, var(--cake-glow) 0%, transparent 64%);
-      opacity: 0.48;
+      opacity: 0.46;
+      animation: breatheHalo 5.5s infinite ease-in-out;
     }
+    @keyframes breatheHalo {
+      0%, 100% { transform: scale(1); opacity: 0.42; }
+      50% { transform: scale(1.10); opacity: 0.62; }
+    }
+    #p1DustCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
     .flip-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
-      width: 100%; max-width: 400px; margin: 26px 0 20px;
+      width: 100%; max-width: 396px; margin: 24px 0 18px;
+      perspective: 900px;
     }
     .flip-card {
       position: relative; border-radius: 14px; padding: 18px 6px 14px;
@@ -132,119 +148,198 @@
       backdrop-filter: blur(12px);
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
       overflow: hidden;
+      transform-style: preserve-3d;
+      transition: border-color 0.35s, box-shadow 0.35s;
     }
     .flip-card::after {
       content: ""; position: absolute; left: 6px; right: 6px; top: 50%;
-      height: 1px; background: var(--border); opacity: 0.6;
+      height: 1px; background: var(--border); opacity: 0.65;
+    }
+    .flip-card.tick {
+      border-color: var(--accent);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.30), 0 0 18px var(--accent-soft);
     }
     .flip-num {
       font-family: Georgia, "Times New Roman", serif;
       font-size: clamp(28px, 7.5vw, 38px); font-weight: 400; color: var(--text);
       line-height: 1.05; display: block;
-      transition: transform 0.28s var(--ease), opacity 0.28s;
+      transform-origin: center center;
     }
-    .flip-card.tick .flip-num {
-      animation: flipPulse 0.42s var(--ease);
+    .flip-card.tick .flip-num { animation: flip3D 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes flip3D {
+      0%   { transform: rotateX(-78deg) translateY(-4px); opacity: 0.25; filter: blur(3px); }
+      55%  { transform: rotateX(12deg) translateY(1px); opacity: 1; filter: blur(0); }
+      100% { transform: rotateX(0deg) translateY(0); opacity: 1; filter: blur(0); }
     }
-    @keyframes flipPulse {
-      0% { transform: translateY(-6px) scaleY(0.84); opacity: 0.45; }
-      60% { transform: translateY(2px) scaleY(1.04); opacity: 1; }
-      100% { transform: translateY(0) scaleY(1); opacity: 1; }
-    }
-    .flip-lbl {
-      font-size: 9px; letter-spacing: 2px; color: var(--muted);
-      margin-top: 8px; text-transform: uppercase;
-    }
+    .flip-lbl { font-size: 9px; letter-spacing: 2px; color: var(--muted); margin-top: 8px; }
     .scroll-cue {
-      position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+      position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
       z-index: 5; font-size: 11px; letter-spacing: 2.2px; color: var(--accent);
-      opacity: 0.82; cursor: pointer; background: none; border: none;
-      animation: floatY 2.4s infinite ease-in-out;
+      opacity: 0.84; cursor: pointer; background: none; border: none;
+      animation: floatY 2.3s infinite ease-in-out;
     }
     @keyframes floatY { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }
 
-    /* ---- PAGE 02: 5 SELECTABLE HAPPY BIRTHDAY TITLE STYLES ---- */
-    .hb-hero { width: 100%; margin: 14px 0 6px; }
+    /* ---- PAGE 02: 5 SELECTABLE HAPPY BIRTHDAY STYLES + GOLDEN LIGHT-SWEEP ---- */
+    .hb-hero { width: 100%; margin: 12px 0 6px; position: relative; }
+    .hb-vogue-main, .hb-script-text, .hb-ori-cn, .hb-cin-line, .hb-gal-fg {
+      background: linear-gradient(110deg, var(--text) 32%, var(--accent) 50%, var(--text) 68%);
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldSweep 5.2s infinite ease-in-out;
+    }
+    @keyframes goldSweep {
+      0% { background-position: 110% 0; }
+      50% { background-position: -10% 0; }
+      100% { background-position: 110% 0; }
+    }
     .hb-vogue-main {
       font-family: "Didot", "Bodoni MT", "Palatino Linotype", Georgia, serif;
-      font-size: clamp(28px, 8vw, 46px); letter-spacing: 0.16em; font-weight: 400;
-      color: var(--text); line-height: 1.25;
-      text-shadow: 0 6px 26px var(--cake-glow);
+      font-size: clamp(28px, 8vw, 46px); letter-spacing: 0.16em; font-weight: 400; line-height: 1.25;
     }
-    .hb-vogue-sub {
-      font-family: Georgia, serif; font-size: 11px; letter-spacing: 4.5px;
-      color: var(--accent); margin-top: 10px;
-    }
+    .hb-vogue-sub { font-family: Georgia, serif; font-size: 11px; letter-spacing: 4.5px; color: var(--accent); margin-top: 10px; }
     .hb-script-text {
       font-family: "Segoe Script", "Snell Roundhand", "Brush Script MT", "Palatino Linotype", Georgia, cursive;
-      font-style: italic; font-size: clamp(36px, 10vw, 56px); font-weight: 400;
-      color: var(--accent); line-height: 1.2;
-      text-shadow: 0 6px 28px var(--cake-glow);
+      font-style: italic; font-size: clamp(36px, 10vw, 56px); font-weight: 400; line-height: 1.22;
     }
-    .hb-rule {
-      width: 110px; height: 1px; margin: 10px auto 0;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    }
-    .hb-gallery { position: relative; padding: 20px 0 12px; }
+    .hb-rule { width: 110px; height: 1px; margin: 10px auto 0; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+    .hb-gallery { position: relative; padding: 18px 0 10px; }
     .hb-gal-bg {
       display: block; font-family: Georgia, serif;
       font-size: clamp(42px, 12vw, 68px); letter-spacing: 0.18em;
-      color: transparent; -webkit-text-stroke: 1px var(--accent); opacity: 0.42;
-      line-height: 1;
+      color: transparent; -webkit-text-stroke: 1px var(--accent); opacity: 0.42; line-height: 1;
     }
     .hb-gal-fg {
-      display: block; margin-top: -22px;
-      font-family: "Didot", Georgia, serif; font-style: italic;
+      display: block; margin-top: -20px; font-family: "Didot", Georgia, serif; font-style: italic;
       font-size: clamp(24px, 6.8vw, 38px); letter-spacing: 0.10em;
-      color: var(--text);
     }
     .hb-ori-cn {
       font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
-      font-size: clamp(34px, 9.5vw, 52px); letter-spacing: 0.34em; padding-left: 0.34em;
-      color: var(--text); font-weight: 400;
+      font-size: clamp(34px, 9.5vw, 52px); letter-spacing: 0.34em; padding-left: 0.34em; font-weight: 400;
     }
-    .hb-ori-en {
-      font-family: Georgia, serif; font-size: 11px; letter-spacing: 4px;
-      color: var(--accent); margin-top: 10px;
-    }
+    .hb-ori-en { font-family: Georgia, serif; font-size: 11px; letter-spacing: 4px; color: var(--accent); margin-top: 10px; }
     .hb-cin-line {
       font-family: "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
       font-weight: 200; font-size: clamp(14px, 4.1vw, 22px);
-      letter-spacing: 0.42em; padding-left: 0.42em;
-      white-space: nowrap; color: var(--text);
-      text-shadow: 0 0 22px var(--cake-glow);
+      letter-spacing: 0.42em; padding-left: 0.42em; white-space: nowrap;
     }
-    .hb-cin-sub {
-      font-size: 10px; letter-spacing: 3.4px; color: var(--accent); margin-top: 12px;
-      font-family: Georgia, serif;
+    .hb-cin-sub { font-size: 10px; letter-spacing: 3.4px; color: var(--accent); margin-top: 12px; font-family: Georgia, serif; }
+    .to-line { font-size: clamp(19px, 4.8vw, 24px); letter-spacing: 4px; color: var(--text); margin-top: 8px; font-weight: 500; }
+
+    /* ---- PAGE 03: RETRO LUXURY INSTANT POLAROID CAMERA + "咔嚓" EJECT & CHEMICAL DEVELOP + 3D FLIP ---- */
+    .cam-stage {
+      position: relative; width: 100%; max-width: 390px;
+      display: flex; flex-direction: column; align-items: center;
+      margin-top: 18px;
     }
-    .to-line {
-      font-size: clamp(19px, 4.8vw, 24px); letter-spacing: 4px;
-      color: var(--text); margin-top: 8px; font-weight: 500;
+    .retro-cam {
+      position: relative; z-index: 6;
+      width: 176px; height: 104px; border-radius: 18px;
+      background: linear-gradient(155deg, #2C2723 0%, #171412 58%, #221E1A 100%);
+      border: 1.4px solid rgba(228, 191, 118, 0.45);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 248, 232, 0.16);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; user-select: none;
+      transition: transform 0.2s var(--ease), box-shadow 0.25s;
+    }
+    .retro-cam:hover { transform: translateY(-2px); box-shadow: 0 18px 36px rgba(0, 0, 0, 0.56), 0 0 22px var(--accent-soft); }
+    .retro-cam:active { transform: scale(0.96); }
+    /* Camera Leather Accent Stripe */
+    .cam-stripe {
+      position: absolute; left: 0; right: 0; top: 34px; height: 26px;
+      background: linear-gradient(90deg, transparent, rgba(228, 191, 118, 0.12), transparent);
+      border-top: 1px solid rgba(228, 191, 118, 0.14);
+      border-bottom: 1px solid rgba(228, 191, 118, 0.14);
+    }
+    /* Optical Multi-Ring Lens */
+    .cam-lens {
+      position: relative; z-index: 2;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: radial-gradient(circle at 34% 32%, #3C3836 0%, #111010 56%, #050505 100%);
+      border: 2.5px solid #D9B36C;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.65), inset 0 0 12px rgba(228,191,118,0.22);
+      display: grid; place-items: center;
+    }
+    .cam-lens::before {
+      content: ""; width: 32px; height: 32px; border-radius: 50%;
+      background: radial-gradient(circle at 36% 32%, rgba(164, 198, 255, 0.35), #0A0B0E 65%);
+      border: 1px solid rgba(228, 191, 118, 0.38);
+    }
+    .cam-lens::after {
+      content: ""; position: absolute; top: 12px; left: 15px; width: 9px; height: 6px;
+      border-radius: 50%; background: rgba(255, 250, 236, 0.72); transform: rotate(-28deg);
+    }
+    .cam-viewfinder {
+      position: absolute; top: 12px; left: 16px; width: 22px; height: 15px; border-radius: 4px;
+      background: linear-gradient(135deg, #2D2824, #0F0E0D); border: 1px solid rgba(228,191,118,0.42);
+    }
+    .cam-flash-lamp {
+      position: absolute; top: 12px; right: 16px; width: 24px; height: 15px; border-radius: 4px;
+      background: linear-gradient(135deg, #F6E6C4, #B89456);
+      box-shadow: 0 0 8px rgba(246, 230, 196, 0.45);
+    }
+    /* Glowing Pulsing Shutter Button */
+    .cam-shutter-btn {
+      position: absolute; top: -8px; right: 24px;
+      width: 24px; height: 9px; border-radius: 5px 5px 0 0;
+      background: linear-gradient(180deg, #F4D89C, #C49648);
+      box-shadow: 0 -2px 10px rgba(228, 191, 118, 0.6);
+      animation: shutterPulse 2s infinite ease-in-out;
+    }
+    @keyframes shutterPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
+    /* Dark Film Ejection Slot underneath camera */
+    .cam-slot {
+      position: relative; z-index: 5;
+      width: 150px; height: 7px; margin-top: -3px; border-radius: 0 0 6px 6px;
+      background: #070606; border: 1px solid rgba(228, 191, 118, 0.25); border-top: none;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+    }
+    /* Full-Screen Subtle Camera Flash Overlay */
+    .cam-flash-burst {
+      position: absolute; inset: 0; z-index: 25; pointer-events: none;
+      background: radial-gradient(circle at 50% 22%, rgba(255, 250, 238, 0.88), transparent 70%);
+      opacity: 0;
+    }
+    .cam-flash-burst.firing { animation: flashPop 0.48s ease-out; }
+    @keyframes flashPop { 0% { opacity: 0.92; } 100% { opacity: 0; } }
+
+    .cam-hint-pill {
+      margin-top: 8px; padding: 4px 12px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 10.5px; color: var(--accent); letter-spacing: 0.8px; cursor: pointer;
     }
 
-    /* ---- PAGE 03: DREAMY TRANSLUCENT BLENDED POLAROID CAROUSEL + 3D FLIP ---- */
+    /* Polaroid Carousel Deck */
     .polaroid-viewport {
-      position: relative; width: 100%; max-width: 480px; margin: 20px 0 12px;
+      position: relative; width: 100%; max-width: 460px; margin-top: 6px;
     }
     .polaroid-track {
-      display: flex; gap: 22px; overflow-x: auto;
+      display: flex; gap: 18px; overflow-x: auto;
       scroll-snap-type: x mandatory; scroll-behavior: smooth;
-      padding: 22px calc(50% - 134px) 28px;
+      padding: 12px calc(50% - 118px) 16px;
       scrollbar-width: none;
     }
     .polaroid-track::-webkit-scrollbar { display: none; }
     .pol-slide {
-      flex: 0 0 268px; scroll-snap-align: center;
+      flex: 0 0 236px; scroll-snap-align: center;
       perspective: 1200px; cursor: pointer;
-      transition: transform 0.45s var(--ease), opacity 0.45s var(--ease), filter 0.45s var(--ease);
+      transition: transform 0.52s var(--ease), opacity 0.48s var(--ease), filter 0.48s var(--ease);
     }
     .pol-slide:not(.active) {
-      transform: scale(0.86) rotate(-3deg); opacity: 0.46; filter: blur(1.2px);
+      transform: scale(0.84) rotate(-4deg) translateY(10px);
+      opacity: 0.42; filter: blur(1.4px);
     }
-    .pol-slide.active { transform: scale(1) rotate(-1deg); opacity: 1; filter: blur(0); }
+    .pol-slide.active { transform: scale(1) rotate(-0.8deg); opacity: 1; filter: blur(0); }
+    .pol-slide.ejecting { animation: photoEject 0.78s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes photoEject {
+      0%   { transform: translateY(-95px) scale(0.76) rotate(0deg); opacity: 0.1; }
+      65%  { transform: translateY(6px) scale(1.02) rotate(-1.2deg); opacity: 1; }
+      100% { transform: translateY(0) scale(1) rotate(-0.8deg); opacity: 1; }
+    }
     .pol-card-3d {
-      position: relative; width: 268px; height: 344px;
+      position: relative; width: 236px; height: 296px;
       transform-style: preserve-3d;
       transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -252,50 +347,43 @@
     .pol-face {
       position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
       border-radius: 10px;
-      background: var(--surface);
-      backdrop-filter: blur(18px);
+      background: var(--surface); backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 248, 236, 0.14);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 248, 236, 0.15);
     }
-    .pol-front {
-      padding: 13px 13px 26px; display: flex; flex-direction: column; justify-content: space-between;
-    }
+    .pol-front { padding: 11px 11px 22px; display: flex; flex-direction: column; justify-content: space-between; }
     .pol-img-box {
-      position: relative; width: 100%; height: 256px; border-radius: 5px; overflow: hidden;
-      background: rgba(0, 0, 0, 0.25);
+      position: relative; width: 100%; height: 222px; border-radius: 5px; overflow: hidden;
+      background: rgba(0, 0, 0, 0.3);
     }
     .pol-img-box img {
       width: 100%; height: 100%; object-fit: cover; display: block;
       filter: contrast(0.96) saturate(0.90) brightness(0.92);
+      transition: filter 1.15s ease-out;
     }
-    /* Dreamy feathered vignette melting photo edges organically into the background! */
+    .pol-slide.developing .pol-img-box img {
+      filter: brightness(0.14) contrast(1.45) sepia(0.75) blur(6px);
+    }
     .pol-img-box::after {
       content: ""; position: absolute; inset: 0; pointer-events: none;
       background: radial-gradient(ellipse at center, transparent 50%, var(--bg-bottom) 128%);
-      opacity: 0.78;
+      opacity: 0.76;
     }
-    .pol-foot {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 2px 0;
-    }
-    .pol-date { font-family: Georgia, serif; font-style: italic; font-size: 12px; color: var(--text); opacity: 0.9; }
-    .pol-flip-tip { font-size: 10.5px; color: var(--accent); opacity: 0.88; }
+    .pol-foot { display: flex; justify-content: space-between; align-items: center; padding: 7px 2px 0; }
+    .pol-date { font-family: Georgia, serif; font-style: italic; font-size: 11.5px; color: var(--text); opacity: 0.9; }
+    .pol-flip-tip { font-size: 10px; color: var(--accent); opacity: 0.9; }
     .pol-back {
-      transform: rotateY(180deg);
-      padding: 26px 22px; display: flex; flex-direction: column; justify-content: space-between;
-      text-align: left;
+      transform: rotateY(180deg); padding: 22px 18px;
+      display: flex; flex-direction: column; justify-content: space-between; text-align: left;
     }
-    .pol-back-kicker { font-family: Georgia, serif; font-size: 10px; letter-spacing: 2.2px; color: var(--accent); }
+    .pol-back-kicker { font-family: Georgia, serif; font-size: 10px; letter-spacing: 2px; color: var(--accent); }
     .pol-back-note {
       font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
-      font-size: 15px; line-height: 2.05; color: var(--text); white-space: pre-wrap;
-      margin: auto 0;
+      font-size: 14.5px; line-height: 2.0; color: var(--text); white-space: pre-wrap; margin: auto 0;
     }
-    .pol-nav {
-      display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 4px;
-    }
+    .pol-nav { display: flex; align-items: center; justify-content: center; gap: 12px; }
     .pol-nav-btn {
-      width: 32px; height: 32px; border-radius: 50%;
+      width: 30px; height: 30px; border-radius: 50%;
       border: 1px solid var(--border); background: var(--surface); color: var(--accent);
       cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center;
     }
@@ -308,48 +396,46 @@
 
     /* ---- PAGE 04: DEDICATED LONG-FORM EDITORIAL LETTER ---- */
     .letter-shell {
-      width: 100%; max-width: 480px; text-align: left; margin-top: 14px;
-      padding: 26px 22px; border-radius: 16px;
-      background: var(--surface); border: 1px solid var(--border);
-      backdrop-filter: blur(12px);
+      width: 100%; max-width: 480px; max-height: 66dvh; overflow-y: auto;
+      text-align: left; margin-top: 12px; padding: 24px 20px; border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(12px);
+      scrollbar-width: thin;
     }
     .letter-salute {
       font-family: "Songti SC", "STSong", Georgia, serif;
-      font-size: 16px; color: var(--accent); letter-spacing: 2px; margin-bottom: 14px;
+      font-size: 15.5px; color: var(--accent); letter-spacing: 2px; margin-bottom: 12px;
     }
     .letter-paragraphs p {
       font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
-      font-size: 14.8px; line-height: 2.15; letter-spacing: 0.7px;
-      color: var(--text); opacity: 0.92; margin-bottom: 14px; text-align: justify;
+      font-size: 14.5px; line-height: 2.08; letter-spacing: 0.65px;
+      color: var(--text); opacity: 0.92; margin-bottom: 13px; text-align: justify;
     }
     .letter-paragraphs p:last-child { margin-bottom: 0; }
     .letter-sign {
-      text-align: right; margin-top: 18px; padding-top: 14px;
+      text-align: right; margin-top: 16px; padding-top: 12px;
       border-top: 1px solid var(--border);
       font-family: Georgia, "Songti SC", serif; font-style: italic;
-      font-size: 14px; color: var(--accent); letter-spacing: 1px;
+      font-size: 13.5px; color: var(--accent); letter-spacing: 1px;
     }
 
-    /* ---- PAGE 05: BOUNDLESS INFINITE STARRY SKY (ZERO OUTER CIRCLE!) ---- */
-    #p5 { padding: 56px 24px 48px; }
-    #starfieldCanvas {
-      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block;
-    }
+    /* ---- PAGE 05: BOUNDLESS 3D PARTICLE GALAXY ---- */
+    #p5 { padding: 48px 22px 40px; }
+    #starfieldCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
     .star-overlay {
       position: relative; z-index: 4; width: 100%; max-width: 480px;
-      min-height: calc(100svh - 110px);
+      height: calc(100dvh - 96px);
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
       text-align: center; pointer-events: none;
     }
     .star-overlay .interactive-btn { pointer-events: auto; }
 
-    /* ---- PAGE 06: ZERO-PEDESTAL 3D CAKE CEREMONY ---- */
+    /* ---- PAGE 06: ZERO-PEDESTAL 3D CAKE CEREMONY (NO CAKE NAME!) ---- */
     .cake-stage-wrap {
-      position: relative; width: 100%; max-width: 420px; height: 350px;
-      margin: 6px auto 12px; display: flex; align-items: center; justify-content: center;
+      position: relative; width: 100%; max-width: 400px; height: 330px;
+      margin: 4px auto 10px; display: flex; align-items: center; justify-content: center;
     }
     .cake-halo {
-      position: absolute; width: 290px; height: 290px; border-radius: 50%;
+      position: absolute; width: 280px; height: 280px; border-radius: 50%;
       background: radial-gradient(circle, var(--cake-glow) 0%, transparent 70%);
       pointer-events: none;
     }
@@ -363,23 +449,20 @@
     .blow-meter.show { display: flex; }
     .blow-track { width: 80px; height: 4px; background: rgba(255,255,255,0.18); border-radius: 99px; overflow: hidden; }
     .blow-fill { width: 0%; height: 100%; background: var(--accent); }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; margin-top: 6px; }
     .lux-btn {
-      padding: 11px 22px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      padding: 10px 20px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
       letter-spacing: 0.8px; cursor: pointer; transition: all 0.25s var(--ease);
       border: 1px solid var(--accent); background: var(--btn-bg); color: var(--btn-text);
     }
     .lux-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
-    .lux-btn.ghost {
-      background: var(--surface); border-color: var(--border); color: var(--text);
-    }
+    .lux-btn.ghost { background: var(--surface); border-color: var(--border); color: var(--text); }
 
     /* ---- PAGE 07: SUBDUED MATTE DARK-BRONZE SCRATCH CARD ---- */
     .scratch-shell {
-      position: relative; width: 100%; max-width: 390px; height: 214px;
-      border-radius: 16px; overflow: hidden; margin: 22px 0 14px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      position: relative; width: 100%; max-width: 386px; height: 210px;
+      border-radius: 16px; overflow: hidden; margin: 20px 0 12px;
+      border: 1px solid var(--border); background: var(--surface);
       box-shadow: 0 20px 48px rgba(0, 0, 0, 0.34);
     }
     .scratch-under {
@@ -388,39 +471,27 @@
       background: radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 82%);
     }
     .scratch-serial { font-family: Georgia, monospace; font-size: 10px; letter-spacing: 2px; color: var(--accent); margin-bottom: 8px; }
-    .scratch-msg {
-      font-family: "Songti SC", "STSong", Georgia, serif;
-      font-size: 16px; line-height: 1.75; color: var(--text);
-    }
-    #scratchCanvas {
-      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; cursor: crosshair;
-      transition: opacity 0.6s var(--ease);
-    }
+    .scratch-msg { font-family: "Songti SC", "STSong", Georgia, serif; font-size: 15.5px; line-height: 1.75; color: var(--text); }
+    #scratchCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; cursor: crosshair; transition: opacity 0.6s var(--ease); }
     #scratchCanvas.cleared { opacity: 0; pointer-events: none; }
 
-    /* ---- PAGE 08: SERIAL-NUMBERED MULTI-STYLE POSTER STUDIO ---- */
+    /* ---- PAGE 08: CLEAN SERIAL-NUMBERED MULTI-STYLE POSTER ---- */
     .poster-preview-wrap {
-      width: 100%; max-width: 264px; aspect-ratio: 9 / 16;
-      border-radius: 12px; overflow: hidden; margin: 16px 0 14px;
-      border: 1px solid var(--border);
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.44);
+      width: 100%; max-width: 248px; aspect-ratio: 9 / 16;
+      border-radius: 12px; overflow: hidden; margin: 12px 0 12px;
+      border: 1px solid var(--border); box-shadow: 0 22px 54px rgba(0, 0, 0, 0.44);
       background: var(--surface);
     }
     #posterCanvas { width: 100%; height: 100%; display: block; object-fit: cover; }
-    .poster-tabs {
-      display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-bottom: 14px;
-    }
+    .poster-tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }
     .p-tab {
-      padding: 6px 13px; border-radius: 999px; font-size: 11.5px; cursor: pointer;
-      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-      transition: all 0.2s;
+      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted); transition: all 0.2s;
     }
-    .p-tab.active {
-      background: var(--accent); border-color: var(--accent); color: #13110F; font-weight: 700;
-    }
+    .p-tab.active { background: var(--accent); border-color: var(--accent); color: #13110F; font-weight: 700; }
 
     .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
       background: rgba(20, 18, 16, 0.92); color: #F7EFE2; border: 1px solid var(--border);
       padding: 9px 18px; border-radius: 999px; font-size: 12px; z-index: 120;
       display: none; white-space: nowrap; backdrop-filter: blur(10px);
@@ -429,176 +500,191 @@
   </style>
 </head>
 <body>
-  <!-- Floating Audio Capsule -->
   <button type="button" class="music-fab" id="musicFab" title="播放/暂停背景音乐">
     <span class="bars"><i></i><i></i><i></i></span>
     <span id="musicFabLabel">音乐就绪</span>
   </button>
 
-  <!-- Right-edge 8-Page Navigation Dots -->
   <nav class="page-rail" id="pageRail" aria-label="章节导航"></nav>
 
-  <!-- ==================== PAGE 01: 实时波动倒计时卡片 ==================== -->
-  <section class="chapter in-view" id="p1" data-page="1">
-    <div class="ambient-halo"></div>
-    <div class="chapter-inner">
-      <div class="chap-kicker reveal">CHAPTER I · BIRTHDAY COUNTDOWN</div>
-      <h2 class="chap-title serif reveal d1" id="p1Headline">距离你的生日零点</h2>
-      <div class="flip-grid reveal d2">
-        <div class="flip-card" id="fcD"><span class="flip-num nums" id="cdDays">00</span><div class="flip-lbl">DAYS</div></div>
-        <div class="flip-card" id="fcH"><span class="flip-num nums" id="cdHours">00</span><div class="flip-lbl">HRS</div></div>
-        <div class="flip-card" id="fcM"><span class="flip-num nums" id="cdMins">00</span><div class="flip-lbl">MIN</div></div>
-        <div class="flip-card" id="fcS"><span class="flip-num nums" id="cdSecs">00</span><div class="flip-lbl">SEC</div></div>
+  <div class="scroll-deck" id="scrollDeck">
+    <!-- ==================== PAGE 01: 实时 3D 翻页波动倒计时 ==================== -->
+    <section class="chapter in-view" id="p1" data-page="1">
+      <div class="ambient-halo"></div>
+      <canvas id="p1DustCanvas"></canvas>
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER I · BIRTHDAY COUNTDOWN</div>
+        <h2 class="chap-title serif reveal d1" id="p1Headline">距离你的生日零点</h2>
+        <div class="flip-grid reveal d2">
+          <div class="flip-card" id="fcD"><span class="flip-num nums" id="cdDays">00</span><div class="flip-lbl">DAYS</div></div>
+          <div class="flip-card" id="fcH"><span class="flip-num nums" id="cdHours">00</span><div class="flip-lbl">HRS</div></div>
+          <div class="flip-card" id="fcM"><span class="flip-num nums" id="cdMins">00</span><div class="flip-lbl">MIN</div></div>
+          <div class="flip-card" id="fcS"><span class="flip-num nums" id="cdSecs">00</span><div class="flip-lbl">SEC</div></div>
+        </div>
+        <div class="chap-sub reveal d3" id="p1Sub">阳历生日实时精准倒计时 · 每一秒都在靠近属于你的时刻</div>
       </div>
-      <div class="chap-sub reveal d3" id="p1Sub">阳历生日实时精准倒计时 · 每一秒都在靠近属于你的时刻</div>
-    </div>
-    <button type="button" class="scroll-cue" id="p1ScrollCue">向下滑动 · 开启长卷 ↓</button>
-  </section>
+      <button type="button" class="scroll-cue" id="p1ScrollCue">向下滑动 · 开启长卷 ↓</button>
+    </section>
 
-  <!-- ==================== PAGE 02: 渐现 Happy Birthday + 致 XXX ==================== -->
-  <section class="chapter" id="p2" data-page="2">
-    <div class="ambient-halo"></div>
-    <div class="chapter-inner">
-      <div class="chap-kicker reveal">CHAPTER II · PROLOGUE</div>
-      <div class="reveal d1" id="p2TitleSlot" style="width:100%;"></div>
-      <div class="hairline reveal d2"></div>
-      <div class="to-line serif reveal d2" id="p2ToLine">致 亲爱的林初夏</div>
-      <p class="chap-sub reveal d3" id="p2Subtitle" style="max-width:360px;">愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。</p>
-    </div>
-    <button type="button" class="scroll-cue" data-jump="3">继续下滑 · 翻阅时光回忆 ↓</button>
-  </section>
-
-  <!-- ==================== PAGE 03: 虚幻融底拍立得回忆册 ==================== -->
-  <section class="chapter" id="p3" data-page="3">
-    <div class="chapter-inner">
-      <div class="chap-kicker reveal">CHAPTER III · MEMORY GALLERY</div>
-      <h2 class="chap-title serif reveal d1">时光拍立得回忆册</h2>
-      <div class="polaroid-viewport reveal d2">
-        <div class="polaroid-track" id="polaroidTrack"></div>
+    <!-- ==================== PAGE 02: 流金扫光渐现 Happy Birthday + 致 XXX ==================== -->
+    <section class="chapter" id="p2" data-page="2">
+      <div class="ambient-halo"></div>
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER II · PROLOGUE</div>
+        <div class="reveal d1" id="p2TitleSlot" style="width:100%;"></div>
+        <div class="hairline reveal d2"></div>
+        <div class="to-line serif reveal d2" id="p2ToLine">致 亲爱的林初夏</div>
+        <p class="chap-sub reveal d3" id="p2Subtitle" style="max-width:360px;">愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。</p>
       </div>
-      <div class="pol-nav reveal d3">
-        <button type="button" class="pol-nav-btn" id="polPrevBtn" aria-label="上一张">‹</button>
-        <div class="pol-dots" id="polDots"></div>
-        <button type="button" class="pol-nav-btn" id="polNextBtn" aria-label="下一张">›</button>
-      </div>
-      <p class="chap-sub reveal d3">左右滑动切换 · 轻点拍立得 3D 翻面阅读背面悄悄话</p>
-    </div>
-  </section>
+      <button type="button" class="scroll-cue" data-jump="3">继续下滑 · 拍立得时光机 ↓</button>
+    </section>
 
-  <!-- ==================== PAGE 04: 独立高定长信阅读页 ==================== -->
-  <section class="chapter" id="p4" data-page="4">
-    <div class="chapter-inner">
-      <div class="chap-kicker reveal">CHAPTER IV · A LETTER FOR YOU</div>
-      <h2 class="chap-title serif reveal d1" id="p4Heading">写给你的生日长信</h2>
-      <article class="letter-shell reveal d2">
-        <div class="letter-salute" id="p4Salute">致 亲爱的林初夏：</div>
-        <div class="letter-paragraphs" id="p4Body"></div>
-        <div class="letter-sign" id="p4Sign">— 永远偏爱你的好朋友</div>
-      </article>
-    </div>
-  </section>
+    <!-- ==================== PAGE 03: 复古拍立得相机（「咔嚓」出片显影 + 左右滑 + 3D 翻面） ==================== -->
+    <section class="chapter" id="p3" data-page="3">
+      <div class="cam-flash-burst" id="camFlash"></div>
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER III · POLAROID MEMORIES</div>
+        <div class="cam-stage reveal d1">
+          <div class="retro-cam" id="retroCamBtn" role="button" tabindex="0" title="按下快门咔嚓出片">
+            <div class="cam-shutter-btn"></div>
+            <div class="cam-viewfinder"></div>
+            <div class="cam-flash-lamp"></div>
+            <div class="cam-stripe"></div>
+            <div class="cam-lens"></div>
+          </div>
+          <div class="cam-slot"></div>
+          <button type="button" class="cam-hint-pill" id="camHintPill">● 轻按相机快门 · 咔嚓出片下一张</button>
+        </div>
 
-  <!-- ==================== PAGE 05: 无边界浩瀚星云与动态星座 ==================== -->
-  <section class="chapter" id="p5" data-page="5">
-    <canvas id="starfieldCanvas"></canvas>
-    <div class="star-overlay">
-      <div>
-        <div class="chap-kicker reveal">CHAPTER V · BOUNDLESS SKY</div>
-        <h2 class="chap-title serif reveal d1">那晚无垠的星穹</h2>
+        <div class="polaroid-viewport reveal d2">
+          <div class="polaroid-track" id="polaroidTrack"></div>
+        </div>
+        <div class="pol-nav reveal d3">
+          <button type="button" class="pol-nav-btn" id="polPrevBtn" aria-label="上一张">‹</button>
+          <div class="pol-dots" id="polDots"></div>
+          <button type="button" class="pol-nav-btn" id="polNextBtn" aria-label="下一张">›</button>
+        </div>
+        <p class="chap-sub reveal d3" style="font-size:11px;">按快门咔嚓显影 · 左右灵动滑动 · 轻点照片 3D 翻面读字</p>
       </div>
-      <div>
-        <div class="serif reveal d2" id="p5ZodiacTitle" style="font-size:17px;letter-spacing:3px;color:var(--accent);">CAPRICORNUS · 摩羯座</div>
-        <p class="chap-sub reveal d3" id="p5ZodiacPoem" style="max-width:360px;">冬至后的清朗星河，静静为你点亮笃定与光芒。</p>
-        <div style="margin-top:12px;">
-          <button type="button" class="lux-btn ghost interactive-btn" id="replayStarsBtn" style="padding:7px 16px;font-size:11.5px;">✦ 重绘专属星座轨迹</button>
+    </section>
+
+    <!-- ==================== PAGE 04: 独立高定长信阅读页 ==================== -->
+    <section class="chapter" id="p4" data-page="4">
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER IV · A LETTER FOR YOU</div>
+        <h2 class="chap-title serif reveal d1" id="p4Heading">写给你的生日长信</h2>
+        <article class="letter-shell reveal d2">
+          <div class="letter-salute" id="p4Salute">致 亲爱的林初夏：</div>
+          <div class="letter-paragraphs" id="p4Body"></div>
+          <div class="letter-sign" id="p4Sign">— 永远偏爱你的好朋友</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 05: 无边界 3D 粒子星河与彗星拖尾星座 ==================== -->
+    <section class="chapter" id="p5" data-page="5">
+      <canvas id="starfieldCanvas"></canvas>
+      <div class="star-overlay">
+        <div>
+          <div class="chap-kicker reveal">CHAPTER V · BOUNDLESS GALAXY</div>
+          <h2 class="chap-title serif reveal d1">那晚无垠的星穹</h2>
+        </div>
+        <div>
+          <div class="serif reveal d2" id="p5ZodiacTitle" style="font-size:17px;letter-spacing:3px;color:var(--accent);">CAPRICORNUS · 摩羯座</div>
+          <p class="chap-sub reveal d3" id="p5ZodiacPoem" style="max-width:360px;">冬至后的清朗星河，静静为你点亮笃定与光芒。</p>
+          <div style="margin-top:10px;">
+            <button type="button" class="lux-btn ghost interactive-btn" id="replayStarsBtn" style="padding:7px 16px;font-size:11.5px;">✦ 重绘粒子星座轨迹</button>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ==================== PAGE 06: 无托架 3D 许愿蛋糕与吹蜡烛 ==================== -->
-  <section class="chapter" id="p6" data-page="6">
-    <div class="chapter-inner">
-      <div class="chap-kicker reveal">CHAPTER VI · MAKE A WISH</div>
-      <h2 class="chap-title serif reveal d1">闭上眼，吹灭生日蜡烛</h2>
-      <div class="chap-sub reveal d1" id="p6CakeName" style="margin-top:4px;">No.01 · 经典黑森林樱桃巧克力</div>
+    <!-- ==================== PAGE 06: 无托架 3D 许愿蛋糕（已删除蛋糕名称） ==================== -->
+    <section class="chapter" id="p6" data-page="6">
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER VI · MAKE A WISH</div>
+        <h2 class="chap-title serif reveal d1">闭上眼，吹灭生日蜡烛</h2>
 
-      <div class="cake-stage-wrap reveal d2">
-        <div class="cake-halo"></div>
-        <div id="cake3dHost"></div>
-        <div class="blow-meter" id="blowMeter">
-          <span id="blowMeterText">对着麦克风轻吹蜡烛</span>
-          <div class="blow-track"><div class="blow-fill" id="blowFill"></div></div>
+        <div class="cake-stage-wrap reveal d2">
+          <div class="cake-halo"></div>
+          <div id="cake3dHost"></div>
+          <div class="blow-meter" id="blowMeter">
+            <span id="blowMeterText">对着麦克风轻吹蜡烛</span>
+            <div class="blow-track"><div class="blow-fill" id="blowFill"></div></div>
+          </div>
+        </div>
+
+        <div class="btn-row reveal d3">
+          <button type="button" class="lux-btn" id="micBlowBtn">麦克风吹灭蜡烛</button>
+          <button type="button" class="lux-btn ghost" id="holdBlowBtn">长按吹灭</button>
+          <button type="button" class="lux-btn ghost" id="relightBtn" style="display:none;">重新点亮</button>
+        </div>
+        <div id="wishDoneBar" style="display:none;margin-top:12px;">
+          <button type="button" class="lux-btn" id="goVoucherBtn">✦ 许愿成功 · 刮开你的专属心愿券 ↓</button>
+        </div>
+        <p class="chap-sub reveal d3" style="font-size:11.5px;">360° 轻触旋转欣赏 · 吹灭烛火即解锁第 7 页惊喜</p>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 07: 许愿后弹出哑光暗金刮刮券 ==================== -->
+    <section class="chapter" id="p7" data-page="7">
+      <div class="ambient-halo"></div>
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER VII · WISH VOUCHER</div>
+        <h2 class="chap-title serif reveal d1">许愿成功 · 专属心愿刮刮券</h2>
+        <div class="scratch-shell reveal d2">
+          <div class="scratch-under">
+            <div class="scratch-serial" id="p7Serial">NO.2026-1223-0842</div>
+            <div class="scratch-msg" id="p7VoucherMsg">凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！</div>
+          </div>
+          <canvas id="scratchCanvas"></canvas>
+        </div>
+        <div class="chap-sub reveal d3" id="p7ProgressText">指尖滑动刮开哑光金属涂层 · 随划动触发真实沙沙刮箔声</div>
+        <div class="btn-row reveal d3" style="margin-top:10px;">
+          <button type="button" class="lux-btn ghost" id="resetScratchBtn" style="padding:8px 16px;font-size:11.5px;">重新覆膜再刮一次</button>
+          <button type="button" class="lux-btn" id="goPosterBtn" style="padding:8px 18px;font-size:11.5px;">前往生成编号纪念海报 ↓</button>
         </div>
       </div>
+    </section>
 
-      <div class="btn-row reveal d3">
-        <button type="button" class="lux-btn" id="micBlowBtn">麦克风吹灭蜡烛</button>
-        <button type="button" class="lux-btn ghost" id="holdBlowBtn">长按吹灭</button>
-        <button type="button" class="lux-btn ghost" id="relightBtn" style="display:none;">重新点亮</button>
-      </div>
-      <div id="wishDoneBar" style="display:none;margin-top:14px;">
-        <button type="button" class="lux-btn" id="goVoucherBtn">✦ 许愿成功 · 解锁你的专属心愿刮刮券 ↓</button>
-      </div>
-      <p class="chap-sub reveal d3" style="font-size:11.5px;">360° 轻触旋转欣赏 · 吹灭烛火即解锁第 7 页惊喜</p>
-    </div>
-  </section>
+    <!-- ==================== PAGE 08: 专属编号多样式纪念海报（无冗余星图线与蛋糕名） ==================== -->
+    <section class="chapter" id="p8" data-page="8">
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER VIII · BIRTHDAY POSTER</div>
+        <h2 class="chap-title serif reveal d1">专属编号纪念海报</h2>
+        <div class="chap-sub reveal d1" id="p8SerialBadge" style="color:var(--accent);font-family:Georgia,monospace;letter-spacing:1.8px;">NO.2026-1223-0842</div>
 
-  <!-- ==================== PAGE 07: 许愿后弹出哑光暗金刮刮券 ==================== -->
-  <section class="chapter" id="p7" data-page="7">
-    <div class="ambient-halo"></div>
-    <div class="chapter-inner">
-      <div class="chap-kicker reveal">CHAPTER VII · WISH VOUCHER</div>
-      <h2 class="chap-title serif reveal d1">许愿成功 · 专属心愿刮刮券</h2>
-      <div class="scratch-shell reveal d2">
-        <div class="scratch-under">
-          <div class="scratch-serial" id="p7Serial">NO.2026-1223-0842</div>
-          <div class="scratch-msg" id="p7VoucherMsg">凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！</div>
+        <div class="poster-preview-wrap reveal d2">
+          <canvas id="posterCanvas"></canvas>
         </div>
-        <canvas id="scratchCanvas"></canvas>
-      </div>
-      <div class="chap-sub reveal d3" id="p7ProgressText">指尖滑动刮开哑光金属涂层 · 随划动触发真实沙沙刮箔声</div>
-      <div class="btn-row reveal d3" style="margin-top:10px;">
-        <button type="button" class="lux-btn ghost" id="resetScratchBtn" style="padding:8px 16px;font-size:11.5px;">重新覆膜再刮一次</button>
-        <button type="button" class="lux-btn" id="goPosterBtn" style="padding:8px 18px;font-size:11.5px;">前往生成编号纪念海报 ↓</button>
-      </div>
-    </div>
-  </section>
 
-  <!-- ==================== PAGE 08: 专属编号多样式纪念海报 ==================== -->
-  <section class="chapter" id="p8" data-page="8">
-    <div class="chapter-inner">
-      <div class="chap-kicker reveal">CHAPTER VIII · COLLECTIBLE EDITION</div>
-      <h2 class="chap-title serif reveal d1">专属编号纪念海报</h2>
-      <div class="chap-sub reveal d1" id="p8SerialBadge" style="color:var(--accent);font-family:Georgia,monospace;letter-spacing:1.6px;">LIMITED EDITION 1/1 · NO.2026-1223-0842</div>
-
-      <div class="poster-preview-wrap reveal d2">
-        <canvas id="posterCanvas"></canvas>
+        <div class="poster-tabs reveal d3" id="posterTabs"></div>
+        <div class="btn-row reveal d3">
+          <button type="button" class="lux-btn" id="savePosterBtn">保存高清编号海报</button>
+          <button type="button" class="lux-btn ghost" id="sharePosterBtn">一键转发分享</button>
+        </div>
       </div>
-
-      <div class="poster-tabs reveal d3" id="posterTabs"></div>
-      <div class="btn-row reveal d3">
-        <button type="button" class="lux-btn" id="savePosterBtn">保存高清编号海报</button>
-        <button type="button" class="lux-btn ghost" id="sharePosterBtn">一键转发分享</button>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js';
-    import { SCROLL_THEMES, getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js';
     import { mountCakeStage3D } from './js/cakeStage3d.js';
     import { mountBoundlessStarfield } from './js/boundlessStarfield.js';
     import { mountScratchCard } from './js/scratchCard.js';
     import { POSTER_STYLES, renderCollectiblePoster } from './js/posterStudio.js';
     import { createBlowDetector } from './js/blowDetector.js';
-    import { playMelody, stopMelody, isMelodyPlaying, playBlowSfx } from './js/musicBox.js';
+    import {
+      playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
+      playCameraShutterSfx, playPaperFlipSfx
+    } from './js/musicBox.js';
     import { loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs } from './js/cardAuth.js';
 
     const qs = new URLSearchParams(location.search);
     const isPreviewMode = qs.get('preview') === '1';
+    const deck = document.getElementById('scrollDeck');
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -608,7 +694,6 @@
       window.__t8 = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    // Default atmospheric Polaroid memories when user hasn't uploaded custom photos yet
     const DEFAULT_PHOTOS = [
       { img: './v2-designs/cake-v2-18.jpg', date: '2026.05.20', note: '那天傍晚的风特别温柔，你笑起来比落日还要明亮。' },
       { img: './v2-designs/cake-v2-38.jpg', date: '2026.08.14', note: '秋日微甜的一段午后，把所有细碎的小确幸都珍藏在这里。' },
@@ -640,12 +725,51 @@
       photos: DEFAULT_PHOTOS,
       editionNo: 'NO.2026-1223-0842'
     };
-
     if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
 
-    // ---- Apply Theme CSS Variables ----
+    // ---- Page 1 Gentle Floating Golden Micro-Dust Canvas (auto-pauses offscreen for 60fps mobile scroll!) ----
+    let dustAccent = '#E4BF76';
+    let dustActive = true;
+    (function mountP1Dust() {
+      const c = document.getElementById('p1DustCanvas');
+      const ctx = c.getContext('2d');
+      let W = 360, H = 640, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const motes = Array.from({ length: 48 }, (_, i) => ({
+        x: Math.random(), y: Math.random(),
+        r: 0.8 + (i % 4) * 0.55,
+        vy: 0.012 + Math.random() * 0.022,
+        vx: (Math.random() - 0.5) * 0.008,
+        ph: i * 1.1
+      }));
+      const resize = () => {
+        const r = c.parentElement.getBoundingClientRect();
+        W = Math.max(200, r.width); H = Math.max(300, r.height);
+        c.width = W * dpr; c.height = H * dpr;
+      };
+      resize();
+      new ResizeObserver(resize).observe(c.parentElement);
+      let last = performance.now(), t = 0;
+      function loop(now) {
+        requestAnimationFrame(loop);
+        if (!dustActive) { last = now; return; }
+        const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = dustAccent;
+        for (const m of motes) {
+          m.y = (m.y - m.vy * dt + 1) % 1;
+          m.x = (m.x + m.vx * dt + 1) % 1;
+          ctx.globalAlpha = 0.14 + 0.34 * (0.5 + 0.5 * Math.sin(t * 1.6 + m.ph));
+          ctx.beginPath(); ctx.arc(m.x * W, m.y * H, m.r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      requestAnimationFrame(loop);
+    })();
+
+    // ---- Apply Theme ----
     function applyTheme(themeKey) {
       const t = getScrollTheme(themeKey);
+      dustAccent = t.accent;
       const r = document.documentElement.style;
       r.setProperty('--bg-top', t.bgTop);
       r.setProperty('--bg-bottom', t.bgBottom);
@@ -661,7 +785,6 @@
       return t;
     }
 
-    // ---- Mount Interactive Modules ----
     const initTheme = applyTheme(state.cardTheme);
     const starfield = mountBoundlessStarfield(document.getElementById('starfieldCanvas'), {
       birthdayDate: state.birthdayDate,
@@ -702,7 +825,7 @@
       }
     });
 
-    // ---- Music Control (Auto gentle fade-in when entering Page 2!) ----
+    // ---- Music Control ----
     let musicAutoStarted = false;
     const musicFab = document.getElementById('musicFab');
     const musicFabLabel = document.getElementById('musicFabLabel');
@@ -713,15 +836,10 @@
     }
     musicFab.addEventListener('click', () => {
       musicAutoStarted = true;
-      if (isMelodyPlaying()) {
-        stopMelody();
-      } else {
-        playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1400 });
-      }
+      if (isMelodyPlaying()) stopMelody();
+      else playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1400 });
       syncMusicBtn();
     });
-
-    // Unlock audio gracefully on first scroll/touch when reaching Page 2
     function tryAutoFadeMusic() {
       if (isPreviewMode || musicAutoStarted || isMelodyPlaying()) return;
       musicAutoStarted = true;
@@ -729,8 +847,38 @@
       syncMusicBtn();
     }
 
-    // ---- Render Polaroids (Page 3: Swipeable Carousel + 3D Flip Back!) ----
+    // ---- Page 3: Retro Instant Camera ("咔嚓" Eject + Chemical Develop) + Swipeable 3D Flip Polaroids ----
     let activePolIdx = 0;
+    let polSlides = [];
+    let polDotBtns = [];
+
+    function triggerCameraEject(targetIdx) {
+      if (!polSlides.length) return;
+      playCameraShutterSfx();
+      const fl = document.getElementById('camFlash');
+      fl.classList.remove('firing');
+      void fl.offsetWidth;
+      fl.classList.add('firing');
+
+      activePolIdx = ((targetIdx % polSlides.length) + polSlides.length) % polSlides.length;
+      const slide = polSlides[activePolIdx];
+      polSlides.forEach((s, i) => {
+        s.classList.toggle('active', i === activePolIdx);
+        s.classList.remove('flipped', 'ejecting', 'developing');
+      });
+      polDotBtns.forEach((d, i) => d.classList.toggle('active', i === activePolIdx));
+      slide.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+      // Slide out from camera slot & chemically develop in 1.1s!
+      void slide.offsetWidth;
+      slide.classList.add('ejecting', 'developing');
+      setTimeout(() => slide.classList.remove('developing'), 160);
+      setTimeout(() => slide.classList.remove('ejecting'), 850);
+    }
+
+    document.getElementById('retroCamBtn').addEventListener('click', () => triggerCameraEject(activePolIdx + 1));
+    document.getElementById('camHintPill').addEventListener('click', () => triggerCameraEject(activePolIdx + 1));
+
     function renderPolaroids() {
       const track = document.getElementById('polaroidTrack');
       const dots = document.getElementById('polDots');
@@ -748,35 +896,33 @@
             <div class="pol-face pol-back">
               <div class="pol-back-kicker">MEMORY 0${i + 1} · ${p.date || ''}</div>
               <div class="pol-back-note">${(p.note || '把这一刻的欢喜轻轻珍藏在时光里。').replace(/</g, '&lt;')}</div>
-              <div style="font-size:10.5px;color:var(--accent);text-align:right;">↻ 再次轻点翻回正面</div>
+              <div style="font-size:10px;color:var(--accent);text-align:right;">↻ 再次轻点翻回正面</div>
             </div>
           </div>
         </div>
       `).join('');
       dots.innerHTML = list.map((_, i) => `<button type="button" class="pol-dot ${i === 0 ? 'active' : ''}" data-idx="${i}"></button>`).join('');
 
-      const slides = [...track.querySelectorAll('.pol-slide')];
-      const dotBtns = [...dots.querySelectorAll('.pol-dot')];
+      polSlides = [...track.querySelectorAll('.pol-slide')];
+      polDotBtns = [...dots.querySelectorAll('.pol-dot')];
       const setActiveSlide = (idx) => {
-        activePolIdx = Math.max(0, Math.min(slides.length - 1, idx));
-        slides.forEach((s, i) => s.classList.toggle('active', i === activePolIdx));
-        dotBtns.forEach((d, i) => d.classList.toggle('active', i === activePolIdx));
+        activePolIdx = Math.max(0, Math.min(polSlides.length - 1, idx));
+        polSlides.forEach((s, i) => s.classList.toggle('active', i === activePolIdx));
+        polDotBtns.forEach((d, i) => d.classList.toggle('active', i === activePolIdx));
       };
-      slides.forEach((s, i) => {
+      polSlides.forEach((s, i) => {
         s.addEventListener('click', () => {
           if (i !== activePolIdx) {
             s.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
             setActiveSlide(i);
           } else {
+            playPaperFlipSfx();
             s.classList.toggle('flipped');
           }
         });
       });
-      dotBtns.forEach((d, i) => {
-        d.addEventListener('click', () => {
-          slides[i]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-          setActiveSlide(i);
-        });
+      polDotBtns.forEach((d, i) => {
+        d.addEventListener('click', () => triggerCameraEject(i));
       });
       let scrollTimer = null;
       track.onscroll = () => {
@@ -784,27 +930,18 @@
         scrollTimer = setTimeout(() => {
           const center = track.scrollLeft + track.clientWidth / 2;
           let best = 0, bestD = Infinity;
-          slides.forEach((s, i) => {
-            const sc = s.offsetLeft + s.offsetWidth / 2;
-            const d = Math.abs(sc - center);
+          polSlides.forEach((s, i) => {
+            const d = Math.abs((s.offsetLeft + s.offsetWidth / 2) - center);
             if (d < bestD) { bestD = d; best = i; }
           });
           setActiveSlide(best);
         }, 60);
       };
-      document.getElementById('polPrevBtn').onclick = () => {
-        const next = (activePolIdx - 1 + slides.length) % slides.length;
-        slides[next]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        setActiveSlide(next);
-      };
-      document.getElementById('polNextBtn').onclick = () => {
-        const next = (activePolIdx + 1) % slides.length;
-        slides[next]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        setActiveSlide(next);
-      };
+      document.getElementById('polPrevBtn').onclick = () => triggerCameraEject(activePolIdx - 1);
+      document.getElementById('polNextBtn').onclick = () => triggerCameraEject(activePolIdx + 1);
     }
 
-    // ---- Render Poster Tabs & Live HD Poster (Page 8) ----
+    // ---- Page 8 Poster Tabs & Live Render ----
     let lastPosterUrl = '';
     function renderPosterTabs() {
       const el = document.getElementById('posterTabs');
@@ -820,7 +957,6 @@
       });
     }
     async function refreshPoster() {
-      const meta = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];
       const cakeSnap = cake3d.snapshotDataUrl();
       const firstPhoto = (state.photos && state.photos[0] && state.photos[0].img) || '';
       lastPosterUrl = await renderCollectiblePoster(document.getElementById('posterCanvas'), {
@@ -832,62 +968,51 @@
         sign: state.sign,
         age: state.age,
         birthdayDate: state.birthdayDate,
-        cakeName: meta.name,
         cakeSnapshotUrl: cakeSnap,
         memoryPhotoUrl: firstPhoto,
         editionNo: state.editionNo
       });
     }
 
-    // ---- Hydrate All 8 Pages From State ----
+    // ---- Hydrate All 8 Pages ----
     function hydrateAll() {
       const th = applyTheme(state.cardTheme);
       document.title = `${state.title} · ${state.toLine}`;
 
-      // Page 1
       const shortName = String(state.toLine || '你').replace(/^致\s*/, '').replace(/^亲爱的/, '').trim() || '你';
       document.getElementById('p1Headline').textContent = `距离${shortName}的生日零点`;
 
-      // Page 2
       document.getElementById('p2TitleSlot').innerHTML = renderTitleStyleHtml(state.titleStyle, state.title, state.age);
       document.getElementById('p2ToLine').textContent = state.toLine;
       document.getElementById('p2Subtitle').textContent = state.subtitle;
 
-      // Page 3
       renderPolaroids();
 
-      // Page 4
       document.getElementById('p4Heading').textContent = `写给${state.age || '24'}岁的生日长信`;
       document.getElementById('p4Salute').textContent = `${state.toLine}：`;
       const paras = String(state.body || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
       document.getElementById('p4Body').innerHTML = paras.map(p => `<p>${p.replace(/</g, '&lt;')}</p>`).join('');
       document.getElementById('p4Sign').textContent = state.sign;
 
-      // Page 5
       starfield.setTheme(th);
       const z = starfield.setBirthday(state.birthdayDate);
       document.getElementById('p5ZodiacTitle').textContent = `${z.latin} · ${z.cn}`;
       document.getElementById('p5ZodiacPoem').textContent = `${state.birthdayDate || ''} · ${z.poem}`;
 
-      // Page 6
-      const meta = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];
-      document.getElementById('p6CakeName').textContent = `No.${meta.no} · ${meta.name}`;
       cake3d.setDarkMode(th.isDark);
       cake3d.setCake(state.cakeId);
       cake3d.setCandles({ mode: state.candleMode, age: state.age });
 
-      // Page 7
       scratch.setTheme(th);
       document.getElementById('p7Serial').textContent = state.editionNo;
       document.getElementById('p7VoucherMsg').textContent = state.voucherText;
 
-      // Page 8
-      document.getElementById('p8SerialBadge').textContent = `LIMITED EDITION 1/1 · ${state.editionNo}`;
+      document.getElementById('p8SerialBadge').textContent = state.editionNo;
       renderPosterTabs();
       setTimeout(refreshPoster, 180);
     }
 
-    // ---- Real-time Flip-Clock Solar Birthday Countdown + Optional Midnight Lock ----
+    // ---- Real-time 3D Flip-Clock Countdown + Optional Midnight Lock ----
     const serverNow = isPreviewMode ? Date.now() : await getVerifiedNowMs();
     const clockOffset = serverNow - Date.now();
     let prevClock = { d: '', h: '', m: '', s: '' };
@@ -910,15 +1035,10 @@
       const nowMs = Date.now() + clockOffset;
       const diff = targetMs ? Math.max(0, targetMs - nowMs) : 0;
       const secTotal = Math.floor(diff / 1000);
-      const d = Math.floor(secTotal / 86400);
-      const h = Math.floor((secTotal % 86400) / 3600);
-      const m = Math.floor((secTotal % 3600) / 60);
-      const s = secTotal % 60;
-
-      setFlipVal('fcD', 'cdDays', d, 'd');
-      setFlipVal('fcH', 'cdHours', h, 'h');
-      setFlipVal('fcM', 'cdMins', m, 'm');
-      setFlipVal('fcS', 'cdSecs', s, 's');
+      setFlipVal('fcD', 'cdDays', Math.floor(secTotal / 86400), 'd');
+      setFlipVal('fcH', 'cdHours', Math.floor((secTotal % 86400) / 3600), 'h');
+      setFlipVal('fcM', 'cdMins', Math.floor((secTotal % 3600) / 60), 'm');
+      setFlipVal('fcS', 'cdSecs', secTotal % 60, 's');
 
       const lockedNow = !isPreviewMode && state.midnightLock && diff > 0;
       chapters.slice(1).forEach(ch => ch.classList.toggle('locked-hide', lockedNow));
@@ -934,27 +1054,114 @@
           : `✦ 阳历生日时刻已至 · 向下滑开启你的 8 页专属纪念长卷`;
       }
     }
-    if (isPreviewMode) {
-      chapters.forEach(ch => ch.classList.add('in-view'));
-    }
+
+    if (isPreviewMode) chapters.forEach(ch => ch.classList.add('in-view'));
     hydrateAll();
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    // ---- 8-Page Navigation Rail + IntersectionObserver (Reveal + Auto Music on Page 2 + Starfield Replay on Page 5) ----
+    // ---- Strict Full-Page Navigation + IntersectionObserver (scoped to scrollDeck!) ----
     const rail = document.getElementById('pageRail');
     rail.innerHTML = chapters.map((_, i) => `<button type="button" class="rail-dot ${i === 0 ? 'active' : ''}" data-p="${i + 1}" aria-label="第 ${i + 1} 页"></button>`).join('');
     const railDots = [...rail.querySelectorAll('.rail-dot')];
-    function jumpToPage(n) {
-      const target = document.getElementById(`p${n}`);
-      if (target && !target.classList.contains('locked-hide')) {
-        target.classList.add('in-view');
-        target.scrollIntoView({ behavior: isPreviewMode ? 'instant' : 'smooth', block: 'start' });
-        railDots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === n));
-        if (n === 5) starfield.replay();
-        if (n === 8) refreshPoster();
+    let currentPage = 1;
+
+    let cakeUnpauseTimer = null;
+    function syncActiveCanvasLoops(pageNum) {
+      dustActive = pageNum === 1;
+      starfield.setPaused?.(pageNum !== 5);
+      clearTimeout(cakeUnpauseTimer);
+      if (pageNum === 6) {
+        // Delay heavy WebGL loop resume until 420ms page glide finishes so P5 -> P6 is buttery 60fps
+        cakeUnpauseTimer = setTimeout(() => {
+          if (currentPage === 6) cake3d.setPaused?.(false);
+        }, 460);
+      } else {
+        cake3d.setPaused?.(true);
       }
     }
+
+    let glideRaf = 0;
+    let isGliding = false;
+    function animateDeckTo(destTop, instant = false) {
+      cancelAnimationFrame(glideRaf);
+      if (instant || isPreviewMode) {
+        isGliding = false;
+        deck.style.scrollSnapType = 'y mandatory';
+        deck.scrollTop = destTop;
+        return;
+      }
+      const startTop = deck.scrollTop;
+      const dist = destTop - startTop;
+      if (Math.abs(dist) < 2) { deck.scrollTop = destTop; return; }
+      isGliding = true;
+      deck.style.scrollSnapType = 'none';
+      deck.style.scrollBehavior = 'auto';
+      const dur = 420;
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        // Quartic ease-out: silky luxury glide with zero overshoot
+        const e = 1 - Math.pow(1 - p, 4);
+        deck.scrollTop = startTop + dist * e;
+        if (p < 1) {
+          glideRaf = requestAnimationFrame(step);
+        } else {
+          deck.scrollTop = destTop;
+          deck.style.scrollSnapType = 'y mandatory';
+          isGliding = false;
+        }
+      };
+      glideRaf = requestAnimationFrame(step);
+    }
+
+    function jumpToPage(n, instant = false) {
+      const idx = Math.max(1, Math.min(8, Number(n)));
+      const target = document.getElementById(`p${idx}`);
+      if (target && !target.classList.contains('locked-hide')) {
+        currentPage = idx;
+        syncActiveCanvasLoops(idx);
+        target.classList.add('in-view');
+        animateDeckTo(target.offsetTop, instant);
+        railDots.forEach((d, i) => d.classList.toggle('active', i + 1 === idx));
+        if (idx === 2) tryAutoFadeMusic();
+        if (idx === 5) starfield.replay();
+        if (idx === 8) refreshPoster();
+      }
+    }
+    syncActiveCanvasLoops(1);
+
+    // Failsafe full-page snap guard: after manual touch/drag scrolling ends, align cleanly to nearest full chapter
+    let snapGuardTimer = null;
+    deck.addEventListener('scroll', () => {
+      if (isGliding) return;
+      clearTimeout(snapGuardTimer);
+      snapGuardTimer = setTimeout(() => {
+        if (isGliding) return;
+        const visible = chapters.filter(c => !c.classList.contains('locked-hide'));
+        let best = visible[0], bestDist = Infinity;
+        for (const ch of visible) {
+          const d = Math.abs(deck.scrollTop - ch.offsetTop);
+          if (d < bestDist) { bestDist = d; best = ch; }
+        }
+        if (best && bestDist > 4) {
+          animateDeckTo(best.offsetTop, false);
+        }
+      }, 220);
+    }, { passive: true });
+
+    // Crisp single-page wheel stepping on desktop so wheel NEVER lands on 1.5 pages!
+    let wheelLock = false;
+    deck.addEventListener('wheel', (e) => {
+      if (e.target.closest('.letter-shell')) return; // allow inner long-letter scrolling
+      if (Math.abs(e.deltaY) < 12) return;
+      e.preventDefault();
+      if (wheelLock) return;
+      wheelLock = true;
+      jumpToPage(currentPage + (e.deltaY > 0 ? 1 : -1));
+      setTimeout(() => { wheelLock = false; }, 520);
+    }, { passive: false });
+
     railDots.forEach(btn => btn.addEventListener('click', () => jumpToPage(Number(btn.dataset.p))));
     document.getElementById('p1ScrollCue').addEventListener('click', () => { tryAutoFadeMusic(); jumpToPage(2); });
     document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => jumpToPage(Number(b.dataset.jump))));
@@ -966,16 +1173,17 @@
         if (en.isIntersecting) {
           en.target.classList.add('in-view');
           const p = Number(en.target.dataset.page);
+          currentPage = p;
+          syncActiveCanvasLoops(p);
           railDots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === p));
           if (p === 2) tryAutoFadeMusic();
           if (p === 5) starfield.replay();
           if (p === 8) refreshPoster();
         }
       });
-    }, { threshold: 0.42 });
+    }, { root: deck, threshold: 0.58 });
     chapters.forEach(ch => io.observe(ch));
 
-    // ---- Page 5 Replay Stars ----
     document.getElementById('replayStarsBtn').addEventListener('click', () => starfield.replay());
 
     // ---- Page 6 Microphone Blow + Hold Blow + Relight ----
@@ -984,69 +1192,34 @@
     const blowMeterText = document.getElementById('blowMeterText');
     let micActive = false;
     const detector = createBlowDetector({
-      onLevel(v) {
-        cake3d.setBlowLevel(v);
-        blowFill.style.width = `${Math.round(v * 100)}%`;
-      },
-      onBlowOut() {
-        micActive = false;
-        blowMeter.classList.remove('show');
-        cake3d.extinguishCandles();
-      },
-      onFallback(reason) {
-        micActive = false;
-        blowMeter.classList.remove('show');
-        showToast(reason);
-      }
+      onLevel(v) { cake3d.setBlowLevel(v); blowFill.style.width = `${Math.round(v * 100)}%`; },
+      onBlowOut() { micActive = false; blowMeter.classList.remove('show'); cake3d.extinguishCandles(); },
+      onFallback(reason) { micActive = false; blowMeter.classList.remove('show'); showToast(reason); }
     });
-
     document.getElementById('micBlowBtn').addEventListener('click', async () => {
-      if (!cake3d.isLit()) {
-        cake3d.relightCandles();
-        showToast('蜡烛已重新点亮');
-        return;
-      }
-      if (micActive) {
-        detector.stopMic(); micActive = false;
-        blowMeter.classList.remove('show');
-        return;
-      }
+      if (!cake3d.isLit()) { cake3d.relightCandles(); showToast('蜡烛已重新点亮'); return; }
+      if (micActive) { detector.stopMic(); micActive = false; blowMeter.classList.remove('show'); return; }
       blowMeterText.textContent = '对着手机轻吹蜡烛...';
       blowMeter.classList.add('show');
       micActive = await detector.startMic();
     });
-
     const holdBtn = document.getElementById('holdBlowBtn');
-    const startHold = (e) => {
-      e.preventDefault();
-      if (!cake3d.isLit()) return;
-      blowMeterText.textContent = '长按蓄力吹灭烛火...';
-      blowMeter.classList.add('show');
-      detector.startHoldBlow();
-    };
-    const stopHold = () => {
-      detector.stopHoldBlow();
-      if (!micActive) blowMeter.classList.remove('show');
-    };
+    const startHold = (e) => { e.preventDefault(); if (!cake3d.isLit()) return; blowMeterText.textContent = '长按蓄力吹灭烛火...'; blowMeter.classList.add('show'); detector.startHoldBlow(); };
+    const stopHold = () => { detector.stopHoldBlow(); if (!micActive) blowMeter.classList.remove('show'); };
     holdBtn.addEventListener('pointerdown', startHold);
     holdBtn.addEventListener('pointerup', stopHold);
     holdBtn.addEventListener('pointerleave', stopHold);
     holdBtn.addEventListener('pointercancel', stopHold);
-
     document.getElementById('relightBtn').addEventListener('click', () => {
-      cake3d.relightCandles();
-      document.getElementById('relightBtn').style.display = 'none';
-      showToast('烛火已重新点亮');
+      cake3d.relightCandles(); document.getElementById('relightBtn').style.display = 'none'; showToast('烛火已重新点亮');
     });
 
-    // ---- Page 7 Reset Scratch ----
     document.getElementById('resetScratchBtn').addEventListener('click', () => {
       document.getElementById('scratchCanvas').classList.remove('cleared');
       scratch.reset();
       document.getElementById('p7ProgressText').textContent = '指尖滑动刮开哑光金属涂层 · 随划动触发真实沙沙刮箔声';
     });
 
-    // ---- Page 8 Save & Share Collectible Poster ----
     document.getElementById('savePosterBtn').addEventListener('click', async () => {
       await refreshPoster();
       const a = document.createElement('a');
@@ -1059,38 +1232,21 @@
     document.getElementById('sharePosterBtn').addEventListener('click', async () => {
       await refreshPoster();
       const shareText = `${state.toLine} · 专属编号纪念长卷 ${state.editionNo}：${location.href}`;
-      try {
-        if (navigator.share) {
-          await navigator.share({ title: `${state.title} · ${state.toLine}`, text: shareText, url: location.href });
-          return;
-        }
-      } catch (_) {}
-      try {
-        await navigator.clipboard.writeText(shareText);
-        showToast('已复制专属纪念长卷链接与编号文案，快去微信转发吧！');
-      } catch (_) {
-        showToast('请长按上方海报图片或复制浏览器链接转发');
-      }
+      try { if (navigator.share) { await navigator.share({ title: `${state.title} · ${state.toLine}`, text: shareText, url: location.href }); return; } } catch (_) {}
+      try { await navigator.clipboard.writeText(shareText); showToast('已复制专属纪念长卷链接与编号文案！'); }
+      catch (_) { showToast('请长按上方海报图片或复制浏览器链接转发'); }
     });
 
-    // ---- Live Preview Bridge for index.html Studio ----
     window.addEventListener('message', (e) => {
       const msg = e.data;
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'V10_UPDATE' && msg.payload) {
         state = { ...state, ...msg.payload };
         if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
-        if (isPreviewMode) {
-      chapters.forEach(ch => ch.classList.add('in-view'));
-    }
-    hydrateAll();
+        hydrateAll();
         updateCountdown();
       } else if (msg.type === 'V10_JUMP' && msg.page) {
-        jumpToPage(Number(msg.page));
-      } else if (msg.type === 'V10_PLAY_MUSIC') {
-        if (isMelodyPlaying()) stopMelody();
-        else playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: false, fadeInMs: 600 });
-        syncMusicBtn();
+        jumpToPage(Number(msg.page), true);
       }
     });
   </script>

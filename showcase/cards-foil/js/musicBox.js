@@ -207,3 +207,80 @@ export function playSliceSfx() {
     playTone(ctx, f, now + i * 0.06, 0.35, 'triangle', 0.09);
   });
 }
+
+// Retro Polaroid Camera mechanical shutter "咔嚓！" + instant-film motor eject "滋——" SFX!
+export function playCameraShutterSfx() {
+  const ctx = ensureCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  try {
+    // 1) Crisp dual-leaf mechanical shutter snap ("咔嚓")
+    [0, 0.045].forEach((offset, idx) => {
+      const len = Math.floor(ctx.sampleRate * 0.032);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = idx === 0 ? 2600 : 1850;
+      bp.Q.value = 1.4;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(idx === 0 ? 0.32 : 0.24, now + offset);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.032);
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+      src.start(now + offset);
+    });
+
+    // 2) Vintage Polaroid instant-film motor whirr ("滋——" ejecting photo from slot)
+    const mOsc = ctx.createOscillator();
+    const mMod = ctx.createOscillator();
+    const mModG = ctx.createGain();
+    const mGain = ctx.createGain();
+    const lp = ctx.createBiquadFilter();
+    mOsc.type = 'sawtooth';
+    mOsc.frequency.setValueAtTime(148, now + 0.09);
+    mOsc.frequency.linearRampToValueAtTime(178, now + 0.28);
+    mOsc.frequency.linearRampToValueAtTime(132, now + 0.56);
+    mMod.frequency.value = 38;
+    mModG.gain.value = 16;
+    mMod.connect(mModG); mModG.connect(mOsc.frequency);
+    lp.type = 'bandpass'; lp.frequency.value = 540; lp.Q.value = 1.2;
+    mGain.gain.setValueAtTime(0.0001, now + 0.09);
+    mGain.gain.linearRampToValueAtTime(0.055, now + 0.14);
+    mGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
+    mOsc.connect(lp); lp.connect(mGain); mGain.connect(ctx.destination);
+    mOsc.start(now + 0.09); mMod.start(now + 0.09);
+    mOsc.stop(now + 0.60); mMod.stop(now + 0.60);
+  } catch (_) {}
+}
+
+// Soft tactile paper-card 3D flip whoosh
+export function playPaperFlipSfx() {
+  const ctx = ensureCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  try {
+    const len = Math.floor(ctx.sampleRate * 0.14);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.sin((i / len) * Math.PI);
+      d[i] = (Math.random() * 2 - 1) * env * 0.25;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(900, now);
+    bp.frequency.exponentialRampToValueAtTime(2200, now + 0.12);
+    bp.Q.value = 1.6;
+    const g = ctx.createGain();
+    g.gain.value = 0.16;
+    src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+    src.start(now);
+  } catch (_) {}
+}

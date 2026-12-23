@@ -1,11 +1,10 @@
 // ============================================================
-// POSTER STUDIO · V10.4 专属编号纪念海报多样式高清生成引擎 (Page 8)
-// 支持 4 款高定样式自由切换：
-//   01 magazine  · 高定杂志封面版 (Editorial Cover)
-//   02 ticket    · 午夜电影典藏票根版 (Cinema Keepsake Ticket)
-//   03 polaroid  · 拍立得画报留念版 (Polaroid Art Print)
-//   04 celestial · 星空藏书票典藏版 (Celestial Ex-Libris)
-// 必含唯一收藏编号 (NO.YYYY-MMDD-XXXX · LIMITED EDITION 1/1)、3D 蛋糕实拍、星座连线、祝语与落款！
+// POSTER STUDIO · V10.5 极简高定编号纪念海报多样式高清生成引擎 (Page 8)
+// 严格精简冗余内容：
+//   - 彻底去除生硬星图连线（直接优雅书写对应星座名）
+//   - 彻底去除无意义英文废话（删除 LIMITED EDITION 1/1、EX LIBRIS、ARCHIVE）
+//   - 彻底去除蛋糕名称，聚焦收礼人、专属编号、星座文字、3D 蛋糕与走心祝福
+//   - 智能中文防行首孤标点排版（绝不出现行首“、”“，”）
 // ============================================================
 
 import { getScrollTheme, getZodiacFromDate } from './scrollThemes.js';
@@ -14,8 +13,10 @@ export const POSTER_STYLES = [
   { key: 'magazine',  name: '杂志封面' },
   { key: 'ticket',    name: '电影票根' },
   { key: 'polaroid',  name: '拍立得画报' },
-  { key: 'celestial', name: '星空藏书票' }
+  { key: 'celestial', name: '星空典藏' }
 ];
+
+const NO_START_PUNCT = /^[，。、！？；：”’》）】…,.!?;:]/;
 
 function loadImage(src) {
   return new Promise((resolve) => {
@@ -31,51 +32,46 @@ function loadImage(src) {
 function wrapText(ctx, text, x, y, maxW, lineH, maxLines = 4, align = 'center') {
   ctx.textAlign = align;
   const chars = String(text || '').replace(/\r/g, '').split('');
-  let line = '', cy = y, count = 0;
+  const lines = [];
+  let line = '';
   for (let i = 0; i < chars.length; i++) {
     const ch = chars[i];
     if (ch === '\n') {
-      ctx.fillText(line, x, cy);
-      line = ''; cy += lineH; count++;
-      if (count >= maxLines) return cy;
+      if (line) lines.push(line);
+      line = '';
+      if (lines.length >= maxLines) break;
       continue;
     }
     const test = line + ch;
     if (ctx.measureText(test).width > maxW && line) {
-      ctx.fillText(line, x, cy);
-      line = ch; cy += lineH; count++;
-      if (count >= maxLines) return cy;
+      // Prevent Chinese punctuation from being orphaned at the start of the next line!
+      if (NO_START_PUNCT.test(ch)) {
+        lines.push(line + ch);
+        line = '';
+      } else {
+        lines.push(line);
+        line = ch;
+      }
+      if (lines.length >= maxLines) { line = ''; break; }
     } else {
       line = test;
     }
   }
-  if (line && count < maxLines) {
-    ctx.fillText(line, x, cy);
+  if (line && lines.length < maxLines) lines.push(line);
+
+  let cy = y;
+  lines.forEach(l => {
+    ctx.fillText(l, x, cy);
     cy += lineH;
-  }
+  });
   return cy;
 }
 
-function drawConstellationMini(ctx, zodiac, x, y, w, h, color) {
-  ctx.save();
-  const pts = zodiac.stars.map(([nx, ny, r]) => [x + nx * w, y + ny * h, r]);
-  ctx.strokeStyle = color;
-  ctx.globalAlpha = 0.58;
-  ctx.lineWidth = 1.6;
-  zodiac.edges.forEach(([a, b]) => {
-    ctx.beginPath();
-    ctx.moveTo(pts[a][0], pts[a][1]);
-    ctx.lineTo(pts[b][0], pts[b][1]);
-    ctx.stroke();
-  });
-  pts.forEach(([px, py, r]) => {
-    ctx.globalAlpha = 0.25;
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(px, py, r * 2.4, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 0.96;
-    ctx.beginPath(); ctx.arc(px, py, r * 0.9, 0, Math.PI * 2); ctx.fill();
-  });
-  ctx.restore();
+function pickCleanQuote(body) {
+  const firstPara = String(body || '').split(/\n+/).map(s => s.trim()).filter(Boolean)[0] || '';
+  if (firstPara.length <= 58) return firstPara;
+  const m = firstPara.match(/^.{12,56}[。！？!?]/);
+  return m ? m[0] : firstPara.slice(0, 52) + '…';
 }
 
 export async function renderCollectiblePoster(canvas, data = {}) {
@@ -88,73 +84,75 @@ export async function renderCollectiblePoster(canvas, data = {}) {
   const style = data.posterStyle || 'magazine';
   const zodiac = getZodiacFromDate(data.birthdayDate);
   const serialNo = data.editionNo || `NO.${new Date().getFullYear()}-0842`;
+  const bdayStr = data.birthdayDate || '';
+  const cleanQuote = pickCleanQuote(data.body);
   const cakeImg = await loadImage(data.cakeSnapshotUrl);
   const memImg = await loadImage(data.memoryPhotoUrl);
 
-  // Base background matching selected theme
+  // Rich theme gradient backdrop
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, theme.bgTop);
   bg.addColorStop(1, theme.bgBottom);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle ambient glow
-  const glow = ctx.createRadialGradient(W * 0.5, H * 0.42, 40, W * 0.5, H * 0.42, 620);
+  // Warm central ambient studio glow
+  const glow = ctx.createRadialGradient(W * 0.5, H * 0.43, 30, W * 0.5, H * 0.43, 620);
   glow.addColorStop(0, theme.cakeGlow);
   glow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  // Fine editorial paper/velvet grain
-  for (let i = 0; i < 1800; i++) {
+  // Delicate luxury velvet/paper grain
+  for (let i = 0; i < 1600; i++) {
     ctx.fillStyle = i % 2 === 0
-      ? (theme.isDark ? 'rgba(255,248,236,0.025)' : 'rgba(40,30,20,0.025)')
+      ? (theme.isDark ? 'rgba(255,248,236,0.024)' : 'rgba(40,30,20,0.024)')
       : 'rgba(0,0,0,0.02)';
     ctx.fillRect((i * 193) % W, (i * 337) % H, 2, 2);
   }
 
-  const drawHeaderBar = (y = 108) => {
+  // Clean meaningful top bar: Left = Date & Zodiac, Right = Exclusive Serial Number (NO meaningless filler!)
+  const drawHeaderBar = (y = 116) => {
     ctx.fillStyle = theme.accent;
-    ctx.font = '600 22px Georgia, serif';
+    ctx.font = '600 22px "Songti SC", Georgia, serif';
     ctx.textAlign = 'left';
-    ctx.fillText('LIMITED EDITION 1/1', 96, y);
+    ctx.fillText(`${bdayStr || 'BIRTHDAY'} · ${zodiac.cn}`, 96, y);
     ctx.textAlign = 'right';
-    ctx.font = '700 24px Georgia, monospace';
+    ctx.font = '700 23px Georgia, monospace';
     ctx.fillText(serialNo, W - 96, y);
     ctx.strokeStyle = theme.surfaceBorder;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(96, y + 26); ctx.lineTo(W - 96, y + 26); ctx.stroke();
   };
 
-  const drawFooterSeal = (y = H - 108) => {
+  // Clean meaningful bottom bar: Left = Date & Zodiac Latin/CN (ZERO cake name!), Right = Serial No
+  const drawFooterBar = (y = H - 104) => {
     ctx.strokeStyle = theme.surfaceBorder;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(96, y - 36); ctx.lineTo(W - 96, y - 36); ctx.stroke();
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.muted;
-    ctx.font = '500 20px "PingFang SC", "Microsoft YaHei", sans-serif';
-    const shortCake = String(data.cakeName || '高定蛋糕').slice(0, 9);
-    ctx.fillText(`${data.birthdayDate || 'BIRTHDAY'} · ${zodiac.cn} · ${shortCake}`, 96, y + 4);
+    ctx.font = '500 21px "Songti SC", Georgia, serif';
+    ctx.fillText(`${bdayStr} · ${zodiac.cn} ${zodiac.latin}`, 96, y + 4);
     ctx.textAlign = 'right';
     ctx.fillStyle = theme.accent;
-    ctx.font = '600 20px Georgia, serif';
-    ctx.fillText(`ARCHIVE · ${serialNo}`, W - 96, y + 4);
+    ctx.font = '600 21px Georgia, monospace';
+    ctx.fillText(serialNo, W - 96, y + 4);
   };
 
   if (style === 'ticket') {
-    // ---- STYLE 02: COLLECTIBLE CINEMA KEEPSAKE TICKET ----
+    // ---- STYLE 02: COLLECTIBLE CINEMA TICKET (NO constellation wireframe, NO cake name!) ----
     ctx.save();
     ctx.strokeStyle = theme.accent;
-    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.72;
+    ctx.lineWidth = 1.8;
     ctx.strokeRect(84, 96, W - 168, H - 192);
-    // Ticket stub perforation divider
     ctx.setLineDash([12, 10]);
-    ctx.beginPath(); ctx.moveTo(84, 1340); ctx.lineTo(W - 84, 1340); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(84, 1348); ctx.lineTo(W - 84, 1348); ctx.stroke();
     ctx.setLineDash([]);
-    // Side semi-circle ticket notches
     ctx.fillStyle = theme.bgBottom;
     [84, W - 84].forEach(nx => {
-      ctx.beginPath(); ctx.arc(nx, 1340, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(nx, 1348, 28, 0, Math.PI * 2); ctx.fill();
       ctx.stroke();
     });
     ctx.restore();
@@ -162,47 +160,44 @@ export async function renderCollectiblePoster(canvas, data = {}) {
     drawHeaderBar(164);
     ctx.textAlign = 'center';
     ctx.fillStyle = theme.accent;
-    ctx.font = '600 24px Georgia, serif';
-    ctx.fillText('PRIVATE BIRTHDAY SCREENING · ADMIT ONE', W / 2, 260);
+    ctx.font = '600 22px Georgia, serif';
+    ctx.fillText(`✦  ${zodiac.cn} · ${zodiac.latin}  ✦`, W / 2, 260);
     ctx.fillStyle = theme.text;
     ctx.font = 'italic 400 84px Georgia, "Songti SC", serif';
-    ctx.fillText(data.title || 'Happy Birthday', W / 2, 370);
+    ctx.fillText(data.title || 'Happy Birthday', W / 2, 372);
     ctx.fillStyle = theme.muted;
-    ctx.font = '600 34px "Songti SC", "PingFang SC", serif';
-    ctx.fillText(`${data.toLine || '致 亲爱的你'}  ·  N°${data.age || '24'}`, W / 2, 444);
+    ctx.font = '500 34px "Songti SC", "PingFang SC", serif';
+    ctx.fillText(`${data.toLine || '致 亲爱的你'} · ${data.age || '24'} 岁纪念`, W / 2, 446);
 
-    if (cakeImg) {
-      ctx.drawImage(cakeImg, W / 2 - 330, 490, 660, 660);
-    }
+    if (cakeImg) ctx.drawImage(cakeImg, W / 2 - 330, 492, 660, 660);
+
     ctx.fillStyle = theme.text;
     ctx.font = '400 30px "Songti SC", "PingFang SC", serif';
-    wrapText(ctx, `“${String(data.body || '').slice(0, 72)}”`, W / 2, 1210, 820, 48, 2, 'center');
+    wrapText(ctx, `“${cleanQuote}”`, W / 2, 1212, 820, 50, 3, 'center');
 
-    // Bottom Stub Details + Mini Star Map + Serial Barcode lines
-    drawConstellationMini(ctx, zodiac, 130, 1410, 320, 220, theme.accent);
+    // Bottom Stub: Refined Zodiac Typography Badge + Serial Barcode (NO crude star-map!)
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.accent;
-    ctx.font = '700 26px Georgia, serif';
-    ctx.fillText(`SERIAL  ${serialNo}`, 500, 1460);
+    ctx.font = '700 28px Georgia, monospace';
+    ctx.fillText(serialNo, 140, 1456);
     ctx.fillStyle = theme.text;
-    ctx.font = '500 28px "Songti SC", "PingFang SC", serif';
-    ctx.fillText(`星穹归属 · ${zodiac.cn}`, 500, 1516);
+    ctx.font = '500 30px "Songti SC", Georgia, serif';
+    ctx.fillText(`${zodiac.cn} · ${zodiac.latin}`, 140, 1516);
     ctx.fillStyle = theme.muted;
-    ctx.font = '400 24px "PingFang SC", sans-serif';
-    ctx.fillText(`落款：${data.sign || '— 永远偏爱你的好朋友'}`, 500, 1568);
-    // Decorative ticket serial barcode
-    for (let i = 0; i < 42; i++) {
-      const bw = (i * 7 + 3) % 5 === 0 ? 5 : 2.5;
+    ctx.font = '400 25px "Songti SC", "PingFang SC", serif';
+    ctx.fillText(`${data.toLine || ''}   ${data.sign || ''}`, 140, 1572);
+
+    for (let i = 0; i < 46; i++) {
+      const bw = (i * 7 + 3) % 5 === 0 ? 5.5 : 2.5;
       ctx.fillStyle = theme.accent;
-      ctx.globalAlpha = 0.55;
-      ctx.fillRect(500 + i * 10.5, 1608, bw, 58);
+      ctx.globalAlpha = 0.52;
+      ctx.fillRect(140 + i * 17, 1618, bw, 56);
     }
     ctx.globalAlpha = 1;
-    drawFooterSeal(H - 134);
+    drawFooterBar(H - 132);
   } else if (style === 'polaroid') {
-    // ---- STYLE 03: GALLERY POLAROID ART PRINT ----
+    // ---- STYLE 03: GALLERY POLAROID PRINT ----
     drawHeaderBar(116);
-    // Translucent smoked Polaroid card in upper half
     ctx.save();
     ctx.fillStyle = theme.isDark ? 'rgba(255,248,236,0.07)' : 'rgba(255,255,255,0.82)';
     ctx.strokeStyle = theme.surfaceBorder;
@@ -220,14 +215,11 @@ export async function renderCollectiblePoster(canvas, data = {}) {
     } else if (cakeImg) {
       ctx.drawImage(cakeImg, W / 2 - 330, 270, 660, 660);
     }
-    // Small cake badge overlay bottom-right of polaroid if memory photo is main
-    if (memImg && cakeImg) {
-      ctx.drawImage(cakeImg, W - 430, 730, 260, 260);
-    }
+    if (memImg && cakeImg) ctx.drawImage(cakeImg, W - 430, 730, 260, 260);
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.accent;
-    ctx.font = 'italic 600 32px Georgia, serif';
-    ctx.fillText(`${data.birthdayDate || ''} · ${data.toLine || ''}`, 186, 1055);
+    ctx.font = 'italic 600 30px Georgia, "Songti SC", serif';
+    ctx.fillText(`${bdayStr} · ${zodiac.cn}`, 186, 1055);
     ctx.textAlign = 'right';
     ctx.fillStyle = theme.muted;
     ctx.font = '600 22px Georgia, monospace';
@@ -236,103 +228,108 @@ export async function renderCollectiblePoster(canvas, data = {}) {
 
     ctx.textAlign = 'center';
     ctx.fillStyle = theme.text;
-    ctx.font = '400 66px Georgia, "Songti SC", serif';
-    ctx.fillText(data.title || 'Happy Birthday', W / 2, 1258);
+    ctx.font = '400 68px "Didot", Georgia, "Songti SC", serif';
+    ctx.fillText(data.title || 'Happy Birthday', W / 2, 1262);
+    ctx.fillStyle = theme.accent;
+    ctx.font = '500 30px "Songti SC", serif';
+    ctx.fillText(data.toLine || '', W / 2, 1330);
     ctx.fillStyle = theme.muted;
     ctx.font = '400 30px "Songti SC", "PingFang SC", serif';
-    wrapText(ctx, data.body || '', W / 2, 1360, 820, 54, 4, 'center');
+    wrapText(ctx, cleanQuote, W / 2, 1404, 820, 54, 3, 'center');
     ctx.fillStyle = theme.accent;
     ctx.font = 'italic 500 28px Georgia, "Songti SC", serif';
-    ctx.fillText(data.sign || '', W / 2, 1650);
-    drawFooterSeal(H - 104);
+    ctx.fillText(data.sign || '', W / 2, 1688);
+    drawFooterBar(H - 102);
   } else if (style === 'celestial') {
-    // ---- STYLE 04: BOUNDLESS CELESTIAL EX-LIBRIS ----
-    // Deep boundless nebula wash
-    const nb1 = ctx.createRadialGradient(W * 0.3, H * 0.28, 40, W * 0.3, H * 0.28, 660);
+    // ---- STYLE 04: CELESTIAL EDITION (DREAMY STARDUST + PURE ZODIAC TYPOGRAPHY, ZERO WIREFRAME!) ----
+    const nb1 = ctx.createRadialGradient(W * 0.28, H * 0.30, 40, W * 0.28, H * 0.30, 700);
     nb1.addColorStop(0, theme.isDark ? 'rgba(116,84,148,0.34)' : 'rgba(176,148,116,0.18)');
     nb1.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = nb1; ctx.fillRect(0, 0, W, H);
 
-    // Scattered micro stars across full poster
-    for (let i = 0; i < 220; i++) {
-      ctx.fillStyle = theme.isDark ? 'rgba(255,247,228,0.45)' : 'rgba(140,110,68,0.28)';
-      ctx.beginPath();
-      ctx.arc((i * 157.3) % W, (i * 293.7) % H, 0.8 + (i % 3) * 0.7, 0, Math.PI * 2);
-      ctx.fill();
+    // Rich organic micro stardust bokeh across full poster (NO crude stick-figure constellation!)
+    for (let i = 0; i < 320; i++) {
+      const hx = (Math.abs(Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1) * W;
+      const hy = (Math.abs(Math.sin(i * 269.5 + 183.3) * 43758.5453) % 1) * H;
+      const r = 0.7 + (i % 5) * 0.55;
+      ctx.fillStyle = theme.isDark ? 'rgba(255,247,228,0.48)' : 'rgba(140,110,68,0.28)';
+      ctx.beginPath(); ctx.arc(hx, hy, r, 0, Math.PI * 2); ctx.fill();
     }
-    drawHeaderBar(112);
+    drawHeaderBar(116);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = theme.accent;
-    ctx.font = '600 24px Georgia, serif';
-    ctx.fillText(`EX LIBRIS · ${zodiac.latin} · ${zodiac.cn}`, W / 2, 210);
-
-    // Large boundless free-space constellation
-    drawConstellationMini(ctx, zodiac, 120, 240, W - 240, 560, theme.accent);
-
-    if (cakeImg) {
-      ctx.drawImage(cakeImg, W / 2 - 260, 760, 520, 520);
-    }
+    ctx.font = '600 26px Georgia, serif';
+    ctx.fillText(`✦   ${zodiac.latin}   ✦`, W / 2, 248);
     ctx.fillStyle = theme.text;
-    ctx.font = '400 68px Georgia, "Songti SC", serif';
-    ctx.fillText(data.title || 'Happy Birthday', W / 2, 1365);
+    ctx.font = '400 54px "Songti SC", Georgia, serif';
+    ctx.fillText(`${zodiac.cn} · 生辰纪念`, W / 2, 326);
+
+    ctx.strokeStyle = theme.accent;
+    ctx.globalAlpha = 0.45; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(W / 2 - 90, 368); ctx.lineTo(W / 2 + 90, 368); ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    if (cakeImg) ctx.drawImage(cakeImg, W / 2 - 360, 410, 720, 720);
+
+    ctx.fillStyle = theme.text;
+    ctx.font = '400 84px "Didot", Georgia, "Songti SC", serif';
+    ctx.fillText(data.title || 'Happy Birthday', W / 2, 1236);
     ctx.fillStyle = theme.accent;
-    ctx.font = '600 32px "Songti SC", serif';
-    ctx.fillText(`${data.toLine || ''} · ${zodiac.poem}`, W / 2, 1445);
+    ctx.font = '500 32px "Songti SC", serif';
+    ctx.fillText(`${data.toLine || ''} · ${zodiac.poem}`, W / 2, 1318);
     ctx.fillStyle = theme.muted;
-    ctx.font = '400 28px "Songti SC", "PingFang SC", serif';
-    wrapText(ctx, data.body || '', W / 2, 1525, 820, 48, 3, 'center');
-    drawFooterSeal(H - 96);
+    ctx.font = '400 30px "Songti SC", "PingFang SC", serif';
+    wrapText(ctx, cleanQuote, W / 2, 1404, 820, 54, 3, 'center');
+    ctx.fillStyle = theme.accent;
+    ctx.font = 'italic 500 28px Georgia, "Songti SC", serif';
+    ctx.fillText(data.sign || '', W / 2, 1690);
+    drawFooterBar(H - 100);
   } else {
-    // ---- STYLE 01 (DEFAULT): HAUTE EDITORIAL MAGAZINE COVER ----
-    drawHeaderBar(112);
+    // ---- STYLE 01 (DEFAULT): HAUTE EDITORIAL MAGAZINE COVER (ZERO constellation wireframe, ZERO cake name!) ----
+    drawHeaderBar(116);
     ctx.textAlign = 'center';
     ctx.fillStyle = theme.accent;
     ctx.font = '600 24px Georgia, serif';
-    ctx.fillText(`BESPOKE BIRTHDAY EDITION · N°${data.age || '24'}`, W / 2, 224);
+    ctx.fillText(`✦  ${zodiac.cn} · ${zodiac.latin} · N°${data.age || '24'}  ✦`, W / 2, 232);
 
     ctx.fillStyle = theme.text;
     ctx.font = '400 92px "Didot", Georgia, "Songti SC", serif';
-    ctx.fillText((data.title || 'Happy Birthday').toUpperCase(), W / 2, 344);
+    ctx.fillText((data.title || 'Happy Birthday').toUpperCase(), W / 2, 354);
 
     ctx.fillStyle = theme.muted;
     ctx.font = '500 34px "Songti SC", "PingFang SC", serif';
-    ctx.fillText(data.toLine || '致 亲爱的你', W / 2, 422);
+    ctx.fillText(data.toLine || '致 亲爱的你', W / 2, 430);
 
-    // Hero zero-pedestal 3D cake cleanly centered
-    if (cakeImg) {
-      ctx.drawImage(cakeImg, W / 2 - 360, 470, 720, 720);
-    }
+    if (cakeImg) ctx.drawImage(cakeImg, W / 2 - 365, 476, 730, 730);
 
-    // Editorial thin gold divider + heart-felt excerpt + mini zodiac signature
     ctx.strokeStyle = theme.accent;
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(W / 2 - 70, 1226); ctx.lineTo(W / 2 + 70, 1226); ctx.stroke();
+    ctx.globalAlpha = 0.52; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(W / 2 - 72, 1244); ctx.lineTo(W / 2 + 72, 1244); ctx.stroke();
     ctx.globalAlpha = 1;
 
     ctx.fillStyle = theme.text;
     ctx.font = '400 32px "Songti SC", "PingFang SC", serif';
-    wrapText(ctx, data.body || '', W / 2, 1308, 820, 56, 4, 'center');
+    wrapText(ctx, cleanQuote, W / 2, 1322, 820, 56, 3, 'center');
 
     ctx.fillStyle = theme.accent;
     ctx.font = 'italic 500 30px Georgia, "Songti SC", serif';
-    ctx.fillText(data.sign || '— 永远偏爱你的好朋友', W / 2, 1590);
+    ctx.fillText(data.sign || '— 永远偏爱你的好朋友', W / 2, 1626);
 
-    // Subtle zodiac constellation seal on right-bottom above footer
-    drawConstellationMini(ctx, zodiac, W - 340, 1500, 220, 160, theme.accent);
-    // Optional small memory photo inset on left-bottom above footer
     if (memImg) {
       ctx.save();
       ctx.fillStyle = theme.isDark ? 'rgba(255,248,236,0.08)' : '#FFFFFF';
-      ctx.fillRect(104, 1510, 156, 178);
-      ctx.beginPath(); ctx.rect(114, 1520, 136, 136); ctx.clip();
-      const sc = Math.max(136 / memImg.width, 136 / memImg.height);
+      ctx.strokeStyle = theme.surfaceBorder;
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(104, 1528, 148, 168);
+      ctx.strokeRect(104, 1528, 148, 168);
+      ctx.beginPath(); ctx.rect(114, 1538, 128, 128); ctx.clip();
+      const sc = Math.max(128 / memImg.width, 128 / memImg.height);
       const dw = memImg.width * sc, dh = memImg.height * sc;
-      ctx.drawImage(memImg, 114 + (136 - dw) / 2, 1520 + (136 - dh) / 2, dw, dh);
+      ctx.drawImage(memImg, 114 + (128 - dw) / 2, 1538 + (128 - dh) / 2, dw, dh);
       ctx.restore();
     }
-    drawFooterSeal(H - 102);
+    drawFooterBar(H - 102);
   }
 
   return canvas.toDataURL('image/png');

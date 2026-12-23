@@ -205,10 +205,12 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   let lastNow = performance.now();
   let elapsed = 0;
   let rafId = 0;
+  let paused = false;
 
   function renderFrame() {
     rafId = requestAnimationFrame(renderFrame);
     const now = performance.now();
+    if (paused) { lastNow = now; return; }
     const dt = Math.min(0.05, (now - lastNow) / 1000);
     lastNow = now;
     elapsed += dt;
@@ -298,6 +300,10 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       camera.lookAt(0, 0.54, 0);
       renderer.render(scene, camera);
       return url;
+    },
+    setPaused(v) {
+      paused = Boolean(v);
+      if (!paused) { lastNow = performance.now(); renderer.render(scene, camera); }
     },
     destroy() {
       cancelAnimationFrame(rafId);

@@ -770,6 +770,94 @@
     .wx-fold-amber { background: #fffbeb; border-color: #fde68a; }
     .wx-fold-amber .wx-fold-summary { color: #92400e; }
     .wx-fold-green { border-color: #bbf7d0; }
+    .wx-cal-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .wx-cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .wx-cal-title { font-size: 13px; font-weight: 800; color: #0f172a; }
+    .wx-cal-nav {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wx-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .wx-cal-wd { font-size: 11px; font-weight: 700; color: #64748b; padding: 3px 0; }
+    .wx-cal-cell {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 9px;
+      padding: 5px 2px 4px;
+      font-size: 12px;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      cursor: default;
+      font-family: inherit;
+    }
+    .wx-cal-cell.has-vid {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .wx-cal-cell.has-vid:hover { border-color: #10b981; background: #d1fae5; }
+    .wx-cal-cell.is-selected {
+      background: #059669 !important;
+      border-color: #047857 !important;
+      color: #ffffff !important;
+    }
+    .wx-cal-dot {
+      font-size: 9px;
+      line-height: 1;
+      margin-top: 2px;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background: rgba(5, 150, 105, 0.14);
+      color: #047857;
+    }
+    .wx-cal-cell.is-selected .wx-cal-dot { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+    .wx-ref-thumb-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .wx-ref-thumb {
+      width: 56px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+    }
+    .wx-ref-plat {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      white-space: nowrap;
+    }
     .wx-day-fold {
       background: #ffffff;
       border: 1px solid #e5e7eb;
@@ -3733,10 +3821,10 @@
         <div id="wxDateRow" class="wx-date-row"></div>
       </div>
 
-      <!-- Collapsible Daily Review & Next-Day Strategy -->
+      <!-- Collapsible Daily Review & Next-Day Strategy (Auto-Synced Every 15 Minutes) -->
       <details id="wxReviewFold" class="wx-fold wx-fold-green">
         <summary class="wx-fold-summary">
-          <span>📊 每日播放复盘 &amp; 次日改进策略</span>
+          <span>📊 每日播放复盘 &amp; 次日改进策略（每15分钟自动同步）</span>
           <span style="display:inline-flex;align-items:center;gap:6px;">
             <span id="wxReviewUpdated" class="card-hint" style="font-weight:600;">--</span>
             <span class="wx-fold-arrow">▾</span>
@@ -3749,10 +3837,10 @@
         </div>
       </details>
 
-      <!-- Collapsible Reference Viral Link Vault & CRAFT Learning Queue -->
+      <!-- Collapsible Universal Cross-Platform Reference & Inspiration Vault (Links + Share Copy + Script/Debate Screenshots) -->
       <details id="wxRefFold" class="wx-fold" style="border-color:#c7d2fe;">
         <summary class="wx-fold-summary">
-          <span>🔗 参考爆款链接存放箱（上传即按 CRAFT 学习）</span>
+          <span>🔗 跨平台灵感素材学习箱（全平台链接 / 话术截图）</span>
           <span style="display:inline-flex;align-items:center;gap:6px;">
             <span id="wxRefCount" style="font-size:11px;font-weight:700;color:#4f46e5;">--</span>
             <span class="wx-fold-arrow">▾</span>
@@ -3760,42 +3848,20 @@
         </summary>
         <div class="wx-fold-body" style="display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:11px;color:#4b5563;line-height:1.55;">
-            把刷到的优秀视频号链接（如 <code>https://weixin.qq.com/sph/...</code>）贴在下方，点击保存后本机会自动抓取数据与画面，按 <strong>C.R.A.F.T.</strong> 拆解记录，并自动应用到后续视频制作中。
+            支持直接整段粘贴 <strong>抖音 / 视频号 / 小红书 / B站 / 快手 / 公众号</strong> 分享口令或链接，也支持直接贴<strong>好话术、好辩题</strong>，或上传<strong>评论/话术/画面截图（支持多图 &amp; Ctrl+V 粘贴）</strong>；本机自动提取文字并按 <strong>C.R.A.F.T.</strong> 拆解学习，次日自动应用到新片。
           </div>
           <div style="display:flex;flex-direction:column;gap:6px;">
-            <input type="url" id="wxRefUrlInput" class="wx-filter-input" style="width:100%;box-sizing:border-box;" placeholder="粘贴参考视频链接，例如 https://weixin.qq.com/sph/AygAN6z97d" />
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <input type="text" id="wxRefNoteInput" class="wx-filter-input" style="flex:1;min-width:170px;" placeholder="想学习的亮点备注（可选，如：深色星轨动效 / 结尾氛围很共情）" />
+            <textarea id="wxRefUrlInput" class="wx-filter-input" rows="3" style="width:100%;box-sizing:border-box;resize:vertical;line-height:1.5;" placeholder="直接整段粘贴抖音/视频号/小红书/B站分享口令或链接，或者直接贴一段好话术、情侣辩题…（电脑端可直接 Ctrl+V 粘贴截图）"></textarea>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <input type="file" id="wxRefImgInput" accept="image/*" multiple style="display:none;" />
+              <button type="button" id="wxRefImgBtn" class="btn btn-outline" style="padding:7px 10px;font-size:12px;white-space:nowrap;">🖼️ 添加话术/画面截图</button>
+              <input type="text" id="wxRefNoteInput" class="wx-filter-input" style="flex:1;min-width:150px;" placeholder="想学习的亮点备注（可选，如：这段辩论逻辑很绝 / 封面构图好）" />
               <button type="button" id="wxRefSubmitBtn" class="btn btn-primary" style="padding:7px 12px;font-size:12px;white-space:nowrap;">✨ 保存并立即学习</button>
             </div>
+            <div id="wxRefPendingImgs" style="display:none;flex-wrap:wrap;gap:6px;padding:4px 0;"></div>
           </div>
-          <div id="wxRefStatus" style="font-size:11px;color:#4f46e5;display:none;"></div>
+          <div id="wxRefStatus" style="font-size:11px;color:#4f46e5;display:none;line-height:1.5;"></div>
           <div id="wxRefList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
-      </details>
-
-      <!-- Collapsible Daily Screenshot Auto-OCR & Instant Sync -->
-      <details id="wxOcrFold" class="wx-fold" style="border-color:#99f6e4;">
-        <summary class="wx-fold-summary">
-          <span>📷 每日数据截图自动识别 &amp; 立即更新</span>
-          <span style="display:inline-flex;align-items:center;gap:6px;">
-            <span id="wxOcrHint" style="font-size:11px;font-weight:700;color:#0f766e;">支持多图</span>
-            <span class="wx-fold-arrow">▾</span>
-          </span>
-        </summary>
-        <div class="wx-fold-body" style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:11px;color:#4b5563;line-height:1.55;">
-            直接上传手机视频号播放页截图（支持一次选多张），本机离线中文 OCR 自动识别 <strong>播放量 / 点赞 / 转发 / 小红心推荐 / 评论</strong> 并写入复盘库与每日学习档案；点右侧按钮可立刻触发全站与云端更新。
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <select id="wxOcrVideoSelect" class="wx-filter-input" style="flex:1;min-width:180px;">
-              <option value="AUTO">🤖 自动根据截图标题匹配视频（推荐）</option>
-            </select>
-            <input type="file" id="wxOcrFileInput" accept="image/*" multiple style="display:none;" />
-            <button type="button" id="wxOcrUploadBtn" class="btn btn-primary" style="padding:7px 12px;font-size:12px;white-space:nowrap;">📷 上传截图自动识别</button>
-            <button type="button" id="wxSyncNowBtn" class="btn btn-outline" style="padding:7px 12px;font-size:12px;white-space:nowrap;">⚡ 立即更新同步</button>
-          </div>
-          <div id="wxOcrResultBox" style="display:none;font-size:11px;line-height:1.6;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 10px;color:#115e59;"></div>
         </div>
       </details>
 
@@ -3811,12 +3877,12 @@
         <div class="wx-fold-body" style="display:flex;flex-direction:column;gap:8px;">
           <div class="wx-filter-row">
             <input type="date" id="wxLearnDateFilter" class="wx-filter-input" title="按日期查询学习记录" />
-            <input type="text" id="wxLearnSearchInput" class="wx-filter-input" style="flex:1;min-width:150px;" placeholder="🔍 搜日期、链接、书名、风格或技巧…" />
+            <input type="text" id="wxLearnSearchInput" class="wx-filter-input" style="flex:1;min-width:150px;" placeholder="🔍 搜日期、辩论博主、书名、链接或风格…" />
             <select id="wxLearnTypeFilter" class="wx-filter-input">
               <option value="ALL">全部学习类型</option>
-              <option value="reference">🔗 参考链接拆解</option>
-              <option value="metrics">📊 截图数据复盘</option>
-              <option value="craft">🎨 工艺与美学升级</option>
+              <option value="reference">🔗 灵感链接/截图拆解</option>
+              <option value="metrics">📊 实时数据归因</option>
+              <option value="craft">🎨 辩论博主与工艺升级</option>
             </select>
             <button type="button" id="wxLearnResetBtn" class="btn btn-soft" style="padding:6px 10px;">重置</button>
           </div>
@@ -3824,18 +3890,19 @@
         </div>
       </details>
 
-      <!-- Collapsible Date / Theme / Status Filter -->
+      <!-- Collapsible Interactive Monthly Calendar & Filter -->
       <details id="wxFilterFold" class="wx-fold">
         <summary class="wx-fold-summary">
-          <span>📅 日期查询 &amp; 色系/状态筛选</span>
+          <span>📅 日历选日期 &amp; 色系/状态筛选</span>
           <span style="display:inline-flex;align-items:center;gap:6px;">
             <span id="wxFilterCount" style="font-size:11px;font-weight:700;color:#059669;">--</span>
             <span class="wx-fold-arrow">▾</span>
           </span>
         </summary>
         <div class="wx-fold-body">
+          <div id="wxCalendarBox" class="wx-cal-box"></div>
           <div class="wx-filter-row">
-            <input type="date" id="wxDatePicker" class="wx-filter-input" title="选择指定日期" />
+            <input type="date" id="wxDatePicker" class="wx-filter-input" title="直接选日期" />
             <select id="wxFamilyFilter" class="wx-filter-input">
               <option value="ALL">🎨 全部背景色系</option>
             </select>
@@ -12956,15 +13023,25 @@
             '每日自动更新 <strong>5 条完全不重复</strong> 合规国风视频（累计已产出 ' + totalDone + ' 条 · 永久去重库保护 · 备选库存 ' + poolLeft + ' 条）<br />最近更新：' + escapeHtml(upd);
         }
 
-        // Date chips (+ "全部日期" quick toggle)
+        // Compact 1-line date summary bar in hero (never wraps into messy rows even with 365 days!)
+        var latestDateStr = (batches.length > 0) ? batches[0].date : '';
         if ($('wxDateRow')) {
-          var chips = [];
-          chips.push('<button type="button" class="wx-date-chip' + (wxSelectedDate === 'ALL' ? ' active' : '') + '" data-wxdate="ALL">📚 全部日期</button>');
-          for (var i = 0; i < Math.min(batches.length, 7); i++) {
-            var dt = batches[i].date;
-            chips.push('<button type="button" class="wx-date-chip' + (dt === wxSelectedDate ? ' active' : '') + '" data-wxdate="' + escapeHtml(dt) + '">' + escapeHtml(dt) + (i === 0 ? ' (最新)' : '') + '</button>');
+          var activeLabel = (wxSelectedDate && wxSelectedDate !== 'ALL')
+            ? (wxSelectedDate + (wxSelectedDate === latestDateStr ? ' (最新)' : ''))
+            : ('全部日期（共 ' + batches.length + ' 天）');
+          $('wxDateRow').innerHTML =
+            '<button type="button" id="wxOpenCalBtn" class="wx-date-chip active">📅 ' + escapeHtml(activeLabel) + ' · 日历切换 ▾</button>' +
+            (latestDateStr && wxSelectedDate !== latestDateStr ? '<button type="button" class="wx-date-chip" data-wxdate="' + escapeHtml(latestDateStr) + '">✨ 回最新一天</button>' : '') +
+            '<button type="button" class="wx-date-chip' + (wxSelectedDate === 'ALL' ? ' active' : '') + '" data-wxdate="ALL">📚 全部 (' + batches.length + '天)</button>';
+          if ($('wxOpenCalBtn')) {
+            $('wxOpenCalBtn').onclick = function () {
+              var fold = $('wxFilterFold');
+              if (fold) {
+                fold.open = !fold.open;
+                if (fold.open) fold.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              }
+            };
           }
-          $('wxDateRow').innerHTML = chips.join('');
           var cBtns = $('wxDateRow').querySelectorAll('[data-wxdate]');
           for (var ci = 0; ci < cBtns.length; ci++) {
             (function (b) {
@@ -12976,6 +13053,7 @@
             })(cBtns[ci]);
           }
         }
+        renderWxCalendar(batches);
         if ($('wxDatePicker')) {
           $('wxDatePicker').value = (wxSelectedDate && wxSelectedDate !== 'ALL') ? wxSelectedDate : '';
         }
@@ -13125,24 +13203,81 @@
         $('wxVideoList').innerHTML = html.join('');
         renderWxReferences();
         renderWxLearningLog();
-        populateWxOcrVideoSelect();
       }
 
-      function populateWxOcrVideoSelect() {
-        var sel = $('wxOcrVideoSelect');
-        if (!sel) return;
-        var prev = sel.value || 'AUTO';
-        var opts = ['<option value="AUTO">🤖 自动根据截图标题匹配视频（推荐）</option>'];
-        var batches = (wxChannelsData && Array.isArray(wxChannelsData.batches)) ? wxChannelsData.batches : [];
-        for (var i = 0; i < Math.min(batches.length, 4); i++) {
-          var vs = batches[i].videos || [];
-          for (var j = 0; j < vs.length; j++) {
-            var v = vs[j];
-            opts.push('<option value="' + escapeHtml(v.videoId) + '">[' + escapeHtml(batches[i].date) + '] ' + escapeHtml((v.title || '').slice(0, 26)) + '</option>');
+      var wxCalYear = 0;
+      var wxCalMonth = 0; // 1..12
+      function renderWxCalendar(batches) {
+        var box = $('wxCalendarBox');
+        if (!box) return;
+        var countByDate = {};
+        for (var i = 0; i < batches.length; i++) {
+          var dStr = batches[i].date;
+          if (dStr) countByDate[dStr] = (batches[i].videos || []).length;
+        }
+        if (!wxCalYear || !wxCalMonth) {
+          var refDate = (wxSelectedDate && wxSelectedDate !== 'ALL' && /^\d{4}-\d{2}-\d{2}$/.test(wxSelectedDate))
+            ? wxSelectedDate
+            : ((batches[0] && batches[0].date) ? batches[0].date : new Date().toISOString().slice(0, 10));
+          var parts = refDate.split('-');
+          wxCalYear = parseInt(parts[0], 10) || new Date().getFullYear();
+          wxCalMonth = parseInt(parts[1], 10) || (new Date().getMonth() + 1);
+        }
+        var firstDay = new Date(wxCalYear, wxCalMonth - 1, 1).getDay();
+        var daysInMonth = new Date(wxCalYear, wxCalMonth, 0).getDate();
+        var pad2 = function (n) { return n < 10 ? ('0' + n) : String(n); };
+        var ymPrefix = wxCalYear + '-' + pad2(wxCalMonth) + '-';
+        var monthActiveDays = 0;
+        for (var k in countByDate) {
+          if (Object.prototype.hasOwnProperty.call(countByDate, k) && k.indexOf(ymPrefix) === 0) monthActiveDays++;
+        }
+
+        var cells = [];
+        var wds = ['日', '一', '二', '三', '四', '五', '六'];
+        for (var w = 0; w < 7; w++) cells.push('<div class="wx-cal-wd">' + wds[w] + '</div>');
+        for (var sp = 0; sp < firstDay; sp++) cells.push('<div class="wx-cal-cell"></div>');
+        for (var day = 1; day <= daysInMonth; day++) {
+          var fullD = ymPrefix + pad2(day);
+          var cnt = countByDate[fullD] || 0;
+          var isSel = (wxSelectedDate === fullD);
+          if (cnt > 0) {
+            cells.push(
+              '<button type="button" class="wx-cal-cell has-vid' + (isSel ? ' is-selected' : '') + '" data-caldate="' + fullD + '">' +
+                '<span>' + day + '</span><span class="wx-cal-dot">' + cnt + '条</span>' +
+              '</button>'
+            );
+          } else {
+            cells.push('<div class="wx-cal-cell"><span>' + day + '</span></div>');
           }
         }
-        sel.innerHTML = opts.join('');
-        sel.value = prev;
+        box.innerHTML =
+          '<div class="wx-cal-head">' +
+            '<button type="button" id="wxCalPrev" class="wx-cal-nav">‹ 上月</button>' +
+            '<div class="wx-cal-title">' + wxCalYear + '年 ' + wxCalMonth + '月 <span style="font-size:11px;font-weight:600;color:#059669;">（' + monthActiveDays + '天有片）</span></div>' +
+            '<button type="button" id="wxCalNext" class="wx-cal-nav">下月 ›</button>' +
+          '</div>' +
+          '<div class="wx-cal-grid">' + cells.join('') + '</div>';
+
+        if ($('wxCalPrev')) $('wxCalPrev').onclick = function () {
+          wxCalMonth--;
+          if (wxCalMonth < 1) { wxCalMonth = 12; wxCalYear--; }
+          renderWxCalendar(batches);
+        };
+        if ($('wxCalNext')) $('wxCalNext').onclick = function () {
+          wxCalMonth++;
+          if (wxCalMonth > 12) { wxCalMonth = 1; wxCalYear++; }
+          renderWxCalendar(batches);
+        };
+        var dBtns = box.querySelectorAll('[data-caldate]');
+        for (var di = 0; di < dBtns.length; di++) {
+          (function (btn) {
+            btn.onclick = function () {
+              wxSelectedDate = btn.getAttribute('data-caldate');
+              if ($('wxDatePicker')) $('wxDatePicker').value = wxSelectedDate;
+              renderWechatChannels();
+            };
+          })(dBtns[di]);
+        }
       }
 
       function renderWxReferences() {
@@ -13151,23 +13286,36 @@
         var box = $('wxRefList');
         if (!box) return;
         if (!refs.length) {
-          box.innerHTML = '<div style="font-size:12px;color:#6b7280;text-align:center;padding:8px;">暂无参考链接，贴一条优质视频号链接即可自动按 CRAFT 拆解学习。</div>';
+          box.innerHTML = '<div style="font-size:12px;color:#6b7280;text-align:center;padding:8px;">暂无灵感素材，贴任意平台链接/分享口令或上传话术截图即可自动按 CRAFT 拆解学习。</div>';
           return;
         }
         box.innerHTML = refs.map(function (r) {
           var st = r.stats || {};
           var cb = r.craftBreakdown || {};
-          var statsLine = '赞 ' + escapeHtml(st.likes || '--') + ' · 转 ' + escapeHtml(st.shares || '--') + ' · 推荐 ' + escapeHtml(st.recommends || '--') + ' · 评 ' + escapeHtml(st.comments || '--');
+          var plat = r.platform || (r.url && r.url.indexOf('weixin.qq.com/sph') !== -1 ? '微信视频号' : '参考素材');
+          var hasStats = (st.likes && st.likes !== '--') || (st.shares && st.shares !== '--');
+          var statsLine = hasStats ? (' ｜ 赞 ' + escapeHtml(st.likes || '--') + ' · 转 ' + escapeHtml(st.shares || '--') + ' · 评 ' + escapeHtml(st.comments || '--')) : '';
+          var imgsHtml = '';
+          if (Array.isArray(r.images) && r.images.length) {
+            imgsHtml = '<div class="wx-ref-thumb-row">' + r.images.map(function (src) {
+              return '<a href="' + escapeHtml(src) + '" target="_blank" rel="noopener"><img class="wx-ref-thumb" src="' + escapeHtml(src) + '" alt="灵感截图" loading="lazy" /></a>';
+            }).join('') + '</div>';
+          }
+          var ocrHtml = r.ocrText
+            ? ('<div style="margin-top:6px;padding:6px 8px;background:#fefce8;border:1px solid #fde68a;border-radius:8px;font-size:11px;color:#713f12;line-height:1.55;white-space:pre-wrap;"><strong>📝 截图识别话术：</strong>\n' + escapeHtml(r.ocrText.slice(0, 260)) + (r.ocrText.length > 260 ? '…' : '') + '</div>')
+            : '';
           return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;font-size:12px;">' +
             '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
-              '<div style="font-weight:700;color:#1e293b;line-height:1.45;">' + escapeHtml(r.title || r.url) + '</div>' +
-              '<span style="font-size:10px;font-weight:700;background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;white-space:nowrap;">已按CRAFT学习</span>' +
+              '<div style="font-weight:700;color:#1e293b;line-height:1.45;">' + escapeHtml(r.title || r.url || '灵感素材') + '</div>' +
+              '<span style="display:inline-flex;gap:4px;flex-shrink:0;"><span class="wx-ref-plat">' + escapeHtml(plat) + '</span><span style="font-size:10px;font-weight:700;background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;white-space:nowrap;">已学</span></span>' +
             '</div>' +
             '<div style="font-size:11px;color:#64748b;margin-top:4px;word-break:break-all;">' +
-              '👤 ' + escapeHtml(r.author || '--') + ' ｜ 📅 ' + escapeHtml(r.createdAt || r.date || '') + ' ｜ ' + statsLine +
-              '<br /><a href="' + escapeHtml(r.url) + '" target="_blank" rel="noopener" style="color:#4f46e5;">' + escapeHtml(r.url) + '</a>' +
-              (r.note ? ('<br />📝 备注：' + escapeHtml(r.note)) : '') +
+              '👤 ' + escapeHtml(r.author || '--') + ' ｜ 📅 ' + escapeHtml(r.createdAt || r.date || '') + statsLine +
+              (r.url ? ('<br /><a href="' + escapeHtml(r.url) + '" target="_blank" rel="noopener" style="color:#4f46e5;">' + escapeHtml(r.url) + '</a>') : '') +
+              (r.note ? ('<br />💡 备注：' + escapeHtml(r.note)) : '') +
             '</div>' +
+            imgsHtml +
+            ocrHtml +
             '<div style="margin-top:6px;padding:7px 9px;background:#ffffff;border:1px solid #e0e7ff;border-radius:8px;font-size:11px;color:#334155;line-height:1.6;">' +
               '<strong>C 内核：</strong>' + escapeHtml(cb.C_kernel || '--') + '<br />' +
               '<strong>R 视觉：</strong>' + escapeHtml(cb.R_visual || '--') + '<br />' +
@@ -13190,7 +13338,7 @@
               callWxBackendApi('/api/wechat/reference/' + encodeURIComponent(id), { method: 'DELETE' }).then(function (data) {
                 if (data && data.references) wxReferencesDoc = data.references;
                 renderWxReferences();
-                showToast('已删除参考链接并同步');
+                showToast('已删除参考素材并同步');
               }).catch(function (e) {
                 btn.disabled = false;
                 btn.textContent = '删除';
@@ -13238,23 +13386,100 @@
         }).join('');
       }
 
-      // Bind Reference Link Submit
+      // Cross-Platform Reference / Script / Screenshot Inspiration Queue
+      var wxRefPendingImages = [];
+      function compressInspirationImage(file, cb) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var maxSide = 1280;
+            var w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              var ratio = Math.min(maxSide / w, maxSide / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            cv.getContext('2d').drawImage(img, 0, 0, w, h);
+            cb(cv.toDataURL('image/jpeg', 0.84));
+          };
+          img.onerror = function () { cb(reader.result); };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+      function renderWxRefPendingImages() {
+        var box = $('wxRefPendingImgs');
+        if (!box) return;
+        if (!wxRefPendingImages.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+        box.style.display = 'flex';
+        box.innerHTML = wxRefPendingImages.map(function (it, idx) {
+          return '<div style="position:relative;display:inline-block;">' +
+            '<img src="' + it.imageBase64 + '" style="width:54px;height:68px;object-fit:cover;border-radius:8px;border:1px solid #a5b4fc;" />' +
+            '<button type="button" data-rmimg="' + idx + '" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:999px;border:none;background:#ef4444;color:#fff;font-size:11px;cursor:pointer;line-height:1;">×</button>' +
+          '</div>';
+        }).join('');
+        var rms = box.querySelectorAll('[data-rmimg]');
+        for (var i = 0; i < rms.length; i++) {
+          (function (b) {
+            b.onclick = function () {
+              wxRefPendingImages.splice(parseInt(b.getAttribute('data-rmimg'), 10), 1);
+              renderWxRefPendingImages();
+            };
+          })(rms[i]);
+        }
+      }
+      if ($('wxRefImgBtn') && $('wxRefImgInput')) {
+        $('wxRefImgBtn').onclick = function () { $('wxRefImgInput').click(); };
+        $('wxRefImgInput').onchange = function () {
+          var files = Array.prototype.slice.call(this.files || []).slice(0, 6 - wxRefPendingImages.length);
+          files.forEach(function (f) {
+            compressInspirationImage(f, function (b64) {
+              wxRefPendingImages.push({ filename: f.name || 'shot.jpg', imageBase64: b64 });
+              renderWxRefPendingImages();
+            });
+          });
+          this.value = '';
+        };
+      }
+      if ($('wxRefUrlInput')) {
+        $('wxRefUrlInput').addEventListener('paste', function (ev) {
+          var items = (ev.clipboardData && ev.clipboardData.items) ? ev.clipboardData.items : [];
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].type && items[i].type.indexOf('image/') === 0 && wxRefPendingImages.length < 6) {
+              var f = items[i].getAsFile();
+              if (f) compressInspirationImage(f, function (b64) {
+                wxRefPendingImages.push({ filename: 'paste.jpg', imageBase64: b64 });
+                renderWxRefPendingImages();
+                showToast('已粘贴截图，点「保存并立即学习」即可 OCR 拆解');
+              });
+            }
+          }
+        });
+      }
+
+      // Bind Cross-Platform Reference / Script / Screenshot Submit
       if ($('wxRefSubmitBtn')) $('wxRefSubmitBtn').onclick = function () {
-        var url = $('wxRefUrlInput') ? $('wxRefUrlInput').value.trim() : '';
+        var rawText = $('wxRefUrlInput') ? $('wxRefUrlInput').value.trim() : '';
         var note = $('wxRefNoteInput') ? $('wxRefNoteInput').value.trim() : '';
-        if (!url || !/^https?:\/\//i.test(url)) {
-          showToast('请先粘贴以 http:// 或 https:// 开头的参考链接');
+        if (!rawText && !note && !wxRefPendingImages.length) {
+          showToast('请粘贴任意平台链接/分享口令/好话术，或添加一张灵感截图');
           return;
         }
         var btn = $('wxRefSubmitBtn');
         var st = $('wxRefStatus');
         btn.disabled = true;
-        btn.textContent = '分析学习中…';
-        if (st) { st.style.display = 'block'; st.textContent = '⏳ 正在自动打开链接提取数据并生成 C.R.A.F.T. 学习卡（约 5~15 秒）…'; }
+        btn.textContent = '识别学习中…';
+        if (st) {
+          st.style.display = 'block';
+          st.innerHTML = '⏳ 正在识别平台链接' + (wxRefPendingImages.length ? (' + 对 ' + wxRefPendingImages.length + ' 张截图做中文 OCR 提取话术') : '') + '，并按 C.R.A.F.T. 拆解入库…';
+        }
         callWxBackendApi('/api/wechat/reference', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: url, note: note })
+          body: JSON.stringify({ rawText: rawText, note: note, images: wxRefPendingImages })
         }).then(function (data) {
           btn.disabled = false;
           btn.textContent = '✨ 保存并立即学习';
@@ -13262,75 +13487,21 @@
           if (data && data.learningLog) wxLearningLogDoc = data.learningLog;
           if ($('wxRefUrlInput')) $('wxRefUrlInput').value = '';
           if ($('wxRefNoteInput')) $('wxRefNoteInput').value = '';
-          if (st) st.textContent = '✅ 已保存并完成 CRAFT 拆解学习，已自动加入每日学习档案' + (data.push && data.push.pushed ? '并同步云端' : '') + '！';
+          wxRefPendingImages = [];
+          renderWxRefPendingImages();
+          var it = data.item || {};
+          if (st) st.innerHTML = '✅ 已保存【' + escapeHtml(it.platform || '灵感素材') + '】并完成 CRAFT 拆解学习' + (it.ocrText ? ('（已从截图提取 ' + it.ocrText.length + ' 字话术）') : '') + (data.push && data.push.pushed ? '，已同步云端！' : '！');
           renderWxReferences();
           renderWxLearningLog();
-          showToast('已保存参考链接并完成 CRAFT 学习');
+          showToast('已保存素材并完成 CRAFT 学习');
         }).catch(function (err) {
           btn.disabled = false;
           btn.textContent = '✨ 保存并立即学习';
-          if (st) st.textContent = '❌ 暂未连上电脑服务：' + (err.message || '请在同 Wi-Fi 下切局域网版操作');
+          if (st) st.innerHTML = '❌ 暂未连上电脑服务（' + escapeHtml(err.message || '网络不可达') + '）。手机上传链接/截图请点 <a href="http://10.10.1.6:3789/toutiao/?tab=wechat" style="color:#4f46e5;font-weight:700;">切局域网秒传版</a> 后再提交。';
         });
       };
 
-      // Bind Multi-Screenshot Upload & Auto-OCR
-      if ($('wxOcrUploadBtn') && $('wxOcrFileInput')) {
-        $('wxOcrUploadBtn').onclick = function () { $('wxOcrFileInput').click(); };
-        $('wxOcrFileInput').onchange = function () {
-          var files = Array.prototype.slice.call(this.files || []);
-          if (!files.length) return;
-          var selVid = $('wxOcrVideoSelect') ? $('wxOcrVideoSelect').value : 'AUTO';
-          var outBox = $('wxOcrResultBox');
-          var btn = $('wxOcrUploadBtn');
-          btn.disabled = true;
-          btn.textContent = '识别中 (0/' + files.length + ')…';
-          if (outBox) { outBox.style.display = 'block'; outBox.innerHTML = '⏳ 正在调用本机离线中文 OCR 自动识别截图中的播放量、点赞、转发、推荐与评论…'; }
-          var logs = [];
-          var doneCnt = 0;
-          function nextFile(i) {
-            if (i >= files.length) {
-              btn.disabled = false;
-              btn.textContent = '📷 上传截图自动识别';
-              $('wxOcrFileInput').value = '';
-              if (outBox) outBox.innerHTML = '<strong>✅ 已完成 ' + doneCnt + '/' + files.length + ' 张截图自动识别并写入复盘库：</strong><br />' + logs.join('<br />');
-              renderWechatChannels();
-              showToast('截图识别完成并已更新播放数据');
-              return;
-            }
-            var f = files[i];
-            btn.textContent = '识别中 (' + (i + 1) + '/' + files.length + ')…';
-            var reader = new FileReader();
-            reader.onload = function () {
-              callWxBackendApi('/api/wechat/screenshot', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ imageBase64: reader.result, filename: f.name, videoId: selVid })
-              }).then(function (data) {
-                doneCnt++;
-                var r = data.result || {};
-                logs.push('• <strong>' + escapeHtml((r.title || r.videoId || f.name).slice(0, 22)) + '</strong>：播放 <strong>' + (r.plays || 0) + '</strong> · 赞 <strong>' + (r.likes || 0) + '</strong> · 转 ' + (r.shares || 0) + ' · 推荐 ' + (r.recommends || 0) + ' · 评 ' + (r.comments || 0));
-                if (data.feedback && data.feedback.metrics) {
-                  wxFeedbackDoc = data.feedback;
-                  for (var k in data.feedback.metrics) {
-                    if (Object.prototype.hasOwnProperty.call(data.feedback.metrics, k)) wxFeedbackMap[k] = data.feedback.metrics[k];
-                  }
-                  saveWxLocalFeedback();
-                }
-                if (data.reviews) wxReviewsData = data.reviews;
-                if (data.learningLog) wxLearningLogDoc = data.learningLog;
-                nextFile(i + 1);
-              }).catch(function (err) {
-                logs.push('• ❌ ' + escapeHtml(f.name) + ' 识别失败：' + escapeHtml(err.message || '未连接本机服务'));
-                nextFile(i + 1);
-              });
-            };
-            reader.readAsDataURL(f);
-          }
-          nextFile(0);
-        };
-      }
-
-      // Bind Instant Sync Button ("点击立刻更新")
+      // Bind Instant Sync Button (top-right "🔄 刷新最新")
       function triggerWxSyncNow(btnEl) {
         if (btnEl) { btnEl.disabled = true; btnEl.setAttribute('data-orig', btnEl.textContent); btnEl.textContent = '⏳ 同步中…'; }
         callWxBackendApi('/api/wechat/sync-now', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
@@ -13346,20 +13517,15 @@
             if (data.references) wxReferencesDoc = data.references;
             if (data.learningLog) wxLearningLogDoc = data.learningLog;
             fetchWechatChannels(false);
-            if ($('wxOcrResultBox')) {
-              $('wxOcrResultBox').style.display = 'block';
-              $('wxOcrResultBox').innerHTML = '✅ <strong>' + escapeHtml(data.message || '立即更新完成') + '</strong>' + (data.push && data.push.pushed ? '（已推送 GitHub Pages）' : '');
-            }
             showToast('已完成视频号数据与学习档案即时同步');
           })
           .catch(function () {
             fetchWechatChannels(true);
           })
           .finally(function () {
-            if (btnEl) { btnEl.disabled = false; btnEl.textContent = btnEl.getAttribute('data-orig') || '⚡ 立即更新同步'; }
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = btnEl.getAttribute('data-orig') || '🔄 刷新最新'; }
           });
       }
-      if ($('wxSyncNowBtn')) $('wxSyncNowBtn').onclick = function () { triggerWxSyncNow(this); };
       if ($('wxLearnDateFilter')) $('wxLearnDateFilter').onchange = renderWxLearningLog;
       if ($('wxLearnSearchInput')) $('wxLearnSearchInput').oninput = renderWxLearningLog;
       if ($('wxLearnTypeFilter')) $('wxLearnTypeFilter').onchange = renderWxLearningLog;

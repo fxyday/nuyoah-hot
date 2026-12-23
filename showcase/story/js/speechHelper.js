@@ -51,7 +51,7 @@ export function createBilingualSpeaker(langMeta) {
 
   const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
   const isStaticGithub = location.hostname.endsWith('.github.io');
-  const ttsOrigin = isStaticGithub ? 'https://paper-garden-3d.edgeone.dev' : (isHttp ? location.origin : '');
+  const ttsOrigin = isStaticGithub ? 'https://book.fangyuart.top' : (isHttp ? location.origin : '');
 
   function loadVoices() {
     if ('speechSynthesis' in window) {

@@ -16,7 +16,7 @@ const DEVICE_KEY   = 'paper_atelier_did_v1';
 const LIKE_KEY     = 'paper_atelier_likes_v1';
 const SEEN_UPD_KEY = 'paper_story_seen_upd_v2';
 const CODE_SALT    = 'PA2026#K8M';
-const API_ORIGIN   = (typeof location !== 'undefined' && location.hostname.endsWith('.github.io')) ? 'https://paper-garden-3d.edgeone.dev' : '';
+const API_ORIGIN   = (typeof location !== 'undefined' && location.hostname.endsWith('.github.io')) ? 'https://book.fangyuart.top' : '';
 
 export const TIER_SPECS = {
   ONE:   { name: '单册 3D 绘本永久买断',               price: '¥2.9',    days: 0,   scopes: ['single'],    badge: '单册买断' },

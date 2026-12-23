@@ -1,0 +1,308 @@
+// ============================================================
+// CAKE STAGE 3D · V10.4 无托架·透明底无缝影棚 3D 蛋糕引擎
+// 彻底告别呆板托盘/高脚架与平面纸卡！
+//   - WebGLRenderer(alpha: true) + 透明地面 ShadowMaterial（纯接触投影无缝融入任意背景色）
+//   - 100% 复用 50 款精雕真实烘焙 3D 蛋糕 + 纯暖金流体烛火 + 吹气偏斜升烟 + 金箔礼花雨
+//   - 支持单指 360° 轻触旋转、双指缩放、暗调/浅调自动布光适配、高清透明快照直出供第 8 页海报合成
+// ============================================================
+
+import * as THREE from '../../vendor/three.module.js';
+import { CAKES_50 } from './cakesCatalog50.js';
+import { buildCakeA } from './cakesBuilderA.js';
+import { buildCakeB } from './cakesBuilderB.js';
+import { buildCakeC } from './cakesBuilderC.js';
+import { buildCandlesRig } from './candleFluidShader.js';
+
+function buildCakeMesh(id) {
+  return buildCakeA(id) || buildCakeB(id) || buildCakeC(id) || buildCakeA('c01_black_forest');
+}
+
+export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
+  const state = {
+    cakeId: initialState.cakeId || 'c01_black_forest',
+    age: String(initialState.age || '24'),
+    candleMode: initialState.candleMode || 'number',
+    isDark: initialState.isDark !== undefined ? Boolean(initialState.isDark) : true
+  };
+
+  const W = Math.max(240, container.clientWidth || 380);
+  const H = Math.max(240, container.clientHeight || 380);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(31, W / H, 0.1, 30);
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: true,
+    preserveDrawingBuffer: true,
+    powerPreference: 'high-performance'
+  });
+  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.25));
+  renderer.setSize(W, H);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = state.isDark ? 1.10 : 1.04;
+
+  container.innerHTML = '';
+  container.appendChild(renderer.domElement);
+  renderer.domElement.style.display = 'block';
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
+  renderer.domElement.style.touchAction = 'pan-y';
+
+  // Softbox studio reflections (glossy glaze/fruit highlights without washing out cream)
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x231E1A);
+    const sb1 = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.2), new THREE.MeshBasicMaterial({ color: 0xFFF3DD, side: THREE.DoubleSide }));
+    sb1.position.set(-4.6, 5.0, 3.8); sb1.lookAt(0, 0, 0); envScene.add(sb1);
+    const sb2 = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.0), new THREE.MeshBasicMaterial({ color: 0xFFE8C2, side: THREE.DoubleSide }));
+    sb2.position.set(4.8, 3.6, 2.2); sb2.lookAt(0, 0, 0); envScene.add(sb2);
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    scene.environmentIntensity = 0.50;
+    pmrem.dispose();
+  } catch (_) {}
+
+  const hemi = new THREE.HemisphereLight(0xFFF2DA, 0x2C221A, 0.68);
+  scene.add(hemi);
+
+  const keyLight = new THREE.DirectionalLight(0xFFEBD0, 1.60);
+  keyLight.position.set(-3.4, 5.6, 3.6);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 14;
+  keyLight.shadow.camera.left = -2.6;
+  keyLight.shadow.camera.right = 2.6;
+  keyLight.shadow.camera.top = 2.6;
+  keyLight.shadow.camera.bottom = -2.6;
+  keyLight.shadow.bias = -0.0004;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0xF5C980, 0.68);
+  rimLight.position.set(3.8, 3.0, -2.2);
+  scene.add(rimLight);
+
+  const candlePt = new THREE.PointLight(0xFFB85C, 1.80, 4.6, 1.8);
+  candlePt.position.set(0, 1.52, 0.16);
+  scene.add(candlePt);
+
+  // Pure shadow-only invisible floor -> ZERO pedestal, ZERO plate, ZERO paper card!
+  const shadowMat = new THREE.ShadowMaterial({ opacity: 0.44 });
+  const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), shadowMat);
+  shadowFloor.rotation.x = -Math.PI / 2;
+  shadowFloor.position.y = 0;
+  shadowFloor.receiveShadow = true;
+  scene.add(shadowFloor);
+
+  function applyLightingMode(isDark) {
+    state.isDark = Boolean(isDark);
+    renderer.toneMappingExposure = state.isDark ? 1.10 : 1.04;
+    hemi.intensity = state.isDark ? 0.64 : 0.86;
+    hemi.groundColor.setHex(state.isDark ? 0x2A2018 : 0xD8CFC2);
+    keyLight.color.setHex(state.isDark ? 0xFFE5B4 : 0xFFF6E6);
+    keyLight.intensity = state.isDark ? 1.66 : 1.46;
+    rimLight.intensity = state.isDark ? 0.72 : 0.42;
+    candlePt.intensity = state.isDark ? 1.85 : 0.72;
+    shadowMat.opacity = state.isDark ? 0.44 : 0.18;
+    scene.environmentIntensity = state.isDark ? 0.54 : 0.44;
+  }
+  applyLightingMode(state.isDark);
+
+  const stagePivot = new THREE.Group();
+  scene.add(stagePivot);
+
+  let cakeGroup = null;
+  let candlesRig = null;
+  let bounceTimer = -1;
+
+  function loadCake(cakeId) {
+    state.cakeId = cakeId;
+    if (cakeGroup) stagePivot.remove(cakeGroup);
+    if (candlesRig) stagePivot.remove(candlesRig.group);
+
+    const meta = CAKES_50.find(c => c.id === cakeId) || CAKES_50[0];
+    cakeGroup = buildCakeMesh(meta.id);
+    const box = new THREE.Box3().setFromObject(cakeGroup);
+    const sz = new THREE.Vector3(); box.getSize(sz);
+    const maxW = 1.92;
+    const sc = sz.x > maxW || sz.z > maxW ? Math.min(maxW / sz.x, maxW / sz.z) : 1.0;
+    cakeGroup.scale.setScalar(sc);
+    const box2 = new THREE.Box3().setFromObject(cakeGroup);
+    cakeGroup.position.y -= box2.min.y;
+    stagePivot.add(cakeGroup);
+
+    const candleZ = meta.id === 'c49_korean_bear' ? -0.34 : -0.10;
+    candlesRig = buildCandlesRig({
+      mode: state.candleMode,
+      age: state.age,
+      yBase: (meta.candleY || 0.72) * sc,
+      zOffset: candleZ
+    });
+    stagePivot.add(candlesRig.group);
+    bounceTimer = -1;
+  }
+
+  function rebuildCandles() {
+    if (!candlesRig) return;
+    const wasLit = candlesRig.isLit();
+    const yBase = candlesRig.group.position.y;
+    const zOffset = candlesRig.group.position.z;
+    stagePivot.remove(candlesRig.group);
+    candlesRig = buildCandlesRig({
+      mode: state.candleMode,
+      age: state.age,
+      yBase,
+      zOffset
+    });
+    if (!wasLit) candlesRig.extinguish();
+    stagePivot.add(candlesRig.group);
+  }
+
+  loadCake(state.cakeId);
+
+  // Orbit interaction (horizontal drag orbits 360° smoothly while vertical scroll stays natural!)
+  let targetYaw = 0.14;
+  let targetPitch = 0.44;
+  let targetDist = 4.65;
+  let curYaw = targetYaw, curPitch = targetPitch, curDist = targetDist;
+  let autoOrbit = true;
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+
+  const dom = renderer.domElement;
+  dom.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    autoOrbit = false;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    dom.setPointerCapture?.(e.pointerId);
+  });
+  dom.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    targetYaw -= dx * 0.0085;
+    targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.0045, 0.22, 0.96);
+  });
+  dom.addEventListener('pointerup', () => { dragging = false; });
+  dom.addEventListener('pointercancel', () => { dragging = false; });
+
+  const ro = new ResizeObserver(() => {
+    const nw = Math.max(200, container.clientWidth);
+    const nh = Math.max(200, container.clientHeight);
+    camera.aspect = nw / nh;
+    camera.updateProjectionMatrix();
+    renderer.setSize(nw, nh);
+  });
+  ro.observe(container);
+
+  let lastNow = performance.now();
+  let elapsed = 0;
+  let rafId = 0;
+
+  function renderFrame() {
+    rafId = requestAnimationFrame(renderFrame);
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    elapsed += dt;
+
+    if (autoOrbit) targetYaw += dt * 0.22;
+
+    curYaw += (targetYaw - curYaw) * Math.min(1, dt * 8);
+    curPitch += (targetPitch - curPitch) * Math.min(1, dt * 8);
+    curDist += (targetDist - curDist) * Math.min(1, dt * 8);
+
+    // Subtle celebratory bounce when candles blown or surprise triggered
+    let bY = 0, bSc = 1;
+    if (bounceTimer >= 0) {
+      bounceTimer += dt;
+      if (bounceTimer < 0.72) {
+        const b = Math.sin(bounceTimer * Math.PI * 3.0) * Math.exp(-bounceTimer * 4.0);
+        bY = Math.max(0, b) * 0.12;
+        bSc = 1 + b * 0.05;
+      } else {
+        bounceTimer = -1;
+      }
+    }
+    stagePivot.position.y = bY;
+    stagePivot.scale.setScalar(bSc);
+
+    if (candlesRig) {
+      candlesRig.update(dt, elapsed);
+      const lit = candlesRig.isLit();
+      candlePt.intensity = lit
+        ? (state.isDark ? 1.85 : 0.72) * (0.94 + Math.sin(elapsed * 9.5) * 0.06)
+        : 0.08;
+    }
+
+    const effDist = camera.aspect < 0.9 ? curDist * (0.95 / Math.max(0.65, camera.aspect)) : curDist;
+    camera.position.set(
+      Math.sin(curYaw) * Math.cos(curPitch) * effDist,
+      Math.sin(curPitch) * effDist + 0.44,
+      Math.cos(curYaw) * Math.cos(curPitch) * effDist
+    );
+    camera.lookAt(0, 0.54, 0);
+    renderer.render(scene, camera);
+  }
+  renderFrame();
+
+  return {
+    getCanvas: () => renderer.domElement,
+    setCake(id) { loadCake(id); },
+    setDarkMode(isDark) { applyLightingMode(isDark); },
+    setCandles({ mode, age }) {
+      if (mode) state.candleMode = mode;
+      if (age !== undefined) state.age = String(age);
+      rebuildCandles();
+    },
+    setBlowLevel(v) { candlesRig?.setBlowLevel(v); },
+    extinguishCandles() {
+      const did = candlesRig?.extinguish();
+      if (did) {
+        bounceTimer = 0;
+        candlesRig?.burstConfetti();
+        callbacks.onBlowOut?.();
+      }
+      return did;
+    },
+    relightCandles() { candlesRig?.relight(); },
+    isLit: () => (candlesRig ? candlesRig.isLit() : false),
+    burstConfetti() {
+      bounceTimer = 0;
+      candlesRig?.burstConfetti();
+    },
+    toggleOrbit() {
+      autoOrbit = !autoOrbit;
+      return autoOrbit;
+    },
+    snapshotDataUrl() {
+      // Capture crisp hero front angle so number candles (e.g. "24") ALWAYS read forward in the collectible poster!
+      const savedPos = camera.position.clone();
+      const effDist = camera.aspect < 0.9 ? 4.65 * (0.95 / Math.max(0.65, camera.aspect)) : 4.65;
+      camera.position.set(
+        Math.sin(0.14) * Math.cos(0.44) * effDist,
+        Math.sin(0.44) * effDist + 0.44,
+        Math.cos(0.14) * Math.cos(0.44) * effDist
+      );
+      camera.lookAt(0, 0.54, 0);
+      renderer.render(scene, camera);
+      const url = renderer.domElement.toDataURL('image/png');
+      camera.position.copy(savedPos);
+      camera.lookAt(0, 0.54, 0);
+      renderer.render(scene, camera);
+      return url;
+    },
+    destroy() {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      renderer.dispose();
+    }
+  };
+}

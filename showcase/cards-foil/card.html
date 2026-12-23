@@ -2,486 +2,1095 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>祝你生日快乐 · 专属 3D 立体生日贺卡</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FFFDF8' stroke='%23A98046' stroke-width='3'/%3E%3Cpath d='M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z' fill='%2384602E'/%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday · 专属 8 页高定生日纪念长卷</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131110' stroke='%23E4BF76' stroke-width='2.5'/%3E%3Cpath d='M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z' fill='%23E4BF76'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #F7F4EE;
-      --card: #FFFFFF;
-      --ink: #221C17;
-      --muted: #7A6E61;
-      --gold: #A98046;
-      --gold-d: #84602E;
-      --forest: #1E4435;
-      --line: rgba(34,28,23,0.08);
-      --line-s: rgba(169,128,70,0.34);
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --bg-top: #161311;
+      --bg-bottom: #090808;
+      --surface: rgba(255, 248, 236, 0.055);
+      --border: rgba(228, 191, 118, 0.24);
+      --text: #F6F0E6;
+      --muted: #ADA295;
+      --accent: #E4BF76;
+      --accent-soft: rgba(228, 191, 118, 0.22);
+      --cake-glow: rgba(232, 178, 86, 0.30);
+      --btn-bg: rgba(228, 191, 118, 0.16);
+      --btn-text: #F9EBC8;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+      background: var(--bg-bottom);
+    }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-      display: flex; flex-direction: column; align-items: center;
-      padding: 16px 14px 40px;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.55s var(--ease), color 0.45s var(--ease);
     }
-    .serif { font-family: Georgia, "Songti SC", "STSong", serif; }
+    .serif { font-family: "Didot", "Palatino Linotype", "Songti SC", "STSong", "Noto Serif SC", Georgia, serif; }
     .nums { font-variant-numeric: tabular-nums; }
-    button { font-family: inherit; }
 
-    .wrap { max-width: 680px; width: 100%; display: flex; flex-direction: column; gap: 14px; }
-
-    .hero-head { text-align: center; padding: 6px 4px 2px; }
-    .hero-kicker { font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2.2px; color: var(--gold); font-weight: 700; }
-    .hero-head h1 { font-size: 24px; font-weight: 700; margin: 4px 0 2px; }
-    .hero-head p { font-size: 13px; color: var(--muted); }
-
-    .stage-card {
-      background: var(--card); border-radius: 26px; padding: 14px;
-      box-shadow: 0 1px 2px rgba(34,28,23,0.04), 0 14px 36px rgba(34,28,23,0.07);
+    /* Floating minimalist top-right music capsule + right-edge 8-page progress rail */
+    .music-fab {
+      position: fixed; top: 16px; right: 16px; z-index: 60;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 14px; border-radius: 999px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); color: var(--accent);
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.6px; cursor: pointer;
+      transition: all 0.28s var(--ease);
     }
-    .canvas-shell {
-      position: relative; width: 100%; height: 440px; border-radius: 16px; overflow: hidden;
-      background: #F5F2EB;
+    .music-fab:hover { border-color: var(--accent); }
+    .music-fab .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+    .music-fab .bars i {
+      width: 2px; height: 4px; background: var(--accent); border-radius: 2px;
+      transition: height 0.2s;
     }
-    @media (max-width: 540px) { .canvas-shell { height: 370px; } }
-    #recipientCanvas { width: 100%; height: 100%; }
+    .music-fab.playing .bars i:nth-child(1) { animation: eq 0.7s infinite alternate ease-in-out; }
+    .music-fab.playing .bars i:nth-child(2) { animation: eq 0.55s 0.15s infinite alternate ease-in-out; }
+    .music-fab.playing .bars i:nth-child(3) { animation: eq 0.8s 0.3s infinite alternate ease-in-out; }
+    @keyframes eq { from { height: 3px; } to { height: 11px; } }
 
-    /* Midnight Solar Birthday Lock Overlay */
-    .lock-banner {
-      display: none;
-      margin-top: 12px; padding: 18px 16px; border-radius: 18px;
-      background: linear-gradient(180deg, #FFFDF8 0%, #F6F0E4 100%);
-      border: 1px solid var(--line-s); text-align: center;
+    .page-rail {
+      position: fixed; right: 10px; top: 50%; transform: translateY(-50%);
+      z-index: 55; display: flex; flex-direction: column; gap: 8px;
+      padding: 6px 4px;
     }
-    .lock-banner.show { display: block; }
-    .lock-kicker { font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2px; color: var(--gold-d); font-weight: 700; }
-    .countdown {
-      font-family: Georgia, serif; font-size: 30px; font-weight: 700; color: var(--ink);
-      margin: 8px 0 6px; letter-spacing: 1px;
+    .rail-dot {
+      width: 6px; height: 6px; border-radius: 99px; border: none; padding: 0;
+      background: var(--muted); opacity: 0.34; cursor: pointer;
+      transition: all 0.32s var(--ease);
     }
-    .teaser-text { font-size: 13px; color: #54473B; line-height: 1.65; }
+    .rail-dot.active { height: 18px; background: var(--accent); opacity: 1; }
 
+    /* Common 8-Page Full-Viewport Chapter Shell */
+    .chapter {
+      position: relative;
+      min-height: 100svh;
+      width: 100%;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 24px 56px;
+      overflow: hidden;
+    }
+    .chapter.locked-hide { display: none !important; }
+    .chapter-inner {
+      position: relative; z-index: 4;
+      width: 100%; max-width: 520px;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .chap-kicker {
+      font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 3.2px;
+      color: var(--accent); text-transform: uppercase; opacity: 0.9;
+    }
+    .chap-title {
+      font-size: clamp(21px, 5vw, 28px); font-weight: 400; letter-spacing: 2px;
+      margin-top: 8px; color: var(--text);
+    }
+    .chap-sub {
+      font-size: 12.5px; color: var(--muted); line-height: 1.85; margin-top: 8px;
+    }
+    .hairline {
+      width: 44px; height: 1px; background: var(--accent); opacity: 0.45; margin: 18px auto;
+    }
+
+    /* Jakub blur-stagger scroll entrance */
+    .reveal {
+      opacity: 0; transform: translateY(20px); filter: blur(8px);
+      transition: opacity 0.9s var(--ease), transform 0.9s var(--ease), filter 0.9s var(--ease);
+    }
+    .chapter.in-view .reveal { opacity: 1; transform: translateY(0); filter: blur(0); }
+    .chapter.in-view .reveal.d1 { transition-delay: 0.14s; }
+    .chapter.in-view .reveal.d2 { transition-delay: 0.30s; }
+    .chapter.in-view .reveal.d3 { transition-delay: 0.48s; }
+    .chapter.in-view .reveal.d4 { transition-delay: 0.66s; }
+
+    /* ---- PAGE 01: MECHANICAL FLIP-CLOCK COUNTDOWN ---- */
+    .ambient-halo {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      background: radial-gradient(circle at 50% 44%, var(--cake-glow) 0%, transparent 64%);
+      opacity: 0.48;
+    }
+    .flip-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      width: 100%; max-width: 400px; margin: 26px 0 20px;
+    }
+    .flip-card {
+      position: relative; border-radius: 14px; padding: 18px 6px 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+      overflow: hidden;
+    }
+    .flip-card::after {
+      content: ""; position: absolute; left: 6px; right: 6px; top: 50%;
+      height: 1px; background: var(--border); opacity: 0.6;
+    }
+    .flip-num {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(28px, 7.5vw, 38px); font-weight: 400; color: var(--text);
+      line-height: 1.05; display: block;
+      transition: transform 0.28s var(--ease), opacity 0.28s;
+    }
+    .flip-card.tick .flip-num {
+      animation: flipPulse 0.42s var(--ease);
+    }
+    @keyframes flipPulse {
+      0% { transform: translateY(-6px) scaleY(0.84); opacity: 0.45; }
+      60% { transform: translateY(2px) scaleY(1.04); opacity: 1; }
+      100% { transform: translateY(0) scaleY(1); opacity: 1; }
+    }
+    .flip-lbl {
+      font-size: 9px; letter-spacing: 2px; color: var(--muted);
+      margin-top: 8px; text-transform: uppercase;
+    }
+    .scroll-cue {
+      position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+      z-index: 5; font-size: 11px; letter-spacing: 2.2px; color: var(--accent);
+      opacity: 0.82; cursor: pointer; background: none; border: none;
+      animation: floatY 2.4s infinite ease-in-out;
+    }
+    @keyframes floatY { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }
+
+    /* ---- PAGE 02: 5 SELECTABLE HAPPY BIRTHDAY TITLE STYLES ---- */
+    .hb-hero { width: 100%; margin: 14px 0 6px; }
+    .hb-vogue-main {
+      font-family: "Didot", "Bodoni MT", "Palatino Linotype", Georgia, serif;
+      font-size: clamp(28px, 8vw, 46px); letter-spacing: 0.16em; font-weight: 400;
+      color: var(--text); line-height: 1.25;
+      text-shadow: 0 6px 26px var(--cake-glow);
+    }
+    .hb-vogue-sub {
+      font-family: Georgia, serif; font-size: 11px; letter-spacing: 4.5px;
+      color: var(--accent); margin-top: 10px;
+    }
+    .hb-script-text {
+      font-family: "Segoe Script", "Snell Roundhand", "Brush Script MT", "Palatino Linotype", Georgia, cursive;
+      font-style: italic; font-size: clamp(36px, 10vw, 56px); font-weight: 400;
+      color: var(--accent); line-height: 1.2;
+      text-shadow: 0 6px 28px var(--cake-glow);
+    }
+    .hb-rule {
+      width: 110px; height: 1px; margin: 10px auto 0;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+    .hb-gallery { position: relative; padding: 20px 0 12px; }
+    .hb-gal-bg {
+      display: block; font-family: Georgia, serif;
+      font-size: clamp(42px, 12vw, 68px); letter-spacing: 0.18em;
+      color: transparent; -webkit-text-stroke: 1px var(--accent); opacity: 0.42;
+      line-height: 1;
+    }
+    .hb-gal-fg {
+      display: block; margin-top: -22px;
+      font-family: "Didot", Georgia, serif; font-style: italic;
+      font-size: clamp(24px, 6.8vw, 38px); letter-spacing: 0.10em;
+      color: var(--text);
+    }
+    .hb-ori-cn {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: clamp(34px, 9.5vw, 52px); letter-spacing: 0.34em; padding-left: 0.34em;
+      color: var(--text); font-weight: 400;
+    }
+    .hb-ori-en {
+      font-family: Georgia, serif; font-size: 11px; letter-spacing: 4px;
+      color: var(--accent); margin-top: 10px;
+    }
+    .hb-cin-line {
+      font-family: "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+      font-weight: 200; font-size: clamp(14px, 4.1vw, 22px);
+      letter-spacing: 0.42em; padding-left: 0.42em;
+      white-space: nowrap; color: var(--text);
+      text-shadow: 0 0 22px var(--cake-glow);
+    }
+    .hb-cin-sub {
+      font-size: 10px; letter-spacing: 3.4px; color: var(--accent); margin-top: 12px;
+      font-family: Georgia, serif;
+    }
+    .to-line {
+      font-size: clamp(19px, 4.8vw, 24px); letter-spacing: 4px;
+      color: var(--text); margin-top: 8px; font-weight: 500;
+    }
+
+    /* ---- PAGE 03: DREAMY TRANSLUCENT BLENDED POLAROID CAROUSEL + 3D FLIP ---- */
+    .polaroid-viewport {
+      position: relative; width: 100%; max-width: 480px; margin: 20px 0 12px;
+    }
+    .polaroid-track {
+      display: flex; gap: 22px; overflow-x: auto;
+      scroll-snap-type: x mandatory; scroll-behavior: smooth;
+      padding: 22px calc(50% - 134px) 28px;
+      scrollbar-width: none;
+    }
+    .polaroid-track::-webkit-scrollbar { display: none; }
+    .pol-slide {
+      flex: 0 0 268px; scroll-snap-align: center;
+      perspective: 1200px; cursor: pointer;
+      transition: transform 0.45s var(--ease), opacity 0.45s var(--ease), filter 0.45s var(--ease);
+    }
+    .pol-slide:not(.active) {
+      transform: scale(0.86) rotate(-3deg); opacity: 0.46; filter: blur(1.2px);
+    }
+    .pol-slide.active { transform: scale(1) rotate(-1deg); opacity: 1; filter: blur(0); }
+    .pol-card-3d {
+      position: relative; width: 268px; height: 344px;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pol-slide.flipped .pol-card-3d { transform: rotateY(180deg); }
+    .pol-face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: 10px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 248, 236, 0.14);
+    }
+    .pol-front {
+      padding: 13px 13px 26px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .pol-img-box {
+      position: relative; width: 100%; height: 256px; border-radius: 5px; overflow: hidden;
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .pol-img-box img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      filter: contrast(0.96) saturate(0.90) brightness(0.92);
+    }
+    /* Dreamy feathered vignette melting photo edges organically into the background! */
+    .pol-img-box::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 50%, var(--bg-bottom) 128%);
+      opacity: 0.78;
+    }
+    .pol-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 2px 0;
+    }
+    .pol-date { font-family: Georgia, serif; font-style: italic; font-size: 12px; color: var(--text); opacity: 0.9; }
+    .pol-flip-tip { font-size: 10.5px; color: var(--accent); opacity: 0.88; }
+    .pol-back {
+      transform: rotateY(180deg);
+      padding: 26px 22px; display: flex; flex-direction: column; justify-content: space-between;
+      text-align: left;
+    }
+    .pol-back-kicker { font-family: Georgia, serif; font-size: 10px; letter-spacing: 2.2px; color: var(--accent); }
+    .pol-back-note {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 15px; line-height: 2.05; color: var(--text); white-space: pre-wrap;
+      margin: auto 0;
+    }
+    .pol-nav {
+      display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 4px;
+    }
+    .pol-nav-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface); color: var(--accent);
+      cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pol-dots { display: flex; gap: 6px; }
+    .pol-dot {
+      width: 6px; height: 6px; border-radius: 99px; background: var(--accent); opacity: 0.28;
+      transition: all 0.28s var(--ease); border: none; cursor: pointer; padding: 0;
+    }
+    .pol-dot.active { width: 20px; opacity: 1; }
+
+    /* ---- PAGE 04: DEDICATED LONG-FORM EDITORIAL LETTER ---- */
+    .letter-shell {
+      width: 100%; max-width: 480px; text-align: left; margin-top: 14px;
+      padding: 26px 22px; border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .letter-salute {
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      font-size: 16px; color: var(--accent); letter-spacing: 2px; margin-bottom: 14px;
+    }
+    .letter-paragraphs p {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 14.8px; line-height: 2.15; letter-spacing: 0.7px;
+      color: var(--text); opacity: 0.92; margin-bottom: 14px; text-align: justify;
+    }
+    .letter-paragraphs p:last-child { margin-bottom: 0; }
+    .letter-sign {
+      text-align: right; margin-top: 18px; padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-family: Georgia, "Songti SC", serif; font-style: italic;
+      font-size: 14px; color: var(--accent); letter-spacing: 1px;
+    }
+
+    /* ---- PAGE 05: BOUNDLESS INFINITE STARRY SKY (ZERO OUTER CIRCLE!) ---- */
+    #p5 { padding: 56px 24px 48px; }
+    #starfieldCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block;
+    }
+    .star-overlay {
+      position: relative; z-index: 4; width: 100%; max-width: 480px;
+      min-height: calc(100svh - 110px);
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      text-align: center; pointer-events: none;
+    }
+    .star-overlay .interactive-btn { pointer-events: auto; }
+
+    /* ---- PAGE 06: ZERO-PEDESTAL 3D CAKE CEREMONY ---- */
+    .cake-stage-wrap {
+      position: relative; width: 100%; max-width: 420px; height: 350px;
+      margin: 6px auto 12px; display: flex; align-items: center; justify-content: center;
+    }
+    .cake-halo {
+      position: absolute; width: 290px; height: 290px; border-radius: 50%;
+      background: radial-gradient(circle, var(--cake-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    #cake3dHost { position: relative; z-index: 3; width: 100%; height: 100%; }
     .blow-meter {
-      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-      background: rgba(34,28,23,0.85); color: #FAF7F2;
-      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 8;
+      background: rgba(16, 14, 12, 0.86); color: #FAF2E6; border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px; font-size: 11.5px;
       display: none; align-items: center; gap: 10px;
     }
     .blow-meter.show { display: flex; }
-    .blow-track { width: 88px; height: 5px; background: rgba(255,255,255,0.22); border-radius: 99px; overflow: hidden; }
-    .blow-fill { width: 0%; height: 100%; background: #E9C476; }
-
-    .action-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px;
+    .blow-track { width: 80px; height: 4px; background: rgba(255,255,255,0.18); border-radius: 99px; overflow: hidden; }
+    .blow-fill { width: 0%; height: 100%; background: var(--accent); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+    .lux-btn {
+      padding: 11px 22px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      letter-spacing: 0.8px; cursor: pointer; transition: all 0.25s var(--ease);
+      border: 1px solid var(--accent); background: var(--btn-bg); color: var(--btn-text);
     }
-    .btn-primary {
-      border: none; background: var(--forest); color: #FAF7F2;
-      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .btn-dark {
-      border: none; background: var(--ink); color: #FAF7F2;
-      padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-    }
-    .btn-soft {
-      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
-      padding: 9px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    .lux-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .lux-btn.ghost {
+      background: var(--surface); border-color: var(--border); color: var(--text);
     }
 
-    .letter-card {
-      background: var(--card); border-radius: 22px; padding: 20px 22px;
-      box-shadow: 0 8px 28px rgba(34,28,23,0.05);
+    /* ---- PAGE 07: SUBDUED MATTE DARK-BRONZE SCRATCH CARD ---- */
+    .scratch-shell {
+      position: relative; width: 100%; max-width: 390px; height: 214px;
+      border-radius: 16px; overflow: hidden; margin: 22px 0 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.34);
     }
-    .letter-to { font-size: 14px; font-weight: 700; color: var(--gold-d); margin-bottom: 8px; }
-    .letter-body { font-size: 14.5px; color: #3D332A; line-height: 1.9; white-space: pre-wrap; }
-    .letter-sign { text-align: right; font-style: italic; font-size: 13.5px; color: var(--gold-d); font-weight: 600; margin-top: 12px; }
+    .scratch-under {
+      position: absolute; inset: 0; padding: 22px 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      background: radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 82%);
+    }
+    .scratch-serial { font-family: Georgia, monospace; font-size: 10px; letter-spacing: 2px; color: var(--accent); margin-bottom: 8px; }
+    .scratch-msg {
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      font-size: 16px; line-height: 1.75; color: var(--text);
+    }
+    #scratchCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; cursor: crosshair;
+      transition: opacity 0.6s var(--ease);
+    }
+    #scratchCanvas.cleared { opacity: 0; pointer-events: none; }
 
-    .modal-mask {
-      position: fixed; inset: 0; z-index: 90; background: rgba(24,20,16,0.55);
-      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 18px;
+    /* ---- PAGE 08: SERIAL-NUMBERED MULTI-STYLE POSTER STUDIO ---- */
+    .poster-preview-wrap {
+      width: 100%; max-width: 264px; aspect-ratio: 9 / 16;
+      border-radius: 12px; overflow: hidden; margin: 16px 0 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.44);
+      background: var(--surface);
     }
-    .modal-mask.show { display: flex; }
-    .modal-box {
-      max-width: 400px; width: 100%; background: #FFFDF9; border-radius: 22px; padding: 22px;
-      text-align: center; box-shadow: 0 24px 60px rgba(24,20,16,0.25);
+    #posterCanvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .poster-tabs {
+      display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-bottom: 14px;
     }
-    .voucher-card {
-      border: 1.5px dashed var(--gold); border-radius: 16px; padding: 20px 16px;
-      background: #FAF6EC; margin: 10px 0 16px;
+    .p-tab {
+      padding: 6px 13px; border-radius: 999px; font-size: 11.5px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      transition: all 0.2s;
     }
-    .save-preview { width: 100%; border-radius: 12px; display: block; margin: 12px 0; border: 1px solid var(--line); }
+    .p-tab.active {
+      background: var(--accent); border-color: var(--accent); color: #13110F; font-weight: 700;
+    }
 
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      background: var(--ink); color: #FAF7F2; padding: 9px 18px; border-radius: 999px;
-      font-size: 12.5px; font-weight: 600; z-index: 120; display: none; white-space: nowrap;
+      background: rgba(20, 18, 16, 0.92); color: #F7EFE2; border: 1px solid var(--border);
+      padding: 9px 18px; border-radius: 999px; font-size: 12px; z-index: 120;
+      display: none; white-space: nowrap; backdrop-filter: blur(10px);
     }
     .toast.show { display: block; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="hero-head">
-      <div class="hero-kicker" id="editionKicker">350GSM COTTON POP-UP BIRTHDAY EDITION</div>
-      <h1 class="serif" id="heroTitle">Happy Birthday</h1>
-      <p id="heroSub">致 亲爱的你 · 单指拖转 360° 欣赏，轻吹蜡烛许下愿望</p>
-    </header>
+  <!-- Floating Audio Capsule -->
+  <button type="button" class="music-fab" id="musicFab" title="播放/暂停背景音乐">
+    <span class="bars"><i></i><i></i><i></i></span>
+    <span id="musicFabLabel">音乐就绪</span>
+  </button>
 
-    <section class="stage-card">
-      <div class="canvas-shell">
-        <div id="recipientCanvas"></div>
+  <!-- Right-edge 8-Page Navigation Dots -->
+  <nav class="page-rail" id="pageRail" aria-label="章节导航"></nav>
+
+  <!-- ==================== PAGE 01: 实时波动倒计时卡片 ==================== -->
+  <section class="chapter in-view" id="p1" data-page="1">
+    <div class="ambient-halo"></div>
+    <div class="chapter-inner">
+      <div class="chap-kicker reveal">CHAPTER I · BIRTHDAY COUNTDOWN</div>
+      <h2 class="chap-title serif reveal d1" id="p1Headline">距离你的生日零点</h2>
+      <div class="flip-grid reveal d2">
+        <div class="flip-card" id="fcD"><span class="flip-num nums" id="cdDays">00</span><div class="flip-lbl">DAYS</div></div>
+        <div class="flip-card" id="fcH"><span class="flip-num nums" id="cdHours">00</span><div class="flip-lbl">HRS</div></div>
+        <div class="flip-card" id="fcM"><span class="flip-num nums" id="cdMins">00</span><div class="flip-lbl">MIN</div></div>
+        <div class="flip-card" id="fcS"><span class="flip-num nums" id="cdSecs">00</span><div class="flip-lbl">SEC</div></div>
+      </div>
+      <div class="chap-sub reveal d3" id="p1Sub">阳历生日实时精准倒计时 · 每一秒都在靠近属于你的时刻</div>
+    </div>
+    <button type="button" class="scroll-cue" id="p1ScrollCue">向下滑动 · 开启长卷 ↓</button>
+  </section>
+
+  <!-- ==================== PAGE 02: 渐现 Happy Birthday + 致 XXX ==================== -->
+  <section class="chapter" id="p2" data-page="2">
+    <div class="ambient-halo"></div>
+    <div class="chapter-inner">
+      <div class="chap-kicker reveal">CHAPTER II · PROLOGUE</div>
+      <div class="reveal d1" id="p2TitleSlot" style="width:100%;"></div>
+      <div class="hairline reveal d2"></div>
+      <div class="to-line serif reveal d2" id="p2ToLine">致 亲爱的林初夏</div>
+      <p class="chap-sub reveal d3" id="p2Subtitle" style="max-width:360px;">愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。</p>
+    </div>
+    <button type="button" class="scroll-cue" data-jump="3">继续下滑 · 翻阅时光回忆 ↓</button>
+  </section>
+
+  <!-- ==================== PAGE 03: 虚幻融底拍立得回忆册 ==================== -->
+  <section class="chapter" id="p3" data-page="3">
+    <div class="chapter-inner">
+      <div class="chap-kicker reveal">CHAPTER III · MEMORY GALLERY</div>
+      <h2 class="chap-title serif reveal d1">时光拍立得回忆册</h2>
+      <div class="polaroid-viewport reveal d2">
+        <div class="polaroid-track" id="polaroidTrack"></div>
+      </div>
+      <div class="pol-nav reveal d3">
+        <button type="button" class="pol-nav-btn" id="polPrevBtn" aria-label="上一张">‹</button>
+        <div class="pol-dots" id="polDots"></div>
+        <button type="button" class="pol-nav-btn" id="polNextBtn" aria-label="下一张">›</button>
+      </div>
+      <p class="chap-sub reveal d3">左右滑动切换 · 轻点拍立得 3D 翻面阅读背面悄悄话</p>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 04: 独立高定长信阅读页 ==================== -->
+  <section class="chapter" id="p4" data-page="4">
+    <div class="chapter-inner">
+      <div class="chap-kicker reveal">CHAPTER IV · A LETTER FOR YOU</div>
+      <h2 class="chap-title serif reveal d1" id="p4Heading">写给你的生日长信</h2>
+      <article class="letter-shell reveal d2">
+        <div class="letter-salute" id="p4Salute">致 亲爱的林初夏：</div>
+        <div class="letter-paragraphs" id="p4Body"></div>
+        <div class="letter-sign" id="p4Sign">— 永远偏爱你的好朋友</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 05: 无边界浩瀚星云与动态星座 ==================== -->
+  <section class="chapter" id="p5" data-page="5">
+    <canvas id="starfieldCanvas"></canvas>
+    <div class="star-overlay">
+      <div>
+        <div class="chap-kicker reveal">CHAPTER V · BOUNDLESS SKY</div>
+        <h2 class="chap-title serif reveal d1">那晚无垠的星穹</h2>
+      </div>
+      <div>
+        <div class="serif reveal d2" id="p5ZodiacTitle" style="font-size:17px;letter-spacing:3px;color:var(--accent);">CAPRICORNUS · 摩羯座</div>
+        <p class="chap-sub reveal d3" id="p5ZodiacPoem" style="max-width:360px;">冬至后的清朗星河，静静为你点亮笃定与光芒。</p>
+        <div style="margin-top:12px;">
+          <button type="button" class="lux-btn ghost interactive-btn" id="replayStarsBtn" style="padding:7px 16px;font-size:11.5px;">✦ 重绘专属星座轨迹</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 06: 无托架 3D 许愿蛋糕与吹蜡烛 ==================== -->
+  <section class="chapter" id="p6" data-page="6">
+    <div class="chapter-inner">
+      <div class="chap-kicker reveal">CHAPTER VI · MAKE A WISH</div>
+      <h2 class="chap-title serif reveal d1">闭上眼，吹灭生日蜡烛</h2>
+      <div class="chap-sub reveal d1" id="p6CakeName" style="margin-top:4px;">No.01 · 经典黑森林樱桃巧克力</div>
+
+      <div class="cake-stage-wrap reveal d2">
+        <div class="cake-halo"></div>
+        <div id="cake3dHost"></div>
         <div class="blow-meter" id="blowMeter">
           <span id="blowMeterText">对着麦克风轻吹蜡烛</span>
           <div class="blow-track"><div class="blow-fill" id="blowFill"></div></div>
         </div>
       </div>
 
-      <!-- 阳历生日 00:00 零点时间火漆锁倒计时 -->
-      <div class="lock-banner" id="lockBanner">
-        <div class="lock-kicker">SOLAR BIRTHDAY MIDNIGHT TIME-LOCK · 北京时间 00:00 解封</div>
-        <div class="countdown nums" id="countdownClock">00 : 00 : 00</div>
-        <div class="teaser-text" id="teaserText"></div>
+      <div class="btn-row reveal d3">
+        <button type="button" class="lux-btn" id="micBlowBtn">麦克风吹灭蜡烛</button>
+        <button type="button" class="lux-btn ghost" id="holdBlowBtn">长按吹灭</button>
+        <button type="button" class="lux-btn ghost" id="relightBtn" style="display:none;">重新点亮</button>
       </div>
-
-      <!-- 解锁后的互动操作栏（先拆信封 -> 再展贺卡 -> 可随时合上贺卡、吹蜡烛、弹出惊喜彩蛋！） -->
-      <div class="action-bar" id="actionBar">
-        <button type="button" class="btn-primary" id="ritualBtn" style="display:none;">轻点火漆 · 拆开信封</button>
-        <button type="button" class="btn-soft" id="foldCardBtn">合上贺卡</button>
-        <button type="button" class="btn-primary" id="micBlowBtn">对着手机吹灭蜡烛</button>
-        <button type="button" class="btn-soft" id="holdBlowBtn">长按吹灭</button>
-        <button type="button" class="btn-dark" id="sliceBtn">🎉 打开惊喜彩蛋</button>
-        <button type="button" class="btn-soft" id="musicBtn">播放生日旋律</button>
-        <button type="button" class="btn-soft" id="savePhotoBtn">存纪念照</button>
-        <button type="button" class="btn-soft" id="saveGifBtn">存3D动图</button>
+      <div id="wishDoneBar" style="display:none;margin-top:14px;">
+        <button type="button" class="lux-btn" id="goVoucherBtn">✦ 许愿成功 · 解锁你的专属心愿刮刮券 ↓</button>
       </div>
-    </section>
+      <p class="chap-sub reveal d3" style="font-size:11.5px;">360° 轻触旋转欣赏 · 吹灭烛火即解锁第 7 页惊喜</p>
+    </div>
+  </section>
 
-    <section class="letter-card" id="letterCard">
-      <div class="letter-to" id="letterTo"></div>
-      <div class="letter-body" id="letterBody"></div>
-      <div class="letter-sign serif" id="letterSign"></div>
-    </section>
-  </div>
-
-  <!-- 夹心心愿兑换券 -->
-  <div class="modal-mask" id="voucherModal">
-    <div class="modal-box">
-      <div class="voucher-card">
-        <div style="font-family:Georgia,serif;font-size:10.5px;letter-spacing:2px;color:var(--gold-d);font-weight:700;">BIRTHDAY SURPRISE EGG VOUCHER</div>
-        <div class="serif" style="font-size:20px;font-weight:700;margin:6px 0 10px;">🎉 生日惊喜心愿兑换券</div>
-        <div style="font-size:14px;color:#453A30;line-height:1.75;" id="voucherBody"></div>
-        <div style="margin-top:12px;font-size:11px;color:var(--muted);" id="voucherFoot"></div>
+  <!-- ==================== PAGE 07: 许愿后弹出哑光暗金刮刮券 ==================== -->
+  <section class="chapter" id="p7" data-page="7">
+    <div class="ambient-halo"></div>
+    <div class="chapter-inner">
+      <div class="chap-kicker reveal">CHAPTER VII · WISH VOUCHER</div>
+      <h2 class="chap-title serif reveal d1">许愿成功 · 专属心愿刮刮券</h2>
+      <div class="scratch-shell reveal d2">
+        <div class="scratch-under">
+          <div class="scratch-serial" id="p7Serial">NO.2026-1223-0842</div>
+          <div class="scratch-msg" id="p7VoucherMsg">凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！</div>
+        </div>
+        <canvas id="scratchCanvas"></canvas>
       </div>
-      <div style="display:flex;gap:8px;justify-content:center;">
-        <button type="button" class="btn-primary" id="saveVoucherBtn">保存兑换券</button>
-        <button type="button" class="btn-soft" id="closeVoucherBtn">收好</button>
+      <div class="chap-sub reveal d3" id="p7ProgressText">指尖滑动刮开哑光金属涂层 · 随划动触发真实沙沙刮箔声</div>
+      <div class="btn-row reveal d3" style="margin-top:10px;">
+        <button type="button" class="lux-btn ghost" id="resetScratchBtn" style="padding:8px 16px;font-size:11.5px;">重新覆膜再刮一次</button>
+        <button type="button" class="lux-btn" id="goPosterBtn" style="padding:8px 18px;font-size:11.5px;">前往生成编号纪念海报 ↓</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- 存照片/动图 -->
-  <div class="modal-mask" id="mediaModal">
-    <div class="modal-box">
-      <div style="font-family:Georgia,serif;font-size:10.5px;letter-spacing:2px;color:var(--gold);font-weight:700;" id="mediaKicker">BIRTHDAY KEEPSAKE</div>
-      <div class="serif" style="font-size:17px;font-weight:700;margin:4px 0 6px;" id="mediaTitle">长按保存至相册</div>
-      <img id="mediaImg" class="save-preview" alt="生日纪念" />
-      <div style="display:flex;gap:8px;justify-content:center;">
-        <a id="mediaDl" class="btn-dark" href="#" download="birthday-memory.png" style="text-decoration:none;">下载保存</a>
-        <button type="button" class="btn-soft" id="closeMediaBtn">关闭</button>
+  <!-- ==================== PAGE 08: 专属编号多样式纪念海报 ==================== -->
+  <section class="chapter" id="p8" data-page="8">
+    <div class="chapter-inner">
+      <div class="chap-kicker reveal">CHAPTER VIII · COLLECTIBLE EDITION</div>
+      <h2 class="chap-title serif reveal d1">专属编号纪念海报</h2>
+      <div class="chap-sub reveal d1" id="p8SerialBadge" style="color:var(--accent);font-family:Georgia,monospace;letter-spacing:1.6px;">LIMITED EDITION 1/1 · NO.2026-1223-0842</div>
+
+      <div class="poster-preview-wrap reveal d2">
+        <canvas id="posterCanvas"></canvas>
+      </div>
+
+      <div class="poster-tabs reveal d3" id="posterTabs"></div>
+      <div class="btn-row reveal d3">
+        <button type="button" class="lux-btn" id="savePosterBtn">保存高清编号海报</button>
+        <button type="button" class="lux-btn ghost" id="sharePosterBtn">一键转发分享</button>
       </div>
     </div>
-  </div>
+  </section>
 
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { mountBirthdayCard3D } from './js/birthdayCard3d.js';
+    import { CAKES_50 } from './js/cakesCatalog50.js';
+    import { SCROLL_THEMES, getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js';
+    import { mountCakeStage3D } from './js/cakeStage3d.js';
+    import { mountBoundlessStarfield } from './js/boundlessStarfield.js';
+    import { mountScratchCard } from './js/scratchCard.js';
+    import { POSTER_STYLES, renderCollectiblePoster } from './js/posterStudio.js';
     import { createBlowDetector } from './js/blowDetector.js';
-    import { playMelody, stopMelody, isMelodyPlaying, playBlowSfx, playSliceSfx } from './js/musicBox.js';
+    import { playMelody, stopMelody, isMelodyPlaying, playBlowSfx } from './js/musicBox.js';
     import { loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs } from './js/cardAuth.js';
-    import { encodeGif89a } from './js/gifRecorder.js';
+
+    const qs = new URLSearchParams(location.search);
+    const isPreviewMode = qs.get('preview') === '1';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      clearTimeout(window.__rt);
-      window.__rt = setTimeout(() => el.classList.remove('show'), 2600);
+      clearTimeout(window.__t8);
+      window.__t8 = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    const payload = (await loadSealedCardPayload()) || {
+    // Default atmospheric Polaroid memories when user hasn't uploaded custom photos yet
+    const DEFAULT_PHOTOS = [
+      { img: './v2-designs/cake-v2-18.jpg', date: '2026.05.20', note: '那天傍晚的风特别温柔，你笑起来比落日还要明亮。' },
+      { img: './v2-designs/cake-v2-38.jpg', date: '2026.08.14', note: '秋日微甜的一段午后，把所有细碎的小确幸都珍藏在这里。' },
+      { img: './v2-designs/cake-v2-01.jpg', date: '2026.11.02', note: '愿往后的每一个重要日子，我都还能陪你一起慢慢走过。' }
+    ];
+
+    const tomorrow = new Date(Date.now() + 86400000);
+    const pad2 = n => String(n).padStart(2, '0');
+    const defaultBday = `${tomorrow.getFullYear()}-${pad2(tomorrow.getMonth() + 1)}-${pad2(tomorrow.getDate())}`;
+
+    let state = (await loadSealedCardPayload()) || {
       cakeId: 'c01_black_forest',
       title: 'Happy Birthday',
-      toLine: '致 亲爱的你',
-      body: '愿你新的一岁浓郁丰盈，被温柔与偏爱紧紧环抱。',
+      titleStyle: 'vogue',
+      toLine: '致 亲爱的林初夏',
+      subtitle: '愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。',
+      body: '一直想找一种安静又郑重的方式，把这一年里我们一起走过的晴天、深夜散步和每次忍不住笑出声的瞬间都妥帖收好。\n\n新的一岁不必急着赶路，愿你永远保有一份松弛与明亮，被真诚偏爱，也永远忠于自己热爱的节奏。无论走到哪一站，回头看都有人在为你留一盏温暖的灯。\n\n生日快乐，愿所有温柔与好运都在今夜如期而至。',
       sign: '— 永远偏爱你的好朋友',
       age: '24',
       candleMode: 'number',
-      birthdayDate: '',
+      birthdayDate: defaultBday,
       midnightLock: false,
-      teaserHint: '等阳历生日零点钟声响起，拆开属于你的 3D 蛋糕惊喜。',
-      voucherText: '凭此生日惊喜心愿券，随时找我兑现一顿你最爱的大餐！',
+      teaserHint: '别偷看啦，等阳历生日 00:00 零点钟声响起，再缓缓滑开属于你的长卷。',
+      voucherText: '凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！',
       melody: 'birthday',
       customMusicUrl: '',
-      cardTheme: 'cream',
-      polaroid: '',
-      editionNo: 'BD-202601'
+      cardTheme: 'obsidian',
+      posterStyle: 'magazine',
+      photos: DEFAULT_PHOTOS,
+      editionNo: 'NO.2026-1223-0842'
     };
 
-    document.title = `${payload.title} · ${payload.toLine}`;
-    document.getElementById('editionKicker').textContent = `350GSM COTTON POP-UP EDITION · ${payload.editionNo}`;
-    document.getElementById('heroTitle').textContent = payload.title;
-    document.getElementById('heroSub').textContent = `${payload.toLine} · 单指拖转 360° 欣赏，轻吹蜡烛许下愿望`;
-    document.getElementById('letterTo').textContent = payload.toLine;
-    document.getElementById('letterBody').textContent = payload.body;
-    document.getElementById('letterSign').textContent = payload.sign;
+    if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
 
-    // Network-verified Beijing UTC+8 solar midnight lock check
-    const targetMs = payload.midnightLock ? getSolarMidnightBeijingMs(payload.birthdayDate) : 0;
-    const serverNow = await getVerifiedNowMs();
-    const clockOffset = serverNow - Date.now();
-    let isLocked = Boolean(targetMs && serverNow < targetMs);
+    // ---- Apply Theme CSS Variables ----
+    function applyTheme(themeKey) {
+      const t = getScrollTheme(themeKey);
+      const r = document.documentElement.style;
+      r.setProperty('--bg-top', t.bgTop);
+      r.setProperty('--bg-bottom', t.bgBottom);
+      r.setProperty('--surface', t.surface);
+      r.setProperty('--border', t.surfaceBorder);
+      r.setProperty('--text', t.text);
+      r.setProperty('--muted', t.muted);
+      r.setProperty('--accent', t.accent);
+      r.setProperty('--accent-soft', t.accentSoft);
+      r.setProperty('--cake-glow', t.cakeGlow);
+      r.setProperty('--btn-bg', t.btnBg);
+      r.setProperty('--btn-text', t.btnText);
+      return t;
+    }
 
-    const ritualBtn = document.getElementById('ritualBtn');
-    const foldCardBtn = document.getElementById('foldCardBtn');
-    const openOnlyBtns = ['foldCardBtn', 'micBlowBtn', 'holdBlowBtn', 'sliceBtn', 'musicBtn', 'savePhotoBtn', 'saveGifBtn']
-      .map(id => document.getElementById(id));
+    // ---- Mount Interactive Modules ----
+    const initTheme = applyTheme(state.cardTheme);
+    const starfield = mountBoundlessStarfield(document.getElementById('starfieldCanvas'), {
+      birthdayDate: state.birthdayDate,
+      theme: initTheme,
+      autoPlay: false
+    });
 
-    const card3d = mountBirthdayCard3D(document.getElementById('recipientCanvas'), {
-      cakeId: payload.cakeId,
-      title: payload.title,
-      toLine: payload.toLine,
-      body: payload.body,
-      sign: payload.sign,
-      age: payload.age,
-      candleMode: payload.candleMode,
-      dateStr: payload.birthdayDate,
-      editionNo: payload.editionNo,
-      polaroidUrl: payload.polaroid,
-      cardTheme: payload.cardTheme || 'cream',
-      stage: 'envelope',
-      isOpen: false,
-      locked: isLocked
+    const cake3d = mountCakeStage3D(document.getElementById('cake3dHost'), {
+      cakeId: state.cakeId,
+      age: state.age,
+      candleMode: state.candleMode,
+      isDark: initTheme.isDark
     }, {
-      onStageChange(st) {
-        syncRecipientStageUI(st);
-      },
       onBlowOut() {
         playBlowSfx();
-        setTimeout(() => playMelody(payload.melody, null, payload.customMusicUrl), 400);
-        showToast('愿望已随烛烟升空！点击「🎉 打开惊喜彩蛋」查收专属心愿券');
-        document.getElementById('micBlowBtn').textContent = '重新点亮蜡烛';
+        if (!isMelodyPlaying()) {
+          playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 800 });
+          syncMusicBtn();
+        }
+        document.getElementById('relightBtn').style.display = 'inline-block';
+        document.getElementById('wishDoneBar').style.display = 'block';
+        showToast('愿望已随烛烟升空！下方已解锁专属心愿刮刮券');
+        refreshPoster();
       }
     });
 
-    const lockBanner = document.getElementById('lockBanner');
-    const actionBar = document.getElementById('actionBar');
-    const letterCard = document.getElementById('letterCard');
-
-    function syncRecipientStageUI(st) {
-      if (isLocked) return;
-      if (st === 'envelope') {
-        ritualBtn.style.display = 'inline-block';
-        ritualBtn.textContent = '轻点火漆 · 拆开信封';
-        openOnlyBtns.forEach(b => { b.style.display = 'none'; });
-        document.getElementById('heroSub').textContent = `${payload.toLine} · 轻点 3D 火漆蜡章，拆开你的专属生日信封`;
-      } else if (st === 'card_closed') {
-        ritualBtn.style.display = 'inline-block';
-        ritualBtn.textContent = '展开 3D 立体生日贺卡';
-        openOnlyBtns.forEach(b => { b.style.display = 'none'; });
-        document.getElementById('heroSub').textContent = `${payload.toLine} · 轻点纯棉贺卡封面，绽放你的 3D 立体生日蛋糕`;
-      } else {
-        ritualBtn.style.display = 'none';
-        openOnlyBtns.forEach(b => { b.style.display = 'inline-block'; });
-        document.getElementById('heroSub').textContent = `${payload.toLine} · 单指拖转 360° 欣赏，轻吹蜡烛许下愿望`;
+    const scratch = mountScratchCard(document.getElementById('scratchCanvas'), {
+      theme: initTheme,
+      onProgress(p) {
+        const pct = Math.min(100, Math.round(p * 100));
+        document.getElementById('p7ProgressText').textContent =
+          pct >= 50 ? '✦ 心愿券已完整揭晓！愿每一份偏爱都准时兑现' : `已刮开 ${pct}% · 继续轻轻滑动（含实时刮箔音效）`;
+      },
+      onReveal() {
+        document.getElementById('scratchCanvas').classList.add('cleared');
+        cake3d.burstConfetti();
+        showToast('🎉 专属心愿兑换券已完全揭晓！');
       }
-    }
-    ritualBtn.addEventListener('click', () => card3d.advanceStage());
-    foldCardBtn.addEventListener('click', () => card3d.toggleCardFold());
+    });
 
-    function applyLockUI() {
-      if (isLocked) {
-        lockBanner.classList.add('show');
-        actionBar.style.display = 'none';
-        letterCard.style.display = 'none';
-        document.getElementById('heroSub').textContent = `${payload.toLine} · 专属生日彩蛋已火漆封印，阳历零点自动盛放`;
-        document.getElementById('teaserText').textContent = payload.teaserHint;
+    // ---- Music Control (Auto gentle fade-in when entering Page 2!) ----
+    let musicAutoStarted = false;
+    const musicFab = document.getElementById('musicFab');
+    const musicFabLabel = document.getElementById('musicFabLabel');
+    function syncMusicBtn() {
+      const on = isMelodyPlaying();
+      musicFab.classList.toggle('playing', on);
+      musicFabLabel.textContent = on ? '旋律播放中' : '轻点播音乐';
+    }
+    musicFab.addEventListener('click', () => {
+      musicAutoStarted = true;
+      if (isMelodyPlaying()) {
+        stopMelody();
       } else {
-        lockBanner.classList.remove('show');
-        actionBar.style.display = 'flex';
-        letterCard.style.display = 'block';
-        syncRecipientStageUI(card3d.getStage());
+        playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1400 });
       }
-    }
-    applyLockUI();
+      syncMusicBtn();
+    });
 
-    if (isLocked) {
-      const clockEl = document.getElementById('countdownClock');
-      const pad = n => String(Math.max(0, Math.floor(n))).padStart(2, '0');
-      const tickLock = () => {
-        const now = Date.now() + clockOffset;
-        const diff = targetMs - now;
-        if (diff <= 0) {
-          isLocked = false;
-          card3d.setLocked(false);
-          card3d.setOpen(true);
-          applyLockUI();
-          playMelody(payload.melody, null, payload.customMusicUrl);
-          showToast('零点已到！生日快乐，你的专属 3D 蛋糕已解封！');
-          return;
-        }
-        const days = Math.floor(diff / 86400000);
-        const hrs = Math.floor((diff % 86400000) / 3600000);
-        const mins = Math.floor((diff % 3600000) / 60000);
-        const secs = Math.floor((diff % 60000) / 1000);
-        clockEl.textContent = days > 0
-          ? `${days} 天 ${pad(hrs)} : ${pad(mins)} : ${pad(secs)}`
-          : `${pad(hrs)} : ${pad(mins)} : ${pad(secs)}`;
-        setTimeout(tickLock, 500);
+    // Unlock audio gracefully on first scroll/touch when reaching Page 2
+    function tryAutoFadeMusic() {
+      if (isPreviewMode || musicAutoStarted || isMelodyPlaying()) return;
+      musicAutoStarted = true;
+      playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1800 });
+      syncMusicBtn();
+    }
+
+    // ---- Render Polaroids (Page 3: Swipeable Carousel + 3D Flip Back!) ----
+    let activePolIdx = 0;
+    function renderPolaroids() {
+      const track = document.getElementById('polaroidTrack');
+      const dots = document.getElementById('polDots');
+      const list = (state.photos && state.photos.length ? state.photos : DEFAULT_PHOTOS).slice(0, 6);
+      track.innerHTML = list.map((p, i) => `
+        <div class="pol-slide ${i === 0 ? 'active' : ''}" data-idx="${i}">
+          <div class="pol-card-3d">
+            <div class="pol-face pol-front">
+              <div class="pol-img-box"><img src="${p.img}" alt="回忆 ${i + 1}" /></div>
+              <div class="pol-foot">
+                <span class="pol-date">${p.date || `MEMORY 0${i + 1}`}</span>
+                <span class="pol-flip-tip">↻ 轻点翻面</span>
+              </div>
+            </div>
+            <div class="pol-face pol-back">
+              <div class="pol-back-kicker">MEMORY 0${i + 1} · ${p.date || ''}</div>
+              <div class="pol-back-note">${(p.note || '把这一刻的欢喜轻轻珍藏在时光里。').replace(/</g, '&lt;')}</div>
+              <div style="font-size:10.5px;color:var(--accent);text-align:right;">↻ 再次轻点翻回正面</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      dots.innerHTML = list.map((_, i) => `<button type="button" class="pol-dot ${i === 0 ? 'active' : ''}" data-idx="${i}"></button>`).join('');
+
+      const slides = [...track.querySelectorAll('.pol-slide')];
+      const dotBtns = [...dots.querySelectorAll('.pol-dot')];
+      const setActiveSlide = (idx) => {
+        activePolIdx = Math.max(0, Math.min(slides.length - 1, idx));
+        slides.forEach((s, i) => s.classList.toggle('active', i === activePolIdx));
+        dotBtns.forEach((d, i) => d.classList.toggle('active', i === activePolIdx));
       };
-      tickLock();
+      slides.forEach((s, i) => {
+        s.addEventListener('click', () => {
+          if (i !== activePolIdx) {
+            s.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            setActiveSlide(i);
+          } else {
+            s.classList.toggle('flipped');
+          }
+        });
+      });
+      dotBtns.forEach((d, i) => {
+        d.addEventListener('click', () => {
+          slides[i]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          setActiveSlide(i);
+        });
+      });
+      let scrollTimer = null;
+      track.onscroll = () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          const center = track.scrollLeft + track.clientWidth / 2;
+          let best = 0, bestD = Infinity;
+          slides.forEach((s, i) => {
+            const sc = s.offsetLeft + s.offsetWidth / 2;
+            const d = Math.abs(sc - center);
+            if (d < bestD) { bestD = d; best = i; }
+          });
+          setActiveSlide(best);
+        }, 60);
+      };
+      document.getElementById('polPrevBtn').onclick = () => {
+        const next = (activePolIdx - 1 + slides.length) % slides.length;
+        slides[next]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        setActiveSlide(next);
+      };
+      document.getElementById('polNextBtn').onclick = () => {
+        const next = (activePolIdx + 1) % slides.length;
+        slides[next]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        setActiveSlide(next);
+      };
     }
 
-    // Blow candles
+    // ---- Render Poster Tabs & Live HD Poster (Page 8) ----
+    let lastPosterUrl = '';
+    function renderPosterTabs() {
+      const el = document.getElementById('posterTabs');
+      el.innerHTML = POSTER_STYLES.map(ps => `
+        <button type="button" class="p-tab ${ps.key === state.posterStyle ? 'active' : ''}" data-ps="${ps.key}">${ps.name}</button>
+      `).join('');
+      el.querySelectorAll('.p-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.posterStyle = btn.dataset.ps;
+          renderPosterTabs();
+          refreshPoster();
+        });
+      });
+    }
+    async function refreshPoster() {
+      const meta = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];
+      const cakeSnap = cake3d.snapshotDataUrl();
+      const firstPhoto = (state.photos && state.photos[0] && state.photos[0].img) || '';
+      lastPosterUrl = await renderCollectiblePoster(document.getElementById('posterCanvas'), {
+        theme: state.cardTheme,
+        posterStyle: state.posterStyle,
+        title: state.title,
+        toLine: state.toLine,
+        body: state.body,
+        sign: state.sign,
+        age: state.age,
+        birthdayDate: state.birthdayDate,
+        cakeName: meta.name,
+        cakeSnapshotUrl: cakeSnap,
+        memoryPhotoUrl: firstPhoto,
+        editionNo: state.editionNo
+      });
+    }
+
+    // ---- Hydrate All 8 Pages From State ----
+    function hydrateAll() {
+      const th = applyTheme(state.cardTheme);
+      document.title = `${state.title} · ${state.toLine}`;
+
+      // Page 1
+      const shortName = String(state.toLine || '你').replace(/^致\s*/, '').replace(/^亲爱的/, '').trim() || '你';
+      document.getElementById('p1Headline').textContent = `距离${shortName}的生日零点`;
+
+      // Page 2
+      document.getElementById('p2TitleSlot').innerHTML = renderTitleStyleHtml(state.titleStyle, state.title, state.age);
+      document.getElementById('p2ToLine').textContent = state.toLine;
+      document.getElementById('p2Subtitle').textContent = state.subtitle;
+
+      // Page 3
+      renderPolaroids();
+
+      // Page 4
+      document.getElementById('p4Heading').textContent = `写给${state.age || '24'}岁的生日长信`;
+      document.getElementById('p4Salute').textContent = `${state.toLine}：`;
+      const paras = String(state.body || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      document.getElementById('p4Body').innerHTML = paras.map(p => `<p>${p.replace(/</g, '&lt;')}</p>`).join('');
+      document.getElementById('p4Sign').textContent = state.sign;
+
+      // Page 5
+      starfield.setTheme(th);
+      const z = starfield.setBirthday(state.birthdayDate);
+      document.getElementById('p5ZodiacTitle').textContent = `${z.latin} · ${z.cn}`;
+      document.getElementById('p5ZodiacPoem').textContent = `${state.birthdayDate || ''} · ${z.poem}`;
+
+      // Page 6
+      const meta = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];
+      document.getElementById('p6CakeName').textContent = `No.${meta.no} · ${meta.name}`;
+      cake3d.setDarkMode(th.isDark);
+      cake3d.setCake(state.cakeId);
+      cake3d.setCandles({ mode: state.candleMode, age: state.age });
+
+      // Page 7
+      scratch.setTheme(th);
+      document.getElementById('p7Serial').textContent = state.editionNo;
+      document.getElementById('p7VoucherMsg').textContent = state.voucherText;
+
+      // Page 8
+      document.getElementById('p8SerialBadge').textContent = `LIMITED EDITION 1/1 · ${state.editionNo}`;
+      renderPosterTabs();
+      setTimeout(refreshPoster, 180);
+    }
+
+    // ---- Real-time Flip-Clock Solar Birthday Countdown + Optional Midnight Lock ----
+    const serverNow = isPreviewMode ? Date.now() : await getVerifiedNowMs();
+    const clockOffset = serverNow - Date.now();
+    let prevClock = { d: '', h: '', m: '', s: '' };
+    const chapters = [...document.querySelectorAll('.chapter')];
+
+    function setFlipVal(cardId, numId, val, key) {
+      const s = pad2(val);
+      if (prevClock[key] !== s) {
+        prevClock[key] = s;
+        document.getElementById(numId).textContent = s;
+        const card = document.getElementById(cardId);
+        card.classList.remove('tick');
+        void card.offsetWidth;
+        card.classList.add('tick');
+      }
+    }
+
+    function updateCountdown() {
+      const targetMs = getSolarMidnightBeijingMs(state.birthdayDate);
+      const nowMs = Date.now() + clockOffset;
+      const diff = targetMs ? Math.max(0, targetMs - nowMs) : 0;
+      const secTotal = Math.floor(diff / 1000);
+      const d = Math.floor(secTotal / 86400);
+      const h = Math.floor((secTotal % 86400) / 3600);
+      const m = Math.floor((secTotal % 3600) / 60);
+      const s = secTotal % 60;
+
+      setFlipVal('fcD', 'cdDays', d, 'd');
+      setFlipVal('fcH', 'cdHours', h, 'h');
+      setFlipVal('fcM', 'cdMins', m, 'm');
+      setFlipVal('fcS', 'cdSecs', s, 's');
+
+      const lockedNow = !isPreviewMode && state.midnightLock && diff > 0;
+      chapters.slice(1).forEach(ch => ch.classList.toggle('locked-hide', lockedNow));
+      const cue = document.getElementById('p1ScrollCue');
+      const sub = document.getElementById('p1Sub');
+      if (lockedNow) {
+        cue.style.display = 'none';
+        sub.textContent = state.teaserHint || '阳历生日 00:00 零点一到，完整 8 页纪念长卷将自动为你解封。';
+      } else {
+        cue.style.display = 'block';
+        sub.textContent = diff > 0
+          ? `阳历生日 ${state.birthdayDate} · 每一秒都在靠近属于你的时刻`
+          : `✦ 阳历生日时刻已至 · 向下滑开启你的 8 页专属纪念长卷`;
+      }
+    }
+    if (isPreviewMode) {
+      chapters.forEach(ch => ch.classList.add('in-view'));
+    }
+    hydrateAll();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ---- 8-Page Navigation Rail + IntersectionObserver (Reveal + Auto Music on Page 2 + Starfield Replay on Page 5) ----
+    const rail = document.getElementById('pageRail');
+    rail.innerHTML = chapters.map((_, i) => `<button type="button" class="rail-dot ${i === 0 ? 'active' : ''}" data-p="${i + 1}" aria-label="第 ${i + 1} 页"></button>`).join('');
+    const railDots = [...rail.querySelectorAll('.rail-dot')];
+    function jumpToPage(n) {
+      const target = document.getElementById(`p${n}`);
+      if (target && !target.classList.contains('locked-hide')) {
+        target.classList.add('in-view');
+        target.scrollIntoView({ behavior: isPreviewMode ? 'instant' : 'smooth', block: 'start' });
+        railDots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === n));
+        if (n === 5) starfield.replay();
+        if (n === 8) refreshPoster();
+      }
+    }
+    railDots.forEach(btn => btn.addEventListener('click', () => jumpToPage(Number(btn.dataset.p))));
+    document.getElementById('p1ScrollCue').addEventListener('click', () => { tryAutoFadeMusic(); jumpToPage(2); });
+    document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => jumpToPage(Number(b.dataset.jump))));
+    document.getElementById('goVoucherBtn').addEventListener('click', () => jumpToPage(7));
+    document.getElementById('goPosterBtn').addEventListener('click', () => { refreshPoster(); jumpToPage(8); });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add('in-view');
+          const p = Number(en.target.dataset.page);
+          railDots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === p));
+          if (p === 2) tryAutoFadeMusic();
+          if (p === 5) starfield.replay();
+          if (p === 8) refreshPoster();
+        }
+      });
+    }, { threshold: 0.42 });
+    chapters.forEach(ch => io.observe(ch));
+
+    // ---- Page 5 Replay Stars ----
+    document.getElementById('replayStarsBtn').addEventListener('click', () => starfield.replay());
+
+    // ---- Page 6 Microphone Blow + Hold Blow + Relight ----
     const blowMeter = document.getElementById('blowMeter');
     const blowFill = document.getElementById('blowFill');
-    const blowDetector = createBlowDetector({
-      onLevel(lvl) {
-        card3d.setBlowLevel(lvl);
-        blowFill.style.width = `${Math.round(lvl * 100)}%`;
+    const blowMeterText = document.getElementById('blowMeterText');
+    let micActive = false;
+    const detector = createBlowDetector({
+      onLevel(v) {
+        cake3d.setBlowLevel(v);
+        blowFill.style.width = `${Math.round(v * 100)}%`;
       },
       onBlowOut() {
+        micActive = false;
         blowMeter.classList.remove('show');
-        card3d.extinguishCandles();
+        cake3d.extinguishCandles();
       },
-      onState(st) {
-        if (st === 'listening') {
-          blowMeter.classList.add('show');
-          document.getElementById('blowMeterText').textContent = '对着手机麦克风轻吹一口气';
-        } else if (st === 'denied' || st === 'unsupported') {
-          blowMeter.classList.remove('show');
-          showToast('未获取到麦克风，可直接按住「长按吹灭」按钮吹灭蜡烛');
-        } else {
-          blowMeter.classList.remove('show');
-        }
+      onFallback(reason) {
+        micActive = false;
+        blowMeter.classList.remove('show');
+        showToast(reason);
       }
     });
 
-    document.getElementById('micBlowBtn').addEventListener('click', async (e) => {
-      if (!card3d.isLit()) {
-        card3d.relightCandles();
-        e.currentTarget.textContent = '对着手机吹灭蜡烛';
+    document.getElementById('micBlowBtn').addEventListener('click', async () => {
+      if (!cake3d.isLit()) {
+        cake3d.relightCandles();
+        showToast('蜡烛已重新点亮');
         return;
       }
-      if (blowDetector.isListening()) {
-        blowDetector.stopMic();
-        e.currentTarget.textContent = '对着手机吹灭蜡烛';
-      } else {
-        const ok = await blowDetector.startMic();
-        if (ok) e.currentTarget.textContent = '正在聆听吹气...';
+      if (micActive) {
+        detector.stopMic(); micActive = false;
+        blowMeter.classList.remove('show');
+        return;
       }
+      blowMeterText.textContent = '对着手机轻吹蜡烛...';
+      blowMeter.classList.add('show');
+      micActive = await detector.startMic();
     });
 
     const holdBtn = document.getElementById('holdBlowBtn');
-    holdBtn.addEventListener('pointerdown', (e) => {
+    const startHold = (e) => {
       e.preventDefault();
-      if (!card3d.isLit()) { card3d.relightCandles(); return; }
+      if (!cake3d.isLit()) return;
+      blowMeterText.textContent = '长按蓄力吹灭烛火...';
       blowMeter.classList.add('show');
-      document.getElementById('blowMeterText').textContent = '按住持续吹灭蜡烛...';
-      blowDetector.startHoldBlow();
-    });
-    const endHold = () => {
-      blowDetector.cancelHoldBlow();
-      if (!blowDetector.isListening()) blowMeter.classList.remove('show');
+      detector.startHoldBlow();
     };
-    holdBtn.addEventListener('pointerup', endHold);
-    holdBtn.addEventListener('pointerleave', endHold);
-    holdBtn.addEventListener('pointercancel', endHold);
+    const stopHold = () => {
+      detector.stopHoldBlow();
+      if (!micActive) blowMeter.classList.remove('show');
+    };
+    holdBtn.addEventListener('pointerdown', startHold);
+    holdBtn.addEventListener('pointerup', stopHold);
+    holdBtn.addEventListener('pointerleave', stopHold);
+    holdBtn.addEventListener('pointercancel', stopHold);
 
-    document.getElementById('sliceBtn').addEventListener('click', () => {
-      card3d.triggerSurpriseEgg();
-      playSliceSfx();
-      document.getElementById('voucherBody').textContent = payload.voucherText;
-      document.getElementById('voucherFoot').textContent = `${payload.toLine} · ${payload.sign}`;
-      setTimeout(() => document.getElementById('voucherModal').classList.add('show'), 360);
-    });
-    document.getElementById('closeVoucherBtn').addEventListener('click', () => {
-      document.getElementById('voucherModal').classList.remove('show');
-    });
-
-    function openMedia(kicker, title, url, dlName) {
-      document.getElementById('mediaKicker').textContent = kicker;
-      document.getElementById('mediaTitle').textContent = title;
-      document.getElementById('mediaImg').src = url;
-      const dl = document.getElementById('mediaDl');
-      dl.href = url;
-      dl.download = dlName;
-      document.getElementById('mediaModal').classList.add('show');
-    }
-    document.getElementById('closeMediaBtn').addEventListener('click', () => {
-      document.getElementById('mediaModal').classList.remove('show');
+    document.getElementById('relightBtn').addEventListener('click', () => {
+      cake3d.relightCandles();
+      document.getElementById('relightBtn').style.display = 'none';
+      showToast('烛火已重新点亮');
     });
 
-    document.getElementById('saveVoucherBtn').addEventListener('click', () => {
-      const c = document.createElement('canvas');
-      c.width = 900; c.height = 560;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#FAF6EC'; ctx.fillRect(0, 0, 900, 560);
-      ctx.strokeStyle = '#A98046'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
-      ctx.strokeRect(36, 36, 828, 488); ctx.setLineDash([]);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#84602E'; ctx.font = '700 20px Georgia, serif';
-      ctx.fillText('HIDDEN SLICE WISH VOUCHER', 450, 118);
-      ctx.fillStyle = '#221C17'; ctx.font = '700 44px Georgia, "Songti SC", serif';
-      ctx.fillText('夹心心愿兑换券', 450, 195);
-      ctx.fillStyle = '#4A3E34'; ctx.font = '500 28px "PingFang SC", sans-serif';
-      const txt = payload.voucherText || '';
-      ctx.fillText(txt.slice(0, 24), 450, 290);
-      if (txt.length > 24) ctx.fillText(txt.slice(24, 48), 450, 340);
-      ctx.fillStyle = '#84602E'; ctx.font = 'italic 22px Georgia, "Songti SC", serif';
-      ctx.fillText(`${payload.toLine}  ·  ${payload.sign}`, 450, 456);
-      openMedia('HIDDEN SLICE VOUCHER', '长按或下载保存夹心心愿兑换券', c.toDataURL('image/png'), '夹心心愿兑换券.png');
+    // ---- Page 7 Reset Scratch ----
+    document.getElementById('resetScratchBtn').addEventListener('click', () => {
+      document.getElementById('scratchCanvas').classList.remove('cleared');
+      scratch.reset();
+      document.getElementById('p7ProgressText').textContent = '指尖滑动刮开哑光金属涂层 · 随划动触发真实沙沙刮箔声';
     });
 
-    document.getElementById('musicBtn').addEventListener('click', (e) => {
-      if (isMelodyPlaying()) {
-        stopMelody();
-        e.currentTarget.textContent = '播放生日旋律';
-      } else {
-        e.currentTarget.textContent = '暂停旋律';
-        playMelody(payload.melody, () => { e.currentTarget.textContent = '播放生日旋律'; }, payload.customMusicUrl);
+    // ---- Page 8 Save & Share Collectible Poster ----
+    document.getElementById('savePosterBtn').addEventListener('click', async () => {
+      await refreshPoster();
+      const a = document.createElement('a');
+      a.href = lastPosterUrl;
+      a.download = `birthday-poster-${state.editionNo}.png`;
+      a.click();
+      showToast('已开始保存高清编号纪念海报');
+    });
+
+    document.getElementById('sharePosterBtn').addEventListener('click', async () => {
+      await refreshPoster();
+      const shareText = `${state.toLine} · 专属编号纪念长卷 ${state.editionNo}：${location.href}`;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: `${state.title} · ${state.toLine}`, text: shareText, url: location.href });
+          return;
+        }
+      } catch (_) {}
+      try {
+        await navigator.clipboard.writeText(shareText);
+        showToast('已复制专属纪念长卷链接与编号文案，快去微信转发吧！');
+      } catch (_) {
+        showToast('请长按上方海报图片或复制浏览器链接转发');
       }
     });
 
-    document.getElementById('savePhotoBtn').addEventListener('click', () => {
-      openMedia('3D BIRTHDAY PHOTO', '长按图片保存高清 3D 生日纪念照', card3d.snapshotDataUrl(), `生日贺卡_${payload.editionNo}.png`);
-    });
-
-    document.getElementById('saveGifBtn').addEventListener('click', async (e) => {
-      const btn = e.currentTarget;
-      btn.disabled = true;
-      btn.textContent = '录制动图中...';
-      try {
-        const frames = [];
-        const srcCanvas = card3d.getCanvas();
-        const tmp = document.createElement('canvas');
-        const gw = 360, gh = 270;
-        tmp.width = gw; tmp.height = gh;
-        const tctx = tmp.getContext('2d');
-        for (let i = 0; i < 24; i++) {
-          card3d.setOrbitAngle(0.22 + (i / 24) * Math.PI * 2, 0.56);
-          tctx.drawImage(srcCanvas, 0, 0, gw, gh);
-          frames.push(tctx.getImageData(0, 0, gw, gh).data);
-          await new Promise(r => setTimeout(r, 15));
-        }
-        card3d.resetView();
-        const blob = encodeGif89a(gw, gh, frames, 9);
-        openMedia('360° 3D ROTATING GIF', '长按动图保存至手机相册', URL.createObjectURL(blob), `生日蛋糕3D动图.gif`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '存3D动图';
+    // ---- Live Preview Bridge for index.html Studio ----
+    window.addEventListener('message', (e) => {
+      const msg = e.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'V10_UPDATE' && msg.payload) {
+        state = { ...state, ...msg.payload };
+        if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
+        if (isPreviewMode) {
+      chapters.forEach(ch => ch.classList.add('in-view'));
+    }
+    hydrateAll();
+        updateCountdown();
+      } else if (msg.type === 'V10_JUMP' && msg.page) {
+        jumpToPage(Number(msg.page));
+      } else if (msg.type === 'V10_PLAY_MUSIC') {
+        if (isMelodyPlaying()) stopMelody();
+        else playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: false, fadeInMs: 600 });
+        syncMusicBtn();
       }
     });
   </script>

@@ -59,6 +59,7 @@ export const MELODIES = {
 let audioCtx = null;
 let playing = false;
 let stopTimer = null;
+let fadeInterval = null;
 let customAudioEl = null;
 
 function ensureCtx() {
@@ -99,27 +100,41 @@ function playTone(ctx, freq, startTime, dur, wave = 'sine', gainVal = 0.14) {
   over.stop(startTime + dur * 1.5);
 }
 
-export function playMelody(key = 'birthday', onEnd, customUrl = '') {
+export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
   stopMelody();
+  const loop = Boolean(opts.loop);
+  const fadeInMs = Number(opts.fadeInMs || 0);
+
   if (key === 'custom' && customUrl) {
     try {
       const a = new Audio(customUrl);
-      a.loop = false;
-      a.volume = 0.85;
+      a.loop = loop;
+      a.volume = fadeInMs > 0 ? 0.04 : 0.85;
       customAudioEl = a;
       playing = true;
       a.addEventListener('ended', () => {
-        playing = false;
-        customAudioEl = null;
-        onEnd?.();
+        if (!loop) {
+          playing = false;
+          customAudioEl = null;
+          onEnd?.();
+        }
       });
       a.addEventListener('error', () => {
         playing = false;
         customAudioEl = null;
-        // Graceful fallback to built-in music box if external URL cannot be decoded
-        playMelody('birthday', onEnd);
+        playMelody('birthday', onEnd, '', opts);
       });
       const p = a.play();
+      if (fadeInMs > 0) {
+        const steps = 20;
+        let cur = 0;
+        fadeInterval = setInterval(() => {
+          cur++;
+          if (!customAudioEl) { clearInterval(fadeInterval); return; }
+          customAudioEl.volume = Math.min(0.85, 0.04 + (0.81 * cur) / steps);
+          if (cur >= steps) clearInterval(fadeInterval);
+        }, Math.max(30, Math.round(fadeInMs / steps)));
+      }
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
           playing = false;
@@ -138,15 +153,20 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '') {
   playing = true;
   let t = ctx.currentTime + 0.05;
   const beat = m.tempo / 1000;
-  m.seq.forEach(([n, b]) => {
+  m.seq.forEach(([n, b], idx) => {
     const f = NOTES[n];
-    if (f) playTone(ctx, f, t, b * beat, m.wave, 0.13);
+    const fadeFactor = fadeInMs > 0 ? Math.min(1, 0.35 + (idx / 6) * 0.65) : 1;
+    if (f) playTone(ctx, f, t, b * beat, m.wave, 0.13 * fadeFactor);
     t += b * beat;
   });
   const totalMs = (t - ctx.currentTime) * 1000 + 250;
   stopTimer = setTimeout(() => {
-    playing = false;
-    onEnd?.();
+    if (playing && loop) {
+      playMelody(key, onEnd, '', { loop: true, fadeInMs: 0 });
+    } else {
+      playing = false;
+      onEnd?.();
+    }
   }, totalMs);
 }
 
@@ -154,6 +174,8 @@ export function stopMelody() {
   playing = false;
   if (stopTimer) clearTimeout(stopTimer);
   stopTimer = null;
+  if (fadeInterval) clearInterval(fadeInterval);
+  fadeInterval = null;
   if (customAudioEl) {
     try {
       customAudioEl.pause();

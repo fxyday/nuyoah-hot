@@ -9,6 +9,31 @@
 
 const SECRET = 'CAKE99#2026BDSP';
 const STORAGE_UNLOCK_KEY = 'atelier_cake99_session_v1';
+const STORAGE_EDITS_KEY = 'atelier_cake99_edits_v1';
+export const MAX_LOCAL_SEALS = 4; // 1 initial seal + 3 free edits (local-only, zero cloud KV)
+
+export function getCodeEditStatus(code) {
+  const norm = String(code || '').trim().toUpperCase();
+  const check = verifyCodeFormat(norm);
+  if (!check.ok) return { ok: false, used: 0, remaining: 0, unlimited: false };
+  if (check.isAdmin) return { ok: true, used: 0, remaining: 999, unlimited: true };
+  let map = {};
+  try { map = JSON.parse(localStorage.getItem(STORAGE_EDITS_KEY) || '{}') || {}; } catch (_) {}
+  const used = Number(map[norm] || 0);
+  const remaining = Math.max(0, MAX_LOCAL_SEALS - used);
+  return { ok: remaining > 0, used, remaining, unlimited: false };
+}
+
+export function recordCodeEdit(code) {
+  const norm = String(code || '').trim().toUpperCase();
+  const check = verifyCodeFormat(norm);
+  if (!check.ok || check.isAdmin) return getCodeEditStatus(norm);
+  let map = {};
+  try { map = JSON.parse(localStorage.getItem(STORAGE_EDITS_KEY) || '{}') || {}; } catch (_) {}
+  map[norm] = Number(map[norm] || 0) + 1;
+  try { localStorage.setItem(STORAGE_EDITS_KEY, JSON.stringify(map)); } catch (_) {}
+  return getCodeEditStatus(norm);
+}
 
 function isStaticPreviewHost() {
   const h = (typeof location !== 'undefined' && location.hostname) ? location.hostname.toLowerCase() : '';
@@ -107,53 +132,48 @@ function fromBase64Url(b64) {
 }
 
 export async function sealCardPayload(payload, code) {
+  const dtClean = payload.birthdayDate || '';
+  const dtDigits = dtClean.replace(/-/g, '').slice(4, 8) || '1223';
+  const defaultNo = `NO.${new Date().getFullYear()}-${dtDigits}-${String(Date.now()).slice(-4)}`;
+  const cleanPhotos = Array.isArray(payload.photos)
+    ? payload.photos.slice(0, 6).map(p => ({
+        img: p.img || '',
+        dt: String(p.date || '').slice(0, 20),
+        nt: String(p.note || '').slice(0, 90)
+      }))
+    : [];
+
   const clean = {
-    v: 2,
-    k: payload.cakeId,
-    t: payload.title,
-    to: payload.toLine,
-    b: payload.body,
-    s: payload.sign,
-    age: payload.age,
-    cm: payload.candleMode,
-    dt: payload.birthdayDate || '',     // YYYY-MM-DD (solar birthday)
+    v: 10,
+    k: payload.cakeId || 'c01_black_forest',
+    t: payload.title || 'Happy Birthday',
+    ts: payload.titleStyle || 'vogue',
+    to: payload.toLine || '致 亲爱的你',
+    sb: payload.subtitle || '愿今夜所有的风与星光，都缓缓落在你的肩头。',
+    b: payload.body || '',
+    s: payload.sign || '— 永远偏爱你的好朋友',
+    age: payload.age || '24',
+    cm: payload.candleMode || 'number',
+    dt: dtClean,
     lk: !!payload.midnightLock,
     ht: payload.teaserHint || '',
     vc: payload.voucherText || '',
     ml: payload.melody || 'birthday',
     mu: payload.customMusicUrl || '',
-    th: payload.cardTheme || 'cream',
+    th: payload.cardTheme || 'obsidian',
+    ps: payload.posterStyle || 'magazine',
     em: payload.notifyEmail || '',
+    phs: cleanPhotos,
     ph: payload.polaroid || '',
-    no: payload.editionNo || ('BD-' + String(Date.now()).slice(-6))
+    no: payload.editionNo || defaultNo
   };
 
-  // Try EdgeOne KV short-link creation first when deployed with Functions
-  if (!isStaticPreviewHost()) {
-    try {
-      const res = await fetch('/api/card-store', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, payload: clean })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.ok && data.shortId) {
-          const base = new URL('./card.html', location.href);
-          base.search = `?c=${encodeURIComponent(data.shortId)}`;
-          base.hash = '';
-          return { url: base.toString(), shortId: data.shortId, mode: 'cloud', emailScheduled: !!data.emailScheduled };
-        }
-      }
-    } catch (_) {}
-  }
-
-  // Universal zero-server fallback: self-contained URL hash payload (works on GitHub Pages & any static host)
+  // Pure zero-server self-contained URL hash payload (zero server upload cost, works everywhere!)
   const encoded = toBase64Url(JSON.stringify(clean));
   const base = new URL('./card.html', location.href);
   base.search = '';
   base.hash = `card=${encoded}`;
-  return { url: base.toString(), shortId: clean.no, mode: 'hash', emailScheduled: false };
+  return { url: base.toString(), shortId: clean.no, editionNo: clean.no, mode: 'hash', emailScheduled: false };
 }
 
 export async function loadSealedCardPayload() {
@@ -180,24 +200,35 @@ export async function loadSealedCardPayload() {
 }
 
 function expandPayload(p) {
+  const photos = Array.isArray(p.phs) && p.phs.length
+    ? p.phs.map(x => ({ img: x.img || '', date: x.dt || '', note: x.nt || '' }))
+    : (p.ph ? [{ img: p.ph, date: p.dt || '', note: '珍藏的一张合影' }] : []);
+  // Map legacy v9 themes gracefully to V10.4 themes
+  const legacyMap = { cream: 'alabaster', blush: 'rose', mist: 'alabaster', lavender: 'rose', espresso: 'espresso', sage: 'sage' };
+  const rawTheme = p.th || 'obsidian';
+  const cardTheme = legacyMap[rawTheme] || rawTheme;
   return {
     cakeId: p.k || 'c01_black_forest',
     title: p.t || 'Happy Birthday',
+    titleStyle: p.ts || 'vogue',
     toLine: p.to || '致 亲爱的你',
+    subtitle: p.sb || '愿今夜所有的风与星光，都缓缓落在你的肩头。',
     body: p.b || '愿你新的一岁，被暖光与偏爱温柔环抱。',
     sign: p.s || '— 永远偏爱你的好朋友',
     age: p.age || '24',
     candleMode: p.cm || 'number',
     birthdayDate: p.dt || '',
     midnightLock: !!p.lk,
-    teaserHint: p.ht || '等阳历生日零点钟声响起，拆开属于你的 3D 蛋糕惊喜。',
-    voucherText: p.vc || '凭此夹心心愿券，随时找我兑现一顿你最爱的大餐或一件小礼物！',
+    teaserHint: p.ht || '等阳历生日零点钟声响起，为你缓缓展开这本专属生日长卷。',
+    voucherText: p.vc || '凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！',
     melody: p.ml || 'birthday',
     customMusicUrl: p.mu || '',
-    cardTheme: p.th || 'cream',
+    cardTheme,
+    posterStyle: p.ps || 'magazine',
     notifyEmail: p.em || '',
+    photos,
     polaroid: p.ph || '',
-    editionNo: p.no || 'BD-202601'
+    editionNo: p.no || 'NO.2026-1223-0842'
   };
 }
 

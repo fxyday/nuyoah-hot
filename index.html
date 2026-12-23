@@ -2867,6 +2867,23 @@
         </div>
       </div>
 
+      <!-- Under-1000-Fan Elderly High-Engagement AI Video Growth Studio (Preview + Fast Download + Copy + Cover) -->
+      <div class="card" id="dramaGrowthStudioCard" style="margin-bottom:10px;border:1.5px solid #86efac;background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 38%);">
+        <div class="card-head" style="margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+            <span class="card-title">🌱 未满千粉冲粉工坊 · 中老年高赞高评 AI 成片库（1080P高清）</span>
+            <span id="dramaGrowthCountBadge" class="d-badge d-badge-green">含「内容由AI生成」标识 · 预览即下</span>
+          </div>
+          <button type="button" class="d-collapse-btn d-fold-btn" data-dfold="dramaGrowthFoldBody" data-open="收起冲粉库 ▴" data-close="展开冲粉库 ▾" style="white-space:nowrap;">收起冲粉库 ▴</button>
+        </div>
+        <div id="dramaGrowthFoldBody">
+          <div style="font-size:11.5px;color:#166534;background:#ecfdf5;border:1px solid #bbf7d0;border-radius:9px;padding:8px 10px;margin-bottom:9px;line-height:1.55;">
+            <b>🎯 专为未满 1,000 粉账号（拾光琥珀 / 烬梦短剧 / 知屿短剧）打造快速冲千粉：</b>每条均为 <b>1080×1920 高清 + 老年大字清晰字幕 + 清晰中文旁白（不瞎加BGM） + 左上角内置「内容由AI生成」合规标</b>，100% 规避短剧未挂通栏被隐藏风险！发布时请打开快手「内容声明 → 内容由AI生成」开关，直接复制配套高赞高评文案与高清封面即可发布。
+          </div>
+          <div id="dramaGrowthVideosList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px;"></div>
+        </div>
+      </div>
+
       <!-- Thousand-Follower Benchmark New-Account Learning & 7-Day +1000 Follower Sprint Panel -->
       <div class="card" id="dramaBenchmarkCard" style="margin-bottom:10px;">
         <div class="card-head" style="margin-bottom:6px;">
@@ -7592,6 +7609,77 @@
         };
       }
 
+      function renderDramaGrowthStudio(growthVideos, curAcc) {
+        var list = Array.isArray(growthVideos) ? growthVideos : [];
+        var badge = $('dramaGrowthCountBadge');
+        if (badge) {
+          badge.textContent = list.length ? ('✅ 已备好 ' + list.length + ' 条 1080P 中老年AI冲粉成片') : '暂无已生成AI冲粉成片';
+        }
+        var box = $('dramaGrowthVideosList');
+        if (!box) return;
+        if (!list.length) {
+          box.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:12px;font-size:12px;">当前暂无中老年 AI 冲粉成片，请刷新数据。</div>';
+          return;
+        }
+        // Sort so current selected account's assigned video appears first!
+        var curAccId = curAcc ? Number(curAcc.id || 0) : 0;
+        var sorted = list.slice().sort(function (a, b) {
+          var aMatch = curAccId && Number(a.targetAccountId || 0) === curAccId ? 1 : 0;
+          var bMatch = curAccId && Number(b.targetAccountId || 0) === curAccId ? 1 : 0;
+          return bMatch - aMatch;
+        });
+        var html = '';
+        for (var i = 0; i < sorted.length; i++) {
+          var v = sorted[i];
+          var isForCur = curAccId && Number(v.targetAccountId || 0) === curAccId;
+          var lanVid = v.lanVideoUrl || (v.localApiVideoUrl ? (getLocalApiBase() + v.localApiVideoUrl) : '');
+          var lanCov = v.lanCoverUrl || (v.localApiCoverUrl ? (getLocalApiBase() + v.localApiCoverUrl) : '');
+          var primaryVid = (pcBackendOnline && lanVid) ? lanVid : (v.cloudVideoUrl || lanVid);
+          var primaryCov = (pcBackendOnline && lanCov) ? lanCov : (v.cloudCoverUrl || lanCov);
+          var speedTag = (pcBackendOnline && lanVid) ? '⚡局域网极速直连' : (v.cloudVideoUrl ? '☁️云端CDN高速直连' : '本地链接');
+
+          html += '<div style="padding:11px;border-radius:12px;background:#ffffff;border:' + (isForCur ? '2px solid #16a34a' : '1px solid var(--dm-border-s)') + ';font-size:12px;display:flex;flex-direction:column;gap:8px;">'
+            + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">'
+              + '<div>'
+                + '<span class="d-badge ' + (isForCur ? 'd-badge-green' : 'd-badge-blue') + '">' + escapeHtml(v.targetAccountName || '未满千粉通用') + (isForCur ? ' · 当前号专属' : '') + '</span> '
+                + '<span class="d-badge d-badge-amber">' + escapeHtml(v.category || '中老年高赞AI') + '</span> '
+                + '<span class="d-badge d-badge-gray">' + escapeHtml((v.durationSec || 0) + '秒 · ' + (v.sizeMb || 0) + 'MB · 1080P') + '</span>'
+              + '</div>'
+            + '</div>'
+            + '<div style="font-weight:800;font-size:13.5px;color:var(--dm-deep);line-height:1.4;">' + escapeHtml(v.title || '') + '</div>'
+            + '<div style="display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:start;">'
+              + '<video controls playsinline preload="metadata" poster="' + escapeHtml(primaryCov) + '" style="width:100%;max-height:260px;border-radius:9px;background:#0f172a;object-fit:contain;" src="' + escapeHtml(primaryVid) + '"></video>'
+              + '<div style="display:flex;flex-direction:column;gap:4px;">'
+                + '<img src="' + escapeHtml(primaryCov) + '" alt="高清封面" style="width:92px;height:160px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;" />'
+                + '<a class="btn btn-soft" href="' + escapeHtml(primaryCov) + '" download="' + escapeHtml((v.id || 'cover') + '_cover.jpg') + '" target="_blank" rel="noopener" style="padding:4px 5px;font-size:10.5px;text-align:center;text-decoration:none;">🖼️ 下封面</a>'
+              + '</div>'
+            + '</div>'
+            + '<div style="padding:8px 9px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:11.5px;line-height:1.55;">'
+              + '<div><b>📝 发布高赞标题文案：</b><span style="color:#0f172a;">' + escapeHtml(v.publishCopy || '') + '</span></div>'
+              + '<div style="margin-top:4px;"><b>💬 推荐自评互动话术（你审核后手动发）：</b><span style="color:#1e40af;">' + escapeHtml(v.suggestedComment || '') + '</span></div>'
+              + '<div style="margin-top:4px;color:#b45309;font-size:11px;">🤖 ' + escapeHtml(v.aiDeclarationTip || '发布时请勾选快手「内容由AI生成」声明') + '</div>'
+            + '</div>'
+            + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
+              + '<a class="btn btn-primary" href="' + escapeHtml(primaryVid) + '" download="' + escapeHtml((v.id || 'ai_growth') + '_1080p.mp4') + '" target="_blank" rel="noopener" style="flex:1 1 140px;padding:8px 10px;font-size:12px;text-align:center;text-decoration:none;">⬇️ 极速下载视频 (' + speedTag + ')</a>'
+              + (v.cloudVideoUrl && primaryVid !== v.cloudVideoUrl ? ('<a class="btn btn-soft" href="' + escapeHtml(v.cloudVideoUrl) + '" download target="_blank" rel="noopener" style="padding:8px 9px;font-size:11.5px;text-decoration:none;">☁️ 4G云端备用下</a>') : '')
+            + '</div>'
+            + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
+              + '<button type="button" class="btn btn-soft d-growth-copy" data-copy-txt="' + escapeHtml(v.publishCopy || '') + '" data-copy-tip="已复制高赞发布标题文案！" style="flex:1;padding:6px 8px;font-size:11.5px;">📋 复制标题文案</button>'
+              + '<button type="button" class="btn btn-soft d-growth-copy" data-copy-txt="' + escapeHtml(v.suggestedComment || '') + '" data-copy-tip="已复制高评互动评论话术！" style="flex:1;padding:6px 8px;font-size:11.5px;">💬 复制互动评论</button>'
+            + '</div>'
+            + '</div>';
+        }
+        box.innerHTML = html;
+        var cpBtns = box.querySelectorAll('.d-growth-copy');
+        for (var ci = 0; ci < cpBtns.length; ci++) {
+          (function (b) {
+            b.onclick = function () {
+              copyToClipboardText(b.getAttribute('data-copy-txt') || '', b.getAttribute('data-copy-tip') || '已复制');
+            };
+          })(cpBtns[ci]);
+        }
+      }
+
       function renderDramaBenchmarkPanel(benchmarks, sprintDiag, curAcc) {
         var list = Array.isArray(benchmarks) ? benchmarks : [];
         var badge = $('dramaBenchmarkCountBadge');
@@ -7999,6 +8087,7 @@
         var gate = bundle.trafficGate;
 
         renderDramaWarmupPanel(dramaData.warmup || null);
+        renderDramaGrowthStudio(dramaData.growthVideos || [], acc);
         renderDramaBenchmarkPanel(dramaData.benchmarks || [], bundle.sprintDiagnosis || null, acc);
 
         var promoHtml = acc.can_promote_drama

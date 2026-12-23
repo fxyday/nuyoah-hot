@@ -437,7 +437,8 @@
               setSyncStatus('已云端锁码 · ' + nowHMS());
               toast('已全端永久锁定【' + code + '】，手机电脑立刻同步！');
             } else {
-              toast(d.message || '锁定失败，请重试');
+              setSyncStatus('云端写入失败：' + (d.message || '请检查 Upstash Token'), true);
+              alert('⚠️ 云端锁码失败！原因：\n' + (d.message || '请检查 EdgeOne 环境变量里的 Upstash Token 是否为可读写 Token（不要带引号、不要用 Read-Only Token）'));
             }
             render();
           } catch {

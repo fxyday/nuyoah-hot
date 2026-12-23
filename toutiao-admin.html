@@ -1753,6 +1753,12 @@
               return '<span class="badge blue" style="margin:2px 3px 2px 0;font-size:10px;">' + escapeHtml(p.province) + '</span>';
             }).join('')
           : '';
+        var vertHtml = (prof.verticalPerformance && prof.verticalPerformance.length)
+          ? '<div style="margin-top:4px;font-size:10.5px;color:#334155;">🎯 <b>赛道适配实测：</b>' + prof.verticalPerformance.slice(0, 3).map(function (v) {
+              var cls = (v.reads > 0 || v.impressions >= 30) ? 'ok' : 'wait';
+              return '<span class="badge ' + cls + '" style="margin:2px 3px 2px 0;font-size:10px;">' + escapeHtml(v.label) + ' ' + v.count + '篇/' + fmtNum(v.reads) + '读/' + fmtNum(v.impressions) + '展</span>';
+            }).join('') + '</div>'
+          : '';
 
         var winListHtml = (prof.topWinnerSamples && prof.topWinnerSamples.length)
           ? prof.topWinnerSamples.slice(0, 2).map(function (w) {
@@ -1784,7 +1790,7 @@
             '<span class="badge ok">爆款 ' + (prof.winnerCount7d || 0) + '</span>' +
             '<span class="badge warn">错题 ' + (prof.errorCount7d || 0) + '</span>' +
             '<span class="badge blue">' + ((prof.idealTitleLenRange || [18, 26]).join('~')) + '字</span>' +
-            featHtml + provHtml +
+            featHtml + provHtml + vertHtml +
           '</div>' +
           '<div style="margin-bottom:7px;">' + winListHtml + '</div>' +
           '<div style="margin-bottom:7px;">' + errListHtml + '</div>' +

@@ -111,7 +111,28 @@ function extractTitleFeatures(title) {
 
 const TEMPLATE_TITLE_PENALTY_RE = /刚翻完|翻完.{1,6}预报|身边在.{1,6}的朋友留神|冷暖切换很快|早做准备$|气温明显走低|少受罪$|别大意$/;
 
-// STRICTLY PER-ACCOUNT SELF-LEARNING ENGINE (learns ONLY from THIS single account's own 7-day winners & errors!)
+function classifyArticleVertical(title) {
+  const t = String(title || '');
+  if (/NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|国足|国乒|乒乓|全锦赛|WTT|女排|男篮|羽毛球|网球|斯诺克|丁俊晖|蒯曼|孙颖莎|王楚钦|樊振东|詹姆斯|库里|东契奇|湖人|勇士|火箭|山东男篮|广东男篮/i.test(t)) {
+    return 'sports';
+  }
+  if (/天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|降雨|降雪|大风|阵风|零下|℃|预警|气象|霜冻|湿冷|回暖|积雪|气温|晴冷|辐射降温/.test(t)) {
+    return 'weather';
+  }
+  if (/华为|小米|苹果|iPhone|鸿蒙|手机|电脑|芯片|人工智能|AI|大模型|机器人|新能源|电动车|固态电池|充电桩|续航|智驾|自动驾驶|航天|空间站|卫星|无人机|相机|宽带/i.test(t)) {
+    return 'tech_auto';
+  }
+  return 'life_travel';
+}
+
+const VERTICAL_LABELS = {
+  weather: '天气实况',
+  sports: '体育赛事',
+  tech_auto: '科技汽车',
+  life_travel: '出行生活',
+};
+
+// STRICTLY PER-ACCOUNT SELF-LEARNING ENGINE (learns ONLY from THIS single account's own 7-day winners, verticals & errors!)
 function buildSingleAccountLearningProfile(acc, targetDate) {
   const dailyMap = acc.daily || {};
   const dates7d = Object.keys(dailyMap).sort().reverse().slice(0, 7);
@@ -144,6 +165,34 @@ function buildSingleAccountLearningProfile(acc, targetDate) {
   const featWinCount = {};
   const provStats7d = {};
   const hourStats7d = {};
+  const vertStats7d = {};
+  for (const a of scored7d) {
+    const vKey = classifyArticleVertical(a.title);
+    if (!vertStats7d[vKey]) {
+      vertStats7d[vKey] = { vertical: vKey, label: VERTICAL_LABELS[vKey] || vKey, count: 0, reads: 0, impressions: 0, pushedCount: 0, ge100Count: 0 };
+    }
+    const r = Number(a.reads || 0);
+    const imp = Number(a.impressions || 0);
+    vertStats7d[vKey].count++;
+    vertStats7d[vKey].reads += r;
+    vertStats7d[vKey].impressions += imp;
+    if (imp >= 20 || r > 0) vertStats7d[vKey].pushedCount++;
+    if (r >= 100) vertStats7d[vKey].ge100Count++;
+  }
+  const verticalPerformance = Object.values(vertStats7d)
+    .map(v => ({
+      ...v,
+      avgReads: Math.round(v.reads / Math.max(1, v.count)),
+      avgImpressions: Math.round(v.impressions / Math.max(1, v.count)),
+      ctr: v.impressions > 0 ? round2((v.reads / v.impressions) * 100) : 0,
+      pushRatePct: round1((v.pushedCount / Math.max(1, v.count)) * 100),
+      fitScore: Math.round((v.reads / Math.max(1, v.count)) * 10 + (v.impressions / Math.max(1, v.count)) * 0.4 + (v.pushedCount / Math.max(1, v.count)) * 40),
+    }))
+    .sort((a, b) => b.fitScore - a.fitScore);
+  const winningVerticals = verticalPerformance
+    .filter(v => v.reads > 0 || v.impressions >= 20)
+    .map(v => v.vertical);
+
   for (const w of winners) {
     for (const f of w.features) featWinCount[f] = (featWinCount[f] || 0) + 1;
     const pv = w.province || '全国/其他';
@@ -236,6 +285,8 @@ function buildSingleAccountLearningProfile(acc, targetDate) {
     preferredFeatureKeys: topFeatNames,
     winningProvinces7d,
     preferredProvinceNames: winningProvinces7d.map(p => p.province),
+    verticalPerformance,
+    winningVerticals,
     bestHours7d,
     avoidPatterns,
     topWinnerSamples: winners.slice(0, 3).map(w => ({
@@ -496,41 +547,41 @@ function computeAccountTrafficControl(acc, targetDate, today, prevDay, healthRec
 
   let state = 'GREEN';
   let dynamicDailyLimit = baseLimit;
-  let dynamicBatchLimit = baseLimit >= 10 ? 4 : Math.min(3, baseLimit);
+  let dynamicBatchLimit = baseLimit >= 10 ? 3 : Math.min(3, baseLimit);
   let minSourceReads = 5000;
   let priorityWarmup = false;
-  let badge = `🟢 正常放量(${baseLimit}篇/天)`;
-  let reason = '自然推荐流正常，按日限额错峰运行';
+  let badge = `🟢 正常慢放(${baseLimit}篇/天)`;
+  let reason = '自然推荐流正常，按 10 篇/天分档慢速错峰运行（养号时段严禁发稿）';
 
-  if (creditScore !== null && creditScore <= 60) {
+  if (recentPenaltyHours <= 72) {
     state = 'COOLDOWN';
     dynamicDailyLimit = Math.min(3, baseLimit);
     dynamicBatchLimit = 1;
     minSourceReads = 10000;
     priorityWarmup = true;
-    badge = `🟠 60分回分(${dynamicDailyLimit}篇/天)`;
-    reason = `信用分 ${creditScore} 分（无广告冻结池），自动降为 ${dynamicDailyLimit} 篇/天零违规活人回分 + 满额60分钟垂直养号`;
-  } else if (recentPenaltyHours <= 72) {
-    state = 'COOLDOWN';
-    dynamicDailyLimit = Math.min(3, baseLimit);
-    dynamicBatchLimit = 1;
-    minSourceReads = 10000;
+    badge = `🟠 违规冷却(${dynamicDailyLimit}篇/天)`;
+    reason = `距最近扣分仅 ${recentPenaltyHours} 小时（<72h安全冷却期${todayReal.ghostDetected ? `，且检测到 ${todayReal.ghostValue}×${todayReal.ghostCount} 幽灵假展现` : ''}），自动保护性降为 ${dynamicDailyLimit} 篇/天防止二次伤权`;
+  } else if (creditScore !== null && creditScore <= 60) {
+    state = 'PROBE';
+    dynamicDailyLimit = baseLimit;
+    dynamicBatchLimit = 2;
+    minSourceReads = 5000;
     priorityWarmup = true;
-    badge = `🟠 冷却修复(${dynamicDailyLimit}篇/天)`;
-    reason = `距最近扣分仅 ${recentPenaltyHours} 小时（<72h风控冷却期${todayReal.ghostDetected ? `，且检测到 ${todayReal.ghostValue}×${todayReal.ghostCount} 幽灵假展现` : ''}），自动降为 ${dynamicDailyLimit} 篇/天精品探活，避开冷池空耗`;
+    badge = `🟡 60分慢放回分(${dynamicDailyLimit}篇/天)`;
+    reason = `信用分 ${creditScore} 分，按 ${dynamicDailyLimit} 篇/天（每批≤2篇）零违规慢速发稿 + 错峰养号稳步回分并测试适配赛道`;
   } else if (!hasRealOrganicToday && (
     todayReal.ghostDetected ||
     (today.total >= 2 && today.reads === 0 && todayReal.realImpressions < 200) ||
     (!hasRealOrganicYesterday && prevDay && prevDay.total >= 3 && prevDay.reads < 30)
   )) {
     state = 'PROBE';
-    dynamicDailyLimit = Math.min(3, baseLimit);
-    dynamicBatchLimit = 1;
-    minSourceReads = 10000;
+    dynamicDailyLimit = baseLimit;
+    dynamicBatchLimit = 2;
+    minSourceReads = 5000;
     priorityWarmup = true;
-    badge = `🟡 探测养权(${dynamicDailyLimit}篇/天)`;
-    const ghostNote = todayReal.ghostDetected ? `检测到 ${todayReal.ghostValue}×${todayReal.ghostCount} 幽灵假展现` : `今日 ${today.total} 篇 0 真阅读 / 昨日 ${prevDay ? prevDay.reads : 0} 读`;
-    reason = `${ghostNote}，自动熔断降频至 ${dynamicDailyLimit} 篇/天（优先≥1万读个人爆文+黄金窗发布+60分养号），任一篇出≥30真阅读自动恢复 ${baseLimit} 篇/天`;
+    badge = `🟡 慢放测赛道(${dynamicDailyLimit}篇/天)`;
+    const impNote = todayReal.realImpressions > 0 ? `今日已破冰拿到 ${todayReal.realImpressions} 真展现` : `正在冷启动破冰阶段`;
+    reason = `${impNote}，按 ${dynamicDailyLimit} 篇/天（每批≤2篇、养号时不发稿）慢慢错峰放量，持续识别本号最优适配赛道`;
   }
 
   return {

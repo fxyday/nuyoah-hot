@@ -4,9 +4,84 @@
 // ============================================================
 
 window.CURATOR_DATA = {
-  updatedAt: "2026-12-22 22:32",
+  updatedAt: "2026-12-23 08:32",
   items: [
     // ---------- 最新 X 设计博主每日灵感（按日期倒序置顶，打开即见今日上新） ----------
+    {
+      id: "x-2026-12-23-01",
+      group: "x-designer",
+      date: "2026-12-23",
+      creator: "Jakub Antalik",
+      handle: "@Jakubantalik",
+      url: "https://libraries.dev",
+      title: "Libraries.dev：Metal FX 动态箔金与 Liquid Gooey 有机流体",
+      image: null,
+      shaderType: "dawn-beams",
+      swatches: ["#1D1812", "#FFD93D", "#E69F24", "#FFF7D6", "#38A169"],
+      philosophy: "用 WebGL / Paper Shaders 赋予徽章与书封真实入射角箔金反光，并以 SVG 模糊阈值滤镜把按钮与粘连提示做成融化蜜糖般的有机流体变形。",
+      craft: "metal-fx 动态箔金反射 + liquid-gooey 四态流体融合 + img-fx 像素马赛克入画。",
+      application: "《纸上花园》精装烫金书脊与印章徽章、高定请柬火漆印、MOCHI & JELLY 流体交互。"
+    },
+    {
+      id: "x-2026-12-23-02",
+      group: "x-designer",
+      date: "2026-12-23",
+      creator: "John Phamous",
+      handle: "@JohnPhamous",
+      url: "https://unicorn.studio",
+      title: "Unicorn Studio：多通道 SDF 液态玻璃折射与 Dither 颗粒",
+      image: null,
+      shaderType: "reflection-ripples",
+      swatches: ["#07142E", "#0EA5E9", "#A5F3FC", "#1E40AF", "#E0F2FE"],
+      philosophy: "告别把背景糊成死灰的普通毛玻璃，用 WebGL2 有向距离场（SDF）构建可真实色散折射底层画作的液态棱镜，并叠印细微 Dither 网点抹平数码条带。",
+      craft: "2D/3D SDF 光学折射透镜 + ASCII/Glyph 抖动颗粒叠层 + 零视频超轻实时合成。",
+      application: "《深海琉璃蓝》潜意识测试折射放大镜、水波纹玻璃请柬封面与油画质感浮窗。"
+    },
+    {
+      id: "x-2026-12-23-03",
+      group: "x-designer",
+      date: "2026-12-23",
+      creator: "Cyd Stumpel",
+      handle: "@cydstumpel",
+      url: "https://cydstumpel.nl",
+      title: "Cyd Stumpel：CSS View Transitions 与 Three.js 跨页交接",
+      image: null,
+      shaderType: "twilight-depth",
+      swatches: ["#181C3A", "#FF7A1A", "#FFE57F", "#F6B7C6", "#FFFDF5"],
+      philosophy: "只对当前点击的那一张目标卡片瞬时挂载 view-transition-name，并让 DOM 覆层对齐 WebGL 投影坐标，实现从画册封面无缝推入全屏 3D 舞台的零跳变转场。",
+      craft: "按需动态挂载过渡名防重排 + DOM/Canvas 空间坐标交接 + 单点高光节制转场。",
+      application: "《光影作品展厅》无缝切入《50 册 3D 绘本馆》立体书舞台与画册详情展开。"
+    },
+    {
+      id: "x-2026-12-23-04",
+      group: "x-designer",
+      date: "2026-12-23",
+      creator: "Lochie Axon",
+      handle: "@lochieaxon",
+      url: "https://lochieaxon.com",
+      title: "Lochie Axon：web-haptics 触觉震动与多视图弹性抽屉",
+      image: null,
+      shaderType: "afterglow-embers",
+      swatches: ["#261E1B", "#E94E1B", "#FFB91E", "#5C9CE6", "#D9468F"],
+      philosophy: "用 light/medium/success 六档语义震动预设打通手机端物理触感（桌面自动降级微声调试），配合多视图高度连续变形抽屉守住指尖空间上下文。",
+      craft: "零依赖语义化震动预设 + 桌面声景优雅降级 + FamilyDrawer 高度弹性伸缩。",
+      application: "《拾光收纳师》与《奶油便当工坊》磁吸落格微震、3D 书页合拢咔哒刻痕与移动端打分反馈。"
+    },
+    {
+      id: "x-2026-12-23-05",
+      group: "x-designer",
+      date: "2026-12-23",
+      creator: "Paco Coursey",
+      handle: "@pacocoursey",
+      url: "https://paco.me",
+      title: "Paco Coursey：零首屏闪烁切换与「DOM 即真相」出版级排印",
+      image: null,
+      shaderType: "roaming-flow",
+      swatches: ["#061824", "#3EF0D0", "#0BC5EA", "#FFD166", "#EF476F"],
+      philosophy: "用同步内联脚本消灭主题切换的首屏白屏闪烁，以「DOM 即唯一数据源」保持高定条目的独立排版呼吸，哪怕剥掉所有动画依然耐看如独立艺术画册。",
+      craft: "零闪烁主题同步定调 + 复合 DOM 键盘游标导航 + 衬线/无衬线出版级留白定力。",
+      application: "《打分库》与《50 册 3D 绘本馆》快速索引直达、棉纸白↔油画暗黑零闪烁瞬切。"
+    },
     {
       id: "x-2026-12-22-01",
       group: "x-designer",

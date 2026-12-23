@@ -378,6 +378,70 @@ const SPORTS_PHRASE_VARIANTS = [
 
 const CLICKBAIT_TITLE_RE = /(?:CBA|NBA|重磅|突发|刚刚|大消息|消息|快讯)[！!]|官宣！|炸裂|惊呆|彻底疯了|太狠了|一边是.+一边是|这轮.+持续不短/;
 
+const GENERAL_REWRITE_VARIANTS = [
+  [/据了解，?/g, ['从目前披露的情况来看，', '据相关消息梳理，', '综合眼下掌握的信息，']],
+  [/数据显示，?/g, ['最新统计数据表明，', '从实测数据来看，', '具体数字已经给出答案，']],
+  [/不少网友表示/g, ['评论区里不少人提到', '很多关注此事的读者觉得', '网上不少讨论都指向']],
+  [/值得注意的是/g, ['更需要留心的是', '还有一个关键细节在于', '尤其值得拿出来细看的是']],
+  [/与此同时，?/g, ['在同一时间，', '与此相伴的是，', '另一边同步发生的是，']],
+  [/事实上，?/g, ['说到底，', '把实际情况摊开来看，', '从真实落地效果来看，']],
+  [/实际上，?/g, ['真放到日常场景里看，', '按实际情况衡量，', '细算下来，']],
+  [/也就是说，?/g, ['换句直白的话讲，', '把逻辑拆开来看就是，', '说白了，']],
+  [/不仅如此，?/g, ['更进一步的是，', '除此之外，', '在此基础上，']],
+  [/除此之外，?/g, ['另外不可忽视的是，', '与此同时还有一点，', '再往深一层看，']],
+  [/对于普通人来说/g, ['落到咱们普通消费者身上', '站在日常使用者的角度看', '对大多数普通家庭而言']],
+  [/越来越/g, ['正一步步变得更', '明显更加', '愈发']],
+  [/但是/g, ['不过话说回来', '可现实情况是', '然而']],
+  [/因为/g, ['归根结底在于', '核心原因在于', '之所以如此是因为']],
+  [/所以/g, ['正因如此', '由此一来', '也难怪']],
+  [/如果/g, ['倘若', '一旦', '要是']],
+  [/已经/g, ['眼下已然', '早已', '目前已经']],
+  [/目前/g, ['现阶段', '眼下', '截至目前']],
+  [/非常/g, ['相当', '格外', '尤为']],
+  [/很多/g, ['不少', '大批', '相当一部分']],
+  [/可以/g, ['能够', '足以', '完全可以']],
+  [/可能/g, ['大概率会', '或许会', '很有可能']],
+  [/主要/g, ['核心', '最关键的', '最主要的']],
+  [/出现/g, ['冒出', '迎来', '浮现']],
+  [/进行/g, ['展开', '推进', '实施']],
+  [/表示/g, ['直言', '提到', '指出']],
+  [/认为/g, ['判断', '觉得', '普遍认为']],
+  [/变化/g, ['转向', '变动', '起伏']],
+  [/问题/g, ['痛点', '隐患', '短板']],
+  [/表现/g, ['发挥', '状态', '呈现']],
+];
+
+function rewriteGeneralChineseBody(paras, seed, extraVariants = []) {
+  const ordered = paras.length >= 3
+    ? (seed % 2 === 0 ? [paras[0], paras[2], paras[1], ...paras.slice(3)] : [paras[1], paras[0], paras[2], ...paras.slice(3)])
+    : [...paras];
+  const allVars = [...extraVariants, ...GENERAL_REWRITE_VARIANTS];
+  return ordered.map((p, pIdx) => {
+    const sents = String(p || '').split(/(?<=[。！？])/).map(s => s.trim()).filter(s => s.length >= 4);
+    if (!sents.length) return p;
+    return sents.map((sent, sIdx) => {
+      let s = sent;
+      for (let i = 0; i < allVars.length; i++) {
+        const [re, reps] = allVars[i];
+        if (re.test(s)) s = s.replace(re, reps[(seed + pIdx * 5 + sIdx * 3 + i) % reps.length]);
+      }
+      // Safe clause fronting on 3+ clause sentences for genuine structural variation
+      const endP = /[。！？]$/.test(s) ? s.slice(-1) : '';
+      const core = endP ? s.slice(0, -1) : s;
+      const parts = core.split('，');
+      if (parts.length >= 3 && ((seed + pIdx + sIdx) % 3 === 1)) {
+        const a = parts[0].trim(), b = parts[1].trim();
+        if (a.length <= 20 && b.length <= 22 && !/^(但|不过|然而|所以|正因|因此|而且|并且|同时|另外|此外)/.test(b)) {
+          parts[0] = b;
+          parts[1] = a;
+          s = parts.join('，') + endP;
+        }
+      }
+      return s;
+    }).join('');
+  });
+}
+
 function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpeners, batchUsedTitles) {
   const srcTitle = String(item.title || '')
     .replace(/【[^】]*】/g, '')
@@ -431,19 +495,16 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
   const paras = splitToAtLeastThreeParas(
     String(cleanBaseBody || '').split(/\n+/).map(p => p.trim()).filter(p => p.length >= 16)
   );
-  const rwParas = paras.map((p, pIdx) => {
-    let s = p;
-    for (let i = 0; i < SPORTS_PHRASE_VARIANTS.length; i++) {
-      const [re, reps] = SPORTS_PHRASE_VARIANTS[i];
-      if (re.test(s)) s = s.replace(re, reps[(seed + pIdx + i) % reps.length]);
-    }
-    return s;
-  });
+  const rwParas = rewriteGeneralChineseBody(paras, seed, SPORTS_PHRASE_VARIANTS);
+  const leadOpts = [
+    `一场备受关注的${topicTag || '焦点较量'}刚刚落幕，场上细节和赛后数据比比分本身更有看头。`,
+    `聊起眼下这轮${topicTag || '热门赛事'}，不少老球迷都感叹局面变化太快，几个关键回合直接改写了走势。`,
+  ];
   const closeOpts = [
     `从整场攻防节奏与临场调整来看，这场${topicTag || '较量'}的走势已经释放出清晰信号，接下来几轮的排兵布阵与体能分配将直接决定后续走向。`,
     `赛场风云瞬息万变，这场焦点战不仅打出了强度，也把双方的优缺点暴露得很彻底，后续交锋看点依旧十足。`,
   ];
-  const body = [...rwParas, closeOpts[seed % closeOpts.length]].join('\n\n');
+  const body = [leadOpts[seed % leadOpts.length], ...rwParas, closeOpts[seed % closeOpts.length]].join('\n\n');
   const overlap = calcNgramJaccard(body, cleanBaseBody);
   const vObj = { key: 'sports_v1', label: '体育热文二创版', paraOrder: '0-1-2', title: titles[0], titles, body, sourceOverlap: overlap };
   return { titles, body, rewriteVersions: [vObj], sourceOverlap: overlap };
@@ -501,11 +562,16 @@ function buildExtraVerticalContent(item, cleanBaseBody, topicTag, batchUsedOpene
   const paras = splitToAtLeastThreeParas(
     String(cleanBaseBody || '').split(/\n+/).map(p => p.trim()).filter(p => p.length >= 16)
   );
+  const rwParas = rewriteGeneralChineseBody(paras, seed);
+  const leadOpts = [
+    `最近围绕${tagLabel}的讨论热度居高不下，很多人真正关心的并不是表面热闹，而是落到日常生活里的实际影响。`,
+    `把近期${tagLabel}领域的真实反馈串起来看，不少看似不起眼的小变化，其实正在悄悄改变大家的日常选择。`,
+  ];
   const closeOpts = [
     `结合眼下实际变化来看，提前把关键节点和实用细节摸清楚，日常出行与生活安排都会省心不少。`,
     `综合多方反馈与实际情况，这类贴近日常的实用变化最值得提前留意，按需做好准备才更稳妥。`,
   ];
-  const body = [...paras, closeOpts[seed % closeOpts.length]].join('\n\n');
+  const body = [leadOpts[seed % leadOpts.length], ...rwParas, closeOpts[seed % closeOpts.length]].join('\n\n');
   const overlap = calcNgramJaccard(body, cleanBaseBody);
   const vObj = { key: 'vertical_v1', label: `${tagLabel}二创版`, paraOrder: '0-1-2', title: titles[0], titles, body, sourceOverlap: overlap };
   return { titles, body, rewriteVersions: [vObj], sourceOverlap: overlap };

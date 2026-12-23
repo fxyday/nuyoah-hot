@@ -3488,6 +3488,27 @@
         </div>
       </div>
 
+      <!-- Toutiao Daily Warmup Progress Card (Synced Daily from toutiao-warmup-ledger.json) -->
+      <div id="anCardWarmup" class="an-card an-fold-card">
+        <div class="an-fold-head" data-an-fold="anCardWarmup">
+          <div class="an-fold-head-left">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="an-card-title">🌱 头条每日养号进度（60分/号/天）</span>
+              <span id="anWarmupStatusBadge" class="an-status-pill ok">同步中...</span>
+            </div>
+            <span id="anWarmupHeadHint" class="an-card-hint">自动垂直浏览完播 + 滑到底屏蔽无关推荐 · 按日期同步进度</span>
+          </div>
+          <div class="an-fold-head-right">
+            <button type="button" class="an-fold-btn" data-an-fold="anCardWarmup">收起 ▴</button>
+          </div>
+        </div>
+        <div class="an-fold-body">
+          <div id="anWarmupDatePills" class="an-pill-row" style="margin-bottom:8px;"></div>
+          <div id="anWarmupSummaryBox" style="font-size:11.5px;color:#475569;margin-bottom:8px;">加载每日养号数据...</div>
+          <div id="anWarmupAccGrid" class="an-matrix-grid"></div>
+        </div>
+      </div>
+
       <!-- Account Filter + Date Picker Card (Collapsible, Default Collapsed since Top Selector handles quick switch!) -->
       <div id="anCardFilter" class="an-card an-fold-card is-collapsed">
         <div class="an-fold-head" data-an-fold="anCardFilter">
@@ -11862,12 +11883,19 @@
             var fpPillHtml = tFpRate === 0
               ? '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:10px;font-weight:800;">🛡️ 0首发</span>'
               : '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:10px;font-weight:800;">⚠️ 首发' + tFpRate + '%</span>';
+            var wDayMap = (ttWarmupData && ttWarmupData.byAccountDaily && todayKey) ? ttWarmupData.byAccountDaily[todayKey] : null;
+            var wRow = wDayMap ? wDayMap[a.id] : null;
+            var wMins = wRow ? Math.round(((wRow.totalSec || 0) / 60) * 10) / 10 : 0;
+            var wPct = Math.min(100, Math.round((wMins / 60) * 100));
+            var wMuted = wRow ? (wRow.mutedOffTopic || 0) : 0;
+            var warmupLineHtml = '<div style="color:' + (wMins >= 50 ? '#15803d' : (wMins > 0 ? '#0369a1' : '#94a3b8')) + ';font-size:10.5px;margin-top:2px;">🌱 今日养号 <b>' + wMins + '/60分</b> (' + wPct + '%) · 屏蔽无关 <b>' + wMuted + '</b> 篇</div>';
             return '<div class="an-acc-mini' + (isCur ? ' active' : '') + '" data-an-acc-card="' + escapeHtml(a.id) + '">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;flex-wrap:wrap;">' +
                 '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + scorePillHtml + adPillHtml + fpPillHtml + ' <span style="font-weight:500;color:#64748b;font-size:10px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
                 '<span class="an-status-pill ' + pillCls + '">' + pillTxt + '</span>' +
               '</div>' +
               '<div style="color:#475569;">今日 <b>' + tCount + '/' + (a.dailyLimit || 10) + '</b>篇 · 阅读 <b>' + fmtNum(tReads) + '</b> · 展现 <b>' + fmtNum(tImp) + '</b>' + (a.income ? (' · <span style="color:#15803d;">累¥' + Number(a.income.total || 0).toFixed(2) + '</span>') : '') + '</div>' +
+              warmupLineHtml +
               '<div style="color:#64748b;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(lastPubTxt + ' · ' + nextSlotTxt + (a.trialMode ? ' · 地区试跑' : '')) + '</div>' +
             '</div>';
           }).join('');
@@ -12305,6 +12333,7 @@
             }
             renderMinePanel();
             if (isManual) showToast('已同步最新多账号阅读量看板');
+            fetchToutiaoWarmup();
           })
           .catch(function () {
             try {
@@ -12325,10 +12354,117 @@
       }
 
       // Collapsible accordion controls for Analytics Dashboard
-      var AN_FOLD_IDS = ['anCardMatrix', 'anCardFilter', 'anCardTiers', 'anCardBar', 'anCardDonut', 'anCardCompare', 'anCardDetails', 'anCardReview'];
+      var AN_FOLD_IDS = ['anCardMatrix', 'anCardWarmup', 'anCardFilter', 'anCardTiers', 'anCardBar', 'anCardDonut', 'anCardCompare', 'anCardDetails', 'anCardReview'];
       var REVIEWS_CACHE_KEY = 'studio_nightly_reviews_v1';
+      var WARMUP_CACHE_KEY = 'studio_tt_warmup_v1';
       var nightlyReviewsData = null;
+      var ttWarmupData = null;
       var anSelectedReviewDate = '';
+      var anSelectedWarmupDate = '';
+
+      function renderToutiaoWarmupBoard() {
+        var grid = $('anWarmupAccGrid');
+        var pills = $('anWarmupDatePills');
+        var sumBox = $('anWarmupSummaryBox');
+        var badge = $('anWarmupStatusBadge');
+        var hint = $('anWarmupHeadHint');
+        if (!grid || !pills) return;
+        var daily = (ttWarmupData && ttWarmupData.byAccountDaily) ? ttWarmupData.byAccountDaily : {};
+        var dates = Object.keys(daily).sort().reverse();
+        if (!dates.length) {
+          pills.innerHTML = '';
+          if (badge) badge.textContent = '暂无记录';
+          if (sumBox) sumBox.textContent = '等待首次自动垂直养号完成后同步进度...';
+          grid.innerHTML = '';
+          return;
+        }
+        if (!anSelectedWarmupDate || !daily[anSelectedWarmupDate]) anSelectedWarmupDate = dates[0];
+        pills.innerHTML = dates.slice(0, 7).map(function (dt) {
+          var isSel = dt === anSelectedWarmupDate;
+          var lbl = (analyticsData && dt === analyticsData.today) ? (dt.slice(5) + ' 今天') : dt.slice(5);
+          return '<button type="button" class="an-pill small' + (isSel ? ' active' : '') + '" data-wdate="' + escapeHtml(dt) + '">' + escapeHtml(lbl) + '</button>';
+        }).join('');
+        var wBtns = pills.querySelectorAll('[data-wdate]');
+        for (var wi = 0; wi < wBtns.length; wi++) {
+          (function (btn) {
+            btn.onclick = function () {
+              anSelectedWarmupDate = btn.getAttribute('data-wdate');
+              renderToutiaoWarmupBoard();
+            };
+          })(wBtns[wi]);
+        }
+
+        var dayObj = daily[anSelectedWarmupDate] || {};
+        var accsList = (analyticsData && Array.isArray(analyticsData.accounts) && analyticsData.accounts.length)
+          ? analyticsData.accounts
+          : Object.keys(dayObj).map(function (id) { return { id: id, name: id }; });
+        var totMin = 0, totMuted = 0, totSess = 0, totWatched = 0;
+        var targetPerAcc = 60;
+        var totalTarget = accsList.length * targetPerAcc;
+
+        grid.innerHTML = accsList.map(function (a) {
+          var row = dayObj[a.id] || null;
+          var mins = row ? Math.round(((row.totalSec || 0) / 60) * 10) / 10 : 0;
+          var pct = Math.min(100, Math.round((mins / targetPerAcc) * 100));
+          var sess = row ? (row.sessions || 0) : 0;
+          var muted = row ? (row.mutedOffTopic || 0) : 0;
+          var wWx = row ? (row.watchedWeather || 0) : 0;
+          var wSp = row ? (row.watchedSports || 0) : 0;
+          var wVid = row ? (row.completedVideos || 0) : 0;
+          var purity = (row && row.lastPurityPct !== null && row.lastPurityPct !== undefined) ? (row.lastPurityPct + '%') : '--';
+          var lastTm = row && row.lastFinishedAt ? String(row.lastFinishedAt).slice(11, 16) : '未执行';
+          totMin += mins; totMuted += muted; totSess += sess; totWatched += (wWx + wSp);
+          var barColor = pct >= 85 ? '#16a34a' : (pct >= 40 ? '#0284c7' : '#d97706');
+          var cleanNm = String(a.name || a.id).replace(/（待登录绑定）/, '');
+          return '<div class="an-acc-mini" style="cursor:default;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">' +
+              '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + '</strong>' +
+              '<span style="font-size:11px;font-weight:800;color:' + barColor + ';">' + mins + ' / ' + targetPerAcc + ' 分 (' + pct + '%)</span>' +
+            '</div>' +
+            '<div style="height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-bottom:5px;">' +
+              '<div style="height:100%;width:' + pct + '%;background:' + barColor + ';border-radius:999px;"></div>' +
+            '</div>' +
+            '<div style="font-size:10.5px;color:#475569;display:flex;flex-wrap:wrap;gap:6px;">' +
+              '<span>刷 <b>' + sess + '</b> 轮</span>' +
+              '<span>垂直看 <b>' + (wWx + wSp) + '</b> (天' + wWx + '/体' + wSp + (wVid ? ('/视' + wVid) : '') + ')</span>' +
+              '<span>屏蔽无关 <b>' + muted + '</b> 篇</span>' +
+              '<span>纯度 <b>' + purity + '</b></span>' +
+              '<span style="color:#94a3b8;">末次 ' + escapeHtml(lastTm) + '</span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        totMin = Math.round(totMin * 10) / 10;
+        var totPct = totalTarget > 0 ? Math.min(100, Math.round((totMin / totalTarget) * 100)) : 0;
+        if (badge) {
+          badge.className = 'an-status-pill ' + (totPct >= 80 ? 'ok' : (totPct >= 30 ? 'wait' : 'warn'));
+          badge.textContent = anSelectedWarmupDate.slice(5) + ' 完成 ' + totPct + '%';
+        }
+        if (hint) {
+          hint.textContent = '最近同步 ' + (ttWarmupData.updatedAt || '--') + ' · 共 ' + dates.length + ' 天记录';
+        }
+        if (sumBox) {
+          sumBox.innerHTML = '日期 <b>' + escapeHtml(anSelectedWarmupDate) + '</b>：5 号累计养号 <b>' + totMin + ' / ' + totalTarget + ' 分钟</b>（' + totSess + ' 轮），完播/精读垂直内容 <b>' + totWatched + '</b> 篇，滑到底屏蔽无关推荐 <b>' + totMuted + '</b> 篇。';
+        }
+      }
+
+      function fetchToutiaoWarmup() {
+        fetchJsonRealtime('toutiao-warmup-ledger.json')
+          .then(function (data) {
+            if (data && typeof data === 'object') {
+              ttWarmupData = data;
+              try { localStorage.setItem(WARMUP_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+              renderToutiaoWarmupBoard();
+              if (analyticsLoaded) renderAnalytics();
+            }
+          })
+          .catch(function () {
+            try {
+              var cached = localStorage.getItem(WARMUP_CACHE_KEY);
+              if (cached) { ttWarmupData = JSON.parse(cached); renderToutiaoWarmupBoard(); }
+            } catch (e) {}
+          });
+      }
 
       function renderNightlyReviews() {
         var wrap = $('anReviewContent');

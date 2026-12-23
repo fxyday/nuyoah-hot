@@ -965,6 +965,24 @@
 
     <!-- TAB: SCHEDULE & HARVEST -->
     <div id="tabPanelSchedule" class="tab-panel tab-hidden">
+      <section id="modWarmupProgress" class="card">
+        <div class="fold-head" data-fold="modWarmupProgress">
+          <div class="fold-left">
+            <span class="fold-title">🌱 每日养号进度（60分/号/天）</span>
+            <span id="modWarmupHint" class="fold-sub">按日期同步垂直完播 + 屏蔽无关推荐进度</span>
+          </div>
+          <div class="fold-right">
+            <span id="warmupLiveBadge" class="badge blue">同步中</span>
+          </div>
+        </div>
+        <div class="fold-body">
+          <div id="warmupDateTabs" class="h-scroll-row" style="margin-bottom:7px;"></div>
+          <div id="warmupActiveBanner" class="hidden" style="margin-bottom:7px;padding:7px 9px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:11.5px;"></div>
+          <div id="warmupSummaryLine" style="font-size:11.5px;color:var(--muted);margin-bottom:7px;">加载中...</div>
+          <div id="warmupDailyGrid" class="compact-acc-grid"></div>
+        </div>
+      </section>
+
       <section id="modSchedule" class="card">
         <div class="fold-head" data-fold="modSchedule">
           <div class="fold-left">
@@ -1911,7 +1929,7 @@
               '<strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(clean) + '</strong>' +
               fmtAdBadgeHtml(a) +
             '</div>' +
-            '<div style="color:#475569;font-size:11px;">今日 <b>' + a.todayPublished + '/' + a.dailyLimit + '</b> · 读<b>' + fmtNum(a.todayReads) + '</b></div>' +
+            '<div style="color:#475569;font-size:11px;">今日 <b>' + a.todayPublished + '/' + a.dailyLimit + '</b> · 读<b>' + fmtNum(a.todayReads) + '</b>' + (a.warmupToday ? (' · 🌱<b>' + a.warmupToday.minutes + '/' + a.warmupToday.targetMinutes + '分</b>') : '') + '</div>' +
             (a.income ? ('<div style="color:#15803d;font-size:10.5px;margin-top:2px;">昨' + fmtYuan(a.income.yesterday) + ' · 累<b>' + fmtYuan(a.income.total) + '</b></div>') : '') +
             '<div style="font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml((a.slots || []).join('/')) + '</div>' +
           '</div>';
@@ -1940,8 +1958,95 @@
         if ($('editAccCutoff')) $('editAccCutoff').value = acc.latestPublishTime || '16:30';
       }
 
+      var selectedWarmupDateAdmin = '';
+      function renderWarmupProgressCard() {
+        var grid = $('warmupDailyGrid');
+        var tabs = $('warmupDateTabs');
+        var sumLine = $('warmupSummaryLine');
+        var liveBadge = $('warmupLiveBadge');
+        var hint = $('modWarmupHint');
+        var actBanner = $('warmupActiveBanner');
+        if (!grid || !tabs) return;
+
+        var actJob = adminState && adminState.activeWarmupJob;
+        if (actBanner) {
+          if (actJob && actJob.status === 'RUNNING') {
+            actBanner.classList.remove('hidden');
+            actBanner.textContent = '🌱 正在养号中：' + (actJob.message || (actJob.accountName + ' ' + actJob.minutes + '分钟'));
+          } else {
+            actBanner.classList.add('hidden');
+          }
+        }
+
+        var wl = (adminState && adminState.warmupLedger) || {};
+        var daily = wl.byAccountDaily || {};
+        var dates = Object.keys(daily).sort().reverse();
+        if (!dates.length) {
+          tabs.innerHTML = '';
+          if (liveBadge) liveBadge.textContent = '暂无记录';
+          if (sumLine) sumLine.textContent = '尚未产生每日养号记录，系统将在空闲时段自动启动。';
+          grid.innerHTML = '';
+          return;
+        }
+        if (!selectedWarmupDateAdmin || !daily[selectedWarmupDateAdmin]) selectedWarmupDateAdmin = dates[0];
+        tabs.innerHTML = dates.slice(0, 7).map(function (dt) {
+          var isSel = dt === selectedWarmupDateAdmin;
+          var lbl = (adminState && dt === adminState.today) ? (dt.slice(5) + ' 今天') : dt.slice(5);
+          return '<button type="button" class="pill-btn' + (isSel ? ' primary' : '') + '" data-admin-wdate="' + escapeHtml(dt) + '" style="padding:3px 9px;font-size:11px;">' + escapeHtml(lbl) + '</button>';
+        }).join('');
+        tabs.querySelectorAll('[data-admin-wdate]').forEach(function (btn) {
+          btn.onclick = function () {
+            selectedWarmupDateAdmin = btn.getAttribute('data-admin-wdate');
+            renderWarmupProgressCard();
+          };
+        });
+
+        var dayObj = daily[selectedWarmupDateAdmin] || {};
+        var accs = (adminState && adminState.accounts) || [];
+        var totMin = 0, totMuted = 0, totSess = 0, totWatched = 0;
+        var targetPerAcc = 60;
+        grid.innerHTML = accs.map(function (a) {
+          var row = dayObj[a.id] || null;
+          var mins = row ? Math.round(((row.totalSec || 0) / 60) * 10) / 10 : 0;
+          var pct = Math.min(100, Math.round((mins / targetPerAcc) * 100));
+          var sess = row ? (row.sessions || 0) : 0;
+          var muted = row ? (row.mutedOffTopic || 0) : 0;
+          var wWx = row ? (row.watchedWeather || 0) : 0;
+          var wSp = row ? (row.watchedSports || 0) : 0;
+          var purity = (row && row.lastPurityPct !== null && row.lastPurityPct !== undefined) ? (row.lastPurityPct + '%') : '--';
+          var lastTm = row && row.lastFinishedAt ? String(row.lastFinishedAt).slice(11, 16) : '待运行';
+          totMin += mins; totMuted += muted; totSess += sess; totWatched += (wWx + wSp);
+          var barCol = pct >= 85 ? '#16a34a' : (pct >= 40 ? '#0284c7' : '#d97706');
+          var cleanNm = String(a.name || a.id).replace(/（待登录绑定）/, '');
+          return '<div class="acc-card" style="padding:8px 9px;font-size:11px;cursor:default;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px;">' +
+              '<strong>' + escapeHtml(cleanNm) + '</strong>' +
+              '<span style="font-weight:800;color:' + barCol + ';">' + mins + '/60分 (' + pct + '%)</span>' +
+            '</div>' +
+            '<div style="height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-bottom:5px;">' +
+              '<div style="height:100%;width:' + pct + '%;background:' + barCol + ';border-radius:999px;"></div>' +
+            '</div>' +
+            '<div style="color:#475569;font-size:10.5px;">' + sess + '轮 · 看' + (wWx + wSp) + '(天' + wWx + '/体' + wSp + ') · 屏蔽<b>' + muted + '</b> · 纯度<b>' + purity + '</b></div>' +
+            '<div style="color:var(--muted);font-size:10px;margin-top:2px;">末次完成：' + escapeHtml(lastTm) + '</div>' +
+          '</div>';
+        }).join('');
+
+        totMin = Math.round(totMin * 10) / 10;
+        var totalTarget = Math.max(60, accs.length * targetPerAcc);
+        var totPct = Math.min(100, Math.round((totMin / totalTarget) * 100));
+        if (liveBadge) {
+          liveBadge.className = 'badge ' + (totPct >= 80 ? 'ok' : (totPct >= 30 ? 'wait' : 'warn'));
+          liveBadge.textContent = selectedWarmupDateAdmin.slice(5) + ' 达标 ' + totPct + '%';
+        }
+        if (hint) hint.textContent = '最新同步 ' + (wl.updatedAt || '--') + ' · 共 ' + dates.length + ' 天';
+        if (sumLine) {
+          sumLine.innerHTML = '日期 <b>' + escapeHtml(selectedWarmupDateAdmin) + '</b>：5 号累计 <b>' + totMin + '/' + totalTarget + ' 分钟</b>（' + totSess + ' 轮），完播垂直 <b>' + totWatched + '</b> 篇，屏蔽无关 <b>' + totMuted + '</b> 篇。';
+        }
+      }
+
       // MODULE 2: Daily Viral Harvest Timeline + Schedule Control & Instant Publisher
       function renderModule2Schedule() {
+        renderWarmupProgressCard();
         var hsBox = $('harvestScheduleBox');
         if (hsBox) {
           var hs = (adminState && adminState.harvestSchedule) || { slots: ['07:00', '11:00', '15:00'], perAccountPerSlot: 10, countPerSlot: 20, latestPublishTime: '16:30', timeline: [] };

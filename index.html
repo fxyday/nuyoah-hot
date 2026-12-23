@@ -7677,7 +7677,7 @@
                 + '<span class="d-badge ' + (bm.followers > 0 && bm.followers <= 50000 ? 'd-badge-green' : 'd-badge-gray') + '">' + escapeHtml(fansTxt) + '</span> '
                 + '<span class="d-badge d-badge-amber">赞粉比 ' + ratioTxt + '</span>'
               + '</div>'
-              + '<button type="button" class="btn btn-soft bm-del-btn" data-bmid="' + bm.id + '" style="padding:2px 7px;font-size:11px;color:#991b1b;">删</button>'
+              + '<button type="button" class="btn btn-soft bm-del-btn" data-bmid="' + bm.id + '" data-bmeid="' + escapeHtml(bm.eid || '') + '" data-bmname="' + escapeHtml(bm.nickname || bm.eid || '') + '" style="padding:2px 7px;font-size:11px;color:#991b1b;">删</button>'
             + '</div>'
             + '<div style="color:#475569;font-size:11.5px;margin-top:4px;">'
               + '最高 <b>' + dFmtNum(bm.max_likes) + '赞</b> · 均赞 ' + dFmtNum(bm.avg_likes) + ' · 主攻 <b>' + escapeHtml(bm.dominant_genre || '-') + '</b> · 黄金时长 ' + escapeHtml(durLabel)
@@ -7700,18 +7700,55 @@
           (function (btn) {
             btn.onclick = function () {
               var bmId = btn.getAttribute('data-bmid');
-              if (!bmId || !window.confirm('确认移除这个对标千粉账号？')) return;
-              if (!pcBackendOnline) {
-                showToast('删除对标号请在电脑/同Wi-Fi下操作');
+              var bmEid = btn.getAttribute('data-bmeid') || '';
+              var bmName = btn.getAttribute('data-bmname') || ('对标号 #' + bmId);
+              if (!bmId || !window.confirm('确认永久移除对标千粉账号「' + bmName + '」？（移除后每日自动更新也不会再重新收录该号）')) return;
+              var cardEl = btn.parentElement && btn.parentElement.parentElement;
+              if (pcBackendOnline) {
+                btn.disabled = true;
+                btn.textContent = '…';
+                fetch(getLocalApiBase() + '/api/benchmarks/' + bmId + (bmEid ? ('?eid=' + encodeURIComponent(bmEid)) : ''), { method: 'DELETE' })
+                  .then(function (r) { return r.json(); })
+                  .then(function () {
+                    if (cardEl) cardEl.style.display = 'none';
+                    showToast('✅ 已永久移除对标账号「' + bmName + '」并更新评分');
+                    fetchDramaDashboard(false, true);
+                  })
+                  .catch(function (e) {
+                    btn.disabled = false;
+                    btn.textContent = '删';
+                    showToast('移除失败：' + e.message);
+                  });
                 return;
               }
-              fetch(getLocalApiBase() + '/api/benchmarks/' + bmId, { method: 'DELETE' })
-                .then(function (r) { return r.json(); })
-                .then(function () {
-                  showToast('已移除对标账号');
-                  fetchDramaDashboard(false, true);
-                })
-                .catch(function (e) { showToast('移除失败：' + e.message); });
+              if (!getSavedGhToken()) {
+                showToast('请先在上方「☁️ 手机云同步」填入 GitHub Token 后即可在手机/外网直接删除！');
+                return;
+              }
+              btn.disabled = true;
+              btn.textContent = '…';
+              var delPayload = {
+                id: 'bmdel_' + Date.now() + '_' + bmId,
+                benchmarkId: Number(bmId),
+                eid: bmEid,
+                nickname: bmName,
+                deletedAt: new Date().toISOString()
+              };
+              pushReviewsToGitHubCloud(false, function (ok, msg) {
+                if (ok) {
+                  if (cardEl) cardEl.remove();
+                  if (dramaDashData && Array.isArray(dramaDashData.benchmarks)) {
+                    dramaDashData.benchmarks = dramaDashData.benchmarks.filter(function (x) {
+                      return String(x.id) !== String(bmId) && (!bmEid || x.eid !== bmEid);
+                    });
+                  }
+                  showToast('☁️ 已云端移除对标号「' + bmName + '」，电脑 30 秒内自动同步删除并重算评分！');
+                } else {
+                  btn.disabled = false;
+                  btn.textContent = '删';
+                  showToast('云端移除失败：' + (msg || '请重试'));
+                }
+              }, { appendBenchmarkDeletion: delPayload });
             };
           })(delBtns[di]);
         }
@@ -9047,6 +9084,8 @@
               var existingHandledIds = [];
               var existingBenchmarkSubs = [];
               var existingHandledBmIds = [];
+              var existingBenchmarkDels = [];
+              var existingHandledBmDelIds = [];
               if (meta && meta.content) {
                 try {
                   var parsed = JSON.parse(base64ToUtf8(String(meta.content).replace(/\s+/g, '')));
@@ -9055,6 +9094,8 @@
                   if (parsed && Array.isArray(parsed.handledManualIds)) existingHandledIds = parsed.handledManualIds.slice();
                   if (parsed && Array.isArray(parsed.benchmarkSubmissions)) existingBenchmarkSubs = parsed.benchmarkSubmissions.slice();
                   if (parsed && Array.isArray(parsed.handledBenchmarkIds)) existingHandledBmIds = parsed.handledBenchmarkIds.slice();
+                  if (parsed && Array.isArray(parsed.benchmarkDeletions)) existingBenchmarkDels = parsed.benchmarkDeletions.slice();
+                  if (parsed && Array.isArray(parsed.handledBenchmarkDeletionIds)) existingHandledBmDelIds = parsed.handledBenchmarkDeletionIds.slice();
                 } catch (e) {}
               }
               if (extraCmd && extraCmd.appendManualSubmission) {
@@ -9070,6 +9111,13 @@
                   return x && ((bmToAdd.id && x.id === bmToAdd.id) || (bmToAdd.submittedAt && x.submittedAt === bmToAdd.submittedAt));
                 });
                 if (!alreadyHasBm) existingBenchmarkSubs.push(bmToAdd);
+              }
+              if (extraCmd && extraCmd.appendBenchmarkDeletion) {
+                var bmToDel = extraCmd.appendBenchmarkDeletion;
+                var alreadyHasDel = existingBenchmarkDels.some(function (x) {
+                  return x && ((bmToDel.id && x.id === bmToDel.id) || (bmToDel.eid && x.eid === bmToDel.eid));
+                });
+                if (!alreadyHasDel) existingBenchmarkDels.push(bmToDel);
               }
               var merged = {};
               for (var k in existingReviews) {
@@ -9116,6 +9164,8 @@
                 crawlBenchmarksRequestedAt: (extraCmd && extraCmd.crawlBenchmarksRequestedAt) ? extraCmd.crawlBenchmarksRequestedAt : '',
                 handledBenchmarkIds: existingHandledBmIds,
                 benchmarkSubmissions: existingBenchmarkSubs,
+                handledBenchmarkDeletionIds: existingHandledBmDelIds,
+                benchmarkDeletions: existingBenchmarkDels,
                 handledManualIds: existingHandledIds,
                 manualSubmissions: existingManualSubs,
                 reviews: merged

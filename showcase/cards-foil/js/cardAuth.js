@@ -129,8 +129,8 @@ function signOrderBody(body) {
   return chars[(h >>> 0) % chars.length] + chars[((h >>> 9) ^ (h >>> 18)) % chars.length];
 }
 
-export function generateOrderToken(daysValid = 30) {
-  const expDay = Math.floor(Date.now() / 86400000) + Math.max(1, Number(daysValid) || 30);
+export function generateOrderToken(daysValid = 7) {
+  const expDay = Math.floor(Date.now() / 86400000) + Math.max(1, Number(daysValid) || 7);
   const exp36 = expDay.toString(36).toUpperCase();
   const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   let rand = '';
@@ -155,12 +155,12 @@ export function verifyOrderToken(token) {
   const today = Math.floor(Date.now() / 86400000);
   const daysLeft = expDay - today;
   if (daysLeft < 0) {
-    return { ok: false, expired: true, reason: '该制作入口链接已超过 30 天有效期，请联系客服重新获取' };
+    return { ok: false, expired: true, reason: '该订单的 7 天免费修改期已届满（已生成的贺卡链接永久有效）' };
   }
   return { ok: true, token: norm, daysLeft };
 }
 
-export function batchGenerateOrderLinks(count = 20, baseUrl = '', daysValid = 30) {
+export function batchGenerateOrderLinks(count = 20, baseUrl = '', daysValid = 7) {
   const cleanBase = baseUrl || (typeof location !== 'undefined' ? location.origin + location.pathname : 'https://example.com/');
   const list = [];
   for (let i = 0; i < Math.min(500, Math.max(1, Number(count) || 20)); i++) {
@@ -170,6 +170,100 @@ export function batchGenerateOrderLinks(count = 20, baseUrl = '', daysValid = 30
     list.push(u.toString());
   }
   return list;
+}
+
+export async function loadOrderDraft(orderToken) {
+  const norm = String(orderToken || '').trim().toUpperCase();
+  if (!norm || !norm.startsWith('ORD-')) return null;
+  try {
+    const localId = localStorage.getItem('atelier_order_map_' + norm);
+    if (localId) {
+      const raw = localStorage.getItem(LOCAL_SHORT_PREFIX + localId);
+      if (raw) return { shortId: localId, state: expandPayload(JSON.parse(raw)) };
+    }
+  } catch (_) {}
+
+  const customApi = getShortApiBase();
+  const apiEndpoint = customApi
+    ? `${customApi}/api/card-store?order=${encodeURIComponent(norm)}`
+    : (!isStaticPreviewHost() ? `/api/card-store?order=${encodeURIComponent(norm)}` : '');
+  if (!apiEndpoint) return null;
+  try {
+    const res = await fetch(apiEndpoint);
+    if (res.ok) {
+      const d = await res.json();
+      if (d?.ok && d.exists && d.payload) {
+        return { shortId: d.shortId, state: expandPayload(d.payload) };
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+export function buildEmailPreviewHtml({ toLine, title, subtitle, sign, birthdayDate, age, cardUrl }) {
+  const esc = (s) => String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  const safeTo = esc(toLine || '致 亲爱的你');
+  const safeTitle = esc(title || 'Happy Birthday');
+  const safeSub = esc(subtitle || '愿今夜所有的风与星光，都缓缓落在你的肩头。');
+  const safeSign = esc(sign || '— 永远偏爱你的好朋友');
+  const safeDate = esc(birthdayDate || '');
+  const safeAge = esc(age || '24');
+  const safeUrl = esc(cardUrl || 'https://wish.yourdomain.com/card.html?c=7K9M2P');
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"></head>
+  <body style="margin:0;padding:18px 12px;background:#F4EFE6;font-family:'PingFang SC','Microsoft YaHei',Georgia,serif;color:#241E18;">
+    <div style="max-width:480px;margin:0 auto;background:#FAF7F1;border:1px solid #D9C49B;border-radius:16px;overflow:hidden;">
+      <div style="padding:24px 24px 14px;text-align:center;border-bottom:1px solid #EAE0CE;">
+        <div style="font-family:Georgia,serif;font-size:10px;letter-spacing:3px;color:#9E7840;">BIRTHDAY EDITION · N°${safeAge}</div>
+        <div style="font-family:Georgia,serif;font-size:28px;letter-spacing:2.5px;color:#241E18;margin:10px 0 6px;">${safeTitle}</div>
+        <div style="font-size:13px;color:#8D6B37;letter-spacing:2px;">${safeTo}</div>
+      </div>
+      <div style="padding:24px 26px 20px;text-align:center;">
+        <div style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;letter-spacing:1.4px;margin-bottom:16px;">
+          ${safeDate ? `阳历生日 · ${safeDate} 零点准时送达` : '专属生日零点惊喜'}
+        </div>
+        <p style="margin:0 0 14px;font-size:14px;line-height:1.9;color:#332A21;">
+          有人为你悄悄封存了一份 9 页 3D 生日纪念长卷：<br/>
+          里面收好了复古拍立得、手写长信、专属语音、新岁灵签与属于你的 3D 生日烛光。
+        </p>
+        <p style="margin:0 0 22px;font-size:13px;line-height:1.8;color:#736658;font-style:italic;">“${safeSub}”</p>
+        <a href="${safeUrl}" target="_blank" style="display:inline-block;padding:12px 28px;border-radius:999px;background:#1F1A16;border:1px solid #C8A15A;color:#F6E5BE;font-size:13.5px;font-weight:600;letter-spacing:1.6px;text-decoration:none;">
+          ✦ 开启我的生日纪念长卷
+        </a>
+        <div style="margin-top:18px;font-size:11px;color:#8D7E6E;line-height:1.65;">
+          专属链接（永久有效）：<br/>
+          <span style="color:#9E7840;word-break:break-all;">${safeUrl}</span>
+        </div>
+      </div>
+      <div style="padding:14px 24px 18px;text-align:center;border-top:1px solid #EAE0CE;background:#F6F1E7;">
+        <div style="font-family:Georgia,'Songti SC',serif;font-size:12.5px;color:#8D6B37;">${safeSign}</div>
+        <div style="font-size:10px;color:#A19484;margin-top:5px;">此纪念长卷永久有效 · 随时可回看保存高清电影票根</div>
+      </div>
+    </div>
+  </body></html>`;
+}
+
+export async function sendTestBirthdayEmail({ email, payload, cardUrl }) {
+  const customApi = getShortApiBase();
+  const apiEndpoint = customApi
+    ? `${customApi}/api/send-email`
+    : (!isStaticPreviewHost() ? '/api/send-email' : '');
+  if (!apiEndpoint) {
+    return {
+      ok: false,
+      reason: 'STATIC_HOST',
+      message: '当前为静态预览网址（无发信后端），请部署到 EdgeOne Pages 并配置免费 RESEND_API_KEY 后即可真机实测发信！下方可直接预览完整邮件效果。'
+    };
+  }
+  try {
+    const res = await fetch(apiEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, payload, cardUrl, isTest: true })
+    });
+    return await res.json();
+  } catch (_) {
+    return { ok: false, reason: 'NETWORK', message: '网络请求失败，请检查 EdgeOne 函数部署状态' };
+  }
 }
 
 // ---- Encode / Decode compact share payload (supports gzip compression + pure zero-server URL hash!) ----
@@ -349,10 +443,17 @@ export async function sealCardPayload(payload, code) {
   }
 
   // 2) Fallback when KV API is not bound yet: store locally under a crisp 6-char short ID
-  // (NEVER generate a 30,000-character fake-looking #card=... URL in the address bar!)
+  // (also reuse same shortId for the same order token so 7-day in-place editing works identically!)
   if (!shortId) {
-    shortId = 'L' + makeLocalShortId().slice(0, 5);
-    try { localStorage.setItem(LOCAL_SHORT_PREFIX + shortId, JSON.stringify(clean)); } catch (_) {}
+    const normCode = String(code || '').trim().toUpperCase();
+    if (normCode.startsWith('ORD-')) {
+      try { shortId = localStorage.getItem('atelier_order_map_' + normCode) || ''; } catch (_) {}
+    }
+    if (!shortId) shortId = 'L' + makeLocalShortId().slice(0, 5);
+    try {
+      localStorage.setItem(LOCAL_SHORT_PREFIX + shortId, JSON.stringify(clean));
+      if (normCode.startsWith('ORD-')) localStorage.setItem('atelier_order_map_' + normCode, shortId);
+    } catch (_) {}
   }
 
   const base = new URL('./card.html', location.href);

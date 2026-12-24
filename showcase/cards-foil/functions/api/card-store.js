@@ -1,7 +1,10 @@
-// EdgeOne Pages Function: /api/card-store (V11.2)
-// Stores sealed 9-page 3D birthday card payload (incl. up to 2-min Opus voice & 6 photos)
-// in EdgeOne CARD_KV -> returns ultra-clean 6-char shortId (?c=7K9M2P)
-// Supports Xiaohongshu 30-day order tokens (ORD-...), DIRECT orders, and optional 00:00 email scheduling.
+// EdgeOne Pages Function: /api/card-store (V11.3)
+// - Stores sealed 9-page 3D birthday card payload in EdgeOne CARD_KV -> returns crisp 6-char permanent shortId (?c=7K9M2P)
+// - 1-Order-1-ShortId 7-Day Free Editing: re-opening ?order=ORD-... within 7 days loads the existing card AND
+//   updates the EXACT SAME permanent short link in place! After 7 days editing locks while the card link stays valid FOREVER.
+// - Supports both Resend instant/72h scheduled email AND KV daily midnight queue for birthdays further in the future.
+
+import { buildBirthdayEmailHtml, sendResendEmail } from './send-email.js';
 
 const ORDER_SECRET = 'XHS#ATELIER#2026';
 
@@ -16,15 +19,16 @@ function signOrderBody(body) {
   return chars[(h >>> 0) % chars.length] + chars[((h >>> 9) ^ (h >>> 18)) % chars.length];
 }
 
-function isValidOrderOrDirect(code) {
+function parseOrderToken(code) {
   const norm = String(code || 'DIRECT').trim().toUpperCase();
-  if (norm === 'DIRECT' || norm.startsWith('ADMIN')) return true;
+  if (norm === 'DIRECT' || norm.startsWith('ADMIN')) return { ok: true, isOrder: false, norm };
   const m = norm.match(/^ORD-([A-Z0-9]+)-([A-Z0-9]{5})-([A-Z0-9]{2})$/);
-  if (!m) return false;
-  if (signOrderBody(`${m[1]}-${m[2]}`) !== m[3]) return false;
+  if (!m) return { ok: false, reason: '制作链接格式无效' };
+  if (signOrderBody(`${m[1]}-${m[2]}`) !== m[3]) return { ok: false, reason: '制作链接校验未通过' };
   const expDay = parseInt(m[1], 36);
   const today = Math.floor(Date.now() / 86400000);
-  return expDay >= today;
+  if (expDay < today) return { ok: false, reason: '该订单的 7 天免费修改期已届满（已生成的贺卡链接永久有效）' };
+  return { ok: true, isOrder: true, norm, daysLeft: expDay - today };
 }
 
 function makeShortId() {
@@ -47,9 +51,28 @@ export async function onRequestOptions() {
 
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
-  const c = String(url.searchParams.get('c') || '').trim().toUpperCase();
   const kv = context.env?.CARD_KV || context.env?.PAPER_KV;
-  if (!c || !kv) return Response.json({ ok: false }, { status: 404, headers: CORS });
+  if (!kv) return Response.json({ ok: false }, { status: 404, headers: CORS });
+
+  // Mode A: Load existing card bound to a buyer's ?order=ORD-... so they can edit it within 7 days!
+  const order = String(url.searchParams.get('order') || '').trim().toUpperCase();
+  if (order) {
+    const check = parseOrderToken(order);
+    if (!check.ok || !check.isOrder) return Response.json({ ok: false, reason: check.reason }, { status: 403, headers: CORS });
+    const bound = await kv.get(`order:${order}`);
+    if (!bound) return Response.json({ ok: true, exists: false }, { status: 200, headers: CORS });
+    const meta = JSON.parse(bound);
+    const rawCard = meta.shortId ? await kv.get(`card:${meta.shortId}`) : null;
+    if (!rawCard) return Response.json({ ok: true, exists: false }, { status: 200, headers: CORS });
+    return Response.json({ ok: true, exists: true, shortId: meta.shortId, payload: JSON.parse(rawCard) }, {
+      status: 200,
+      headers: { ...CORS, 'Cache-Control': 'no-store' }
+    });
+  }
+
+  // Mode B: Load permanent recipient card by 6-char shortId (?c=7K9M2P)
+  const c = String(url.searchParams.get('c') || '').trim().toUpperCase();
+  if (!c) return Response.json({ ok: false }, { status: 404, headers: CORS });
   const raw = await kv.get(`card:${c}`);
   if (!raw) return Response.json({ ok: false }, { status: 404, headers: CORS });
   return new Response(JSON.stringify({ ok: true, payload: JSON.parse(raw) }), {
@@ -57,7 +80,7 @@ export async function onRequestGet(context) {
     headers: {
       ...CORS,
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, max-age=31536000, immutable'
+      'Cache-Control': 'public, max-age=60, stale-while-revalidate=300'
     }
   });
 }
@@ -69,8 +92,9 @@ export async function onRequestPost(context) {
     if (!payload || typeof payload !== 'object') {
       return Response.json({ ok: false, reason: '内容为空' }, { status: 400, headers: CORS });
     }
-    if (!isValidOrderOrDirect(code)) {
-      return Response.json({ ok: false, reason: '制作链接已过期或无效' }, { status: 403, headers: CORS });
+    const check = parseOrderToken(code);
+    if (!check.ok) {
+      return Response.json({ ok: false, reason: check.reason }, { status: 403, headers: CORS });
     }
 
     const kv = context.env?.CARD_KV || context.env?.PAPER_KV;
@@ -81,39 +105,98 @@ export async function onRequestPost(context) {
       return Response.json({ ok: false, reason: '照片与语音总体积过大，请适当精简' }, { status: 413, headers: CORS });
     }
 
-    let shortId = makeShortId();
-    // Guard against collision
-    for (let i = 0; i < 4; i++) {
-      const exists = await kv.get(`card:${shortId}`);
-      if (!exists) break;
+    // 1-Order-1-ShortId: if this order already generated a short link, UPDATE the exact same shortId in place!
+    let shortId = '';
+    let updatedInPlace = false;
+    if (check.isOrder) {
+      const existing = await kv.get(`order:${check.norm}`);
+      if (existing) {
+        try {
+          const parsed = JSON.parse(existing);
+          if (parsed?.shortId) {
+            shortId = parsed.shortId;
+            updatedInPlace = true;
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (!shortId) {
       shortId = makeShortId();
+      for (let i = 0; i < 4; i++) {
+        const exists = await kv.get(`card:${shortId}`);
+        if (!exists) break;
+        shortId = makeShortId();
+      }
     }
+
     await kv.put(`card:${shortId}`, serialized);
-
-    let emailScheduled = false;
-    if (payload.dm === 'midnight_email' && payload.em && payload.dt && context.env?.RESEND_API_KEY) {
-      try {
-        const origin = new URL(context.request.url).origin;
-        const cardUrl = `${origin}/card.html?c=${shortId}`;
-        const r = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${context.env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            from: context.env.RESEND_FROM || 'Birthday Card <onboarding@resend.dev>',
-            to: [payload.em],
-            subject: `${payload.to || '祝你生日快乐'} · 生日零点惊喜`,
-            scheduled_at: `${payload.dt}T00:00:00+08:00`,
-            html: `<div style="font-family:sans-serif;padding:24px;background:#FAF7F2;color:#221C17;border-radius:16px"><h2>${payload.t || 'Happy Birthday'}</h2><p>${payload.to || '亲爱的你'}，有人为你准备了一份专属生日纪念长卷，点开查收这份心意：</p><p><a href="${cardUrl}" style="display:inline-block;padding:10px 18px;background:#1E4435;color:#fff;text-decoration:none;border-radius:99px">点此打开生日长卷</a></p></div>`
-          })
-        });
-        emailScheduled = r.ok;
-      } catch (_) {}
+    if (check.isOrder) {
+      await kv.put(`order:${check.norm}`, JSON.stringify({ shortId, updatedAt: Date.now() }));
     }
 
-    return Response.json({ ok: true, shortId, emailScheduled }, { status: 200, headers: CORS });
+    // Automatic Midnight Email Scheduling (supports Today instant, <=72h Resend native schedule, >72h KV midnight queue!)
+    let emailScheduled = false;
+    let emailMode = '';
+    if (payload.dm === 'midnight_email' && payload.em && payload.dt) {
+      const origin = new URL(context.request.url).origin;
+      const cardUrl = `${origin}/card.html?c=${shortId}`;
+      const targetMs = Date.parse(`${payload.dt}T00:00:00+08:00`);
+      const diffMs = targetMs - Date.now();
+      const html = buildBirthdayEmailHtml({
+        toLine: payload.to,
+        title: payload.t,
+        subtitle: payload.sb,
+        sign: payload.s,
+        birthdayDate: payload.dt,
+        age: payload.age,
+        cardUrl,
+        isTest: false
+      });
+      const subject = `${payload.to || '祝你生日快乐'} · 零点生日惊喜已送达`;
+
+      if (diffMs <= 60 * 1000) {
+        // Birthday is today / already arrived -> send immediately!
+        const res = await sendResendEmail(context.env, { to: payload.em, subject, html });
+        emailScheduled = res.ok;
+        emailMode = res.ok ? 'sent_now' : res.reason;
+      } else if (diffMs <= 70 * 3600 * 1000) {
+        // Within 72 hours -> use Resend native exact scheduled_at!
+        const res = await sendResendEmail(context.env, {
+          to: payload.em,
+          subject,
+          html,
+          scheduledAt: `${payload.dt}T00:00:00+08:00`
+        });
+        emailScheduled = res.ok;
+        emailMode = res.ok ? 'resend_scheduled' : res.reason;
+      } else {
+        // More than 72 hours away -> store in CARD_KV midnight dispatch queue (deduplicated by shortId)
+        const qKey = `mailq:${payload.dt}`;
+        let list = [];
+        try {
+          const prev = await kv.get(qKey);
+          if (prev) list = JSON.parse(prev);
+        } catch (_) {}
+        list = list.filter(x => x.shortId !== shortId);
+        list.push({
+          shortId,
+          email: payload.em,
+          toLine: payload.to,
+          title: payload.t,
+          subtitle: payload.sb,
+          sign: payload.s,
+          birthdayDate: payload.dt,
+          age: payload.age,
+          cardUrl
+        });
+        await kv.put(qKey, JSON.stringify(list));
+        emailScheduled = true;
+        emailMode = 'kv_queued';
+      }
+    }
+
+    return Response.json({ ok: true, shortId, updatedInPlace, emailScheduled, emailMode }, { status: 200, headers: CORS });
   } catch (_) {
     return Response.json({ ok: false, reason: '封存失败' }, { status: 400, headers: CORS });
   }

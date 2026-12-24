@@ -440,7 +440,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=112" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=113" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -494,13 +494,18 @@
           </div>
         </div>
         <div class="admin-pane" id="apane_xhs">
-          <div style="font-size:11.5px;font-weight:700;">小红书虚拟商品自动发货链接池（30 天有效 · 免输卡密）</div>
-          <div style="font-size:10.5px;color:var(--muted);line-height:1.5;">一键批量生成专属制作入口链接，导出 TXT 直接粘贴进小红书店铺自动发货，买家下单即收链接，填完直接出纯展示页。</div>
+          <div style="font-size:11.5px;font-weight:700;">小红书自动发货链接池（7 天同链免费修改 · 成品永久有效 · 免卡密）</div>
+          <div style="font-size:10.5px;color:var(--muted);line-height:1.5;">买家下单即收专属入口，7 天内随时重进修改，修改后原收礼短链实时同步不变；满 7 天自动锁改防白嫖，成品永久可看。</div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <select id="xhsValidDays" style="padding:5px 8px;border:1px solid var(--line-s);border-radius:8px;font-size:11px;background:#FFF;">
+              <option value="7" selected>7 天免费修改(推荐)</option>
+              <option value="14">14 天免费修改</option>
+              <option value="30">30 天免费修改</option>
+            </select>
             <select id="xhsBatchCount" style="padding:5px 8px;border:1px solid var(--line-s);border-radius:8px;font-size:11px;background:#FFF;">
-              <option value="20">生成 20 条链接</option>
-              <option value="50" selected>生成 50 条链接</option>
-              <option value="100">生成 100 条链接</option>
+              <option value="20">生成 20 条</option>
+              <option value="50" selected>生成 50 条</option>
+              <option value="100">生成 100 条</option>
             </select>
             <button type="button" class="btn-dark" id="xhsGenLinksBtn" style="padding:5px 12px;font-size:11px;">一键生成</button>
             <button type="button" class="btn-soft" id="xhsExportTxtBtn" style="padding:5px 10px;font-size:11px;">导出 TXT</button>
@@ -712,8 +717,15 @@
         </div>
 
         <div class="field" id="emailFieldWrap" style="display:none;">
-          <label>寿星接收邮箱（生日 00:00 准时投递）</label>
+          <label>寿星接收邮箱（阳历生日 00:00 准时投递）</label>
           <input type="email" id="inEmail" placeholder="请输入收礼人 QQ 邮箱或常用邮箱，如 123456@qq.com" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button type="button" class="btn-soft" id="previewEmailBtn" style="padding:6px 12px;font-size:11.5px;">👁 预览发出的邮件内容</button>
+            <button type="button" class="btn-dark" id="sendTestEmailBtn" style="padding:6px 12px;font-size:11.5px;">✉ 立即发测试邮件到该邮箱</button>
+          </div>
+          <div id="emailTestHint" style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;">
+            支持 QQ 邮箱 / 163 / Gmail / 苹果邮箱；生日当天已到会立即发，未到则于生日 00:00 自动送达。
+          </div>
         </div>
 
         <button type="button" class="btn-forest" id="sealBtn" style="width:100%;border-radius:12px;padding:13px 18px;font-size:14.5px;letter-spacing:1px;">
@@ -774,22 +786,37 @@
     </div>
   </div>
 
+  <!-- 邮件真实收件样式预览弹窗 -->
+  <div class="modal-mask" id="emailPreviewModal">
+    <div class="modal-box" style="max-width:580px;text-align:left;padding:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;">
+        <div>
+          <div class="ctrl-kicker" style="margin-bottom:2px;">INBOX PREVIEW · 收礼人邮箱真实样式</div>
+          <div id="emailPreviewSubject" style="font-size:13px;font-weight:700;color:var(--ink);">主题：致 亲爱的林初夏 · 零点生日惊喜已送达</div>
+        </div>
+        <button type="button" class="btn-soft" id="closeEmailPreviewBtn" style="padding:5px 12px;font-size:12px;">关闭</button>
+      </div>
+      <iframe id="emailPreviewFrame" title="生日邮件样式预览" style="width:100%;height:520px;border:1px solid var(--line);border-radius:12px;background:#F4EFE6;"></iframe>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=112';
-    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=112';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=112';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=113';
+    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=113';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=113';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
-      verifyOrderToken, batchGenerateOrderLinks
-    } from './js/cardAuth.js?v=112';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=112';
+      verifyOrderToken, batchGenerateOrderLinks, loadOrderDraft,
+      buildEmailPreviewHtml, sendTestBirthdayEmail
+    } from './js/cardAuth.js?v=113';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=113';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=112';
+    } from './js/feedbackStore.js?v=113';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -963,25 +990,27 @@
         jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '4'));
       });
 
-      // Admin Xiaohongshu 30-day Auto-Delivery Batch Link Generator
+      // Admin Xiaohongshu 7-day Auto-Delivery Batch Link Generator (1-Order-1-Permanent-ShortLink!)
       let lastXhsLinks = [];
       document.getElementById('xhsGenLinksBtn').addEventListener('click', () => {
         const cnt = Number(document.getElementById('xhsBatchCount').value) || 50;
+        const days = Number(document.getElementById('xhsValidDays').value) || 7;
         const base = location.origin + location.pathname;
-        lastXhsLinks = batchGenerateOrderLinks(cnt, base, 30);
+        lastXhsLinks = batchGenerateOrderLinks(cnt, base, days);
         document.getElementById('xhsLinksOut').value = lastXhsLinks.join('\n');
-        showToast(`已生成 ${lastXhsLinks.length} 条小红书 30 天专属发货链接`);
+        showToast(`已生成 ${lastXhsLinks.length} 条小红书 ${days} 天免费修改专属发货链接`);
       });
       document.getElementById('xhsExportTxtBtn').addEventListener('click', () => {
+        const days = Number(document.getElementById('xhsValidDays').value) || 7;
         if (!lastXhsLinks.length) {
           const cnt = Number(document.getElementById('xhsBatchCount').value) || 50;
-          lastXhsLinks = batchGenerateOrderLinks(cnt, location.origin + location.pathname, 30);
+          lastXhsLinks = batchGenerateOrderLinks(cnt, location.origin + location.pathname, days);
           document.getElementById('xhsLinksOut').value = lastXhsLinks.join('\n');
         }
         const blob = new Blob([lastXhsLinks.join('\n')], { type: 'text/plain;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `xiaohongshu-order-links-${lastXhsLinks.length}.txt`;
+        a.download = `xiaohongshu-${days}d-links-${lastXhsLinks.length}.txt`;
         a.click();
         showToast('已导出小红书自动发货 TXT 链接包');
       });
@@ -1428,23 +1457,86 @@
       e.target.value = '';
     });
 
-    // ---- STEP 04: Direct Xiaohongshu Order Entry Validation & Direct-to-Showcase Generation (NO Card Codes!) ----
+    // ---- STEP 04: Direct Xiaohongshu 7-Day In-Place Editable Order + Email Preview & Live Test ----
+    const emailPreviewModal = document.getElementById('emailPreviewModal');
+    const emailPreviewFrame = document.getElementById('emailPreviewFrame');
+    document.getElementById('previewEmailBtn').addEventListener('click', () => {
+      const sampleUrl = `${location.origin}${location.pathname.replace(/index\.html$/, '')}card.html?c=7K9M2P`;
+      document.getElementById('emailPreviewSubject').textContent = `主题：${state.toLine || '祝你生日快乐'} · 零点生日惊喜已送达`;
+      emailPreviewFrame.srcdoc = buildEmailPreviewHtml({ ...state, cardUrl: sampleUrl });
+      emailPreviewModal.classList.add('show');
+    });
+    document.getElementById('closeEmailPreviewBtn').addEventListener('click', () => {
+      emailPreviewModal.classList.remove('show');
+    });
+
+    document.getElementById('sendTestEmailBtn').addEventListener('click', async () => {
+      const em = document.getElementById('inEmail').value.trim();
+      if (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+        showToast('请先输入一个有效的接收邮箱（如 QQ 邮箱）');
+        return;
+      }
+      const btn = document.getElementById('sendTestEmailBtn');
+      const hint = document.getElementById('emailTestHint');
+      btn.disabled = true;
+      btn.textContent = '正在发送测试邮件…';
+      const sampleUrl = `${location.origin}${location.pathname.replace(/index\.html$/, '')}card.html?preview=1`;
+      const res = await sendTestBirthdayEmail({ email: em, payload: state, cardUrl: sampleUrl });
+      btn.disabled = false;
+      btn.textContent = '✉ 立即发测试邮件到该邮箱';
+      hint.textContent = res.message || (res.ok ? `已发送至 ${em}` : '发送未成功');
+      hint.style.color = res.ok ? '#1E4435' : '#A53B46';
+      showToast(res.ok ? `测试邮件已发至 ${em}！` : (res.message || '请先配置 EdgeOne 邮件密钥'));
+      if (!res.ok) {
+        // Also open the exact visual preview so user immediately sees what the email looks like!
+        document.getElementById('emailPreviewSubject').textContent = `主题：${state.toLine || '祝你生日快乐'} · 零点生日惊喜已送达`;
+        emailPreviewFrame.srcdoc = buildEmailPreviewHtml({ ...state, cardUrl: sampleUrl });
+        emailPreviewModal.classList.add('show');
+      }
+    });
+
     const orderParam = new URLSearchParams(location.search).get('order');
     let orderValid = true;
     if (orderParam) {
       const check = verifyOrderToken(orderParam);
       if (check.ok) {
-        document.getElementById('orderStatusPill').textContent = `专属制作入口 · 有效期内 (剩余 ${check.daysLeft} 天)`;
+        document.getElementById('orderStatusPill').textContent = `专属入口 · 7天免费修改 (剩 ${check.daysLeft} 天)`;
+        loadOrderDraft(orderParam).then((draft) => {
+          if (!draft?.state) return;
+          Object.assign(state, draft.state);
+          document.getElementById('inDate').value = state.birthdayDate || defaultBday;
+          document.getElementById('inAge').value = state.age || '24';
+          document.getElementById('inTo').value = state.toLine || '';
+          document.getElementById('inTitle').value = state.title || 'Happy Birthday';
+          document.getElementById('inSubtitle').value = state.subtitle || '';
+          document.getElementById('inBody').value = state.body || '';
+          document.getElementById('letterLenHint').textContent = `已写 ${state.body.length} 字`;
+          document.getElementById('inSign').value = state.sign || '';
+          document.getElementById('inVoucher').value = state.voucherText || '';
+          document.getElementById('inCandleMode').value = state.candleMode || 'number';
+          document.getElementById('inMelody').value = state.melody || 'birthday';
+          document.getElementById('inDeliveryMode').value = state.deliveryMode || 'manual';
+          document.getElementById('emailFieldWrap').style.display = state.deliveryMode === 'midnight_email' ? 'flex' : 'none';
+          if (state.notifyEmail) document.getElementById('inEmail').value = state.notifyEmail;
+          renderThemeSwatches();
+          renderTitleStyles();
+          renderPhotoEditors();
+          syncVoiceEditorUI();
+          selectCake(state.cakeId);
+          document.getElementById('sealBtn').textContent = '✦ 保存修改并同步至原专属短链（链接不变）';
+          document.getElementById('codeQuotaNote').textContent = `已自动载入您上次制作的内容 · 7 天内可随时修改，原收礼短链 (?c=${draft.shortId}) 同步更新、永久有效`;
+          showToast('已载入您上次的作品，修改后原链接自动同步！');
+        });
       } else {
         orderValid = false;
-        document.getElementById('orderStatusPill').textContent = '制作链接已过期';
-        showToast(check.reason || '制作链接无效或已过期');
+        document.getElementById('orderStatusPill').textContent = '7天修改期已满';
+        showToast(check.reason || '该订单 7 天免费修改期已届满（成品链接永久有效）');
       }
     }
 
     document.getElementById('sealBtn').addEventListener('click', async () => {
       if (!orderValid) {
-        showToast('该制作入口链接已超过 30 天有效期，请联系客服重新获取');
+        showToast('该订单的 7 天免费修改期已届满（已生成的贺卡链接永久有效）');
         return;
       }
       if (state.deliveryMode === 'midnight_email' && !state.notifyEmail.trim()) {
@@ -1456,7 +1548,6 @@
       btn.textContent = '正在生成专属生日长卷…';
       try {
         const res = await sealCardPayload(state, orderParam || 'DIRECT');
-        // Directly transition into the pure end-to-end 8-page showcase (NO form visible!)
         location.href = res.creatorUrl;
       } catch (_) {
         btn.disabled = false;

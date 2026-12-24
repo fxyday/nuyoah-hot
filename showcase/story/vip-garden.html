@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F6F2E9" />
+  <title>纸上花园 · 永久家庭会员全套 50 册</title>
+  <style>
+    :root {
+      --bg: #F6F2E9;
+      --card: rgba(255, 253, 248, 0.94);
+      --soft: #EFE8DB;
+      --line: #E3D8C6;
+      --line-s: #CDBEA7;
+      --ink: #2E251E;
+      --muted: #7C6E60;
+      --forest: #1D4536;
+      --gold: #C29656;
+      --shadow: 0 18px 44px rgba(72, 56, 38, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .serif { font-family: Georgia, "Songti SC", "STSong", "PingFang SC", serif; font-weight: 700; }
+    .hidden { display: none !important; }
+    button, input { font-family: inherit; }
+
+    /* ===== 纯净买家端顶栏（手机 / 平板 / 电脑全端适配） ===== */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(246, 242, 233, 0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 50%; border: 1.4px solid var(--forest);
+      background: #FFFDF9; color: var(--forest); display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 15.5px; letter-spacing: .4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all .18s ease;
+    }
+    .pill.active { background: var(--forest); color: #FFFDF8; border-color: var(--forest); }
+    .lang-toggle { display: inline-flex; background: #FFFDF9; border: 1px solid var(--line-s); border-radius: 999px; padding: 2px; gap: 2px; }
+    .lang-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--ink); color: #FFFDF8; }
+    .star-pill {
+      font-size: 12px; font-weight: 800; color: #8A5D1F; background: #FFF5E2;
+      border: 1px solid rgba(194,150,86,0.45); padding: 5px 11px; border-radius: 999px;
+    }
+
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 12px 16px 40px; }
+
+    /* ===== 紧凑折叠书架栏（默认折叠，点「书架与主题」展开，不占首屏高度） ===== */
+    .shelf-bar {
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+    }
+    .shelf-summary-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(255,253,249,0.88); border: 1px solid var(--line);
+      border-radius: 16px; padding: 6px 10px; box-shadow: 0 4px 14px rgba(72,56,38,.04);
+    }
+    .shelf-toggle-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--forest); background: var(--forest); color: #FFFDF8;
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: all .16s ease;
+    }
+    .shelf-toggle-btn.open { background: #FFFDF9; color: var(--forest); }
+    .shelf-drawer {
+      background: rgba(255,253,249,0.96); border: 1px solid var(--line);
+      border-radius: 18px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 10px 26px rgba(72,56,38,.08);
+    }
+    .shelf-drawer.collapsed { display: none; }
+    .age-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .age-btn {
+      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .age-btn.active { background: var(--forest); color: #FFFDF8; border-color: var(--forest); }
+    .flip-controls { display: inline-flex; align-items: center; gap: 5px; }
+    .flip-btn {
+      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .flip-btn:hover { border-color: var(--forest); color: var(--forest); }
+    .book-counter { font-size: 11.5px; color: var(--muted); font-weight: 700; min-width: 44px; text-align: center; }
+
+    .book-strip {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px;
+      scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .book-strip::-webkit-scrollbar { height: 5px; }
+    .book-strip::-webkit-scrollbar-thumb { background: rgba(164,142,112,0.38); border-radius: 99px; }
+    .s-btn {
+      flex-shrink: 0; scroll-snap-align: start;
+      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
+      padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: all .18s ease;
+    }
+    .s-btn.active { background: var(--forest); color: #FFFDF8; border-color: var(--forest); box-shadow: 0 6px 16px rgba(29,69,54,.18); }
+
+    /* ===== 主舞台布局：平板横屏/电脑双栏 · 手机/平板竖屏单栏 ===== */
+    .book-layout {
+      display: grid; grid-template-columns: minmax(360px, 1.46fr) minmax(320px, 0.88fr); gap: 18px; align-items: start;
+    }
+    .stage-shell {
+      position: relative; width: 100%; height: min(74dvh, 630px); min-height: 410px;
+      background: #F6F2E9; border: 1px solid var(--line); border-radius: 26px; overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    #popupBookCanvasHost { width: 100%; height: 100%; touch-action: none; }
+
+    .stage-brand-overlay {
+      position: absolute; top: 14px; left: 16px; z-index: 4; pointer-events: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .stage-brand-overlay .mini-ico {
+      width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(46,37,30,0.28);
+      display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--forest);
+      background: rgba(255,253,248,0.8); font-weight: 700;
+    }
+    .stage-brand-overlay strong { display: block; font-size: 12.5px; color: #3D332B; }
+    .stage-brand-overlay span { display: block; font-size: 10.5px; color: #7C6E60; }
+
+    .stage-gesture-hint {
+      position: absolute; left: 14px; bottom: 16px; z-index: 4; pointer-events: none;
+      background: rgba(255,253,248,0.82); backdrop-filter: blur(8px);
+      border: 1px solid rgba(205,190,167,0.55); border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; color: #6B5D4F; font-weight: 600;
+    }
+
+    .stage-hud-pill {
+      position: absolute; right: 14px; bottom: 14px; z-index: 5;
+      display: flex; gap: 4px; padding: 5px 7px; border-radius: 999px;
+      background: rgba(255, 253, 248, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid rgba(205, 190, 167, 0.65); box-shadow: 0 8px 22px rgba(72,56,38,.10);
+    }
+    .hud-mini {
+      border: none; background: transparent; color: var(--ink);
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .hud-mini:hover, .hud-mini.on { background: var(--forest); color: #FFFDF8; }
+
+    .side-col { display: flex; flex-direction: column; gap: 14px; }
+    .panel-card {
+      background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--line);
+      border-radius: 22px; padding: 16px; box-shadow: var(--shadow);
+    }
+    .panel-kicker { font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 1.8px; color: var(--gold); font-weight: 800; }
+
+    /* ===== Montessori 3D 物件点读与完整拼写实验室 ===== */
+    .spell-lab-card { padding: 15px 16px; background: #FFFFFF; border: 1px solid rgba(194,150,86,0.34); }
+    .spell-kicker-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .spell-kicker { font-size: 11px; letter-spacing: 1.3px; color: var(--gold); font-family: Georgia, serif; font-weight: 700; }
+    .spell-hint-badge { font-size: 10.5px; color: #5D5348; background: #FAF6EE; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+    .spell-obj-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .spell-obj-pill {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-s); background: #FAF7F0;
+      color: #4A4036; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all .16s ease;
+    }
+    .spell-obj-pill.active { background: var(--forest); color: #FFFDF8; border-color: var(--forest); box-shadow: 0 3px 10px rgba(29,69,54,0.18); }
+    .spell-obj-pill.mastered:not(.active) { background: #EEF6F0; border-color: #6CA57B; color: #1D4536; }
+
+    .spell-focus-head {
+      background: #FAF7F1; border: 1px solid rgba(194,150,86,0.25); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 9px; margin-bottom: 10px;
+    }
+    .spell-word-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .spell-word-title { font-size: 18px; color: var(--ink); font-family: Georgia, "Noto Serif SC", serif; }
+    .spell-pinyin { font-size: 12.5px; color: #8F6836; font-weight: 600; background: #FFF8EA; padding: 1px 7px; border-radius: 999px; border: 1px solid rgba(194,150,86,0.28); }
+    .spell-master-tag { font-size: 10.5px; color: #1D4536; background: #E3F3E7; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+    .spell-word-desc { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.55; }
+
+    .spell-audio-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .spell-lang-switch { display: inline-flex; gap: 4px; background: #FFFFFF; padding: 3px; border-radius: 999px; border: 1px solid var(--line); }
+    .spell-lang-btn {
+      padding: 5px 11px; border: none; border-radius: 999px; background: transparent;
+      color: #5D5348; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .spell-lang-btn.active { background: var(--forest); color: #FFFDF8; }
+    .spell-speak-btns { display: inline-flex; gap: 6px; }
+    .spell-audio-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-s); background: #FFFFFF;
+      color: #3D342C; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .spell-audio-btn.primary { background: #1D4536; color: #FFFDF8; border-color: #1D4536; }
+
+    .spell-pad {
+      background: #FFFDF9; border: 1px dashed rgba(164,132,84,0.44); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .spell-pad-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: #3D342C; gap: 6px; flex-wrap: wrap; }
+    .spell-pad-sub { font-size: 11px; font-weight: 500; color: var(--muted); }
+    .spell-slots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; padding: 4px 0; }
+    .spell-word-group { display: inline-flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+    .spell-word-gap { width: 14px; height: 2px; border-radius: 2px; background: rgba(194,150,86,0.35); margin: 0 2px; }
+    .spell-slot {
+      min-width: 36px; height: 38px; padding: 0 8px; border-radius: 10px;
+      border: 1.5px dashed #C7B28E; background: #FAF6EE; color: #241D17;
+      font-size: 15.5px; font-weight: 700; cursor: pointer; transition: all .15s ease;
+    }
+    .spell-slot.cursor { border-color: #1D4536; background: #F1F8F3; box-shadow: 0 0 0 2px rgba(29,69,54,0.12); }
+    .spell-slot.filled { border-style: solid; border-color: #B48A4E; background: #FFFDF8; }
+    .spell-slots.ok .spell-slot.filled { border-color: #3C8D5B; background: #EAF8EE; color: #1A5634; }
+    .spell-slots.shake { animation: spellShake .36s ease; }
+    @keyframes spellShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 50%{transform:translateX(5px)} 75%{transform:translateX(-3px)} }
+
+    .spell-bank { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+    .spell-tile {
+      min-width: 38px; height: 38px; padding: 0 10px; border-radius: 10px;
+      border: 1px solid rgba(194,150,86,0.45); background: #FFFFFF; color: #2B231C;
+      font-size: 15.5px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 0 rgba(194,150,86,0.34);
+    }
+    .spell-tile.used { opacity: 0.28; box-shadow: none; cursor: default; }
+
+    .spell-tools { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; }
+    .spell-tool-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-s); background: #FAF6EE;
+      color: #4B4035; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .spell-tool-btn.check { background: #C29656; border-color: #C29656; color: #FFFDF8; }
+    .spell-feedback { border-radius: 11px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; text-align: center; line-height: 1.5; }
+    .spell-feedback.ok { background: #E9F7ED; color: #195836; border: 1px solid #82C496; }
+    .spell-feedback.err { background: #FFF5E6; color: #9A5518; border: 1px solid #E5B777; }
+    .spell-feedback.hint { background: #F2F6FA; color: #2D5578; border: 1px solid #A8C6DC; }
+
+    /* ===== 儿童记忆力寻宝卡 ===== */
+    .mem-banner {
+      background: #F4EFE4; border: 1px dashed var(--gold); border-radius: 14px; padding: 11px 12px;
+      font-size: 12.5px; color: var(--ink); margin: 9px 0; min-height: 48px;
+    }
+    .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-forest {
+      flex: 1; border: none; background: var(--forest); color: #FFFDF8;
+      padding: 10px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-warm {
+      border: 1px solid var(--line-s); background: #FFFDF8; color: var(--ink);
+      padding: 10px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+
+    /* ===== 宝宝自律花园 ===== */
+    .garden-panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 22px;
+      box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    }
+    .habit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .habit-card {
+      background: #FAF5EC; border: 1.5px solid var(--line); border-radius: 16px; padding: 13px 10px;
+      text-align: center; cursor: pointer; transition: all .2s ease;
+    }
+    .habit-card.done { background: #ECF7EE; border-color: #63A672; }
+    .garden-stage {
+      background: linear-gradient(180deg, #EAF6FF 0%, #F7FCEB 62%, #D7ECC2 100%);
+      border: 2px solid #CDE0B8; border-radius: 22px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+    }
+
+    .toast {
+      position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+      background: var(--forest); color: #FFFDF8; padding: 9px 16px; border-radius: 14px;
+      font-size: 12.5px; font-weight: 600; z-index: 95; max-width: calc(100vw - 28px);
+      text-align: center; line-height: 1.45; box-shadow: 0 10px 28px rgba(29,69,54,0.28);
+    }
+
+    /* ===== 平板竖屏 & 手机响应式断点 ===== */
+    @media (max-width: 980px) {
+      .book-layout, .garden-panel { grid-template-columns: 1fr; }
+      .stage-shell { height: 50dvh; min-height: 360px; max-height: 520px; }
+    }
+    @media (max-width: 600px) {
+      .topbar { padding: calc(7px + env(safe-area-inset-top, 0px)) 12px 7px; gap: 6px; }
+      .brand-mark { width: 28px; height: 28px; font-size: 14px; }
+      .brand h1 { font-size: 14px; }
+      .brand p { display: none; }
+      .pill, .star-pill, .pa-upd-btn { padding: 4px 9px !important; font-size: 11.5px !important; }
+      .lang-btn { padding: 3px 8px; font-size: 11px; }
+      .wrap { padding: 8px 12px 34px; }
+      .stage-shell { height: 50dvh; min-height: 360px; border-radius: 20px; }
+      .stage-gesture-hint { display: none; }
+      .spell-slot, .spell-tile { min-width: 34px; height: 36px; font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">纸</div>
+      <div style="min-width:0;">
+        <h1 class="serif">纸上花园 · 3D 立体双语绘本</h1>
+        <p id="packSubtitle">手机 · 平板 · 电脑全端免安装畅读</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="lang-toggle" title="切换体验站 / VIP站 / 管理端">
+        <a href="./index.html" class="lang-btn" style="text-decoration:none;display:inline-flex;align-items:center;">📖 体验端</a>
+        <a href="./vip-garden.html" class="lang-btn active" style="text-decoration:none;display:inline-flex;align-items:center;">👑 VIP端</a>
+        <a href="./boss.html" class="lang-btn" style="text-decoration:none;display:inline-flex;align-items:center;">🔑 管理端</a>
+      </div>
+      <div class="lang-toggle" id="langTabs"></div>
+      <button type="button" class="pill" id="passStatusBtn" style="background:#FFF6E5;border-color:rgba(194,150,86,.5);color:#8A5D1F;">免费试玩 3 册 · 解锁</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 模式一：纯净 3D 立体双语绘本馆 -->
+    <section id="bookModeSection">
+      <div class="shelf-bar">
+        <div class="shelf-summary-bar">
+          <button type="button" class="shelf-toggle-btn" id="shelfToggleBtn" aria-expanded="false">
+            <span id="shelfToggleLabel">书架 · 全部主题 (50)</span>
+            <span id="shelfChevron">▾</span>
+          </button>
+          <div class="flip-controls">
+            <button type="button" class="flip-btn" id="prevBookBtn">← 上一册</button>
+            <span class="book-counter" id="bookCounter">1 / 50</span>
+            <button type="button" class="flip-btn" id="nextBookBtn">下一册 →</button>
+          </div>
+        </div>
+        <div class="shelf-drawer collapsed" id="shelfDrawer">
+          <div class="age-pills" id="ageTabs"></div>
+          <div class="book-strip" id="seriesTabs"></div>
+        </div>
+      </div>
+
+      <div class="book-layout">
+        <div class="stage-shell">
+          <div class="stage-brand-overlay">
+            <div class="mini-ico" id="stageMiniIco">01</div>
+            <div>
+              <strong id="stageSeriesName">01 · 雕花八音盒旋转木马</strong>
+              <span id="stageSeriesSub">点击 3D 小物件即可中英点读</span>
+            </div>
+          </div>
+
+          <div id="popupBookCanvasHost"></div>
+
+          <div class="stage-gesture-hint">单指旋转 · 双指缩放 · 轻点物件发声</div>
+
+          <div class="stage-hud-pill">
+            <button type="button" class="hud-mini" id="hudOrbitBtn">环视</button>
+            <button type="button" class="hud-mini" id="hudResetBtn">重置</button>
+            <button type="button" class="hud-mini" id="hudFoldBtn">合上</button>
+            <button type="button" class="hud-mini" id="hudPhotoBtn">存照片</button>
+            <button type="button" class="hud-mini" id="hudSnapBtn">存3D动图</button>
+          </div>
+        </div>
+
+        <aside class="side-col">
+          <!-- 核心 1：3D 独立物件点击点读 + 完整词中英拼写记忆实验室 -->
+          <div class="panel-card spell-lab-card" id="spellingLabMount"></div>
+
+          <!-- 核心 2：儿童记忆力寻宝小游戏 -->
+          <div class="panel-card">
+            <div class="panel-kicker">MEMORY PLAY · 互动寻宝游戏</div>
+            <div class="mem-banner" id="memBanner">
+              听语音在 3D 书页里找出对应小物件，或挑战「3 步顺序记忆」锻炼宝宝专注力！
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn-forest" id="startFindGameBtn">听音寻宝</button>
+              <button type="button" class="btn-warm" id="startSeqGameBtn">3 步顺序记忆</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { mountPopupBook3D } from './js/popupBook3d.js?v=20261224v11';
+    import { STORY_SERIES, STORY_CATEGORIES, FREE_STORY_IDS, LANG_META } from './js/storyData.js?v=20261224v11';
+    import { createSpellingLab } from './js/spellingLab.js?v=20261224v11';
+    import { createBilingualSpeaker } from './js/speechHelper.js?v=20261224v11';
+    import { record3DOrbitGif } from './js/gifRecorder.js?v=20261224v11';
+    import { mountFeedbackWidget, mountUpdatesBell } from './shared/membership.js?v=20261224v11';
+    import { getSavedVipSession, refreshVipSession, formatVipBadgeText, openVipOnboardingModal, openVipMemberCenterModal } from './shared/vipFamily.js?v=20261224v11';
+
+    document.getElementById('packSubtitle').textContent = '六大主题 50 册典藏双语绘本 · 手机/平板/电脑免安装直开';
+
+    // 将 3 册永久免费试玩绘本（八音盒旋转木马 / 红砖拱门壁炉 / 红瓦纸上花园）排在最前面，打开即可直接试玩！
+    const freeFirst = FREE_STORY_IDS.map(id => STORY_SERIES.find(b => b.id === id)).filter(Boolean);
+    const restBooks = STORY_SERIES.filter(b => !FREE_STORY_IDS.includes(b.id));
+    const AVAILABLE_BOOKS = [...freeFirst, ...restBooks];
+
+    const STARS_KEY = 'popup_story_stars_v2';
+    let stars = Number(localStorage.getItem(STARS_KEY) || 0);
+    let curCatFilter = 'all';
+    let curBookIdx = 0; // 默认直开免费第 1 册：雕花八音盒旋转木马
+    let curLang = 'zh';
+    let audioCtx = null;
+
+    let memMode = 'idle';
+    let findTargetId = '';
+    let seqTargets = [];
+    let seqStep = 0;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(window.__pt); window.__pt = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function playChime(freq = 523.3) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.32);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.34);
+      } catch {}
+    }
+
+    const speaker = createBilingualSpeaker(LANG_META);
+    function speakWarm(text, langKey = curLang, onEnd = null, opts = {}) {
+      speaker.speak(text, langKey, onEnd, opts);
+    }
+
+    function addStar(n = 1) {
+      stars += n;
+      localStorage.setItem(STARS_KEY, String(stars));
+    }
+
+    function getFilteredList() {
+      if (curCatFilter === 'all') return AVAILABLE_BOOKS;
+      return AVAILABLE_BOOKS.filter(b => b.category === curCatFilter);
+    }
+
+    const book3d = mountPopupBook3D(document.getElementById('popupBookCanvasHost'), {
+      sceneId: AVAILABLE_BOOKS[0].id,
+      pageText: AVAILABLE_BOOKS[0].pageText,
+      onObjectClick: handle3DObjectClick
+    });
+    window.__paBook3d = book3d;
+
+    const spellingLab = createSpellingLab({
+      mountEl: document.getElementById('spellingLabMount'),
+      speak: (text, lang, opts) => speakWarm(text, lang, null, opts),
+      playTone: (freq) => playChime(freq),
+      onSelectObject: (objId) => book3d.pulseObject(objId),
+      onLangChange: (lang) => {
+        if (lang !== curLang) {
+          curLang = lang;
+          renderAllUI({ keepSpellObj: true });
+        }
+      },
+      onMastered: ({ objId, target, isNew }) => {
+        book3d.pulseObject(objId);
+        if (isNew) {
+          addStar(1);
+          showToast(`太棒啦！学会完整拼写「${target}」！`);
+        }
+      }
+    });
+
+    function handle3DObjectClick(objId) {
+      const series = AVAILABLE_BOOKS[curBookIdx];
+      let resolvedId = series.objects[objId] ? objId : Object.keys(series.objects)[0];
+      const obj = series.objects[resolvedId];
+      if (!obj) return;
+      const copy = obj[curLang] || obj.zh;
+      spellingLab.selectObject(resolvedId, { autoSpeak: false });
+      playChime(587);
+
+      if (memMode === 'find') {
+        if (resolvedId === findTargetId) {
+          addStar(1);
+          playChime(659); setTimeout(() => playChime(880), 140);
+          const okTxt = curLang === 'zh'
+            ? `太棒啦！你找到了${copy.word}！记忆力真厉害！`
+            : `Great job! You found ${copy.word}!`;
+          document.getElementById('memBanner').innerHTML = `<strong>${okTxt}</strong>`;
+          speakWarm(okTxt, curLang);
+          memMode = 'idle';
+        } else {
+          const retryTxt = curLang === 'zh'
+            ? `这是${copy.word}哦，继续加油，转一转找刚才念的宝贝吧！`
+            : `That is ${copy.word}. Keep looking!`;
+          document.getElementById('memBanner').textContent = retryTxt;
+          speakWarm(retryTxt, curLang);
+        }
+        return;
+      }
+
+      if (memMode === 'sequence') {
+        const expected = seqTargets[seqStep];
+        if (resolvedId === expected) {
+          seqStep++;
+          playChime(523 + seqStep * 120);
+          if (seqStep >= seqTargets.length) {
+            addStar(2);
+            const winTxt = curLang === 'zh' ? '太棒啦！全部按顺序记对啦，真厉害！' : 'Awesome memory! All steps in order!';
+            document.getElementById('memBanner').innerHTML = `<strong>${winTxt}</strong>`;
+            speakWarm(winTxt, curLang);
+            memMode = 'idle';
+          } else {
+            document.getElementById('memBanner').textContent = `对了第 ${seqStep} 步（${copy.word}）！继续点第 ${seqStep + 1} 个宝贝～`;
+            speakWarm(copy.word, curLang);
+          }
+        } else {
+          const missTxt = curLang === 'zh' ? `点到${copy.word}啦，继续加油，再试一次吧！` : `That's ${copy.word}. Keep going!`;
+          document.getElementById('memBanner').textContent = missTxt;
+          speakWarm(missTxt, curLang);
+          memMode = 'idle';
+        }
+        return;
+      }
+
+      speakWarm(copy.word, curLang);
+    }
+
+    function isBookUnlocked(realIdx) {
+      if (realIdx < 3) return true;
+      return Boolean(getSavedVipSession());
+    }
+
+    function updatePassStatusBtn() {
+      const btn = document.getElementById('passStatusBtn');
+      if (!btn) return;
+      const vip = getSavedVipSession();
+      if (vip) {
+        btn.style.background = '#E9F6ED';
+        btn.style.borderColor = '#74B586';
+        btn.style.color = '#1D4536';
+        btn.textContent = formatVipBadgeText(vip);
+      } else {
+        btn.style.background = '#FFF6E5';
+        btn.style.borderColor = 'rgba(194,150,86,.5)';
+        btn.style.color = '#8A5D1F';
+        btn.textContent = '👑 开通/登录永久会员';
+      }
+    }
+
+    const shelfDrawer = document.getElementById('shelfDrawer');
+    const shelfToggleBtn = document.getElementById('shelfToggleBtn');
+    const shelfChevron = document.getElementById('shelfChevron');
+    function setShelfOpen(open) {
+      shelfDrawer.classList.toggle('collapsed', !open);
+      shelfToggleBtn.classList.toggle('open', open);
+      shelfToggleBtn.setAttribute('aria-expanded', String(open));
+      shelfChevron.textContent = open ? '▴' : '▾';
+    }
+    shelfToggleBtn.addEventListener('click', () => {
+      setShelfOpen(shelfDrawer.classList.contains('collapsed'));
+    });
+
+    let fbWidget = null;
+
+    function openBookByIdx(idx) {
+      if (idx < 0 || idx >= AVAILABLE_BOOKS.length) return;
+      if (!isBookUnlocked(idx)) {
+        const book = AVAILABLE_BOOKS[idx];
+        const lockedTitle = (book.meta[curLang] || book.meta.zh).name;
+        openVipOnboardingModal({ onReady: () => { updatePassStatusBtn(); openBookByIdx(idx); showToast("永久会员已开通！点右上角可修改昵称及复制家庭邀请码～"); } });
+        return;
+      }
+      curBookIdx = idx;
+      memMode = 'idle';
+      const s = AVAILABLE_BOOKS[curBookIdx];
+      book3d.loadScene(s.id, s.pageText);
+      renderAllUI();
+      fbWidget?.refresh?.();
+      playChime(523);
+    }
+
+    function renderAllUI(opts = {}) {
+      const s = AVAILABLE_BOOKS[curBookIdx];
+      const m = s.meta[curLang] || s.meta.zh;
+      document.getElementById('stageMiniIco').textContent = String(curBookIdx + 1).padStart(2, '0');
+      document.getElementById('stageSeriesName').textContent = m.name;
+      document.getElementById('stageSeriesSub').textContent = curLang === 'zh' ? '轻点 3D 物件即朗读与拼写' : 'Tap any 3D object to listen & spell';
+      document.getElementById('bookCounter').textContent = `${curBookIdx + 1} / ${AVAILABLE_BOOKS.length}`;
+
+      if (opts.keepSpellObj) spellingLab.setLang(curLang, { autoSpeak: false, notifyParent: false });
+      else spellingLab.loadSeries(s, curLang);
+
+      // 语言切换（仅中文 / English）
+      const langBox = document.getElementById('langTabs');
+      langBox.innerHTML = '';
+      Object.entries(LANG_META).forEach(([k, v]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lang-btn' + (k === curLang ? ' active' : '');
+        b.textContent = v.label;
+        b.addEventListener('click', () => { curLang = k; renderAllUI({ keepSpellObj: true }); });
+        langBox.appendChild(b);
+      });
+
+      // 六大主题分类筛选（折叠书架内）
+      const curCatObj = STORY_CATEGORIES.find(c => c.key === curCatFilter) || STORY_CATEGORIES[0];
+      const lblEl = document.getElementById('shelfToggleLabel');
+      if (lblEl) lblEl.textContent = `书架 · ${curCatObj.label}`;
+      const ageBox = document.getElementById('ageTabs');
+      ageBox.innerHTML = '';
+      STORY_CATEGORIES.forEach(c => {
+        const cb = document.createElement('button');
+        cb.type = 'button';
+        cb.className = 'age-btn' + (c.key === curCatFilter ? ' active' : '');
+        cb.textContent = c.label;
+        cb.addEventListener('click', () => {
+          curCatFilter = c.key;
+          const list = getFilteredList();
+          const firstUnlocked = list.find(b => isBookUnlocked(AVAILABLE_BOOKS.indexOf(b)));
+          if (firstUnlocked && !list.includes(AVAILABLE_BOOKS[curBookIdx])) {
+            openBookByIdx(AVAILABLE_BOOKS.indexOf(firstUnlocked));
+          } else {
+            renderAllUI({ keepSpellObj: true });
+          }
+        });
+        ageBox.appendChild(cb);
+      });
+
+      // 横滑书架
+      const strip = document.getElementById('seriesTabs');
+      strip.innerHTML = '';
+      const visibleList = getFilteredList();
+      visibleList.forEach(book => {
+        const realIdx = AVAILABLE_BOOKS.indexOf(book);
+        const unlocked = isBookUnlocked(realIdx);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 's-btn' + (realIdx === curBookIdx ? ' active' : '');
+        const label = (book.meta[curLang] || book.meta.zh).name;
+        btn.textContent = unlocked ? label : `🔒 ${label}`;
+        if (!unlocked) btn.style.opacity = '0.78';
+        btn.addEventListener('click', () => {
+          openBookByIdx(realIdx);
+        });
+        strip.appendChild(btn);
+        if (realIdx === curBookIdx && !shelfDrawer.classList.contains('collapsed')) {
+          requestAnimationFrame(() => btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }));
+        }
+      });
+      updatePassStatusBtn();
+    }
+
+    document.getElementById('prevBookBtn').addEventListener('click', () => {
+      const list = getFilteredList();
+      const pos = list.indexOf(AVAILABLE_BOOKS[curBookIdx]);
+      const nextPos = (pos - 1 + list.length) % list.length;
+      openBookByIdx(AVAILABLE_BOOKS.indexOf(list[nextPos]));
+    });
+    document.getElementById('nextBookBtn').addEventListener('click', () => {
+      const list = getFilteredList();
+      const pos = list.indexOf(AVAILABLE_BOOKS[curBookIdx]);
+      const nextPos = (pos + 1) % list.length;
+      openBookByIdx(AVAILABLE_BOOKS.indexOf(list[nextPos]));
+    });
+
+    document.getElementById('startFindGameBtn').addEventListener('click', () => {
+      const s = AVAILABLE_BOOKS[curBookIdx];
+      const ids = Object.keys(s.objects);
+      findTargetId = ids[Math.floor(Math.random() * ids.length)];
+      const word = (s.objects[findTargetId][curLang] || s.objects[findTargetId].zh).word;
+      memMode = 'find';
+      const prompt = curLang === 'zh'
+        ? `请旋转 3D 书本，找到并点击「${word}」！`
+        : `Can you find and tap ${word}?`;
+      document.getElementById('memBanner').innerHTML = `<strong>${prompt}</strong>`;
+      speakWarm(prompt, curLang);
+    });
+
+    document.getElementById('startSeqGameBtn').addEventListener('click', () => {
+      const s = AVAILABLE_BOOKS[curBookIdx];
+      const ids = Object.keys(s.objects).sort(() => Math.random() - 0.5).slice(0, Math.min(3, Object.keys(s.objects).length));
+      seqTargets = ids; seqStep = 0; memMode = 'idle';
+      const words = ids.map(id => (s.objects[id][curLang] || s.objects[id].zh).word);
+      document.getElementById('memBanner').innerHTML = `<strong>仔细看依次跳起的 ${ids.length} 个小宝贝，记住顺序哦！</strong>`;
+      ids.forEach((id, i) => {
+        setTimeout(() => {
+          book3d.pulseObject(id);
+          playChime(440 + i * 110);
+          speakWarm(words[i], curLang);
+          document.getElementById('memBanner').innerHTML = `第 ${i + 1} 个：<strong>${words[i]}</strong>`;
+          if (i === ids.length - 1) {
+            setTimeout(() => {
+              memMode = 'sequence';
+              document.getElementById('memBanner').innerHTML = `<strong>轮到你啦！按刚刚的顺序在 3D 书页里依次点击它们！</strong>`;
+            }, 1300);
+          }
+        }, i * 1500);
+      });
+    });
+
+    document.getElementById('hudOrbitBtn').addEventListener('click', (e) => {
+      e.currentTarget.classList.toggle('on', book3d.toggleOrbit());
+    });
+    document.getElementById('hudResetBtn').addEventListener('click', () => book3d.resetView());
+    document.getElementById('hudFoldBtn').addEventListener('click', (e) => {
+      const closed = book3d.toggleFold();
+      e.currentTarget.textContent = closed ? '展开' : '合上';
+      playChime(closed ? 392 : 659);
+    });
+    document.getElementById('hudPhotoBtn').addEventListener('click', () => {
+      const s = AVAILABLE_BOOKS[curBookIdx];
+      const title = (s.meta[curLang] || s.meta.zh).name;
+      const dataUrl = book3d.snapshotDataUrl();
+      const safeName = String(title || s.id).replace(/[^\u4e00-\u9fa5a-zA-Z0-9_-]/g, '').slice(0, 24);
+      const old = document.getElementById('paPhotoModal');
+      if (old) old.remove();
+      const bg = document.createElement('div');
+      bg.id = 'paPhotoModal';
+      bg.style.cssText = 'position:fixed;inset:0;background:rgba(28,22,17,.56);backdrop-filter:blur(8px);z-index:9995;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,"PingFang SC",sans-serif;';
+      bg.innerHTML = `
+        <div style="background:#FFFDF9;border:1px solid #E3D8C6;border-radius:22px;max-width:440px;width:100%;padding:20px 18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.22);position:relative;">
+          <button type="button" id="paPhotoClose" style="position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid #DDD1BE;background:#FAF6EE;color:#5D5348;cursor:pointer;font-size:16px;font-weight:700;">×</button>
+          <div style="font-size:11px;letter-spacing:1.6px;color:#B88B4A;font-weight:800;font-family:Georgia,serif;">3D POP-UP SNAPSHOT</div>
+          <h3 style="font-size:17px;color:#1D4536;margin:4px 0 10px;font-family:Georgia,'Songti SC',serif;">高清 3D 照片已生成</h3>
+          <img src="${dataUrl}" alt="${title}" style="width:100%;border-radius:14px;border:1px solid #E5DAC8;display:block;margin-bottom:10px;" />
+          <p style="font-size:12px;color:#6E6256;margin-bottom:12px;line-height:1.5;">电脑/安卓可直接点击下方下载；苹果手机或微信内，<b>长按上方图片即可保存到相册</b>～</p>
+          <a href="${dataUrl}" download="纸上花园_${safeName}.png" style="display:inline-block;width:100%;background:#1D4536;color:#FFFDF8;text-decoration:none;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:700;">保存高清照片 (.png)</a>
+        </div>
+      `;
+      document.body.appendChild(bg);
+      bg.querySelector('#paPhotoClose').addEventListener('click', () => bg.remove());
+      bg.addEventListener('click', (ev) => { if (ev.target === bg) bg.remove(); });
+      showToast('高清 3D 照片已生成！');
+    });
+
+    let isRecordingGif = false;
+    document.getElementById('hudSnapBtn').addEventListener('click', async (e) => {
+      if (isRecordingGif) return;
+      isRecordingGif = true;
+      const btn = e.currentTarget;
+      const origLabel = btn.textContent;
+      btn.textContent = '录制中 0%';
+      try {
+        const s = AVAILABLE_BOOKS[curBookIdx];
+        const title = (s.meta[curLang] || s.meta.zh).name;
+        await record3DOrbitGif(book3d, title, (pct) => {
+          btn.textContent = pct < 92 ? `录制 ${pct}%` : '合成中…';
+        });
+        showToast('360° 3D 立体旋转动图已生成！');
+      } catch {
+        const a = document.createElement('a');
+        a.download = `3D立体绘本_${AVAILABLE_BOOKS[curBookIdx].id}.png`;
+        a.href = book3d.snapshotDataUrl();
+        a.click();
+        showToast('3D 高清图已保存！');
+      } finally {
+        btn.textContent = origLabel;
+        isRecordingGif = false;
+      }
+    });
+
+    document.getElementById('passStatusBtn')?.addEventListener('click', () => {
+      if (getSavedVipSession()) {
+        openVipMemberCenterModal({
+          onUpdated: () => { updatePassStatusBtn(); renderAllUI({ keepSpellObj: true }); },
+          onToast: (m) => showToast(m)
+        });
+      } else {
+        openVipOnboardingModal({ onReady: () => { updatePassStatusBtn(); renderAllUI({ keepSpellObj: true }); showToast("永久会员已开通！点右上角可查看并分享家庭邀请码～"); } });
+      }
+    });
+
+    renderAllUI();
+    mountUpdatesBell(document.querySelector('.top-actions'), './');
+    fbWidget = mountFeedbackWidget({
+      getItemKey: () => `story:${AVAILABLE_BOOKS[curBookIdx]?.id || '0'}`,
+      getItemLabel: () => AVAILABLE_BOOKS[curBookIdx]?.meta?.zh?.name || '3D 立体绘本'
+    });
+    const urlInvite = (new URLSearchParams(location.search).get('invite') || '').trim().toUpperCase();
+    const curVip = getSavedVipSession();
+    if (!curVip || (urlInvite && curVip.role !== 'owner' && curVip.inviteCode !== urlInvite)) {
+      openVipOnboardingModal({
+        prefillInvite: urlInvite,
+        onReady: (sess) => {
+          updatePassStatusBtn();
+          renderAllUI({ keepSpellObj: true });
+          showToast(sess.role === 'owner'
+            ? '永久会员已开通！点击右上角「会员徽章」可修改昵称及复制家庭邀请码～'
+            : '已成功绑定加入家庭永久会员，全部 50 册畅读已解锁！');
+        }
+      });
+    } else {
+      refreshVipSession().then(() => {
+        updatePassStatusBtn();
+        renderAllUI({ keepSpellObj: true });
+      });
+    }
+  </script>
+</body>
+</html>

@@ -318,8 +318,9 @@
       </div>
     </div>
     <div class="top-actions">
-      <div class="lang-toggle" title="切换用户端 / 管理端">
-        <a href="./index.html" class="lang-btn active" style="text-decoration:none;display:inline-flex;align-items:center;">📖 用户端</a>
+      <div class="lang-toggle" title="切换体验站 / VIP站 / 管理端">
+        <a href="./index.html" class="lang-btn active" style="text-decoration:none;display:inline-flex;align-items:center;">📖 体验端</a>
+        <a href="./vip-garden.html" class="lang-btn" style="text-decoration:none;display:inline-flex;align-items:center;">👑 VIP端</a>
         <a href="./boss.html" class="lang-btn" style="text-decoration:none;display:inline-flex;align-items:center;">🔑 管理端</a>
       </div>
       <div class="lang-toggle" id="langTabs"></div>
@@ -394,12 +395,13 @@
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-    import { mountPopupBook3D } from './js/popupBook3d.js?v=20261222v10';
-    import { STORY_SERIES, STORY_CATEGORIES, FREE_STORY_IDS, LANG_META } from './js/storyData.js?v=20261222v10';
-    import { createSpellingLab } from './js/spellingLab.js?v=20261222v10';
-    import { createBilingualSpeaker } from './js/speechHelper.js?v=20261222v10';
-    import { record3DOrbitGif } from './js/gifRecorder.js?v=20261222v10';
-    import { syncServerTime, getPassStatus, canAccessItem, openUnlockModal, mountFeedbackWidget, mountUpdatesBell } from './shared/membership.js?v=20261222v10';
+    import { mountPopupBook3D } from './js/popupBook3d.js?v=20261224v11';
+    import { STORY_SERIES, STORY_CATEGORIES, FREE_STORY_IDS, LANG_META } from './js/storyData.js?v=20261224v11';
+    import { createSpellingLab } from './js/spellingLab.js?v=20261224v11';
+    import { createBilingualSpeaker } from './js/speechHelper.js?v=20261224v11';
+    import { record3DOrbitGif } from './js/gifRecorder.js?v=20261224v11';
+    import { mountFeedbackWidget, mountUpdatesBell } from './shared/membership.js?v=20261224v11';
+    import { getSavedVipSession, refreshVipSession, formatVipBadgeText, openFreeTrialGuideModal, openVipMemberCenterModal } from './shared/vipFamily.js?v=20261224v11';
 
     document.getElementById('packSubtitle').textContent = '六大主题 50 册典藏双语绘本 · 手机/平板/电脑免安装直开';
 
@@ -538,30 +540,24 @@
     }
 
     function isBookUnlocked(realIdx) {
-      const book = AVAILABLE_BOOKS[realIdx];
-      return canAccessItem('story', realIdx, book?.ageTier, `story:${book?.id}`);
+      if (realIdx < 3) return true;
+      return Boolean(getSavedVipSession());
     }
 
     function updatePassStatusBtn() {
       const btn = document.getElementById('passStatusBtn');
       if (!btn) return;
-      const st = getPassStatus();
-      if (st.active && st.spec) {
+      const vip = getSavedVipSession();
+      if (vip) {
         btn.style.background = '#E9F6ED';
         btn.style.borderColor = '#74B586';
         btn.style.color = '#1D4536';
-        const fam = st.pass?.familyName ? `${st.pass.familyName} · ` : '';
-        btn.textContent = st.daysLeft === Infinity ? `${fam}${st.spec.badge}` : `${fam}${st.spec.badge} · 剩${st.daysLeft}天`;
-      } else if (st.singleCount > 0) {
-        btn.style.background = '#E9F6ED';
-        btn.style.borderColor = '#74B586';
-        btn.style.color = '#1D4536';
-        btn.textContent = `已购 ${st.singleCount} 册 · 升级全套`;
+        btn.textContent = formatVipBadgeText(vip);
       } else {
         btn.style.background = '#FFF6E5';
         btn.style.borderColor = 'rgba(194,150,86,.5)';
         btn.style.color = '#8A5D1F';
-        btn.textContent = '免费试玩 3 册 · 解锁';
+        btn.textContent = '免费试玩 3 册 · 永久全套';
       }
     }
 
@@ -585,16 +581,7 @@
       if (!isBookUnlocked(idx)) {
         const book = AVAILABLE_BOOKS[idx];
         const lockedTitle = (book.meta[curLang] || book.meta.zh).name;
-        openUnlockModal({
-          itemKey: `story:${book.id}`,
-          itemLabel: lockedTitle,
-          reason: `「${lockedTitle}」可单册 ¥2.9 买断，或开通 ¥9.9/月、¥29.9/年、¥39.9 早鸟永久买断（含后续全部上新）！`,
-          onUnlocked: () => {
-            updatePassStatusBtn();
-            if (isBookUnlocked(idx)) openBookByIdx(idx);
-            else renderAllUI({ keepSpellObj: true });
-          }
-        });
+        openFreeTrialGuideModal({ itemLabel: lockedTitle });
         return;
       }
       curBookIdx = idx;
@@ -787,12 +774,14 @@
     });
 
     document.getElementById('passStatusBtn')?.addEventListener('click', () => {
-      openUnlockModal({
-        onUnlocked: () => {
-          updatePassStatusBtn();
-          renderAllUI({ keepSpellObj: true });
-        }
-      });
+      if (getSavedVipSession()) {
+        openVipMemberCenterModal({
+          onUpdated: () => { updatePassStatusBtn(); renderAllUI({ keepSpellObj: true }); },
+          onToast: (m) => showToast(m)
+        });
+      } else {
+        openFreeTrialGuideModal();
+      }
     });
 
     renderAllUI();
@@ -801,17 +790,9 @@
       getItemKey: () => `story:${AVAILABLE_BOOKS[curBookIdx]?.id || '0'}`,
       getItemLabel: () => AVAILABLE_BOOKS[curBookIdx]?.meta?.zh?.name || '3D 立体绘本'
     });
-    syncServerTime().then(() => {
+    refreshVipSession().then(() => {
       updatePassStatusBtn();
-      if (!isBookUnlocked(curBookIdx)) {
-        curBookIdx = 0;
-        const s = AVAILABLE_BOOKS[0];
-        book3d.loadScene(s.id, s.pageText);
-        renderAllUI();
-        showToast('会员时长已到期，已自动切回前 3 册免费试用模式');
-      } else {
-        renderAllUI({ keepSpellObj: true });
-      }
+      renderAllUI({ keepSpellObj: true });
     });
   </script>
 </body>

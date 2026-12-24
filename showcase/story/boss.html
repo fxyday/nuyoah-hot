@@ -4,173 +4,133 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="方屿发码本" />
-  <title>方屿造物社 · 全端云同步发码控制台</title>
+  <meta name="apple-mobile-web-app-title" content="方屿后台" />
+  <title>方屿造物社 · 实时会员与反馈控制台</title>
   <style>
     :root{
       --bg:#F6F2E9;--card:#FFFFFF;--ink:#241D18;--muted:#786B5E;
-      --forest:#1D4536;--forest2:#2A5E4A;--gold:#B88B4A;--red:#C23B2B;--line:#E5DAC7;
+      --forest:#1D4536;--gold:#B88B4A;--red:#C23B2B;--line:#E5DAC7;
     }
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
     html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
     body{padding-bottom:68px}
     .hidden{display:none !important}
 
-    /* 密码锁屏（无密钥无法查看任何卡密与反馈） */
     .lock-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
     .lock-card{background:#FFFDF9;border:1px solid var(--line);border-radius:24px;padding:28px 22px;width:100%;max-width:400px;box-shadow:0 18px 46px rgba(48,36,24,.10);display:grid;gap:14px}
     .lock-badge{display:inline-flex;align-items:center;gap:6px;width:max-content;background:#EBF4EF;color:var(--forest);padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:800}
     .lock-card h1{font-size:21px;color:var(--forest);font-weight:900}
     .lock-card p{font-size:13px;color:var(--muted);line-height:1.6}
     .lock-input{width:100%;padding:12px 14px;border:1.5px solid #D2C3AC;border-radius:12px;font-size:15px;background:#FFF;color:var(--ink);font-family:Consolas,Menlo,monospace}
-    .lock-input:focus{outline:none;border-color:var(--forest)}
     .lock-btn{width:100%;border:none;border-radius:13px;padding:13px;background:var(--forest);color:#FFFDF8;font-size:15px;font-weight:800;cursor:pointer}
     .lock-err{font-size:12.5px;color:var(--red);font-weight:700;min-height:18px}
 
-    /* 顶部吸顶栏（手机紧凑 / 电脑宽屏居中） */
     .hdr{position:sticky;top:0;z-index:30;background:rgba(246,242,233,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
     .hdr-inner{max-width:1120px;margin:0 auto;padding:11px 14px 10px}
     .hdr-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
-    .brand-box h1{font-size:16.5px;color:var(--forest);font-weight:900;line-height:1.25}
+    .hdr h1{font-size:16.5px;color:var(--forest);font-weight:900}
     .sync-pill{display:inline-flex;align-items:center;gap:5px;margin-top:3px;font-size:11.5px;font-weight:700;color:#1D6B42}
     .sync-pill.err{color:var(--red)}
     .sync-dot{width:7px;height:7px;border-radius:50%;background:#1E9E5A;display:inline-block}
     .sync-pill.err .sync-dot{background:var(--red)}
-    .hdr-actions{display:flex;gap:6px;align-items:center}
-    .mini-btn{border:1px solid #CDBEA7;background:#FFFDF8;color:#4B4035;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-    .mini-btn:active{transform:scale(.97)}
+    .hdr-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .mini-btn{border:1px solid #CDBEA7;background:#FFFDF8;color:#4B4035;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 
-    .main-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
-    .mnav-btn{border:1.5px solid #D5C7B2;background:#FFFDF9;color:#4B4035;border-radius:12px;padding:9px 8px;font-size:13.5px;font-weight:800;cursor:pointer;transition:all .15s}
+    .main-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .mnav-btn{border:1.5px solid #D5C7B2;background:#FFFDF9;color:#4B4035;border-radius:12px;padding:9px 8px;font-size:13.5px;font-weight:800;cursor:pointer}
     .mnav-btn.on{background:var(--forest);border-color:var(--forest);color:#FFFDF8}
 
-    .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:9px}
-    .tab{border:1.5px solid #D5C7B2;background:#FFFDF9;border-radius:12px;padding:7px 4px;text-align:center;cursor:pointer;transition:all .15s}
-    .tab strong{display:block;font-size:12.5px;color:var(--ink)}
-    .tab span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;font-weight:700}
-    .tab.active{background:var(--forest);border-color:var(--forest)}
-    .tab.active strong,.tab.active span{color:#FFFDF8}
-
-    .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
-    .seg{display:inline-flex;background:#ECE5D8;border-radius:999px;padding:3px}
-    .seg button{border:none;background:transparent;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;color:#5D5348;cursor:pointer}
-    .seg button.on{background:#FFF;color:var(--forest);box-shadow:0 2px 6px rgba(0,0,0,.08)}
-
-    /* 主容器（响应式：手机 1 列，平板/电脑 2~3 列） */
     .wrap{max-width:1120px;margin:0 auto;padding:12px 14px 28px}
-    .mode-row{background:#FFFDF8;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
-    .list{display:grid;grid-template-columns:1fr;gap:10px}
-    .item{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:9px;box-shadow:0 4px 14px rgba(48,36,24,.04)}
-    .item.used{background:#F3F0EA;border-color:#DFD7C8;opacity:.72}
-    .item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-    .code-txt{font-family:Consolas,Menlo,monospace;font-size:16px;font-weight:900;letter-spacing:.5px;color:var(--forest);word-break:break-all}
-    .item.used .code-txt{color:#8B8175;text-decoration:line-through}
-    .badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
-    .badge.avail{background:#E8F6EC;color:#1D6B42}
-    .badge.done{background:#E6DFD4;color:#7B7063}
-    .note-row{display:flex;gap:6px}
-    .note-in{flex:1;min-width:0;border:1px solid #DFD4C2;border-radius:10px;padding:7px 10px;font-size:12.5px;background:#FAF7F1;color:var(--ink)}
-    .note-save{border:1px solid #CDBEA7;background:#FFF;color:var(--forest);border-radius:10px;padding:0 11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
-    .item.used .note-in{background:#EDE9E1;color:#786E62}
-    .btns{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
-    .btn{border:none;border-radius:11px;padding:11px 8px;font-size:13px;font-weight:800;cursor:pointer;text-align:center;min-height:42px}
-    .btn-copy{background:var(--forest);color:#FFFDF8}
-    .btn-mark{background:#FFF4E5;color:#A15416;border:1.5px solid #E3B574}
-    .btn-mark.ready{background:var(--red);color:#FFF;border-color:var(--red)}
-    .btn:disabled{background:#D8D2C8 !important;color:#8D8478 !important;border-color:#D8D2C8 !important;cursor:not-allowed}
-    .more-btn{width:100%;margin-top:16px;border:1.5px dashed #BBA88D;background:#FFFDF8;color:var(--forest);padding:13px;border-radius:14px;font-size:13.5px;font-weight:800;cursor:pointer}
+    .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+    .kpi{background:#FFF;border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center;box-shadow:0 4px 14px rgba(48,36,24,.04)}
+    .kpi strong{display:block;font-size:22px;color:var(--forest);font-weight:900}
+    .kpi span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:700}
 
-    /* 实时反馈面板 */
+    .search-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+    .search-in{flex:1;min-width:180px;padding:9px 12px;border:1.5px solid #D5C7B2;border-radius:12px;background:#FFFDF9;font-size:13.5px}
+    .member-grid{display:grid;grid-template-columns:1fr;gap:10px}
+    .m-card{background:#FFF;border:1.5px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px;box-shadow:0 5px 16px rgba(48,36,24,.05)}
+    .m-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .m-no{font-family:Consolas,monospace;font-size:13px;font-weight:900;background:#EDF6F0;color:var(--forest);padding:3px 9px;border-radius:999px}
+    .m-code{font-family:Consolas,monospace;font-size:12px;font-weight:800;background:#FFF7E8;color:#8A5D1F;border:1px solid #E5CE9E;padding:2px 8px;border-radius:999px}
+    .m-nick{font-size:16px;font-weight:900;color:var(--ink)}
+    .m-meta{font-size:11.5px;color:var(--muted)}
+    .fam-box{background:#FAF7F1;border:1px solid #EAE0CE;border-radius:12px;padding:9px 11px;display:grid;gap:5px}
+    .fam-title{font-size:11.5px;font-weight:800;color:var(--forest)}
+    .fam-row{display:flex;justify-content:space-between;font-size:12.5px;color:#4B4035;padding-top:3px;border-top:1px dashed #E4D9C6}
+
     .fb-grid{display:grid;grid-template-columns:1fr;gap:14px}
-    .fb-card{background:#FFF;border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;box-shadow:0 6px 20px rgba(48,36,24,.05);align-content:start}
+    .fb-card{background:#FFF;border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;align-content:start}
     .fb-list{display:grid;gap:8px}
     .fb-rank{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#FAF7F1;border-radius:11px;font-size:13.5px}
     .fb-wish{padding:11px 12px;background:#FFFDF9;border:1px solid #EAE0CE;border-radius:12px;font-size:13.5px;line-height:1.55}
     .fb-wmeta{font-size:11.5px;color:var(--muted);margin-bottom:4px}
 
-    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1D4536;color:#FFF;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:99;box-shadow:0 10px 26px rgba(0,0,0,.22);display:none;max-width:92vw;text-align:center}
-
-    /* 平板 & 电脑宽屏自适应 */
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1D4536;color:#FFF;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:99;display:none}
     @media (min-width: 720px){
       .hdr-inner{padding:14px 20px 12px}
-      .brand-box h1{font-size:19px}
-      .list{grid-template-columns:repeat(2,1fr);gap:14px}
+      .hdr h1{font-size:19px}
+      .member-grid{grid-template-columns:repeat(2,1fr);gap:14px}
       .fb-grid{grid-template-columns:1fr 1fr;gap:16px}
-      .tab strong{font-size:14px}
-      .tab span{font-size:11.5px}
     }
     @media (min-width: 1080px){
-      .list{grid-template-columns:repeat(3,1fr)}
+      .member-grid{grid-template-columns:repeat(3,1fr)}
     }
   </style>
 </head>
 <body>
-  <!-- 1. 主理人安全锁屏 -->
   <section class="lock-screen" id="lockScreen">
     <div class="lock-card">
-      <span class="lock-badge">🔒 主理人专属 · 云端实时同步</span>
-      <h1>方屿造物社 · 全端发码本</h1>
-      <p>手机、电脑、iPad 打开同一网址，所有已用卡密实时同步到 Upstash 云端，彻底杜绝重复发码。</p>
+      <span class="lock-badge">🔒 主理人专属 · 云端实时监控</span>
+      <h1>方屿造物社 · 会员与反馈后台</h1>
+      <p>实时查看每一位永久会员的内部编号、昵称、专属家庭邀请码与已绑定家人，同步掌握作品人气与许愿留言。</p>
       <input type="password" class="lock-input" id="keyInput" placeholder="请输入主理人管理密钥" autocomplete="off" />
       <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4B4035;font-weight:700;">
         <input type="checkbox" id="rememberChk" checked /> 记住本机登录（下次免输密码）
       </label>
       <button type="button" class="lock-btn" id="unlockBtn">立即登录并云端同步</button>
       <div class="lock-err" id="lockErr"></div>
-      <a href="./index.html" style="text-align:center;font-size:12.5px;color:var(--muted);text-decoration:none;font-weight:700;">← 返回用户端体验绘本</a>
+      <a href="./index.html" style="text-align:center;font-size:12.5px;color:var(--muted);text-decoration:none;font-weight:700;">← 返回免费体验站</a>
     </div>
   </section>
 
-  <!-- 2. 主控台 -->
   <div id="appShell" class="hidden">
     <header class="hdr">
       <div class="hdr-inner">
         <div class="hdr-top">
-          <div class="brand-box">
-            <h1>方屿造物社 · 云同步发码本</h1>
-            <div class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncTxt">云端实时同步中…</span></div>
+          <div>
+            <h1>方屿造物社 · 实时会员控制台</h1>
+            <div class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncTxt">Upstash 云端实时同步中…</span></div>
           </div>
           <div class="hdr-actions">
-            <a href="./index.html" class="mini-btn" style="text-decoration:none;display:inline-flex;align-items:center;">📖 用户端</a>
+            <a href="./index.html" class="mini-btn">📖 体验站</a>
+            <a href="./vip-garden.html" class="mini-btn">👑 VIP站</a>
             <button type="button" class="mini-btn" id="refreshBtn">🔄 立即同步</button>
             <button type="button" class="mini-btn" id="logoutBtn">锁定退出</button>
           </div>
         </div>
-
         <div class="main-nav">
-          <button type="button" class="mnav-btn on" id="navCodesBtn">📱 卡密发码本</button>
+          <button type="button" class="mnav-btn on" id="navMembersBtn">👥 实时会员 &amp; 家庭名册</button>
           <button type="button" class="mnav-btn" id="navFbBtn">🔥 实时反馈 &amp; 许愿</button>
-        </div>
-
-        <div id="codeHdrControls">
-          <div class="tabs" id="tierTabs"></div>
-          <div class="bar">
-            <div class="seg" id="filterSeg">
-              <button type="button" data-f="unused" class="on">未用卡密</button>
-              <button type="button" data-f="used">已使用</button>
-              <button type="button" data-f="all">全部</button>
-            </div>
-            <span id="statTxt" style="color:var(--muted);font-weight:700;"></span>
-          </div>
         </div>
       </div>
     </header>
 
-    <main class="wrap" id="codesSection">
-      <div class="mode-row">
-        <span style="font-weight:700;color:#4B4035;">复制格式：</span>
-        <div class="seg" id="copyModeSeg">
-          <button type="button" data-m="msg" class="on">完整发货话术(含网址)</button>
-          <button type="button" data-m="raw">仅纯卡密</button>
-        </div>
+    <main class="wrap" id="membersSection">
+      <div class="kpi-grid">
+        <div class="kpi"><strong id="kpiOwners">0</strong><span>永久会员主账号</span></div>
+        <div class="kpi"><strong id="kpiFamily">0</strong><span>已绑定共享家人</span></div>
+        <div class="kpi"><strong id="kpiTotal">0</strong><span>总服务家庭成员</span></div>
       </div>
-      <div class="list" id="codeList"></div>
-      <button type="button" class="more-btn" id="genMoreBtn">+ 在云端为当前档位新生成 20 枚可用卡密</button>
+      <div class="search-row">
+        <input type="text" class="search-in" id="memberSearch" placeholder="搜索内部编号（如 FY-0001）、昵称、家人称呼或邀请码…" />
+      </div>
+      <div class="member-grid" id="memberGrid"></div>
     </main>
 
     <main class="wrap hidden" id="fbSection">
-      <div class="mode-row" style="margin-bottom:12px;">
-        <span id="fbStatus" style="font-weight:700;color:var(--forest);">正在同步 Upstash 云端点赞与许愿…</span>
+      <div class="search-row" style="align-items:center;justify-content:space-between;background:#FFFDF9;border:1px solid var(--line);border-radius:14px;padding:10px 13px;">
+        <span id="fbStatus" style="font-size:13px;font-weight:700;color:var(--forest);">正在同步 Upstash 实时人气与许愿…</span>
         <button type="button" class="mini-btn" id="fetchFbBtn">🔄 刷新反馈</button>
       </div>
       <div class="fb-grid">
@@ -193,23 +153,10 @@
     const API_BASE = (!isStaticGithub && (location.protocol === 'http:' || location.protocol === 'https:'))
       ? location.origin
       : 'https://book.fangyuart.top';
-    const BUYER_URL = 'https://book.fangyuart.top/';
     const KEY_STORE = 'fangyu_boss_admin_key_v1';
 
-    const TIERS = [
-      { key: 'ONE',  title: '单册 ¥2.9' },
-      { key: 'M30',  title: '月会员 ¥9.9' },
-      { key: 'Y365', title: '年会员 ¥29.9' },
-      { key: 'LIFE', title: '永久 ¥39.9' }
-    ];
-
     let adminKey = '';
-    let vault = { codes: { ONE: [], M30: [], Y365: [], LIFE: [] }, used: {}, notes: {} };
-    let curTier = 'ONE';
-    let curFilter = 'unused';
-    let curCopyMode = 'msg';
-    let copiedSet = new Set();
-    let busy = false;
+    let allOwners = [];
 
     const lockScreen = document.getElementById('lockScreen');
     const appShell = document.getElementById('appShell');
@@ -221,233 +168,71 @@
     function escHtml(s) {
       return String(s ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
     }
-
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(window.__tt);
-      window.__tt = setTimeout(() => { el.style.display = 'none'; }, 2400);
-    }
-
-    function setSyncStatus(text, isErr = false) {
-      syncTxt.textContent = text;
+    function nowHMS() { return new Date().toTimeString().slice(0, 8); }
+    function setSync(txt, isErr = false) {
+      syncTxt.textContent = txt;
       syncPill.classList.toggle('err', isErr);
     }
-
-    function nowHMS() {
-      return new Date().toTimeString().slice(0, 8);
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.display = 'block';
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => { el.style.display = 'none'; }, 2200);
     }
 
-    function buildMsg(tier, code) {
-      if (curCopyMode === 'raw') return code;
-      if (tier === 'ONE') {
-        return '感谢支持【方屿造物社 · 3D立体双语绘本】！直达网址（手机/iPad免下载直接打开）：' + BUYER_URL + ' 进入后请先点开您想解锁的那 1 册 🔒 绘本，输入专属单册激活码：' + code + '（永久解锁该册，支持绑定2台常用设备；虚拟产品一经发出概不退换哦～）';
-      }
-      if (tier === 'M30') {
-        return '感谢支持【方屿造物社 · 3D立体双语绘本】！直达网址（手机/iPad免下载直接打开）：' + BUYER_URL + ' 点击顶部「解锁」，输入您的 👑 月会员激活码：' + code + '（30天畅读全部50册+中英点读拼写+存照片和3D动图，支持绑定2台常用设备哦～）';
-      }
-      if (tier === 'Y365') {
-        return '感谢支持【方屿造物社 · 3D立体双语绘本】！直达网址（手机/iPad免下载直接打开）：' + BUYER_URL + ' 点击顶部「解锁」，输入您的 👑 年会员激活码：' + code + '（365天畅读全部50册+期内持续上新，建议添加到手机桌面或微信收藏长期使用哦～）';
-      }
-      return '感谢支持【方屿造物社 · 3D立体双语绘本 永久会员】！直达网址（手机/iPad免下载直接打开）：' + BUYER_URL + ' 点击顶部「解锁」，输入您的 👑 永久会员激活码：' + code + '（永久畅读全部50册+后续所有新增绘本免费同步，建议添加到手机桌面或微信收藏长期使用哦～）';
-    }
-
-    async function copyText(txt) {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(txt);
-          return true;
-        }
-      } catch {}
-      const ta = document.createElement('textarea');
-      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.focus(); ta.select();
-      const ok = document.execCommand('copy');
-      ta.remove();
-      return ok;
-    }
-
-    async function pullVault(silent = false) {
-      if (!adminKey) return false;
-      if (!silent) setSyncStatus('正在同步云端最新状态…');
-      try {
-        const r = await fetch(API_BASE + '/api/vault?key=' + encodeURIComponent(adminKey) + '&_t=' + Date.now());
-        const d = await r.json();
-        if (!d.ok) {
-          setSyncStatus(d.message || '同步失败', true);
-          return false;
-        }
-        vault = d.vault;
-        setSyncStatus('Upstash 全端已同步 · ' + nowHMS());
-        render();
-        return true;
-      } catch {
-        setSyncStatus('网络异常，点击右上角重试', true);
-        return false;
-      }
-    }
-
-    async function callVaultPost(payload) {
-      const r = await fetch(API_BASE + '/api/vault', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: adminKey, ...payload })
-      });
-      return r.json();
-    }
-
-    async function tryLogin(key, silent = false) {
-      const k = String(key || '').trim();
-      if (!k) { lockErr.textContent = '请输入管理密钥'; return; }
-      lockErr.textContent = '正在校验密钥并连接云端…';
-      try {
-        const r = await fetch(API_BASE + '/api/vault?key=' + encodeURIComponent(k) + '&_t=' + Date.now());
-        const d = await r.json();
-        if (!d.ok) {
-          lockErr.textContent = d.message || '密钥不正确';
-          if (silent) localStorage.removeItem(KEY_STORE);
-          return;
-        }
-        adminKey = k;
-        vault = d.vault;
-        if (document.getElementById('rememberChk').checked) {
-          try { localStorage.setItem(KEY_STORE, k); } catch {}
-        }
-        lockErr.textContent = '';
-        lockScreen.classList.add('hidden');
-        appShell.classList.remove('hidden');
-        setSyncStatus('Upstash 全端已同步 · ' + nowHMS());
-        render();
-      } catch {
-        lockErr.textContent = '连接云端失败，请检查网络或确认已完成网站重新部署';
-      }
-    }
-
-    function renderTabs() {
-      const box = document.getElementById('tierTabs');
-      box.innerHTML = TIERS.map(t => {
-        const list = vault.codes[t.key] || [];
-        const left = list.filter(c => !vault.used[c]).length;
-        return '<button type="button" class="tab ' + (t.key === curTier ? 'active' : '') + '" data-t="' + t.key + '"><strong>' + t.title + '</strong><span>剩 ' + left + ' 枚</span></button>';
-      }).join('');
-      box.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { curTier = b.dataset.t; render(); }));
-    }
-
-    function render() {
-      renderTabs();
-      const all = vault.codes[curTier] || [];
-      const usedCnt = all.filter(c => vault.used[c]).length;
-      const unusedCnt = all.length - usedCnt;
-      document.getElementById('statTxt').textContent = '未用 ' + unusedCnt + ' / 已用 ' + usedCnt;
-
-      const filtered = all.filter(c => {
-        const isUsed = Boolean(vault.used[c]);
-        if (curFilter === 'unused') return !isUsed;
-        if (curFilter === 'used') return isUsed;
-        return true;
+    function renderMembers() {
+      const q = (document.getElementById('memberSearch').value || '').trim().toLowerCase();
+      const filtered = allOwners.filter(o => {
+        if (!q) return true;
+        const hay = [o.memberNo, o.nickname, o.inviteCode, ...(o.family || []).map(f => f.name)].join(' ').toLowerCase();
+        return hay.includes(q);
       });
 
-      const listEl = document.getElementById('codeList');
+      const grid = document.getElementById('memberGrid');
       if (!filtered.length) {
-        listEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:34px 12px;color:var(--muted);font-size:13.5px;">' + (curFilter === 'unused' ? '该档位未用卡密已发完，点下方按钮在云端新生成 20 枚！' : '暂无已使用记录') + '</div>';
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:38px 14px;color:var(--muted);font-size:13.5px;background:#FFFDF9;border:1px dashed var(--line);border-radius:16px;">' + (q ? '没有匹配到符合条件的会员记录' : '暂无已注册永久会员（第一位买家在 vip-garden.html 开通后，此处立刻实时显示编号与昵称！）') + '</div>';
         return;
       }
 
-      listEl.innerHTML = filtered.map((code, idx) => {
-        const usedAt = vault.used[code];
-        const isUsed = Boolean(usedAt);
-        const justCopied = copiedSet.has(code);
-        const noteVal = escHtml(vault.notes[code] || '');
-        return '<div class="item ' + (isUsed ? 'used' : '') + '">' +
-          '<div class="item-top">' +
-            '<span class="code-txt">' + escHtml(code) + '</span>' +
-            '<span class="badge ' + (isUsed ? 'done' : 'avail') + '">' + (isUsed ? ('已使用 · ' + escHtml(usedAt)) : ('#' + (idx + 1) + ' 可用')) + '</span>' +
+      grid.innerHTML = filtered.map(o => {
+        const fam = o.family || [];
+        return '<div class="m-card">' +
+          '<div class="m-top">' +
+            '<span class="m-no">' + escHtml(o.memberNo) + '</span>' +
+            '<span class="m-code">邀请码：' + escHtml(o.inviteCode) + '</span>' +
           '</div>' +
-          '<div class="note-row">' +
-            '<input type="text" class="note-in" data-code="' + escHtml(code) + '" value="' + noteVal + '" placeholder="买家昵称备注（手机电脑同步可见）" />' +
-            '<button type="button" class="note-save" data-act="note" data-code="' + escHtml(code) + '">存备注</button>' +
+          '<div>' +
+            '<div class="m-nick">👑 ' + escHtml(o.nickname) + '</div>' +
+            '<div class="m-meta">开通时间：' + escHtml(o.createdAt) + ' · ' + escHtml(o.deviceType || '移动设备') + '</div>' +
           '</div>' +
-          '<div class="btns">' +
-            '<button type="button" class="btn btn-copy" data-act="copy" data-code="' + escHtml(code) + '" ' + (isUsed ? 'disabled' : '') + '>' + (isUsed ? '已作废不可复制' : (justCopied ? '已复制 ✓ 可再点' : '1. 复制发货内容')) + '</button>' +
-            '<button type="button" class="btn btn-mark ' + (justCopied && !isUsed ? 'ready' : '') + '" data-act="mark" data-code="' + escHtml(code) + '" ' + (isUsed ? 'disabled' : '') + '>' + (isUsed ? '云端已锁定' : '2. 标为已使用') + '</button>' +
+          '<div class="fam-box">' +
+            '<div class="fam-title">👨‍👩‍👧‍👦 名下绑定家人（' + fam.length + ' / 3 位）</div>' +
+            (fam.length
+              ? fam.map((f, i) => '<div class="fam-row"><span>└ 家人 ' + (i + 1) + '：<b>' + escHtml(f.name) + '</b></span><span style="color:var(--muted);font-size:11px;">' + escHtml(f.joinedAt) + '</span></div>').join('')
+              : '<div style="font-size:12px;color:var(--muted);">暂未绑定共享家人</div>') +
           '</div>' +
         '</div>';
       }).join('');
+    }
 
-      listEl.querySelectorAll('button[data-act="note"]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const code = btn.dataset.code;
-          const inp = listEl.querySelector('.note-in[data-code="' + code + '"]');
-          const note = inp ? inp.value.trim() : '';
-          btn.disabled = true;
-          try {
-            const d = await callVaultPost({ action: 'update_note', code, note });
-            if (d.ok) {
-              vault = d.vault;
-              setSyncStatus('备注已同步云端 · ' + nowHMS());
-              toast('买家备注已同步到所有设备！');
-            } else {
-              toast(d.message || '保存备注失败');
-            }
-          } catch { toast('网络异常，请重试'); }
-          btn.disabled = false;
-        });
-      });
-
-      listEl.querySelectorAll('button[data-act="copy"]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          if (busy) return;
-          const code = btn.dataset.code;
-          busy = true;
-          const synced = await pullVault(true);
-          busy = false;
-          if (synced && vault.used[code]) {
-            alert('⚠️ 注意！卡密【' + code + '】刚才已经在另一台设备标为已使用（' + vault.used[code] + '）！列表已自动刷新，请换下一枚发给买家！');
-            return;
-          }
-          const ok = await copyText(buildMsg(curTier, code));
-          if (ok) {
-            copiedSet.add(code);
-            toast('已复制！发给买家后请点右侧「2. 标为已使用」同步锁码');
-            render();
-          } else {
-            prompt('长按全选复制下方发货内容：', buildMsg(curTier, code));
-          }
-        });
-      });
-
-      listEl.querySelectorAll('button[data-act="mark"]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          if (busy) return;
-          const code = btn.dataset.code;
-          if (vault.used[code]) return;
-          if (!confirm('确认将【' + code + '】标为已使用？\n标完后手机、电脑所有端将同时永久锁定，绝不重复发放！')) return;
-          const inp = listEl.querySelector('.note-in[data-code="' + code + '"]');
-          const note = inp ? inp.value.trim() : '';
-          busy = true;
-          setSyncStatus('正在云端永久锁码…');
-          try {
-            const d = await callVaultPost({ action: 'mark_used', code, note });
-            if (d.vault) vault = d.vault;
-            if (!d.ok && d.alreadyUsed) {
-              alert(d.message);
-            } else if (d.ok) {
-              copiedSet.delete(code);
-              setSyncStatus('已云端锁码 · ' + nowHMS());
-              toast('已全端永久锁定【' + code + '】，手机电脑立刻同步！');
-            } else {
-              setSyncStatus('云端写入失败：' + (d.message || '请检查 Upstash Token'), true);
-              alert('⚠️ 云端锁码失败！原因：\n' + (d.message || '请检查 EdgeOne 环境变量里的 Upstash Token 是否为可读写 Token（不要带引号、不要用 Read-Only Token）'));
-            }
-            render();
-          } catch {
-            setSyncStatus('网络异常，请重试', true);
-            toast('网络断开，请联网后再点「标为已使用」');
-          }
-          busy = false;
-        });
-      });
+    async function fetchMembers(silent = false) {
+      if (!adminKey) return false;
+      if (!silent) setSync('正在拉取云端最新会员名册…');
+      try {
+        const r = await fetch(API_BASE + '/api/members?key=' + encodeURIComponent(adminKey) + '&_t=' + Date.now());
+        const d = await r.json();
+        if (!d.ok) { setSync(d.message || '同步失败', true); return false; }
+        allOwners = d.owners || [];
+        document.getElementById('kpiOwners').textContent = String(d.stats?.ownerCount || 0);
+        document.getElementById('kpiFamily').textContent = String(d.stats?.familyCount || 0);
+        document.getElementById('kpiTotal').textContent = String(d.stats?.totalUsers || 0);
+        setSync('Upstash 云端实时同步 · ' + nowHMS());
+        renderMembers();
+        return true;
+      } catch {
+        setSync('网络异常，请点击刷新重试', true);
+        return false;
+      }
     }
 
     async function fetchFeedback() {
@@ -457,113 +242,93 @@
         const r = await fetch(API_BASE + '/api/feedback?key=' + encodeURIComponent(adminKey) + '&_t=' + Date.now());
         const d = await r.json();
         if (!d.ok) { st.textContent = '拉取失败：' + (d.message || '请核对密钥'); return; }
-        const tag = d.mode === 'upstash-redis' ? '【Upstash 云端已连通】' : '';
-        st.textContent = tag + ' ' + nowHMS() + ' 已同步 · ' + d.likes.length + ' 款人气 / ' + d.wishes.length + ' 条许愿';
+        st.textContent = '【Upstash 云端已连通】 ' + nowHMS() + ' 已同步 · ' + d.likes.length + ' 款人气 / ' + d.wishes.length + ' 条许愿';
         document.getElementById('rankList').innerHTML = d.likes.length
           ? d.likes.map((x, i) => '<div class="fb-rank"><span>#' + (i + 1) + ' · ' + escHtml(x.label) + '</span><strong style="color:var(--forest);">★ ' + Number(x.count || 0) + ' 喜欢</strong></div>').join('')
-          : '<div style="font-size:12.5px;color:var(--muted);">暂无点赞记录（有用户点「喜欢这册」后自动出现）</div>';
+          : '<div style="font-size:12.5px;color:var(--muted);">暂无点赞记录</div>';
         document.getElementById('wishList').innerHTML = d.wishes.length
           ? d.wishes.map(w => '<div class="fb-wish"><div class="fb-wmeta">' + escHtml(w.itemLabel) + ' · ' + escHtml(String(w.at || '').slice(0, 16).replace('T', ' ')) + '</div><div>' + escHtml(w.message) + '</div></div>').join('')
-          : '<div style="font-size:12.5px;color:var(--muted);">暂无许愿留言（有用户在网站提交许愿后自动出现）</div>';
+          : '<div style="font-size:12.5px;color:var(--muted);">暂无许愿留言</div>';
       } catch {
         st.textContent = '连接失败，请确认网络畅通后重试。';
       }
     }
 
-    // 交互绑定
+    async function tryLogin(key, silent = false) {
+      const k = String(key || '').trim();
+      if (!k) { lockErr.textContent = '请输入管理密钥'; return; }
+      lockErr.textContent = '正在校验密钥并连接云端…';
+      try {
+        const r = await fetch(API_BASE + '/api/members?key=' + encodeURIComponent(k) + '&_t=' + Date.now());
+        const d = await r.json();
+        if (!d.ok) {
+          lockErr.textContent = d.message || '密钥不正确';
+          if (silent) localStorage.removeItem(KEY_STORE);
+          return;
+        }
+        adminKey = k;
+        if (document.getElementById('rememberChk').checked) {
+          try { localStorage.setItem(KEY_STORE, k); } catch {}
+        }
+        allOwners = d.owners || [];
+        document.getElementById('kpiOwners').textContent = String(d.stats?.ownerCount || 0);
+        document.getElementById('kpiFamily').textContent = String(d.stats?.familyCount || 0);
+        document.getElementById('kpiTotal').textContent = String(d.stats?.totalUsers || 0);
+        lockErr.textContent = '';
+        lockScreen.classList.add('hidden');
+        appShell.classList.remove('hidden');
+        setSync('Upstash 云端实时同步 · ' + nowHMS());
+        renderMembers();
+      } catch {
+        lockErr.textContent = '连接云端失败，请确认已完成新版 ZIP 部署并检查网络';
+      }
+    }
+
     document.getElementById('unlockBtn').addEventListener('click', () => tryLogin(keyInput.value));
     keyInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(keyInput.value); });
-    document.getElementById('refreshBtn').addEventListener('click', async () => {
-      if (document.getElementById('fbSection').classList.contains('hidden')) {
-        const ok = await pullVault(false);
-        if (ok) toast('已从云端同步最新卡密状态！');
-      } else {
-        await fetchFeedback();
-        toast('已刷新最新人气与许愿！');
-      }
-    });
+    document.getElementById('memberSearch').addEventListener('input', renderMembers);
     document.getElementById('logoutBtn').addEventListener('click', () => {
       localStorage.removeItem(KEY_STORE);
-      adminKey = '';
-      keyInput.value = '';
-      appShell.classList.add('hidden');
-      lockScreen.classList.remove('hidden');
+      adminKey = ''; keyInput.value = '';
+      appShell.classList.add('hidden'); lockScreen.classList.remove('hidden');
     });
 
-    const navCodesBtn = document.getElementById('navCodesBtn');
+    const navMembersBtn = document.getElementById('navMembersBtn');
     const navFbBtn = document.getElementById('navFbBtn');
-    const codesSection = document.getElementById('codesSection');
-    const codeHdrControls = document.getElementById('codeHdrControls');
+    const membersSection = document.getElementById('membersSection');
     const fbSection = document.getElementById('fbSection');
-
-    function switchTab(tab) {
-      const isCode = tab === 'codes';
-      navCodesBtn.classList.toggle('on', isCode);
-      navFbBtn.classList.toggle('on', !isCode);
-      codesSection.classList.toggle('hidden', !isCode);
-      codeHdrControls.classList.toggle('hidden', !isCode);
-      fbSection.classList.toggle('hidden', isCode);
-      if (isCode) pullVault(true); else fetchFeedback();
+    function switchTab(t) {
+      const isM = t === 'members';
+      navMembersBtn.classList.toggle('on', isM);
+      navFbBtn.classList.toggle('on', !isM);
+      membersSection.classList.toggle('hidden', !isM);
+      fbSection.classList.toggle('hidden', isM);
+      if (isM) fetchMembers(true); else fetchFeedback();
     }
-    navCodesBtn.addEventListener('click', () => switchTab('codes'));
+    navMembersBtn.addEventListener('click', () => switchTab('members'));
     navFbBtn.addEventListener('click', () => switchTab('fb'));
     document.getElementById('fetchFbBtn').addEventListener('click', fetchFeedback);
-
-    document.querySelectorAll('#filterSeg button').forEach(b => b.addEventListener('click', () => {
-      document.querySelectorAll('#filterSeg button').forEach(x => x.classList.remove('on'));
-      b.classList.add('on');
-      curFilter = b.dataset.f;
-      render();
-    }));
-
-    document.querySelectorAll('#copyModeSeg button').forEach(b => b.addEventListener('click', () => {
-      document.querySelectorAll('#copyModeSeg button').forEach(x => x.classList.remove('on'));
-      b.classList.add('on');
-      curCopyMode = b.dataset.m;
-      toast(curCopyMode === 'msg' ? '已切换：复制完整发货话术（含网址+卡密）' : '已切换：仅复制纯卡密');
-    }));
-
-    document.getElementById('genMoreBtn').addEventListener('click', async () => {
-      if (busy) return;
-      busy = true;
-      setSyncStatus('正在云端新生成 20 枚卡密…');
-      try {
-        const d = await callVaultPost({ action: 'generate_more', tier: curTier, count: 20 });
-        if (d.ok) {
-          vault = d.vault;
-          curFilter = 'unused';
-          document.querySelectorAll('#filterSeg button').forEach(x => x.classList.toggle('on', x.dataset.f === 'unused'));
-          setSyncStatus('Upstash 全端已同步 · ' + nowHMS());
-          toast('已在云端补充 ' + d.addedCount + ' 枚新卡密，手机电脑均立即可见！');
-          render();
-        } else {
-          toast(d.message || '生成失败');
-        }
-      } catch { toast('网络异常，请重试'); }
-      busy = false;
-    });
-
-    // 切回页面自动同步 + 每 15 秒自动同步，彻底消除手机/电脑状态差
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && adminKey) {
-        if (fbSection.classList.contains('hidden')) pullVault(true); else fetchFeedback();
+    document.getElementById('refreshBtn').addEventListener('click', async () => {
+      if (fbSection.classList.contains('hidden')) {
+        if (await fetchMembers(false)) toast('已同步云端最新会员名册！');
+      } else {
+        await fetchFeedback(); toast('已同步最新人气与许愿！');
       }
     });
-    window.addEventListener('focus', () => {
-      if (adminKey && fbSection.classList.contains('hidden')) pullVault(true);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && adminKey) {
+        if (fbSection.classList.contains('hidden')) fetchMembers(true); else fetchFeedback();
+      }
     });
     setInterval(() => {
       if (!adminKey || document.hidden) return;
-      if (fbSection.classList.contains('hidden')) pullVault(true); else fetchFeedback();
+      if (fbSection.classList.contains('hidden')) fetchMembers(true); else fetchFeedback();
     }, 15000);
 
-    // 若本机记住过密钥，自动免密进入
     try {
-      const savedKey = localStorage.getItem(KEY_STORE);
-      if (savedKey) {
-        keyInput.value = savedKey;
-        tryLogin(savedKey, true);
-      }
+      const saved = localStorage.getItem(KEY_STORE);
+      if (saved) { keyInput.value = saved; tryLogin(saved, true); }
     } catch {}
   </script>
 </body>

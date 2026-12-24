@@ -360,7 +360,7 @@
         <button type="button" class="jump-btn" data-p="5">05 无界星空</button>
         <button type="button" class="jump-btn" data-p="6">06 3D 蛋糕</button>
         <button type="button" class="jump-btn" data-p="7">07 刮刮券</button>
-        <button type="button" class="jump-btn" data-p="8">08 编号海报</button>
+        <button type="button" class="jump-btn" data-p="8">08 电影票根</button>
       </div>
 
       <div class="phone-bezel">
@@ -556,20 +556,9 @@
           <input type="text" id="inVoucher" value="凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！" maxlength="68" />
         </div>
 
-        <div class="row-2">
-          <div class="field">
-            <label>第 8 页默认纪念海报样式（寿星也可自由切换 4 款）</label>
-            <select id="inPosterStyle">
-              <option value="magazine">01 高定杂志封面版</option>
-              <option value="ticket">02 午夜电影票根典藏版</option>
-              <option value="polaroid">03 拍立得画报留念版</option>
-              <option value="celestial">04 星空藏书票典藏版</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>零点提醒 / 派送邮箱（选填 QQ 邮箱）</label>
-            <input type="email" id="inEmail" placeholder="选填，如 123456@qq.com" />
-          </div>
+        <div class="field">
+          <label>零点提醒 / 派送邮箱（选填 QQ 邮箱 · 第 8 页自动生成独立随机条码电影票根）</label>
+          <input type="email" id="inEmail" placeholder="选填，如 123456@qq.com" />
         </div>
 
         <div class="toggle-line">
@@ -591,7 +580,7 @@
           <span>· 50 款无托架 3D 吹蜡蛋糕</span>
           <span>· 无界银河动态专属星图</span>
           <span>· 暗金刮刮券 + 真实刮箔声</span>
-          <span>· 专属唯一编号 4 样式海报</span>
+          <span>· 专属唯一动态条码电影票根</span>
         </div>
 
         <div class="code-row">
@@ -710,7 +699,7 @@
       melody: 'birthday',
       customMusicUrl: '',
       localMusicUrl: '',
-      posterStyle: 'magazine',
+      posterStyle: 'ticket',
       notifyEmail: '',
       editionNo: `NO.${tomorrow.getFullYear()}-${pad2(tomorrow.getMonth() + 1)}${pad2(tomorrow.getDate())}-0842`,
       photos: [
@@ -1073,12 +1062,6 @@
     bindVal('inEmail', 'notifyEmail');
 
     document.getElementById('inCandleMode').addEventListener('change', (e) => { state.candleMode = e.target.value; pushPreview(true); });
-    document.getElementById('inPosterStyle').addEventListener('change', (e) => {
-      state.posterStyle = e.target.value;
-      pushPreview(true);
-      frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 8 }, '*');
-      jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '8'));
-    });
     document.getElementById('inMidnightLock').addEventListener('change', (e) => {
       state.midnightLock = e.target.checked;
       document.getElementById('teaserWrap').style.display = state.midnightLock ? 'flex' : 'none';

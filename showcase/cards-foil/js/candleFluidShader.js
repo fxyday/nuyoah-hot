@@ -24,17 +24,21 @@ const flameGeoShared = createTeardropFlameGeo();
 
 function createHaloGlowTex() {
   const c = document.createElement('canvas');
-  c.width = 128; c.height = 128;
+  c.width = 256; c.height = 256;
   const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(64, 68, 4, 64, 64, 60);
-  g.addColorStop(0, 'rgba(255, 198, 72, 0.52)');
-  g.addColorStop(0.35, 'rgba(255, 146, 36, 0.24)');
-  g.addColorStop(0.70, 'rgba(255, 118, 20, 0.06)');
-  g.addColorStop(1, 'rgba(255, 118, 20, 0)');
+  // Smooth falloff strictly inside r=104 (well away from quad edges) so ZERO rectangular edge bleed ever appears!
+  const g = ctx.createRadialGradient(128, 134, 4, 128, 128, 104);
+  g.addColorStop(0.00, 'rgba(255, 224, 132, 0.46)');
+  g.addColorStop(0.28, 'rgba(255, 174, 64, 0.24)');
+  g.addColorStop(0.62, 'rgba(255, 132, 28, 0.07)');
+  g.addColorStop(1.00, 'rgba(255, 118, 20, 0.00)');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
+  ctx.fillRect(0, 0, 256, 256);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
   return tex;
 }
 const flameHaloTex = createHaloGlowTex();
@@ -155,15 +159,15 @@ export function createFluidCandleFlame(seed = 0) {
   ember.position.y = 0.016;
   grp.add(ember);
 
-  // Soft warm golden light halo sprite hugging the flame
+  // Soft warm golden light halo sprite hugging the flame (normal blending, clean straight-alpha)
   const haloMat = new THREE.SpriteMaterial({
     map: flameHaloTex,
     transparent: true,
     depthWrite: false,
-    opacity: 0.72
+    opacity: 0.58
   });
   const halo = new THREE.Sprite(haloMat);
-  halo.scale.set(0.32, 0.40, 1);
+  halo.scale.set(0.30, 0.38, 1);
   halo.position.y = 0.11;
   grp.add(halo);
 
@@ -172,11 +176,13 @@ export function createFluidCandleFlame(seed = 0) {
   Object.defineProperty(grp, 'userData', {
     value: {
       flameUniforms: origUniforms,
+      halo,
+      ember,
       syncVisuals: () => {
         const lit = origUniforms.uLit.value > 0.05;
         ember.visible = lit;
         halo.visible = lit;
-        haloMat.opacity = 0.65 * origUniforms.uLit.value * (1 - origUniforms.uBlow.value * 0.35);
+        haloMat.opacity = 0.52 * origUniforms.uLit.value * (1 - origUniforms.uBlow.value * 0.35);
       }
     }
   });
@@ -316,8 +322,9 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
   glowLight.position.set(0, 0.68, 0.12);
   rig.add(glowLight);
 
-  // Soft wispy silk-white rising smoke sprites (hidden until blown out)
+  // Soft wispy silk-white rising smoke sprites (strictly hidden until blown out!)
   const smokeGroup = new THREE.Group();
+  smokeGroup.visible = false;
   const smokePuffs = [];
   for (let i = 0; i < 20; i++) {
     const smMat = new THREE.SpriteMaterial({
@@ -333,8 +340,9 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
   }
   rig.add(smokeGroup);
 
-  // Paper-gold & petal confetti burst on blow-out
+  // Paper-gold & petal confetti burst on blow-out (strictly hidden until triggered, depthWrite: false!)
   const confettiGroup = new THREE.Group();
+  confettiGroup.visible = false;
   const confettiBits = [];
   const cCols = [0xE6C272, 0xF5C6D0, 0xFFFDF8, 0xB8D8C8, 0xF2B078];
   const cGeo = new THREE.PlaneGeometry(0.075, 0.045);
@@ -347,6 +355,7 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
         metalness: i % 3 === 0 ? 0.55 : 0.05,
         side: THREE.DoubleSide,
         transparent: true,
+        depthWrite: false,
         opacity: 0
       })
     );
@@ -369,6 +378,7 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
   let blowLevel = 0;
   let smokeTimer = -1;
   let confettiTimer = -1;
+  let savedSnapState = null;
 
   return {
     group: rig,
@@ -382,6 +392,8 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
       lit = false;
       smokeTimer = 0;
       confettiTimer = 0;
+      smokeGroup.visible = true;
+      confettiGroup.visible = true;
       confettiBits.forEach(b => {
         b.mesh.position.set((Math.random() - 0.5) * 0.3, 0.65, (Math.random() - 0.5) * 0.2);
         b.mesh.material.opacity = 1;
@@ -390,6 +402,7 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
     },
     burstConfetti() {
       confettiTimer = 0;
+      confettiGroup.visible = true;
       confettiBits.forEach(b => {
         b.mesh.position.set((Math.random() - 0.5) * 0.42, 0.55, (Math.random() - 0.5) * 0.30);
         b.mesh.material.opacity = 1;
@@ -400,8 +413,47 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
       blowLevel = 0;
       smokeTimer = -1;
       confettiTimer = -1;
+      smokeGroup.visible = false;
+      confettiGroup.visible = false;
       smokePuffs.forEach(s => { s.mesh.material.opacity = 0; });
       confettiBits.forEach(b => { b.mesh.material.opacity = 0; });
+    },
+    setSnapshotMode(active) {
+      if (active) {
+        savedSnapState = {
+          smokeVis: smokeGroup.visible,
+          confVis: confettiGroup.visible,
+          glowInt: glowLight.intensity,
+          flames: flames.map(f => ({
+            uLit: f.userData.flameUniforms.uLit.value,
+            uBlow: f.userData.flameUniforms.uBlow.value,
+            haloVis: f.userData.halo.visible
+          }))
+        };
+        smokeGroup.visible = false;
+        confettiGroup.visible = false;
+        glowLight.intensity = 1.15;
+        // Force clean upright lit flames & hide soft sprite halo during PNG export so ZERO alpha-quantization blocks appear!
+        flames.forEach(f => {
+          f.userData.flameUniforms.uLit.value = 1;
+          f.userData.flameUniforms.uBlow.value = 0;
+          f.userData.syncVisuals?.();
+          f.userData.halo.visible = false;
+        });
+      } else if (savedSnapState) {
+        smokeGroup.visible = savedSnapState.smokeVis;
+        confettiGroup.visible = savedSnapState.confVis;
+        glowLight.intensity = savedSnapState.glowInt;
+        flames.forEach((f, idx) => {
+          const sv = savedSnapState.flames[idx];
+          if (!sv) return;
+          f.userData.flameUniforms.uLit.value = sv.uLit;
+          f.userData.flameUniforms.uBlow.value = sv.uBlow;
+          f.userData.syncVisuals?.();
+          f.userData.halo.visible = sv.haloVis;
+        });
+        savedSnapState = null;
+      }
     },
     update(dt, elapsed) {
       const targetLit = lit ? 1 : 0;
@@ -434,7 +486,10 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
             p.mesh.material.opacity = Math.sin(t * Math.PI) * 0.55;
           }
         });
-        if (smokeTimer > life + 0.5) smokeTimer = -1;
+        if (smokeTimer > life + 0.5) {
+          smokeTimer = -1;
+          smokeGroup.visible = false;
+        }
       }
 
       if (confettiTimer >= 0) {
@@ -452,7 +507,10 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
             b.mesh.material.opacity = 0;
           }
         });
-        if (confettiTimer > 3.8) confettiTimer = -1;
+        if (confettiTimer > 3.8) {
+          confettiTimer = -1;
+          confettiGroup.visible = false;
+        }
       }
     }
   };

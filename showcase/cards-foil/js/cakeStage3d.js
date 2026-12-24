@@ -34,6 +34,7 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
     alpha: true,
+    premultipliedAlpha: false,
     preserveDrawingBuffer: true,
     powerPreference: 'high-performance'
   });
@@ -285,17 +286,49 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       return autoOrbit;
     },
     snapshotDataUrl() {
-      // Capture crisp hero front angle so number candles (e.g. "24") ALWAYS read forward in the collectible poster!
+      // ALWAYS lock exact dead-center straight-on FRONT hero angle (yaw = 0) at crisp high-res,
+      // with clean upright lit candle flames and zero transient confetti/smoke or alpha-halo artifacts!
       const savedPos = camera.position.clone();
-      const effDist = camera.aspect < 0.9 ? 4.65 * (0.95 / Math.max(0.65, camera.aspect)) : 4.65;
+      const savedAspect = camera.aspect;
+      const savedPivotY = stagePivot.position.y;
+      const savedPivotRot = stagePivot.rotation.clone();
+      const savedPivotScale = stagePivot.scale.clone();
+      const savedSize = new THREE.Vector2();
+      renderer.getSize(savedSize);
+      const savedPR = renderer.getPixelRatio();
+
+      stagePivot.position.set(0, 0, 0);
+      stagePivot.rotation.set(0, 0, 0);
+      stagePivot.scale.setScalar(1);
+      candlesRig?.setSnapshotMode?.(true);
+
+      // Render crisp 960x960 square front portrait for the HD cinema ticket poster
+      renderer.setPixelRatio(1);
+      renderer.setSize(960, 960, false);
+      camera.aspect = 1;
+      camera.updateProjectionMatrix();
+
+      const frontYaw = 0.0;
+      const frontPitch = 0.38;
+      const frontDist = 4.45;
       camera.position.set(
-        Math.sin(0.14) * Math.cos(0.44) * effDist,
-        Math.sin(0.44) * effDist + 0.44,
-        Math.cos(0.14) * Math.cos(0.44) * effDist
+        Math.sin(frontYaw) * Math.cos(frontPitch) * frontDist,
+        Math.sin(frontPitch) * frontDist + 0.44,
+        Math.cos(frontYaw) * Math.cos(frontPitch) * frontDist
       );
-      camera.lookAt(0, 0.54, 0);
+      camera.lookAt(0, 0.56, 0);
       renderer.render(scene, camera);
       const url = renderer.domElement.toDataURL('image/png');
+
+      // Restore live interactive viewport state cleanly
+      candlesRig?.setSnapshotMode?.(false);
+      stagePivot.position.y = savedPivotY;
+      stagePivot.rotation.copy(savedPivotRot);
+      stagePivot.scale.copy(savedPivotScale);
+      renderer.setPixelRatio(savedPR);
+      renderer.setSize(savedSize.x, savedSize.y, false);
+      camera.aspect = savedAspect;
+      camera.updateProjectionMatrix();
       camera.position.copy(savedPos);
       camera.lookAt(0, 0.54, 0);
       renderer.render(scene, camera);

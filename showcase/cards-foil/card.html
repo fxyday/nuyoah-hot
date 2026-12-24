@@ -228,162 +228,230 @@
     .hb-cin-sub { font-size: 10px; letter-spacing: 3.4px; color: var(--accent); margin-top: 12px; font-family: Georgia, serif; }
     .to-line { font-size: clamp(19px, 4.8vw, 24px); letter-spacing: 4px; color: var(--text); margin-top: 8px; font-weight: 500; }
 
-    /* ---- PAGE 03: RETRO LUXURY INSTANT POLAROID CAMERA + "咔嚓" EJECT & CHEMICAL DEVELOP + 3D FLIP ---- */
+    /* ---- PAGE 03: MUSEUM-GRADE 100%-DETAIL RETRO POLAROID CAMERA + CLICK-BY-CLICK EJECT & VINTAGE FILM ---- */
     .cam-stage {
-      position: relative; width: 100%; max-width: 390px;
+      position: relative; width: 100%; max-width: 400px;
       display: flex; flex-direction: column; align-items: center;
-      margin-top: 18px;
+      margin-top: 8px;
     }
-    .retro-cam {
-      position: relative; z-index: 6;
-      width: 176px; height: 104px; border-radius: 18px;
-      background: linear-gradient(155deg, #2C2723 0%, #171412 58%, #221E1A 100%);
-      border: 1.4px solid rgba(228, 191, 118, 0.45);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 248, 232, 0.16);
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; user-select: none;
-      transition: transform 0.2s var(--ease), box-shadow 0.25s;
+    .retro-cam-wrap {
+      position: relative; z-index: 8;
+      width: 248px; cursor: pointer; user-select: none;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.56));
+      transition: transform 0.22s var(--ease), filter 0.25s;
     }
-    .retro-cam:hover { transform: translateY(-2px); box-shadow: 0 18px 36px rgba(0, 0, 0, 0.56), 0 0 22px var(--accent-soft); }
-    .retro-cam:active { transform: scale(0.96); }
-    /* Camera Leather Accent Stripe */
-    .cam-stripe {
-      position: absolute; left: 0; right: 0; top: 34px; height: 26px;
-      background: linear-gradient(90deg, transparent, rgba(228, 191, 118, 0.12), transparent);
-      border-top: 1px solid rgba(228, 191, 118, 0.14);
-      border-bottom: 1px solid rgba(228, 191, 118, 0.14);
+    .retro-cam-wrap:hover {
+      transform: translateY(-2px);
+      filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 18px var(--accent-soft));
     }
-    /* Optical Multi-Ring Lens */
-    .cam-lens {
-      position: relative; z-index: 2;
-      width: 58px; height: 58px; border-radius: 50%;
-      background: radial-gradient(circle at 34% 32%, #3C3836 0%, #111010 56%, #050505 100%);
-      border: 2.5px solid #D9B36C;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.65), inset 0 0 12px rgba(228,191,118,0.22);
-      display: grid; place-items: center;
+    .retro-cam-wrap:active { transform: scale(0.975); }
+    .retro-cam-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .cam-shutter-pulse { animation: shutterGlow 2.1s infinite ease-in-out; }
+    @keyframes shutterGlow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.38); } }
+    .cam-iris-group {
+      transform-box: fill-box; transform-origin: center;
+      transition: transform 0.12s ease-in, opacity 0.12s;
+      opacity: 0.18; transform: scale(1.22);
     }
-    .cam-lens::before {
-      content: ""; width: 32px; height: 32px; border-radius: 50%;
-      background: radial-gradient(circle at 36% 32%, rgba(164, 198, 255, 0.35), #0A0B0E 65%);
-      border: 1px solid rgba(228, 191, 118, 0.38);
+    .retro-cam-wrap.snapping .cam-iris-group { opacity: 0.96; transform: scale(0.32); }
+    .cam-led-dot { transition: fill 0.12s, filter 0.12s; }
+    .retro-cam-wrap.snapping .cam-led-dot { fill: #FF3B30; filter: drop-shadow(0 0 6px #FF453A); }
+
+    /* Physical Ejection Chute directly beneath camera film lip (zero-layout-jump absolute overlay!) */
+    .cam-chute {
+      position: absolute; z-index: 12;
+      top: 146px; left: 50%; transform: translateX(-50%);
+      width: 184px; height: 214px; overflow: hidden;
+      display: flex; justify-content: center;
+      pointer-events: none;
     }
-    .cam-lens::after {
-      content: ""; position: absolute; top: 12px; left: 15px; width: 9px; height: 6px;
-      border-radius: 50%; background: rgba(255, 250, 236, 0.72); transform: rotate(-28deg);
+    .eject-sheet {
+      width: 168px; height: 202px; padding: 9px 9px 18px;
+      border-radius: 4px;
+      background: linear-gradient(155deg, #F6F0E3 0%, #EAE1CE 58%, #DED3BC 100%);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255,255,255,0.8);
+      transform: translateY(-108%);
+      opacity: 0;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
-    .cam-viewfinder {
-      position: absolute; top: 12px; left: 16px; width: 22px; height: 15px; border-radius: 4px;
-      background: linear-gradient(135deg, #2D2824, #0F0E0D); border: 1px solid rgba(228,191,118,0.42);
+    .eject-sheet.sliding {
+      opacity: 1;
+      animation: chuteGlide 1.12s cubic-bezier(0.2, 0.85, 0.28, 1) forwards;
     }
-    .cam-flash-lamp {
-      position: absolute; top: 12px; right: 16px; width: 24px; height: 15px; border-radius: 4px;
-      background: linear-gradient(135deg, #F6E6C4, #B89456);
-      box-shadow: 0 0 8px rgba(246, 230, 196, 0.45);
+    @keyframes chuteGlide {
+      0%   { transform: translateY(-104%); }
+      78%  { transform: translateY(6px); }
+      100% { transform: translateY(4px); }
     }
-    /* Glowing Pulsing Shutter Button */
-    .cam-shutter-btn {
-      position: absolute; top: -8px; right: 24px;
-      width: 24px; height: 9px; border-radius: 5px 5px 0 0;
-      background: linear-gradient(180deg, #F4D89C, #C49648);
-      box-shadow: 0 -2px 10px rgba(228, 191, 118, 0.6);
-      animation: shutterPulse 2s infinite ease-in-out;
+    .eject-sheet-img {
+      width: 100%; height: 144px; border-radius: 2px; overflow: hidden;
+      background: #14110E; box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
     }
-    @keyframes shutterPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
-    /* Dark Film Ejection Slot underneath camera */
-    .cam-slot {
-      position: relative; z-index: 5;
-      width: 150px; height: 7px; margin-top: -3px; border-radius: 0 0 6px 6px;
-      background: #070606; border: 1px solid rgba(228, 191, 118, 0.25); border-top: none;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+    .eject-sheet-img img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      filter: brightness(0.14) contrast(1.45) sepia(0.88) blur(6px);
+      transition: filter 1.25s ease-out;
     }
-    /* Full-Screen Subtle Camera Flash Overlay */
+    .eject-sheet.developed .eject-sheet-img img {
+      filter: contrast(1.07) sepia(0.22) saturate(0.85) brightness(0.95);
+    }
+    .eject-sheet-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: "Courier New", Georgia, serif; font-size: 9.5px; color: #7C5C38;
+      padding: 4px 2px 0;
+    }
+
+    /* Full-Screen Subtle Camera Xenon Flash Overlay */
     .cam-flash-burst {
       position: absolute; inset: 0; z-index: 25; pointer-events: none;
-      background: radial-gradient(circle at 50% 22%, rgba(255, 250, 238, 0.88), transparent 70%);
+      background: radial-gradient(circle at 50% 20%, rgba(255, 250, 236, 0.92), transparent 68%);
       opacity: 0;
     }
     .cam-flash-burst.firing { animation: flashPop 0.48s ease-out; }
-    @keyframes flashPop { 0% { opacity: 0.92; } 100% { opacity: 0; } }
+    @keyframes flashPop { 0% { opacity: 0.94; } 100% { opacity: 0; } }
 
+    .cam-action-row {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 6px;
+    }
     .cam-hint-pill {
-      margin-top: 8px; padding: 4px 12px; border-radius: 999px;
+      padding: 5px 14px; border-radius: 999px;
       background: var(--surface); border: 1px solid var(--border);
-      font-size: 10.5px; color: var(--accent); letter-spacing: 0.8px; cursor: pointer;
+      font-size: 10.5px; color: var(--accent); letter-spacing: 0.7px; cursor: pointer;
+      transition: all 0.2s;
     }
+    .cam-hint-pill:hover { border-color: var(--accent); }
+    .cam-reset-pill {
+      display: none; padding: 5px 11px; border-radius: 999px;
+      background: transparent; border: 1px solid var(--border);
+      font-size: 10.5px; color: var(--muted); cursor: pointer;
+    }
+    .cam-reset-pill.show { display: inline-flex; }
 
-    /* Polaroid Carousel Deck */
+    /* Bottom Vintage Polaroid Gallery Tray (photos appear one-by-one after shutter click!) */
     .polaroid-viewport {
-      position: relative; width: 100%; max-width: 460px; margin-top: 6px;
+      position: relative; width: 100%; max-width: 460px; margin-top: 8px;
+      min-height: 266px; display: flex; align-items: center; justify-content: center;
     }
+    .pol-empty-tray {
+      width: 244px; height: 244px; border-radius: 14px;
+      border: 1px dashed var(--border);
+      background: linear-gradient(160deg, rgba(255,248,236,0.03), rgba(0,0,0,0.12));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; padding: 20px; text-align: center; cursor: pointer;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .pol-empty-tray:hover { border-color: var(--accent); background: rgba(228,191,118,0.06); }
+    .pol-empty-icon {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid var(--border); display: grid; place-items: center;
+      color: var(--accent); font-size: 18px;
+    }
+    .pol-empty-title { font-family: "Songti SC", Georgia, serif; font-size: 13.5px; color: var(--text); letter-spacing: 1px; }
+    .pol-empty-sub { font-size: 11px; color: var(--muted); line-height: 1.65; }
+
     .polaroid-track {
-      display: flex; gap: 18px; overflow-x: auto;
+      display: none; gap: 16px; overflow-x: auto; width: 100%;
       scroll-snap-type: x mandatory; scroll-behavior: smooth;
-      padding: 12px calc(50% - 118px) 16px;
+      padding: 10px calc(50% - 104px) 14px;
       scrollbar-width: none;
     }
+    .polaroid-track.has-items { display: flex; }
     .polaroid-track::-webkit-scrollbar { display: none; }
+
+    /* Authentic Vintage 600-Stock Warm Ivory Polaroid Cards */
     .pol-slide {
-      flex: 0 0 236px; scroll-snap-align: center;
+      flex: 0 0 208px; scroll-snap-align: center;
       perspective: 1200px; cursor: pointer;
-      transition: transform 0.52s var(--ease), opacity 0.48s var(--ease), filter 0.48s var(--ease);
+      transition: transform 0.5s var(--ease), opacity 0.45s var(--ease), filter 0.45s var(--ease);
     }
+    .pol-slide:nth-child(odd)  { --tilt: -1.6deg; }
+    .pol-slide:nth-child(even) { --tilt:  1.4deg; }
     .pol-slide:not(.active) {
-      transform: scale(0.84) rotate(-4deg) translateY(10px);
-      opacity: 0.42; filter: blur(1.4px);
+      transform: scale(0.86) rotate(calc(var(--tilt) * 1.9)) translateY(8px);
+      opacity: 0.52; filter: blur(0.6px);
     }
-    .pol-slide.active { transform: scale(1) rotate(-0.8deg); opacity: 1; filter: blur(0); }
-    .pol-slide.ejecting { animation: photoEject 0.78s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes photoEject {
-      0%   { transform: translateY(-95px) scale(0.76) rotate(0deg); opacity: 0.1; }
-      65%  { transform: translateY(6px) scale(1.02) rotate(-1.2deg); opacity: 1; }
-      100% { transform: translateY(0) scale(1) rotate(-0.8deg); opacity: 1; }
+    .pol-slide.active { transform: scale(1) rotate(var(--tilt)); opacity: 1; filter: blur(0); }
+    .pol-slide.landed { animation: trayLand 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes trayLand {
+      0%   { transform: translateY(-26px) scale(0.92) rotate(0deg); opacity: 0.35; }
+      100% { transform: translateY(0) scale(1) rotate(var(--tilt)); opacity: 1; }
     }
     .pol-card-3d {
-      position: relative; width: 236px; height: 296px;
+      position: relative; width: 208px; height: 256px;
       transform-style: preserve-3d;
       transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .pol-slide.flipped .pol-card-3d { transform: rotateY(180deg); }
     .pol-face {
       position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-      border-radius: 10px;
-      background: var(--surface); backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 248, 236, 0.15);
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(0deg, rgba(120,96,64,0.025) 0 1px, transparent 1px 3px),
+        linear-gradient(155deg, #F6EFE1 0%, #ECE2CE 58%, #E1D5BC 100%);
+      border: 1px solid rgba(255, 250, 238, 0.65);
+      box-shadow:
+        0 18px 38px rgba(0, 0, 0, 0.48),
+        0 2px 6px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.82);
     }
-    .pol-front { padding: 11px 11px 22px; display: flex; flex-direction: column; justify-content: space-between; }
+    .pol-front { padding: 11px 11px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    /* Subtle vintage washi-tape accent at top edge */
+    .pol-front::before {
+      content: ""; position: absolute; top: -7px; left: 50%; transform: translateX(-50%) rotate(-1.5deg);
+      width: 44px; height: 13px; border-radius: 1px;
+      background: rgba(218, 194, 148, 0.56);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    }
     .pol-img-box {
-      position: relative; width: 100%; height: 222px; border-radius: 5px; overflow: hidden;
-      background: rgba(0, 0, 0, 0.3);
+      position: relative; width: 100%; height: 188px; border-radius: 2px; overflow: hidden;
+      background: #191512;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55);
     }
     .pol-img-box img {
       width: 100%; height: 100%; object-fit: cover; display: block;
-      filter: contrast(0.96) saturate(0.90) brightness(0.92);
-      transition: filter 1.15s ease-out;
+      /* Authentic Kodak Portra / Fuji vintage instant film color grade */
+      filter: contrast(1.07) sepia(0.22) saturate(0.86) brightness(0.95);
+      transition: filter 1.1s ease-out;
     }
-    .pol-slide.developing .pol-img-box img {
-      filter: brightness(0.14) contrast(1.45) sepia(0.75) blur(6px);
-    }
+    /* Vintage optical vignette + warm amber corner light leak */
     .pol-img-box::after {
       content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(ellipse at center, transparent 50%, var(--bg-bottom) 128%);
-      opacity: 0.76;
+      background:
+        radial-gradient(ellipse at 14% 12%, rgba(255, 198, 118, 0.16), transparent 52%),
+        radial-gradient(ellipse at center, transparent 48%, rgba(24, 16, 10, 0.42) 118%);
     }
-    .pol-foot { display: flex; justify-content: space-between; align-items: center; padding: 7px 2px 0; }
-    .pol-date { font-family: Georgia, serif; font-style: italic; font-size: 11.5px; color: var(--text); opacity: 0.9; }
-    .pol-flip-tip { font-size: 10px; color: var(--accent); opacity: 0.9; }
+    .pol-stamp {
+      position: absolute; right: 7px; bottom: 6px; z-index: 2;
+      font-family: "Courier New", monospace; font-size: 9.5px; font-weight: 700;
+      letter-spacing: 0.8px; color: rgba(255, 174, 82, 0.88);
+      text-shadow: 0 0 6px rgba(255, 124, 30, 0.65);
+    }
+    .pol-foot { display: flex; justify-content: space-between; align-items: center; padding: 8px 2px 0; }
+    .pol-date {
+      font-family: "Courier New", Georgia, serif; font-style: italic;
+      font-size: 11px; color: #5C4934; letter-spacing: 0.6px;
+    }
+    .pol-flip-tip { font-size: 9.5px; color: #8B6A42; font-weight: 600; }
     .pol-back {
-      transform: rotateY(180deg); padding: 22px 18px;
+      transform: rotateY(180deg); padding: 18px 16px;
+      background:
+        repeating-linear-gradient(180deg, transparent 0 25px, rgba(138, 112, 78, 0.15) 25px 26px),
+        linear-gradient(155deg, #F4ECE0 0%, #E6DAC4 100%);
       display: flex; flex-direction: column; justify-content: space-between; text-align: left;
     }
-    .pol-back-kicker { font-family: Georgia, serif; font-size: 10px; letter-spacing: 2px; color: var(--accent); }
+    .pol-back-kicker {
+      font-family: "Courier New", Georgia, serif; font-size: 9.5px; letter-spacing: 1.6px;
+      color: #8E693B; border-bottom: 1px dashed rgba(138, 112, 78, 0.35); padding-bottom: 6px;
+    }
     .pol-back-note {
       font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
-      font-size: 14.5px; line-height: 2.0; color: var(--text); white-space: pre-wrap; margin: auto 0;
+      font-size: 13.5px; line-height: 1.92; color: #362A1E; white-space: pre-wrap; margin: auto 0;
     }
-    .pol-nav { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .pol-nav { display: none; align-items: center; justify-content: center; gap: 12px; margin-top: 2px; }
+    .pol-nav.show { display: flex; }
     .pol-nav-btn {
-      width: 30px; height: 30px; border-radius: 50%;
+      width: 28px; height: 28px; border-radius: 50%;
       border: 1px solid var(--border); background: var(--surface); color: var(--accent);
       cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center;
     }
@@ -392,7 +460,7 @@
       width: 6px; height: 6px; border-radius: 99px; background: var(--accent); opacity: 0.28;
       transition: all 0.28s var(--ease); border: none; cursor: pointer; padding: 0;
     }
-    .pol-dot.active { width: 20px; opacity: 1; }
+    .pol-dot.active { width: 18px; opacity: 1; }
 
     /* ---- PAGE 04: DEDICATED LONG-FORM EDITORIAL LETTER ---- */
     .letter-shell {
@@ -475,20 +543,14 @@
     #scratchCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; cursor: crosshair; transition: opacity 0.6s var(--ease); }
     #scratchCanvas.cleared { opacity: 0; pointer-events: none; }
 
-    /* ---- PAGE 08: CLEAN SERIAL-NUMBERED MULTI-STYLE POSTER ---- */
+    /* ---- PAGE 08: EXCLUSIVE CINEMA TICKET POSTER (STREAMLINED & UNIQUE PER GENERATION) ---- */
     .poster-preview-wrap {
-      width: 100%; max-width: 248px; aspect-ratio: 9 / 16;
-      border-radius: 12px; overflow: hidden; margin: 12px 0 12px;
-      border: 1px solid var(--border); box-shadow: 0 22px 54px rgba(0, 0, 0, 0.44);
+      width: 100%; max-width: 266px; aspect-ratio: 9 / 16;
+      border-radius: 12px; overflow: hidden; margin: 14px 0 16px;
+      border: 1px solid var(--border); box-shadow: 0 24px 56px rgba(0, 0, 0, 0.48);
       background: var(--surface);
     }
     #posterCanvas { width: 100%; height: 100%; display: block; object-fit: cover; }
-    .poster-tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }
-    .p-tab {
-      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; cursor: pointer;
-      border: 1px solid var(--border); background: var(--surface); color: var(--muted); transition: all 0.2s;
-    }
-    .p-tab.active { background: var(--accent); border-color: var(--accent); color: #13110F; font-weight: 700; }
 
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
@@ -539,32 +601,247 @@
       <button type="button" class="scroll-cue" data-jump="3">继续下滑 · 拍立得时光机 ↓</button>
     </section>
 
-    <!-- ==================== PAGE 03: 复古拍立得相机（「咔嚓」出片显影 + 左右滑 + 3D 翻面） ==================== -->
+    <!-- ==================== PAGE 03: 高定精雕复古拍立得相机（逐张咔嚓出片 + 化学显影 + 复古相片 3D 翻面） ==================== -->
     <section class="chapter" id="p3" data-page="3">
       <div class="cam-flash-burst" id="camFlash"></div>
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER III · POLAROID MEMORIES</div>
+        <div class="chap-kicker reveal">CHAPTER III · INSTANT MEMORIES</div>
+
         <div class="cam-stage reveal d1">
-          <div class="retro-cam" id="retroCamBtn" role="button" tabindex="0" title="按下快门咔嚓出片">
-            <div class="cam-shutter-btn"></div>
-            <div class="cam-viewfinder"></div>
-            <div class="cam-flash-lamp"></div>
-            <div class="cam-stripe"></div>
-            <div class="cam-lens"></div>
+          <!-- 100% Detail-Crafted Luxury Vintage Instant Camera (Layered Metallic + Leatherette + Animated 7-Blade Iris) -->
+          <div class="retro-cam-wrap" id="retroCamBtn" role="button" tabindex="0" title="按下快门咔嚓冲洗下一张复古胶片">
+            <svg class="retro-cam-svg" viewBox="0 0 320 198" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="复古拍立得相机">
+              <defs>
+                <!-- Brushed Champagne Titanium Top Plate -->
+                <linearGradient id="topDeckGrad" x1="20" y1="18" x2="300" y2="68" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3E3730"/>
+                  <stop offset="22%" stop-color="#615446"/>
+                  <stop offset="50%" stop-color="#473E35"/>
+                  <stop offset="78%" stop-color="#756552"/>
+                  <stop offset="100%" stop-color="#342E28"/>
+                </linearGradient>
+                <!-- Rich Espresso Leatherette Body -->
+                <linearGradient id="leatherGrad" x1="24" y1="62" x2="296" y2="180" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#26211E"/>
+                  <stop offset="52%" stop-color="#171412"/>
+                  <stop offset="100%" stop-color="#221D19"/>
+                </linearGradient>
+                <!-- Subtle Leather Pebble Micro-Grain -->
+                <filter id="leatherNoise" x="0%" y="0%" width="100%" height="100%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="3" stitchTiles="stitch" result="n"/>
+                  <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+                  <feComponentTransfer in="g" result="a">
+                    <feFuncA type="linear" slope="0.14"/>
+                  </feComponentTransfer>
+                  <feBlend mode="overlay" in="SourceGraphic" in2="a"/>
+                </filter>
+                <!-- Champagne Gold Hardware Bezel -->
+                <linearGradient id="goldRim" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F7DFAC"/>
+                  <stop offset="38%" stop-color="#C89F58"/>
+                  <stop offset="72%" stop-color="#8A6932"/>
+                  <stop offset="100%" stop-color="#EBD094"/>
+                </linearGradient>
+                <!-- Optical Lens Multi-Coated Deep Glass -->
+                <radialGradient id="lensGlass" cx="38%" cy="34%" r="62%">
+                  <stop offset="0%" stop-color="#4A6B9C" stop-opacity="0.72"/>
+                  <stop offset="32%" stop-color="#1F2D3F" stop-opacity="0.94"/>
+                  <stop offset="68%" stop-color="#0E141C"/>
+                  <stop offset="100%" stop-color="#040507"/>
+                </radialGradient>
+                <radialGradient id="lensInnerCoat" cx="62%" cy="66%" r="55%">
+                  <stop offset="0%" stop-color="#4FA892" stop-opacity="0.46"/>
+                  <stop offset="45%" stop-color="#3E2A5C" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+                </radialGradient>
+                <!-- Fresnel Xenon Flash Reflector -->
+                <linearGradient id="flashFace" x1="226" y1="30" x2="288" y2="62" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF7E2"/>
+                  <stop offset="45%" stop-color="#E8D3A4"/>
+                  <stop offset="100%" stop-color="#AD8D56"/>
+                </linearGradient>
+                <!-- Curved text path for authentic lens barrel engraving -->
+                <path id="lensArcTop" d="M 119,122 A 41,41 0 1,1 201,122" />
+                <path id="lensArcBot" d="M 203,123 A 43,43 0 1,1 117,123" />
+              </defs>
+
+              <!-- Left & Right Brushed Steel Neck-Strap Lugs -->
+              <rect x="8" y="88" width="12" height="24" rx="4" fill="url(#goldRim)" stroke="#231E19" stroke-width="1.2"/>
+              <circle cx="13" cy="100" r="3" fill="#14110F"/>
+              <rect x="300" y="88" width="12" height="24" rx="4" fill="url(#goldRim)" stroke="#231E19" stroke-width="1.2"/>
+              <circle cx="307" cy="100" r="3" fill="#14110F"/>
+
+              <!-- Top Knurled Exposure Dial (Left) -->
+              <rect x="38" y="13" width="32" height="10" rx="3" fill="url(#goldRim)" stroke="#28211A" stroke-width="1"/>
+              <line x1="44" y1="14" x2="44" y2="22" stroke="#534022" stroke-width="1.2"/>
+              <line x1="50" y1="14" x2="50" y2="22" stroke="#534022" stroke-width="1.2"/>
+              <line x1="56" y1="14" x2="56" y2="22" stroke="#534022" stroke-width="1.2"/>
+              <line x1="62" y1="14" x2="62" y2="22" stroke="#534022" stroke-width="1.2"/>
+
+              <!-- Top Center Cold-Shoe Accessory Mount -->
+              <rect x="136" y="15" width="48" height="8" rx="2" fill="#2B2520" stroke="url(#goldRim)" stroke-width="1"/>
+              <rect x="148" y="17" width="24" height="4" rx="1" fill="#14110F"/>
+
+              <!-- Top Right Knurled Brass Shutter Release Button + Crimson Anodized Collar -->
+              <g class="cam-shutter-pulse">
+                <rect x="242" y="15" width="34" height="8" rx="2" fill="#A62A24" stroke="#F0C982" stroke-width="0.9"/>
+                <rect x="246" y="6" width="26" height="10" rx="4" fill="url(#goldRim)" stroke="#3B2B14" stroke-width="1"/>
+                <line x1="252" y1="7" x2="252" y2="15" stroke="#6E5123" stroke-width="1"/>
+                <line x1="259" y1="7" x2="259" y2="15" stroke="#6E5123" stroke-width="1"/>
+                <line x1="266" y1="7" x2="266" y2="15" stroke="#6E5123" stroke-width="1"/>
+              </g>
+
+              <!-- Main Camera Body Shell -->
+              <rect x="18" y="22" width="284" height="162" rx="20" fill="url(#leatherGrad)" stroke="url(#goldRim)" stroke-width="1.6"/>
+
+              <!-- Brushed Metallic Upper Deck Plate -->
+              <path d="M 19 42 C 19 30 28 23 38 23 L 282 23 C 292 23 301 30 301 42 L 301 72 L 19 72 Z" fill="url(#topDeckGrad)"/>
+              <line x1="19" y1="72" x2="301" y2="72" stroke="url(#goldRim)" stroke-width="1.4" opacity="0.82"/>
+              <line x1="22" y1="26" x2="298" y2="26" stroke="#FFF4DC" stroke-width="0.7" opacity="0.28"/>
+
+              <!-- Textured Leatherette Lower Grip Area -->
+              <rect x="20" y="73" width="280" height="109" rx="16" fill="url(#leatherGrad)" filter="url(#leatherNoise)"/>
+
+              <!-- Tactile Leather Stitch / Accent Seams -->
+              <path d="M 26 84 L 26 168" stroke="#E4BF76" stroke-width="0.6" stroke-dasharray="2 3" opacity="0.28"/>
+              <path d="M 294 84 L 294 168" stroke="#E4BF76" stroke-width="0.6" stroke-dasharray="2 3" opacity="0.28"/>
+
+              <!-- Luxury Vintage 5-Band Champagne/Terracotta/Burgundy Optical Accent Stripe -->
+              <g opacity="0.86">
+                <rect x="150" y="73" width="4" height="106" fill="#C94B38"/>
+                <rect x="154" y="73" width="4" height="106" fill="#D9813B"/>
+                <rect x="158" y="73" width="4" height="106" fill="#E6BC63"/>
+                <rect x="162" y="73" width="4" height="106" fill="#5D8768"/>
+                <rect x="166" y="73" width="4" height="106" fill="#466F94"/>
+              </g>
+
+              <!-- 4 Corner Precision Micro-Screws -->
+              <g fill="#B89455" stroke="#1E1915" stroke-width="0.6">
+                <circle cx="30" cy="34" r="2.2"/><circle cx="290" cy="34" r="2.2"/>
+                <circle cx="30" cy="170" r="2.2"/><circle cx="290" cy="170" r="2.2"/>
+              </g>
+
+              <!-- Left: Optical Galilean Prism Viewfinder Window -->
+              <rect x="34" y="34" width="46" height="30" rx="6" fill="#131110" stroke="url(#goldRim)" stroke-width="1.3"/>
+              <rect x="39" y="39" width="36" height="20" rx="3.5" fill="url(#lensGlass)" stroke="#4C4236" stroke-width="0.8"/>
+              <rect x="44" y="43" width="26" height="12" rx="1.5" stroke="#E4BF76" stroke-width="0.55" opacity="0.45"/>
+              <path d="M 42 42 L 54 42 L 45 53 Z" fill="#FFFFFF" opacity="0.24"/>
+
+              <!-- Center-Left: Light Meter Sensor & Red Self-Timer LED -->
+              <circle cx="96" cy="49" r="7.5" fill="#111010" stroke="url(#goldRim)" stroke-width="1"/>
+              <circle cx="96" cy="49" r="4" fill="#2A3442"/>
+              <circle cx="94.5" cy="47.5" r="1.4" fill="#B5D4FF" opacity="0.7"/>
+              <circle id="camLed" class="cam-led-dot" cx="114" cy="49" r="3.4" fill="#6E201C" stroke="#2D1614" stroke-width="0.8"/>
+
+              <!-- Center Engraved Luxury Camera Badge -->
+              <text x="160" y="47" text-anchor="middle" fill="#EBD094" font-family="Georgia, serif" font-size="8.5" letter-spacing="2.4" font-weight="600">ATELIER</text>
+              <text x="160" y="59" text-anchor="middle" fill="#B5A48B" font-family="Georgia, serif" font-size="6.4" letter-spacing="1.8">INSTANT · 600</text>
+
+              <!-- Mechanical Film Counter Tiny Window (live updates 00 -> 01 -> 02!) -->
+              <rect x="196" y="39" width="24" height="18" rx="3.5" fill="#0B0A09" stroke="url(#goldRim)" stroke-width="1"/>
+              <text id="camCounterText" x="208" y="51.5" text-anchor="middle" fill="#F2BE66" font-family="Courier New, monospace" font-size="10.5" font-weight="700">00</text>
+
+              <!-- Right: 12-Rib Fresnel Glass Xenon Flash Assembly -->
+              <rect x="228" y="32" width="58" height="32" rx="6" fill="#181411" stroke="url(#goldRim)" stroke-width="1.3"/>
+              <rect x="232" y="36" width="50" height="24" rx="3.5" fill="url(#flashFace)"/>
+              <g stroke="#7A5F33" stroke-width="0.85" opacity="0.48">
+                <line x1="237" y1="36" x2="237" y2="60"/><line x1="242" y1="36" x2="242" y2="60"/>
+                <line x1="247" y1="36" x2="247" y2="60"/><line x1="252" y1="36" x2="252" y2="60"/>
+                <line x1="257" y1="36" x2="257" y2="60"/><line x1="262" y1="36" x2="262" y2="60"/>
+                <line x1="267" y1="36" x2="267" y2="60"/><line x1="272" y1="36" x2="272" y2="60"/>
+                <line x1="277" y1="36" x2="277" y2="60"/>
+              </g>
+              <rect x="236" y="45" width="42" height="5" rx="2.5" fill="#FFFFFF" opacity="0.58"/>
+
+              <!-- Left Front: Knurled Exposure Wheel & Red Accent Shutter Dot -->
+              <circle cx="58" cy="116" r="14" fill="#1D1916" stroke="url(#goldRim)" stroke-width="1.2"/>
+              <circle cx="58" cy="116" r="8.5" fill="#2A2420" stroke="#7A6238" stroke-width="0.8" stroke-dasharray="2 2"/>
+              <text x="58" y="140" text-anchor="middle" fill="#A99679" font-family="Georgia, serif" font-size="6.2" letter-spacing="1.2">L  ·  D</text>
+
+              <!-- Right Front: Classic Ergonomic Finger Grip + Secondary Red Shutter Button -->
+              <rect x="242" y="92" width="38" height="62" rx="10" fill="#1B1714" stroke="#3B3128" stroke-width="1"/>
+              <circle cx="261" cy="114" r="12" fill="url(#goldRim)" stroke="#231D17" stroke-width="1.2"/>
+              <circle cx="261" cy="114" r="8.2" fill="#B5312A" stroke="#F4D79A" stroke-width="0.8"/>
+              <circle cx="258.5" cy="111.5" r="2.2" fill="#FFABA3" opacity="0.52"/>
+              <text x="261" y="142" text-anchor="middle" fill="#A99679" font-family="Georgia, serif" font-size="6" letter-spacing="1">SHOOT</text>
+
+              <!-- CENTER HERO: 6-LAYER TELESCOPING PRECISION OPTICAL LENS BARREL -->
+              <g>
+                <!-- Outer Drop Shadow & Knurled Focus Grip Ring -->
+                <circle cx="160" cy="122" r="56" fill="#0B0908" stroke="url(#goldRim)" stroke-width="2.2"/>
+                <circle cx="160" cy="122" r="52.5" fill="none" stroke="#6E5A3D" stroke-width="3.2" stroke-dasharray="2.4 3.4" opacity="0.85"/>
+                <!-- Brushed Chamfered Gold Ring -->
+                <circle cx="160" cy="122" r="47.5" fill="#161311" stroke="url(#goldRim)" stroke-width="1.5"/>
+                <!-- Engraved Optical Spec Markings Along Curved Barrel -->
+                <text fill="#D8BD87" font-family="Georgia, serif" font-size="6.1" letter-spacing="1.2" opacity="0.88">
+                  <textPath href="#lensArcTop" startOffset="50%" text-anchor="middle">1:2.8  f=60mm  MULTI-COATED</textPath>
+                </text>
+                <text fill="#9C8A6D" font-family="Courier New, monospace" font-size="5.6" letter-spacing="1.2" opacity="0.82">
+                  <textPath href="#lensArcBot" startOffset="50%" text-anchor="middle">0.6m — ∞  OPTICAL GLASS</textPath>
+                </text>
+                <!-- Inner Matte Baffle Ring -->
+                <circle cx="160" cy="122" r="35.5" fill="#0C0D10" stroke="#4D4235" stroke-width="1.1"/>
+                <circle cx="160" cy="122" r="30.5" fill="url(#lensGlass)" stroke="url(#goldRim)" stroke-width="0.9"/>
+                <circle cx="160" cy="122" r="24" fill="url(#lensInnerCoat)"/>
+                <!-- Deep Optical Aperture Opening -->
+                <circle cx="160" cy="122" r="15.5" fill="#050608" stroke="#2D435C" stroke-width="0.8"/>
+
+                <!-- Animated 7-Blade Mechanical Iris (snaps shut on "咔嚓"!) -->
+                <g class="cam-iris-group">
+                  <polygon points="160,104 176,112 172,130 156,138 144,126 146,110" fill="#1A1715" stroke="#D9B36C" stroke-width="0.9"/>
+                  <line x1="160" y1="104" x2="156" y2="122" stroke="#9B8254" stroke-width="0.7"/>
+                  <line x1="176" y1="112" x2="160" y2="122" stroke="#9B8254" stroke-width="0.7"/>
+                  <line x1="172" y1="130" x2="160" y2="122" stroke="#9B8254" stroke-width="0.7"/>
+                  <line x1="156" y1="138" x2="160" y2="122" stroke="#9B8254" stroke-width="0.7"/>
+                  <line x1="144" y1="126" x2="160" y2="122" stroke="#9B8254" stroke-width="0.7"/>
+                </g>
+
+                <!-- Multi-Layer Optical Glass Specular Reflections -->
+                <ellipse cx="148" cy="110" rx="8.5" ry="4.5" transform="rotate(-34 148 110)" fill="#FFFDF5" opacity="0.68"/>
+                <circle cx="171" cy="133" r="3.4" fill="#7CE0C3" opacity="0.48"/>
+                <circle cx="166" cy="129" r="1.4" fill="#B6CFFF" opacity="0.62"/>
+              </g>
+
+              <!-- Recessed Brushed-Metal Film Ejection Lip & Dark Rubber Frog-Tongue Slot -->
+              <rect x="64" y="180" width="192" height="12" rx="4" fill="#1B1714" stroke="url(#goldRim)" stroke-width="1.2"/>
+              <rect x="74" y="184" width="172" height="5" rx="2.5" fill="#040404"/>
+              <line x1="80" y1="186.5" x2="240" y2="186.5" stroke="#383028" stroke-width="0.8"/>
+            </svg>
           </div>
-          <div class="cam-slot"></div>
-          <button type="button" class="cam-hint-pill" id="camHintPill">● 轻按相机快门 · 咔嚓出片下一张</button>
+
+          <!-- Physical Ejection Chute: Emerging Polaroid slowly glides out from INSIDE the camera slot! -->
+          <div class="cam-chute" id="camChute">
+            <div class="eject-sheet" id="ejectSheet">
+              <div class="eject-sheet-img"><img id="ejectImg" src="" alt="正在显影" /></div>
+              <div class="eject-sheet-foot">
+                <span id="ejectDate">2026.05.20</span>
+                <span>DEVELOPING…</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cam-action-row">
+            <button type="button" class="cam-hint-pill" id="camHintPill">● 轻按快门「咔嚓」· 冲洗第 1 张回忆胶片 (0/3)</button>
+            <button type="button" class="cam-reset-pill" id="camResetBtn">↺ 重新装卷</button>
+          </div>
         </div>
 
+        <!-- Bottom Vintage Polaroid Tray (dispensed photos settle here one by one!) -->
         <div class="polaroid-viewport reveal d2">
+          <div class="pol-empty-tray" id="polEmptyTray" role="button" tabindex="0">
+            <div class="pol-empty-icon">✦</div>
+            <div class="pol-empty-title">相片待冲洗托盘</div>
+            <div class="pol-empty-sub">点击上方复古相机快门<br/>「咔嚓」一声，第一张复古胶片将缓缓滑出并落入此处</div>
+          </div>
           <div class="polaroid-track" id="polaroidTrack"></div>
         </div>
-        <div class="pol-nav reveal d3">
+
+        <div class="pol-nav reveal d3" id="polNav">
           <button type="button" class="pol-nav-btn" id="polPrevBtn" aria-label="上一张">‹</button>
           <div class="pol-dots" id="polDots"></div>
           <button type="button" class="pol-nav-btn" id="polNextBtn" aria-label="下一张">›</button>
         </div>
-        <p class="chap-sub reveal d3" style="font-size:11px;">按快门咔嚓显影 · 左右灵动滑动 · 轻点照片 3D 翻面读字</p>
+        <p class="chap-sub reveal d3" id="p3FooterTip" style="font-size:11px;">每点一次相机冲洗一张复古拍立得 · 轻点下方照片 3D 翻面读字</p>
       </div>
     </section>
 
@@ -647,21 +924,19 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 08: 专属编号多样式纪念海报（无冗余星图线与蛋糕名） ==================== -->
+    <!-- ==================== PAGE 08: 唯一高定电影票根纪念海报（动态唯一条码，无多余分享按钮） ==================== -->
     <section class="chapter" id="p8" data-page="8">
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER VIII · BIRTHDAY POSTER</div>
-        <h2 class="chap-title serif reveal d1">专属编号纪念海报</h2>
-        <div class="chap-sub reveal d1" id="p8SerialBadge" style="color:var(--accent);font-family:Georgia,monospace;letter-spacing:1.8px;">NO.2026-1223-0842</div>
+        <div class="chap-kicker reveal">CHAPTER VIII · COLLECTIBLE TICKET</div>
+        <h2 class="chap-title serif reveal d1">专属纪念电影票根</h2>
+        <div class="chap-sub reveal d1" id="p8SerialBadge" style="color:var(--accent);font-family:Georgia,monospace;letter-spacing:1.8px;">NO.2026-1224-K7M4</div>
 
         <div class="poster-preview-wrap reveal d2">
           <canvas id="posterCanvas"></canvas>
         </div>
 
-        <div class="poster-tabs reveal d3" id="posterTabs"></div>
         <div class="btn-row reveal d3">
-          <button type="button" class="lux-btn" id="savePosterBtn">保存高清编号海报</button>
-          <button type="button" class="lux-btn ghost" id="sharePosterBtn">一键转发分享</button>
+          <button type="button" class="lux-btn" id="savePosterBtn">保存高清纪念票根</button>
         </div>
       </div>
     </section>
@@ -674,7 +949,7 @@
     import { mountCakeStage3D } from './js/cakeStage3d.js';
     import { mountBoundlessStarfield } from './js/boundlessStarfield.js';
     import { mountScratchCard } from './js/scratchCard.js';
-    import { POSTER_STYLES, renderCollectiblePoster } from './js/posterStudio.js';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js';
     import { createBlowDetector } from './js/blowDetector.js';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
@@ -847,121 +1122,206 @@
       syncMusicBtn();
     }
 
-    // ---- Page 3: Retro Instant Camera ("咔嚓" Eject + Chemical Develop) + Swipeable 3D Flip Polaroids ----
-    let activePolIdx = 0;
+    // ---- Page 3: Ultra-Detailed Retro Camera Click-by-Click Sequential Dispensing + Vintage Film Polaroids ----
+    let photoList = [];
+    let printedCount = 0;
+    let activePolIdx = -1;
     let polSlides = [];
     let polDotBtns = [];
+    let isShooting = false;
 
-    function triggerCameraEject(targetIdx) {
+    const camWrap = document.getElementById('retroCamBtn');
+    const camChute = document.getElementById('camChute');
+    const ejectSheet = document.getElementById('ejectSheet');
+    const ejectImg = document.getElementById('ejectImg');
+    const ejectDate = document.getElementById('ejectDate');
+    const camCounterText = document.getElementById('camCounterText');
+    const camHintPill = document.getElementById('camHintPill');
+    const camResetBtn = document.getElementById('camResetBtn');
+    const polEmptyTray = document.getElementById('polEmptyTray');
+    const polTrack = document.getElementById('polaroidTrack');
+    const polDotsEl = document.getElementById('polDots');
+    const polNavEl = document.getElementById('polNav');
+
+    function formatVintageStamp(dateStr, idx) {
+      const m = String(dateStr || '').match(/(\d{2,4})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
+      if (m) return `'${m[1].slice(-2)} ${m[2].padStart(2, '0')} ${m[3].padStart(2, '0')}`;
+      return `'26 0${idx + 1} 24`;
+    }
+
+    function updateCameraHud() {
+      const total = photoList.length;
+      camCounterText.textContent = String(printedCount).padStart(2, '0');
+      if (printedCount === 0) {
+        camHintPill.textContent = `● 按下快门「咔嚓」· 冲洗第 1 张复古胶片 (0/${total})`;
+        camResetBtn.classList.remove('show');
+      } else if (printedCount < total) {
+        camHintPill.textContent = `● 再按快门「咔嚓」· 冲洗第 ${printedCount + 1} 张 (${printedCount}/${total})`;
+        camResetBtn.classList.remove('show');
+      } else {
+        camHintPill.textContent = `✦ 全部 ${total} 张复古胶片已冲洗完毕 · 轻点照片 3D 翻面`;
+        camResetBtn.classList.add('show');
+      }
+    }
+
+    let polScrollLockUntil = 0;
+    function setActivePolSlide(idx, scrollInto = false) {
       if (!polSlides.length) return;
+      activePolIdx = Math.max(0, Math.min(polSlides.length - 1, idx));
+      polSlides.forEach((s, i) => s.classList.toggle('active', i === activePolIdx));
+      polDotBtns.forEach((d, i) => d.classList.toggle('active', i === activePolIdx));
+      if (scrollInto && polSlides[activePolIdx]) {
+        polScrollLockUntil = Date.now() + 520;
+        const target = polSlides[activePolIdx];
+        const destLeft = target.offsetLeft - (polTrack.clientWidth - target.offsetWidth) / 2;
+        polTrack.scrollTo({ left: Math.max(0, destLeft), behavior: 'smooth' });
+      }
+    }
+
+    function appendDispensedPhotoToTray(p, idx) {
+      polEmptyTray.style.display = 'none';
+      polTrack.classList.add('has-items');
+      polNavEl.classList.add('show');
+
+      const slide = document.createElement('div');
+      slide.className = 'pol-slide active landed';
+      slide.dataset.idx = String(idx);
+      const stamp = formatVintageStamp(p.date, idx);
+      slide.innerHTML = `
+        <div class="pol-card-3d">
+          <div class="pol-face pol-front">
+            <div class="pol-img-box">
+              <img src="${p.img}" alt="复古回忆 ${idx + 1}" />
+              <span class="pol-stamp">${stamp}</span>
+            </div>
+            <div class="pol-foot">
+              <span class="pol-date">${p.date || `FILM 0${idx + 1}`}</span>
+              <span class="pol-flip-tip">↻ 轻点翻面</span>
+            </div>
+          </div>
+          <div class="pol-face pol-back">
+            <div class="pol-back-kicker">FILM NO.0${idx + 1} · ${p.date || ''}</div>
+            <div class="pol-back-note">${(p.note || '把这一刻的欢喜轻轻珍藏在时光里。').replace(/</g, '&lt;')}</div>
+            <div style="font-size:9.5px;color:#8B6A42;text-align:right;font-weight:600;">↻ 再次轻点翻回正面</div>
+          </div>
+        </div>
+      `;
+      slide.addEventListener('click', () => {
+        if (idx !== activePolIdx) {
+          setActivePolSlide(idx, true);
+        } else {
+          playPaperFlipSfx();
+          slide.classList.toggle('flipped');
+        }
+      });
+      polTrack.appendChild(slide);
+
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'pol-dot active';
+      dot.dataset.idx = String(idx);
+      dot.addEventListener('click', () => setActivePolSlide(idx, true));
+      polDotsEl.appendChild(dot);
+
+      polSlides = [...polTrack.querySelectorAll('.pol-slide')];
+      polDotBtns = [...polDotsEl.querySelectorAll('.pol-dot')];
+      setActivePolSlide(idx, true);
+      setTimeout(() => slide.classList.remove('landed'), 620);
+    }
+
+    function shootNextPolaroid() {
+      if (isShooting || !photoList.length) return;
+      if (printedCount >= photoList.length) {
+        // Already printed all photos: gently cycle focus or let user tap Reset to shoot again
+        setActivePolSlide((activePolIdx + 1) % polSlides.length, true);
+        showToast('全部胶片已在下方托盘就绪，点「重新装卷」可重新拍摄');
+        return;
+      }
+
+      isShooting = true;
+      const nextIdx = printedCount;
+      const item = photoList[nextIdx];
+
+      // 1. Snap mechanical 7-blade iris + flash crimson LED + xenon burst + "咔嚓！滋——" SFX!
       playCameraShutterSfx();
+      camWrap.classList.add('snapping');
       const fl = document.getElementById('camFlash');
       fl.classList.remove('firing');
       void fl.offsetWidth;
       fl.classList.add('firing');
+      setTimeout(() => camWrap.classList.remove('snapping'), 180);
 
-      activePolIdx = ((targetIdx % polSlides.length) + polSlides.length) % polSlides.length;
-      const slide = polSlides[activePolIdx];
-      polSlides.forEach((s, i) => {
-        s.classList.toggle('active', i === activePolIdx);
-        s.classList.remove('flipped', 'ejecting', 'developing');
-      });
-      polDotBtns.forEach((d, i) => d.classList.toggle('active', i === activePolIdx));
-      slide.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      // 2. Slowly slide photo OUT from inside the camera's bottom slot while chemically developing!
+      ejectImg.src = item.img;
+      ejectDate.textContent = item.date || `FILM 0${nextIdx + 1}`;
+      ejectSheet.classList.remove('sliding', 'developed');
+      camChute.classList.add('active');
+      void ejectSheet.offsetWidth;
+      ejectSheet.classList.add('sliding');
+      setTimeout(() => ejectSheet.classList.add('developed'), 240);
 
-      // Slide out from camera slot & chemically develop in 1.1s!
-      void slide.offsetWidth;
-      slide.classList.add('ejecting', 'developing');
-      setTimeout(() => slide.classList.remove('developing'), 160);
-      setTimeout(() => slide.classList.remove('ejecting'), 850);
+      // 3. After emerging & developing, gracefully place photo into the bottom vintage Polaroid tray!
+      setTimeout(() => {
+        printedCount += 1;
+        appendDispensedPhotoToTray(item, nextIdx);
+        camChute.classList.remove('active');
+        ejectSheet.classList.remove('sliding', 'developed');
+        updateCameraHud();
+        isShooting = false;
+      }, 1250);
     }
 
-    document.getElementById('retroCamBtn').addEventListener('click', () => triggerCameraEject(activePolIdx + 1));
-    document.getElementById('camHintPill').addEventListener('click', () => triggerCameraEject(activePolIdx + 1));
-
     function renderPolaroids() {
-      const track = document.getElementById('polaroidTrack');
-      const dots = document.getElementById('polDots');
-      const list = (state.photos && state.photos.length ? state.photos : DEFAULT_PHOTOS).slice(0, 6);
-      track.innerHTML = list.map((p, i) => `
-        <div class="pol-slide ${i === 0 ? 'active' : ''}" data-idx="${i}">
-          <div class="pol-card-3d">
-            <div class="pol-face pol-front">
-              <div class="pol-img-box"><img src="${p.img}" alt="回忆 ${i + 1}" /></div>
-              <div class="pol-foot">
-                <span class="pol-date">${p.date || `MEMORY 0${i + 1}`}</span>
-                <span class="pol-flip-tip">↻ 轻点翻面</span>
-              </div>
-            </div>
-            <div class="pol-face pol-back">
-              <div class="pol-back-kicker">MEMORY 0${i + 1} · ${p.date || ''}</div>
-              <div class="pol-back-note">${(p.note || '把这一刻的欢喜轻轻珍藏在时光里。').replace(/</g, '&lt;')}</div>
-              <div style="font-size:10px;color:var(--accent);text-align:right;">↻ 再次轻点翻回正面</div>
-            </div>
-          </div>
-        </div>
-      `).join('');
-      dots.innerHTML = list.map((_, i) => `<button type="button" class="pol-dot ${i === 0 ? 'active' : ''}" data-idx="${i}"></button>`).join('');
+      photoList = (state.photos && state.photos.length ? state.photos : DEFAULT_PHOTOS).slice(0, 6);
+      printedCount = 0;
+      activePolIdx = -1;
+      isShooting = false;
+      polSlides = [];
+      polDotBtns = [];
+      polTrack.innerHTML = '';
+      polDotsEl.innerHTML = '';
+      polTrack.classList.remove('has-items');
+      polNavEl.classList.remove('show');
+      polEmptyTray.style.display = 'flex';
+      camChute.classList.remove('active');
+      updateCameraHud();
 
-      polSlides = [...track.querySelectorAll('.pol-slide')];
-      polDotBtns = [...dots.querySelectorAll('.pol-dot')];
-      const setActiveSlide = (idx) => {
-        activePolIdx = Math.max(0, Math.min(polSlides.length - 1, idx));
-        polSlides.forEach((s, i) => s.classList.toggle('active', i === activePolIdx));
-        polDotBtns.forEach((d, i) => d.classList.toggle('active', i === activePolIdx));
-      };
-      polSlides.forEach((s, i) => {
-        s.addEventListener('click', () => {
-          if (i !== activePolIdx) {
-            s.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-            setActiveSlide(i);
-          } else {
-            playPaperFlipSfx();
-            s.classList.toggle('flipped');
-          }
-        });
-      });
-      polDotBtns.forEach((d, i) => {
-        d.addEventListener('click', () => triggerCameraEject(i));
-      });
       let scrollTimer = null;
-      track.onscroll = () => {
+      polTrack.onscroll = () => {
+        if (Date.now() < polScrollLockUntil) return;
         clearTimeout(scrollTimer);
         scrollTimer = setTimeout(() => {
-          const center = track.scrollLeft + track.clientWidth / 2;
+          if (Date.now() < polScrollLockUntil || !polSlides.length) return;
+          const center = polTrack.scrollLeft + polTrack.clientWidth / 2;
           let best = 0, bestD = Infinity;
           polSlides.forEach((s, i) => {
             const d = Math.abs((s.offsetLeft + s.offsetWidth / 2) - center);
             if (d < bestD) { bestD = d; best = i; }
           });
-          setActiveSlide(best);
-        }, 60);
+          setActivePolSlide(best, false);
+        }, 80);
       };
-      document.getElementById('polPrevBtn').onclick = () => triggerCameraEject(activePolIdx - 1);
-      document.getElementById('polNextBtn').onclick = () => triggerCameraEject(activePolIdx + 1);
+      document.getElementById('polPrevBtn').onclick = () => setActivePolSlide(activePolIdx - 1, true);
+      document.getElementById('polNextBtn').onclick = () => setActivePolSlide(activePolIdx + 1, true);
     }
 
-    // ---- Page 8 Poster Tabs & Live Render ----
+    camWrap.addEventListener('click', shootNextPolaroid);
+    camHintPill.addEventListener('click', shootNextPolaroid);
+    polEmptyTray.addEventListener('click', shootNextPolaroid);
+    camResetBtn.addEventListener('click', () => {
+      renderPolaroids();
+      showToast('已装入新胶卷 · 轻按快门重新冲洗');
+    });
+
+    // ---- Page 8: Exclusive Cinema Ticket Poster (Unique Per-Person & Per-Generation Barcode!) ----
     let lastPosterUrl = '';
-    function renderPosterTabs() {
-      const el = document.getElementById('posterTabs');
-      el.innerHTML = POSTER_STYLES.map(ps => `
-        <button type="button" class="p-tab ${ps.key === state.posterStyle ? 'active' : ''}" data-ps="${ps.key}">${ps.name}</button>
-      `).join('');
-      el.querySelectorAll('.p-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.posterStyle = btn.dataset.ps;
-          renderPosterTabs();
-          refreshPoster();
-        });
-      });
-    }
+    let lastTicketSerial = '';
     async function refreshPoster() {
       const cakeSnap = cake3d.snapshotDataUrl();
-      const firstPhoto = (state.photos && state.photos[0] && state.photos[0].img) || '';
-      lastPosterUrl = await renderCollectiblePoster(document.getElementById('posterCanvas'), {
+      // Every generation / every person gets a strictly unique cryptographic ticket serial & barcode!
+      const ticketIdentity = generateUniqueTicketIdentity(state);
+      const res = await renderCollectiblePoster(document.getElementById('posterCanvas'), {
         theme: state.cardTheme,
-        posterStyle: state.posterStyle,
         title: state.title,
         toLine: state.toLine,
         body: state.body,
@@ -969,9 +1329,12 @@
         age: state.age,
         birthdayDate: state.birthdayDate,
         cakeSnapshotUrl: cakeSnap,
-        memoryPhotoUrl: firstPhoto,
-        editionNo: state.editionNo
+        ticketIdentity
       });
+      lastPosterUrl = res.dataUrl;
+      lastTicketSerial = res.serialNo;
+      document.getElementById('p8SerialBadge').textContent = res.serialNo;
+      return res;
     }
 
     // ---- Hydrate All 8 Pages ----
@@ -1007,8 +1370,6 @@
       document.getElementById('p7Serial').textContent = state.editionNo;
       document.getElementById('p7VoucherMsg').textContent = state.voucherText;
 
-      document.getElementById('p8SerialBadge').textContent = state.editionNo;
-      renderPosterTabs();
       setTimeout(refreshPoster, 180);
     }
 
@@ -1221,20 +1582,12 @@
     });
 
     document.getElementById('savePosterBtn').addEventListener('click', async () => {
-      await refreshPoster();
+      const res = await refreshPoster();
       const a = document.createElement('a');
-      a.href = lastPosterUrl;
-      a.download = `birthday-poster-${state.editionNo}.png`;
+      a.href = res.dataUrl;
+      a.download = `birthday-ticket-${res.serialNo}.png`;
       a.click();
-      showToast('已开始保存高清编号纪念海报');
-    });
-
-    document.getElementById('sharePosterBtn').addEventListener('click', async () => {
-      await refreshPoster();
-      const shareText = `${state.toLine} · 专属编号纪念长卷 ${state.editionNo}：${location.href}`;
-      try { if (navigator.share) { await navigator.share({ title: `${state.title} · ${state.toLine}`, text: shareText, url: location.href }); return; } } catch (_) {}
-      try { await navigator.clipboard.writeText(shareText); showToast('已复制专属纪念长卷链接与编号文案！'); }
-      catch (_) { showToast('请长按上方海报图片或复制浏览器链接转发'); }
+      showToast(`已生成并保存专属高清电影票根 · ${res.serialNo}`);
     });
 
     window.addEventListener('message', (e) => {

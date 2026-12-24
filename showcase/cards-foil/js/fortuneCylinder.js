@@ -45,25 +45,15 @@ function hexToRgb(hex) {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-// Serene Zen Ambient Light Canvas behind the Fortune Cylinder (incense gold dust + subtle halo)
+// Serene Museum-Grade Static Silk Lighting Backdrop behind the Fortune Cylinder (ZERO mechanical floating dots!)
 export function mountZenAmbient(canvas, opts = {}) {
   const ctx = canvas.getContext('2d');
   let W = 400, H = 760, dpr = Math.min(window.devicePixelRatio || 1, 2);
   let theme = opts.theme || { isDark: true, bgTop: '#161311', bgBottom: '#090808', accent: '#E4BF76' };
   let paused = false;
   let rafId = 0;
-  let elapsed = 0;
   let lastNow = performance.now();
   let pulseBoost = 0;
-
-  const motes = Array.from({ length: 68 }, (_, i) => ({
-    x: Math.random(),
-    y: Math.random(),
-    r: 0.7 + (i % 4) * 0.55,
-    vy: 0.010 + Math.random() * 0.018,
-    vx: (Math.random() - 0.5) * 0.008,
-    ph: Math.random() * Math.PI * 2
-  }));
 
   function resize() {
     const rect = canvas.parentElement.getBoundingClientRect();
@@ -76,15 +66,7 @@ export function mountZenAmbient(canvas, opts = {}) {
   const ro = new ResizeObserver(resize);
   ro.observe(canvas.parentElement);
 
-  function frame() {
-    rafId = requestAnimationFrame(frame);
-    const now = performance.now();
-    if (paused) { lastNow = now; return; }
-    const dt = Math.min(0.05, (now - lastNow) / 1000);
-    lastNow = now;
-    elapsed += dt;
-    pulseBoost = Math.max(0, pulseBoost - dt * 0.65);
-
+  function drawOnce() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const [ar, ag, ab] = hexToRgb(theme.accent);
 
@@ -94,34 +76,34 @@ export function mountZenAmbient(canvas, opts = {}) {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle sacred warm glow behind the cylinder
-    const rAura = Math.min(W, H) * (0.48 + pulseBoost * 0.14);
-    const g = ctx.createRadialGradient(W * 0.5, H * 0.44, 10, W * 0.5, H * 0.44, rAura);
-    g.addColorStop(0, `rgba(${ar},${ag},${ab},${(theme.isDark ? 0.19 : 0.11) + pulseBoost * 0.14})`);
-    g.addColorStop(0.55, `rgba(${ar},${ag},${ab},${theme.isDark ? 0.05 : 0.03})`);
+    // Pure calm museum gallery spotlight behind the vessel (zero mechanical dots!)
+    const rAura = Math.min(W, H) * (0.56 + pulseBoost * 0.14);
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.46, 10, W * 0.5, H * 0.46, rAura);
+    g.addColorStop(0, `rgba(${ar},${ag},${ab},${(theme.isDark ? 0.16 : 0.08) + pulseBoost * 0.12})`);
+    g.addColorStop(0.58, `rgba(${ar},${ag},${ab},${theme.isDark ? 0.04 : 0.02})`);
     g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
+  }
 
-    for (const m of motes) {
-      m.y -= m.vy * dt;
-      m.x = (m.x + m.vx * dt + 1) % 1;
-      if (m.y < 0.02) { m.y = 0.98; m.x = Math.random(); }
-      const tw = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(elapsed * 1.5 + m.ph));
-      ctx.fillStyle = theme.isDark
-        ? `rgba(255, 240, 206, ${tw * 0.34})`
-        : `rgba(${ar},${ag},${ab},${tw * 0.24})`;
-      ctx.beginPath();
-      ctx.arc(m.x * W, m.y * H, m.r, 0, Math.PI * 2);
-      ctx.fill();
+  function frame() {
+    rafId = requestAnimationFrame(frame);
+    const now = performance.now();
+    if (paused) { lastNow = now; return; }
+    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    if (pulseBoost > 0.002) {
+      pulseBoost = Math.max(0, pulseBoost - dt * 0.85);
+      drawOnce();
     }
   }
+  drawOnce();
   frame();
 
   return {
-    setTheme(t) { theme = t; },
-    pulse() { pulseBoost = 1; },
-    setPaused(v) { paused = Boolean(v); if (!paused) lastNow = performance.now(); },
+    setTheme(t) { theme = t; drawOnce(); },
+    pulse() { pulseBoost = 1; drawOnce(); },
+    setPaused(v) { paused = Boolean(v); if (!paused) { lastNow = performance.now(); drawOnce(); } },
     destroy() { cancelAnimationFrame(rafId); ro.disconnect(); }
   };
 }

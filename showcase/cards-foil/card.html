@@ -85,7 +85,7 @@
     .chapter.locked-hide { display: none !important; }
     .chapter-inner {
       position: relative; z-index: 4;
-      width: 100%; max-width: 500px;
+      width: 100%; max-width: min(720px, 94vw);
       display: flex; flex-direction: column; align-items: center; text-align: center;
     }
     .chap-kicker {
@@ -113,29 +113,23 @@
     .chapter.in-view .reveal.d2 { transition-delay: 0.26s; }
     .chapter.in-view .reveal.d3 { transition-delay: 0.42s; }
 
-    /* ---- PAGE 01: KINETIC 3D SPLIT-FLAP COUNTDOWN + FLOATING STARDUST ---- */
+    /* ---- PAGE 01: KINETIC 3D SPLIT-FLAP COUNTDOWN (CLEAN ATMOSPHERIC GLOW, ZERO MECHANICAL DOTS!) ---- */
     .ambient-halo {
       position: absolute; inset: 0; pointer-events: none; z-index: 1;
       background: radial-gradient(circle at 50% 44%, var(--cake-glow) 0%, transparent 64%);
-      opacity: 0.46;
-      animation: breatheHalo 5.5s infinite ease-in-out;
+      opacity: 0.42;
     }
-    @keyframes breatheHalo {
-      0%, 100% { transform: scale(1); opacity: 0.42; }
-      50% { transform: scale(1.10); opacity: 0.62; }
-    }
-    #p1DustCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 
     .flip-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
-      width: 100%; max-width: 396px; margin: 24px 0 18px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 2vw, 18px);
+      width: 100%; max-width: min(490px, 90vw); margin: 24px 0 18px;
       perspective: 900px;
     }
     .flip-card {
-      position: relative; border-radius: 14px; padding: 18px 6px 14px;
+      position: relative; border-radius: 14px; padding: clamp(18px, 3vw, 24px) 6px 14px;
       background: var(--surface); border: 1px solid var(--border);
       backdrop-filter: blur(12px);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+      box-shadow: var(--card-shadow-soft, 0 14px 32px rgba(0, 0, 0, 0.24));
       overflow: hidden;
       transform-style: preserve-3d;
       transition: border-color 0.35s, box-shadow 0.35s;
@@ -146,7 +140,7 @@
     }
     .flip-card.tick {
       border-color: var(--accent);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.30), 0 0 18px var(--accent-soft);
+      box-shadow: var(--card-shadow-soft, 0 14px 34px rgba(0, 0, 0, 0.30));
     }
     .flip-num {
       font-family: Georgia, "Times New Roman", serif;
@@ -318,16 +312,18 @@
     }
     .cam-reset-pill.show { display: inline-flex; }
 
-    /* Bottom Vintage Polaroid Gallery Tray (strictly behind emerging chute z-index: 5 < 40!) */
+    /* Bottom Vintage Polaroid Gallery Tray — FULL-BLEED VIEWPORT WIDTH so Tablet/Desktop NEVER clips neighbor photos! */
     .polaroid-viewport {
-      position: relative; z-index: 5; width: 100%; max-width: 460px; margin-top: 10px;
-      min-height: 266px; display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 5;
+      width: 100vw; max-width: 100vw;
+      margin-top: 10px;
+      min-height: 274px; display: flex; align-items: center; justify-content: center;
     }
 
     .polaroid-track {
-      display: none; gap: 16px; overflow-x: auto; width: 100%;
+      display: none; gap: clamp(18px, 3vw, 34px); overflow-x: auto; width: 100%;
       scroll-snap-type: x mandatory; scroll-behavior: smooth;
-      padding: 10px calc(50% - 104px) 14px;
+      padding: 12px calc(50vw - 110px) 16px;
       scrollbar-width: none;
     }
     .polaroid-track.has-items { display: flex; }
@@ -433,10 +429,10 @@
     }
     .pol-dot.active { width: 18px; opacity: 1; }
 
-    /* ---- PAGE 04: DEDICATED LONG-FORM EDITORIAL LETTER (CHAR-BY-CHAR REVEAL + STRICT IN-PAGE SCROLL) ---- */
+    /* ---- PAGE 04: DEDICATED LONG-FORM EDITORIAL LETTER (PURE TEXT ONLY — SEPARATED FROM VOICE!) ---- */
     .letter-shell {
-      width: 100%; max-width: 480px; max-height: 58dvh; overflow-y: auto;
-      text-align: left; margin-top: 12px; padding: 24px 20px; border-radius: 16px;
+      width: 100%; max-width: min(600px, 90vw); max-height: 58dvh; overflow-y: auto;
+      text-align: left; margin-top: 14px; padding: clamp(22px, 3.5vw, 32px) clamp(20px, 3.5vw, 30px); border-radius: 16px;
       background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(12px);
       overscroll-behavior-y: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
       scrollbar-width: none; -ms-overflow-style: none;
@@ -448,8 +444,8 @@
     }
     .letter-paragraphs p {
       font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
-      font-size: 14.5px; line-height: 2.08; letter-spacing: 0.65px;
-      color: var(--text); opacity: 0.94; margin-bottom: 13px; text-align: justify;
+      font-size: clamp(14.5px, 1.9vw, 16px); line-height: 2.1; letter-spacing: 0.65px;
+      color: var(--text); opacity: 0.94; margin-bottom: 14px; text-align: justify;
     }
     .letter-paragraphs p:last-child { margin-bottom: 0; }
     .letter-caret {
@@ -471,44 +467,72 @@
       font-size: 11px; letter-spacing: 2px; color: var(--accent); opacity: 0.82;
     }
 
-    /* Champagne-Gold Voice Blessing Capsule inside Page 4 Letter */
-    .voice-capsule {
-      display: none; align-items: center; gap: 11px;
-      margin-top: 16px; padding: 10px 14px; border-radius: 999px;
-      background: linear-gradient(135deg, var(--accent-soft), rgba(0, 0, 0, 0.14));
-      border: 1px solid var(--accent);
-      cursor: pointer; user-select: none;
-      transition: transform 0.2s var(--ease), box-shadow 0.25s;
+    /* ---- PAGE 05: DEDICATED DYNAMIC SILK-WAVEFORM VOICE LETTER PAGE (SEPARATED FROM TEXT!) ---- */
+    .voice-stage-card {
+      width: 100%; max-width: min(480px, 90vw);
+      margin-top: 22px; padding: 26px 22px 24px;
+      border-radius: 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--card-shadow, 0 22px 52px rgba(0, 0, 0, 0.34));
+      display: flex; flex-direction: column; align-items: center;
     }
-    .voice-capsule.show { display: flex; }
-    .voice-capsule:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22); }
-    .voice-play-ico {
-      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
-      background: var(--accent); color: #161310;
-      display: grid; place-items: center; font-size: 12px; font-weight: 700;
+    .voice-wave-box {
+      position: relative; width: 100%; height: 138px;
+      border-radius: 14px; overflow: hidden;
+      background: radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 76%);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
     }
-    .voice-meta { flex: 1; min-width: 0; text-align: left; }
-    .voice-title { font-size: 12px; font-weight: 600; color: var(--text); letter-spacing: 0.5px; }
-    .voice-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .voice-waves { display: inline-flex; align-items: center; gap: 2.5px; height: 18px; }
-    .voice-waves i { width: 2.5px; height: 6px; border-radius: 2px; background: var(--accent); opacity: 0.72; }
-    .voice-capsule.playing .voice-waves i:nth-child(1) { animation: vWave 0.65s infinite alternate; }
-    .voice-capsule.playing .voice-waves i:nth-child(2) { animation: vWave 0.50s 0.12s infinite alternate; }
-    .voice-capsule.playing .voice-waves i:nth-child(3) { animation: vWave 0.72s 0.24s infinite alternate; }
-    .voice-capsule.playing .voice-waves i:nth-child(4) { animation: vWave 0.58s 0.08s infinite alternate; }
-    .voice-capsule.playing .voice-waves i:nth-child(5) { animation: vWave 0.68s 0.18s infinite alternate; }
-    @keyframes vWave { from { height: 4px; opacity: 0.55; } to { height: 17px; opacity: 1; } }
+    #voiceWaveCanvas { width: 100%; height: 100%; display: block; }
+    .voice-wave-tag {
+      position: absolute; top: 10px; left: 12px;
+      font-family: Georgia, serif; font-size: 9.5px; letter-spacing: 2px;
+      color: var(--accent); opacity: 0.85;
+    }
+    .voice-controls-row {
+      width: 100%; display: flex; align-items: center; gap: 14px;
+    }
+    .voice-play-circle {
+      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid var(--accent); background: var(--btn-bg); color: var(--btn-text);
+      font-size: 16px; cursor: pointer; display: grid; place-items: center;
+      transition: transform 0.2s var(--ease), filter 0.2s;
+    }
+    .voice-play-circle:hover { transform: scale(1.06); filter: brightness(1.1); }
+    .voice-play-circle:active { transform: scale(0.95); }
+    .voice-track-col { flex: 1; min-width: 0; text-align: left; }
+    .voice-sender-line {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; color: var(--text); font-weight: 500; margin-bottom: 9px;
+    }
+    .voice-time-nums {
+      font-family: Georgia, monospace; font-size: 11px; color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .voice-progress-bar {
+      position: relative; width: 100%; height: 6px; border-radius: 99px;
+      background: var(--border); cursor: pointer; overflow: hidden;
+    }
+    .voice-progress-fill {
+      width: 0%; height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), #F7DFAC);
+      transition: width 0.12s linear;
+    }
+    .voice-note-sub {
+      font-size: 11.5px; color: var(--muted); margin-top: 14px; letter-spacing: 0.8px;
+    }
 
-    /* ---- PAGE 05: LUXURY TEMPLE BAMBOO FORTUNE CYLINDER (SINGLE SACRED DRAW!) ---- */
-    #p5 { padding: 48px 22px 38px; }
+    /* ---- PAGE 06: PALACE-MUSEUM ROSEWOOD & CHASED-GOLD TEMPLE FORTUNE CYLINDER (SINGLE SACRED DRAW!) ---- */
+    #p6 { padding: 48px 22px 38px; }
     #zenAmbientCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
     .temple-stage {
-      position: relative; z-index: 4; width: 100%; max-width: 420px;
+      position: relative; z-index: 4; width: 100%; max-width: min(460px, 92vw);
       display: flex; flex-direction: column; align-items: center; text-align: center;
     }
     .cylinder-zone {
-      position: relative; width: 240px; height: 310px;
-      margin: 18px 0 8px;
+      position: relative; width: 260px; height: 324px;
+      margin: 14px 0 6px;
       display: flex; align-items: center; justify-content: center;
       transition: opacity 0.55s var(--ease), transform 0.55s var(--ease), height 0.55s var(--ease), margin 0.55s var(--ease);
     }
@@ -516,9 +540,9 @@
       opacity: 0; pointer-events: none; height: 0; margin: 0; transform: scale(0.84) translateY(-18px); overflow: hidden;
     }
     .cylinder-btn {
-      position: relative; width: 186px; height: 278px;
+      position: relative; width: 214px; height: 304px;
       border: none; background: transparent; padding: 0; cursor: pointer;
-      filter: drop-shadow(0 22px 36px rgba(0, 0, 0, 0.42));
+      filter: var(--cyl-shadow, drop-shadow(0 24px 38px rgba(0, 0, 0, 0.46)));
       transition: transform 0.25s var(--ease);
     }
     .cylinder-btn:hover { transform: translateY(-3px); }
@@ -538,10 +562,10 @@
       92%  { transform: rotate(-3deg) translateY(-2px); }
       100% { transform: rotate(0deg) translateY(0); }
     }
-    /* Single Gold-Tipped Bamboo Stick leaping out & landing with bounce! */
+    /* Single Gold-Tipped Flat Bamboo Stick leaping out & landing with triple bounce! */
     .dropped-stick {
       position: absolute; left: 50%; top: 44px; z-index: 12;
-      width: 18px; height: 156px; margin-left: -9px;
+      width: 20px; height: 168px; margin-left: -10px;
       pointer-events: none; opacity: 0;
     }
     .dropped-stick.falling {
@@ -549,28 +573,32 @@
     }
     @keyframes stickLeapDrop {
       0%   { transform: translate(0, 26px) rotate(0deg); opacity: 0; }
-      18%  { transform: translate(8px, -48px) rotate(14deg); opacity: 1; }
-      62%  { transform: translate(38px, 118px) rotate(84deg); opacity: 1; }
-      78%  { transform: translate(44px, 102px) rotate(78deg); opacity: 1; }
-      90%  { transform: translate(48px, 118px) rotate(88deg); opacity: 1; }
-      100% { transform: translate(50px, 115px) rotate(86deg); opacity: 1; }
+      18%  { transform: translate(10px, -50px) rotate(15deg); opacity: 1; }
+      62%  { transform: translate(42px, 126px) rotate(84deg); opacity: 1; }
+      78%  { transform: translate(48px, 110px) rotate(78deg); opacity: 1; }
+      90%  { transform: translate(52px, 126px) rotate(88deg); opacity: 1; }
+      100% { transform: translate(54px, 122px) rotate(86deg); opacity: 1; }
     }
     .temple-prompt {
       font-size: 11.5px; letter-spacing: 2px; color: var(--accent); opacity: 0.88;
-      margin-top: 6px; transition: opacity 0.35s;
+      margin-top: 4px; transition: opacity 0.35s;
     }
     .temple-prompt.hidden { opacity: 0; height: 0; margin: 0; overflow: hidden; }
 
-    /* Single Sacred Vertical Silk Fortune Scroll (unveiled after stick lands!) */
+    /* Single Sacred Silk Brocade Fortune Scroll (antique corner filigree, ZERO shadow on light!) */
     .temple-slip-card {
-      width: 100%; max-width: 320px;
-      border-radius: 14px; padding: 28px 24px 24px;
+      width: 100%; max-width: min(360px, 88vw);
+      border-radius: 12px; padding: 30px 26px 26px;
       margin-top: 16px;
-      background: var(--surface); backdrop-filter: blur(18px);
+      background: var(--surface); backdrop-filter: blur(16px);
       border: 1px solid var(--accent);
-      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.34), inset 0 0 0 5px rgba(228, 191, 118, 0.08);
+      box-shadow: var(--card-shadow, 0 24px 56px rgba(0, 0, 0, 0.34));
       display: none; flex-direction: column; align-items: center; text-align: center;
       position: relative;
+    }
+    .temple-slip-card::before, .temple-slip-card::after {
+      content: ""; position: absolute; inset: 8px;
+      border: 1px solid var(--border); border-radius: 6px; pointer-events: none;
     }
     .temple-slip-card.show {
       display: flex;
@@ -582,10 +610,10 @@
     }
     .temple-seal {
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 4px 12px; border-radius: 4px;
-      border: 1px solid #B83A2F; color: #DF6659;
-      background: rgba(184, 58, 47, 0.12);
-      font-family: "Songti SC", Georgia, serif; font-size: 11px; letter-spacing: 3px;
+      padding: 4px 13px; border-radius: 3px;
+      border: 1px solid #B83A2F; color: #C9463B;
+      background: rgba(184, 58, 47, 0.09);
+      font-family: "Songti SC", Georgia, serif; font-size: 11px; letter-spacing: 3.5px;
       margin-bottom: 10px;
     }
     .temple-stick-no {
@@ -658,12 +686,12 @@
     .lux-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
     .lux-btn.ghost { background: var(--surface); border-color: var(--border); color: var(--text); }
 
-    /* ---- PAGE 07: SUBDUED MATTE DARK-BRONZE SCRATCH CARD ---- */
+    /* ---- PAGE 08: SUBDUED MATTE DARK-BRONZE SCRATCH CARD (ZERO SHADOW ON LIGHT!) ---- */
     .scratch-shell {
-      position: relative; width: 100%; max-width: 386px; height: 210px;
+      position: relative; width: 100%; max-width: min(440px, 90vw); height: clamp(200px, 26dvh, 246px);
       border-radius: 16px; overflow: hidden; margin: 20px 0 12px;
       border: 1px solid var(--border); background: var(--surface);
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.34);
+      box-shadow: var(--card-shadow, 0 20px 48px rgba(0, 0, 0, 0.34));
     }
     .scratch-under {
       position: absolute; inset: 0; padding: 22px 20px;
@@ -675,14 +703,24 @@
     #scratchCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; cursor: crosshair; transition: opacity 0.6s var(--ease); }
     #scratchCanvas.cleared { opacity: 0; pointer-events: none; }
 
-    /* ---- PAGE 08: EXCLUSIVE CINEMA TICKET POSTER (STREAMLINED & UNIQUE PER GENERATION) ---- */
+    /* ---- PAGE 09: EXCLUSIVE CINEMA TICKET POSTER (RESPONSIVE + ZERO SHADOW ON LIGHT!) ---- */
     .poster-preview-wrap {
-      width: 100%; max-width: 266px; aspect-ratio: 9 / 16;
+      width: min(296px, 74vw, 35dvh); aspect-ratio: 9 / 16;
       border-radius: 12px; overflow: hidden; margin: 14px 0 16px;
-      border: 1px solid var(--border); box-shadow: 0 24px 56px rgba(0, 0, 0, 0.48);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow, 0 24px 56px rgba(0, 0, 0, 0.48));
       background: var(--surface);
     }
     #posterCanvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    @media (min-width: 720px) {
+      .pol-slide { flex: 0 0 236px; }
+      .pol-card-3d { width: 236px; height: 290px; }
+      .pol-img-box { height: 214px; }
+      .polaroid-track { padding: 14px calc(50vw - 118px) 18px; }
+      .cake-stage-wrap { max-width: 480px; height: 390px; }
+      .poster-preview-wrap { width: min(340px, 36dvh); }
+    }
 
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
@@ -703,7 +741,6 @@
     <!-- ==================== PAGE 01: 实时 3D 翻页波动倒计时 ==================== -->
     <section class="chapter in-view" id="p1" data-page="1">
       <div class="ambient-halo"></div>
-      <canvas id="p1DustCanvas"></canvas>
       <div class="chapter-inner">
         <div class="chap-kicker reveal">CHAPTER I · BIRTHDAY COUNTDOWN</div>
         <h2 class="chap-title serif reveal d1" id="p1Headline">距离你的生日零点</h2>
@@ -968,7 +1005,7 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 04: 独立高定长信阅读页（逐字缓现 + 长文页内锁定防误翻） ==================== -->
+    <!-- ==================== PAGE 04: 独立高定文字长信阅读页（纯文字，与语音完全分开） ==================== -->
     <section class="chapter" id="p4" data-page="4">
       <div class="chapter-inner">
         <div class="chap-kicker reveal">CHAPTER IV · A LETTER FOR YOU</div>
@@ -977,124 +1014,169 @@
           <div class="letter-salute" id="p4Salute">致 亲爱的林初夏：</div>
           <div class="letter-paragraphs" id="p4Body"></div>
           <div class="letter-sign" id="p4Sign">— 永远偏爱你的好朋友</div>
-          <div class="voice-capsule" id="voiceCapsule" role="button" tabindex="0">
-            <span class="voice-play-ico" id="voicePlayIco">▶</span>
-            <div class="voice-meta">
-              <div class="voice-title">收听 TA 留给你的专属语音祝福</div>
-              <div class="voice-sub" id="voiceTimeLabel">轻点播放 · 00:00</div>
-            </div>
-            <span class="voice-waves"><i></i><i></i><i></i><i></i><i></i></span>
-          </div>
         </article>
-        <button type="button" class="letter-next-cue" data-jump="5">读完长信 · 继续向下诚心求签 ↓</button>
+        <button type="button" class="letter-next-cue" id="p4NextCue" data-jump="5">读完长信 · 继续向下聆听 TA 的声音 ↓</button>
       </div>
     </section>
 
-    <!-- ==================== PAGE 05: 高定寺庙求签筒（单签摇筒落签仪式） ==================== -->
+    <!-- ==================== PAGE 05: 独立动态声波语音留声页（紧随长信之后，沉浸聆听） ==================== -->
     <section class="chapter" id="p5" data-page="5">
+      <div class="ambient-halo"></div>
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER V · VOICE LETTER</div>
+        <h2 class="chap-title serif reveal d1">听一听 TA 留给你的声音</h2>
+
+        <div class="voice-stage-card reveal d2">
+          <div class="voice-wave-box">
+            <span class="voice-wave-tag" id="voiceWaveTag">VOICE ARCHIVE · READY</span>
+            <canvas id="voiceWaveCanvas"></canvas>
+          </div>
+
+          <div class="voice-controls-row">
+            <button type="button" class="voice-play-circle" id="voicePlayBtn" aria-label="播放语音祝福">▶</button>
+            <div class="voice-track-col">
+              <div class="voice-sender-line">
+                <span id="voiceSenderTitle">来自 TA 的专属语音祝福</span>
+                <span class="voice-time-nums" id="voiceTimeLabel">00:00 / 00:18</span>
+              </div>
+              <div class="voice-progress-bar" id="voiceProgressBar">
+                <div class="voice-progress-fill" id="voiceProgressFill"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="voice-note-sub" id="voiceHintSub">轻点播放，自动为你静默背景旋律，清晰聆听这份心意</p>
+        </div>
+
+        <button type="button" class="letter-next-cue reveal d3" data-jump="6">继续向下 · 诚心求取新岁一签 ↓</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 06: 宫廷紫檀鎏金寺庙求签筒（单签摇筒落签仪式） ==================== -->
+    <section class="chapter" id="p6" data-page="6">
       <canvas id="zenAmbientCanvas"></canvas>
       <div class="temple-stage">
-        <div class="chap-kicker reveal">CHAPTER V · NEW YEAR FORTUNE</div>
-        <h2 class="chap-title serif reveal d1" id="p5Title">诚心摇签 · 求取新岁一签</h2>
+        <div class="chap-kicker reveal">CHAPTER VI · NEW YEAR FORTUNE</div>
+        <h2 class="chap-title serif reveal d1" id="p6FortuneTitle">诚心摇签 · 求取新岁一签</h2>
 
         <div class="cylinder-zone reveal d2" id="cylinderZone">
           <button type="button" class="cylinder-btn" id="fortuneCylinderBtn" title="轻点摇动签筒求取新岁一签">
-            <svg viewBox="0 0 200 296" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="高定寺庙竹签筒">
+            <svg viewBox="0 0 220 318" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="宫廷紫檀鎏金签筒">
               <defs>
-                <!-- Lacquered Dark Rosewood Cylinder Body -->
-                <linearGradient id="woodCyl" x1="36" y1="90" x2="164" y2="90" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#221510"/>
-                  <stop offset="22%" stop-color="#4A2D20"/>
-                  <stop offset="48%" stop-color="#351E15"/>
-                  <stop offset="76%" stop-color="#533425"/>
-                  <stop offset="100%" stop-color="#1E110C"/>
+                <!-- Antique Ebony-Rosewood Lacquer Vessel Shading -->
+                <linearGradient id="palaceWood" x1="40" y1="100" x2="180" y2="100" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1A0E0A"/>
+                  <stop offset="18%" stop-color="#3C2117"/>
+                  <stop offset="38%" stop-color="#563224"/>
+                  <stop offset="56%" stop-color="#2E1810"/>
+                  <stop offset="82%" stop-color="#4A2A1D"/>
+                  <stop offset="100%" stop-color="#160B08"/>
                 </linearGradient>
-                <!-- Hammered Champagne-Gold Brass Hoops -->
-                <linearGradient id="brassHoop" x1="34" y1="0" x2="166" y2="0" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#8C672A"/>
-                  <stop offset="28%" stop-color="#F6DE9F"/>
-                  <stop offset="56%" stop-color="#C79B4B"/>
-                  <stop offset="82%" stop-color="#F1D48A"/>
-                  <stop offset="100%" stop-color="#7D5A22"/>
+                <!-- Chased Antique Champagne Gold -->
+                <linearGradient id="palaceGold" x1="36" y1="0" x2="184" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#7B5822"/>
+                  <stop offset="22%" stop-color="#F6E0A6"/>
+                  <stop offset="46%" stop-color="#C49644"/>
+                  <stop offset="72%" stop-color="#FAE8B6"/>
+                  <stop offset="100%" stop-color="#6F4D1B"/>
                 </linearGradient>
-                <!-- Aged Natural Bamboo Stick -->
-                <linearGradient id="bambooStick" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#B9945A"/>
-                  <stop offset="45%" stop-color="#EBD39D"/>
-                  <stop offset="100%" stop-color="#9A7640"/>
+                <!-- Slender Tapered Natural Ivory-Bamboo Sticks -->
+                <linearGradient id="fineBamboo" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#A8844A"/>
+                  <stop offset="42%" stop-color="#F4E2B8"/>
+                  <stop offset="78%" stop-color="#DEC084"/>
+                  <stop offset="100%" stop-color="#8C6A34"/>
+                </linearGradient>
+                <linearGradient id="cinnabarTip" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#B9362B"/>
+                  <stop offset="100%" stop-color="#7E1E17"/>
                 </linearGradient>
               </defs>
 
-              <!-- 11 Slender Lacquered Bamboo Fortune Sticks Fanning Out of Rim -->
+              <!-- 15 Refined Tapered Flat-Blade Bamboo Fortune Sticks (authentic slender silhouette, NOT matchsticks!) -->
               <g>
-                <rect x="64" y="24" width="7" height="96" rx="3" transform="rotate(-14 68 100)" fill="url(#bambooStick)" stroke="#4C3518" stroke-width="0.6"/>
-                <rect x="74" y="18" width="7" height="100" rx="3" transform="rotate(-9 78 100)" fill="url(#bambooStick)" stroke="#4C3518" stroke-width="0.6"/>
-                <rect x="84" y="15" width="7" height="102" rx="3" transform="rotate(-4 88 100)" fill="url(#bambooStick)" stroke="#4C3518" stroke-width="0.6"/>
-                <rect x="96" y="12" width="8" height="104" rx="3.5" fill="url(#bambooStick)" stroke="#4C3518" stroke-width="0.6"/>
-                <rect x="96" y="12" width="8" height="14" rx="3" fill="#B53126"/>
-                <rect x="108" y="16" width="7" height="100" rx="3" transform="rotate(4 112 100)" fill="url(#bambooStick)" stroke="#4C3518" stroke-width="0.6"/>
-                <rect x="118" y="20" width="7" height="98" rx="3" transform="rotate(9 122 100)" fill="url(#bambooStick)" stroke="#4C3518" stroke-width="0.6"/>
-                <rect x="128" y="26" width="7" height="94" rx="3" transform="rotate(14 132 100)" fill="url(#bambooStick)" stroke="#4C3518" stroke-width="0.6"/>
-                <!-- Crimson lacquered tips on select sticks -->
-                <rect x="74" y="18" width="7" height="11" rx="2.5" transform="rotate(-9 78 100)" fill="#9E2D24"/>
-                <rect x="118" y="20" width="7" height="11" rx="2.5" transform="rotate(9 122 100)" fill="#9E2D24"/>
+                <path d="M70 112 L61 36 L66 34 L75 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M77 112 L71 28 L76 26 L82 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M71 28 L76 26 L77 38 L72 39 Z" fill="url(#cinnabarTip)"/>
+                <path d="M84 112 L81 22 L86 21 L89 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M92 112 L91 18 L96 18 L97 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M91 18 L96 18 L96.3 30 L91.3 30 Z" fill="url(#cinnabarTip)"/>
+                <path d="M100 112 L100 14 L106 14 L106 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <!-- Central Gold-Leaf & Cinnabar Destiny Stick -->
+                <path d="M107.5 112 L107 10 L113.5 10 L113 112 Z" fill="url(#fineBamboo)" stroke="#5D421A" stroke-width="0.5"/>
+                <path d="M107 10 L113.5 10 L113.4 25 L107.1 25 Z" fill="url(#cinnabarTip)"/>
+                <line x1="107.2" y1="25" x2="113.3" y2="25" stroke="#F6E0A6" stroke-width="1.2"/>
+                <path d="M115 112 L117 16 L122 16 L120 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M123 112 L127 20 L132 21 L128 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M127 20 L132 21 L131 32 L126 31 Z" fill="url(#cinnabarTip)"/>
+                <path d="M131 112 L137 25 L142 27 L136 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M139 112 L147 32 L152 34 L144 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M147 32 L152 34 L150 45 L145 43 Z" fill="url(#cinnabarTip)"/>
+                <path d="M146 112 L156 39 L160 42 L151 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
               </g>
 
-              <!-- Hollow Rim Shadow -->
-              <ellipse cx="100" cy="94" rx="58" ry="15" fill="#120B08" stroke="url(#brassHoop)" stroke-width="2.4"/>
+              <!-- Sculpted Beveled Vessel Mouth & Deep Shadow Interior -->
+              <ellipse cx="110" cy="100" rx="64" ry="15" fill="#120907" stroke="url(#palaceGold)" stroke-width="2.6"/>
+              <ellipse cx="110" cy="100" rx="57" ry="11" fill="none" stroke="#8C672A" stroke-width="0.8" opacity="0.7"/>
 
-              <!-- Main Cylindrical Lacquered Rosewood Body -->
-              <path d="M 42 94 L 46 254 C 46 266 70 274 100 274 C 130 274 154 266 154 254 L 158 94 C 158 106 132 114 100 114 C 68 114 42 106 42 94 Z" fill="url(#woodCyl)"/>
+              <!-- Sculpted Palace Vessel Body (subtle graceful concave waist & flared foot!) -->
+              <path d="M 46 100 C 49 148 53 198 51 258 C 51 270 76 279 110 279 C 144 279 169 270 169 258 C 167 198 171 148 174 100 C 174 111 145 120 110 120 C 75 120 46 111 46 100 Z" fill="url(#palaceWood)"/>
 
-              <!-- Subtle Vertical Wood-Grain Specular Highlights -->
-              <path d="M 62 112 L 64 266" stroke="#8C5F43" stroke-width="1.2" opacity="0.28"/>
-              <path d="M 134 112 L 132 266" stroke="#8C5F43" stroke-width="1.2" opacity="0.22"/>
+              <!-- Stepped Antique Lotus Pedestal Base -->
+              <path d="M 44 264 C 44 277 73 287 110 287 C 147 287 176 277 176 264 L 179 278 C 179 292 148 302 110 302 C 72 302 41 292 41 278 Z" fill="url(#palaceWood)" stroke="url(#palaceGold)" stroke-width="1.3"/>
+              <path d="M 48 258 C 48 269 75 278 110 278 C 145 278 172 269 172 258" stroke="url(#palaceGold)" stroke-width="2.2" fill="none"/>
 
-              <!-- Upper Hammered Brass Band -->
-              <path d="M 42 118 C 42 128 68 135 100 135 C 132 135 158 128 158 118 L 157.5 130 C 157.5 140 132 147 100 147 C 68 147 42.5 140 42.5 130 Z" fill="url(#brassHoop)"/>
+              <!-- Upper Chased Gold Collar with Delicate Cloud-Fret Motif (回纹) -->
+              <path d="M 46.5 117 C 46.5 128 75 136 110 136 C 145 136 173.5 128 173.5 117 L 173 133 C 173 144 145 152 110 152 C 75 152 47 144 47 133 Z" fill="url(#palaceGold)"/>
+              <path d="M 52 126 C 72 134 148 134 168 126" stroke="#533710" stroke-width="1.4" stroke-dasharray="5 3 2 3" opacity="0.65" fill="none"/>
+              <path d="M 52 135 C 72 143 148 143 168 135" stroke="#FFF4D0" stroke-width="0.7" opacity="0.45" fill="none"/>
 
-              <!-- Lower Hammered Brass Band -->
-              <path d="M 45 232 C 45 242 70 249 100 249 C 130 249 155 242 155 232 L 154.5 244 C 154.5 254 130 261 100 261 C 70 261 45.5 254 45.5 244 Z" fill="url(#brassHoop)"/>
+              <!-- Lower Chased Gold Collar -->
+              <path d="M 51.5 236 C 51.5 247 77 255 110 255 C 143 255 168.5 247 168.5 236 L 169 249 C 169 260 143 268 110 268 C 77 268 51 260 51 249 Z" fill="url(#palaceGold)"/>
+              <path d="M 56 244 C 76 252 144 252 164 244" stroke="#533710" stroke-width="1.2" stroke-dasharray="5 3 2 3" opacity="0.6" fill="none"/>
 
-              <!-- Center Engraved Vertical Gold-Bordered Plaque: 新岁祈愿 -->
-              <rect x="81" y="154" width="38" height="72" rx="5" fill="#1C110C" stroke="url(#brassHoop)" stroke-width="1.4"/>
-              <rect x="84.5" y="157.5" width="31" height="65" rx="3" fill="none" stroke="#E6C378" stroke-width="0.6" opacity="0.55"/>
-              <text x="100" y="174" text-anchor="middle" fill="#F2D492" font-family="Songti SC, Georgia, serif" font-size="13" font-weight="600">新</text>
-              <text x="100" y="190" text-anchor="middle" fill="#F2D492" font-family="Songti SC, Georgia, serif" font-size="13" font-weight="600">岁</text>
-              <text x="100" y="206" text-anchor="middle" fill="#F2D492" font-family="Songti SC, Georgia, serif" font-size="13" font-weight="600">祈</text>
-              <text x="100" y="220" text-anchor="middle" fill="#F2D492" font-family="Songti SC, Georgia, serif" font-size="13" font-weight="600">愿</text>
+              <!-- Recessed Gilded Vertical Cartouche Plaque with Corner Studs: 祈愿灵签 -->
+              <rect x="88" y="156" width="44" height="76" rx="4" fill="#180D09" stroke="url(#palaceGold)" stroke-width="1.6"/>
+              <rect x="92" y="160" width="36" height="68" rx="2" fill="none" stroke="#E8C77C" stroke-width="0.65" opacity="0.6"/>
+              <circle cx="91.5" cy="159.5" r="1.4" fill="#F6E0A6"/><circle cx="128.5" cy="159.5" r="1.4" fill="#F6E0A6"/>
+              <circle cx="91.5" cy="228.5" r="1.4" fill="#F6E0A6"/><circle cx="128.5" cy="228.5" r="1.4" fill="#F6E0A6"/>
+              <text x="110" y="176" text-anchor="middle" fill="#F5DCA0" font-family="Songti SC, Georgia, serif" font-size="13.5" font-weight="600">祈</text>
+              <text x="110" y="192" text-anchor="middle" fill="#F5DCA0" font-family="Songti SC, Georgia, serif" font-size="13.5" font-weight="600">愿</text>
+              <text x="110" y="208" text-anchor="middle" fill="#F5DCA0" font-family="Songti SC, Georgia, serif" font-size="13.5" font-weight="600">灵</text>
+              <text x="110" y="223" text-anchor="middle" fill="#F5DCA0" font-family="Songti SC, Georgia, serif" font-size="13.5" font-weight="600">签</text>
             </svg>
           </button>
 
-          <!-- Single Destiny Bamboo Stick that physically leaps out & lands with wooden bounce! -->
-          <svg class="dropped-stick" id="droppedStick" viewBox="0 0 22 170" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="3" y="4" width="16" height="162" rx="7" fill="url(#bambooStick)" stroke="#5E421B" stroke-width="1.2"/>
-            <rect x="3" y="4" width="16" height="24" rx="6" fill="#B53126"/>
-            <text x="11" y="54" text-anchor="middle" fill="#462F0E" font-family="Songti SC, serif" font-size="9" font-weight="700">上</text>
-            <text x="11" y="70" text-anchor="middle" fill="#462F0E" font-family="Songti SC, serif" font-size="9" font-weight="700">上</text>
-            <text x="11" y="86" text-anchor="middle" fill="#462F0E" font-family="Songti SC, serif" font-size="9" font-weight="700">灵</text>
-            <text x="11" y="102" text-anchor="middle" fill="#462F0E" font-family="Songti SC, serif" font-size="9" font-weight="700">签</text>
+          <!-- Single Tapered Flat Bamboo Stick that leaps out & lands cleanly! -->
+          <svg class="dropped-stick" id="droppedStick" viewBox="0 0 22 174" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 6 L17 6 L15.5 168 L6.5 168 Z" fill="url(#fineBamboo)" stroke="#5E421B" stroke-width="1"/>
+            <path d="M5 6 L17 6 L16.7 26 L5.3 26 Z" fill="url(#cinnabarTip)"/>
+            <line x1="5.3" y1="26" x2="16.7" y2="26" stroke="#F6E0A6" stroke-width="1.3"/>
+            <text x="11" y="54" text-anchor="middle" fill="#462F0E" font-family="Songti SC, serif" font-size="8.5" font-weight="700">上</text>
+            <text x="11" y="70" text-anchor="middle" fill="#462F0E" font-family="Songti SC, serif" font-size="8.5" font-weight="700">上</text>
+            <text x="11" y="86" text-anchor="middle" fill="#462F0E" font-family="Songti SC, serif" font-size="8.5" font-weight="700">灵</text>
+            <text x="11" y="102" text-anchor="middle" fill="#462F0E" font-family="Songti SC, serif" font-size="8.5" font-weight="700">签</text>
           </svg>
         </div>
 
         <div class="temple-prompt reveal d2" id="templePrompt">轻点摇动签筒 · 诚心求取新岁专属一签</div>
 
-        <!-- Single Sacred Fortune Card revealed after stick drops! -->
+        <!-- Single Sacred Fortune Scroll revealed after stick drops! -->
         <div class="temple-slip-card" id="templeSlipCard">
           <span class="temple-seal" id="templeGrade">上上签</span>
           <div class="temple-stick-no" id="templeStickNo">第十七签</div>
           <div class="temple-fortune-title" id="templeTag">眉眼带笑</div>
           <div class="temple-poem" id="templePoem">愁绪轻如羽，欢喜长相随</div>
           <p class="temple-blessing" id="templeBlessing"></p>
-          <button type="button" class="lux-btn" data-jump="6" style="padding:8px 20px;font-size:12px;">收下此签 · 前往点亮生日蜡烛 ↓</button>
+          <button type="button" class="lux-btn" data-jump="7" style="padding:8px 20px;font-size:12px;">收下此签 · 前往点亮生日蜡烛 ↓</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PAGE 06: 先点亮蜡烛许愿 → 再吹灭蜡烛 → 解锁第 7 页刮刮券 ==================== -->
-    <section class="chapter" id="p6" data-page="6">
+    <!-- ==================== PAGE 07: 先点亮蜡烛许愿 → 再吹灭蜡烛 → 解锁第 8 页刮刮券 ==================== -->
+    <section class="chapter" id="p7" data-page="7">
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER VI · LIGHT &amp; WISH</div>
+        <div class="chap-kicker reveal">CHAPTER VII · LIGHT &amp; WISH</div>
         <h2 class="chap-title serif reveal d1" id="p6Heading">点亮属于你的 24 岁烛光</h2>
 
         <div class="cake-stage-wrap reveal d2">
@@ -1128,11 +1210,11 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 07: 许愿后弹出哑光暗金刮刮券 ==================== -->
-    <section class="chapter" id="p7" data-page="7">
+    <!-- ==================== PAGE 08: 许愿后弹出哑光暗金刮刮券 ==================== -->
+    <section class="chapter" id="p8" data-page="8">
       <div class="ambient-halo"></div>
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER VII · WISH VOUCHER</div>
+        <div class="chap-kicker reveal">CHAPTER VIII · WISH VOUCHER</div>
         <h2 class="chap-title serif reveal d1">许愿成功 · 专属心愿刮刮券</h2>
         <div class="scratch-shell reveal d2">
           <div class="scratch-under">
@@ -1149,10 +1231,10 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 08: 唯一高定电影票根纪念海报（动态唯一条码，无多余分享按钮） ==================== -->
-    <section class="chapter" id="p8" data-page="8">
+    <!-- ==================== PAGE 09: 唯一高定电影票根纪念海报 ==================== -->
+    <section class="chapter" id="p9" data-page="9">
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER VIII · COLLECTIBLE TICKET</div>
+        <div class="chap-kicker reveal">CHAPTER IX · COLLECTIBLE TICKET</div>
         <h2 class="chap-title serif reveal d1">专属纪念电影票根</h2>
         <div class="chap-sub reveal d1" id="p8SerialBadge" style="color:var(--accent);font-family:Georgia,monospace;letter-spacing:1.8px;">NO.2026-1224-K7M4</div>
 
@@ -1174,24 +1256,25 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=110';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=110';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=110';
-    import { mountScratchCard } from './js/scratchCard.js?v=110';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=110';
-    import { createBlowDetector } from './js/blowDetector.js?v=110';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=111';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=111';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=111';
+    import { mountScratchCard } from './js/scratchCard.js?v=111';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=111';
+    import { createBlowDetector } from './js/blowDetector.js?v=111';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=110';
+    } from './js/musicBox.js?v=111';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs, getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=110';
+    } from './js/cardAuth.js?v=111';
 
     const qs = new URLSearchParams(location.search);
     const isPreviewMode = qs.get('preview') === '1';
     const isCreatedMode = qs.get('created') === '1';
+    const isSealedLink = location.hash.includes('card=') || qs.has('c');
     const deck = document.getElementById('scrollDeck');
 
     function showToast(msg) {
@@ -1238,49 +1321,11 @@
     if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
     if (!state.letterSpeedMs) state.letterSpeedMs = getSavedLetterSpeedMs();
 
-    // ---- Page 1 Gentle Floating Golden Micro-Dust Canvas (auto-pauses offscreen for 60fps mobile scroll!) ----
-    let dustAccent = '#E4BF76';
-    let dustActive = true;
-    (function mountP1Dust() {
-      const c = document.getElementById('p1DustCanvas');
-      const ctx = c.getContext('2d');
-      let W = 360, H = 640, dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const motes = Array.from({ length: 48 }, (_, i) => ({
-        x: Math.random(), y: Math.random(),
-        r: 0.8 + (i % 4) * 0.55,
-        vy: 0.012 + Math.random() * 0.022,
-        vx: (Math.random() - 0.5) * 0.008,
-        ph: i * 1.1
-      }));
-      const resize = () => {
-        const r = c.parentElement.getBoundingClientRect();
-        W = Math.max(200, r.width); H = Math.max(300, r.height);
-        c.width = W * dpr; c.height = H * dpr;
-      };
-      resize();
-      new ResizeObserver(resize).observe(c.parentElement);
-      let last = performance.now(), t = 0;
-      function loop(now) {
-        requestAnimationFrame(loop);
-        if (!dustActive) { last = now; return; }
-        const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = dustAccent;
-        for (const m of motes) {
-          m.y = (m.y - m.vy * dt + 1) % 1;
-          m.x = (m.x + m.vx * dt + 1) % 1;
-          ctx.globalAlpha = 0.14 + 0.34 * (0.5 + 0.5 * Math.sin(t * 1.6 + m.ph));
-          ctx.beginPath(); ctx.arc(m.x * W, m.y * H, m.r, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      requestAnimationFrame(loop);
-    })();
-
-    // ---- Apply Theme ----
+    // ---- Apply Theme (STRICT ZERO DROP SHADOWS ON ALL LIGHT THEMES!) ----
+    let currentAccentHex = '#E4BF76';
     function applyTheme(themeKey) {
       const t = getScrollTheme(themeKey);
-      dustAccent = t.accent;
+      currentAccentHex = t.accent;
       const r = document.documentElement.style;
       r.setProperty('--bg-top', t.bgTop);
       r.setProperty('--bg-bottom', t.bgBottom);
@@ -1293,12 +1338,15 @@
       r.setProperty('--cake-glow', t.cakeGlow);
       r.setProperty('--btn-bg', t.btnBg);
       r.setProperty('--btn-text', t.btnText);
-      // Light themes: ZERO dark shadow around vintage Polaroids & crisp clean camera shadow!
+      // STRICT ZERO SHADOWS on all light themes (ticket, polaroids, camera, cylinder, scratch card, flip cards!)
+      r.setProperty('--card-shadow', t.isDark ? '0 24px 56px rgba(0, 0, 0, 0.44)' : 'none');
+      r.setProperty('--card-shadow-soft', t.isDark ? '0 14px 32px rgba(0, 0, 0, 0.28)' : 'none');
       r.setProperty('--pol-shadow', t.isDark ? '0 18px 38px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28)' : 'none');
-      r.setProperty('--pol-eject-shadow', t.isDark ? '0 18px 34px rgba(0, 0, 0, 0.62)' : '0 4px 12px rgba(120, 96, 68, 0.10)');
-      r.setProperty('--pol-border', t.isDark ? '1px solid rgba(255, 250, 238, 0.65)' : '1px solid rgba(162, 134, 94, 0.32)');
-      r.setProperty('--cam-shadow', t.isDark ? 'drop-shadow(0 18px 28px rgba(0, 0, 0, 0.56))' : 'drop-shadow(0 6px 12px rgba(80, 62, 40, 0.14))');
-      r.setProperty('--cam-shadow-hover', t.isDark ? 'drop-shadow(0 22px 34px rgba(0, 0, 0, 0.65))' : 'drop-shadow(0 8px 16px rgba(80, 62, 40, 0.18))');
+      r.setProperty('--pol-eject-shadow', t.isDark ? '0 18px 34px rgba(0, 0, 0, 0.62)' : 'none');
+      r.setProperty('--pol-border', t.isDark ? '1px solid rgba(255, 250, 238, 0.65)' : '1px solid rgba(162, 134, 94, 0.34)');
+      r.setProperty('--cam-shadow', t.isDark ? 'drop-shadow(0 18px 28px rgba(0, 0, 0, 0.56))' : 'none');
+      r.setProperty('--cam-shadow-hover', t.isDark ? 'drop-shadow(0 22px 34px rgba(0, 0, 0, 0.65))' : 'none');
+      r.setProperty('--cyl-shadow', t.isDark ? 'drop-shadow(0 24px 38px rgba(0, 0, 0, 0.48))' : 'none');
       return t;
     }
 
@@ -1340,7 +1388,7 @@
         document.getElementById('templeTag').textContent = f.tag;
         document.getElementById('templePoem').textContent = f.poem;
         document.getElementById('templeBlessing').textContent = f.text;
-        document.getElementById('p5Title').textContent = '你的新岁灵签已揭晓';
+        document.getElementById('p6FortuneTitle').textContent = '你的新岁灵签已揭晓';
 
         cylinderZone.classList.add('drawn');
         templePrompt.classList.add('hidden');
@@ -1350,25 +1398,103 @@
       }, 1640);
     });
 
-    // ---- Page 4: Sender Voice Blessing Capsule Playback (ducks background music cleanly!) ----
-    const voiceCapsule = document.getElementById('voiceCapsule');
-    const voicePlayIco = document.getElementById('voicePlayIco');
+    // ---- Page 5: Dedicated Dynamic Silk-Waveform Voice Letter Player (SEPARATED from Text!) ----
+    const p5Chapter = document.getElementById('p5');
+    const voicePlayBtn = document.getElementById('voicePlayBtn');
     const voiceTimeLabel = document.getElementById('voiceTimeLabel');
+    const voiceProgressBar = document.getElementById('voiceProgressBar');
+    const voiceProgressFill = document.getElementById('voiceProgressFill');
+    const voiceWaveTag = document.getElementById('voiceWaveTag');
+    const voiceHintSub = document.getElementById('voiceHintSub');
+    const voiceWaveCanvas = document.getElementById('voiceWaveCanvas');
+    const vwCtx = voiceWaveCanvas.getContext('2d');
+
     let voiceAudioEl = null;
+    let voicePlaying = false;
+    let voiceDemoTimer = 0;
+    let voiceDemoElapsed = 0;
     let resumeMusicAfterVoice = false;
+    let voiceWavePaused = true;
 
     function fmtVoiceSec(s) {
       const n = Math.max(0, Math.round(Number(s) || 0));
       return `00:${String(n).padStart(2, '0')}`;
     }
 
+    // Live Flowing Golden-Silk Acoustic Waveform Renderer
+    (function mountVoiceWave() {
+      let W = 360, H = 138, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const resize = () => {
+        const rect = voiceWaveCanvas.parentElement.getBoundingClientRect();
+        W = Math.max(220, rect.width || 360);
+        H = Math.max(100, rect.height || 138);
+        voiceWaveCanvas.width = Math.round(W * dpr);
+        voiceWaveCanvas.height = Math.round(H * dpr);
+      };
+      resize();
+      new ResizeObserver(resize).observe(voiceWaveCanvas.parentElement);
+
+      let t = 0, ampSmooth = 0.18, last = performance.now();
+      function drawWave(now) {
+        requestAnimationFrame(drawWave);
+        if (voiceWavePaused) { last = now; return; }
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        t += dt * (voicePlaying ? 4.6 : 1.4);
+        const targetAmp = voicePlaying ? (0.68 + 0.32 * Math.sin(t * 2.3) * Math.cos(t * 1.4)) : 0.14;
+        ampSmooth += (targetAmp - ampSmooth) * Math.min(1, dt * 7);
+
+        vwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        vwCtx.clearRect(0, 0, W, H);
+        const midY = H * 0.54;
+
+        const bars = 38;
+        const stepX = (W - 36) / bars;
+        vwCtx.fillStyle = currentAccentHex;
+        for (let i = 0; i < bars; i++) {
+          const norm = i / (bars - 1);
+          const env = Math.sin(norm * Math.PI);
+          const wave = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.6 + i * 0.42) * Math.cos(t * 0.9 - i * 0.25));
+          const bh = Math.max(4, env * wave * H * 0.56 * ampSmooth);
+          vwCtx.globalAlpha = voicePlaying ? (0.28 + env * 0.56) : (0.12 + env * 0.20);
+          vwCtx.fillRect(18 + i * stepX, midY - bh / 2, Math.max(2, stepX * 0.42), bh);
+        }
+
+        [
+          { freq: 2.2, ph: 0,    amp: 26, a: 0.85, lw: 1.8 },
+          { freq: 3.1, ph: 1.7,  amp: 18, a: 0.48, lw: 1.2 },
+          { freq: 1.6, ph: 3.1,  amp: 14, a: 0.28, lw: 1.0 }
+        ].forEach(rb => {
+          vwCtx.beginPath();
+          vwCtx.strokeStyle = currentAccentHex;
+          vwCtx.globalAlpha = voicePlaying ? rb.a : rb.a * 0.48;
+          vwCtx.lineWidth = rb.lw;
+          for (let x = 0; x <= W; x += 4) {
+            const nx = x / W;
+            const env = Math.pow(Math.sin(nx * Math.PI), 1.3);
+            const y = midY + Math.sin(nx * Math.PI * 2 * rb.freq + t + rb.ph) * rb.amp * env * ampSmooth;
+            if (x === 0) vwCtx.moveTo(x, y);
+            else vwCtx.lineTo(x, y);
+          }
+          vwCtx.stroke();
+        });
+        vwCtx.globalAlpha = 1;
+      }
+      requestAnimationFrame(drawWave);
+    })();
+
     function stopVoicePlayback() {
+      voicePlaying = false;
+      clearInterval(voiceDemoTimer);
+      voiceDemoTimer = 0;
       if (voiceAudioEl) {
         try { voiceAudioEl.pause(); voiceAudioEl.currentTime = 0; } catch (_) {}
       }
-      voiceCapsule.classList.remove('playing');
-      voicePlayIco.textContent = '▶';
-      voiceTimeLabel.textContent = `轻点播放 · ${fmtVoiceSec(state.voiceDuration || 15)}`;
+      voicePlayBtn.textContent = '▶';
+      voiceProgressFill.style.width = '0%';
+      const tot = state.voiceAudio ? (state.voiceDuration || 15) : 18;
+      voiceTimeLabel.textContent = `00:00 / ${fmtVoiceSec(tot)}`;
+      voiceWaveTag.textContent = state.voiceAudio ? 'VOICE ARCHIVE · READY' : 'VOICE DEMO · READY';
       if (resumeMusicAfterVoice) {
         resumeMusicAfterVoice = false;
         playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 900 });
@@ -1376,20 +1502,29 @@
       }
     }
 
-    function syncVoiceCapsuleUI() {
-      if (state.voiceAudio) {
-        voiceCapsule.classList.add('show');
-        voiceTimeLabel.textContent = `轻点播放 · ${fmtVoiceSec(state.voiceDuration || 15)}`;
-      } else {
-        voiceCapsule.classList.remove('show');
-        stopVoicePlayback();
+    function syncVoicePageUI() {
+      const hasVoice = Boolean(state.voiceAudio);
+      const hideVoicePage = isSealedLink && !isPreviewMode && !hasVoice;
+      p5Chapter.classList.toggle('locked-hide', hideVoicePage);
+      const p4Cue = document.getElementById('p4NextCue');
+      if (p4Cue) {
+        p4Cue.dataset.jump = hideVoicePage ? '6' : '5';
+        p4Cue.textContent = hideVoicePage ? '读完长信 · 继续向下诚心求签 ↓' : '读完长信 · 继续向下聆听 TA 的声音 ↓';
       }
+      const tot = hasVoice ? (state.voiceDuration || 15) : 18;
+      voiceTimeLabel.textContent = `00:00 / ${fmtVoiceSec(tot)}`;
+      voiceWaveTag.textContent = hasVoice ? 'VOICE ARCHIVE · READY' : 'VOICE STAGE · PREVIEW';
+      document.getElementById('voiceSenderTitle').textContent = hasVoice
+        ? 'TA 留给你的专属语音祝福'
+        : '专属语音留声台';
+      voiceHintSub.textContent = hasVoice
+        ? '轻点播放，自动为你静默背景旋律，清晰聆听这份心意'
+        : '当前为动态声波演示态；在定制页录制语音后，此处将播放您的专属祝福';
+      if (!hasVoice && voicePlaying) stopVoicePlayback();
     }
 
-    voiceCapsule.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (!state.voiceAudio) return;
-      if (voiceAudioEl && !voiceAudioEl.paused) {
+    voicePlayBtn.addEventListener('click', () => {
+      if (voicePlaying) {
         stopVoicePlayback();
         return;
       }
@@ -1398,25 +1533,46 @@
         stopMelody();
         syncMusicBtn();
       }
-      if (!voiceAudioEl || voiceAudioEl.src !== state.voiceAudio) {
-        voiceAudioEl = new Audio(state.voiceAudio);
-        voiceAudioEl.addEventListener('timeupdate', () => {
-          const cur = fmtVoiceSec(voiceAudioEl.currentTime);
-          const tot = fmtVoiceSec(voiceAudioEl.duration || state.voiceDuration || 15);
-          voiceTimeLabel.textContent = `正在收听 TA 的祝福 · ${cur} / ${tot}`;
-        });
-        voiceAudioEl.addEventListener('ended', () => stopVoicePlayback());
-        voiceAudioEl.addEventListener('error', () => {
-          stopVoicePlayback();
-          showToast('语音加载失败，请重试');
-        });
+      if (state.voiceAudio) {
+        if (!voiceAudioEl || voiceAudioEl.src !== state.voiceAudio) {
+          voiceAudioEl = new Audio(state.voiceAudio);
+          voiceAudioEl.addEventListener('timeupdate', () => {
+            const dur = voiceAudioEl.duration || state.voiceDuration || 15;
+            const pct = Math.min(100, (voiceAudioEl.currentTime / Math.max(0.5, dur)) * 100);
+            voiceProgressFill.style.width = `${pct.toFixed(1)}%`;
+            voiceTimeLabel.textContent = `${fmtVoiceSec(voiceAudioEl.currentTime)} / ${fmtVoiceSec(dur)}`;
+          });
+          voiceAudioEl.addEventListener('ended', () => stopVoicePlayback());
+          voiceAudioEl.addEventListener('error', () => { stopVoicePlayback(); showToast('语音加载失败，请重试'); });
+        }
+        voicePlaying = true;
+        voicePlayBtn.textContent = '❚❚';
+        voiceWaveTag.textContent = 'PLAYING · VOICE LETTER';
+        voiceAudioEl.play().catch(() => { stopVoicePlayback(); showToast('请再次轻点播放语音祝福'); });
+      } else {
+        voicePlaying = true;
+        voiceDemoElapsed = 0;
+        voicePlayBtn.textContent = '❚❚';
+        voiceWaveTag.textContent = 'PREVIEW · LIVE WAVEFORM';
+        playMelody('piano', null, '', { loop: false, fadeInMs: 400 });
+        voiceDemoTimer = setInterval(() => {
+          voiceDemoElapsed += 0.2;
+          const pct = Math.min(100, (voiceDemoElapsed / 12) * 100);
+          voiceProgressFill.style.width = `${pct.toFixed(1)}%`;
+          voiceTimeLabel.textContent = `${fmtVoiceSec(voiceDemoElapsed)} / 00:12`;
+          if (voiceDemoElapsed >= 12) {
+            stopMelody();
+            stopVoicePlayback();
+          }
+        }, 200);
       }
-      voiceCapsule.classList.add('playing');
-      voicePlayIco.textContent = '❚❚';
-      voiceAudioEl.play().catch(() => {
-        stopVoicePlayback();
-        showToast('请再次轻点播放语音祝福');
-      });
+    });
+
+    voiceProgressBar.addEventListener('click', (e) => {
+      if (!voiceAudioEl || !voiceAudioEl.duration) return;
+      const r = voiceProgressBar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      voiceAudioEl.currentTime = ratio * voiceAudioEl.duration;
     });
 
     // ---- Creator Direct-Showcase Share Dock (ONLY visible right after generating via ?created=1!) ----
@@ -1861,7 +2017,7 @@
       }
 
       zenAmbient.setTheme(th);
-      syncVoiceCapsuleUI();
+      syncVoicePageUI();
 
       cake3d.setDarkMode(th.isDark);
       cake3d.setCake(state.cakeId);
@@ -1921,13 +2077,13 @@
 
     let cakeUnpauseTimer = null;
     function syncActiveCanvasLoops(pageNum) {
-      dustActive = pageNum === 1;
-      zenAmbient.setPaused?.(pageNum !== 5);
+      voiceWavePaused = pageNum !== 5;
+      zenAmbient.setPaused?.(pageNum !== 6);
       clearTimeout(cakeUnpauseTimer);
-      if (pageNum === 6) {
-        // Delay heavy WebGL loop resume until 420ms page glide finishes so P5 -> P6 is buttery 60fps
+      if (pageNum === 7) {
+        // Delay heavy WebGL loop resume until 420ms page glide finishes so P6 -> P7 is buttery 60fps
         cakeUnpauseTimer = setTimeout(() => {
-          if (currentPage === 6) cake3d.setPaused?.(false);
+          if (currentPage === 7) cake3d.setPaused?.(false);
         }, 460);
       } else {
         cake3d.setPaused?.(true);
@@ -1939,9 +2095,16 @@
     function animateDeckTo(destTop, instant = false) {
       cancelAnimationFrame(glideRaf);
       if (instant || isPreviewMode) {
-        isGliding = false;
-        deck.style.scrollSnapType = 'y mandatory';
+        isGliding = true;
+        deck.style.scrollSnapType = 'none';
+        deck.style.scrollBehavior = 'auto';
         deck.scrollTop = destTop;
+        void deck.offsetHeight;
+        requestAnimationFrame(() => {
+          deck.scrollTop = destTop;
+          deck.style.scrollSnapType = 'y mandatory';
+          isGliding = false;
+        });
         return;
       }
       const startTop = deck.scrollTop;
@@ -1969,17 +2132,21 @@
     }
 
     function jumpToPage(n, instant = false) {
-      const idx = Math.max(1, Math.min(8, Number(n)));
-      const target = document.getElementById(`p${idx}`);
+      const idx = Math.max(1, Math.min(9, Number(n)));
+      let target = document.getElementById(`p${idx}`);
+      if (target && target.classList.contains('locked-hide')) {
+        target = document.getElementById(`p${idx + 1}`) || document.getElementById(`p${idx - 1}`);
+      }
       if (target) {
-        currentPage = idx;
-        syncActiveCanvasLoops(idx);
+        const realPage = Number(target.dataset.page);
+        currentPage = realPage;
+        syncActiveCanvasLoops(realPage);
         target.classList.add('in-view');
         animateDeckTo(target.offsetTop, instant);
-        if (idx === 2) tryAutoFadeMusic();
-        if (idx === 4) startLetterTypewriter(false);
-        if (idx === 5) zenAmbient.pulse();
-        if (idx === 8) refreshPoster();
+        if (realPage === 2) tryAutoFadeMusic();
+        if (realPage === 4) startLetterTypewriter(false);
+        if (realPage === 6) zenAmbient.pulse();
+        if (realPage === 9) refreshPoster();
       }
     }
     syncActiveCanvasLoops(1);
@@ -1991,8 +2158,9 @@
       clearTimeout(snapGuardTimer);
       snapGuardTimer = setTimeout(() => {
         if (isGliding) return;
-        let best = chapters[0], bestDist = Infinity;
-        for (const ch of chapters) {
+        const visible = chapters.filter(c => !c.classList.contains('locked-hide'));
+        let best = visible[0], bestDist = Infinity;
+        for (const ch of visible) {
           const d = Math.abs(deck.scrollTop - ch.offsetTop);
           if (d < bestDist) { bestDist = d; best = ch; }
         }
@@ -2014,14 +2182,17 @@
       e.preventDefault();
       if (wheelLock) return;
       wheelLock = true;
-      jumpToPage(currentPage + (e.deltaY > 0 ? 1 : -1));
+      const visible = chapters.filter(c => !c.classList.contains('locked-hide'));
+      const curPos = visible.findIndex(c => Number(c.dataset.page) === currentPage);
+      const nextCh = visible[Math.max(0, Math.min(visible.length - 1, curPos + (e.deltaY > 0 ? 1 : -1)))];
+      if (nextCh) jumpToPage(Number(nextCh.dataset.page));
       setTimeout(() => { wheelLock = false; }, 520);
     }, { passive: false });
 
     document.getElementById('p1ScrollCue').addEventListener('click', () => { tryAutoFadeMusic(); jumpToPage(2); });
     document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => jumpToPage(Number(b.dataset.jump))));
-    document.getElementById('goVoucherBtn').addEventListener('click', () => jumpToPage(7));
-    document.getElementById('goPosterBtn').addEventListener('click', () => { refreshPoster(); jumpToPage(8); });
+    document.getElementById('goVoucherBtn').addEventListener('click', () => jumpToPage(8));
+    document.getElementById('goPosterBtn').addEventListener('click', () => { refreshPoster(); jumpToPage(9); });
 
     const io = new IntersectionObserver((entries) => {
       entries.forEach(en => {
@@ -2032,8 +2203,8 @@
           syncActiveCanvasLoops(p);
           if (p === 2) tryAutoFadeMusic();
           if (p === 4) startLetterTypewriter(false);
-          if (p === 5) zenAmbient.pulse();
-          if (p === 8) refreshPoster();
+          if (p === 6) zenAmbient.pulse();
+          if (p === 9) refreshPoster();
         }
       });
     }, { root: deck, threshold: 0.58 });

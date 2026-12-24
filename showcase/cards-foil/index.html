@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>高定 8 页 3D 生日纪念长卷工坊 · 50 款真实烘焙蛋糕</title>
+  <title>高定 9 页 3D 生日纪念长卷工坊 · 50 款真实烘焙蛋糕</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131110' stroke='%23E4BF76' stroke-width='2.5'/%3E%3Cpath d='M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z' fill='%23E4BF76'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -79,7 +79,7 @@
     @media (max-width: 980px) { .stage-panel { position: static; } }
 
     .jump-bar {
-      width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
     }
     .jump-btn {
       border: 1px solid var(--line-s); background: #FFFDF9; color: var(--muted);
@@ -330,6 +330,81 @@
       font-size: 12.5px; font-weight: 600; z-index: 140; display: none; white-space: nowrap;
     }
     .toast.show { display: block; }
+
+    /* Dedicated Prominent Voice Blessing Studio Card (STEP 03B) */
+    .voice-studio-card {
+      background: linear-gradient(180deg, #FFFDF9 0%, #FAF5EA 100%);
+      border: 1px solid rgba(169, 128, 70, 0.34);
+    }
+    .voice-studio-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .voice-pill-status {
+      font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: rgba(169, 128, 70, 0.14); color: var(--gold-d);
+    }
+    .voice-pill-status.recording {
+      background: rgba(196, 59, 78, 0.14); color: #C43B4E;
+    }
+    .voice-pill-status.ready {
+      background: rgba(30, 68, 53, 0.12); color: var(--forest);
+    }
+    .studio-voice-wave {
+      height: 54px; border-radius: 13px; padding: 8px 12px;
+      background: #171412; border: 1px solid rgba(212, 175, 106, 0.28);
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      margin-bottom: 11px; overflow: hidden; position: relative;
+    }
+    .studio-voice-wave i {
+      display: block; flex: 1; height: 22%; border-radius: 99px;
+      background: linear-gradient(180deg, #F0D28E 0%, #B88B44 100%);
+      opacity: 0.42; transition: height 0.14s ease, opacity 0.2s ease;
+    }
+    .studio-voice-wave.is-recording i,
+    .studio-voice-wave.is-playing i {
+      opacity: 0.95;
+      animation: studioWaveBounce 0.72s ease-in-out infinite alternate;
+      animation-delay: calc(var(--i) * 32ms);
+    }
+    .studio-voice-wave.is-recording i {
+      background: linear-gradient(180deg, #FF9AA2 0%, #D94D5C 100%);
+    }
+    @keyframes studioWaveBounce {
+      0% { height: 18%; }
+      100% { height: var(--h, 84%); }
+    }
+    .studio-voice-player {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 13px;
+      background: #FFFFFF; border: 1px solid var(--line-s);
+      margin-bottom: 11px;
+    }
+    .studio-play-circle {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      border: none; background: var(--ink); color: #F0D28E;
+      display: grid; place-items: center; font-size: 13px; cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.2s ease;
+    }
+    .studio-play-circle:hover { transform: scale(1.05); }
+    .studio-play-circle:disabled { opacity: 0.38; cursor: not-allowed; transform: none; }
+    .studio-voice-track-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .studio-voice-track-top {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: var(--muted);
+    }
+    .studio-voice-track {
+      width: 100%; height: 6px; border-radius: 99px;
+      background: rgba(169, 128, 70, 0.18); overflow: hidden; cursor: pointer;
+    }
+    .studio-voice-fill {
+      width: 0%; height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #C79A52, #E6C17A);
+      transition: width 0.08s linear;
+    }
+    .studio-voice-actions {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
   </style>
 </head>
 <body>
@@ -339,8 +414,8 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2 L14.4 9.6 L22 12 L14.4 14.4 L12 22 L9.6 14.4 L2 12 L9.6 9.6 Z"/></svg>
       </div>
       <div class="brand-txt">
-        <h1 class="serif">高定 8 页 3D 生日纪念长卷工坊</h1>
-        <p>实时翻页倒计时 · 复古拍立得相机 · 逐字长信 + 语音祝福 · 寺庙求签 · 先点后吹 3D 蛋糕 · 刮刮券 · 电影票根</p>
+        <h1 class="serif">高定 9 页 3D 生日纪念长卷工坊</h1>
+        <p>实时翻页倒计时 · 复古拍立得 · 逐字长信 · 独立动态声波语音页 · 紫檀求签 · 先点后吹 3D 蛋糕 · 刮刮券 · 电影票根</p>
       </div>
     </div>
     <div class="top-actions">
@@ -350,27 +425,28 @@
   </header>
 
   <main class="workspace">
-    <!-- 左侧：实时 1:1 交互 8 页手机预览舞台 -->
+    <!-- 左侧：实时 1:1 交互 9 页手机预览舞台 -->
     <section class="stage-panel">
       <div class="jump-bar" id="jumpBar">
         <button type="button" class="jump-btn active" data-p="1">01 倒计时</button>
         <button type="button" class="jump-btn" data-p="2">02 标题渐现</button>
         <button type="button" class="jump-btn" data-p="3">03 拍立得</button>
-        <button type="button" class="jump-btn" data-p="4">04 长信录音</button>
-        <button type="button" class="jump-btn" data-p="5">05 诚心求签</button>
-        <button type="button" class="jump-btn" data-p="6">06 3D 蛋糕</button>
-        <button type="button" class="jump-btn" data-p="7">07 刮刮券</button>
-        <button type="button" class="jump-btn" data-p="8">08 电影票根</button>
+        <button type="button" class="jump-btn" data-p="4">04 文字长信</button>
+        <button type="button" class="jump-btn" data-p="5">05 语音留声</button>
+        <button type="button" class="jump-btn" data-p="6">06 诚心求签</button>
+        <button type="button" class="jump-btn" data-p="7">07 3D 蛋糕</button>
+        <button type="button" class="jump-btn" data-p="8">08 刮刮券</button>
+        <button type="button" class="jump-btn" data-p="9">09 电影票根</button>
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=110" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=111" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
         <div style="min-width:0;flex:1;">
           <h3 id="productTitle">No.01 · 经典黑森林樱桃巧克力</h3>
-          <p>左侧即为寿星收到的真实 8 页长卷，可直接上下滑、翻拍立得、吹蜡烛、刮金箔试玩！</p>
+          <p>左侧即为寿星收到的真实 9 页长卷，可直接上下滑、听语音声波、摇签、点蜡烛吹灭、刮金箔试玩！</p>
         </div>
         <button type="button" class="like-btn" id="stageLikeBtn" title="喜欢这款蛋糕">
           <span id="stageLikeHeart">♡</span>
@@ -567,26 +643,48 @@
 
 生日快乐，愿所有温柔与好运都在今夜如期而至。</textarea>
         </div>
-        <div class="field">
+        <div class="field" style="margin-bottom:0;">
           <label>长信落款签名</label>
           <input type="text" id="inSign" value="— 永远偏爱你的好朋友" maxlength="24" />
         </div>
+      </div>
 
-        <!-- 30 秒超轻量语音祝福录制（12kbps Opus，零限速零服务器带宽负担） -->
-        <div class="field" style="margin-top:8px;padding:12px;border-radius:12px;border:1px dashed var(--line-s);background:#FBF7EF;">
-          <label style="margin-bottom:8px;">
-            <span>🎙 给 TA 录一段专属语音祝福（选填 · 最长 30 秒，极速加载不限速）</span>
-            <span id="voiceStatusHint" class="nums" style="font-size:11px;color:var(--gold-d);font-weight:700;">未录制</span>
-          </label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="btn-dark" id="recVoiceBtn" style="padding:7px 14px;font-size:12px;">🎙 开始录音</button>
-            <button type="button" class="btn-soft" id="playVoicePreviewBtn" style="display:none;padding:7px 12px;font-size:12px;">▶ 试听录音</button>
-            <button type="button" class="btn-soft" id="clearVoiceBtn" style="display:none;padding:7px 12px;font-size:12px;color:#A53B46;">删除重录</button>
-            <label class="btn-soft" style="padding:7px 12px;font-size:12px;cursor:pointer;margin:0;display:inline-flex;align-items:center;">
-              上传短语音(≤30秒)
-              <input type="file" id="inVoiceFile" accept="audio/*" style="display:none;" />
-            </label>
+      <!-- STEP 03B: 独立语音留声页录制与动态播放条（与文字长信分开展示 · 第 5 页专属呈现） -->
+      <div class="ctrl-card voice-studio-card" id="voiceStudioCard">
+        <div class="voice-studio-head">
+          <div>
+            <div class="ctrl-kicker" style="margin-bottom:2px;">STEP 03B · VOICE LETTER · 独立第 5 页</div>
+            <div class="ctrl-title" style="margin:0;">专属语音祝福录制与播放试听（与长信分开展示）</div>
           </div>
+          <span id="voiceStatusHint" class="voice-pill-status nums">未录制 · 最长 30 秒</span>
+        </div>
+
+        <div class="studio-voice-wave" id="studioVoiceWave" aria-hidden="true"></div>
+
+        <div class="studio-voice-player">
+          <button type="button" class="studio-play-circle" id="playVoicePreviewBtn" disabled title="试听已录制语音">▶</button>
+          <div class="studio-voice-track-col">
+            <div class="studio-voice-track-top">
+              <span id="studioVoiceLabel">语音播放试听条（录制或上传后点击播放）</span>
+              <span id="studioVoiceTime" class="nums">00:00 / 00:30</span>
+            </div>
+            <div class="studio-voice-track" id="studioVoiceTrack">
+              <div class="studio-voice-fill" id="studioVoiceFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-voice-actions">
+          <button type="button" class="btn-dark" id="recVoiceBtn" style="padding:8px 16px;font-size:12.5px;">🎙 开始录制语音</button>
+          <label class="btn-soft" style="padding:8px 13px;font-size:12px;cursor:pointer;margin:0;display:inline-flex;align-items:center;">
+            上传短语音 (≤30秒)
+            <input type="file" id="inVoiceFile" accept="audio/*" style="display:none;" />
+          </label>
+          <button type="button" class="btn-soft" id="previewVoicePageBtn" style="padding:8px 13px;font-size:12px;">👁 预览第 5 页动态声波</button>
+          <button type="button" class="btn-soft" id="clearVoiceBtn" style="display:none;padding:8px 12px;font-size:12px;color:#A53B46;">删除重录</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">
+          说明：采用 12kbps 超轻量 Opus 编码直接封装在贺卡内，无需服务器拉取、零限速秒开；若未录制，发给寿星的成品页会自动隐藏第 5 页保持流畅连贯。
         </div>
       </div>
 
@@ -679,19 +777,19 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=110';
-    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=110';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=110';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=111';
+    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=111';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=111';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, batchGenerateOrderLinks
-    } from './js/cardAuth.js?v=110';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=110';
+    } from './js/cardAuth.js?v=111';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=111';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=110';
+    } from './js/feedbackStore.js?v=111';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1006,8 +1104,8 @@
       document.querySelectorAll('#cakeGrid .cake-item').forEach(el => el.classList.toggle('active', el.dataset.id === meta.id));
       syncStageLikeBtn();
       pushPreview(true);
-      frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 6 }, '*');
-      jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '6'));
+      frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 7 }, '*');
+      jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '7'));
     }
     document.getElementById('stageLikeBtn').addEventListener('click', () => {
       const meta = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];
@@ -1142,13 +1240,13 @@
       }
     };
     bindVal('inDate', 'birthdayDate', 1);
-    bindVal('inAge', 'age', 6);
+    bindVal('inAge', 'age', 7);
     bindVal('inTo', 'toLine', 2);
     bindVal('inTitle', 'title', 2);
     bindVal('inSubtitle', 'subtitle', 2);
     bindVal('inBody', 'body', 4);
     bindVal('inSign', 'sign', 4);
-    bindVal('inVoucher', 'voucherText', 7);
+    bindVal('inVoucher', 'voucherText', 8);
     bindVal('inEmail', 'notifyEmail');
 
     document.getElementById('inCandleMode').addEventListener('change', (e) => { state.candleMode = e.target.value; pushPreview(true); });
@@ -1158,41 +1256,78 @@
       pushPreview(true);
     });
 
-    // ---- STEP 03B: 30s Ultra-Lightweight Voice Blessing Recorder (Zero Server Bandwidth / Zero Rate Limit!) ----
+    // ---- STEP 03B: Dedicated 30s Dynamic-Wave Voice Blessing Recorder & Playback Bar (Page 5) ----
     const recVoiceBtn = document.getElementById('recVoiceBtn');
     const playVoicePreviewBtn = document.getElementById('playVoicePreviewBtn');
     const clearVoiceBtn = document.getElementById('clearVoiceBtn');
     const voiceStatusHint = document.getElementById('voiceStatusHint');
+    const studioVoiceWave = document.getElementById('studioVoiceWave');
+    const studioVoiceFill = document.getElementById('studioVoiceFill');
+    const studioVoiceTrack = document.getElementById('studioVoiceTrack');
+    const studioVoiceTime = document.getElementById('studioVoiceTime');
+    const studioVoiceLabel = document.getElementById('studioVoiceLabel');
     let previewVoiceEl = null;
 
+    // Populate 32 sculpted dynamic visualizer bars
+    studioVoiceWave.innerHTML = Array.from({ length: 32 }, (_, idx) => {
+      const peak = 38 + Math.round(52 * Math.abs(Math.sin(idx * 0.55 + 0.4)));
+      return `<i style="--i:${idx};--h:${peak}%;"></i>`;
+    }).join('');
+
+    const fmtSec = (s) => `00:${String(Math.max(0, Math.floor(s || 0))).padStart(2, '0')}`;
+
     function syncVoiceEditorUI() {
+      voiceStatusHint.classList.remove('recording', 'ready');
       if (state.voiceAudio) {
-        playVoicePreviewBtn.style.display = 'inline-block';
+        playVoicePreviewBtn.disabled = false;
+        playVoicePreviewBtn.textContent = (previewVoiceEl && !previewVoiceEl.paused) ? '❚❚' : '▶';
         clearVoiceBtn.style.display = 'inline-block';
-        voiceStatusHint.textContent = `已录制 · ${state.voiceDuration} 秒`;
+        voiceStatusHint.classList.add('ready');
+        voiceStatusHint.textContent = `已就绪 · ${fmtSec(state.voiceDuration)}`;
+        studioVoiceLabel.textContent = '专属语音祝福已录制（点击左侧试听 / 拖动进度）';
+        studioVoiceTime.textContent = `00:00 / ${fmtSec(state.voiceDuration)}`;
       } else {
-        playVoicePreviewBtn.style.display = 'none';
+        playVoicePreviewBtn.disabled = true;
+        playVoicePreviewBtn.textContent = '▶';
         clearVoiceBtn.style.display = 'none';
-        voiceStatusHint.textContent = '未录制';
+        studioVoiceWave.classList.remove('is-playing', 'is-recording');
+        studioVoiceFill.style.width = '0%';
+        voiceStatusHint.textContent = '未录制 · 最长 30 秒';
+        studioVoiceLabel.textContent = '语音播放试听条（录制或上传后点击播放）';
+        studioVoiceTime.textContent = `00:00 / 00:${MAX_VOICE_SECONDS}`;
       }
     }
+    syncVoiceEditorUI();
+
+    document.getElementById('previewVoicePageBtn').addEventListener('click', () => {
+      frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 5 }, '*');
+      jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '5'));
+      showToast('已跳转至左侧独立第 5 页「语音留声」');
+    });
 
     const voiceRec = createVoiceRecorder({
       onTick(sec, max) {
-        voiceStatusHint.textContent = `● 录音中 00:${String(sec).padStart(2, '0')} / 00:${String(max).padStart(2, '0')}`;
+        voiceStatusHint.classList.add('recording');
+        voiceStatusHint.textContent = `● 录音中 ${fmtSec(sec)} / ${fmtSec(max)}`;
+        studioVoiceTime.textContent = `${fmtSec(sec)} / ${fmtSec(max)}`;
+        studioVoiceFill.style.width = `${Math.min(100, (sec / max) * 100)}%`;
       },
       onFinish({ dataUrl, durationSec, sizeKb }) {
-        recVoiceBtn.textContent = '🎙 重新录制';
+        recVoiceBtn.textContent = '🎙 重新录制语音';
+        studioVoiceWave.classList.remove('is-recording');
+        studioVoiceFill.style.width = '0%';
         state.voiceAudio = dataUrl;
         state.voiceDuration = durationSec;
         syncVoiceEditorUI();
         pushPreview(true);
-        frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 4 }, '*');
-        jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '4'));
-        showToast(`录音完成（${durationSec} 秒 · 仅 ${sizeKb}KB），已嵌入第 4 页长信中`);
+        frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 5 }, '*');
+        jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '5'));
+        showToast(`录音完成（${durationSec} 秒 · 仅 ${sizeKb}KB），已同步至独立第 5 页`);
       },
       onError(msg) {
-        recVoiceBtn.textContent = '🎙 开始录音';
+        recVoiceBtn.textContent = '🎙 开始录制语音';
+        studioVoiceWave.classList.remove('is-recording');
+        syncVoiceEditorUI();
         showToast(msg);
       }
     });
@@ -1200,31 +1335,70 @@
     recVoiceBtn.addEventListener('click', async () => {
       if (voiceRec.isRecording()) {
         voiceRec.stop();
-        recVoiceBtn.textContent = '🎙 重新录制';
+        recVoiceBtn.textContent = '🎙 重新录制语音';
+        studioVoiceWave.classList.remove('is-recording');
       } else {
+        if (previewVoiceEl) { try { previewVoiceEl.pause(); } catch (_) {} }
+        studioVoiceWave.classList.remove('is-playing');
         const ok = await voiceRec.start();
-        if (ok) recVoiceBtn.textContent = `⏹ 停止录音 (最长 ${MAX_VOICE_SECONDS}s)`;
+        if (ok) {
+          recVoiceBtn.textContent = `⏹ 停止录音 (最长 ${MAX_VOICE_SECONDS}s)`;
+          studioVoiceWave.classList.add('is-recording');
+          voiceStatusHint.classList.remove('ready');
+          voiceStatusHint.classList.add('recording');
+          studioVoiceLabel.textContent = '正在实时收录你的生日祝福声音…';
+        }
       }
     });
 
     playVoicePreviewBtn.addEventListener('click', () => {
       if (!state.voiceAudio) return;
       if (previewVoiceEl && !previewVoiceEl.paused) {
-        previewVoiceEl.pause(); previewVoiceEl.currentTime = 0;
-        playVoicePreviewBtn.textContent = '▶ 试听录音';
+        previewVoiceEl.pause();
+        playVoicePreviewBtn.textContent = '▶';
+        studioVoiceWave.classList.remove('is-playing');
         return;
       }
-      previewVoiceEl = new Audio(state.voiceAudio);
-      previewVoiceEl.onended = () => { playVoicePreviewBtn.textContent = '▶ 试听录音'; };
-      playVoicePreviewBtn.textContent = '❚❚ 暂停试听';
-      previewVoiceEl.play().catch(() => { playVoicePreviewBtn.textContent = '▶ 试听录音'; });
+      if (!previewVoiceEl || previewVoiceEl.src !== state.voiceAudio) {
+        previewVoiceEl = new Audio(state.voiceAudio);
+        previewVoiceEl.ontimeupdate = () => {
+          const dur = (previewVoiceEl.duration && isFinite(previewVoiceEl.duration))
+            ? previewVoiceEl.duration
+            : Math.max(1, state.voiceDuration || 1);
+          const pct = Math.min(100, (previewVoiceEl.currentTime / dur) * 100);
+          studioVoiceFill.style.width = `${pct}%`;
+          studioVoiceTime.textContent = `${fmtSec(previewVoiceEl.currentTime)} / ${fmtSec(dur)}`;
+        };
+        previewVoiceEl.onended = () => {
+          playVoicePreviewBtn.textContent = '▶';
+          studioVoiceWave.classList.remove('is-playing');
+          studioVoiceFill.style.width = '100%';
+        };
+      }
+      playVoicePreviewBtn.textContent = '❚❚';
+      studioVoiceWave.classList.add('is-playing');
+      previewVoiceEl.play().catch(() => {
+        playVoicePreviewBtn.textContent = '▶';
+        studioVoiceWave.classList.remove('is-playing');
+      });
+    });
+
+    studioVoiceTrack.addEventListener('click', (e) => {
+      if (!previewVoiceEl || !state.voiceAudio) return;
+      const rect = studioVoiceTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      const dur = (previewVoiceEl.duration && isFinite(previewVoiceEl.duration)) ? previewVoiceEl.duration : state.voiceDuration;
+      if (dur > 0) {
+        previewVoiceEl.currentTime = ratio * dur;
+        studioVoiceFill.style.width = `${ratio * 100}%`;
+      }
     });
 
     clearVoiceBtn.addEventListener('click', () => {
-      if (previewVoiceEl) { try { previewVoiceEl.pause(); } catch (_) {} }
+      if (previewVoiceEl) { try { previewVoiceEl.pause(); } catch (_) {} previewVoiceEl = null; }
       state.voiceAudio = '';
       state.voiceDuration = 0;
-      recVoiceBtn.textContent = '🎙 开始录音';
+      recVoiceBtn.textContent = '🎙 开始录制语音';
       syncVoiceEditorUI();
       pushPreview(true);
       showToast('已清除语音祝福');
@@ -1235,13 +1409,14 @@
       if (!f) return;
       try {
         const res = await readUploadedVoiceFile(f);
+        if (previewVoiceEl) { try { previewVoiceEl.pause(); } catch (_) {} previewVoiceEl = null; }
         state.voiceAudio = res.dataUrl;
         state.voiceDuration = res.durationSec;
         syncVoiceEditorUI();
         pushPreview(true);
-        frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 4 }, '*');
-        jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '4'));
-        showToast(`语音已加载（${res.durationSec} 秒 · ${res.sizeKb}KB）`);
+        frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 5 }, '*');
+        jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '5'));
+        showToast(`语音已加载（${res.durationSec} 秒 · ${res.sizeKb}KB），已同步至第 5 页`);
       } catch (err) {
         showToast(err.message || '语音加载失败');
       }

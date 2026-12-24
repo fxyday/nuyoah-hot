@@ -109,7 +109,7 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
     keyLight.intensity = state.isDark ? 1.66 : 1.46;
     rimLight.intensity = state.isDark ? 0.72 : 0.42;
     candlePt.intensity = state.isDark ? 1.85 : 0.72;
-    shadowMat.opacity = state.isDark ? 0.44 : 0.18;
+    shadowMat.opacity = state.isDark ? 0.44 : 0.0;
     scene.environmentIntensity = state.isDark ? 0.54 : 0.44;
   }
   applyLightingMode(state.isDark);

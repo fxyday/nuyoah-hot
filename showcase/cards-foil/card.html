@@ -219,19 +219,19 @@
 
     /* ---- PAGE 03: MUSEUM-GRADE 100%-DETAIL RETRO POLAROID CAMERA + CLICK-BY-CLICK EJECT & VINTAGE FILM ---- */
     .cam-stage {
-      position: relative; width: 100%; max-width: 400px;
+      position: relative; z-index: 30; width: 100%; max-width: 400px;
       display: flex; flex-direction: column; align-items: center;
       margin-top: 8px;
     }
     .retro-cam-wrap {
-      position: relative; z-index: 8;
+      position: relative; z-index: 32;
       width: 248px; cursor: pointer; user-select: none;
-      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.56));
+      filter: var(--cam-shadow, drop-shadow(0 18px 28px rgba(0, 0, 0, 0.56)));
       transition: transform 0.22s var(--ease), filter 0.25s;
     }
     .retro-cam-wrap:hover {
       transform: translateY(-2px);
-      filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 18px var(--accent-soft));
+      filter: var(--cam-shadow-hover, drop-shadow(0 22px 34px rgba(0, 0, 0, 0.65)));
     }
     .retro-cam-wrap:active { transform: scale(0.975); }
     .retro-cam-svg { width: 100%; height: auto; display: block; overflow: visible; }
@@ -246,9 +246,9 @@
     .cam-led-dot { transition: fill 0.12s, filter 0.12s; }
     .retro-cam-wrap.snapping .cam-led-dot { fill: #FF3B30; filter: drop-shadow(0 0 6px #FF453A); }
 
-    /* Physical Ejection Chute directly beneath camera film lip (zero-layout-jump absolute overlay!) */
+    /* Physical Ejection Chute directly beneath camera film lip — ALWAYS IN FRONT (z-index: 40 > tray z-index: 5)! */
     .cam-chute {
-      position: absolute; z-index: 12;
+      position: absolute; z-index: 40;
       top: 146px; left: 50%; transform: translateX(-50%);
       width: 184px; height: 214px; overflow: hidden;
       display: flex; justify-content: center;
@@ -258,7 +258,8 @@
       width: 168px; height: 202px; padding: 9px 9px 18px;
       border-radius: 4px;
       background: linear-gradient(155deg, #F6F0E3 0%, #EAE1CE 58%, #DED3BC 100%);
-      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255,255,255,0.8);
+      border: var(--pol-border, 1px solid rgba(255, 250, 238, 0.65));
+      box-shadow: var(--pol-eject-shadow, 0 18px 34px rgba(0, 0, 0, 0.62));
       transform: translateY(-108%);
       opacity: 0;
       display: flex; flex-direction: column; justify-content: space-between;
@@ -317,27 +318,11 @@
     }
     .cam-reset-pill.show { display: inline-flex; }
 
-    /* Bottom Vintage Polaroid Gallery Tray (photos appear one-by-one after shutter click!) */
+    /* Bottom Vintage Polaroid Gallery Tray (strictly behind emerging chute z-index: 5 < 40!) */
     .polaroid-viewport {
-      position: relative; width: 100%; max-width: 460px; margin-top: 8px;
+      position: relative; z-index: 5; width: 100%; max-width: 460px; margin-top: 10px;
       min-height: 266px; display: flex; align-items: center; justify-content: center;
     }
-    .pol-empty-tray {
-      width: 244px; height: 244px; border-radius: 14px;
-      border: 1px dashed var(--border);
-      background: linear-gradient(160deg, rgba(255,248,236,0.03), rgba(0,0,0,0.12));
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 10px; padding: 20px; text-align: center; cursor: pointer;
-      transition: border-color 0.25s, background 0.25s;
-    }
-    .pol-empty-tray:hover { border-color: var(--accent); background: rgba(228,191,118,0.06); }
-    .pol-empty-icon {
-      width: 44px; height: 44px; border-radius: 50%;
-      border: 1px solid var(--border); display: grid; place-items: center;
-      color: var(--accent); font-size: 18px;
-    }
-    .pol-empty-title { font-family: "Songti SC", Georgia, serif; font-size: 13.5px; color: var(--text); letter-spacing: 1px; }
-    .pol-empty-sub { font-size: 11px; color: var(--muted); line-height: 1.65; }
 
     .polaroid-track {
       display: none; gap: 16px; overflow-x: auto; width: 100%;
@@ -378,11 +363,8 @@
       background:
         repeating-linear-gradient(0deg, rgba(120,96,64,0.025) 0 1px, transparent 1px 3px),
         linear-gradient(155deg, #F6EFE1 0%, #ECE2CE 58%, #E1D5BC 100%);
-      border: 1px solid rgba(255, 250, 238, 0.65);
-      box-shadow:
-        0 18px 38px rgba(0, 0, 0, 0.48),
-        0 2px 6px rgba(0, 0, 0, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.82);
+      border: var(--pol-border, 1px solid rgba(255, 250, 238, 0.65));
+      box-shadow: var(--pol-shadow, 0 18px 38px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28));
     }
     .pol-front { padding: 11px 11px 16px; display: flex; flex-direction: column; justify-content: space-between; }
     /* Subtle vintage washi-tape accent at top edge */
@@ -457,8 +439,9 @@
       text-align: left; margin-top: 12px; padding: 24px 20px; border-radius: 16px;
       background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(12px);
       overscroll-behavior-y: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
+      scrollbar-width: none; -ms-overflow-style: none;
     }
+    .letter-shell::-webkit-scrollbar { display: none; }
     .letter-salute {
       font-family: "Songti SC", "STSong", Georgia, serif;
       font-size: 15.5px; color: var(--accent); letter-spacing: 2px; margin-bottom: 12px;
@@ -821,18 +804,12 @@
           </div>
 
           <div class="cam-action-row">
-            <button type="button" class="cam-hint-pill" id="camHintPill">● 轻按快门「咔嚓」· 冲洗第 1 张回忆胶片 (0/3)</button>
             <button type="button" class="cam-reset-pill" id="camResetBtn">↺ 重新装卷</button>
           </div>
         </div>
 
-        <!-- Bottom Vintage Polaroid Tray (dispensed photos settle here one by one!) -->
+        <!-- Bottom Vintage Polaroid Tray (clean open space, no noisy placeholder box!) -->
         <div class="polaroid-viewport reveal d2">
-          <div class="pol-empty-tray" id="polEmptyTray" role="button" tabindex="0">
-            <div class="pol-empty-icon">✦</div>
-            <div class="pol-empty-title">相片待冲洗托盘</div>
-            <div class="pol-empty-sub">点击上方复古相机快门<br/>「咔嚓」一声，第一张复古胶片将缓缓滑出并落入此处</div>
-          </div>
           <div class="polaroid-track" id="polaroidTrack"></div>
         </div>
 
@@ -841,7 +818,6 @@
           <div class="pol-dots" id="polDots"></div>
           <button type="button" class="pol-nav-btn" id="polNextBtn" aria-label="下一张">›</button>
         </div>
-        <p class="chap-sub reveal d3" id="p3FooterTip" style="font-size:11px;">每点一次相机冲洗一张复古拍立得 · 轻点下方照片 3D 翻面读字</p>
       </div>
     </section>
 
@@ -1061,6 +1037,12 @@
       r.setProperty('--cake-glow', t.cakeGlow);
       r.setProperty('--btn-bg', t.btnBg);
       r.setProperty('--btn-text', t.btnText);
+      // Light themes: ZERO dark shadow around vintage Polaroids & crisp clean camera shadow!
+      r.setProperty('--pol-shadow', t.isDark ? '0 18px 38px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28)' : 'none');
+      r.setProperty('--pol-eject-shadow', t.isDark ? '0 18px 34px rgba(0, 0, 0, 0.62)' : '0 4px 12px rgba(120, 96, 68, 0.10)');
+      r.setProperty('--pol-border', t.isDark ? '1px solid rgba(255, 250, 238, 0.65)' : '1px solid rgba(162, 134, 94, 0.32)');
+      r.setProperty('--cam-shadow', t.isDark ? 'drop-shadow(0 18px 28px rgba(0, 0, 0, 0.56))' : 'drop-shadow(0 6px 12px rgba(80, 62, 40, 0.14))');
+      r.setProperty('--cam-shadow-hover', t.isDark ? 'drop-shadow(0 22px 34px rgba(0, 0, 0, 0.65))' : 'drop-shadow(0 8px 16px rgba(80, 62, 40, 0.18))');
       return t;
     }
 
@@ -1140,9 +1122,7 @@
     const ejectImg = document.getElementById('ejectImg');
     const ejectDate = document.getElementById('ejectDate');
     const camCounterText = document.getElementById('camCounterText');
-    const camHintPill = document.getElementById('camHintPill');
     const camResetBtn = document.getElementById('camResetBtn');
-    const polEmptyTray = document.getElementById('polEmptyTray');
     const polTrack = document.getElementById('polaroidTrack');
     const polDotsEl = document.getElementById('polDots');
     const polNavEl = document.getElementById('polNav');
@@ -1156,16 +1136,7 @@
     function updateCameraHud() {
       const total = photoList.length;
       camCounterText.textContent = String(printedCount).padStart(2, '0');
-      if (printedCount === 0) {
-        camHintPill.textContent = `● 按下快门「咔嚓」· 冲洗第 1 张复古胶片 (0/${total})`;
-        camResetBtn.classList.remove('show');
-      } else if (printedCount < total) {
-        camHintPill.textContent = `● 再按快门「咔嚓」· 冲洗第 ${printedCount + 1} 张 (${printedCount}/${total})`;
-        camResetBtn.classList.remove('show');
-      } else {
-        camHintPill.textContent = `✦ 全部 ${total} 张复古胶片已冲洗完毕 · 轻点照片 3D 翻面`;
-        camResetBtn.classList.add('show');
-      }
+      camResetBtn.classList.toggle('show', printedCount >= total && total > 0);
     }
 
     let polScrollLockUntil = 0;
@@ -1183,7 +1154,6 @@
     }
 
     function appendDispensedPhotoToTray(p, idx) {
-      polEmptyTray.style.display = 'none';
       polTrack.classList.add('has-items');
       polNavEl.classList.add('show');
 
@@ -1286,7 +1256,6 @@
       polDotsEl.innerHTML = '';
       polTrack.classList.remove('has-items');
       polNavEl.classList.remove('show');
-      polEmptyTray.style.display = 'flex';
       camChute.classList.remove('active');
       updateCameraHud();
 
@@ -1310,8 +1279,6 @@
     }
 
     camWrap.addEventListener('click', shootNextPolaroid);
-    camHintPill.addEventListener('click', shootNextPolaroid);
-    polEmptyTray.addEventListener('click', shootNextPolaroid);
     camResetBtn.addEventListener('click', () => {
       renderPolaroids();
       showToast('已装入新胶卷 · 轻按快门重新冲洗');

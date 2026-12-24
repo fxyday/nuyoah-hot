@@ -564,11 +564,11 @@ function computeAccountTrafficControl(acc, targetDate, today, prevDay, healthRec
   } else if (creditScore !== null && creditScore <= 60) {
     state = 'PROBE';
     dynamicDailyLimit = baseLimit;
-    dynamicBatchLimit = 2;
+    dynamicBatchLimit = 3;
     minSourceReads = 5000;
     priorityWarmup = true;
-    badge = `🟡 60分慢放回分(${dynamicDailyLimit}篇/天)`;
-    reason = `信用分 ${creditScore} 分，按 ${dynamicDailyLimit} 篇/天（每批≤2篇）零违规慢速发稿 + 错峰养号稳步回分并测试适配赛道`;
+    badge = `🟡 60分稳发回分(${dynamicDailyLimit}篇/天)`;
+    reason = `信用分 ${creditScore} 分，按 ${dynamicDailyLimit} 篇/天（每批≤3篇）零违规稳发 + 错峰养号稳步回分并测试适配赛道`;
   } else if (!hasRealOrganicToday && (
     todayReal.ghostDetected ||
     (today.total >= 2 && today.reads === 0 && todayReal.realImpressions < 200) ||
@@ -576,12 +576,12 @@ function computeAccountTrafficControl(acc, targetDate, today, prevDay, healthRec
   )) {
     state = 'PROBE';
     dynamicDailyLimit = baseLimit;
-    dynamicBatchLimit = 2;
+    dynamicBatchLimit = 3;
     minSourceReads = 5000;
     priorityWarmup = true;
-    badge = `🟡 慢放测赛道(${dynamicDailyLimit}篇/天)`;
-    const impNote = todayReal.realImpressions > 0 ? `今日已破冰拿到 ${todayReal.realImpressions} 真展现` : `正在冷启动破冰阶段`;
-    reason = `${impNote}，按 ${dynamicDailyLimit} 篇/天（每批≤2篇、养号时不发稿）慢慢错峰放量，持续识别本号最优适配赛道`;
+    badge = `🟡 稳发测赛道(${dynamicDailyLimit}篇/天)`;
+    const impNote = todayReal.realImpressions > 0 ? `今日已破冰拿到 ${todayReal.realImpressions} 真展现` : `已解除限流稳步起量阶段`;
+    reason = `${impNote}，按 ${dynamicDailyLimit} 篇/天（每批≤3篇、养号时不发稿）慢慢错峰放量，持续识别本号最优适配赛道`;
   }
 
   return {

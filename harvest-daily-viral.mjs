@@ -24,9 +24,9 @@ const SPORTS_SENSITIVE_RE = /假球|赌球|博彩|足彩|体彩|竞彩|胜负彩
 
 const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|寒冬|暖冬|低温|零下|℃|(?:气象|暴雪|寒潮|大风|大雾|结冰|低温|寒冷|霜冻|暴雨|台风|高温)预警|气象|霜冻|湿冷|回暖|积雪|停课|停运|高速封闭|大雾|暴风雪|冰雪|严寒|供暖|防冻|台风|高温|干旱|沙尘|强对流|雷暴|冰雹|追雪|看雪|初雪|气温|强降雨|晴朗/;
 const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意甲|世界杯|亚冠|国足|男篮|女篮|男排|女排|排球|乒乓球|国乒|WTT|羽毛球|国羽|网球|大满贯|澳网|法网|温网|美网|斯诺克|F1|赛车|田径|马拉松|游泳|跳水|体操|短道速滑|花样滑冰|滑雪|冬奥|奥运|全运会|亚运会|世锦赛|总决赛|季后赛|常规赛|决赛|半决赛|联赛|夺冠|爆冷|绝杀|逆转|主教练|球星|得分|篮板|助攻|三分|湖人|勇士|火箭队|休斯敦火箭|掘金|凯尔特人|快船|雄鹿|独行侠|太阳队|雷霆|马刺|尼克斯|热火|詹姆斯|库里|杜兰特|约基奇|东契奇|文班亚马|哈登|威少|杨瀚森|崔永熙|易建联|郭艾伦|周琦|王楚钦|孙颖莎|樊振东|马龙|陈梦|林诗栋|郑钦文|丁俊晖|赵心童|奥沙利文|梅西|C罗|姆巴佩|哈兰德|武磊|朱婷|李盈莹|全红婵|潘展乐|苏炳添|赛程|战报|比分|锦标赛|公开赛/;
-// Safe non-sensitive vertical hot topics (ONLY personal users, >=5,000 TRUE reads, ZERO politics/military/crime/celeb/stocks/gambling/medical!)
-const SAFE_LIFE_TRAVEL_RE = /高铁|火车|春运|高速|自驾|地铁|航班|机场|景区|古镇|滑雪场|冰雪大世界|公园|博物馆|旅游|出游|徒步|露营|取暖|地暖|暖气|电费|水费|物业|快递|外卖|家电|空调|羽绒服|保暖|除湿|除霜|防冻|元旦|跨年|春节|年货|故宫|西湖|长白山|尔滨|哈尔滨冰雪|黄山|泰山|三亚|大理|丽江/;
-const SAFE_TECH_AUTO_RE = /华为|小米|苹果|iPhone|鸿蒙|安卓|手机|电脑|芯片|人工智能|AI模型|大模型|机器人|新能源车|电动车|充电桩|续航|电池|固态电池|智驾|自动驾驶|高铁技术|航天|空间站|卫星|探测器|天文|流星雨|日食|月食|望远镜|科普|无人机|单反|相机|路由器|宽带/;
+// Safe non-sensitive vertical hot topics (ONLY personal users, >=5,000 TRUE reads, ZERO politics/military/crime/scandal/celeb/stocks/medical-drugs!)
+const SAFE_LIFE_TRAVEL_RE = /高铁|火车|春运|高速|自驾|地铁|航班|机场|景区|古镇|滑雪场|冰雪大世界|公园|博物馆|旅游|出游|徒步|露营|骑行|取暖|地暖|暖气|电费|水费|燃气|物业|快递|外卖|家电|空调|冰箱|洗衣机|油烟机|净水器|扫地机|羽绒服|保暖|除湿|除霜|防冻|元旦|跨年|春节|年货|腊八|故宫|西湖|长白山|尔滨|哈尔滨冰雪|黄山|泰山|三亚|大理|丽江|成都|重庆|西安|杭州|苏州|青岛|厦门|美食|家常菜|做饭|炖汤|面条|饺子|水果|菜市场|超市|省钱|收纳|装修|租房|买菜|农贸|农村|老家|种菜|种地|果园|大棚|养花|绿植|宠物|猫咪|狗狗|猫狗|科普|冷知识|养生|泡脚|睡眠|散步|跑步|锻炼|健身|阅读|书单|职场|面试|效率|习惯|育儿|亲子|家长|老人|养老生活|邻里|生活常识|实用技巧|避坑|体验|实测|攻略|历史|古人|文物|考古|故居|民俗|非遗|动物|自然|地理|海洋|森林|山峰|桥梁|工程|建筑|大学|读书|学习|记忆/;
+const SAFE_TECH_AUTO_RE = /华为|小米|苹果|iPhone|iPad|Mac|鸿蒙|安卓|OPPO|vivo|荣耀|三星|手机|电脑|笔记本|平板|耳机|手表|芯片|处理器|显卡|内存|硬盘|固态|人工智能|AI|大模型|机器人|新能源|电动车|电车|混动|插混|增程|油车|汽车|SUV|轿车|比亚迪|特斯拉|理想|蔚来|小鹏|问界|小米汽车|吉利|奇瑞|长城|丰田|大众|奔驰|宝马|充电桩|快充|续航|电池|固态电池|智驾|自动驾驶|车机|轮胎|保养|油耗|高铁技术|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|探测器|登月|天文|流星雨|日食|月食|望远镜|无人机|单反|相机|摄影|路由器|宽带|WiFi|数码|测评|评测|开箱|升级|系统更新|软件|办公技巧/;
 // Strictly allow ONLY weather forecast & sports events; HARD-BLOCK all political/policy/legal/sensitive/financial/gossip content!
 const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人大|中央|省委|市委|厅长|局长|市长|省长|县长|书记|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪|违法|外交|外交部|使馆|中方|美方|对华|出口管制|管制|禁令|封锁|全票通过|国会|参议院|众议院|白宫|五角大楼|反制|地缘|特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|温压弹|齐射|炮击|坦克|轰炸|前线|战场|火炮|防空|战事|袭击|历史观|火箭军|军队|军演|开战|干掉|航母|导弹|战机|核武|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|韩国总统|日本自卫队|高市|日官员|菲律宾|南海|台海|台湾|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉|维和|联合国|北约|欧盟|关税|制裁|贸易战|换届|监狱|坐牢|刑拘|洗钱|诈骗|电诈|报警|警方|公安局|检察院|法院|起诉|判刑|断骨|针头|阻断药|问题猪肉|12345|公转私|医保|社保|养老金|延迟退休|房贷|房价|楼市|以旧换新|存款|银行|储户|利率|车船税|股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|霍震霆|霍启刚|郭晶晶|游戏|手游|王者荣耀|原神|穿搭推荐|星座|运势|算命|彩票|双色球|冷链|产业园|招商引资|签约仪式|入驻|晶圆|稀土|GDP|毕业生|失业率|常住人口|氨氯地平|降压药|吃药|乱象|曝光|黑幕|坑人|骗局|宰客|造假|维权|投诉|\d{3,}度高温/;
 const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|作品声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究|\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})[:：]?/;
@@ -464,10 +464,11 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
 
   const rawCands = [
     `${c0}，${c1}${c2 && (c0.length + c1.length < 15) ? `，${c2}` : ''}`,
-    `${c0}，${c2 || c1}成赛后讨论焦点`,
-    `${c1}，${c0}折射出球队近期变化`,
-    bodyLead ? `${c0}，${trimToTitleLen(bodyLead, 14)}` : `${c0}，${c1}看清本场攻防走势`,
-    c0 && c1 ? `${c0}，${c1}细节与走向复盘` : '',
+    c0 && c2 ? `${c0}，${c2}` : '',
+    bodyLead ? `${c0}，${trimToTitleLen(bodyLead, 14)}` : '',
+    c0 && c1 ? `${c0}，${c1}引发球迷热议` : '',
+    c0 && c1 ? `${c1}，${c0}成赛后讨论焦点` : '',
+    c0 && c1 ? `${c0}，${c1}关键细节复盘` : '',
   ].filter(Boolean);
   const titles = [];
   for (const raw of rawCands) {
@@ -531,15 +532,14 @@ function buildExtraVerticalContent(item, cleanBaseBody, topicTag, batchUsedOpene
   const bodyLead = String(cleanBaseBody || '')
     .split(/[。！？\n]+/)
     .map(s => s.trim())
-    .find(s => s.length >= 8 && s.length <= 16) || '';
+    .find(s => s.length >= 8 && s.length <= 18) || '';
 
   const rawCands = [
     c0 && c1 ? `${c0}，${c1}` : '',
     c0 && c2 ? `${c0}，${c2}` : '',
     srcTitle.replace(/[!！]/g, '，'),
     c0 && bodyLead ? `${c0}，${bodyLead}` : '',
-    c0 ? `${c0}，背后原因与实用细节一次讲清` : '',
-    c1 ? `${tagLabel}关注：${c1}，这些细节值得提前了解` : '',
+    c1 && bodyLead ? `${c1}，${bodyLead}` : '',
   ].filter(Boolean);
 
   const titles = [];
@@ -1394,8 +1394,8 @@ async function main() {
       if (NOISE_RE.test(hayNiche)) return;
       const isWeatherMatch = WEATHER_RE.test(title) && !SPORTS_RE.test(title) && !WEATHER_FOOD_NOISE_RE.test(hayNiche);
       const isSafeSportsMatch = allowSportsFallback && SPORTS_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
-      const isSafeLifeTravel = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && SAFE_LIFE_TRAVEL_RE.test(title) && !WEATHER_FOOD_NOISE_RE.test(hayNiche) && !SPORTS_SENSITIVE_RE.test(hayNiche);
-      const isSafeTechAuto = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !isSafeLifeTravel && SAFE_TECH_AUTO_RE.test(title) && !WEATHER_FOOD_NOISE_RE.test(hayNiche) && !SPORTS_SENSITIVE_RE.test(hayNiche);
+      const isSafeLifeTravel = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !SPORTS_RE.test(hayNiche) && SAFE_LIFE_TRAVEL_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
+      const isSafeTechAuto = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !isSafeLifeTravel && !SPORTS_RE.test(hayNiche) && SAFE_TECH_AUTO_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
       if (!isWeatherMatch && !isSafeSportsMatch && !isSafeLifeTravel && !isSafeTechAuto) return;
       // Skip pure video posts with no text
       if (it.has_video && !it.article_type && Number(it.video_duration || 0) > 0 && !it.abstract) return;
@@ -1426,7 +1426,7 @@ async function main() {
       }
 
       const ageHours = pubTs ? Number(((nowSec - pubTs) / 3600).toFixed(2)) : 999;
-      const effMaxAge = Math.max(maxFreshHours, 24);
+      const effMaxAge = Math.max(maxFreshHours, 36);
       if (!pubTs || ageHours > effMaxAge || ageHours < 0) return;
 
       // STRICT >= 5,000 TRUE-read floor across ALL non-weather verticals!
@@ -1622,9 +1622,9 @@ async function main() {
           }
         }
         const jobs = [
-          { ch: '0', cat: 'pc_profile_recommend', pages: 35 },
-          { ch: '3189398957', cat: 'pc_profile_channel', pages: 20 },
-          ...['3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960', '3189398972', '3189398981', '3189398983', '3189398984', '3189399004', '3189398992'].map(ch => ({ ch, cat: 'pc_profile_channel', pages: 8 })),
+          { ch: '0', cat: 'pc_profile_recommend', pages: 48 },
+          { ch: '3189398957', cat: 'pc_profile_channel', pages: 22 },
+          ...['3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960', '3189398972', '3189398981', '3189398983', '3189398984', '3189399004', '3189398992'].map(ch => ({ ch, cat: 'pc_profile_channel', pages: 14 })),
         ];
         for (let i = 0; i < jobs.length; i += 5) {
           await Promise.all(jobs.slice(i, i + 5).map(jb => pullChannel(jb.ch, jb.cat, jb.pages)));
@@ -2183,13 +2183,15 @@ async function main() {
         if (allowExtraVerticalHot && deficitAfterSports > 0) {
           // Active MS4w personal-creator discovery for life_travel & tech_auto when existing pool is low!
           const curExtraCnt = [...extraHotById.values()].filter(x => x.readCount >= Math.max(5000, minReadCount) && !usedOriginIds.has(x.id) && !usedOriginUrls.has(x.url)).length;
-          if (curExtraCnt < deficitAfterSports + 4) {
+          if (curExtraCnt < deficitAfterSports + 16) {
             const extraQueries = [
               '高速 自驾 返乡 出行', '高铁 购票 春运 提醒', '新能源 冬季 续航 实测',
-              '国产 手机 评测 体验', '取暖 省电 冬季 居家', '景区 旅游 避坑 体验'
+              '国产 手机 评测 体验', '取暖 省电 冬季 居家', '景区 旅游 避坑 体验',
+              '冬天 家常菜 炖汤 做法', '家电 省电 实用 技巧', '比亚迪 小米汽车 实测',
+              '冬季 养生 泡脚 睡眠', '农村 老家 变化 生活', '实用 生活常识 经验'
             ];
             const extraToks = new Set();
-            const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage()]);
+            const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage(), ctx.newPage()]);
             let eqIdx = 0;
             await Promise.all(exWorkers.map(async (ep) => {
               ep.setDefaultTimeout(10000);
@@ -2198,7 +2200,7 @@ async function main() {
                 try {
                   const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=information&action_type=search_subtab_switch&page_num=0`;
                   await ep.goto(su, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => {});
-                  await ep.waitForTimeout(750);
+                  await ep.waitForTimeout(700);
                   const foundToks = await ep.evaluate(() => {
                     const toks = [];
                     for (const a of document.querySelectorAll('a[href]')) {
@@ -2223,21 +2225,21 @@ async function main() {
               await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
               const exPosts = await page.evaluate(async (toks) => {
                 const out = [];
-                for (let i = 0; i < toks.length; i += 14) {
-                  await Promise.all(toks.slice(i, i + 14).map(async (token) => {
+                for (let i = 0; i < toks.length; i += 16) {
+                  await Promise.all(toks.slice(i, i + 16).map(async (token) => {
                     try {
                       const r = await fetch(`https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, { credentials: 'include' });
                       const j = await r.json().catch(() => null);
-                      if (j && Array.isArray(j.data)) for (const it of j.data.slice(0, 12)) out.push(it);
+                      if (j && Array.isArray(j.data)) for (const it of j.data.slice(0, 14)) out.push(it);
                     } catch {}
                   }));
-                  await new Promise(res => setTimeout(res, 45));
+                  await new Promise(res => setTimeout(res, 40));
                 }
                 return out;
-              }, [...extraToks].slice(0, 90)).catch(() => []);
+              }, [...extraToks].slice(0, 140)).catch(() => []);
               for (const it of exPosts) ingest(it, 'extra_vert_author');
               const saveToksEx = {};
-              for (const [k, v] of [...tokenMap.entries()].slice(-360)) saveToksEx[k] = v;
+              for (const [k, v] of [...tokenMap.entries()].slice(-480)) saveToksEx[k] = v;
               writeJsonSafe(SEED_TOKENS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveToksEx).length, tokens: saveToksEx });
             }
           }
@@ -2252,14 +2254,14 @@ async function main() {
             .sort((a, b) => b.readCount - a.readCount);
 
           const enrichedExtra = [];
-          const exSlice = extraPool.slice(0, Math.min(extraPool.length, deficitAfterSports * 2 + 20));
-          const exDetailMap = await fetchArticleDetailsFast(exSlice, deficitAfterSports + 8);
+          const exSlice = extraPool.slice(0, Math.min(extraPool.length, deficitAfterSports * 2 + 40));
+          const exDetailMap = await fetchArticleDetailsFast(exSlice, deficitAfterSports + 20);
           for (const cand of exSlice) {
-            if (enrichedExtra.length >= deficitAfterSports + 6) break;
+            if (enrichedExtra.length >= deficitAfterSports + 16) break;
             try {
               const detail = exDetailMap.get(cand.url) || { text: '', imgs: [] };
               if (!detail.text || detail.text.length < 220) continue;
-              if (NOISE_RE.test(detail.text.slice(0, 600)) || WEATHER_FOOD_NOISE_RE.test(detail.text.slice(0, 400))) continue;
+              if (NOISE_RE.test(detail.text.slice(0, 600)) || SPORTS_RE.test(detail.text.slice(0, 400))) continue;
               const vTag = cand.vertical === 'tech_auto' ? '科技汽车' : '出行生活';
               const body = buildFaithfulBodyFromSource(detail.text, cand.title, cand.source, '全国');
               if (!body) continue;

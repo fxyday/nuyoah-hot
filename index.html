@@ -2881,6 +2881,7 @@
             <b>🎯 对齐你视频号 CRAFT v13 深空极简高级视觉 · 专攻 25~38 岁高活跃人群：</b>纯代码 HTML5 Canvas + 物理引擎逐帧渲染（1080×1920 超清、仅 3~5MB 秒下、自带柔和无版权钢琴/清脆物理音效与极简「内容由AI生成」角标），涵盖 <b>路线A（情感思辨/博弈论 → 破千粉无缝转短剧）</b> 与 <b>路线B（物理弹射解压小游戏 → 爆火直做小游戏发行人计划变现）</b>！
           </div>
           <div id="dramaGrowthExperimentBoard" style="margin-bottom:10px;"></div>
+          <div id="dramaNightlyHideBoard" style="margin-bottom:10px;"></div>
           <div id="dramaGrowthVideosList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px;"></div>
         </div>
       </div>
@@ -7610,6 +7611,52 @@
         };
       }
 
+      function renderDramaNightlyHideBoard(plan) {
+        var box = $('dramaNightlyHideBoard');
+        if (!box) return;
+        if (!plan || !Array.isArray(plan.accounts)) {
+          box.innerHTML = '';
+          return;
+        }
+        var cards = plan.accounts.map(function (a) {
+          var pick = a.todayPick;
+          var doneCount = Number(a.hiddenTodayCount || 0);
+          var cap = Number(a.dailyCap || 1);
+          var badge = doneCount >= cap
+            ? '<span style="font-size:10.5px;font-weight:700;color:#166534;background:#dcfce7;padding:2px 7px;border-radius:999px;">✅ 今日 1/1 已完成</span>'
+            : pick
+              ? '<span style="font-size:10.5px;font-weight:700;color:#9a3412;background:#ffedd5;padding:2px 7px;border-radius:999px;">🌙 今日待隐 1 条</span>'
+              : '<span style="font-size:10.5px;font-weight:700;color:#475569;background:#f1f5f9;padding:2px 7px;border-radius:999px;">🟢 暂无往日个位低播</span>';
+          var body = '';
+          if (doneCount >= cap) {
+            var d0 = (a.doneToday && a.doneToday[0]) || {};
+            body = '<div style="font-size:11.5px;color:#166534;margin-top:6px;">今日已隐藏《' + escHtml(d0.title || d0.photoId || '') + '》，严格遵守每号每日最多隐藏 1 条保护账号稳定，剩余积压（' + Number(a.backlogCount || 0) + ' 条）明晚继续！</div>';
+          } else if (pick) {
+            var appLink = pick.kwaiAppScheme || pick.webUrl || '';
+            body = '<div style="margin-top:6px;font-size:12px;font-weight:700;color:#0f172a;">《' + escHtml(pick.title || pick.photoId) + '》</div>'
+              + '<div style="font-size:11px;color:#64748b;margin-top:2px;">' + escHtml(pick.reason || '') + '</div>'
+              + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">'
+              + (pick.kwaiAppScheme ? '<a href="' + escHtml(pick.kwaiAppScheme) + '" style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#fff;background:#ea580c;padding:5px 10px;border-radius:7px;text-decoration:none;">▶ 快手App直达设为仅自己可见</a>' : '')
+              + '<a href="' + escHtml(pick.webUrl || '#') + '" target="_blank" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#334155;background:#f1f5f9;padding:5px 9px;border-radius:7px;text-decoration:none;">网页查看</a>'
+              + '</div>'
+              + (a.backlogCount > 1 ? '<div style="font-size:10.5px;color:#94a3b8;margin-top:5px;">队列余量：还有 ' + (a.backlogCount - 1) + ' 条往日低播排在明后天（每天仅隐 1 条）</div>' : '');
+          } else {
+            body = '<div style="font-size:11.5px;color:#64748b;margin-top:6px;">昨日及更早无个位数低播作品' + (a.todayWatchingCount > 0 ? '（今日新发 ' + a.todayWatchingCount + ' 条暂在首日观察期，若明晚仍个位数再自动入队）' : '，主页很干净！') + '</div>';
+          }
+          return '<div style="background:#fff;border:1px solid ' + (pick ? '#fdba74' : '#e2e8f0') + ';border-radius:10px;padding:9px 10px;">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><b style="font-size:12.5px;color:#0f172a;">' + escHtml(a.nickname) + '</b>' + badge + '</div>'
+            + body + '</div>';
+        }).join('');
+        box.innerHTML = '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">'
+          + '<b style="font-size:13px;color:#9a3412;">🌙 每晚限隐 1 条 · 往日个位数低播 & 非短剧清理清单（' + escHtml(plan.date || '') + '）</b>'
+          + '<span style="font-size:11px;color:#c2410c;font-weight:700;">今日待隐 ' + Number(plan.todayActionableCount || 0) + ' 号 · 已完成 ' + Number(plan.todayDoneCount || 0) + ' 号</span>'
+          + '</div>'
+          + '<div style="font-size:11px;color:#7c2d12;line-height:1.5;margin-bottom:8px;">' + escHtml(plan.platformNote || '') + '</div>'
+          + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;">' + cards + '</div>'
+          + '</div>';
+      }
+
       function renderDramaGrowthExperiment(exp) {
         var board = $('dramaGrowthExperimentBoard');
         if (!board) return;
@@ -8140,6 +8187,7 @@
 
         renderDramaWarmupPanel(dramaData.warmup || null);
         renderDramaGrowthExperiment(dramaData.growthExperiment || null);
+        renderDramaNightlyHideBoard(dramaData.nightlyHidePlan || null);
         renderDramaGrowthStudio(dramaData.growthVideos || [], acc);
         renderDramaBenchmarkPanel(dramaData.benchmarks || [], bundle.sprintDiagnosis || null, acc);
 

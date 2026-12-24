@@ -4,9 +4,84 @@
 // ============================================================
 
 window.CURATOR_DATA = {
-  updatedAt: "2026-12-23 08:32",
+  updatedAt: "2026-12-24 08:30",
   items: [
     // ---------- 最新 X 设计博主每日灵感（按日期倒序置顶，打开即见今日上新） ----------
+    {
+      id: "x-2026-12-24-01",
+      group: "x-designer",
+      date: "2026-12-24",
+      creator: "Stephen Haney",
+      handle: "@sdothaney",
+      url: "https://shaders.paper.design",
+      title: "Paper Shaders：竖纹压花玻璃、印刷网点与矩阵抖动",
+      image: null,
+      shaderType: "dawn-beams",
+      swatches: ["#1D1812", "#FFD93D", "#E69F24", "#FFF7D6", "#38A169"],
+      philosophy: "用零依赖超轻量 Canvas Shader 还原复古长虹压花玻璃折射、CMYK 印刷网点与有序矩阵抖动（Dithering），彻底消灭数码光滑渐变与塑料感。",
+      craft: "Fluted Glass 竖纹压花折光 + Halftone 印刷网点 + 4×4 矩阵抖动消除色彩断层。",
+      application: "《婚礼玻璃花房》请柬压纹玻璃罩、《纸上花园》印刷感画册底纹与烫金封面质感。"
+    },
+    {
+      id: "x-2026-12-24-02",
+      group: "x-designer",
+      date: "2026-12-24",
+      creator: "Paul Henschel",
+      handle: "@0xca0a",
+      url: "https://pmnd.rs",
+      title: "R3F / Drei：物理厚度透射玻璃与自包含 3D 微缩盒庭",
+      image: null,
+      shaderType: "reflection-ripples",
+      swatches: ["#07142E", "#0EA5E9", "#A5F3FC", "#1E40AF", "#E0F2FE"],
+      philosophy: "拒绝单薄半透明白片充当玻璃，用背面缓冲重采样与厚度贴图模拟真实玻璃曲面折射与边缘色散，把微缩世界收束进收藏品级盒庭舞台。",
+      craft: "MeshTransmissionMaterial 厚度折射 + 边缘色散 + 自包含三点柔光微缩 Diorama。",
+      application: "《纸上雪屋》水晶球玻璃罩、《婚礼玻璃花房》透明拱顶与《深海琉璃蓝》心理测试。"
+    },
+    {
+      id: "x-2026-12-24-03",
+      group: "x-designer",
+      date: "2026-12-24",
+      creator: "Henry Heffernan",
+      handle: "@henryheffernan",
+      url: "https://henryheffernan.com",
+      title: "Henry Heffernan：Blender 微缩书桌 3D 与镜头钻入双层叙事",
+      image: null,
+      shaderType: "afterglow-embers",
+      swatches: ["#261E1B", "#E94E1B", "#FFB91E", "#5C9CE6", "#D9468F"],
+      philosophy: "先用高密度暖调 3D 微缩书桌建立实物沉浸感，点击物件后相机顺滑推镜并与 CSS3D 页面正交对齐，用空间位移取代生硬 Modal 弹窗。",
+      craft: "Blender 暖调微缩烘焙 + Three.js 轨道运镜 + CSS3DRenderer 双层画中画无缝接管。",
+      application: "《2026 记忆行李箱》《纸上书桌》推镜读信交互与立体绘本可书写内页穿越。"
+    },
+    {
+      id: "x-2026-12-24-04",
+      group: "x-designer",
+      date: "2026-12-24",
+      creator: "Andy Allen",
+      handle: "@asallen",
+      url: "https://andy.works",
+      title: "(Not Boring) Software：游戏引擎级材质、机械阻尼与玩物拟声",
+      image: null,
+      shaderType: "twilight-depth",
+      swatches: ["#181C3A", "#FF7A1A", "#FFE57F", "#F6B7C6", "#FFFDF5"],
+      philosophy: "反抗扁平效率工具的冷漠，用游戏引擎级实时光影着色、精密弹簧棘轮阻力与定制触觉声景，把每一次翻页与打卡做成爱不释手的实体玩具。",
+      craft: "实时环境光影着色 + 非线性棘轮阻尼曲线 + 机械咔哒声效与微震闭环。",
+      application: "《拾光收纳师》《奶油便当工坊》木盖叩击手感与心理测试黄铜旋钮答题器。"
+    },
+    {
+      id: "x-2026-12-24-05",
+      group: "x-designer",
+      date: "2026-12-24",
+      creator: "Alex Widua",
+      handle: "@alexwidua",
+      url: "https://alexwidua.com",
+      title: "Alex Widua：微瑕金属倾角反光与物理翻转沙漏原型",
+      image: null,
+      shaderType: "roaming-flow",
+      swatches: ["#061824", "#3EF0D0", "#0BC5EA", "#FFD166", "#EF476F"],
+      philosophy: "在钛金属与玻璃表面刻意保留极克制的拉丝微瑕与多层内阴影，结合设备倾角高光流动与翻转重力触发交互，彻底消灭过分干净的假塑料味。",
+      craft: "多层内阴影金属微瑕肌理 + 倾角驱动高光流转 + Flip 翻转沙漏与动态模糊。",
+      application: "精装书封金属角牌、婚礼请柬翻转沙漏倒计时与《纸上壁炉》情绪沉淀计时器。"
+    },
     {
       id: "x-2026-12-23-01",
       group: "x-designer",

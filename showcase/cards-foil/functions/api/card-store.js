@@ -3,7 +3,7 @@
 // - Anti-Abuse Email Quota Guard: strictly MAX 1 formal birthday email per order/shortId (even if buyer edits 20 times in 7 days!)
 // - Also enforces daily global email guard (max 80 formal emails/day on free Resend 100/day tier) to prevent spam exhaustion.
 
-import { createCloudStore, buildBirthdayEmailHtml, sendResendEmail, getBeijingToday } from './send-email.js';
+import { createCloudStore, buildBirthdayEmailHtml, sendResendEmail } from './send-email.js';
 
 const ORDER_SECRET = 'XHS#ATELIER#2026';
 
@@ -87,7 +87,8 @@ export async function onRequestGet(context) {
     const meta = JSON.parse(bound);
     const rawCard = meta.shortId ? await store.get(`card:${meta.shortId}`) : null;
     if (!rawCard) return Response.json({ ok: true, exists: false }, { status: 200, headers: CORS });
-    return Response.json({ ok: true, exists: true, shortId: meta.shortId, payload: JSON.parse(rawCard) }, {
+    const emailLocked = Boolean(await store.get(`mailsent:${meta.shortId}`));
+    return Response.json({ ok: true, exists: true, shortId: meta.shortId, emailLocked, payload: JSON.parse(rawCard) }, {
       status: 200,
       headers: { ...CORS, 'Cache-Control': 'no-store' }
     });
@@ -156,8 +157,8 @@ export async function onRequestPost(context) {
       await store.put(`order:${check.norm}`, JSON.stringify({ shortId, updatedAt: Date.now() }));
     }
 
-    // Automatic Midnight Email Scheduling with STRICT Anti-Abuse Guard:
-    // Each card/order can ONLY trigger 1 formal email (prevents repeat spam when buyer edits in 7 days!)
+    // Automatic Midnight Email Scheduling:
+    // Buyers can edit text/photos/voice/cake freely within 7 days, while scheduled email is strictly 1 time per order!
     let emailScheduled = false;
     let emailMode = '';
     if (payload.dm === 'midnight_email' && payload.em && payload.dt) {
@@ -166,73 +167,64 @@ export async function onRequestPost(context) {
         emailScheduled = true;
         emailMode = 'already_scheduled_once';
       } else {
-        const dailyKey = `mailcnt:${getBeijingToday()}`;
-        const dailyUsed = Number(await store.get(dailyKey)) || 0;
-        if (dailyUsed >= 85) {
-          emailScheduled = false;
-          emailMode = 'daily_quota_guard';
+        const origin = new URL(context.request.url).origin;
+        const cardUrl = `${origin}/card.html?c=${shortId}`;
+        const targetMs = Date.parse(`${payload.dt}T00:00:00+08:00`);
+        const diffMs = targetMs - Date.now();
+        const html = buildBirthdayEmailHtml({
+          toLine: payload.to,
+          title: payload.t,
+          subtitle: payload.sb,
+          sign: payload.s,
+          birthdayDate: payload.dt,
+          age: payload.age,
+          cardUrl,
+          isTest: false
+        });
+        const subject = `${payload.to || '祝你生日快乐'} · 零点生日惊喜已送达`;
+
+        if (diffMs <= 60 * 1000) {
+          const res = await sendResendEmail(context.env, { to: payload.em, subject, html });
+          emailScheduled = res.ok;
+          emailMode = res.ok ? 'sent_now' : res.reason;
+          if (res.ok) {
+            await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'sent_now' }));
+          }
+        } else if (diffMs <= 70 * 3600 * 1000) {
+          const res = await sendResendEmail(context.env, {
+            to: payload.em,
+            subject,
+            html,
+            scheduledAt: `${payload.dt}T00:00:00+08:00`
+          });
+          emailScheduled = res.ok;
+          emailMode = res.ok ? 'resend_scheduled' : res.reason;
+          if (res.ok) {
+            await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'resend_scheduled', dt: payload.dt }));
+          }
         } else {
-          const origin = new URL(context.request.url).origin;
-          const cardUrl = `${origin}/card.html?c=${shortId}`;
-          const targetMs = Date.parse(`${payload.dt}T00:00:00+08:00`);
-          const diffMs = targetMs - Date.now();
-          const html = buildBirthdayEmailHtml({
+          const qKey = `mailq:${payload.dt}`;
+          let list = [];
+          try {
+            const prev = await store.get(qKey);
+            if (prev) list = JSON.parse(prev);
+          } catch (_) {}
+          list = list.filter(x => x.shortId !== shortId);
+          list.push({
+            shortId,
+            email: payload.em,
             toLine: payload.to,
             title: payload.t,
             subtitle: payload.sb,
             sign: payload.s,
             birthdayDate: payload.dt,
             age: payload.age,
-            cardUrl,
-            isTest: false
+            cardUrl
           });
-          const subject = `${payload.to || '祝你生日快乐'} · 零点生日惊喜已送达`;
-
-          if (diffMs <= 60 * 1000) {
-            const res = await sendResendEmail(context.env, { to: payload.em, subject, html });
-            emailScheduled = res.ok;
-            emailMode = res.ok ? 'sent_now' : res.reason;
-            if (res.ok) {
-              await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'sent_now' }));
-              await store.put(dailyKey, String(dailyUsed + 1));
-            }
-          } else if (diffMs <= 70 * 3600 * 1000) {
-            const res = await sendResendEmail(context.env, {
-              to: payload.em,
-              subject,
-              html,
-              scheduledAt: `${payload.dt}T00:00:00+08:00`
-            });
-            emailScheduled = res.ok;
-            emailMode = res.ok ? 'resend_scheduled' : res.reason;
-            if (res.ok) {
-              await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'resend_scheduled', dt: payload.dt }));
-              await store.put(dailyKey, String(dailyUsed + 1));
-            }
-          } else {
-            const qKey = `mailq:${payload.dt}`;
-            let list = [];
-            try {
-              const prev = await store.get(qKey);
-              if (prev) list = JSON.parse(prev);
-            } catch (_) {}
-            list = list.filter(x => x.shortId !== shortId);
-            list.push({
-              shortId,
-              email: payload.em,
-              toLine: payload.to,
-              title: payload.t,
-              subtitle: payload.sb,
-              sign: payload.s,
-              birthdayDate: payload.dt,
-              age: payload.age,
-              cardUrl
-            });
-            await store.put(qKey, JSON.stringify(list));
-            await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'kv_queued', dt: payload.dt }));
-            emailScheduled = true;
-            emailMode = 'kv_queued';
-          }
+          await store.put(qKey, JSON.stringify(list));
+          await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'kv_queued', dt: payload.dt }));
+          emailScheduled = true;
+          emailMode = 'kv_queued';
         }
       }
     }

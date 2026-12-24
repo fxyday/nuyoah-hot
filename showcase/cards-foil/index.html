@@ -1515,6 +1515,13 @@
           document.getElementById('inDeliveryMode').value = state.deliveryMode || 'manual';
           document.getElementById('emailFieldWrap').style.display = state.deliveryMode === 'midnight_email' ? 'flex' : 'none';
           if (state.notifyEmail) document.getElementById('inEmail').value = state.notifyEmail;
+          if (draft.emailLocked) {
+            document.getElementById('inEmail').disabled = true;
+            document.getElementById('inDeliveryMode').disabled = true;
+            const hintEl = document.getElementById('emailTestHint');
+            hintEl.textContent = '本订单定时邮件已设定（每单限发 1 次）；7 天内仍可自由修改文字、照片、语音与蛋糕内容，原短链实时同步。';
+            hintEl.style.color = '#1E4435';
+          }
           renderThemeSwatches();
           renderTitleStyles();
           renderPhotoEditors();

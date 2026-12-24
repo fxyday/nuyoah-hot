@@ -180,17 +180,6 @@ export async function onRequestPost(context) {
       return Response.json({ ok: false, reason: '请填写有效的收件邮箱地址' }, { status: 400, headers: CORS });
     }
 
-    // Daily Test Email Cap (max 10/day)
-    const store = createCloudStore(context.env);
-    const todayKey = `testcnt:${getBeijingToday()}`;
-    let usedToday = 0;
-    if (store) {
-      try { usedToday = Number(await store.get(todayKey)) || 0; } catch (_) {}
-      if (usedToday >= 10) {
-        return Response.json({ ok: false, reason: 'TEST_CAP', message: '今日测试发信已达 10 封上限，明日自动重置' }, { status: 429, headers: CORS });
-      }
-    }
-
     const html = buildBirthdayEmailHtml({
       toLine: payload?.toLine || payload?.to,
       title: payload?.title || payload?.t,
@@ -211,9 +200,6 @@ export async function onRequestPost(context) {
         ? '尚未在 EdgeOne 环境变量中配置 RESEND_API_KEY'
         : `发信失败：${res.reason}`;
       return Response.json({ ok: false, reason: res.reason, message: msg }, { status: 200, headers: CORS });
-    }
-    if (store) {
-      try { await store.put(todayKey, String(usedToday + 1)); } catch (_) {}
     }
     return Response.json({ ok: true, id: res.id, message: `测试邮件已发送至 ${to}，请查收收件箱` }, { status: 200, headers: CORS });
   } catch (_) {

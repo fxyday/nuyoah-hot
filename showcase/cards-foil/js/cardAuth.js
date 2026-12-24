@@ -193,7 +193,7 @@ export async function loadOrderDraft(orderToken) {
     if (res.ok) {
       const d = await res.json();
       if (d?.ok && d.exists && d.payload) {
-        return { shortId: d.shortId, state: expandPayload(d.payload) };
+        return { shortId: d.shortId, emailLocked: Boolean(d.emailLocked), state: expandPayload(d.payload) };
       }
     }
   } catch (_) {}

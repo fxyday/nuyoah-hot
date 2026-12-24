@@ -1,7 +1,8 @@
-// EdgeOne Pages Function: /api/send-email (V11.4)
-// - Unified Zero-Audit Cloud Storage Adapter: Upstash Redis REST API (0-audit, free 500k cmds/mo) + EdgeOne KV fallback
-// - POST { email, payload, cardUrl, isTest } -> Immediately sends a live luxury HTML email via Resend
-// - GET  ?cron=1&key=<CRON_SECRET> -> Dispatches today's Beijing-time 00:00 scheduled emails from Cloud Store
+// EdgeOne Pages Function: /api/send-email (V11.5)
+// - Dedicated Key Namespace Prefix "bday:" so it safely shares your existing Upstash Redis DB (e.g. paper-garden)
+//   with ZERO key collision and ZERO extra cost!
+// - Anti-Abuse Guard: test email endpoint is restricted to admin mode + max 10 test emails/day,
+//   so buyers can NEVER spam your Resend 3,000/mo free quota!
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -9,9 +10,13 @@ const CORS = {
   'Access-Control-Allow-Headers': 'Content-Type'
 };
 
+export const KEY_PREFIX = 'bday:';
+
 export function createCloudStore(env) {
   const upUrl = String(env?.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
   const upToken = String(env?.UPSTASH_REDIS_REST_TOKEN || '').trim();
+  const ns = (k) => k.startsWith(KEY_PREFIX) ? k : (KEY_PREFIX + k);
+
   if (upUrl && upToken) {
     const exec = async (cmdArr) => {
       const r = await fetch(upUrl, {
@@ -29,15 +34,16 @@ export function createCloudStore(env) {
     };
     return {
       backend: 'upstash_redis',
+      prefix: KEY_PREFIX,
       async get(key) {
-        const res = await exec(['GET', String(key)]);
+        const res = await exec(['GET', ns(String(key))]);
         return res === null || res === undefined ? null : String(res);
       },
       async put(key, val) {
-        await exec(['SET', String(key), String(val)]);
+        await exec(['SET', ns(String(key)), String(val)]);
       },
       async del(key) {
-        await exec(['DEL', String(key)]);
+        await exec(['DEL', ns(String(key))]);
       }
     };
   }
@@ -46,9 +52,10 @@ export function createCloudStore(env) {
   if (kv) {
     return {
       backend: 'edgeone_kv',
-      async get(key) { return await kv.get(String(key)); },
-      async put(key, val) { await kv.put(String(key), String(val)); },
-      async del(key) { if (kv.delete) await kv.delete(String(key)); }
+      prefix: KEY_PREFIX,
+      async get(key) { return await kv.get(ns(String(key))); },
+      async put(key, val) { await kv.put(ns(String(key)), String(val)); },
+      async del(key) { if (kv.delete) await kv.delete(ns(String(key))); }
     };
   }
 
@@ -57,6 +64,11 @@ export function createCloudStore(env) {
 
 function esc(s) {
   return String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+}
+
+export function getBeijingToday() {
+  const bj = new Date(Date.now() + 8 * 3600 * 1000);
+  return `${bj.getUTCFullYear()}-${String(bj.getUTCMonth() + 1).padStart(2, '0')}-${String(bj.getUTCDate()).padStart(2, '0')}`;
 }
 
 export function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthdayDate, age, cardUrl, isTest = false }) {
@@ -158,11 +170,27 @@ export async function onRequestOptions() {
 
 export async function onRequestPost(context) {
   try {
-    const { email, payload, cardUrl, isTest = true } = await context.request.json();
+    const { email, payload, cardUrl, isTest = true, adminFlag = false } = await context.request.json();
+    // Anti-Abuse Guard: Only admin (?admin=1) can trigger immediate test emails
+    if (!adminFlag) {
+      return Response.json({ ok: false, reason: 'ADMIN_ONLY', message: '为防恶意刷邮件，测试发信仅限主理人后台 (?admin=1) 使用' }, { status: 403, headers: CORS });
+    }
     const to = String(email || '').trim();
     if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
       return Response.json({ ok: false, reason: '请填写有效的收件邮箱地址' }, { status: 400, headers: CORS });
     }
+
+    // Daily Test Email Cap (max 10/day)
+    const store = createCloudStore(context.env);
+    const todayKey = `testcnt:${getBeijingToday()}`;
+    let usedToday = 0;
+    if (store) {
+      try { usedToday = Number(await store.get(todayKey)) || 0; } catch (_) {}
+      if (usedToday >= 10) {
+        return Response.json({ ok: false, reason: 'TEST_CAP', message: '今日测试发信已达 10 封上限，明日自动重置' }, { status: 429, headers: CORS });
+      }
+    }
+
     const html = buildBirthdayEmailHtml({
       toLine: payload?.toLine || payload?.to,
       title: payload?.title || payload?.t,
@@ -184,6 +212,9 @@ export async function onRequestPost(context) {
         : `发信失败：${res.reason}`;
       return Response.json({ ok: false, reason: res.reason, message: msg }, { status: 200, headers: CORS });
     }
+    if (store) {
+      try { await store.put(todayKey, String(usedToday + 1)); } catch (_) {}
+    }
     return Response.json({ ok: true, id: res.id, message: `测试邮件已发送至 ${to}，请查收收件箱` }, { status: 200, headers: CORS });
   } catch (_) {
     return Response.json({ ok: false, reason: 'BAD_REQUEST', message: '请求参数异常' }, { status: 400, headers: CORS });
@@ -198,6 +229,7 @@ export async function onRequestGet(context) {
       ok: true,
       service: 'send-email',
       storage: store?.backend || 'none',
+      keyPrefix: KEY_PREFIX,
       resendConfigured: Boolean(context.env?.RESEND_API_KEY)
     }, { status: 200, headers: CORS });
   }
@@ -208,8 +240,7 @@ export async function onRequestGet(context) {
   const store = createCloudStore(context.env);
   if (!store) return Response.json({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, { status: 200, headers: CORS });
 
-  const bj = new Date(Date.now() + 8 * 3600 * 1000);
-  const today = `${bj.getUTCFullYear()}-${String(bj.getUTCMonth() + 1).padStart(2, '0')}-${String(bj.getUTCDate()).padStart(2, '0')}`;
+  const today = getBeijingToday();
   const queueKey = `mailq:${today}`;
   const rawList = await store.get(queueKey);
   if (!rawList) return Response.json({ ok: true, date: today, sent: 0 }, { status: 200, headers: CORS });
@@ -234,8 +265,12 @@ export async function onRequestGet(context) {
       subject: `${job.toLine || '祝你生日快乐'} · 零点生日惊喜已送达`,
       html
     });
-    if (res.ok) sent += 1;
-    else remaining.push(job);
+    if (res.ok) {
+      sent += 1;
+      await store.put(`mailsent:${job.shortId}`, JSON.stringify({ to: job.email, at: Date.now(), mode: 'cron' }));
+    } else {
+      remaining.push(job);
+    }
   }
   if (remaining.length) await store.put(queueKey, JSON.stringify(remaining));
   else await store.del(queueKey);

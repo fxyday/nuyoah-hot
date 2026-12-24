@@ -419,7 +419,7 @@
       </div>
     </div>
     <div class="top-actions">
-      <span class="price-pill" id="orderStatusPill">免卡密直做 · 生成即刻展示</span>
+      <span class="price-pill" id="orderStatusPill" style="display:none;"></span>
       <a class="pill-link" href="../">返回展厅</a>
     </div>
   </header>
@@ -555,10 +555,7 @@
             <label>背景音乐</label>
             <select id="inMelody">
               <option value="birthday">经典八音盒生日歌</option>
-              <option value="piano">午后暖阳轻钢琴</option>
-              <option value="chime">星夜风铃圆舞曲</option>
-              <option value="waltz">法式香颂温柔圆舞曲</option>
-              <option value="custom">🎵 自定义添加音乐（上传/直链）</option>
+              <option value="custom">🎵 自定义上传音乐</option>
             </select>
           </div>
           <div class="field">
@@ -688,9 +685,6 @@
           <button type="button" class="btn-soft" id="previewVoicePageBtn" style="padding:8px 13px;font-size:12px;">👁 预览第 5 页</button>
           <button type="button" class="btn-soft" id="clearVoiceBtn" style="display:none;padding:8px 12px;font-size:12px;color:#A53B46;">删除重录</button>
         </div>
-        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">
-          说明：采用 12kbps 语音级 Opus 编码，2 分钟仅约 180KB，不拖慢加载；若未录制，成品页会自动隐藏第 5 页。
-        </div>
       </div>
 
       <!-- STEP 04: 心愿刮刮券、发送方式与一键直出展示页（免卡密！） -->
@@ -721,19 +715,17 @@
           <input type="email" id="inEmail" placeholder="请输入收礼人 QQ 邮箱或常用邮箱，如 123456@qq.com" />
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
             <button type="button" class="btn-soft" id="previewEmailBtn" style="padding:6px 12px;font-size:11.5px;">👁 预览发出的邮件内容</button>
-            <button type="button" class="btn-dark" id="sendTestEmailBtn" style="padding:6px 12px;font-size:11.5px;">✉ 立即发测试邮件到该邮箱</button>
+            <button type="button" class="btn-dark" id="sendTestEmailBtn" style="display:none;padding:6px 12px;font-size:11.5px;">✉ 主理人测试发信</button>
           </div>
           <div id="emailTestHint" style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;">
-            支持 QQ 邮箱 / 163 / Gmail / 苹果邮箱；生日当天已到会立即发，未到则于生日 00:00 自动送达。
+            支持 QQ 邮箱 / 163 / Gmail / 苹果邮箱；每笔订单仅限零点自动送达 1 次。
           </div>
         </div>
 
         <button type="button" class="btn-forest" id="sealBtn" style="width:100%;border-radius:12px;padding:13px 18px;font-size:14.5px;letter-spacing:1px;">
-          ✦ 立即生成专属生日长卷（直达纯展示页）
+          ✦ 立即生成专属生日长卷
         </button>
-        <div id="codeQuotaNote" style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center;">
-          无需输入卡密 · 点击生成后直接进入完整展示页，可一键复制纯净链接发送给 TA
-        </div>
+        <div id="codeQuotaNote" style="display:none;font-size:11px;color:var(--muted);margin-top:8px;text-align:center;"></div>
       </div>
 
       <!-- STEP 05: 用户许愿新品 & 建议箱 -->
@@ -803,20 +795,20 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=113';
-    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=113';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=113';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=115';
+    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=115';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=115';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, batchGenerateOrderLinks, loadOrderDraft,
       buildEmailPreviewHtml, sendTestBirthdayEmail
-    } from './js/cardAuth.js?v=113';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=113';
+    } from './js/cardAuth.js?v=115';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=115';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=113';
+    } from './js/feedbackStore.js?v=115';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -892,7 +884,10 @@
     // ---- Admin Mode (Strictly ?admin=1 only!) ----
     const urlParams = new URLSearchParams(location.search);
     const isAdminMode = urlParams.get('admin') === '1';
-    if (isAdminMode) document.getElementById('adminRefStrip').classList.add('show');
+    if (isAdminMode) {
+      document.getElementById('adminRefStrip').classList.add('show');
+      document.getElementById('sendTestEmailBtn').style.display = 'inline-block';
+    }
 
     const adminTabBtns = [...document.querySelectorAll('.admin-tab-btn')];
     adminTabBtns.forEach(btn => {
@@ -1481,9 +1476,9 @@
       btn.disabled = true;
       btn.textContent = '正在发送测试邮件…';
       const sampleUrl = `${location.origin}${location.pathname.replace(/index\.html$/, '')}card.html?preview=1`;
-      const res = await sendTestBirthdayEmail({ email: em, payload: state, cardUrl: sampleUrl });
+      const res = await sendTestBirthdayEmail({ email: em, payload: state, cardUrl: sampleUrl, adminFlag: isAdminMode });
       btn.disabled = false;
-      btn.textContent = '✉ 立即发测试邮件到该邮箱';
+      btn.textContent = '✉ 主理人测试发信';
       hint.textContent = res.message || (res.ok ? `已发送至 ${em}` : '发送未成功');
       hint.style.color = res.ok ? '#1E4435' : '#A53B46';
       showToast(res.ok ? `测试邮件已发至 ${em}！` : (res.message || '请先配置 EdgeOne 邮件密钥'));
@@ -1496,11 +1491,13 @@
     });
 
     const orderParam = new URLSearchParams(location.search).get('order');
+    const orderPillEl = document.getElementById('orderStatusPill');
     let orderValid = true;
     if (orderParam) {
       const check = verifyOrderToken(orderParam);
+      orderPillEl.style.display = 'inline-flex';
       if (check.ok) {
-        document.getElementById('orderStatusPill').textContent = `专属入口 · 7天免费修改 (剩 ${check.daysLeft} 天)`;
+        orderPillEl.textContent = `7天免费修改中 · 剩 ${check.daysLeft} 天`;
         loadOrderDraft(orderParam).then((draft) => {
           if (!draft?.state) return;
           Object.assign(state, draft.state);
@@ -1514,7 +1511,7 @@
           document.getElementById('inSign').value = state.sign || '';
           document.getElementById('inVoucher').value = state.voucherText || '';
           document.getElementById('inCandleMode').value = state.candleMode || 'number';
-          document.getElementById('inMelody').value = state.melody || 'birthday';
+          document.getElementById('inMelody').value = (state.melody === 'custom') ? 'custom' : 'birthday';
           document.getElementById('inDeliveryMode').value = state.deliveryMode || 'manual';
           document.getElementById('emailFieldWrap').style.display = state.deliveryMode === 'midnight_email' ? 'flex' : 'none';
           if (state.notifyEmail) document.getElementById('inEmail').value = state.notifyEmail;
@@ -1524,12 +1521,14 @@
           syncVoiceEditorUI();
           selectCake(state.cakeId);
           document.getElementById('sealBtn').textContent = '✦ 保存修改并同步至原专属短链（链接不变）';
-          document.getElementById('codeQuotaNote').textContent = `已自动载入您上次制作的内容 · 7 天内可随时修改，原收礼短链 (?c=${draft.shortId}) 同步更新、永久有效`;
+          const noteEl = document.getElementById('codeQuotaNote');
+          noteEl.style.display = 'block';
+          noteEl.textContent = `已自动载入上次内容 · 7 天内可修改，原收礼短链 (?c=${draft.shortId}) 同步更新、永久有效`;
           showToast('已载入您上次的作品，修改后原链接自动同步！');
         });
       } else {
         orderValid = false;
-        document.getElementById('orderStatusPill').textContent = '7天修改期已满';
+        orderPillEl.textContent = '7天修改期已满';
         showToast(check.reason || '该订单 7 天免费修改期已届满（成品链接永久有效）');
       }
     }

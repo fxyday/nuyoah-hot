@@ -242,7 +242,7 @@ export function buildEmailPreviewHtml({ toLine, title, subtitle, sign, birthdayD
   </body></html>`;
 }
 
-export async function sendTestBirthdayEmail({ email, payload, cardUrl }) {
+export async function sendTestBirthdayEmail({ email, payload, cardUrl, adminFlag = false }) {
   const customApi = getShortApiBase();
   const apiEndpoint = customApi
     ? `${customApi}/api/send-email`
@@ -251,14 +251,14 @@ export async function sendTestBirthdayEmail({ email, payload, cardUrl }) {
     return {
       ok: false,
       reason: 'STATIC_HOST',
-      message: '当前为静态预览网址（无发信后端），请部署到 EdgeOne Pages 并配置免费 RESEND_API_KEY 后即可真机实测发信！下方可直接预览完整邮件效果。'
+      message: '当前为静态预览网址（无发信后端），请部署到 EdgeOne Pages 并配置免费 RESEND_API_KEY 后即可发信。'
     };
   }
   try {
     const res = await fetch(apiEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, payload, cardUrl, isTest: true })
+      body: JSON.stringify({ email, payload, cardUrl, isTest: true, adminFlag: Boolean(adminFlag) })
     });
     return await res.json();
   } catch (_) {

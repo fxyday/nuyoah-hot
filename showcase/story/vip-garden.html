@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#F6F2E9" />
-  <title>纸上花园 · 永久家庭会员全套 50 册</title>
+  <title>纸上花园 · 永久家庭会员馆</title>
   <style>
     :root {
       --bg: #F6F2E9;
@@ -395,15 +395,15 @@
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-    import { mountPopupBook3D } from './js/popupBook3d.js?v=20261224v11';
-    import { STORY_SERIES, STORY_CATEGORIES, FREE_STORY_IDS, LANG_META } from './js/storyData.js?v=20261224v11';
-    import { createSpellingLab } from './js/spellingLab.js?v=20261224v11';
-    import { createBilingualSpeaker } from './js/speechHelper.js?v=20261224v11';
-    import { record3DOrbitGif } from './js/gifRecorder.js?v=20261224v11';
-    import { mountFeedbackWidget, mountUpdatesBell } from './shared/membership.js?v=20261224v11';
-    import { getSavedVipSession, refreshVipSession, formatVipBadgeText, openVipOnboardingModal, openVipMemberCenterModal } from './shared/vipFamily.js?v=20261224v11';
+    import { mountPopupBook3D } from './js/popupBook3d.js?v=20261224v12';
+    import { STORY_SERIES, STORY_CATEGORIES, FREE_STORY_IDS, LANG_META } from './js/storyData.js?v=20261224v12';
+    import { createSpellingLab } from './js/spellingLab.js?v=20261224v12';
+    import { createBilingualSpeaker } from './js/speechHelper.js?v=20261224v12';
+    import { record3DOrbitGif } from './js/gifRecorder.js?v=20261224v12';
+    import { mountFeedbackWidget, mountUpdatesBell } from './shared/membership.js?v=20261224v12';
+    import { getSavedVipSession, refreshVipSession, formatVipBadgeText, openVipOnboardingModal, openVipMemberCenterModal } from './shared/vipFamily.js?v=20261224v12';
 
-    document.getElementById('packSubtitle').textContent = '六大主题 50 册典藏双语绘本 · 手机/平板/电脑免安装直开';
+    document.getElementById('packSubtitle').textContent = '六大主题 3D 立体双语绘本 · 手机/平板/电脑免安装直开';
 
     // 将 3 册永久免费试玩绘本（八音盒旋转木马 / 红砖拱门壁炉 / 红瓦纸上花园）排在最前面，打开即可直接试玩！
     const freeFirst = FREE_STORY_IDS.map(id => STORY_SERIES.find(b => b.id === id)).filter(Boolean);
@@ -777,6 +777,18 @@
       if (getSavedVipSession()) {
         openVipMemberCenterModal({
           onUpdated: () => { updatePassStatusBtn(); renderAllUI({ keepSpellObj: true }); },
+          onRevoked: (msg) => {
+            updatePassStatusBtn();
+            if (!isBookUnlocked(curBookIdx)) {
+              curBookIdx = 0;
+              book3d.loadScene(AVAILABLE_BOOKS[0].id, AVAILABLE_BOOKS[0].pageText);
+            }
+            renderAllUI();
+            openVipOnboardingModal({
+              notice: msg || '该设备已被主账号解绑，如需继续畅玩可重新输入家庭邀请码绑定哦～',
+              onReady: () => { updatePassStatusBtn(); renderAllUI({ keepSpellObj: true }); showToast('重新绑定成功，全部内容已恢复畅玩！'); }
+            });
+          },
           onToast: (m) => showToast(m)
         });
       } else {
@@ -799,14 +811,28 @@
           updatePassStatusBtn();
           renderAllUI({ keepSpellObj: true });
           showToast(sess.role === 'owner'
-            ? '永久会员已开通！点击右上角「会员徽章」可修改昵称及复制家庭邀请码～'
-            : '已成功绑定加入家庭永久会员，全部 50 册畅读已解锁！');
+            ? '永久会员已开通！点击右上角「会员徽章」可修改昵称、查看绑定人数及复制家庭邀请码～'
+            : '已成功绑定加入家庭永久会员，全部内容畅玩已解锁！');
         }
       });
     } else {
-      refreshVipSession().then(() => {
+      refreshVipSession().then((res) => {
         updatePassStatusBtn();
-        renderAllUI({ keepSpellObj: true });
+        if (res && res.revoked) {
+          curBookIdx = 0;
+          book3d.loadScene(AVAILABLE_BOOKS[0].id, AVAILABLE_BOOKS[0].pageText);
+          renderAllUI();
+          openVipOnboardingModal({
+            notice: res.message || '该设备已被主账号解绑，如需继续畅玩可重新输入家庭邀请码绑定哦～',
+            onReady: () => {
+              updatePassStatusBtn();
+              renderAllUI({ keepSpellObj: true });
+              showToast('重新绑定成功，全部内容已恢复畅玩！');
+            }
+          });
+        } else {
+          renderAllUI({ keepSpellObj: true });
+        }
       });
     }
   </script>

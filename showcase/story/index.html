@@ -395,15 +395,15 @@
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-    import { mountPopupBook3D } from './js/popupBook3d.js?v=20261224v11';
-    import { STORY_SERIES, STORY_CATEGORIES, FREE_STORY_IDS, LANG_META } from './js/storyData.js?v=20261224v11';
-    import { createSpellingLab } from './js/spellingLab.js?v=20261224v11';
-    import { createBilingualSpeaker } from './js/speechHelper.js?v=20261224v11';
-    import { record3DOrbitGif } from './js/gifRecorder.js?v=20261224v11';
-    import { mountFeedbackWidget, mountUpdatesBell } from './shared/membership.js?v=20261224v11';
-    import { getSavedVipSession, refreshVipSession, formatVipBadgeText, openFreeTrialGuideModal, openVipMemberCenterModal } from './shared/vipFamily.js?v=20261224v11';
+    import { mountPopupBook3D } from './js/popupBook3d.js?v=20261224v12';
+    import { STORY_SERIES, STORY_CATEGORIES, FREE_STORY_IDS, LANG_META } from './js/storyData.js?v=20261224v12';
+    import { createSpellingLab } from './js/spellingLab.js?v=20261224v12';
+    import { createBilingualSpeaker } from './js/speechHelper.js?v=20261224v12';
+    import { record3DOrbitGif } from './js/gifRecorder.js?v=20261224v12';
+    import { mountFeedbackWidget, mountUpdatesBell } from './shared/membership.js?v=20261224v12';
+    import { getSavedVipSession, refreshVipSession, formatVipBadgeText, openFreeTrialGuideModal, openVipMemberCenterModal } from './shared/vipFamily.js?v=20261224v12';
 
-    document.getElementById('packSubtitle').textContent = '六大主题 50 册典藏双语绘本 · 手机/平板/电脑免安装直开';
+    document.getElementById('packSubtitle').textContent = '六大主题 3D 立体双语绘本 · 手机/平板/电脑免安装直开';
 
     // 将 3 册永久免费试玩绘本（八音盒旋转木马 / 红砖拱门壁炉 / 红瓦纸上花园）排在最前面，打开即可直接试玩！
     const freeFirst = FREE_STORY_IDS.map(id => STORY_SERIES.find(b => b.id === id)).filter(Boolean);
@@ -777,6 +777,15 @@
       if (getSavedVipSession()) {
         openVipMemberCenterModal({
           onUpdated: () => { updatePassStatusBtn(); renderAllUI({ keepSpellObj: true }); },
+          onRevoked: (msg) => {
+            updatePassStatusBtn();
+            if (!isBookUnlocked(curBookIdx)) {
+              curBookIdx = 0;
+              book3d.loadScene(AVAILABLE_BOOKS[0].id, AVAILABLE_BOOKS[0].pageText);
+            }
+            renderAllUI();
+            showToast(msg || '该设备已被主账号解绑');
+          },
           onToast: (m) => showToast(m)
         });
       } else {
@@ -790,9 +799,18 @@
       getItemKey: () => `story:${AVAILABLE_BOOKS[curBookIdx]?.id || '0'}`,
       getItemLabel: () => AVAILABLE_BOOKS[curBookIdx]?.meta?.zh?.name || '3D 立体绘本'
     });
-    refreshVipSession().then(() => {
+    refreshVipSession().then((res) => {
       updatePassStatusBtn();
-      renderAllUI({ keepSpellObj: true });
+      if (res && res.revoked) {
+        if (!isBookUnlocked(curBookIdx)) {
+          curBookIdx = 0;
+          book3d.loadScene(AVAILABLE_BOOKS[0].id, AVAILABLE_BOOKS[0].pageText);
+        }
+        renderAllUI();
+        showToast(res.message || '该设备已被主账号解绑');
+      } else {
+        renderAllUI({ keepSpellObj: true });
+      }
     });
   </script>
 </body>

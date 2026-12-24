@@ -206,10 +206,10 @@
             '<div class="m-meta">开通时间：' + escHtml(o.createdAt) + ' · ' + escHtml(o.deviceType || '移动设备') + '</div>' +
           '</div>' +
           '<div class="fam-box">' +
-            '<div class="fam-title">👨‍👩‍👧‍👦 名下绑定家人（' + fam.length + ' / 3 位）</div>' +
+            '<div class="fam-title">👨‍👩‍👧‍👦 名下已绑定家人/设备（共 ' + fam.length + ' 位）</div>' +
             (fam.length
-              ? fam.map((f, i) => '<div class="fam-row"><span>└ 家人 ' + (i + 1) + '：<b>' + escHtml(f.name) + '</b></span><span style="color:var(--muted);font-size:11px;">' + escHtml(f.joinedAt) + '</span></div>').join('')
-              : '<div style="font-size:12px;color:var(--muted);">暂未绑定共享家人</div>') +
+              ? fam.map((f, i) => '<div class="fam-row"><span>└ 成员 ' + (i + 1) + '：<b>' + escHtml(f.name) + '</b> <small style="color:var(--muted);">(' + escHtml(f.deviceType || '') + ')</small></span><span style="color:var(--muted);font-size:11px;">' + escHtml(f.joinedAt) + '</span></div>').join('')
+              : '<div style="font-size:12px;color:var(--muted);">暂未绑定共享家人或设备</div>') +
           '</div>' +
         '</div>';
       }).join('');

@@ -1392,10 +1392,12 @@ async function main() {
       if (NOISE_RE.test(title)) return;
       const hayNiche = `${title} ${String(it.abstract || '')}`;
       if (NOISE_RE.test(hayNiche)) return;
+      const isTechCh = tag === 'pc:3189398996' || tag === 'pc:3189398999' || tag === 'pc:3189399007';
+      const isLifeCh = tag === 'pc:3189398968' || tag === 'pc:3189398995' || tag === 'pc:3189398959' || tag === 'pc:3189398960' || tag === 'pc:3189398972' || tag === 'pc:3189398981' || tag === 'pc:3189398983' || tag === 'pc:3189398984' || tag === 'pc:3189399004' || tag === 'pc:3189398992';
       const isWeatherMatch = WEATHER_RE.test(title) && !SPORTS_RE.test(title) && !WEATHER_FOOD_NOISE_RE.test(hayNiche);
       const isSafeSportsMatch = allowSportsFallback && SPORTS_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
-      const isSafeLifeTravel = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !SPORTS_RE.test(hayNiche) && SAFE_LIFE_TRAVEL_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
-      const isSafeTechAuto = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !isSafeLifeTravel && !SPORTS_RE.test(hayNiche) && SAFE_TECH_AUTO_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
+      const isSafeLifeTravel = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !SPORTS_RE.test(hayNiche) && (SAFE_LIFE_TRAVEL_RE.test(title) || isLifeCh) && !SPORTS_SENSITIVE_RE.test(hayNiche);
+      const isSafeTechAuto = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !isSafeLifeTravel && !SPORTS_RE.test(hayNiche) && (SAFE_TECH_AUTO_RE.test(title) || isTechCh) && !SPORTS_SENSITIVE_RE.test(hayNiche);
       if (!isWeatherMatch && !isSafeSportsMatch && !isSafeLifeTravel && !isSafeTechAuto) return;
       // Skip pure video posts with no text
       if (it.has_video && !it.article_type && Number(it.video_duration || 0) > 0 && !it.abstract) return;
@@ -1576,8 +1578,20 @@ async function main() {
           await sp.close().catch(() => {});
         }));
       }
-      await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
-      await page.waitForTimeout(500);
+      await page.goto('https://www.toutiao.com/', { waitUntil: 'networkidle', timeout: 22000 }).catch(() => {});
+      await page.waitForTimeout(2400);
+      // Verify Toutiao _signature JS hook is live before firing pcDump (if 0 items on first probe, wait 2.5s & retry!)
+      await page.evaluate(async () => {
+        for (let t = 0; t < 3; t++) {
+          try {
+            const r = await fetch('https://www.toutiao.com/api/pc/list/feed?channel_id=0&max_behot_time=0&category=pc_profile_recommend&aid=24&app_name=toutiao_web', { credentials: 'include' });
+            const j = await r.json().catch(() => null);
+            if (j && Array.isArray(j.data) && j.data.length > 0) return true;
+          } catch {}
+          await new Promise(res => setTimeout(res, 1800));
+        }
+        return false;
+      }).catch(() => {});
       if (weatherArticleUrls.size > 0) {
         const wUrls = [...weatherArticleUrls].slice(0, 60);
         const wToks = await page.evaluate(async (urls) => {
@@ -2410,7 +2424,7 @@ async function main() {
           const accProfile = learningProfiles[acc.id] || null;
           const candidatePool = [...new Set([
             ...((Array.isArray(ed.titles) ? ed.titles : [ed.title])),
-            ...(item.isSportsFallback ? [] : (titles || [])),
+            ...((item.isSportsFallback || item.isExtraVerticalHot) ? [] : (titles || [])),
           ])].filter(t => isValidCompleteTitle(t));
 
           let rankedTitles = candidatePool;

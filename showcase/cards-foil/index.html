@@ -340,11 +340,11 @@
       </div>
       <div class="brand-txt">
         <h1 class="serif">高定 8 页 3D 生日纪念长卷工坊</h1>
-        <p>实时翻页倒计时 · 复古拍立得相机 · 逐字长信 · 碎金许愿池抽签 · 先点后吹 3D 蛋糕 · 刮刮券 · 电影票根</p>
+        <p>实时翻页倒计时 · 复古拍立得相机 · 逐字长信 + 语音祝福 · 寺庙求签 · 先点后吹 3D 蛋糕 · 刮刮券 · 电影票根</p>
       </div>
     </div>
     <div class="top-actions">
-      <span class="price-pill">单张直卖 ¥9.9 · 全 8 页功能含</span>
+      <span class="price-pill" id="orderStatusPill">免卡密直做 · 生成即刻展示</span>
       <a class="pill-link" href="../">返回展厅</a>
     </div>
   </header>
@@ -356,15 +356,15 @@
         <button type="button" class="jump-btn active" data-p="1">01 倒计时</button>
         <button type="button" class="jump-btn" data-p="2">02 标题渐现</button>
         <button type="button" class="jump-btn" data-p="3">03 拍立得</button>
-        <button type="button" class="jump-btn" data-p="4">04 长信</button>
-        <button type="button" class="jump-btn" data-p="5">05 许愿池</button>
+        <button type="button" class="jump-btn" data-p="4">04 长信录音</button>
+        <button type="button" class="jump-btn" data-p="5">05 诚心求签</button>
         <button type="button" class="jump-btn" data-p="6">06 3D 蛋糕</button>
         <button type="button" class="jump-btn" data-p="7">07 刮刮券</button>
         <button type="button" class="jump-btn" data-p="8">08 电影票根</button>
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=109" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=110" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -385,6 +385,7 @@
           <span class="admin-tag">👑 主理人后台</span>
           <button type="button" class="admin-tab-btn active" data-apane="design">原创设计图</button>
           <button type="button" class="admin-tab-btn" data-apane="speed">逐字调速</button>
+          <button type="button" class="admin-tab-btn" data-apane="xhs">小红书发货</button>
           <button type="button" class="admin-tab-btn" data-apane="likes">爆款喜欢 (<span id="adminTotalLikes">0</span>)</button>
           <button type="button" class="admin-tab-btn" data-apane="suggests">用户建议 (<span id="adminTotalSugs">0</span>)</button>
         </div>
@@ -415,6 +416,20 @@
             <button type="button" class="btn-dark" id="adminSaveSpeedBtn" style="padding:5px 12px;font-size:11px;">保存为默认速度</button>
             <button type="button" class="btn-soft" id="adminReplayLetterBtn" style="padding:5px 12px;font-size:11px;">在左侧重播逐字效果</button>
           </div>
+        </div>
+        <div class="admin-pane" id="apane_xhs">
+          <div style="font-size:11.5px;font-weight:700;">小红书虚拟商品自动发货链接池（30 天有效 · 免输卡密）</div>
+          <div style="font-size:10.5px;color:var(--muted);line-height:1.5;">一键批量生成专属制作入口链接，导出 TXT 直接粘贴进小红书店铺自动发货，买家下单即收链接，填完直接出纯展示页。</div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <select id="xhsBatchCount" style="padding:5px 8px;border:1px solid var(--line-s);border-radius:8px;font-size:11px;background:#FFF;">
+              <option value="20">生成 20 条链接</option>
+              <option value="50" selected>生成 50 条链接</option>
+              <option value="100">生成 100 条链接</option>
+            </select>
+            <button type="button" class="btn-dark" id="xhsGenLinksBtn" style="padding:5px 12px;font-size:11px;">一键生成</button>
+            <button type="button" class="btn-soft" id="xhsExportTxtBtn" style="padding:5px 10px;font-size:11px;">导出 TXT</button>
+          </div>
+          <textarea id="xhsLinksOut" rows="3" readonly placeholder="点击「一键生成」后在此显示（一行一条，可直接复制进小红书自动发货）" style="width:100%;padding:6px 8px;border:1px solid var(--line-s);border-radius:8px;font-size:10.5px;font-family:monospace;background:#FFF;"></textarea>
         </div>
         <div class="admin-pane" id="apane_likes">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -556,14 +571,31 @@
           <label>长信落款签名</label>
           <input type="text" id="inSign" value="— 永远偏爱你的好朋友" maxlength="24" />
         </div>
+
+        <!-- 30 秒超轻量语音祝福录制（12kbps Opus，零限速零服务器带宽负担） -->
+        <div class="field" style="margin-top:8px;padding:12px;border-radius:12px;border:1px dashed var(--line-s);background:#FBF7EF;">
+          <label style="margin-bottom:8px;">
+            <span>🎙 给 TA 录一段专属语音祝福（选填 · 最长 30 秒，极速加载不限速）</span>
+            <span id="voiceStatusHint" class="nums" style="font-size:11px;color:var(--gold-d);font-weight:700;">未录制</span>
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn-dark" id="recVoiceBtn" style="padding:7px 14px;font-size:12px;">🎙 开始录音</button>
+            <button type="button" class="btn-soft" id="playVoicePreviewBtn" style="display:none;padding:7px 12px;font-size:12px;">▶ 试听录音</button>
+            <button type="button" class="btn-soft" id="clearVoiceBtn" style="display:none;padding:7px 12px;font-size:12px;color:#A53B46;">删除重录</button>
+            <label class="btn-soft" style="padding:7px 12px;font-size:12px;cursor:pointer;margin:0;display:inline-flex;align-items:center;">
+              上传短语音(≤30秒)
+              <input type="file" id="inVoiceFile" accept="audio/*" style="display:none;" />
+            </label>
+          </div>
+        </div>
       </div>
 
-      <!-- STEP 04: 心愿刮刮券、发送方式与生成链接 -->
+      <!-- STEP 04: 心愿刮刮券、发送方式与一键直出展示页（免卡密！） -->
       <div class="ctrl-card order-box">
         <div class="price-head">
           <div>
-            <div class="ctrl-kicker" style="margin-bottom:2px;">STEP 04 · VOUCHER &amp; DELIVERY</div>
-            <div class="ctrl-title" style="margin:0;">心愿刮刮券与发送方式</div>
+            <div class="ctrl-kicker" style="margin-bottom:2px;">STEP 04 · VOUCHER &amp; GENERATE</div>
+            <div class="ctrl-title" style="margin:0;">心愿刮刮券与一键生成展示</div>
           </div>
           <div class="price-main nums">¥9.9 <small>/ 单张全含</small></div>
         </div>
@@ -576,7 +608,7 @@
         <div class="field">
           <label>发送方式</label>
           <select id="inDeliveryMode">
-            <option value="manual">手动立即发送（生成链接直接发给 TA，点开即可查看）</option>
+            <option value="manual">手动立即发送（生成后直达纯展示页，复制链接发给 TA 点开即看）</option>
             <option value="midnight_email">生日当天 00:00 自动发至 TA 的邮箱（点开直达，无需暗号）</option>
           </select>
         </div>
@@ -586,22 +618,11 @@
           <input type="email" id="inEmail" placeholder="请输入收礼人 QQ 邮箱或常用邮箱，如 123456@qq.com" />
         </div>
 
-        <div class="code-row">
-          <input type="text" id="inCode" placeholder="输入 ¥9.9 订单卡密（CAKE99-XXXXXX-XX）" />
-          <button type="button" class="btn-forest" id="sealBtn" style="border-radius:11px;padding:10px 16px;">生成专属链接</button>
-        </div>
-        <div id="codeQuotaNote" style="font-size:11px;color:var(--muted);margin-bottom:6px;">
-          每张卡密支持首次生成 + 3 次内容微调修改。
-        </div>
-
-        <div class="result-link-box" id="resultLinkBox">
-          <div style="font-size:12.5px;font-weight:700;color:var(--forest);" id="resultHeadline">生成成功！点击下方复制链接即可发送给 TA</div>
-          <div class="result-url" id="resultUrlText"></div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="btn-dark" id="copySealedBtn">复制收礼链接</button>
-            <a class="btn-soft" id="openSealedLink" href="#" target="_blank" style="text-decoration:none;">以寿星视角全屏预览</a>
-            <button type="button" class="btn-soft" id="downloadIcsBtn">存 23:55 日历提醒</button>
-          </div>
+        <button type="button" class="btn-forest" id="sealBtn" style="width:100%;border-radius:12px;padding:13px 18px;font-size:14.5px;letter-spacing:1px;">
+          ✦ 立即生成专属生日长卷（直达纯展示页）
+        </button>
+        <div id="codeQuotaNote" style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center;">
+          无需输入卡密 · 点击生成后直接进入完整展示页，可一键复制纯净链接发送给 TA
         </div>
       </div>
 
@@ -658,18 +679,19 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=107';
-    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=107';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=107';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=110';
+    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=110';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=110';
     import {
-      redeemSingleCode, getSavedSession, sealCardPayload, buildIcsReminder,
-      getCodeEditStatus, recordCodeEdit, getSavedLetterSpeedMs, saveAdminLetterSpeedMs
-    } from './js/cardAuth.js?v=107';
+      sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
+      verifyOrderToken, batchGenerateOrderLinks
+    } from './js/cardAuth.js?v=110';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=110';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=107';
+    } from './js/feedbackStore.js?v=110';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -702,6 +724,8 @@
       melody: 'birthday',
       customMusicUrl: '',
       localMusicUrl: '',
+      voiceAudio: '',
+      voiceDuration: 0,
       posterStyle: 'ticket',
       notifyEmail: '',
       editionNo: `NO.${tomorrow.getFullYear()}-${pad2(tomorrow.getMonth() + 1)}${pad2(tomorrow.getDate())}-0842`,
@@ -839,6 +863,29 @@
         state.letterSpeedMs = ms;
         frame.contentWindow?.postMessage({ type: 'V10_REPLAY_LETTER', speedMs: ms }, '*');
         jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '4'));
+      });
+
+      // Admin Xiaohongshu 30-day Auto-Delivery Batch Link Generator
+      let lastXhsLinks = [];
+      document.getElementById('xhsGenLinksBtn').addEventListener('click', () => {
+        const cnt = Number(document.getElementById('xhsBatchCount').value) || 50;
+        const base = location.origin + location.pathname;
+        lastXhsLinks = batchGenerateOrderLinks(cnt, base, 30);
+        document.getElementById('xhsLinksOut').value = lastXhsLinks.join('\n');
+        showToast(`已生成 ${lastXhsLinks.length} 条小红书 30 天专属发货链接`);
+      });
+      document.getElementById('xhsExportTxtBtn').addEventListener('click', () => {
+        if (!lastXhsLinks.length) {
+          const cnt = Number(document.getElementById('xhsBatchCount').value) || 50;
+          lastXhsLinks = batchGenerateOrderLinks(cnt, location.origin + location.pathname, 30);
+          document.getElementById('xhsLinksOut').value = lastXhsLinks.join('\n');
+        }
+        const blob = new Blob([lastXhsLinks.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `xiaohongshu-order-links-${lastXhsLinks.length}.txt`;
+        a.click();
+        showToast('已导出小红书自动发货 TXT 链接包');
       });
     }
 
@@ -1111,58 +1158,131 @@
       pushPreview(true);
     });
 
-    // ---- STEP 04: ¥9.9 Seal Link (Local-only 1 + 3 Edit Counter, ZERO Cloud KV Binding!) ----
-    const saved = getSavedSession();
-    if (saved?.code) document.getElementById('inCode').value = saved.code;
-    let lastSealedUrl = '';
+    // ---- STEP 03B: 30s Ultra-Lightweight Voice Blessing Recorder (Zero Server Bandwidth / Zero Rate Limit!) ----
+    const recVoiceBtn = document.getElementById('recVoiceBtn');
+    const playVoicePreviewBtn = document.getElementById('playVoicePreviewBtn');
+    const clearVoiceBtn = document.getElementById('clearVoiceBtn');
+    const voiceStatusHint = document.getElementById('voiceStatusHint');
+    let previewVoiceEl = null;
 
-    document.getElementById('sealBtn').addEventListener('click', async () => {
-      const code = document.getElementById('inCode').value.trim().toUpperCase();
-      if (!code) { showToast('请先输入 ¥9.9 订单卡密'); return; }
-      const auth = await redeemSingleCode(code);
-      if (!auth.ok) { showToast(auth.reason || '卡密校验未通过'); return; }
+    function syncVoiceEditorUI() {
+      if (state.voiceAudio) {
+        playVoicePreviewBtn.style.display = 'inline-block';
+        clearVoiceBtn.style.display = 'inline-block';
+        voiceStatusHint.textContent = `已录制 · ${state.voiceDuration} 秒`;
+      } else {
+        playVoicePreviewBtn.style.display = 'none';
+        clearVoiceBtn.style.display = 'none';
+        voiceStatusHint.textContent = '未录制';
+      }
+    }
 
-      const quotaBefore = getCodeEditStatus(code);
-      if (!quotaBefore.ok) {
-        showToast('该卡密已达 1 次首次封存 + 3 次修改上限，如需新制请重新获取卡密');
+    const voiceRec = createVoiceRecorder({
+      onTick(sec, max) {
+        voiceStatusHint.textContent = `● 录音中 00:${String(sec).padStart(2, '0')} / 00:${String(max).padStart(2, '0')}`;
+      },
+      onFinish({ dataUrl, durationSec, sizeKb }) {
+        recVoiceBtn.textContent = '🎙 重新录制';
+        state.voiceAudio = dataUrl;
+        state.voiceDuration = durationSec;
+        syncVoiceEditorUI();
+        pushPreview(true);
+        frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 4 }, '*');
+        jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '4'));
+        showToast(`录音完成（${durationSec} 秒 · 仅 ${sizeKb}KB），已嵌入第 4 页长信中`);
+      },
+      onError(msg) {
+        recVoiceBtn.textContent = '🎙 开始录音';
+        showToast(msg);
+      }
+    });
+
+    recVoiceBtn.addEventListener('click', async () => {
+      if (voiceRec.isRecording()) {
+        voiceRec.stop();
+        recVoiceBtn.textContent = '🎙 重新录制';
+      } else {
+        const ok = await voiceRec.start();
+        if (ok) recVoiceBtn.textContent = `⏹ 停止录音 (最长 ${MAX_VOICE_SECONDS}s)`;
+      }
+    });
+
+    playVoicePreviewBtn.addEventListener('click', () => {
+      if (!state.voiceAudio) return;
+      if (previewVoiceEl && !previewVoiceEl.paused) {
+        previewVoiceEl.pause(); previewVoiceEl.currentTime = 0;
+        playVoicePreviewBtn.textContent = '▶ 试听录音';
         return;
       }
+      previewVoiceEl = new Audio(state.voiceAudio);
+      previewVoiceEl.onended = () => { playVoicePreviewBtn.textContent = '▶ 试听录音'; };
+      playVoicePreviewBtn.textContent = '❚❚ 暂停试听';
+      previewVoiceEl.play().catch(() => { playVoicePreviewBtn.textContent = '▶ 试听录音'; });
+    });
 
+    clearVoiceBtn.addEventListener('click', () => {
+      if (previewVoiceEl) { try { previewVoiceEl.pause(); } catch (_) {} }
+      state.voiceAudio = '';
+      state.voiceDuration = 0;
+      recVoiceBtn.textContent = '🎙 开始录音';
+      syncVoiceEditorUI();
+      pushPreview(true);
+      showToast('已清除语音祝福');
+    });
+
+    document.getElementById('inVoiceFile').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const res = await readUploadedVoiceFile(f);
+        state.voiceAudio = res.dataUrl;
+        state.voiceDuration = res.durationSec;
+        syncVoiceEditorUI();
+        pushPreview(true);
+        frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 4 }, '*');
+        jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '4'));
+        showToast(`语音已加载（${res.durationSec} 秒 · ${res.sizeKb}KB）`);
+      } catch (err) {
+        showToast(err.message || '语音加载失败');
+      }
+      e.target.value = '';
+    });
+
+    // ---- STEP 04: Direct Xiaohongshu Order Entry Validation & Direct-to-Showcase Generation (NO Card Codes!) ----
+    const orderParam = new URLSearchParams(location.search).get('order');
+    let orderValid = true;
+    if (orderParam) {
+      const check = verifyOrderToken(orderParam);
+      if (check.ok) {
+        document.getElementById('orderStatusPill').textContent = `专属制作入口 · 有效期内 (剩余 ${check.daysLeft} 天)`;
+      } else {
+        orderValid = false;
+        document.getElementById('orderStatusPill').textContent = '制作链接已过期';
+        showToast(check.reason || '制作链接无效或已过期');
+      }
+    }
+
+    document.getElementById('sealBtn').addEventListener('click', async () => {
+      if (!orderValid) {
+        showToast('该制作入口链接已超过 30 天有效期，请联系客服重新获取');
+        return;
+      }
       if (state.deliveryMode === 'midnight_email' && !state.notifyEmail.trim()) {
         showToast('请先填写寿星接收邮箱，或改选「手动立即发送」');
         return;
       }
-
-      const res = await sealCardPayload(state, code);
-      const quotaAfter = recordCodeEdit(code);
-      lastSealedUrl = res.url;
-      document.getElementById('resultUrlText').textContent = res.url;
-      document.getElementById('openSealedLink').href = res.url;
-      document.getElementById('resultHeadline').textContent = state.deliveryMode === 'midnight_email'
-        ? `生成成功！已登记阳历生日 00:00 零点发送至 ${state.notifyEmail}（也可直接复制链接手动发）`
-        : '生成成功！复制下方专属链接发给 TA，点开即可完整观看';
-      document.getElementById('resultLinkBox').classList.add('show');
-      document.getElementById('codeQuotaNote').textContent = quotaAfter.unlimited
-        ? `主理人专属码已生成 · 编号 ${res.editionNo}（无限次测试）`
-        : `已生成 · 编号 ${res.editionNo}（剩余可微调次数：${quotaAfter.remaining} / 3 次）`;
-      showToast('🎉 专属生日长卷链接生成成功！');
-    });
-
-    document.getElementById('copySealedBtn').addEventListener('click', async () => {
-      if (!lastSealedUrl) return;
-      try { await navigator.clipboard.writeText(lastSealedUrl); showToast('已复制收礼链接！'); }
-      catch (_) { showToast('请长按上方链接手动复制'); }
-    });
-
-    document.getElementById('downloadIcsBtn').addEventListener('click', () => {
-      const ics = buildIcsReminder({ birthdayDate: state.birthdayDate, toLine: state.toLine, cardUrl: lastSealedUrl || location.href });
-      if (!ics) { showToast('请先选择阳历生日日期'); return; }
-      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `birthday-midnight-${state.birthdayDate}.ics`;
-      a.click();
-      showToast('已下载 23:55 零点日历提醒文件');
+      const btn = document.getElementById('sealBtn');
+      btn.disabled = true;
+      btn.textContent = '正在生成专属生日长卷…';
+      try {
+        const res = await sealCardPayload(state, orderParam || 'DIRECT');
+        // Directly transition into the pure end-to-end 8-page showcase (NO form visible!)
+        location.href = res.creatorUrl;
+      } catch (_) {
+        btn.disabled = false;
+        btn.textContent = '✦ 立即生成专属生日长卷（直达纯展示页）';
+        showToast('生成失败，请检查照片体积后重试');
+      }
     });
 
     // ---- STEP 05: User Wishlist / Suggestions ----

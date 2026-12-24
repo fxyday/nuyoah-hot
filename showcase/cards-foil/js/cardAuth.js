@@ -115,20 +115,108 @@ export async function redeemSingleCode(inputCode) {
   return { ok: true, session };
 }
 
-// ---- Encode / Decode compact share payload (supports EdgeOne KV short code + URL hash fallback) ----
-function toBase64Url(str) {
-  const bytes = new TextEncoder().encode(str);
+// ---- Xiaohongshu Auto-Delivery 30-Day Direct Order Links (NO Card Codes Needed!) ----
+const ORDER_SECRET = 'XHS#ATELIER#2026';
+
+function signOrderBody(body) {
+  const raw = `${body}-${ORDER_SECRET}`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  return chars[(h >>> 0) % chars.length] + chars[((h >>> 9) ^ (h >>> 18)) % chars.length];
+}
+
+export function generateOrderToken(daysValid = 30) {
+  const expDay = Math.floor(Date.now() / 86400000) + Math.max(1, Number(daysValid) || 30);
+  const exp36 = expDay.toString(36).toUpperCase();
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let rand = '';
+  const arr = typeof crypto !== 'undefined' && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(5)) : null;
+  for (let i = 0; i < 5; i++) {
+    const r = arr ? arr[i] : Math.floor(Math.random() * 1e9);
+    rand += chars[r % chars.length];
+  }
+  const body = `${exp36}-${rand}`;
+  return `ORD-${body}-${signOrderBody(body)}`;
+}
+
+export function verifyOrderToken(token) {
+  const norm = String(token || '').trim().toUpperCase();
+  const m = norm.match(/^ORD-([A-Z0-9]+)-([A-Z0-9]{5})-([A-Z0-9]{2})$/);
+  if (!m) return { ok: false, reason: '制作链接格式无效' };
+  const [, exp36, rand, sig] = m;
+  if (signOrderBody(`${exp36}-${rand}`) !== sig) {
+    return { ok: false, reason: '制作链接校验未通过' };
+  }
+  const expDay = parseInt(exp36, 36);
+  const today = Math.floor(Date.now() / 86400000);
+  const daysLeft = expDay - today;
+  if (daysLeft < 0) {
+    return { ok: false, expired: true, reason: '该制作入口链接已超过 30 天有效期，请联系客服重新获取' };
+  }
+  return { ok: true, token: norm, daysLeft };
+}
+
+export function batchGenerateOrderLinks(count = 20, baseUrl = '', daysValid = 30) {
+  const cleanBase = baseUrl || (typeof location !== 'undefined' ? location.origin + location.pathname : 'https://example.com/');
+  const list = [];
+  for (let i = 0; i < Math.min(500, Math.max(1, Number(count) || 20)); i++) {
+    const u = new URL(cleanBase);
+    u.search = `?order=${generateOrderToken(daysValid)}`;
+    u.hash = '';
+    list.push(u.toString());
+  }
+  return list;
+}
+
+// ---- Encode / Decode compact share payload (supports gzip compression + pure zero-server URL hash!) ----
+function bytesToBase64Url(bytes) {
   let bin = '';
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function fromBase64Url(b64) {
+function base64UrlToBytes(b64) {
   const pad = b64.replace(/-/g, '+').replace(/_/g, '/');
   const bin = atob(pad);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
+  return bytes;
+}
+
+async function encodePayloadString(jsonStr) {
+  const rawBytes = new TextEncoder().encode(jsonStr);
+  if (typeof CompressionStream !== 'undefined') {
+    try {
+      const cs = new CompressionStream('gzip');
+      const writer = cs.writable.getWriter();
+      writer.write(rawBytes);
+      writer.close();
+      const buf = await new Response(cs.readable).arrayBuffer();
+      const gz = new Uint8Array(buf);
+      if (gz.length < rawBytes.length) return 'z_' + bytesToBase64Url(gz);
+    } catch (_) {}
+  }
+  return bytesToBase64Url(rawBytes);
+}
+
+async function decodePayloadString(encoded) {
+  if (encoded.startsWith('z_') && typeof DecompressionStream !== 'undefined') {
+    const gzBytes = base64UrlToBytes(encoded.slice(2));
+    const ds = new DecompressionStream('gzip');
+    const writer = ds.writable.getWriter();
+    writer.write(gzBytes);
+    writer.close();
+    const buf = await new Response(ds.readable).arrayBuffer();
+    return new TextDecoder().decode(buf);
+  }
+  return new TextDecoder().decode(base64UrlToBytes(encoded));
 }
 
 export const ADMIN_LETTER_SPEED_KEY = 'atelier_admin_letter_speed_ms';
@@ -179,6 +267,8 @@ export async function sealCardPayload(payload, code) {
     vc: payload.voucherText || '',
     ml: payload.melody || 'birthday',
     mu: payload.customMusicUrl || '',
+    va: payload.voiceAudio || '',
+    vd: Number(payload.voiceDuration) || 0,
     th: payload.cardTheme || 'obsidian',
     ps: 'ticket',
     em: payload.notifyEmail || '',
@@ -187,21 +277,24 @@ export async function sealCardPayload(payload, code) {
     no: payload.editionNo || defaultNo
   };
 
-  // Pure zero-server self-contained URL hash payload (zero server upload cost, works everywhere!)
-  const encoded = toBase64Url(JSON.stringify(clean));
+  // Pure zero-server self-contained gzipped URL hash payload (zero server bandwidth, zero rate limit!)
+  const encoded = await encodePayloadString(JSON.stringify(clean));
   const base = new URL('./card.html', location.href);
   base.search = '';
   base.hash = `card=${encoded}`;
   const cardUrl = base.toString();
+  const creatorUrlObj = new URL(cardUrl);
+  creatorUrlObj.search = '?created=1';
+  const creatorUrl = creatorUrlObj.toString();
 
-  // If midnight_email selected and an EdgeOne function or webhook is available, register auto-email schedule silently
+  // If midnight_email selected and an EdgeOne function is available, register auto-email schedule silently
   let emailScheduled = false;
   if (deliveryMode === 'midnight_email' && clean.em && !isStaticPreviewHost()) {
     try {
       const res = await fetch('/api/card-store', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, payload: clean, cardUrl, email: clean.em, sendAt: `${dtClean}T00:00:00+08:00` })
+        body: JSON.stringify({ code: code || 'DIRECT', payload: clean, cardUrl, email: clean.em, sendAt: `${dtClean}T00:00:00+08:00` })
       });
       if (res.ok) {
         const d = await res.json();
@@ -210,7 +303,7 @@ export async function sealCardPayload(payload, code) {
     } catch (_) {}
   }
 
-  return { url: cardUrl, shortId: clean.no, editionNo: clean.no, mode: 'hash', deliveryMode, emailScheduled };
+  return { url: cardUrl, creatorUrl, shortId: clean.no, editionNo: clean.no, mode: 'hash', deliveryMode, emailScheduled };
 }
 
 export async function loadSealedCardPayload() {
@@ -229,7 +322,8 @@ export async function loadSealedCardPayload() {
   const m = hash.match(/card=([A-Za-z0-9\-_]+)/);
   if (m) {
     try {
-      const obj = JSON.parse(fromBase64Url(m[1]));
+      const jsonStr = await decodePayloadString(m[1]);
+      const obj = JSON.parse(jsonStr);
       return expandPayload(obj);
     } catch (_) {}
   }
@@ -260,6 +354,8 @@ function expandPayload(p) {
     voucherText: p.vc || '凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！',
     melody: p.ml || 'birthday',
     customMusicUrl: p.mu || '',
+    voiceAudio: p.va || '',
+    voiceDuration: Number(p.vd) || 0,
     cardTheme,
     posterStyle: 'ticket',
     notifyEmail: p.em || '',

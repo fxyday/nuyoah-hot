@@ -377,3 +377,94 @@ export function playMatchLightSfx() {
     });
   } catch (_) {}
 }
+
+// Temple Bamboo Fortune Cylinder Shake SFX ("沙沙咔哒—咔哒咔哒" dry resonant bamboo sticks rattling inside wooden cylinder)
+export function playBambooShakeSfx() {
+  const ctx = ensureCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  try {
+    // 10 organic staggered woody bamboo clacks over ~0.95s
+    const hits = [0.02, 0.11, 0.17, 0.27, 0.35, 0.44, 0.53, 0.62, 0.72, 0.84];
+    hits.forEach((off, idx) => {
+      const t = now + off;
+      // Short woody bandpass impulse
+      const len = Math.floor(ctx.sampleRate * 0.028);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1150 + ((idx * 317) % 680);
+      bp.Q.value = 3.2;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.18 + (idx % 3) * 0.05, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+      src.start(t);
+
+      // Subtle hollow wooden cylinder body resonance
+      const osc = ctx.createOscillator();
+      const og = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340 + (idx % 4) * 55, t);
+      osc.frequency.exponentialRampToValueAtTime(190, t + 0.036);
+      og.gain.setValueAtTime(0.06, t);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.038);
+      osc.connect(og); og.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.04);
+    });
+  } catch (_) {}
+}
+
+// Single Bamboo Fortune Stick Landing Clack SFX ("嗒——嗒·嗒！" crisp triple-bounce bamboo landing + serene bell)
+export function playStickDropSfx() {
+  const ctx = ensureCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  try {
+    // 3 realistic decaying wooden bounces on lacquer table (main hit, medium bounce, micro settle)
+    const bounces = [
+      { t: 0.00, amp: 0.34, freq: 1480, body: 410 },
+      { t: 0.14, amp: 0.18, freq: 1620, body: 440 },
+      { t: 0.23, amp: 0.09, freq: 1740, body: 460 }
+    ];
+    bounces.forEach(b => {
+      const t = now + b.t;
+      const len = Math.floor(ctx.sampleRate * 0.032);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.18));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = b.freq; bp.Q.value = 4.2;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(b.amp, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+      src.start(t);
+
+      // Crisp woody click tone
+      const o = ctx.createOscillator();
+      const og = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(b.body, t);
+      o.frequency.exponentialRampToValueAtTime(b.body * 0.52, t + 0.042);
+      og.gain.setValueAtTime(b.amp * 0.42, t);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      o.connect(og); og.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.048);
+    });
+
+    // Subtle serene temple bronze-bell harmonic after stick settles
+    playTone(ctx, 528, now + 0.28, 1.15, 'sine', 0.055);
+    playTone(ctx, 1056, now + 0.30, 0.85, 'sine', 0.025);
+  } catch (_) {}
+}

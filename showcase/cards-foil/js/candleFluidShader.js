@@ -261,7 +261,7 @@ function buildDigitCandleMesh(ch, goldMat, stickMat, wickMat) {
   return { group: g, flame };
 }
 
-export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOffset = -0.14 } = {}) {
+export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOffset = -0.14, initialLit = true } = {}) {
   const rig = new THREE.Group();
   rig.position.set(0, yBase, zOffset);
   const flames = [];
@@ -373,12 +373,19 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
   }
   rig.add(confettiGroup);
 
-  let lit = true;
-  let litAmount = 1;
+  let lit = Boolean(initialLit);
+  let litAmount = lit ? 1 : 0;
   let blowLevel = 0;
   let smokeTimer = -1;
   let confettiTimer = -1;
   let savedSnapState = null;
+
+  // Apply initial lit/unlit visual state immediately so unlit candles arrive dark & ready to be ignited!
+  glowLight.intensity = lit ? 1.05 : 0;
+  flames.forEach(f => {
+    f.userData.flameUniforms.uLit.value = litAmount;
+    f.userData.syncVisuals?.();
+  });
 
   return {
     group: rig,

@@ -284,3 +284,96 @@ export function playPaperFlipSfx() {
     src.start(now);
   } catch (_) {}
 }
+
+// Wishing Pool: Champagne-gold coin metallic ring "叮——" + resonant water plop "扑通！" + crystalline hope chime
+export function playCoinSplashSfx() {
+  const ctx = ensureCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  try {
+    [2480, 3720, 4960].forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.055 / (i + 1), now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.34 - i * 0.05);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 0.36);
+    });
+
+    const plopT = now + 0.36;
+    const pOsc = ctx.createOscillator();
+    const pG = ctx.createGain();
+    pOsc.type = 'sine';
+    pOsc.frequency.setValueAtTime(290, plopT);
+    pOsc.frequency.exponentialRampToValueAtTime(760, plopT + 0.09);
+    pOsc.frequency.exponentialRampToValueAtTime(420, plopT + 0.16);
+    pG.gain.setValueAtTime(0.0001, plopT);
+    pG.gain.linearRampToValueAtTime(0.18, plopT + 0.018);
+    pG.gain.exponentialRampToValueAtTime(0.0001, plopT + 0.19);
+    pOsc.connect(pG); pG.connect(ctx.destination);
+    pOsc.start(plopT); pOsc.stop(plopT + 0.21);
+
+    const len = Math.floor(ctx.sampleRate * 0.22);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.34));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 1450; bp.Q.value = 0.9;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.09, plopT);
+    ng.gain.exponentialRampToValueAtTime(0.0001, plopT + 0.22);
+    src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+    src.start(plopT);
+
+    [659.25, 880, 1174.66, 1318.5].forEach((f, i) => {
+      playTone(ctx, f, plopT + 0.08 + i * 0.075, 0.55, 'sine', 0.055);
+    });
+  } catch (_) {}
+}
+
+// Fortune Wish Slip: delicate silk paper reveal + warm lucky chime
+export function playSlipFlipSfx() {
+  const ctx = ensureCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  playPaperFlipSfx();
+  [587.33, 880, 1174.66].forEach((f, i) => {
+    playTone(ctx, f, now + 0.04 + i * 0.065, 0.42, 'sine', 0.06);
+  });
+}
+
+// Candle Ignition: authentic match-strike + warm glowing flame bloom whoosh
+export function playMatchLightSfx() {
+  const ctx = ensureCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  try {
+    const len = Math.floor(ctx.sampleRate * 0.24);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.sin((i / len) * Math.PI) * Math.exp(-i / (len * 0.55));
+      d[i] = (Math.random() * 2 - 1) * env;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(3200, now);
+    bp.frequency.exponentialRampToValueAtTime(900, now + 0.22);
+    bp.Q.value = 1.1;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.18, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+    src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+    src.start(now);
+
+    [392.0, 493.88, 587.33, 783.99].forEach((f, i) => {
+      playTone(ctx, f, now + 0.12 + i * 0.06, 0.58, 'sine', 0.065);
+    });
+  } catch (_) {}
+}

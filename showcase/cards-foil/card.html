@@ -471,16 +471,121 @@
       font-size: 11px; letter-spacing: 2px; color: var(--accent); opacity: 0.82;
     }
 
-    /* ---- PAGE 05: BOUNDLESS 3D PARTICLE GALAXY ---- */
-    #p5 { padding: 48px 22px 40px; }
-    #starfieldCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
-    .star-overlay {
-      position: relative; z-index: 4; width: 100%; max-width: 480px;
-      height: calc(100dvh - 96px);
-      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      text-align: center; pointer-events: none;
+    /* ---- PAGE 05: TREVI GOLD WISHING POOL + CLICKABLE RANDOM WISH-FORTUNE SLIPS ---- */
+    #p5 { padding: 48px 20px 34px; }
+    #wishingPoolCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
+    .pool-overlay {
+      position: relative; z-index: 4; width: 100%; max-width: 440px;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      pointer-events: none;
     }
-    .star-overlay .interactive-btn { pointer-events: auto; }
+    .pool-overlay .interactive-btn,
+    .pool-overlay .wish-coin-btn,
+    .pool-overlay .wish-slip-grid,
+    .pool-overlay .wish-reveal-card { pointer-events: auto; }
+
+    /* Embossed Champagne-Gold Wishing Coin */
+    .wish-coin-stage {
+      position: relative; height: 112px; width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 10px 0 4px;
+    }
+    .wish-coin-btn {
+      position: relative; width: 82px; height: 82px; border-radius: 50%;
+      border: none; background: transparent; padding: 0; cursor: pointer;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.35));
+      transition: transform 0.2s var(--ease);
+    }
+    .wish-coin-btn svg {
+      display: block;
+      animation: coinFloat 3.4s infinite ease-in-out;
+    }
+    .wish-coin-btn:hover { transform: scale(1.06); }
+    .wish-coin-btn:active { transform: scale(0.95); }
+    .wish-coin-btn.tossing svg {
+      animation: coinPlunge 0.72s cubic-bezier(0.28, 0.06, 0.42, 1) forwards;
+    }
+    @keyframes coinFloat {
+      0%, 100% { transform: translateY(0px) rotateY(0deg); }
+      50% { transform: translateY(-7px) rotateY(14deg); }
+    }
+    @keyframes coinPlunge {
+      0%   { transform: translateY(0px) scale(1) rotateX(0deg); opacity: 1; }
+      38%  { transform: translateY(-48px) scale(1.08) rotateX(360deg); opacity: 1; }
+      82%  { transform: translateY(28px) scale(0.42) rotateX(720deg); opacity: 0.75; }
+      100% { transform: translateY(38px) scale(0.18) rotateX(900deg); opacity: 0; }
+    }
+    .coin-tap-hint {
+      font-size: 10.5px; color: var(--accent); letter-spacing: 1.4px;
+      margin-bottom: 12px; opacity: 0.88;
+    }
+
+    /* 6-Slip Clickable Blind Fortune Grid */
+    .wish-slip-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      width: 100%; max-width: 348px; margin-bottom: 12px;
+    }
+    .wish-slip {
+      position: relative; height: 64px; border-radius: 10px; cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface); backdrop-filter: blur(10px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; color: var(--text);
+      transition: transform 0.32s var(--ease), border-color 0.28s, background 0.28s, box-shadow 0.28s;
+    }
+    .wish-slip:hover {
+      transform: translateY(-2px); border-color: var(--accent);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+    }
+    .wish-slip .slip-num {
+      font-family: "Songti SC", Georgia, serif; font-size: 13.5px; letter-spacing: 3px;
+      color: var(--accent); font-weight: 600;
+    }
+    .wish-slip .slip-sub { font-size: 9.5px; color: var(--muted); letter-spacing: 1px; }
+    .wish-slip.opened {
+      border-color: var(--accent);
+      background: linear-gradient(155deg, var(--accent-soft), var(--surface));
+    }
+    .wish-slip.selected {
+      box-shadow: 0 0 0 1.5px var(--accent), 0 10px 22px rgba(0, 0, 0, 0.22);
+      transform: translateY(-2px);
+    }
+    .wish-slip.flipping { animation: slipPop 0.45s var(--ease); }
+    @keyframes slipPop {
+      0%   { transform: scale(0.92) rotateY(70deg); }
+      65%  { transform: scale(1.04) rotateY(-8deg); }
+      100% { transform: scale(1) rotateY(0deg); }
+    }
+
+    /* Revealed Blessing Fortune Card */
+    .wish-reveal-card {
+      width: 100%; max-width: 360px; min-height: 118px;
+      border-radius: 14px; padding: 15px 18px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: all 0.38s var(--ease);
+    }
+    .wish-reveal-card.glow {
+      border-color: var(--accent);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+    .wish-badge {
+      font-size: 10px; letter-spacing: 2.2px; color: var(--accent);
+      margin-bottom: 5px; font-family: Georgia, "Songti SC", serif;
+    }
+    .wish-headline {
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      font-size: 18px; letter-spacing: 5px; color: var(--text);
+      margin-bottom: 7px; font-weight: 500;
+    }
+    .wish-blessing {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 13px; line-height: 1.82; color: var(--text); opacity: 0.90;
+    }
+    .wish-actions {
+      display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px;
+    }
 
     /* ---- PAGE 06: ZERO-PEDESTAL 3D CAKE CEREMONY (NO CAKE NAME!) ---- */
     .cake-stage-wrap {
@@ -495,8 +600,8 @@
     #cake3dHost { position: relative; z-index: 3; width: 100%; height: 100%; }
     .blow-meter {
       position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 8;
-      background: rgba(16, 14, 12, 0.86); color: #FAF2E6; border: 1px solid var(--border);
-      padding: 6px 14px; border-radius: 999px; font-size: 11.5px;
+      background: rgba(16, 14, 12, 0.88); color: #FAF2E6; border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px; font-size: 11.5px; white-space: nowrap;
       display: none; align-items: center; gap: 10px;
     }
     .blow-meter.show { display: flex; }
@@ -831,33 +936,64 @@
           <div class="letter-paragraphs" id="p4Body"></div>
           <div class="letter-sign" id="p4Sign">— 永远偏爱你的好朋友</div>
         </article>
-        <button type="button" class="letter-next-cue" data-jump="5">读完长信 · 继续向下查看星穹 ↓</button>
+        <button type="button" class="letter-next-cue" data-jump="5">读完长信 · 继续向下赴许愿池之约 ↓</button>
       </div>
     </section>
 
-    <!-- ==================== PAGE 05: 无边界 3D 粒子星河与彗星拖尾星座 ==================== -->
+    <!-- ==================== PAGE 05: 碎金涟漪许愿池 × 随机心愿祝福签 ==================== -->
     <section class="chapter" id="p5" data-page="5">
-      <canvas id="starfieldCanvas"></canvas>
-      <div class="star-overlay">
-        <div>
-          <div class="chap-kicker reveal">CHAPTER V · BOUNDLESS GALAXY</div>
-          <h2 class="chap-title serif reveal d1">那晚无垠的星穹</h2>
+      <canvas id="wishingPoolCanvas"></canvas>
+      <div class="pool-overlay">
+        <div class="chap-kicker reveal">CHAPTER V · WISHING POOL</div>
+        <h2 class="chap-title serif reveal d1">碎金许愿池 · 新岁心愿签</h2>
+
+        <div class="wish-coin-stage reveal d1">
+          <button type="button" class="wish-coin-btn" id="wishCoinBtn" title="点击投入香槟金许愿币">
+            <svg viewBox="0 0 100 100" width="82" height="82" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="coinFace" cx="35%" cy="30%" r="72%">
+                  <stop offset="0%" stop-color="#FFF2CC"/>
+                  <stop offset="42%" stop-color="#E3BC6E"/>
+                  <stop offset="82%" stop-color="#B08439"/>
+                  <stop offset="100%" stop-color="#7E5B22"/>
+                </radialGradient>
+                <linearGradient id="coinEdge" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF7DC"/>
+                  <stop offset="50%" stop-color="#C99D4E"/>
+                  <stop offset="100%" stop-color="#F7DF9E"/>
+                </linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="46" fill="url(#coinFace)" stroke="url(#coinEdge)" stroke-width="3"/>
+              <circle cx="50" cy="50" r="39" fill="none" stroke="#FFF6D8" stroke-width="1" stroke-dasharray="2.4 2.8" opacity="0.8"/>
+              <circle cx="50" cy="50" r="34" fill="none" stroke="#7A5820" stroke-width="0.9" opacity="0.55"/>
+              <path d="M50 22 L52.4 28.5 L59 31 L52.4 33.5 L50 40 L47.6 33.5 L41 31 L47.6 28.5 Z" fill="#FFF7DE" opacity="0.92"/>
+              <text id="wishCoinAge" x="50" y="62" text-anchor="middle" fill="#462F0E" font-family="Georgia, serif" font-size="20" font-weight="700" letter-spacing="1">N°24</text>
+              <text x="50" y="75" text-anchor="middle" fill="#634315" font-family="Georgia, serif" font-size="7.5" letter-spacing="2">WISH</text>
+            </svg>
+          </button>
         </div>
-        <div>
-          <div class="serif reveal d2" id="p5ZodiacTitle" style="font-size:17px;letter-spacing:3px;color:var(--accent);">CAPRICORNUS · 摩羯座</div>
-          <p class="chap-sub reveal d3" id="p5ZodiacPoem" style="max-width:360px;">冬至后的清朗星河，静静为你点亮笃定与光芒。</p>
-          <div style="margin-top:10px;">
-            <button type="button" class="lux-btn ghost interactive-btn" id="replayStarsBtn" style="padding:7px 16px;font-size:11.5px;">✦ 重绘粒子星座轨迹</button>
-          </div>
+        <div class="coin-tap-hint reveal d1" id="wishCoinHint">轻点金币投入许愿池，或任选下方一枚心愿签</div>
+
+        <div class="wish-slip-grid reveal d2" id="wishSlipGrid"></div>
+
+        <div class="wish-reveal-card reveal d2" id="wishRevealCard">
+          <div class="wish-badge" id="wishBadge">✦ 轻触投币或翻开任意心愿签 ✦</div>
+          <div class="wish-headline" id="wishHeadline">汲取新一岁的好运</div>
+          <div class="wish-blessing" id="wishBlessing">每一枚心愿签背后，都藏着一份专属于你的新岁祝福与希望，点击随机揭晓。</div>
+        </div>
+
+        <div class="wish-actions reveal d3">
+          <button type="button" class="lux-btn ghost interactive-btn" id="reshuffleSlipsBtn" style="padding:7px 16px;font-size:11.5px;">✦ 换一批心愿签</button>
+          <button type="button" class="lux-btn interactive-btn" data-jump="6" style="padding:7px 16px;font-size:11.5px;">前往点亮生日蜡烛 ↓</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PAGE 06: 无托架 3D 许愿蛋糕（已删除蛋糕名称） ==================== -->
+    <!-- ==================== PAGE 06: 先点亮蜡烛许愿 → 再吹灭蜡烛 → 解锁第 7 页刮刮券 ==================== -->
     <section class="chapter" id="p6" data-page="6">
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER VI · MAKE A WISH</div>
-        <h2 class="chap-title serif reveal d1">闭上眼，吹灭生日蜡烛</h2>
+        <div class="chap-kicker reveal">CHAPTER VI · LIGHT &amp; WISH</div>
+        <h2 class="chap-title serif reveal d1" id="p6Heading">点亮属于你的 24 岁烛光</h2>
 
         <div class="cake-stage-wrap reveal d2">
           <div class="cake-halo"></div>
@@ -868,15 +1004,25 @@
           </div>
         </div>
 
-        <div class="btn-row reveal d3">
+        <!-- Stage 1: 先点亮蜡烛 -->
+        <div class="btn-row reveal d3" id="p6LightRow">
+          <button type="button" class="lux-btn" id="lightCandleBtn">✦ 点亮生日蜡烛</button>
+        </div>
+
+        <!-- Stage 2: 点亮许愿后再吹灭蜡烛 -->
+        <div class="btn-row reveal d3" id="p6BlowRow" style="display:none;">
           <button type="button" class="lux-btn" id="micBlowBtn">麦克风吹灭蜡烛</button>
           <button type="button" class="lux-btn ghost" id="holdBlowBtn">长按吹灭</button>
-          <button type="button" class="lux-btn ghost" id="relightBtn" style="display:none;">重新点亮</button>
         </div>
-        <div id="wishDoneBar" style="display:none;margin-top:12px;">
-          <button type="button" class="lux-btn" id="goVoucherBtn">✦ 许愿成功 · 刮开你的专属心愿券 ↓</button>
+
+        <!-- Stage 3: 吹灭完成 → 刮开兑现心愿券 -->
+        <div id="wishDoneBar" style="display:none;margin-top:10px;">
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" class="lux-btn" id="goVoucherBtn">✦ 许愿成功 · 刮开兑现心愿券 ↓</button>
+            <button type="button" class="lux-btn ghost" id="relightBtn">重新点亮</button>
+          </div>
         </div>
-        <p class="chap-sub reveal d3" style="font-size:11.5px;">360° 轻触旋转欣赏 · 吹灭烛火即解锁第 7 页惊喜</p>
+        <p class="chap-sub reveal d3" id="p6HintText" style="font-size:11.5px;">360° 轻触旋转欣赏 · 先点亮烛火默默许愿，再吹灭蜡烛</p>
       </div>
     </section>
 
@@ -896,7 +1042,7 @@
         <div class="chap-sub reveal d3" id="p7ProgressText">指尖滑动刮开哑光金属涂层 · 随划动触发真实沙沙刮箔声</div>
         <div class="btn-row reveal d3" style="margin-top:10px;">
           <button type="button" class="lux-btn ghost" id="resetScratchBtn" style="padding:8px 16px;font-size:11.5px;">重新覆膜再刮一次</button>
-          <button type="button" class="lux-btn" id="goPosterBtn" style="padding:8px 18px;font-size:11.5px;">前往生成编号纪念海报 ↓</button>
+          <button type="button" class="lux-btn" id="goPosterBtn" style="padding:8px 18px;font-size:11.5px;">前往领取专属电影票根 ↓</button>
         </div>
       </div>
     </section>
@@ -922,19 +1068,20 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=107';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=107';
-    import { mountBoundlessStarfield } from './js/boundlessStarfield.js?v=107';
-    import { mountScratchCard } from './js/scratchCard.js?v=107';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=107';
-    import { createBlowDetector } from './js/blowDetector.js?v=107';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=109';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=109';
+    import { mountWishingPool, createFortuneDeck } from './js/wishingPool.js?v=109';
+    import { mountScratchCard } from './js/scratchCard.js?v=109';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=109';
+    import { createBlowDetector } from './js/blowDetector.js?v=109';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
-      playCameraShutterSfx, playPaperFlipSfx
-    } from './js/musicBox.js?v=107';
+      playCameraShutterSfx, playPaperFlipSfx,
+      playCoinSplashSfx, playSlipFlipSfx, playMatchLightSfx
+    } from './js/musicBox.js?v=109';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs, getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=107';
+    } from './js/cardAuth.js?v=109';
 
     const qs = new URLSearchParams(location.search);
     const isPreviewMode = qs.get('preview') === '1';
@@ -1047,30 +1194,167 @@
     }
 
     const initTheme = applyTheme(state.cardTheme);
-    const starfield = mountBoundlessStarfield(document.getElementById('starfieldCanvas'), {
-      birthdayDate: state.birthdayDate,
-      theme: initTheme,
-      autoPlay: false
+    const wishingPool = mountWishingPool(document.getElementById('wishingPoolCanvas'), {
+      theme: initTheme
     });
+    const fortuneDeck = createFortuneDeck();
+
+    // ---- Page 5: Wishing Pool Coin Toss + 6 Random Clickable Fortune Slips ----
+    const SLIP_NUMS = ['壹', '贰', '叁', '肆', '伍', '陆'];
+    let slipStates = [];
+    let selectedSlipIdx = -1;
+    let totalWishesDrawn = 0;
+    let coinBusy = false;
+
+    const wishSlipGrid = document.getElementById('wishSlipGrid');
+    const wishRevealCard = document.getElementById('wishRevealCard');
+    const wishBadgeEl = document.getElementById('wishBadge');
+    const wishHeadlineEl = document.getElementById('wishHeadline');
+    const wishBlessingEl = document.getElementById('wishBlessing');
+    const wishCoinBtn = document.getElementById('wishCoinBtn');
+    const wishCoinHint = document.getElementById('wishCoinHint');
+
+    function showFortuneInCard(f) {
+      wishBadgeEl.textContent = `✦  ${f.badge}  ✦`;
+      wishHeadlineEl.textContent = `【 ${f.tag.split('').join(' ')} 】`;
+      wishBlessingEl.textContent = f.text;
+      wishRevealCard.classList.remove('glow');
+      void wishRevealCard.offsetWidth;
+      wishRevealCard.classList.add('glow');
+    }
+
+    function renderWishSlips(reset = true) {
+      if (reset || !slipStates.length) {
+        slipStates = SLIP_NUMS.map((num) => ({ num, opened: false, fortune: null }));
+        selectedSlipIdx = -1;
+      }
+      wishSlipGrid.innerHTML = slipStates.map((st, idx) => `
+        <button type="button" class="wish-slip ${st.opened ? 'opened' : ''} ${idx === selectedSlipIdx ? 'selected' : ''}" data-sidx="${idx}">
+          <span class="slip-num">${st.opened ? st.fortune.tag : `签 · ${st.num}`}</span>
+          <span class="slip-sub">${st.opened ? '已揭晓' : '点击抽取'}</span>
+        </button>
+      `).join('');
+      wishSlipGrid.querySelectorAll('.wish-slip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.sidx);
+          const st = slipStates[idx];
+          if (!st.opened) {
+            st.opened = true;
+            st.fortune = fortuneDeck.draw();
+            totalWishesDrawn += 1;
+            playSlipFlipSfx();
+            wishingPool.rippleSubtle();
+          } else {
+            playPaperFlipSfx();
+          }
+          selectedSlipIdx = idx;
+          renderWishSlips(false);
+          const el = wishSlipGrid.querySelector(`.wish-slip[data-sidx="${idx}"]`);
+          el?.classList.add('flipping');
+          showFortuneInCard(st.fortune);
+          wishCoinHint.textContent = `已为你点亮 ${totalWishesDrawn} 份新岁好运 · 可继续投币或抽签`;
+        });
+      });
+    }
+    renderWishSlips(true);
+
+    wishCoinBtn.addEventListener('click', () => {
+      if (coinBusy) return;
+      coinBusy = true;
+      playCoinSplashSfx();
+      wishCoinBtn.classList.remove('tossing');
+      void wishCoinBtn.offsetWidth;
+      wishCoinBtn.classList.add('tossing');
+
+      // Splash right when coin hits the water surface (380ms)
+      setTimeout(() => {
+        wishingPool.splashAtCenter(0.24);
+        // Automatically open the next unopened slip (or draw a fresh random fortune)
+        let targetIdx = slipStates.findIndex(s => !s.opened);
+        let drawn;
+        if (targetIdx >= 0) {
+          drawn = fortuneDeck.draw();
+          slipStates[targetIdx].opened = true;
+          slipStates[targetIdx].fortune = drawn;
+          selectedSlipIdx = targetIdx;
+          renderWishSlips(false);
+          wishSlipGrid.querySelector(`.wish-slip[data-sidx="${targetIdx}"]`)?.classList.add('flipping');
+        } else {
+          drawn = fortuneDeck.draw();
+        }
+        totalWishesDrawn += 1;
+        showFortuneInCard(drawn);
+        wishCoinHint.textContent = `金币入池 · 已为你汲取第 ${totalWishesDrawn} 份新岁祝福`;
+      }, 380);
+
+      setTimeout(() => {
+        wishCoinBtn.classList.remove('tossing');
+        coinBusy = false;
+      }, 820);
+    });
+
+    document.getElementById('reshuffleSlipsBtn').addEventListener('click', () => {
+      playPaperFlipSfx();
+      wishingPool.rippleSubtle();
+      renderWishSlips(true);
+      showToast('已为你换上一批全新心愿签，点击随机抽取');
+    });
+
+    // ---- Page 6: 3-Stage Cake Ceremony (1. Light Candles -> 2. Make a Wish & Blow Out -> 3. Unlock Page 7 Voucher!) ----
+    let p6Stage = 'unlit'; // 'unlit' | 'lit' | 'blown'
+    function syncP6StageUI() {
+      const heading = document.getElementById('p6Heading');
+      const lightRow = document.getElementById('p6LightRow');
+      const blowRow = document.getElementById('p6BlowRow');
+      const doneBar = document.getElementById('wishDoneBar');
+      const hint = document.getElementById('p6HintText');
+      if (p6Stage === 'unlit') {
+        heading.textContent = `点亮属于你的 ${state.age || '24'} 岁烛光`;
+        lightRow.style.display = 'flex';
+        blowRow.style.display = 'none';
+        doneBar.style.display = 'none';
+        hint.textContent = '360° 轻触旋转欣赏 · 先点亮烛火默默许愿，再吹灭蜡烛';
+      } else if (p6Stage === 'lit') {
+        heading.textContent = '闭上眼，默默许下你的生日愿望';
+        lightRow.style.display = 'none';
+        blowRow.style.display = 'flex';
+        doneBar.style.display = 'none';
+        hint.textContent = '许完愿望后，对着屏幕轻吹或长按吹灭烛火';
+      } else {
+        heading.textContent = '愿望已随烛烟升空 ✨';
+        lightRow.style.display = 'none';
+        blowRow.style.display = 'none';
+        doneBar.style.display = 'block';
+        hint.textContent = '点上方按钮前往刮开兑现你的专属心愿券';
+      }
+    }
 
     const cake3d = mountCakeStage3D(document.getElementById('cake3dHost'), {
       cakeId: state.cakeId,
       age: state.age,
       candleMode: state.candleMode,
-      isDark: initTheme.isDark
+      isDark: initTheme.isDark,
+      initialLit: false
     }, {
+      onLight() {
+        playMatchLightSfx();
+        p6Stage = 'lit';
+        syncP6StageUI();
+        showToast('✨ 烛火已点亮，闭上眼默默许下愿望吧');
+      },
       onBlowOut() {
         playBlowSfx();
         if (!isMelodyPlaying()) {
           playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 800 });
           syncMusicBtn();
         }
-        document.getElementById('relightBtn').style.display = 'inline-block';
-        document.getElementById('wishDoneBar').style.display = 'block';
-        showToast('愿望已随烛烟升空！下方已解锁专属心愿刮刮券');
+        p6Stage = 'blown';
+        syncP6StageUI();
+        showToast('愿望已随烛烟升空！请刮开兑现你的专属心愿券');
         refreshPoster();
       }
     });
+    syncP6StageUI();
 
     const scratch = mountScratchCard(document.getElementById('scratchCanvas'), {
       theme: initTheme,
@@ -1437,14 +1721,13 @@
         p4SignEl.classList.remove('shown');
       }
 
-      starfield.setTheme(th);
-      const z = starfield.setBirthday(state.birthdayDate);
-      document.getElementById('p5ZodiacTitle').textContent = `${z.latin} · ${z.cn}`;
-      document.getElementById('p5ZodiacPoem').textContent = `${state.birthdayDate || ''} · ${z.poem}`;
+      wishingPool.setTheme(th);
+      document.getElementById('wishCoinAge').textContent = `N°${String(state.age || '24').slice(0, 2)}`;
 
       cake3d.setDarkMode(th.isDark);
       cake3d.setCake(state.cakeId);
       cake3d.setCandles({ mode: state.candleMode, age: state.age });
+      syncP6StageUI();
 
       scratch.setTheme(th);
       document.getElementById('p7Serial').textContent = state.editionNo;
@@ -1500,7 +1783,7 @@
     let cakeUnpauseTimer = null;
     function syncActiveCanvasLoops(pageNum) {
       dustActive = pageNum === 1;
-      starfield.setPaused?.(pageNum !== 5);
+      wishingPool.setPaused?.(pageNum !== 5);
       clearTimeout(cakeUnpauseTimer);
       if (pageNum === 6) {
         // Delay heavy WebGL loop resume until 420ms page glide finishes so P5 -> P6 is buttery 60fps
@@ -1556,7 +1839,7 @@
         animateDeckTo(target.offsetTop, instant);
         if (idx === 2) tryAutoFadeMusic();
         if (idx === 4) startLetterTypewriter(false);
-        if (idx === 5) starfield.replay();
+        if (idx === 5) wishingPool.rippleSubtle();
         if (idx === 8) refreshPoster();
       }
     }
@@ -1610,16 +1893,18 @@
           syncActiveCanvasLoops(p);
           if (p === 2) tryAutoFadeMusic();
           if (p === 4) startLetterTypewriter(false);
-          if (p === 5) starfield.replay();
+          if (p === 5) wishingPool.rippleSubtle();
           if (p === 8) refreshPoster();
         }
       });
     }, { root: deck, threshold: 0.58 });
     chapters.forEach(ch => io.observe(ch));
 
-    document.getElementById('replayStarsBtn').addEventListener('click', () => starfield.replay());
+    // ---- Page 6: First Light Candles -> Make a Wish -> Blow Out -> Relight ----
+    document.getElementById('lightCandleBtn').addEventListener('click', () => {
+      cake3d.lightCandles();
+    });
 
-    // ---- Page 6 Microphone Blow + Hold Blow + Relight ----
     const blowMeter = document.getElementById('blowMeter');
     const blowFill = document.getElementById('blowFill');
     const blowMeterText = document.getElementById('blowMeterText');
@@ -1630,21 +1915,25 @@
       onFallback(reason) { micActive = false; blowMeter.classList.remove('show'); showToast(reason); }
     });
     document.getElementById('micBlowBtn').addEventListener('click', async () => {
-      if (!cake3d.isLit()) { cake3d.relightCandles(); showToast('蜡烛已重新点亮'); return; }
+      if (!cake3d.isLit()) { cake3d.lightCandles(); return; }
       if (micActive) { detector.stopMic(); micActive = false; blowMeter.classList.remove('show'); return; }
       blowMeterText.textContent = '对着手机轻吹蜡烛...';
       blowMeter.classList.add('show');
       micActive = await detector.startMic();
     });
     const holdBtn = document.getElementById('holdBlowBtn');
-    const startHold = (e) => { e.preventDefault(); if (!cake3d.isLit()) return; blowMeterText.textContent = '长按蓄力吹灭烛火...'; blowMeter.classList.add('show'); detector.startHoldBlow(); };
+    const startHold = (e) => { e.preventDefault(); if (!cake3d.isLit()) return; blowMeterText.textContent = '吹气蓄力中...'; blowMeter.classList.add('show'); detector.startHoldBlow(); };
     const stopHold = () => { detector.stopHoldBlow(); if (!micActive) blowMeter.classList.remove('show'); };
     holdBtn.addEventListener('pointerdown', startHold);
     holdBtn.addEventListener('pointerup', stopHold);
     holdBtn.addEventListener('pointerleave', stopHold);
     holdBtn.addEventListener('pointercancel', stopHold);
     document.getElementById('relightBtn').addEventListener('click', () => {
-      cake3d.relightCandles(); document.getElementById('relightBtn').style.display = 'none'; showToast('烛火已重新点亮');
+      playMatchLightSfx();
+      cake3d.relightCandles();
+      p6Stage = 'lit';
+      syncP6StageUI();
+      showToast('烛火已重新点亮，许完愿再次吹灭即可');
     });
 
     document.getElementById('resetScratchBtn').addEventListener('click', () => {

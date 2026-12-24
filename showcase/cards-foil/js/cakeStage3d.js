@@ -22,7 +22,8 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
     cakeId: initialState.cakeId || 'c01_black_forest',
     age: String(initialState.age || '24'),
     candleMode: initialState.candleMode || 'number',
-    isDark: initialState.isDark !== undefined ? Boolean(initialState.isDark) : true
+    isDark: initialState.isDark !== undefined ? Boolean(initialState.isDark) : true,
+    initialLit: initialState.initialLit !== undefined ? Boolean(initialState.initialLit) : true
   };
 
   const W = Math.max(240, container.clientWidth || 380);
@@ -141,7 +142,8 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       mode: state.candleMode,
       age: state.age,
       yBase: (meta.candleY || 0.72) * sc,
-      zOffset: candleZ
+      zOffset: candleZ,
+      initialLit: state.initialLit
     });
     stagePivot.add(candlesRig.group);
     bounceTimer = -1;
@@ -157,9 +159,9 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       mode: state.candleMode,
       age: state.age,
       yBase,
-      zOffset
+      zOffset,
+      initialLit: wasLit
     });
-    if (!wasLit) candlesRig.extinguish();
     stagePivot.add(candlesRig.group);
   }
 
@@ -275,7 +277,20 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       }
       return did;
     },
-    relightCandles() { candlesRig?.relight(); },
+    relightCandles() {
+      candlesRig?.relight();
+      state.initialLit = true;
+      bounceTimer = 0;
+      renderer.render(scene, camera);
+    },
+    lightCandles() {
+      if (!candlesRig || candlesRig.isLit()) return false;
+      candlesRig.relight();
+      state.initialLit = true;
+      bounceTimer = 0;
+      callbacks.onLight?.();
+      return true;
+    },
     isLit: () => (candlesRig ? candlesRig.isLit() : false),
     burstConfetti() {
       bounceTimer = 0;
@@ -297,10 +312,12 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       renderer.getSize(savedSize);
       const savedPR = renderer.getPixelRatio();
 
+      const savedCandlePt = candlePt.intensity;
       stagePivot.position.set(0, 0, 0);
       stagePivot.rotation.set(0, 0, 0);
       stagePivot.scale.setScalar(1);
       candlesRig?.setSnapshotMode?.(true);
+      candlePt.intensity = state.isDark ? 1.85 : 0.72;
 
       // Render crisp 960x960 square front portrait for the HD cinema ticket poster
       renderer.setPixelRatio(1);
@@ -321,6 +338,7 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       const url = renderer.domElement.toDataURL('image/png');
 
       // Restore live interactive viewport state cleanly
+      candlePt.intensity = savedCandlePt;
       candlesRig?.setSnapshotMode?.(false);
       stagePivot.position.y = savedPivotY;
       stagePivot.rotation.copy(savedPivotRot);

@@ -89,14 +89,14 @@ export function createBlowDetector({ onLevel, onBlowOut, onState }) {
     onState?.('idle');
   }
 
-  // Fallback: press-and-hold button to simulate gentle breath extinguishing candles
+  // Fallback: press-and-hold button to simulate gentle breath extinguishing candles (wall-clock 0.9s on any FPS!)
   function startHoldBlow() {
     if (holding) return;
     holding = true;
-    let prog = 0;
-    const step = () => {
+    const startT = performance.now();
+    const step = (now) => {
       if (!holding) return;
-      prog += 0.045;
+      const prog = Math.min(1, Math.max(0, (now - startT) / 900));
       onLevel?.(Math.min(1, prog * 1.15));
       if (prog >= 1.0) {
         holding = false;
@@ -121,6 +121,7 @@ export function createBlowDetector({ onLevel, onBlowOut, onState }) {
     stopMic,
     isListening: () => active,
     startHoldBlow,
-    cancelHoldBlow
+    cancelHoldBlow,
+    stopHoldBlow: cancelHoldBlow
   };
 }

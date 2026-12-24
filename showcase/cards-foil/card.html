@@ -132,7 +132,7 @@
       box-shadow: var(--card-shadow-soft, 0 14px 32px rgba(0, 0, 0, 0.24));
       overflow: hidden;
       transform-style: preserve-3d;
-      transition: border-color 0.35s, box-shadow 0.35s;
+      transition: border-color 0.35s;
     }
     .flip-card::after {
       content: ""; position: absolute; left: 6px; right: 6px; top: 50%;
@@ -221,7 +221,7 @@
       position: relative; z-index: 32;
       width: 248px; cursor: pointer; user-select: none;
       filter: var(--cam-shadow, drop-shadow(0 18px 28px rgba(0, 0, 0, 0.56)));
-      transition: transform 0.22s var(--ease), filter 0.25s;
+      transition: transform 0.22s var(--ease);
     }
     .retro-cam-wrap:hover {
       transform: translateY(-2px);
@@ -637,25 +637,52 @@
       margin-bottom: 18px;
     }
 
-    /* Creator Direct-Showcase Floating Share Pill (ONLY visible when ?created=1, NEVER shown to recipient!) */
+    /* Creator Direct-Showcase Share Panel (ONLY visible when ?created=1, NEVER shown to recipient!) */
     .creator-dock {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      z-index: 90; display: none; align-items: center; gap: 8px;
-      padding: 7px 10px; border-radius: 999px;
-      background: rgba(18, 15, 13, 0.90); backdrop-filter: blur(14px);
-      border: 1px solid rgba(228, 191, 118, 0.45);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 95; display: none; flex-direction: column; align-items: stretch; gap: 10px;
+      width: min(392px, 92vw); padding: 14px 14px 12px; border-radius: 18px;
+      background: rgba(18, 15, 13, 0.94); backdrop-filter: blur(16px);
+      border: 1px solid rgba(228, 191, 118, 0.42);
+      color: #F6F0E6;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
     }
     .creator-dock.show { display: flex; }
+    .creator-dock.minimized {
+      width: auto; padding: 7px 10px; border-radius: 999px; flex-direction: row; align-items: center;
+    }
+    .creator-dock.minimized .creator-panel-body { display: none; }
+    .creator-dock:not(.minimized) .creator-min-bar { display: none; }
+    .creator-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; font-weight: 700; color: #E4BF76; letter-spacing: 0.6px;
+    }
+    .creator-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .creator-chip {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; cursor: pointer;
+      border: 1px solid rgba(228, 191, 118, 0.30);
+      background: rgba(255, 248, 236, 0.06); color: #E8DFD1;
+    }
+    .creator-chip.active {
+      background: #E4BF76; color: #161310; border-color: #E4BF76; font-weight: 700;
+    }
+    .creator-textarea {
+      width: 100%; border-radius: 11px; padding: 9px 11px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(228, 191, 118, 0.24);
+      color: #FAF4EA; font-size: 12px; line-height: 1.65; resize: none; font-family: inherit;
+    }
+    .creator-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
     .creator-btn {
-      padding: 7px 14px; border-radius: 999px; border: none; cursor: pointer;
-      font-size: 12px; font-weight: 600; white-space: nowrap;
-      background: #E4BF76; color: #161310;
+      padding: 8px 14px; border-radius: 999px; border: none; cursor: pointer;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+      background: #E4BF76; color: #161310; flex: 1;
     }
     .creator-btn.ghost {
-      background: rgba(255, 248, 236, 0.08); color: #F5EFE6;
-      border: 1px solid rgba(228, 191, 118, 0.30);
+      flex: 0 0 auto;
+      background: rgba(255, 248, 236, 0.08); color: #F5EFE6; font-weight: 600;
+      border: 1px solid rgba(228, 191, 118, 0.28);
     }
+    .creator-min-bar { display: flex; align-items: center; gap: 8px; }
 
     /* ---- PAGE 06: ZERO-PEDESTAL 3D CAKE CEREMONY (NO CAKE NAME!) ---- */
     .cake-stage-wrap {
@@ -720,6 +747,32 @@
       .polaroid-track { padding: 14px calc(50vw - 118px) 18px; }
       .cake-stage-wrap { max-width: 480px; height: 390px; }
       .poster-preview-wrap { width: min(340px, 36dvh); }
+    }
+
+    /* STRICT GLOBAL ZERO-SHADOW & ZERO-HALO GUARD ON ALL LIGHT THEMES */
+    body.is-light .flip-card,
+    body.is-light .flip-card.tick,
+    body.is-light .voice-stage-card,
+    body.is-light .temple-slip-card,
+    body.is-light .scratch-shell,
+    body.is-light .poster-preview-wrap,
+    body.is-light .letter-shell,
+    body.is-light .pol-face,
+    body.is-light .pol-card-3d,
+    body.is-light .eject-sheet,
+    body.is-light .lux-btn,
+    body.is-light .music-fab {
+      box-shadow: none !important;
+      transition: none !important;
+    }
+    body.is-light .retro-cam-wrap,
+    body.is-light .retro-cam-wrap:hover,
+    body.is-light .cylinder-btn {
+      filter: none !important;
+    }
+    body.is-light .ambient-halo,
+    body.is-light .cake-halo {
+      display: none !important;
     }
 
     .toast {
@@ -1028,7 +1081,7 @@
 
         <div class="voice-stage-card reveal d2">
           <div class="voice-wave-box">
-            <span class="voice-wave-tag" id="voiceWaveTag">VOICE ARCHIVE · READY</span>
+            <span class="voice-wave-tag" id="voiceWaveTag">VOICE LETTER</span>
             <canvas id="voiceWaveCanvas"></canvas>
           </div>
 
@@ -1036,7 +1089,7 @@
             <button type="button" class="voice-play-circle" id="voicePlayBtn" aria-label="播放语音祝福">▶</button>
             <div class="voice-track-col">
               <div class="voice-sender-line">
-                <span id="voiceSenderTitle">来自 TA 的专属语音祝福</span>
+                <span id="voiceSenderTitle">专属语音留声台</span>
                 <span class="voice-time-nums" id="voiceTimeLabel">00:00 / 00:18</span>
               </div>
               <div class="voice-progress-bar" id="voiceProgressBar">
@@ -1044,8 +1097,6 @@
               </div>
             </div>
           </div>
-
-          <p class="voice-note-sub" id="voiceHintSub">轻点播放，自动为你静默背景旋律，清晰聆听这份心意</p>
         </div>
 
         <button type="button" class="letter-next-cue reveal d3" data-jump="6">继续向下 · 诚心求取新岁一签 ↓</button>
@@ -1159,7 +1210,7 @@
           </svg>
         </div>
 
-        <div class="temple-prompt reveal d2" id="templePrompt">轻点摇动签筒 · 诚心求取新岁专属一签</div>
+        <div class="temple-prompt reveal d2" id="templePrompt">轻点摇动签筒 · 求取新岁一签</div>
 
         <!-- Single Sacred Fortune Scroll revealed after stick drops! -->
         <div class="temple-slip-card" id="templeSlipCard">
@@ -1206,7 +1257,7 @@
             <button type="button" class="lux-btn ghost" id="relightBtn">重新点亮</button>
           </div>
         </div>
-        <p class="chap-sub reveal d3" id="p6HintText" style="font-size:11.5px;">360° 轻触旋转欣赏 · 先点亮烛火默默许愿，再吹灭蜡烛</p>
+        <p class="chap-sub reveal d3" id="p6HintText" style="font-size:11.5px;">先点亮烛火许愿，再吹灭蜡烛</p>
       </div>
     </section>
 
@@ -1223,7 +1274,7 @@
           </div>
           <canvas id="scratchCanvas"></canvas>
         </div>
-        <div class="chap-sub reveal d3" id="p7ProgressText">指尖滑动刮开哑光金属涂层 · 随划动触发真实沙沙刮箔声</div>
+        <div class="chap-sub reveal d3" id="p7ProgressText">指尖滑动刮开涂层</div>
         <div class="btn-row reveal d3" style="margin-top:10px;">
           <button type="button" class="lux-btn ghost" id="resetScratchBtn" style="padding:8px 16px;font-size:11.5px;">重新覆膜再刮一次</button>
           <button type="button" class="lux-btn" id="goPosterBtn" style="padding:8px 18px;font-size:11.5px;">前往领取专属电影票根 ↓</button>
@@ -1250,26 +1301,42 @@
   </div>
 
   <div class="creator-dock" id="creatorDock">
-    <button type="button" class="creator-btn" id="creatorCopyBtn">✦ 复制纯净链接发给 TA</button>
-    <button type="button" class="creator-btn ghost" id="creatorEditBtn">返回微调</button>
+    <div class="creator-panel-body" style="display:flex;flex-direction:column;gap:9px;">
+      <div class="creator-head">
+        <span>✦ 已生成专属祝福话术与短链</span>
+        <button type="button" class="creator-chip" id="creatorMinBtn" style="padding:2px 9px;">收起</button>
+      </div>
+      <div class="creator-chips" id="creatorStyleChips"></div>
+      <textarea class="creator-textarea" id="creatorCopyArea" rows="4"></textarea>
+      <div class="creator-actions">
+        <button type="button" class="creator-btn" id="creatorCopyAllBtn">✦ 复制祝福话术 + 短链</button>
+        <button type="button" class="creator-btn ghost" id="creatorCopyLinkBtn">仅复制短链</button>
+        <button type="button" class="creator-btn ghost" id="creatorEditBtn">返回微调</button>
+      </div>
+    </div>
+    <div class="creator-min-bar">
+      <button type="button" class="creator-btn" id="creatorExpandBtn">✦ 祝福话术与短链</button>
+      <button type="button" class="creator-btn ghost" id="creatorEditMinBtn">返回微调</button>
+    </div>
   </div>
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=111';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=111';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=111';
-    import { mountScratchCard } from './js/scratchCard.js?v=111';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=111';
-    import { createBlowDetector } from './js/blowDetector.js?v=111';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=112';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=112';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=112';
+    import { mountScratchCard } from './js/scratchCard.js?v=112';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=112';
+    import { createBlowDetector } from './js/blowDetector.js?v=112';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=111';
+    } from './js/musicBox.js?v=112';
     import {
-      loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs, getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=111';
+      loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
+      getSavedLetterSpeedMs, buildShortBlessingTemplates
+    } from './js/cardAuth.js?v=112';
 
     const qs = new URLSearchParams(location.search);
     const isPreviewMode = qs.get('preview') === '1';
@@ -1326,6 +1393,7 @@
     function applyTheme(themeKey) {
       const t = getScrollTheme(themeKey);
       currentAccentHex = t.accent;
+      document.body.classList.toggle('is-light', !t.isDark);
       const r = document.documentElement.style;
       r.setProperty('--bg-top', t.bgTop);
       r.setProperty('--bg-bottom', t.bgBottom);
@@ -1405,7 +1473,6 @@
     const voiceProgressBar = document.getElementById('voiceProgressBar');
     const voiceProgressFill = document.getElementById('voiceProgressFill');
     const voiceWaveTag = document.getElementById('voiceWaveTag');
-    const voiceHintSub = document.getElementById('voiceHintSub');
     const voiceWaveCanvas = document.getElementById('voiceWaveCanvas');
     const vwCtx = voiceWaveCanvas.getContext('2d');
 
@@ -1417,8 +1484,10 @@
     let voiceWavePaused = true;
 
     function fmtVoiceSec(s) {
-      const n = Math.max(0, Math.round(Number(s) || 0));
-      return `00:${String(n).padStart(2, '0')}`;
+      const n = Math.max(0, Math.floor(Number(s) || 0));
+      const m = Math.floor(n / 60);
+      const sec = n % 60;
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
     }
 
     // Live Flowing Golden-Silk Acoustic Waveform Renderer
@@ -1513,13 +1582,10 @@
       }
       const tot = hasVoice ? (state.voiceDuration || 15) : 18;
       voiceTimeLabel.textContent = `00:00 / ${fmtVoiceSec(tot)}`;
-      voiceWaveTag.textContent = hasVoice ? 'VOICE ARCHIVE · READY' : 'VOICE STAGE · PREVIEW';
+      voiceWaveTag.textContent = 'VOICE LETTER';
       document.getElementById('voiceSenderTitle').textContent = hasVoice
         ? 'TA 留给你的专属语音祝福'
         : '专属语音留声台';
-      voiceHintSub.textContent = hasVoice
-        ? '轻点播放，自动为你静默背景旋律，清晰聆听这份心意'
-        : '当前为动态声波演示态；在定制页录制语音后，此处将播放您的专属祝福';
       if (!hasVoice && voicePlaying) stopVoicePlayback();
     }
 
@@ -1547,13 +1613,13 @@
         }
         voicePlaying = true;
         voicePlayBtn.textContent = '❚❚';
-        voiceWaveTag.textContent = 'PLAYING · VOICE LETTER';
+        voiceWaveTag.textContent = 'PLAYING';
         voiceAudioEl.play().catch(() => { stopVoicePlayback(); showToast('请再次轻点播放语音祝福'); });
       } else {
         voicePlaying = true;
         voiceDemoElapsed = 0;
         voicePlayBtn.textContent = '❚❚';
-        voiceWaveTag.textContent = 'PREVIEW · LIVE WAVEFORM';
+        voiceWaveTag.textContent = 'PLAYING';
         playMelody('piano', null, '', { loop: false, fadeInMs: 400 });
         voiceDemoTimer = setInterval(() => {
           voiceDemoElapsed += 0.2;
@@ -1575,24 +1641,61 @@
       voiceAudioEl.currentTime = ratio * voiceAudioEl.duration;
     });
 
-    // ---- Creator Direct-Showcase Share Dock (ONLY visible right after generating via ?created=1!) ----
+    // ---- Creator Direct-Showcase Share Panel (Short Link + Concise Blessing Copy! ONLY visible on ?created=1) ----
     if (isCreatedMode) {
       const dock = document.getElementById('creatorDock');
+      const chipsWrap = document.getElementById('creatorStyleChips');
+      const copyArea = document.getElementById('creatorCopyArea');
+      const cleanUrlObj = new URL(location.href);
+      const cParam = cleanUrlObj.searchParams.get('c');
+      cleanUrlObj.search = cParam ? `?c=${encodeURIComponent(cParam)}` : '';
+      const pureShortUrl = cleanUrlObj.toString();
+
+      const templates = buildShortBlessingTemplates(state.toLine, pureShortUrl);
+      let activeTplKey = templates[0].key;
+      copyArea.value = templates[0].text;
+
+      function renderCreatorChips() {
+        chipsWrap.innerHTML = templates.map(t =>
+          `<button type="button" class="creator-chip ${t.key === activeTplKey ? 'active' : ''}" data-tk="${t.key}">${t.label}</button>`
+        ).join('');
+        chipsWrap.querySelectorAll('.creator-chip').forEach(b => {
+          b.addEventListener('click', () => {
+            activeTplKey = b.dataset.tk;
+            const found = templates.find(x => x.key === activeTplKey);
+            if (found) copyArea.value = found.text;
+            renderCreatorChips();
+          });
+        });
+      }
+      renderCreatorChips();
       dock.classList.add('show');
-      document.getElementById('creatorCopyBtn').addEventListener('click', async () => {
-        const pureUrl = new URL(location.href);
-        pureUrl.search = ''; // Strip ?created=1 so recipient NEVER sees this dock!
+
+      const copyTextSafe = async (txt, okMsg) => {
         try {
-          await navigator.clipboard.writeText(pureUrl.toString());
-          showToast('✓ 已复制纯净收礼链接，直接发给 TA 点开即看！');
+          await navigator.clipboard.writeText(txt);
+          showToast(okMsg);
         } catch (_) {
-          prompt('请复制下方纯净收礼链接发给 TA：', pureUrl.toString());
+          copyArea.select();
+          document.execCommand?.('copy');
+          showToast(okMsg);
         }
+      };
+
+      document.getElementById('creatorCopyAllBtn').addEventListener('click', () => {
+        copyTextSafe(copyArea.value.trim(), '✓ 已复制祝福话术与专属短链，直接发给 TA 即可！');
       });
-      document.getElementById('creatorEditBtn').addEventListener('click', () => {
+      document.getElementById('creatorCopyLinkBtn').addEventListener('click', () => {
+        copyTextSafe(pureShortUrl, '✓ 已复制专属短链');
+      });
+      document.getElementById('creatorMinBtn').addEventListener('click', () => dock.classList.add('minimized'));
+      document.getElementById('creatorExpandBtn').addEventListener('click', () => dock.classList.remove('minimized'));
+      const goBackEdit = () => {
         if (history.length > 1) history.back();
         else location.href = './index.html';
-      });
+      };
+      document.getElementById('creatorEditBtn').addEventListener('click', goBackEdit);
+      document.getElementById('creatorEditMinBtn').addEventListener('click', goBackEdit);
     }
 
     // ---- Page 6: 3-Stage Cake Ceremony (1. Light Candles -> 2. Make a Wish & Blow Out -> 3. Unlock Page 7 Voucher!) ----
@@ -1608,19 +1711,19 @@
         lightRow.style.display = 'flex';
         blowRow.style.display = 'none';
         doneBar.style.display = 'none';
-        hint.textContent = '360° 轻触旋转欣赏 · 先点亮烛火默默许愿，再吹灭蜡烛';
+        hint.textContent = '先点亮烛火许愿，再吹灭蜡烛';
       } else if (p6Stage === 'lit') {
         heading.textContent = '闭上眼，默默许下你的生日愿望';
         lightRow.style.display = 'none';
         blowRow.style.display = 'flex';
         doneBar.style.display = 'none';
-        hint.textContent = '许完愿望后，对着屏幕轻吹或长按吹灭烛火';
+        hint.textContent = '对着屏幕轻吹或长按吹灭蜡烛';
       } else {
         heading.textContent = '愿望已随烛烟升空 ✨';
         lightRow.style.display = 'none';
         blowRow.style.display = 'none';
         doneBar.style.display = 'block';
-        hint.textContent = '点上方按钮前往刮开兑现你的专属心愿券';
+        hint.textContent = '点击上方按钮刮开兑现心愿券';
       }
     }
 
@@ -1656,7 +1759,7 @@
       onProgress(p) {
         const pct = Math.min(100, Math.round(p * 100));
         document.getElementById('p7ProgressText').textContent =
-          pct >= 50 ? '✦ 心愿券已完整揭晓！愿每一份偏爱都准时兑现' : `已刮开 ${pct}% · 继续轻轻滑动（含实时刮箔音效）`;
+          pct >= 50 ? '✦ 心愿券已完整揭晓' : `已刮开 ${pct}% · 继续滑动`;
       },
       onReveal() {
         document.getElementById('scratchCanvas').classList.add('cleared');
@@ -2249,7 +2352,7 @@
     document.getElementById('resetScratchBtn').addEventListener('click', () => {
       document.getElementById('scratchCanvas').classList.remove('cleared');
       scratch.reset();
-      document.getElementById('p7ProgressText').textContent = '指尖滑动刮开哑光金属涂层 · 随划动触发真实沙沙刮箔声';
+      document.getElementById('p7ProgressText').textContent = '指尖滑动刮开涂层';
     });
 
     document.getElementById('savePosterBtn').addEventListener('click', async () => {

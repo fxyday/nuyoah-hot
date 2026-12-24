@@ -1,13 +1,12 @@
 // ============================================================
-// VOICE RECORDER · V11.0 超轻量 30 秒语音祝福录制引擎（零服务器带宽 / 零限速）
-// 采用 12kbps 语音级 Opus 编码（与微信语音同等清晰度），30 秒仅 ~45KB！
-//   - 支持浏览器麦克风一键录音 + 实时计时（最长 30 秒自动停止）
-//   - 支持上传本地短语音文件（自动校验 ≤ 180KB，保证网页秒开绝不卡顿）
-//   - 输出紧凑 DataURL 直接内嵌卡片链接，无需额外音频服务器，永不限速
+// VOICE RECORDER · V11.2 超轻量 2 分钟语音祝福录制引擎（零限速高保真）
+// 采用 12kbps 语音级 Opus 编码（与微信语音同等清晰度），2 分钟仅 ~180KB！
+//   - 支持浏览器麦克风一键录音 + 实时计时（最长 120 秒 / 2 分钟自动停止）
+//   - 支持上传本地短语音文件（自动校验 ≤ 450KB / 2 分钟内，边缘缓存秒开不卡顿）
 // ============================================================
 
-export const MAX_VOICE_SECONDS = 30;
-export const MAX_VOICE_BYTES = 180 * 1024; // 180 KB hard cap for instant zero-lag loading
+export const MAX_VOICE_SECONDS = 120;
+export const MAX_VOICE_BYTES = 450 * 1024; // 450 KB cap (~180KB for 2 min 12kbps Opus)
 
 function pickBestAudioMime() {
   if (typeof MediaRecorder === 'undefined') return '';
@@ -53,7 +52,7 @@ export function createVoiceRecorder({ onTick, onFinish, onError } = {}) {
   async function start() {
     if (recording) return false;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      onError?.('当前浏览器不支持麦克风录音，可直接上传一段 30 秒内短音频');
+      onError?.('当前浏览器不支持麦克风录音，可直接上传一段 2 分钟内音频');
       return false;
     }
     try {
@@ -79,7 +78,7 @@ export function createVoiceRecorder({ onTick, onFinish, onError } = {}) {
         const blob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
         cleanupStream();
         if (blob.size > MAX_VOICE_BYTES) {
-          onError?.(`录音体积超出限制（${Math.round(blob.size / 1024)}KB），请控制在 20 秒以内重试`);
+          onError?.(`录音体积超出限制（${Math.round(blob.size / 1024)}KB），请控制在 2 分钟以内重试`);
           return;
         }
         try {
@@ -133,13 +132,13 @@ export function createVoiceRecorder({ onTick, onFinish, onError } = {}) {
 export async function readUploadedVoiceFile(file) {
   if (!file) throw new Error('未选择音频文件');
   if (file.size > MAX_VOICE_BYTES) {
-    throw new Error(`为保证贺卡秒开不限速，语音文件请控制在 ${Math.round(MAX_VOICE_BYTES / 1024)}KB / 30 秒以内（当前 ${Math.round(file.size / 1024)}KB）`);
+    throw new Error(`为保证贺卡秒开不限速，语音文件请控制在 ${Math.round(MAX_VOICE_BYTES / 1024)}KB / 2 分钟以内（当前 ${Math.round(file.size / 1024)}KB）`);
   }
   const dataUrl = await blobToDataUrl(file);
   // Probe audio duration gracefully
   const durationSec = await new Promise((resolve) => {
     const a = new Audio();
-    a.onloadedmetadata = () => resolve(Math.max(1, Math.min(60, Math.round(a.duration || 10))));
+    a.onloadedmetadata = () => resolve(Math.max(1, Math.min(MAX_VOICE_SECONDS, Math.round(a.duration || 15))));
     a.onerror = () => resolve(15);
     a.src = dataUrl;
   });

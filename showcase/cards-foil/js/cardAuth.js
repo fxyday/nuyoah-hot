@@ -235,6 +235,52 @@ export function saveAdminLetterSpeedMs(ms) {
   return clamped;
 }
 
+export const SHORT_API_STORAGE_KEY = 'atelier_short_api_base_v1';
+const LOCAL_SHORT_PREFIX = 'atelier_local_card_';
+
+export function getShortApiBase() {
+  try { return String(localStorage.getItem(SHORT_API_STORAGE_KEY) || '').trim().replace(/\/+$/, ''); } catch (_) { return ''; }
+}
+export function setShortApiBase(url) {
+  const clean = String(url || '').trim().replace(/\/+$/, '');
+  try {
+    if (clean) localStorage.setItem(SHORT_API_STORAGE_KEY, clean);
+    else localStorage.removeItem(SHORT_API_STORAGE_KEY);
+  } catch (_) {}
+  return clean;
+}
+
+function makeLocalShortId() {
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let out = '';
+  const arr = typeof crypto !== 'undefined' && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(6)) : null;
+  for (let i = 0; i < 6; i++) out += chars[(arr ? arr[i] : Math.floor(Math.random() * 1e9)) % chars.length];
+  return out;
+}
+
+export function buildShortBlessingTemplates(toLine = '', shortUrl = '') {
+  const rawName = String(toLine || '').replace(/^致\s*/, '').replace(/^亲爱的/, '').trim();
+  const call = rawName ? `${rawName}，` : '';
+  const sal = rawName ? `致 ${rawName}：\n` : '';
+  return [
+    {
+      key: 'warm',
+      label: '温柔偏爱',
+      text: `${call}生日快乐 ✨\n把这一年的温柔与悄悄话都收进这份长卷里了，点开看看吧：\n${shortUrl}`
+    },
+    {
+      key: 'ritual',
+      label: '仪式惊喜',
+      text: `${sal}为你留了一盏生日烛光和一封手写信，记得点开吹蜡烛 🎂\n${shortUrl}`
+    },
+    {
+      key: 'minimal',
+      label: '极简高级',
+      text: `一份专属于你的生日纪念长卷，请查收 ✦\n${shortUrl}`
+    }
+  ];
+}
+
 export async function sealCardPayload(payload, code) {
   const dtClean = payload.birthdayDate || '';
   const dtDigits = dtClean.replace(/-/g, '').slice(4, 8) || '1224';
@@ -251,7 +297,7 @@ export async function sealCardPayload(payload, code) {
   const deliveryMode = payload.deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual';
 
   const clean = {
-    v: 11,
+    v: 12,
     k: payload.cakeId || 'c01_black_forest',
     t: payload.title || 'Happy Birthday',
     ts: payload.titleStyle || 'vogue',
@@ -277,46 +323,73 @@ export async function sealCardPayload(payload, code) {
     no: payload.editionNo || defaultNo
   };
 
-  // Pure zero-server self-contained gzipped URL hash payload (zero server bandwidth, zero rate limit!)
-  const encoded = await encodePayloadString(JSON.stringify(clean));
-  const base = new URL('./card.html', location.href);
-  base.search = '';
-  base.hash = `card=${encoded}`;
-  const cardUrl = base.toString();
-  const creatorUrlObj = new URL(cardUrl);
-  creatorUrlObj.search = '?created=1';
-  const creatorUrl = creatorUrlObj.toString();
-
-  // If midnight_email selected and an EdgeOne function is available, register auto-email schedule silently
+  // 1) Try EdgeOne Pages KV short-link API first -> produces crisp 6-char URL (?c=7K9M2P)
+  const customApi = getShortApiBase();
+  const apiEndpoint = customApi ? `${customApi}/api/card-store` : (!isStaticPreviewHost() ? '/api/card-store' : '');
+  let shortId = '';
   let emailScheduled = false;
-  if (deliveryMode === 'midnight_email' && clean.em && !isStaticPreviewHost()) {
+  let mode = 'local';
+
+  if (apiEndpoint) {
     try {
-      const res = await fetch('/api/card-store', {
+      const res = await fetch(apiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: code || 'DIRECT', payload: clean, cardUrl, email: clean.em, sendAt: `${dtClean}T00:00:00+08:00` })
+        body: JSON.stringify({ code: code || 'DIRECT', payload: clean })
       });
       if (res.ok) {
         const d = await res.json();
-        emailScheduled = Boolean(d?.ok);
+        if (d?.ok && d.shortId) {
+          shortId = String(d.shortId).toUpperCase();
+          emailScheduled = Boolean(d.emailScheduled);
+          mode = 'kv';
+        }
       }
     } catch (_) {}
   }
 
-  return { url: cardUrl, creatorUrl, shortId: clean.no, editionNo: clean.no, mode: 'hash', deliveryMode, emailScheduled };
+  // 2) Fallback when KV API is not bound yet: store locally under a crisp 6-char short ID
+  // (NEVER generate a 30,000-character fake-looking #card=... URL in the address bar!)
+  if (!shortId) {
+    shortId = 'L' + makeLocalShortId().slice(0, 5);
+    try { localStorage.setItem(LOCAL_SHORT_PREFIX + shortId, JSON.stringify(clean)); } catch (_) {}
+  }
+
+  const base = new URL('./card.html', location.href);
+  base.hash = '';
+  base.search = `?c=${encodeURIComponent(shortId)}`;
+  const cardUrl = base.toString();
+
+  const creatorObj = new URL(cardUrl);
+  creatorObj.search = `?created=1&c=${encodeURIComponent(shortId)}`;
+  const creatorUrl = creatorObj.toString();
+
+  return { url: cardUrl, creatorUrl, shortId, editionNo: clean.no, mode, deliveryMode, emailScheduled };
 }
 
 export async function loadSealedCardPayload() {
   const qs = new URLSearchParams(location.search);
-  const shortId = qs.get('c');
+  const shortId = String(qs.get('c') || '').trim().toUpperCase();
   if (shortId) {
+    // Check local cache first for L-prefixed local preview or instant hit
     try {
-      const res = await fetch(`/api/card-store?c=${encodeURIComponent(shortId)}`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.ok && data.payload) return expandPayload(data.payload);
-      }
+      const cached = localStorage.getItem(LOCAL_SHORT_PREFIX + shortId);
+      if (cached) return expandPayload(JSON.parse(cached));
     } catch (_) {}
+
+    const customApi = getShortApiBase();
+    const apiEndpoint = customApi
+      ? `${customApi}/api/card-store?c=${encodeURIComponent(shortId)}`
+      : (!isStaticPreviewHost() ? `/api/card-store?c=${encodeURIComponent(shortId)}` : '');
+    if (apiEndpoint) {
+      try {
+        const res = await fetch(apiEndpoint);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok && data.payload) return expandPayload(data.payload);
+        }
+      } catch (_) {}
+    }
   }
   const hash = location.hash || '';
   const m = hash.match(/card=([A-Za-z0-9\-_]+)/);
@@ -334,8 +407,11 @@ function expandPayload(p) {
   const photos = Array.isArray(p.phs) && p.phs.length
     ? p.phs.map(x => ({ img: x.img || '', date: x.dt || '', note: x.nt || '' }))
     : (p.ph ? [{ img: p.ph, date: p.dt || '', note: '珍藏的一张合影' }] : []);
-  // Map legacy v9 themes gracefully to V10.4 themes
-  const legacyMap = { cream: 'alabaster', blush: 'rose', mist: 'alabaster', lavender: 'rose', espresso: 'espresso', sage: 'sage' };
+  // Map removed/legacy themes cleanly to the 4 curated V11.2 luxury themes
+  const legacyMap = {
+    cream: 'alabaster', blush: 'oat', mist: 'alabaster', lavender: 'oat',
+    burgundy: 'espresso', emerald: 'obsidian', sage: 'alabaster', rose: 'oat'
+  };
   const rawTheme = p.th || 'obsidian';
   const cardTheme = legacyMap[rawTheme] || rawTheme;
   return {

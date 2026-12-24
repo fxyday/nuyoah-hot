@@ -440,7 +440,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=111" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=112" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -535,9 +535,9 @@
         <div class="ctrl-kicker">STEP 01 · THEME &amp; MUSIC</div>
         <div class="ctrl-title">选择背景配色、背景音乐与标题样式</div>
 
-        <div class="theme-group-lbl">✦ 暗调高定推荐（4 色）</div>
+        <div class="theme-group-lbl">✦ 暗调高定（2 色）</div>
         <div class="theme-grid" id="darkThemesGrid"></div>
-        <div class="theme-group-lbl">✦ 极简文艺浅调（4 色）</div>
+        <div class="theme-group-lbl">✦ 极简浅调（2 色）</div>
         <div class="theme-grid" id="lightThemesGrid"></div>
 
         <div class="field" style="margin-top:8px;">
@@ -649,14 +649,14 @@
         </div>
       </div>
 
-      <!-- STEP 03B: 独立语音留声页录制与动态播放条（与文字长信分开展示 · 第 5 页专属呈现） -->
+      <!-- STEP 03B: 独立语音留声页录制与动态播放条（与文字长信分开展示 · 第 5 页专属呈现 · 最长 2 分钟） -->
       <div class="ctrl-card voice-studio-card" id="voiceStudioCard">
         <div class="voice-studio-head">
           <div>
             <div class="ctrl-kicker" style="margin-bottom:2px;">STEP 03B · VOICE LETTER · 独立第 5 页</div>
             <div class="ctrl-title" style="margin:0;">专属语音祝福录制与播放试听（与长信分开展示）</div>
           </div>
-          <span id="voiceStatusHint" class="voice-pill-status nums">未录制 · 最长 30 秒</span>
+          <span id="voiceStatusHint" class="voice-pill-status nums">未录制 · 最长 2 分钟</span>
         </div>
 
         <div class="studio-voice-wave" id="studioVoiceWave" aria-hidden="true"></div>
@@ -666,7 +666,7 @@
           <div class="studio-voice-track-col">
             <div class="studio-voice-track-top">
               <span id="studioVoiceLabel">语音播放试听条（录制或上传后点击播放）</span>
-              <span id="studioVoiceTime" class="nums">00:00 / 00:30</span>
+              <span id="studioVoiceTime" class="nums">00:00 / 02:00</span>
             </div>
             <div class="studio-voice-track" id="studioVoiceTrack">
               <div class="studio-voice-fill" id="studioVoiceFill"></div>
@@ -677,14 +677,14 @@
         <div class="studio-voice-actions">
           <button type="button" class="btn-dark" id="recVoiceBtn" style="padding:8px 16px;font-size:12.5px;">🎙 开始录制语音</button>
           <label class="btn-soft" style="padding:8px 13px;font-size:12px;cursor:pointer;margin:0;display:inline-flex;align-items:center;">
-            上传短语音 (≤30秒)
+            上传短语音 (≤2分钟)
             <input type="file" id="inVoiceFile" accept="audio/*" style="display:none;" />
           </label>
-          <button type="button" class="btn-soft" id="previewVoicePageBtn" style="padding:8px 13px;font-size:12px;">👁 预览第 5 页动态声波</button>
+          <button type="button" class="btn-soft" id="previewVoicePageBtn" style="padding:8px 13px;font-size:12px;">👁 预览第 5 页</button>
           <button type="button" class="btn-soft" id="clearVoiceBtn" style="display:none;padding:8px 12px;font-size:12px;color:#A53B46;">删除重录</button>
         </div>
         <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">
-          说明：采用 12kbps 超轻量 Opus 编码直接封装在贺卡内，无需服务器拉取、零限速秒开；若未录制，发给寿星的成品页会自动隐藏第 5 页保持流畅连贯。
+          说明：采用 12kbps 语音级 Opus 编码，2 分钟仅约 180KB，不拖慢加载；若未录制，成品页会自动隐藏第 5 页。
         </div>
       </div>
 
@@ -777,19 +777,19 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=111';
-    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=111';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=111';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=112';
+    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=112';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=112';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, batchGenerateOrderLinks
-    } from './js/cardAuth.js?v=111';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=111';
+    } from './js/cardAuth.js?v=112';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=112';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=111';
+    } from './js/feedbackStore.js?v=112';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1274,7 +1274,12 @@
       return `<i style="--i:${idx};--h:${peak}%;"></i>`;
     }).join('');
 
-    const fmtSec = (s) => `00:${String(Math.max(0, Math.floor(s || 0))).padStart(2, '0')}`;
+    const fmtSec = (s) => {
+      const n = Math.max(0, Math.floor(s || 0));
+      const m = Math.floor(n / 60);
+      const sec = n % 60;
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    };
 
     function syncVoiceEditorUI() {
       voiceStatusHint.classList.remove('recording', 'ready');
@@ -1292,9 +1297,9 @@
         clearVoiceBtn.style.display = 'none';
         studioVoiceWave.classList.remove('is-playing', 'is-recording');
         studioVoiceFill.style.width = '0%';
-        voiceStatusHint.textContent = '未录制 · 最长 30 秒';
+        voiceStatusHint.textContent = '未录制 · 最长 2 分钟';
         studioVoiceLabel.textContent = '语音播放试听条（录制或上传后点击播放）';
-        studioVoiceTime.textContent = `00:00 / 00:${MAX_VOICE_SECONDS}`;
+        studioVoiceTime.textContent = `00:00 / ${fmtSec(MAX_VOICE_SECONDS)}`;
       }
     }
     syncVoiceEditorUI();
@@ -1342,7 +1347,7 @@
         studioVoiceWave.classList.remove('is-playing');
         const ok = await voiceRec.start();
         if (ok) {
-          recVoiceBtn.textContent = `⏹ 停止录音 (最长 ${MAX_VOICE_SECONDS}s)`;
+          recVoiceBtn.textContent = '⏹ 停止录音 (最长 2 分钟)';
           studioVoiceWave.classList.add('is-recording');
           voiceStatusHint.classList.remove('ready');
           voiceStatusHint.classList.add('recording');

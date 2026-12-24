@@ -164,7 +164,7 @@ export function mountScratchCard(canvas, opts = {}) {
     ctx.fillText('指尖轻轻刮开 · 揭晓专属心愿券', W / 2, H / 2 - 10);
     ctx.fillStyle = theme.isDark ? 'rgba(228, 191, 118, 0.58)' : 'rgba(98, 78, 52, 0.62)';
     ctx.font = '500 10.5px Georgia, "PingFang SC", serif';
-    ctx.fillText('SCRATCH TO REVEAL · 含真实刮箔音效', W / 2, H / 2 + 14);
+    ctx.fillText('SCRATCH TO REVEAL', W / 2, H / 2 + 14);
     ctx.restore();
     revealed = false;
     strokeTicks = 0;

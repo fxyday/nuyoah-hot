@@ -1,13 +1,59 @@
-// EdgeOne Pages Function: /api/send-email (V11.3)
-// 1. POST { action: 'test', email, payload, cardUrl } -> Immediately sends a live test email via Resend
-// 2. GET  ?cron=1&key=<CRON_SECRET> -> Dispatches today's Beijing-time 00:00 scheduled emails stored in CARD_KV
-// Free Resend tier: 3,000 emails/month, 100 emails/day, instant delivery to QQ/163/Gmail/Apple Mail.
+// EdgeOne Pages Function: /api/send-email (V11.4)
+// - Unified Zero-Audit Cloud Storage Adapter: Upstash Redis REST API (0-audit, free 500k cmds/mo) + EdgeOne KV fallback
+// - POST { email, payload, cardUrl, isTest } -> Immediately sends a live luxury HTML email via Resend
+// - GET  ?cron=1&key=<CRON_SECRET> -> Dispatches today's Beijing-time 00:00 scheduled emails from Cloud Store
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type'
 };
+
+export function createCloudStore(env) {
+  const upUrl = String(env?.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
+  const upToken = String(env?.UPSTASH_REDIS_REST_TOKEN || '').trim();
+  if (upUrl && upToken) {
+    const exec = async (cmdArr) => {
+      const r = await fetch(upUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${upToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(cmdArr)
+      });
+      if (!r.ok) throw new Error(`UPSTASH_HTTP_${r.status}`);
+      const d = await r.json();
+      if (d?.error) throw new Error(d.error);
+      return d?.result ?? null;
+    };
+    return {
+      backend: 'upstash_redis',
+      async get(key) {
+        const res = await exec(['GET', String(key)]);
+        return res === null || res === undefined ? null : String(res);
+      },
+      async put(key, val) {
+        await exec(['SET', String(key), String(val)]);
+      },
+      async del(key) {
+        await exec(['DEL', String(key)]);
+      }
+    };
+  }
+
+  const kv = env?.CARD_KV || env?.PAPER_KV;
+  if (kv) {
+    return {
+      backend: 'edgeone_kv',
+      async get(key) { return await kv.get(String(key)); },
+      async put(key, val) { await kv.put(String(key), String(val)); },
+      async del(key) { if (kv.delete) await kv.delete(String(key)); }
+    };
+  }
+
+  return null;
+}
 
 function esc(s) {
   return String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
@@ -31,7 +77,6 @@ export function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthday
     <tr>
       <td align="center">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#FAF7F1;border:1px solid #D9C49B;border-radius:16px;overflow:hidden;">
-          <!-- Top Champagne Hairline Bar -->
           <tr>
             <td style="padding:26px 28px 14px;text-align:center;border-bottom:1px solid #EAE0CE;">
               <div style="font-family:Georgia,serif;font-size:10px;letter-spacing:3.2px;color:#9E7840;text-transform:uppercase;">${badgeText}</div>
@@ -39,8 +84,6 @@ export function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthday
               <div style="font-size:13px;color:#8D6B37;letter-spacing:2px;">${safeTo}</div>
             </td>
           </tr>
-
-          <!-- Stationery Body -->
           <tr>
             <td style="padding:28px 30px 22px;text-align:center;">
               <div style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;letter-spacing:1.6px;margin-bottom:18px;">
@@ -53,8 +96,6 @@ export function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthday
               <p style="margin:0 0 24px;font-size:13.5px;line-height:1.85;color:#736658;font-style:italic;">
                 “${safeSub}”
               </p>
-
-              <!-- Primary CTA Button -->
               <table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:0 auto 22px;">
                 <tr>
                   <td align="center" bgcolor="#1F1A16" style="border-radius:999px;border:1px solid #C8A15A;">
@@ -64,15 +105,12 @@ export function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthday
                   </td>
                 </tr>
               </table>
-
               <div style="font-size:11.5px;color:#8D7E6E;line-height:1.7;">
                 若按钮无法点击，请复制下方专属链接在浏览器中打开：<br/>
                 <a href="${safeUrl}" target="_blank" style="color:#9E7840;word-break:break-all;text-decoration:underline;">${safeUrl}</a>
               </div>
             </td>
           </tr>
-
-          <!-- Footer Signature -->
           <tr>
             <td style="padding:16px 28px 22px;text-align:center;border-top:1px solid #EAE0CE;background-color:#F6F1E7;">
               <div style="font-family:Georgia,'Songti SC',serif;font-size:13px;color:#8D6B37;letter-spacing:1px;">${safeSign}</div>
@@ -142,34 +180,38 @@ export async function onRequestPost(context) {
     const res = await sendResendEmail(context.env, { to, subject, html });
     if (!res.ok) {
       const msg = res.reason === 'NO_RESEND_KEY'
-        ? '尚未在 EdgeOne 环境变量中配置 RESEND_API_KEY（已生成离线样式预览）'
+        ? '尚未在 EdgeOne 环境变量中配置 RESEND_API_KEY'
         : `发信失败：${res.reason}`;
       return Response.json({ ok: false, reason: res.reason, message: msg }, { status: 200, headers: CORS });
     }
-    return Response.json({ ok: true, id: res.id, message: `测试邮件已发送至 ${to}，请查收收件箱或垃圾箱` }, { status: 200, headers: CORS });
+    return Response.json({ ok: true, id: res.id, message: `测试邮件已发送至 ${to}，请查收收件箱` }, { status: 200, headers: CORS });
   } catch (_) {
     return Response.json({ ok: false, reason: 'BAD_REQUEST', message: '请求参数异常' }, { status: 400, headers: CORS });
   }
 }
 
-// Daily Beijing-time 00:00 dispatcher for scheduled birthdays > 72h away
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   if (url.searchParams.get('cron') !== '1') {
-    return Response.json({ ok: true, service: 'send-email' }, { status: 200, headers: CORS });
+    const store = createCloudStore(context.env);
+    return Response.json({
+      ok: true,
+      service: 'send-email',
+      storage: store?.backend || 'none',
+      resendConfigured: Boolean(context.env?.RESEND_API_KEY)
+    }, { status: 200, headers: CORS });
   }
   const secret = context.env?.CRON_SECRET;
   if (secret && url.searchParams.get('key') !== secret) {
     return Response.json({ ok: false, reason: 'UNAUTHORIZED' }, { status: 403, headers: CORS });
   }
-  const kv = context.env?.CARD_KV || context.env?.PAPER_KV;
-  if (!kv) return Response.json({ ok: false, reason: 'KV_NOT_BOUND' }, { status: 200, headers: CORS });
+  const store = createCloudStore(context.env);
+  if (!store) return Response.json({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, { status: 200, headers: CORS });
 
-  // Compute today's YYYY-MM-DD in Asia/Shanghai (UTC+8)
   const bj = new Date(Date.now() + 8 * 3600 * 1000);
   const today = `${bj.getUTCFullYear()}-${String(bj.getUTCMonth() + 1).padStart(2, '0')}-${String(bj.getUTCDate()).padStart(2, '0')}`;
   const queueKey = `mailq:${today}`;
-  const rawList = await kv.get(queueKey);
+  const rawList = await store.get(queueKey);
   if (!rawList) return Response.json({ ok: true, date: today, sent: 0 }, { status: 200, headers: CORS });
 
   const jobs = JSON.parse(rawList);
@@ -195,8 +237,8 @@ export async function onRequestGet(context) {
     if (res.ok) sent += 1;
     else remaining.push(job);
   }
-  if (remaining.length) await kv.put(queueKey, JSON.stringify(remaining));
-  else await kv.delete?.(queueKey);
+  if (remaining.length) await store.put(queueKey, JSON.stringify(remaining));
+  else await store.del(queueKey);
 
   return Response.json({ ok: true, date: today, sent, pending: remaining.length }, { status: 200, headers: CORS });
 }

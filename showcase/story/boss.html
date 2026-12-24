@@ -119,8 +119,19 @@
     <main class="wrap" id="membersSection">
       <div class="kpi-grid">
         <div class="kpi"><strong id="kpiOwners">0</strong><span>永久会员主账号</span></div>
-        <div class="kpi"><strong id="kpiFamily">0</strong><span>已绑定共享家人</span></div>
+        <div class="kpi"><strong id="kpiFamily">0</strong><span>已绑定共享设备（限6台/户）</span></div>
         <div class="kpi"><strong id="kpiTotal">0</strong><span>总服务家庭成员</span></div>
+      </div>
+      <div style="background:#FFFDF9;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:13.5px;color:var(--forest);">🛡️ 防盗链发货暗号（可选 · 发现盗链时 5 秒换暗号，老买家不受影响）</strong>
+          <span id="gateStatusBadge" style="font-size:11.5px;font-weight:800;color:#8A5D1F;background:#FFF5E2;border:1px solid #E5CE9E;padding:3px 9px;border-radius:999px;">加载中…</span>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+          <input type="text" id="gateInput" maxlength="24" placeholder="留空=不拦截；填入暗号如 fy2601 则仅带 ?k=fy2601 可新开通" style="flex:1;min-width:200px;padding:8px 11px;border:1px solid var(--line-s);border-radius:10px;font-size:13px;background:#FFF;" />
+          <button type="button" id="saveGateBtn" class="mini-btn" style="background:var(--forest);color:#FFFDF8;border-color:var(--forest);">保存暗号</button>
+          <button type="button" id="copyGateUrlBtn" class="mini-btn">复制当前发货链接</button>
+        </div>
       </div>
       <div class="search-row">
         <input type="text" class="search-in" id="memberSearch" placeholder="搜索内部编号（如 FY-0001）、昵称、家人称呼或邀请码…" />
@@ -157,6 +168,8 @@
 
     let adminKey = '';
     let allOwners = [];
+    let currentGateKey = '';
+    let maxFamilyLimit = 6;
 
     const lockScreen = document.getElementById('lockScreen');
     const appShell = document.getElementById('appShell');
@@ -180,6 +193,25 @@
       window.__tt = setTimeout(() => { el.style.display = 'none'; }, 2200);
     }
 
+    function renderGateUI() {
+      const badge = document.getElementById('gateStatusBadge');
+      const inp = document.getElementById('gateInput');
+      if (inp && document.activeElement !== inp) inp.value = currentGateKey || '';
+      if (badge) {
+        if (currentGateKey) {
+          badge.textContent = '已开启防盗链：?k=' + currentGateKey;
+          badge.style.background = '#E8F6EC';
+          badge.style.color = '#1D4536';
+          badge.style.borderColor = '#93C8A1';
+        } else {
+          badge.textContent = '当前未开启暗号（默认直开）';
+          badge.style.background = '#FFF5E2';
+          badge.style.color = '#8A5D1F';
+          badge.style.borderColor = '#E5CE9E';
+        }
+      }
+    }
+
     function renderMembers() {
       const q = (document.getElementById('memberSearch').value || '').trim().toLowerCase();
       const filtered = allOwners.filter(o => {
@@ -196,23 +228,56 @@
 
       grid.innerHTML = filtered.map(o => {
         const fam = o.family || [];
-        return '<div class="m-card">' +
+        const isBan = Boolean(o.banned);
+        return '<div class="m-card" style="' + (isBan ? 'opacity:.72;border-color:#E5B3AC;background:#FFF9F8;' : '') + '">' +
           '<div class="m-top">' +
-            '<span class="m-no">' + escHtml(o.memberNo) + '</span>' +
+            '<span class="m-no">' + escHtml(o.memberNo) + (isBan ? ' · 已封禁' : '') + '</span>' +
             '<span class="m-code">邀请码：' + escHtml(o.inviteCode) + '</span>' +
           '</div>' +
-          '<div>' +
-            '<div class="m-nick">👑 ' + escHtml(o.nickname) + '</div>' +
-            '<div class="m-meta">开通时间：' + escHtml(o.createdAt) + ' · ' + escHtml(o.deviceType || '移动设备') + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+            '<div>' +
+              '<div class="m-nick">👑 ' + escHtml(o.nickname) + '</div>' +
+              '<div class="m-meta">开通时间：' + escHtml(o.createdAt) + ' · ' + escHtml(o.deviceType || '移动设备') + '</div>' +
+            '</div>' +
+            '<button type="button" class="ban-btn" data-code="' + escHtml(o.inviteCode) + '" data-ban="' + (isBan ? '1' : '0') + '" data-nick="' + escHtml(o.nickname) + '" style="border:1px solid ' + (isBan ? '#74B586' : '#E5B3AC') + ';background:' + (isBan ? '#EEF8F1' : '#FFF4F2') + ';color:' + (isBan ? '#1D4536' : '#B83A2D') + ';border-radius:9px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">' + (isBan ? '恢复正常' : '封禁账号') + '</button>' +
           '</div>' +
           '<div class="fam-box">' +
-            '<div class="fam-title">👨‍👩‍👧‍👦 名下已绑定家人/设备（共 ' + fam.length + ' 位）</div>' +
+            '<div class="fam-title">👨‍👩‍👧‍👦 名下已绑定家人/设备（' + fam.length + ' / ' + maxFamilyLimit + ' 台）</div>' +
             (fam.length
               ? fam.map((f, i) => '<div class="fam-row"><span>└ 成员 ' + (i + 1) + '：<b>' + escHtml(f.name) + '</b> <small style="color:var(--muted);">(' + escHtml(f.deviceType || '') + ')</small></span><span style="color:var(--muted);font-size:11px;">' + escHtml(f.joinedAt) + '</span></div>').join('')
               : '<div style="font-size:12px;color:var(--muted);">暂未绑定共享家人或设备</div>') +
           '</div>' +
         '</div>';
       }).join('');
+
+      grid.querySelectorAll('.ban-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const code = btn.getAttribute('data-code');
+          const curBan = btn.getAttribute('data-ban') === '1';
+          const nick = btn.getAttribute('data-nick') || code;
+          const actTxt = curBan ? '恢复' : '封禁';
+          if (!confirm(`确定${actTxt}主账号「${nick}」(${code}) 吗？\n${curBan ? '恢复后该主账号及家人可继续正常使用。' : '封禁后该主账号及名下所有共享设备将立即失效！'}`)) return;
+          btn.disabled = true;
+          try {
+            const r = await fetch(API_BASE + '/api/members', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'admin_toggle_ban', adminKey, inviteCode: code, banned: !curBan })
+            });
+            const d = await r.json();
+            if (d.ok) {
+              toast(`已${actTxt}「${nick}」`);
+              await fetchMembers(true);
+            } else {
+              toast(d.message || '操作失败');
+              btn.disabled = false;
+            }
+          } catch {
+            toast('网络异常，请重试');
+            btn.disabled = false;
+          }
+        });
+      });
     }
 
     async function fetchMembers(silent = false) {
@@ -223,10 +288,13 @@
         const d = await r.json();
         if (!d.ok) { setSync(d.message || '同步失败', true); return false; }
         allOwners = d.owners || [];
+        currentGateKey = d.gateKey || '';
+        maxFamilyLimit = Number(d.maxFamily || 6);
         document.getElementById('kpiOwners').textContent = String(d.stats?.ownerCount || 0);
         document.getElementById('kpiFamily').textContent = String(d.stats?.familyCount || 0);
         document.getElementById('kpiTotal').textContent = String(d.stats?.totalUsers || 0);
         setSync('Upstash 云端实时同步 · ' + nowHMS());
+        renderGateUI();
         renderMembers();
         return true;
       } catch {
@@ -271,6 +339,8 @@
           try { localStorage.setItem(KEY_STORE, k); } catch {}
         }
         allOwners = d.owners || [];
+        currentGateKey = d.gateKey || '';
+        maxFamilyLimit = Number(d.maxFamily || 6);
         document.getElementById('kpiOwners').textContent = String(d.stats?.ownerCount || 0);
         document.getElementById('kpiFamily').textContent = String(d.stats?.familyCount || 0);
         document.getElementById('kpiTotal').textContent = String(d.stats?.totalUsers || 0);
@@ -278,6 +348,7 @@
         lockScreen.classList.add('hidden');
         appShell.classList.remove('hidden');
         setSync('Upstash 云端实时同步 · ' + nowHMS());
+        renderGateUI();
         renderMembers();
       } catch {
         lockErr.textContent = '连接云端失败，请确认已完成新版 ZIP 部署并检查网络';
@@ -287,6 +358,39 @@
     document.getElementById('unlockBtn').addEventListener('click', () => tryLogin(keyInput.value));
     keyInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(keyInput.value); });
     document.getElementById('memberSearch').addEventListener('input', renderMembers);
+
+    document.getElementById('saveGateBtn')?.addEventListener('click', async () => {
+      const nextVal = (document.getElementById('gateInput').value || '').trim();
+      try {
+        const r = await fetch(API_BASE + '/api/members', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'admin_set_gate', adminKey, gateKey: nextVal })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          currentGateKey = d.gateKey || '';
+          renderGateUI();
+          toast(currentGateKey ? `防盗链暗号已更新为 ${currentGateKey}！记得更新自动发货链接～` : '已关闭防盗链暗号，恢复直接访问开通');
+        } else {
+          toast(d.message || '保存失败');
+        }
+      } catch {
+        toast('网络异常，请重试');
+      }
+    });
+
+    document.getElementById('copyGateUrlBtn')?.addEventListener('click', async () => {
+      const link = currentGateKey
+        ? `https://book.fangyuart.top/vip-garden.html?k=${encodeURIComponent(currentGateKey)}`
+        : 'https://book.fangyuart.top/vip-garden.html';
+      try {
+        await navigator.clipboard.writeText(link);
+        toast('已复制最新发货链接：' + link);
+      } catch {
+        prompt('请复制最新发货链接：', link);
+      }
+    });
     document.getElementById('logoutBtn').addEventListener('click', () => {
       localStorage.removeItem(KEY_STORE);
       adminKey = ''; keyInput.value = '';

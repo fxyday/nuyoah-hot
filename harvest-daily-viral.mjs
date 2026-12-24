@@ -28,7 +28,7 @@ const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意�
 const SAFE_LIFE_TRAVEL_RE = /高铁|火车|春运|高速|自驾|地铁|航班|机场|景区|古镇|滑雪场|冰雪大世界|公园|博物馆|旅游|出游|徒步|露营|骑行|取暖|地暖|暖气|电费|水费|燃气|物业|快递|外卖|家电|空调|冰箱|洗衣机|油烟机|净水器|扫地机|羽绒服|保暖|除湿|除霜|防冻|元旦|跨年|春节|年货|腊八|故宫|西湖|长白山|尔滨|哈尔滨冰雪|黄山|泰山|三亚|大理|丽江|成都|重庆|西安|杭州|苏州|青岛|厦门|美食|家常菜|做饭|炖汤|面条|饺子|水果|菜市场|超市|省钱|收纳|装修|租房|买菜|农贸|农村|老家|种菜|种地|果园|大棚|养花|绿植|宠物|猫咪|狗狗|猫狗|科普|冷知识|养生|泡脚|睡眠|散步|跑步|锻炼|健身|阅读|书单|职场|面试|效率|习惯|育儿|亲子|家长|老人|养老生活|邻里|生活常识|实用技巧|避坑|体验|实测|攻略|历史|古人|文物|考古|故居|民俗|非遗|动物|自然|地理|海洋|森林|山峰|桥梁|工程|建筑|大学|读书|学习|记忆/;
 const SAFE_TECH_AUTO_RE = /华为|小米|苹果|iPhone|iPad|Mac|鸿蒙|安卓|OPPO|vivo|荣耀|三星|手机|电脑|笔记本|平板|耳机|手表|芯片|处理器|显卡|内存|硬盘|固态|人工智能|AI|大模型|机器人|新能源|电动车|电车|混动|插混|增程|油车|汽车|SUV|轿车|比亚迪|特斯拉|理想|蔚来|小鹏|问界|小米汽车|吉利|奇瑞|长城|丰田|大众|奔驰|宝马|充电桩|快充|续航|电池|固态电池|智驾|自动驾驶|车机|轮胎|保养|油耗|高铁技术|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|探测器|登月|天文|流星雨|日食|月食|望远镜|无人机|单反|相机|摄影|路由器|宽带|WiFi|数码|测评|评测|开箱|升级|系统更新|软件|办公技巧/;
 // Strictly allow ONLY weather forecast & sports events; HARD-BLOCK all political/policy/legal/sensitive/financial/gossip content!
-const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人大|中央|省委|市委|厅长|局长|市长|省长|县长|书记|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪|违法|外交|外交部|使馆|中方|美方|对华|出口管制|管制|禁令|封锁|全票通过|国会|参议院|众议院|白宫|五角大楼|反制|地缘|特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|温压弹|齐射|炮击|坦克|轰炸|前线|战场|火炮|防空|战事|袭击|历史观|火箭军|军队|军演|开战|干掉|航母|导弹|战机|核武|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|韩国总统|日本自卫队|高市|日官员|菲律宾|南海|台海|台湾|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉|维和|联合国|北约|欧盟|关税|制裁|贸易战|换届|监狱|坐牢|刑拘|洗钱|诈骗|电诈|报警|警方|公安局|检察院|法院|起诉|判刑|断骨|针头|阻断药|问题猪肉|12345|公转私|医保|社保|养老金|延迟退休|房贷|房价|楼市|以旧换新|存款|银行|储户|利率|车船税|股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|霍震霆|霍启刚|郭晶晶|游戏|手游|王者荣耀|原神|穿搭推荐|星座|运势|算命|彩票|双色球|冷链|产业园|招商引资|签约仪式|入驻|晶圆|稀土|GDP|毕业生|失业率|常住人口|氨氯地平|降压药|吃药|乱象|曝光|黑幕|坑人|骗局|宰客|造假|维权|投诉|\d{3,}度高温/;
+const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人大|中央|省委|市委|厅长|局长|市长|省长|县长|书记|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪|违法|外交|外交部|使馆|中方|美方|对华|出口管制|管制|禁令|封锁|全票通过|国会|参议院|众议院|白宫|五角大楼|反制|地缘|特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|温压弹|齐射|炮击|坦克|轰炸|前线|战场|火炮|防空|战事|袭击|历史观|火箭军|军队|军演|开战|干掉|航母|导弹|战机|核武|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|韩国总统|日本自卫队|高市|日官员|菲律宾|南海|台海|台湾|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉|维和|联合国|北约|欧盟|关税|制裁|贸易战|换届|监狱|坐牢|刑拘|洗钱|诈骗|电诈|报警|警方|公安局|检察院|法院|起诉|判刑|断骨|针头|阻断药|问题猪肉|12345|公转私|医保|社保|养老金|延迟退休|房贷|房价|楼市|以旧换新|存款|银行|储户|利率|车船税|股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|霍震霆|霍启刚|郭晶晶|谢霆锋|刘德华|张雪峰|下葬|葬礼|遗嘱|前妻|前夫|豪门|网红|主播|演唱会|厚底鞋|恋情|分手|复合|去世|悼念|遗体|游戏|手游|王者荣耀|原神|穿搭推荐|星座|运势|算命|彩票|双色球|冷链|产业园|招商引资|签约仪式|入驻|晶圆|稀土|GDP|毕业生|失业率|常住人口|氨氯地平|降压药|吃药|乱象|曝光|黑幕|坑人|骗局|宰客|造假|维权|投诉|\d{3,}度高温/;
 const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|作品声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究|\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})[:：]?/;
 // Strictly exclude official news agencies, state/local media, newspapers, TV/radio, government & institutional blue-V accounts
 // Only harvest from personal creator accounts (个人号) to avoid official media copyright/originality flags on 100% first-publish!
@@ -556,7 +556,12 @@ function buildExtraVerticalContent(item, cleanBaseBody, topicTag, batchUsedOpene
   }
   if (!titles.length) {
     const cleanSrc = trimToTitleLen(srcTitle.replace(/[!！]/g, '，'), 29);
-    titles.push(isValidCompleteTitle(cleanSrc) ? cleanSrc : `${tagLabel}引发全网热议，实用细节与变化趋势梳理`);
+    if (isValidCompleteTitle(cleanSrc)) {
+      titles.push(cleanSrc);
+    } else {
+      // NEVER fabricate a generic placeholder title like "出行生活引发全网热议..." — skip cleanly instead!
+      return null;
+    }
   }
 
   const paras = splitToAtLeastThreeParas(
@@ -1444,7 +1449,17 @@ async function main() {
         if (u && u.startsWith('http')) imgs.push(u);
       }
 
-      const vertical = isWeatherMatch ? 'weather' : (isSafeSportsMatch ? 'sports' : (isSafeLifeTravel ? 'life_travel' : 'tech_auto'));
+      function classifyFineVertical(t, isW, isSp, isTechFlag) {
+        if (isW) return 'weather';
+        if (isSp) return 'sports';
+        if (/比亚迪|特斯拉|新能源|电动车|电车|油车|日系|丰田|本田|日产|奔驰|宝马|大众|吉利|奇瑞|小米汽车|理想|蔚来|小鹏|问界|固态电池|闪充|充电桩|续航|轮胎|油耗|智驾|自动驾驶|高速|自驾|高铁|火车|春运/.test(t)) return 'auto';
+        if (isTechFlag || /华为|小米|红米|Note|苹果|iPhone|鸿蒙|手机|电脑|芯片|人工智能|AI|大模型|机器人|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|无人机|相机|路由器|宽带|数码|测评|评测/i.test(t)) return 'tech';
+        if (/糖尿病|洗澡|水温|养生|泡脚|睡眠|失眠|血压|血糖|心脏|体检|锻炼|散步|饮食|长寿|补钙|医生科普|健康/.test(t)) return 'health_well';
+        if (/公交|旅游|景区|古镇|滑雪|公园|博物馆|出游|徒步|美食|家常菜|炖汤|面条|饺子|水果|餐馆|打卡|攻略|故宫|西湖|哈尔滨|三亚/.test(t)) return 'travel_food';
+        if (/生猪|猪肉|农村|老家|种菜|种地|果园|大棚|农贸|历史|古人|文物|考古|故居|非遗|民俗|动物|自然|地理|科普|冷知识/.test(t)) return 'culture_rural';
+        return 'life_home';
+      }
+      const vertical = classifyFineVertical(title, isWeatherMatch, isSafeSportsMatch, isSafeTechAuto);
       const targetMap = isWeatherMatch ? byId : (isSafeSportsMatch ? sportsById : extraHotById);
       const prev = targetMap.get(id);
       if (!prev || readCount > prev.readCount || showCount > prev.showCount) {
@@ -1937,6 +1952,18 @@ async function main() {
       } else {
         const accRemain = new Map(perAccQuotas.map(x => [x.acc.id, x.quota]));
         const accProvsUsed = new Map(activeAccounts.map(a => [a.id, new Set(todayPendingProvByAcc[a.id] || [])]));
+        const accVertCounts = new Map(activeAccounts.map(a => [a.id, new Map()]));
+        const recordAccVert = (accId, vKey) => {
+          if (!accVertCounts.has(accId)) accVertCounts.set(accId, new Map());
+          const m = accVertCounts.get(accId);
+          m.set(vKey, (m.get(vKey) || 0) + 1);
+        };
+        // Seed accVertCounts from today's already-drafted articles so multi-slot harvests maintain full-day vertical spread!
+        for (const exA of existingArticles) {
+          if (String(exA.createdAt || '').startsWith(now.dateStr) && exA.reviewStatus !== 'rejected' && exA.targetAccountId && accVertCounts.has(exA.targetAccountId)) {
+            recordAccVert(exA.targetAccountId, exA.vertical || 'weather');
+          }
+        }
 
         const calcAccountFitScore = (c, acc) => {
           const accProfile = learningProfiles[acc.id] || null;
@@ -1954,17 +1981,22 @@ async function main() {
           if (lastHotTopics.has('预警寒潮') && /预警|寒潮|大风/.test(hay)) bonus += 12000000;
           if (lastHotTopics.has('强降温') && /降温|冷空气|零下|跌至|℃/.test(hay)) bonus += 9000000;
           if (lastHotTopics.has('高热体育') && c.isSportsFallback) bonus += 12000000;
-          // Continuous Per-Account Vertical Affinity Learning: auto-tilt each account toward its proven winning vertical(s)!
+          // Continuous Per-Account 8-Vertical Exploration & Exploitation Learning:
+          // Actively tests under-tested verticals (exploreVerticals) while scaling proven winners (exploitVerticals) and pausing weak lanes!
           const cVert = c.vertical || (c.isSportsFallback ? 'sports' : 'weather');
-          const winVerts = (accProfile && Array.isArray(accProfile.winningVerticals)) ? accProfile.winningVerticals : [];
-          if (winVerts[0] === cVert) bonus += 35000000;
-          else if (winVerts[1] === cVert) bonus += 18000000;
-          const vPerf = (accProfile && Array.isArray(accProfile.verticalPerformance))
-            ? accProfile.verticalPerformance.find(v => v.vertical === cVert)
-            : null;
-          if (vPerf && vPerf.count >= 5 && vPerf.reads === 0 && vPerf.impressions < 10) {
-            bonus -= 12000000; // Gently de-prioritize a vertical that repeatedly produced 0 impressions on THIS account
-          }
+          const strat = (accProfile && accProfile.searchStrategy) || null;
+          const exploitV = (strat && Array.isArray(strat.exploitVerticals)) ? strat.exploitVerticals : ((accProfile && Array.isArray(accProfile.winningVerticals)) ? accProfile.winningVerticals : []);
+          const exploreV = (strat && Array.isArray(strat.exploreVerticals)) ? strat.exploreVerticals : [];
+          const depriV = (strat && Array.isArray(strat.deprioritizeVerticals)) ? strat.deprioritizeVerticals : [];
+          if (exploitV[0] === cVert) bonus += 38000000;
+          else if (exploitV.includes(cVert)) bonus += 24000000;
+          else if (exploreV.includes(cVert)) bonus += 28000000; // Strong boost to test untested/low-sample verticals every day!
+          if (depriV.includes(cVert)) bonus -= 25000000;
+          // Per-account daily vertical diversity cap (prevents putting all 10 articles in 1 vertical while exploring!)
+          const maxPerVert = Number(strat?.maxPerVerticalPerDay || 3);
+          const alreadyInVert = (accVertCounts.get(acc.id)?.get(cVert)) || 0;
+          if (alreadyInVert >= maxPerVert) bonus -= 90000000; // Strong push toward testing other verticals first!
+          else if (alreadyInVert === 0) bonus += 15000000; // Bonus for covering a fresh vertical today!
           // Title gene fit from single-account learning profile
           bonus += scoreTitleForAccountLearning(c.title || '', accProfile) * 250000;
           return c.viralScore + bonus;
@@ -2013,6 +2045,7 @@ async function main() {
           pickedIds.add(c.id);
           selectedTitles.push(c.title);
           if (c.province !== '全国') accProvsUsed.get(bestAcc.id).add(c.province);
+          recordAccVert(bestAcc.id, 'weather');
           accRemain.set(bestAcc.id, (accRemain.get(bestAcc.id) || 1) - 1);
           selectedAssignments.push({ item: c, accs: [bestAcc] });
         }
@@ -2181,10 +2214,13 @@ async function main() {
             for (const { acc } of sportsEligibleQuotas) {
               const rem = accRemain.get(acc.id) || 0;
               if (rem <= 0) continue;
+              const maxSpToday = Number(learningProfiles[acc.id]?.searchStrategy?.maxPerVerticalPerDay || 3);
+              if ((accVertCounts.get(acc.id)?.get('sports') || 0) >= maxSpToday) continue;
               const chosen = pickBestForAcc(acc, false, enrichedSports);
               if (!chosen) continue;
               pickedIds.add(chosen.id);
               selectedTitles.push(chosen.title);
+              recordAccVert(acc.id, 'sports');
               accRemain.set(acc.id, rem - 1);
               selectedAssignments.push({ item: chosen, accs: [acc] });
               spProgress = true;
@@ -2195,15 +2231,21 @@ async function main() {
         // Phase B2 (Plan B Vertical Safe Hot Topics: life_travel & tech_auto >= 5,000 TRUE reads, 100% personal users ONLY!)
         const deficitAfterSports = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
         if (allowExtraVerticalHot && deficitAfterSports > 0) {
-          // Active MS4w personal-creator discovery for life_travel & tech_auto when existing pool is low!
+          // Adaptive Multi-Vertical Search Queries fed directly from per-article auto-review (`searchStrategy.recommendedQueries`)!
           const curExtraCnt = [...extraHotById.values()].filter(x => x.readCount >= Math.max(5000, minReadCount) && !usedOriginIds.has(x.id) && !usedOriginUrls.has(x.url)).length;
           if (curExtraCnt < deficitAfterSports + 16) {
-            const extraQueries = [
-              '高速 自驾 返乡 出行', '高铁 购票 春运 提醒', '新能源 冬季 续航 实测',
-              '国产 手机 评测 体验', '取暖 省电 冬季 居家', '景区 旅游 避坑 体验',
-              '冬天 家常菜 炖汤 做法', '家电 省电 实用 技巧', '比亚迪 小米汽车 实测',
-              '冬季 养生 泡脚 睡眠', '农村 老家 变化 生活', '实用 生活常识 经验'
+            const learnedQueries = [];
+            for (const { acc } of perAccQuotas) {
+              const rqs = learningProfiles[acc.id]?.searchStrategy?.recommendedQueries || [];
+              for (const q of rqs) if (q && !learnedQueries.includes(q)) learnedQueries.push(q);
+            }
+            const baseExtraQueries = [
+              '高速 自驾 返乡 出行', '比亚迪 特斯拉 新能源 实测', '油车 电车 对比 养车',
+              '华为 小米 手机 评测 体验', '冬季 旅游 景区 攻略', '冬天 家常菜 炖汤 做法',
+              '取暖 省电 冬季 居家 技巧', '冬天 养生 洗澡 睡眠 科普', '农村 老家 农产品 变化',
+              '历史 考古 文物 趣味 故事', '家电 省电 实用 技巧', '自然 地理 科普 冷知识'
             ];
+            const extraQueries = [...new Set([...learnedQueries, ...baseExtraQueries])].slice(0, 14);
             const extraToks = new Set();
             const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage(), ctx.newPage()]);
             let eqIdx = 0;
@@ -2276,7 +2318,15 @@ async function main() {
               const detail = exDetailMap.get(cand.url) || { text: '', imgs: [] };
               if (!detail.text || detail.text.length < 220) continue;
               if (NOISE_RE.test(detail.text.slice(0, 600)) || SPORTS_RE.test(detail.text.slice(0, 400))) continue;
-              const vTag = cand.vertical === 'tech_auto' ? '科技汽车' : '出行生活';
+              const V_TAG_MAP = {
+                auto: '汽车出行',
+                tech: '数码科技',
+                travel_food: '文旅美食',
+                life_home: '居家生活',
+                health_well: '健康科普',
+                culture_rural: '人文三农',
+              };
+              const vTag = V_TAG_MAP[cand.vertical] || '生活热点';
               const body = buildFaithfulBodyFromSource(detail.text, cand.title, cand.source, '全国');
               if (!body) continue;
               const allImgUrls = [...new Set([...(detail.imgs || []), ...(cand.images || [])])];
@@ -2299,12 +2349,16 @@ async function main() {
             for (const { acc } of perAccQuotas) {
               const rem = accRemain.get(acc.id) || 0;
               if (rem <= 0) continue;
-              const accVerts = Array.isArray(acc.verticals) ? acc.verticals : ['weather', 'life_travel', 'tech_auto'];
-              const matchingPool = enrichedExtra.filter(c => accVerts.includes(c.vertical));
+              const accVerts = Array.isArray(acc.verticals) ? acc.verticals : ['weather', 'auto', 'tech', 'travel_food', 'life_home', 'health_well', 'culture_rural'];
+              const allowsVert = (v) => accVerts.includes(v)
+                || (accVerts.includes('life_travel') && ['travel_food', 'life_home', 'health_well', 'culture_rural'].includes(v))
+                || (accVerts.includes('tech_auto') && ['auto', 'tech'].includes(v));
+              const matchingPool = enrichedExtra.filter(c => allowsVert(c.vertical));
               const chosen = pickBestForAcc(acc, false, matchingPool);
               if (!chosen) continue;
               pickedIds.add(chosen.id);
               selectedTitles.push(chosen.title);
+              recordAccVert(acc.id, chosen.vertical || 'life_home');
               accRemain.set(acc.id, rem - 1);
               selectedAssignments.push({ item: chosen, accs: [acc] });
               exProgress = true;
@@ -2387,6 +2441,10 @@ async function main() {
           rewriteVersions = sp.rewriteVersions;
         } else if (item.isExtraVerticalHot) {
           const ex = buildExtraVerticalContent(item, cleanBaseBody, item.topicTag, batchUsedOpeners, batchUsedTitles);
+          if (!ex) {
+            if (!dryRun && fs.existsSync(baseImgDir)) { try { fs.rmSync(baseImgDir, { recursive: true, force: true }); } catch {} }
+            continue;
+          }
           rewriteVersions = ex.rewriteVersions;
         } else {
           const editionTitleSets = buildEditionTitlePool(item, cleanBaseBody, item.province, item.topicTag, batchUsedOpeners, batchUsedTitles);

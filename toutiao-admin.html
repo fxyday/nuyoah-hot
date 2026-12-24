@@ -1753,12 +1753,44 @@
               return '<span class="badge blue" style="margin:2px 3px 2px 0;font-size:10px;">' + escapeHtml(p.province) + '</span>';
             }).join('')
           : '';
-        var vertHtml = (prof.verticalPerformance && prof.verticalPerformance.length)
-          ? '<div style="margin-top:4px;font-size:10.5px;color:#334155;">🎯 <b>赛道适配实测：</b>' + prof.verticalPerformance.slice(0, 3).map(function (v) {
-              var cls = (v.reads > 0 || v.impressions >= 30) ? 'ok' : 'wait';
-              return '<span class="badge ' + cls + '" style="margin:2px 3px 2px 0;font-size:10px;">' + escapeHtml(v.label) + ' ' + v.count + '篇/' + fmtNum(v.reads) + '读/' + fmtNum(v.impressions) + '展</span>';
-            }).join('') + '</div>'
-          : '';
+        var vertHtml = '';
+        if (prof.verticalTestMatrix && prof.verticalTestMatrix.length) {
+          var planTxt = (prof.searchStrategy && prof.searchStrategy.dailyTestPlan) ? prof.searchStrategy.dailyTestPlan : '';
+          var qList = (prof.searchStrategy && Array.isArray(prof.searchStrategy.recommendedQueries)) ? prof.searchStrategy.recommendedQueries.slice(0, 4).join(' / ') : '';
+          vertHtml = '<div style="margin-top:6px;padding:7px 8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:10.5px;">' +
+            '<div style="font-weight:800;color:#1e293b;margin-bottom:4px;">🧪 8赛道每日适配测试矩阵</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:4px;">' +
+              prof.verticalTestMatrix.map(function (v) {
+                var cls = v.status === 'PROVEN_WINNER' ? 'ok' : (v.status === 'PROMISING' ? 'blue' : (v.status === 'NEED_TEST' ? 'wait' : 'warn'));
+                return '<span class="badge ' + cls + '" style="font-size:10px;padding:2px 6px;">' + escapeHtml(v.label + ' ' + v.statusLabel + ' · ' + v.count + '篇/' + fmtNum(v.reads) + '读/' + fmtNum(v.impressions) + '展') + '</span>';
+              }).join('') +
+            '</div>' +
+            (planTxt ? ('<div style="margin-top:5px;color:#334155;line-height:1.45;">📌 <b>下轮轮测策略：</b>' + escapeHtml(planTxt) + '</div>') : '') +
+            (qList ? ('<div style="margin-top:3px;color:#64748b;">🔎 自动优化搜词：' + escapeHtml(qList) + '</div>') : '') +
+          '</div>';
+        } else if (prof.verticalPerformance && prof.verticalPerformance.length) {
+          vertHtml = '<div style="margin-top:4px;font-size:10.5px;color:#334155;">🎯 <b>赛道适配实测：</b>' + prof.verticalPerformance.slice(0, 3).map(function (v) {
+            var cls = (v.reads > 0 || v.impressions >= 30) ? 'ok' : 'wait';
+            return '<span class="badge ' + cls + '" style="margin:2px 3px 2px 0;font-size:10px;">' + escapeHtml(v.label) + ' ' + v.count + '篇/' + fmtNum(v.reads) + '读/' + fmtNum(v.impressions) + '展</span>';
+          }).join('') + '</div>';
+        }
+        if (prof.articleReviews && prof.articleReviews.length) {
+          vertHtml += '<div style="margin-top:6px;padding:7px 8px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;font-size:10.5px;">' +
+            '<div style="font-weight:800;color:#1e293b;margin-bottom:4px;">📋 逐条自动复盘明细（最近 ' + Math.min(8, prof.articleReviews.length) + ' 篇 · 每30分自动更新）</div>' +
+            prof.articleReviews.slice(0, 8).map(function (ar) {
+              var gCls = (ar.grade === 'S' || ar.grade === 'A') ? 'ok' : (ar.grade === 'B' ? 'blue' : (ar.grade === 'PENDING' ? 'wait' : 'warn'));
+              return '<div style="padding:5px 0;border-top:1px dashed #e2e8f0;">' +
+                '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">' +
+                  '<span class="badge ' + gCls + '" style="font-size:9.5px;padding:1px 5px;">' + escapeHtml(ar.gradeLabel) + '</span>' +
+                  '<span class="badge blue" style="font-size:9.5px;padding:1px 5px;">' + escapeHtml(ar.verticalLabel) + '</span>' +
+                  '<span style="color:#475569;font-size:10px;">' + escapeHtml(ar.date.slice(5) + ' ' + ar.time) + ' · <b>' + fmtNum(ar.reads) + '读/' + fmtNum(ar.realImpressions) + '展</b>' + (ar.ctr ? (' · CTR ' + ar.ctr + '%') : '') + '</span>' +
+                '</div>' +
+                '<div style="font-weight:700;color:#0f172a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(ar.title) + '</div>' +
+                '<div style="color:#64748b;font-size:10px;margin-top:1px;">↳ ' + escapeHtml(ar.searchAdjust) + '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+        }
 
         var winListHtml = (prof.topWinnerSamples && prof.topWinnerSamples.length)
           ? prof.topWinnerSamples.slice(0, 2).map(function (w) {

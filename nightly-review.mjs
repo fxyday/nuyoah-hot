@@ -111,87 +111,285 @@ function extractTitleFeatures(title) {
 
 const TEMPLATE_TITLE_PENALTY_RE = /刚翻完|翻完.{1,6}预报|身边在.{1,6}的朋友留神|冷暖切换很快|早做准备$|气温明显走低|少受罪$|别大意$/;
 
+const VERTICAL_DEFS = {
+  weather: {
+    label: '天气实况',
+    queries: ['今天 天气预报 降温', '强冷空气 降温 雨雪 天气'],
+  },
+  sports: {
+    label: '体育赛事',
+    queries: ['NBA 常规赛 战报', 'CBA 常规赛 战报', '国乒 孙颖莎 王楚钦 比赛'],
+  },
+  auto: {
+    label: '汽车出行',
+    queries: ['比亚迪 特斯拉 新能源 实测', '油车 电车 对比 养车 轮胎', '高速 自驾 高铁 春运 出行'],
+  },
+  tech: {
+    label: '数码科技',
+    queries: ['华为 小米 苹果 手机 实测', '人工智能 机器人 家电 测评', '航天 空间站 科技 新突破'],
+  },
+  travel_food: {
+    label: '文旅美食',
+    queries: ['冬季 旅游 景区 城市 攻略', '冬天 家常菜 炖汤 美食 做法', '古镇 滑雪 公园 打卡 体验'],
+  },
+  life_home: {
+    label: '居家生活',
+    queries: ['冬天 取暖 省电 家电 技巧', '生活常识 省钱 居家 收纳', '买菜 超市 实用 避坑 经验'],
+  },
+  health_well: {
+    label: '健康科普',
+    queries: ['冬天 养生 洗澡 睡眠 科普', '中老年 散步 锻炼 饮食 习惯', '冬季 保暖 泡脚 健康 提醒'],
+  },
+  culture_rural: {
+    label: '人文三农',
+    queries: ['农村 老家 生猪 农产品 变化', '历史 考古 文物 趣味 故事', '自然 地理 动物 科普 冷知识'],
+  },
+};
+
+const ALL_VERTICAL_KEYS = Object.keys(VERTICAL_DEFS);
+
 function classifyArticleVertical(title) {
   const t = String(title || '');
-  if (/NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|国足|国乒|乒乓|全锦赛|WTT|女排|男篮|羽毛球|网球|斯诺克|丁俊晖|蒯曼|孙颖莎|王楚钦|樊振东|詹姆斯|库里|东契奇|湖人|勇士|火箭|山东男篮|广东男篮/i.test(t)) {
+  if (/NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|国足|国乒|乒乓|全锦赛|WTT|女排|男篮|羽毛球|网球|斯诺克|丁俊晖|蒯曼|孙颖莎|王楚钦|樊振东|詹姆斯|库里|东契奇|文班|兰德尔|湖人|勇士|火箭队|76人|骑士|奇才|C罗|梅西|山东男篮|广东男篮/i.test(t)) {
     return 'sports';
   }
   if (/天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|降雨|降雪|大风|阵风|零下|℃|预警|气象|霜冻|湿冷|回暖|积雪|气温|晴冷|辐射降温/.test(t)) {
     return 'weather';
   }
-  if (/华为|小米|苹果|iPhone|鸿蒙|手机|电脑|芯片|人工智能|AI|大模型|机器人|新能源|电动车|固态电池|充电桩|续航|智驾|自动驾驶|航天|空间站|卫星|无人机|相机|宽带/i.test(t)) {
-    return 'tech_auto';
+  if (/比亚迪|特斯拉|新能源|电动车|电车|油车|日系|丰田|本田|日产|奔驰|宝马|大众|吉利|奇瑞|小米汽车|理想|蔚来|小鹏|问界|固态电池|闪充|充电桩|续航|轮胎|油耗|智驾|自动驾驶|高速|自驾|高铁|火车|春运/.test(t)) {
+    return 'auto';
   }
-  return 'life_travel';
+  if (/华为|小米|红米|Note|苹果|iPhone|鸿蒙|手机|电脑|芯片|人工智能|AI|大模型|机器人|航天|空间站|卫星|火箭发射|无人机|相机|路由器|宽带|数码|测评|评测/i.test(t)) {
+    return 'tech';
+  }
+  if (/糖尿病|洗澡|水温|养生|泡脚|睡眠|失眠|血压|血糖|心脏|体检|锻炼|散步|饮食|长寿|补钙|医生科普|健康/.test(t)) {
+    return 'health_well';
+  }
+  if (/公交|旅游|景区|古镇|滑雪|公园|博物馆|出游|徒步|美食|家常菜|炖汤|面条|饺子|水果|餐馆|打卡|攻略|故宫|西湖|哈尔滨|三亚|上海人/.test(t)) {
+    return 'travel_food';
+  }
+  if (/生猪|猪肉|农村|老家|种菜|种地|果园|大棚|农贸|历史|古人|文物|考古|故居|非遗|民俗|动物|自然|地理|科普|冷知识/.test(t)) {
+    return 'culture_rural';
+  }
+  return 'life_home';
 }
 
-const VERTICAL_LABELS = {
-  weather: '天气实况',
-  sports: '体育赛事',
-  tech_auto: '科技汽车',
-  life_travel: '出行生活',
-};
+const VERTICAL_LABELS = Object.fromEntries(Object.entries(VERTICAL_DEFS).map(([k, v]) => [k, v.label]));
 
-// STRICTLY PER-ACCOUNT SELF-LEARNING ENGINE (learns ONLY from THIS single account's own 7-day winners, verticals & errors!)
-function buildSingleAccountLearningProfile(acc, targetDate) {
+// Per-article automatic post-publish review (evaluates EVERY single published article individually!)
+function buildPerArticleReviews(acc, targetDate) {
+  const dailyMap = acc.daily || {};
+  const dates3d = Object.keys(dailyMap).sort().reverse().slice(0, 3);
+  const nowBjMs = Date.now() + 8 * 3600 * 1000;
+  const reviews = [];
+
+  for (const dt of dates3d) {
+    const dayArts = dailyMap[dt]?.articles || [];
+    const dayReal = calcRealImpressionsForDay(dayArts);
+    for (const a of dayArts) {
+      const imp = Number(a.impressions || 0);
+      const reads = Number(a.reads || 0);
+      const isGhost = dayReal.ghostDetected && reads === 0 && imp === dayReal.ghostValue;
+      const realImp = isGhost ? 0 : imp;
+      const ctr = realImp > 0 ? round2((reads / realImp) * 100) : 0;
+      const vKey = classifyArticleVertical(a.title);
+      const vLabel = VERTICAL_LABELS[vKey] || vKey;
+      const pubTimeStr = a.time ? `${dt}T${a.time}:00Z` : `${dt}T12:00:00Z`;
+      const pubMs = Date.parse(pubTimeStr);
+      const ageHours = Number.isFinite(pubMs) ? round1(Math.max(0, (nowBjMs - pubMs) / 3600000)) : 24;
+
+      let grade = 'C';
+      let gradeLabel = '⚪ 弱冷启';
+      let diagnosis = '';
+      let searchAdjust = '';
+
+      if (dt === targetDate && ageHours < 0.75 && realImp === 0 && reads === 0) {
+        grade = 'PENDING';
+        gradeLabel = '🕒 刚发待推';
+        diagnosis = `发布仅 ${Math.round(ageHours * 60)} 分钟，尚在冷启动索引期`;
+        searchAdjust = '继续观察 1~3 小时再定级';
+      } else if (reads >= 500 || realImp >= 8000) {
+        grade = 'S';
+        gradeLabel = '🏆 S级爆款';
+        diagnosis = `【${vLabel}】强势破圈（${reads}读/${realImp}展，CTR ${ctr}%），精准击中本号推荐人群`;
+        searchAdjust = `大幅加权「${vLabel}」并复刻同结构标题与高热关键词`;
+      } else if (reads >= 25 || realImp >= 400) {
+        grade = 'A';
+        gradeLabel = '✅ A级起量';
+        diagnosis = `【${vLabel}】有效进入推荐池（${reads}读/${realImp}展，CTR ${ctr}%），具备放大潜力`;
+        searchAdjust = `下轮继续加码「${vLabel}」，强化具体数字/反差对比标题提升CTR`;
+      } else if (reads >= 2 || realImp >= 80) {
+        grade = 'B';
+        gradeLabel = '🟡 B级破冰';
+        diagnosis = `【${vLabel}】拿到冷启动真展现（${reads}读/${realImp}展，CTR ${ctr}%），${ctr < 3 ? '但点击率偏低需优化标题钩子与首图' : '转化正常继续加测'}`;
+        searchAdjust = ctr < 3 ? `保留「${vLabel}」测试，优先找更有悬念/具体数据的个人爆文` : `继续在「${vLabel}」放量验证稳定性`;
+      } else if (realImp > 0) {
+        grade = 'C';
+        gradeLabel = '⚪ C级低展';
+        diagnosis = `【${vLabel}】仅获 ${realImp} 展现 / ${reads} 读，题材吸引力或首图辨识度偏弱`;
+        searchAdjust = `「${vLabel}」若连续 3 篇低展则自动降权，切换其他待测赛道`;
+      } else {
+        grade = 'D';
+        gradeLabel = isGhost ? '👻 D级幽灵假展' : '❌ D级0展现';
+        diagnosis = isGhost
+          ? `【${vLabel}】停留在 ${imp} 主页被动幽灵计数（0真推荐）`
+          : `【${vLabel}】发布 ${ageHours}h 仍 0 展现，未通过冷启动审核或赛道与账号标签不匹配`;
+        searchAdjust = `降低此类泛泛题材权重，改用高热度（≥1万读）差异化新赛道测试`;
+      }
+
+      reviews.push({
+        date: dt,
+        time: a.time || '',
+        title: a.title || '',
+        vertical: vKey,
+        verticalLabel: vLabel,
+        reads,
+        rawImpressions: imp,
+        realImpressions: realImp,
+        ctr,
+        ageHours,
+        grade,
+        gradeLabel,
+        diagnosis,
+        searchAdjust,
+      });
+    }
+  }
+  return reviews.slice(0, 30);
+}
+
+// STRICTLY PER-ACCOUNT SELF-LEARNING & 8-VERTICAL EXPLORATION ENGINE
+function buildSingleAccountLearningProfile(acc, targetDate, allowedVerticals = null) {
   const dailyMap = acc.daily || {};
   const dates7d = Object.keys(dailyMap).sort().reverse().slice(0, 7);
   const allArts7d = [];
   for (const dt of dates7d) {
-    for (const it of (dailyMap[dt]?.articles || [])) {
-      allArts7d.push({ ...it, date: dt });
+    const dayArts = dailyMap[dt]?.articles || [];
+    const dayReal = calcRealImpressionsForDay(dayArts);
+    for (const it of dayArts) {
+      const imp = Number(it.impressions || 0);
+      const r = Number(it.reads || 0);
+      const isGhost = dayReal.ghostDetected && r === 0 && imp === dayReal.ghostValue;
+      allArts7d.push({ ...it, date: dt, realImpressions: isGhost ? 0 : imp });
     }
   }
 
   const scored7d = allArts7d.map(a => ({
     ...a,
-    perfScore: (Number(a.reads || 0) * 10) + Number(a.impressions || 0) * 0.6,
+    perfScore: (Number(a.reads || 0) * 10) + Number(a.realImpressions || 0) * 0.6,
     features: extractTitleFeatures(a.title),
     titleLen: String(a.title || '').length,
   }));
   const winners = scored7d
-    .filter(a => Number(a.reads || 0) >= 150 || Number(a.impressions || 0) >= 1500)
+    .filter(a => Number(a.reads || 0) >= 25 || Number(a.realImpressions || 0) >= 400)
     .sort((a, b) => b.perfScore - a.perfScore);
 
   const errors = scored7d
     .filter(a =>
-      Number(a.impressions || 0) === 0 ||
-      (Number(a.impressions || 0) >= 500 && Number(a.ctr || 0) < 2.5) ||
-      (Number(a.reads || 0) === 0 && Number(a.impressions || 0) > 0) ||
+      Number(a.realImpressions || 0) === 0 ||
+      (Number(a.realImpressions || 0) >= 300 && Number(a.ctr || 0) < 2.5) ||
+      (Number(a.reads || 0) === 0 && Number(a.realImpressions || 0) > 0) ||
       TEMPLATE_TITLE_PENALTY_RE.test(a.title || '')
     )
-    .sort((a, b) => (a.date === targetDate ? -1 : 1) || (Number(a.impressions || 0) - Number(b.impressions || 0)));
+    .sort((a, b) => (a.date === targetDate ? -1 : 1) || (Number(a.realImpressions || 0) - Number(b.realImpressions || 0)));
 
   const featWinCount = {};
   const provStats7d = {};
   const hourStats7d = {};
   const vertStats7d = {};
+  for (const vk of ALL_VERTICAL_KEYS) {
+    vertStats7d[vk] = { vertical: vk, label: VERTICAL_LABELS[vk], count: 0, recent3dCount: 0, reads: 0, impressions: 0, pushedCount: 0, hitCount: 0, ge100Count: 0 };
+  }
+  const recent3dSet = new Set(dates7d.slice(0, 3));
   for (const a of scored7d) {
     const vKey = classifyArticleVertical(a.title);
-    if (!vertStats7d[vKey]) {
-      vertStats7d[vKey] = { vertical: vKey, label: VERTICAL_LABELS[vKey] || vKey, count: 0, reads: 0, impressions: 0, pushedCount: 0, ge100Count: 0 };
-    }
+    const row = vertStats7d[vKey] || (vertStats7d[vKey] = { vertical: vKey, label: VERTICAL_LABELS[vKey] || vKey, count: 0, recent3dCount: 0, reads: 0, impressions: 0, pushedCount: 0, hitCount: 0, ge100Count: 0 });
     const r = Number(a.reads || 0);
-    const imp = Number(a.impressions || 0);
-    vertStats7d[vKey].count++;
-    vertStats7d[vKey].reads += r;
-    vertStats7d[vKey].impressions += imp;
-    if (imp >= 20 || r > 0) vertStats7d[vKey].pushedCount++;
-    if (r >= 100) vertStats7d[vKey].ge100Count++;
+    const imp = Number(a.realImpressions || 0);
+    row.count++;
+    if (recent3dSet.has(a.date)) row.recent3dCount++;
+    row.reads += r;
+    row.impressions += imp;
+    if (imp >= 20 || r > 0) row.pushedCount++;
+    if (imp >= 80 || r >= 2) row.hitCount++;
+    if (r >= 100) row.ge100Count++;
   }
-  const verticalPerformance = Object.values(vertStats7d)
-    .map(v => ({
+
+  const allowedSet = Array.isArray(allowedVerticals) && allowedVerticals.length ? new Set(allowedVerticals) : null;
+  const verticalTestMatrix = Object.values(vertStats7d).map(v => {
+    const avgReads = v.count > 0 ? round1(v.reads / v.count) : 0;
+    const avgImpressions = v.count > 0 ? Math.round(v.impressions / v.count) : 0;
+    const ctr = v.impressions > 0 ? round2((v.reads / v.impressions) * 100) : 0;
+    const hitRatePct = v.count > 0 ? round1((v.hitCount / v.count) * 100) : 0;
+    const blocked = !!(allowedSet && !allowedSet.has(v.vertical));
+    let status = 'NEED_TEST';
+    let statusLabel = '🧪 待测试';
+    if (blocked) {
+      status = 'BLOCKED';
+      statusLabel = '🚫 禁区保护';
+    } else if (v.count >= 2 && (avgReads >= 10 || avgImpressions >= 180)) {
+      status = 'PROVEN_WINNER';
+      statusLabel = '🏆 优势赛道';
+    } else if (v.count >= 1 && (v.reads >= 1 || avgImpressions >= 70)) {
+      status = 'PROMISING';
+      statusLabel = '🟢 潜力加测';
+    } else if (v.count >= 3 && v.reads === 0 && avgImpressions < 40) {
+      status = 'LOW_SIGNAL';
+      statusLabel = '⚠️ 偏弱降权';
+    }
+    const fitScore = blocked
+      ? -999
+      : (v.count === 0 ? 15 : Math.round(avgReads * 12 + avgImpressions * 0.45 + hitRatePct * 0.8));
+    return {
       ...v,
-      avgReads: Math.round(v.reads / Math.max(1, v.count)),
-      avgImpressions: Math.round(v.impressions / Math.max(1, v.count)),
-      ctr: v.impressions > 0 ? round2((v.reads / v.impressions) * 100) : 0,
-      pushRatePct: round1((v.pushedCount / Math.max(1, v.count)) * 100),
-      fitScore: Math.round((v.reads / Math.max(1, v.count)) * 10 + (v.impressions / Math.max(1, v.count)) * 0.4 + (v.pushedCount / Math.max(1, v.count)) * 40),
-    }))
-    .sort((a, b) => b.fitScore - a.fitScore);
-  const winningVerticals = verticalPerformance
-    .filter(v => v.reads > 0 || v.impressions >= 20)
+      avgReads,
+      avgImpressions,
+      ctr,
+      hitRatePct,
+      status,
+      statusLabel,
+      fitScore,
+    };
+  }).sort((a, b) => b.fitScore - a.fitScore);
+
+  const verticalPerformance = verticalTestMatrix.filter(v => v.count > 0);
+  const exploitVerticals = verticalTestMatrix
+    .filter(v => v.status === 'PROVEN_WINNER' || v.status === 'PROMISING')
+    .slice(0, 3)
     .map(v => v.vertical);
+  const exploreVerticals = verticalTestMatrix
+    .filter(v => v.status === 'NEED_TEST')
+    .sort((a, b) => a.count - b.count)
+    .slice(0, 4)
+    .map(v => v.vertical);
+  const deprioritizeVerticals = verticalTestMatrix
+    .filter(v => v.status === 'LOW_SIGNAL')
+    .map(v => v.vertical);
+  const winningVerticals = exploitVerticals;
+
+  // Build adaptive Chinese search queries directly from exploit + explore lanes!
+  const recommendedQueries = [];
+  for (const vk of [...exploitVerticals.slice(0, 2), ...exploreVerticals.slice(0, 3)]) {
+    const qs = VERTICAL_DEFS[vk]?.queries || [];
+    for (const q of qs.slice(0, 2)) {
+      if (!recommendedQueries.includes(q)) recommendedQueries.push(q);
+    }
+  }
+  const exploreMode = exploreVerticals.length > 0;
+  const dailyTestPlan = exploreMode
+    ? `每日10篇动态配比：${exploitVerticals.length ? `优势/潜力加测【${exploitVerticals.slice(0, 2).map(v => VERTICAL_LABELS[v]).join('、')}】约4~5篇 + ` : ''}新赛道轮测【${exploreVerticals.slice(0, 3).map(v => VERTICAL_LABELS[v]).join('、')}】约5~6篇（单赛道每日≤3篇防盲赌）`
+    : `优势赛道已锁定【${exploitVerticals.slice(0, 2).map(v => VERTICAL_LABELS[v]).join('、')}】，按 70% 优势放大 + 30% 轮测新热点稳步冲量`;
+
+  const searchStrategy = {
+    exploreMode,
+    maxPerVerticalPerDay: exploreMode ? 3 : 5,
+    exploitVerticals,
+    exploreVerticals,
+    deprioritizeVerticals,
+    recommendedQueries: recommendedQueries.slice(0, 8),
+    dailyTestPlan,
+  };
+  const articleReviews = buildPerArticleReviews(acc, targetDate);
 
   for (const w of winners) {
     for (const f of w.features) featWinCount[f] = (featWinCount[f] || 0) + 1;
@@ -286,7 +484,10 @@ function buildSingleAccountLearningProfile(acc, targetDate) {
     winningProvinces7d,
     preferredProvinceNames: winningProvinces7d.map(p => p.province),
     verticalPerformance,
+    verticalTestMatrix,
     winningVerticals,
+    searchStrategy,
+    articleReviews,
     bestHours7d,
     avoidPatterns,
     topWinnerSamples: winners.slice(0, 3).map(w => ({
@@ -604,7 +805,7 @@ function computeAccountTrafficControl(acc, targetDate, today, prevDay, healthRec
   };
 }
 
-function analyzeAccount(acc, targetDate, articlesIndex, healthRec = null, warmupToday = null) {
+function analyzeAccount(acc, targetDate, articlesIndex, healthRec = null, warmupToday = null, accCfg = null) {
   const dailyMap = acc.daily || {};
   const allDatesDesc = Object.keys(dailyMap).sort().reverse();
   const todayObj = dailyMap[targetDate];
@@ -777,9 +978,12 @@ function analyzeAccount(acc, targetDate, articlesIndex, healthRec = null, warmup
     }
   }
 
-  const selfLearning = buildSingleAccountLearningProfile(acc, targetDate);
+  const selfLearning = buildSingleAccountLearningProfile(acc, targetDate, accCfg?.verticals || null);
   const trafficControl = computeAccountTrafficControl(acc, targetDate, today, prevDay, healthRec, anomalies, warmupToday);
   selfLearning.trafficControl = trafficControl;
+  if (selfLearning.searchStrategy?.dailyTestPlan) {
+    nextActions.unshift(`【赛道轮测】${selfLearning.searchStrategy.dailyTestPlan}`);
+  }
   if (trafficControl.state !== 'GREEN') {
     nextActions.unshift(`【闭环控量·${trafficControl.badge}】${trafficControl.reason}`);
   }
@@ -900,9 +1104,11 @@ async function main() {
   const healthMap = new Map((healthDoc.accounts || []).map(a => [a.accountId, a]));
   const warmupDoc = fs.existsSync(WARMUP_LEDGER_PATH) ? JSON.parse(fs.readFileSync(WARMUP_LEDGER_PATH, 'utf8')) : { byAccountDaily: {} };
   const warmupDayMap = (warmupDoc.byAccountDaily && warmupDoc.byAccountDaily[targetDate]) || {};
+  const cfgDoc = fs.existsSync(ACCOUNTS_CFG_PATH) ? JSON.parse(fs.readFileSync(ACCOUNTS_CFG_PATH, 'utf8')) : { accounts: [] };
+  const cfgMap = new Map((cfgDoc.accounts || []).map(a => [a.id, a]));
 
   const activeAccounts = (stats.accounts || []).filter(a => a.status === 'active');
-  const accountReviews = activeAccounts.map(acc => analyzeAccount(acc, targetDate, articlesIndex, healthMap.get(acc.id) || null, warmupDayMap[acc.id] || null));
+  const accountReviews = activeAccounts.map(acc => analyzeAccount(acc, targetDate, articlesIndex, healthMap.get(acc.id) || null, warmupDayMap[acc.id] || null, cfgMap.get(acc.id) || null));
 
   // Overall combined summary
   const allTodayReads = accountReviews.reduce((s, r) => s + r.today.reads, 0);
@@ -916,10 +1122,12 @@ async function main() {
   const phaseRaw = String(args.phase || '').toLowerCase();
   const phase = phaseRaw === 'morning' ? 'morning'
     : (phaseRaw === 'midday' || phaseRaw === 'afternoon' ? 'midday'
-      : (phaseRaw === 'pre_slot' ? 'pre_slot' : 'nightly'));
+      : (phaseRaw === 'pre_slot' ? 'pre_slot'
+        : (phaseRaw === 'auto_tick' ? 'auto_tick' : 'nightly')));
   const phaseLabel = phase === 'morning' ? '🌅 早间探活巡检'
     : (phase === 'midday' ? '☀️ 午后熔断巡检'
-      : (phase === 'pre_slot' ? '📊 档前实时走势复盘' : '🌙 晚间总复盘'));
+      : (phase === 'pre_slot' ? '📊 档前实时走势复盘'
+        : (phase === 'auto_tick' ? '🔄 每30分逐条自动复盘' : '🌙 晚间总复盘')));
 
   const reviewEntry = {
     date: targetDate,

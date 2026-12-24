@@ -48,7 +48,7 @@
     }
     .scroll-deck::-webkit-scrollbar { display: none; }
 
-    /* Floating minimalist top-right music capsule + right-edge 8-page progress rail */
+    /* Floating minimalist top-right music capsule */
     .music-fab {
       position: fixed; top: 14px; right: 14px; z-index: 60;
       display: inline-flex; align-items: center; gap: 7px;
@@ -65,17 +65,6 @@
     .music-fab.playing .bars i:nth-child(2) { animation: eq 0.55s 0.15s infinite alternate ease-in-out; }
     .music-fab.playing .bars i:nth-child(3) { animation: eq 0.8s 0.3s infinite alternate ease-in-out; }
     @keyframes eq { from { height: 3px; } to { height: 11px; } }
-
-    .page-rail {
-      position: fixed; right: 9px; top: 50%; transform: translateY(-50%);
-      z-index: 55; display: flex; flex-direction: column; gap: 8px; padding: 6px 4px;
-    }
-    .rail-dot {
-      width: 6px; height: 6px; border-radius: 99px; border: none; padding: 0;
-      background: var(--muted); opacity: 0.34; cursor: pointer;
-      transition: all 0.32s var(--ease);
-    }
-    .rail-dot.active { height: 18px; background: var(--accent); opacity: 1; }
 
     /* STRICT FULL-VIEWPORT CHAPTER SHELL */
     .chapter {
@@ -462,11 +451,12 @@
     }
     .pol-dot.active { width: 18px; opacity: 1; }
 
-    /* ---- PAGE 04: DEDICATED LONG-FORM EDITORIAL LETTER ---- */
+    /* ---- PAGE 04: DEDICATED LONG-FORM EDITORIAL LETTER (CHAR-BY-CHAR REVEAL + STRICT IN-PAGE SCROLL) ---- */
     .letter-shell {
-      width: 100%; max-width: 480px; max-height: 66dvh; overflow-y: auto;
+      width: 100%; max-width: 480px; max-height: 58dvh; overflow-y: auto;
       text-align: left; margin-top: 12px; padding: 24px 20px; border-radius: 16px;
       background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(12px);
+      overscroll-behavior-y: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
     }
     .letter-salute {
@@ -476,14 +466,26 @@
     .letter-paragraphs p {
       font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
       font-size: 14.5px; line-height: 2.08; letter-spacing: 0.65px;
-      color: var(--text); opacity: 0.92; margin-bottom: 13px; text-align: justify;
+      color: var(--text); opacity: 0.94; margin-bottom: 13px; text-align: justify;
     }
     .letter-paragraphs p:last-child { margin-bottom: 0; }
+    .letter-caret {
+      display: inline-block; width: 2px; height: 15px; margin-left: 3px;
+      background: var(--accent); vertical-align: -2px;
+      animation: caretBlink 0.78s infinite ease-in-out;
+    }
+    @keyframes caretBlink { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.12; } }
     .letter-sign {
       text-align: right; margin-top: 16px; padding-top: 12px;
       border-top: 1px solid var(--border);
       font-family: Georgia, "Songti SC", serif; font-style: italic;
       font-size: 13.5px; color: var(--accent); letter-spacing: 1px;
+      opacity: 0; transition: opacity 0.8s var(--ease);
+    }
+    .letter-sign.shown { opacity: 1; }
+    .letter-next-cue {
+      margin-top: 14px; background: none; border: none; cursor: pointer;
+      font-size: 11px; letter-spacing: 2px; color: var(--accent); opacity: 0.82;
     }
 
     /* ---- PAGE 05: BOUNDLESS 3D PARTICLE GALAXY ---- */
@@ -564,10 +566,8 @@
 <body>
   <button type="button" class="music-fab" id="musicFab" title="播放/暂停背景音乐">
     <span class="bars"><i></i><i></i><i></i></span>
-    <span id="musicFabLabel">音乐就绪</span>
+    <span id="musicFabLabel">轻点播音乐</span>
   </button>
-
-  <nav class="page-rail" id="pageRail" aria-label="章节导航"></nav>
 
   <div class="scroll-deck" id="scrollDeck">
     <!-- ==================== PAGE 01: 实时 3D 翻页波动倒计时 ==================== -->
@@ -845,16 +845,17 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 04: 独立高定长信阅读页 ==================== -->
+    <!-- ==================== PAGE 04: 独立高定长信阅读页（逐字缓现 + 长文页内锁定防误翻） ==================== -->
     <section class="chapter" id="p4" data-page="4">
       <div class="chapter-inner">
         <div class="chap-kicker reveal">CHAPTER IV · A LETTER FOR YOU</div>
         <h2 class="chap-title serif reveal d1" id="p4Heading">写给你的生日长信</h2>
-        <article class="letter-shell reveal d2">
+        <article class="letter-shell reveal d2" id="letterShell">
           <div class="letter-salute" id="p4Salute">致 亲爱的林初夏：</div>
           <div class="letter-paragraphs" id="p4Body"></div>
           <div class="letter-sign" id="p4Sign">— 永远偏爱你的好朋友</div>
         </article>
+        <button type="button" class="letter-next-cue" data-jump="5">读完长信 · 继续向下查看星穹 ↓</button>
       </div>
     </section>
 
@@ -945,17 +946,19 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js';
-    import { mountCakeStage3D } from './js/cakeStage3d.js';
-    import { mountBoundlessStarfield } from './js/boundlessStarfield.js';
-    import { mountScratchCard } from './js/scratchCard.js';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js';
-    import { createBlowDetector } from './js/blowDetector.js';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=107';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=107';
+    import { mountBoundlessStarfield } from './js/boundlessStarfield.js?v=107';
+    import { mountScratchCard } from './js/scratchCard.js?v=107';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=107';
+    import { createBlowDetector } from './js/blowDetector.js?v=107';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx
-    } from './js/musicBox.js';
-    import { loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs } from './js/cardAuth.js';
+    } from './js/musicBox.js?v=107';
+    import {
+      loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs, getSavedLetterSpeedMs
+    } from './js/cardAuth.js?v=107';
 
     const qs = new URLSearchParams(location.search);
     const isPreviewMode = qs.get('preview') === '1';
@@ -990,17 +993,18 @@
       age: '24',
       candleMode: 'number',
       birthdayDate: defaultBday,
-      midnightLock: false,
-      teaserHint: '别偷看啦，等阳历生日 00:00 零点钟声响起，再缓缓滑开属于你的长卷。',
+      deliveryMode: 'manual',
+      letterSpeedMs: getSavedLetterSpeedMs(),
       voucherText: '凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！',
       melody: 'birthday',
       customMusicUrl: '',
       cardTheme: 'obsidian',
-      posterStyle: 'magazine',
+      posterStyle: 'ticket',
       photos: DEFAULT_PHOTOS,
-      editionNo: 'NO.2026-1223-0842'
+      editionNo: 'NO.2026-1224-0842'
     };
     if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
+    if (!state.letterSpeedMs) state.letterSpeedMs = getSavedLetterSpeedMs();
 
     // ---- Page 1 Gentle Floating Golden Micro-Dust Canvas (auto-pauses offscreen for 60fps mobile scroll!) ----
     let dustAccent = '#E4BF76';
@@ -1107,7 +1111,7 @@
     function syncMusicBtn() {
       const on = isMelodyPlaying();
       musicFab.classList.toggle('playing', on);
-      musicFabLabel.textContent = on ? '旋律播放中' : '轻点播音乐';
+      musicFabLabel.textContent = on ? '正在播放' : '轻点播音乐';
     }
     musicFab.addEventListener('click', () => {
       musicAutoStarted = true;
@@ -1337,6 +1341,109 @@
       return res;
     }
 
+    // ---- Page 4: Character-by-Character Slow Reveal (Admin-Tunable Speed) + Strict In-Page Long-Text Scroll Lock ----
+    const letterShell = document.getElementById('letterShell');
+    const p4BodyEl = document.getElementById('p4Body');
+    const p4SignEl = document.getElementById('p4Sign');
+    let letterTimer = null;
+    let letterTypingActive = false;
+    let letterCompleted = false;
+    let userScrolledLetter = false;
+
+    letterShell.addEventListener('pointerdown', () => { userScrolledLetter = true; });
+    letterShell.addEventListener('wheel', (e) => {
+      userScrolledLetter = true;
+      // While letter is typing OR overflows its box, keep wheel scrolling strictly inside Page 4!
+      if (letterTypingActive || letterShell.scrollHeight > letterShell.clientHeight + 2) {
+        e.stopPropagation();
+      }
+    }, { passive: true });
+
+    let letterTouchY = 0;
+    letterShell.addEventListener('touchstart', (e) => {
+      userScrolledLetter = true;
+      letterTouchY = e.touches[0]?.clientY || 0;
+    }, { passive: true });
+    letterShell.addEventListener('touchmove', (e) => {
+      // Strictly keep vertical touch scrolling inside Page 4 while typing OR when content exceeds one screen!
+      if (letterTypingActive || letterShell.scrollHeight > letterShell.clientHeight + 2) {
+        e.stopPropagation();
+        const curY = e.touches[0]?.clientY || 0;
+        const dy = letterTouchY - curY; // >0 means scrolling down
+        const atTop = letterShell.scrollTop <= 0 && dy < 0;
+        const atBot = letterShell.scrollTop + letterShell.clientHeight >= letterShell.scrollHeight - 1 && dy > 0;
+        if (atTop || atBot) e.preventDefault(); // prevent scroll chaining to parent deck!
+      }
+    }, { passive: false });
+
+    function stopLetterTypewriter() {
+      clearTimeout(letterTimer);
+      letterTimer = null;
+      letterTypingActive = false;
+    }
+
+    function renderLetterStaticFull() {
+      stopLetterTypewriter();
+      const paras = String(state.body || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      p4BodyEl.innerHTML = paras.map(p => `<p>${p.replace(/</g, '&lt;')}</p>`).join('');
+      p4SignEl.classList.add('shown');
+      letterCompleted = true;
+    }
+
+    function startLetterTypewriter(forceRestart = false) {
+      if (letterTypingActive && !forceRestart) return;
+      if (letterCompleted && !forceRestart) return;
+      stopLetterTypewriter();
+      letterCompleted = false;
+      letterTypingActive = true;
+      userScrolledLetter = false;
+      p4BodyEl.innerHTML = '';
+      p4SignEl.classList.remove('shown');
+      letterShell.scrollTop = 0;
+
+      const paras = String(state.body || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      if (!paras.length) { p4SignEl.classList.add('shown'); letterTypingActive = false; letterCompleted = true; return; }
+
+      const speedMs = Math.max(25, Math.min(260, Number(state.letterSpeedMs) || getSavedLetterSpeedMs()));
+      const caret = document.createElement('span');
+      caret.className = 'letter-caret';
+
+      let pIdx = 0;
+      let cIdx = 0;
+      let curP = document.createElement('p');
+      p4BodyEl.appendChild(curP);
+      curP.appendChild(caret);
+
+      const step = () => {
+        if (!letterTypingActive) return;
+        const text = paras[pIdx];
+        if (cIdx < text.length) {
+          const ch = text[cIdx++];
+          curP.insertBefore(document.createTextNode(ch), caret);
+          if (!userScrolledLetter && letterShell.scrollHeight > letterShell.clientHeight) {
+            letterShell.scrollTop = letterShell.scrollHeight;
+          }
+          const isPause = /[。！？!?,，；;、…]/.test(ch);
+          letterTimer = setTimeout(step, isPause ? Math.round(speedMs * 2.1) : speedMs);
+        } else {
+          pIdx += 1;
+          cIdx = 0;
+          if (pIdx < paras.length) {
+            curP = document.createElement('p');
+            p4BodyEl.appendChild(curP);
+            curP.appendChild(caret);
+            letterTimer = setTimeout(step, Math.round(speedMs * 3.2));
+          } else {
+            caret.remove();
+            p4SignEl.classList.add('shown');
+            letterTypingActive = false;
+            letterCompleted = true;
+          }
+        }
+      };
+      letterTimer = setTimeout(step, 260);
+    }
+
     // ---- Hydrate All 8 Pages ----
     function hydrateAll() {
       const th = applyTheme(state.cardTheme);
@@ -1353,9 +1460,15 @@
 
       document.getElementById('p4Heading').textContent = `写给${state.age || '24'}岁的生日长信`;
       document.getElementById('p4Salute').textContent = `${state.toLine}：`;
-      const paras = String(state.body || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
-      document.getElementById('p4Body').innerHTML = paras.map(p => `<p>${p.replace(/</g, '&lt;')}</p>`).join('');
-      document.getElementById('p4Sign').textContent = state.sign;
+      p4SignEl.textContent = state.sign;
+      if (currentPage === 4) {
+        startLetterTypewriter(true);
+      } else {
+        stopLetterTypewriter();
+        letterCompleted = false;
+        p4BodyEl.innerHTML = '';
+        p4SignEl.classList.remove('shown');
+      }
 
       starfield.setTheme(th);
       const z = starfield.setBirthday(state.birthdayDate);
@@ -1401,31 +1514,21 @@
       setFlipVal('fcM', 'cdMins', Math.floor((secTotal % 3600) / 60), 'm');
       setFlipVal('fcS', 'cdSecs', secTotal % 60, 's');
 
-      const lockedNow = !isPreviewMode && state.midnightLock && diff > 0;
-      chapters.slice(1).forEach(ch => ch.classList.toggle('locked-hide', lockedNow));
       const cue = document.getElementById('p1ScrollCue');
       const sub = document.getElementById('p1Sub');
-      if (lockedNow) {
-        cue.style.display = 'none';
-        sub.textContent = state.teaserHint || '阳历生日 00:00 零点一到，完整 8 页纪念长卷将自动为你解封。';
-      } else {
-        cue.style.display = 'block';
-        sub.textContent = diff > 0
-          ? `阳历生日 ${state.birthdayDate} · 每一秒都在靠近属于你的时刻`
-          : `✦ 阳历生日时刻已至 · 向下滑开启你的 8 页专属纪念长卷`;
-      }
+      cue.style.display = 'block';
+      sub.textContent = diff > 0
+        ? `阳历生日 ${state.birthdayDate} · 每一秒都在靠近属于你的时刻`
+        : `✦ 阳历生日时刻已至 · 向下滑开启你的专属纪念长卷`;
     }
 
+    let currentPage = 1;
     if (isPreviewMode) chapters.forEach(ch => ch.classList.add('in-view'));
     hydrateAll();
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    // ---- Strict Full-Page Navigation + IntersectionObserver (scoped to scrollDeck!) ----
-    const rail = document.getElementById('pageRail');
-    rail.innerHTML = chapters.map((_, i) => `<button type="button" class="rail-dot ${i === 0 ? 'active' : ''}" data-p="${i + 1}" aria-label="第 ${i + 1} 页"></button>`).join('');
-    const railDots = [...rail.querySelectorAll('.rail-dot')];
-    let currentPage = 1;
+    // ---- Strict Full-Page Navigation + IntersectionObserver (NO right-side dots!) ----
 
     let cakeUnpauseTimer = null;
     function syncActiveCanvasLoops(pageNum) {
@@ -1479,13 +1582,13 @@
     function jumpToPage(n, instant = false) {
       const idx = Math.max(1, Math.min(8, Number(n)));
       const target = document.getElementById(`p${idx}`);
-      if (target && !target.classList.contains('locked-hide')) {
+      if (target) {
         currentPage = idx;
         syncActiveCanvasLoops(idx);
         target.classList.add('in-view');
         animateDeckTo(target.offsetTop, instant);
-        railDots.forEach((d, i) => d.classList.toggle('active', i + 1 === idx));
         if (idx === 2) tryAutoFadeMusic();
+        if (idx === 4) startLetterTypewriter(false);
         if (idx === 5) starfield.replay();
         if (idx === 8) refreshPoster();
       }
@@ -1499,9 +1602,8 @@
       clearTimeout(snapGuardTimer);
       snapGuardTimer = setTimeout(() => {
         if (isGliding) return;
-        const visible = chapters.filter(c => !c.classList.contains('locked-hide'));
-        let best = visible[0], bestDist = Infinity;
-        for (const ch of visible) {
+        let best = chapters[0], bestDist = Infinity;
+        for (const ch of chapters) {
           const d = Math.abs(deck.scrollTop - ch.offsetTop);
           if (d < bestDist) { bestDist = d; best = ch; }
         }
@@ -1514,7 +1616,11 @@
     // Crisp single-page wheel stepping on desktop so wheel NEVER lands on 1.5 pages!
     let wheelLock = false;
     deck.addEventListener('wheel', (e) => {
-      if (e.target.closest('.letter-shell')) return; // allow inner long-letter scrolling
+      const inLetter = e.target.closest('.letter-shell');
+      if (inLetter) {
+        // While letter is typing OR overflows its box, NEVER flip to next/prev page while wheeling inside!
+        if (letterTypingActive || letterShell.scrollHeight > letterShell.clientHeight + 2) return;
+      }
       if (Math.abs(e.deltaY) < 12) return;
       e.preventDefault();
       if (wheelLock) return;
@@ -1523,7 +1629,6 @@
       setTimeout(() => { wheelLock = false; }, 520);
     }, { passive: false });
 
-    railDots.forEach(btn => btn.addEventListener('click', () => jumpToPage(Number(btn.dataset.p))));
     document.getElementById('p1ScrollCue').addEventListener('click', () => { tryAutoFadeMusic(); jumpToPage(2); });
     document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => jumpToPage(Number(b.dataset.jump))));
     document.getElementById('goVoucherBtn').addEventListener('click', () => jumpToPage(7));
@@ -1536,8 +1641,8 @@
           const p = Number(en.target.dataset.page);
           currentPage = p;
           syncActiveCanvasLoops(p);
-          railDots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === p));
           if (p === 2) tryAutoFadeMusic();
+          if (p === 4) startLetterTypewriter(false);
           if (p === 5) starfield.replay();
           if (p === 8) refreshPoster();
         }
@@ -1594,12 +1699,21 @@
       const msg = e.data;
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'V10_UPDATE' && msg.payload) {
+        const prevBody = state.body;
+        const prevSpeed = state.letterSpeedMs;
         state = { ...state, ...msg.payload };
         if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
         hydrateAll();
         updateCountdown();
+        if (currentPage === 4 && (prevBody !== state.body || prevSpeed !== state.letterSpeedMs)) {
+          startLetterTypewriter(true);
+        }
       } else if (msg.type === 'V10_JUMP' && msg.page) {
         jumpToPage(Number(msg.page), true);
+      } else if (msg.type === 'V10_REPLAY_LETTER') {
+        if (msg.speedMs) state.letterSpeedMs = Number(msg.speedMs);
+        jumpToPage(4, true);
+        startLetterTypewriter(true);
       }
     });
   </script>

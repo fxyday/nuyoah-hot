@@ -205,9 +205,7 @@ export function getScrollTheme(key) {
 export const TITLE_STYLES = [
   { key: 'vogue',    name: '01 高定杂志细衬线', desc: 'Vogue 极简大字 + 宽字距期号' },
   { key: 'script',   name: '02 巴黎情书轻手写', desc: '现代钢笔连笔流金签名' },
-  { key: 'gallery',  name: '03 美术馆错位叠印', desc: '镂空大字叠压斜体艺术字' },
-  { key: 'oriental', name: '04 新中式静奢留白', desc: '生辰喜乐细宋体 + 精致英文' },
-  { key: 'cinema',   name: '05 暗调电影极宽字距', desc: '纤细无衬线微光宽银幕字距' }
+  { key: 'oriental', name: '03 新中式静奢留白', desc: '生辰喜乐细宋体 + 精致英文' }
 ];
 
 export function renderTitleStyleHtml(styleKey, titleText = 'Happy Birthday', age = '24') {
@@ -220,28 +218,11 @@ export function renderTitleStyleHtml(styleKey, titleText = 'Happy Birthday', age
         <div class="hb-rule"></div>
       </div>`;
   }
-  if (styleKey === 'gallery') {
-    const words = safe.split(/\s+/);
-    const w1 = (words[0] || 'HAPPY').toUpperCase();
-    const w2 = words.slice(1).join(' ') || 'Birthday to You';
-    return `
-      <div class="hb-hero hb-gallery">
-        <span class="hb-gal-bg">${w1}</span>
-        <span class="hb-gal-fg">${w2}</span>
-      </div>`;
-  }
   if (styleKey === 'oriental') {
     return `
       <div class="hb-hero hb-oriental">
         <div class="hb-ori-cn">生辰喜乐</div>
         <div class="hb-ori-en">${safe.toUpperCase()} · N°${ag}</div>
-      </div>`;
-  }
-  if (styleKey === 'cinema') {
-    return `
-      <div class="hb-hero hb-cinema">
-        <div class="hb-cin-line">${safe.toUpperCase()}</div>
-        <div class="hb-cin-sub">PRIVATE EDITION · CHAPTER ${ag}</div>
       </div>`;
   }
   // Default: 01 vogue

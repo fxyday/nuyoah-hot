@@ -131,9 +131,25 @@ function fromBase64Url(b64) {
   return new TextDecoder().decode(bytes);
 }
 
+export const ADMIN_LETTER_SPEED_KEY = 'atelier_admin_letter_speed_ms';
+
+export function getSavedLetterSpeedMs() {
+  try {
+    const v = Number(localStorage.getItem(ADMIN_LETTER_SPEED_KEY));
+    if (Number.isFinite(v) && v >= 25 && v <= 260) return Math.round(v);
+  } catch (_) {}
+  return 85;
+}
+
+export function saveAdminLetterSpeedMs(ms) {
+  const clamped = Math.max(25, Math.min(260, Math.round(Number(ms) || 85)));
+  try { localStorage.setItem(ADMIN_LETTER_SPEED_KEY, String(clamped)); } catch (_) {}
+  return clamped;
+}
+
 export async function sealCardPayload(payload, code) {
   const dtClean = payload.birthdayDate || '';
-  const dtDigits = dtClean.replace(/-/g, '').slice(4, 8) || '1223';
+  const dtDigits = dtClean.replace(/-/g, '').slice(4, 8) || '1224';
   const defaultNo = `NO.${new Date().getFullYear()}-${dtDigits}-${String(Date.now()).slice(-4)}`;
   const cleanPhotos = Array.isArray(payload.photos)
     ? payload.photos.slice(0, 6).map(p => ({
@@ -143,8 +159,11 @@ export async function sealCardPayload(payload, code) {
       }))
     : [];
 
+  const speedMs = Math.max(25, Math.min(260, Math.round(Number(payload.letterSpeedMs) || getSavedLetterSpeedMs())));
+  const deliveryMode = payload.deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual';
+
   const clean = {
-    v: 10,
+    v: 11,
     k: payload.cakeId || 'c01_black_forest',
     t: payload.title || 'Happy Birthday',
     ts: payload.titleStyle || 'vogue',
@@ -155,13 +174,13 @@ export async function sealCardPayload(payload, code) {
     age: payload.age || '24',
     cm: payload.candleMode || 'number',
     dt: dtClean,
-    lk: !!payload.midnightLock,
-    ht: payload.teaserHint || '',
+    dm: deliveryMode,
+    lsp: speedMs,
     vc: payload.voucherText || '',
     ml: payload.melody || 'birthday',
     mu: payload.customMusicUrl || '',
     th: payload.cardTheme || 'obsidian',
-    ps: payload.posterStyle || 'magazine',
+    ps: 'ticket',
     em: payload.notifyEmail || '',
     phs: cleanPhotos,
     ph: payload.polaroid || '',
@@ -173,7 +192,25 @@ export async function sealCardPayload(payload, code) {
   const base = new URL('./card.html', location.href);
   base.search = '';
   base.hash = `card=${encoded}`;
-  return { url: base.toString(), shortId: clean.no, editionNo: clean.no, mode: 'hash', emailScheduled: false };
+  const cardUrl = base.toString();
+
+  // If midnight_email selected and an EdgeOne function or webhook is available, register auto-email schedule silently
+  let emailScheduled = false;
+  if (deliveryMode === 'midnight_email' && clean.em && !isStaticPreviewHost()) {
+    try {
+      const res = await fetch('/api/card-store', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, payload: clean, cardUrl, email: clean.em, sendAt: `${dtClean}T00:00:00+08:00` })
+      });
+      if (res.ok) {
+        const d = await res.json();
+        emailScheduled = Boolean(d?.ok);
+      }
+    } catch (_) {}
+  }
+
+  return { url: cardUrl, shortId: clean.no, editionNo: clean.no, mode: 'hash', deliveryMode, emailScheduled };
 }
 
 export async function loadSealedCardPayload() {
@@ -210,7 +247,7 @@ function expandPayload(p) {
   return {
     cakeId: p.k || 'c01_black_forest',
     title: p.t || 'Happy Birthday',
-    titleStyle: p.ts || 'vogue',
+    titleStyle: (p.ts === 'gallery' || p.ts === 'cinema') ? 'vogue' : (p.ts || 'vogue'),
     toLine: p.to || '致 亲爱的你',
     subtitle: p.sb || '愿今夜所有的风与星光，都缓缓落在你的肩头。',
     body: p.b || '愿你新的一岁，被暖光与偏爱温柔环抱。',
@@ -218,17 +255,17 @@ function expandPayload(p) {
     age: p.age || '24',
     candleMode: p.cm || 'number',
     birthdayDate: p.dt || '',
-    midnightLock: !!p.lk,
-    teaserHint: p.ht || '等阳历生日零点钟声响起，为你缓缓展开这本专属生日长卷。',
+    deliveryMode: p.dm || 'manual',
+    letterSpeedMs: Number(p.lsp) >= 25 && Number(p.lsp) <= 260 ? Number(p.lsp) : getSavedLetterSpeedMs(),
     voucherText: p.vc || '凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！',
     melody: p.ml || 'birthday',
     customMusicUrl: p.mu || '',
     cardTheme,
-    posterStyle: p.ps || 'magazine',
+    posterStyle: 'ticket',
     notifyEmail: p.em || '',
     photos,
     polaroid: p.ph || '',
-    editionNo: p.no || 'NO.2026-1223-0842'
+    editionNo: p.no || 'NO.2026-1224-0842'
   };
 }
 

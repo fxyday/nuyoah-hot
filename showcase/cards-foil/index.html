@@ -340,7 +340,7 @@
       </div>
       <div class="brand-txt">
         <h1 class="serif">高定 8 页 3D 生日纪念长卷工坊</h1>
-        <p>实时波动倒计时 · 5 款标题 · 虚幻拍立得 · 500 字长信 · 无界星空 · 无托架 3D 蛋糕 · 刮箔音效券 · 编号海报</p>
+        <p>实时翻页倒计时 · 复古拍立得相机 · 逐字长信 · 粒子星河 · 50 款 3D 蛋糕 · 刮刮券 · 电影票根</p>
       </div>
     </div>
     <div class="top-actions">
@@ -364,7 +364,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1" title="8 页长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=107" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -384,6 +384,7 @@
         <div class="admin-tabs">
           <span class="admin-tag">👑 主理人后台</span>
           <button type="button" class="admin-tab-btn active" data-apane="design">原创设计图</button>
+          <button type="button" class="admin-tab-btn" data-apane="speed">逐字调速</button>
           <button type="button" class="admin-tab-btn" data-apane="likes">爆款喜欢 (<span id="adminTotalLikes">0</span>)</button>
           <button type="button" class="admin-tab-btn" data-apane="suggests">用户建议 (<span id="adminTotalSugs">0</span>)</button>
         </div>
@@ -397,6 +398,22 @@
                 <button type="button" class="btn-soft" id="openAdminGalleryBtn" style="padding:4px 10px;font-size:11px;">50 款图库</button>
               </div>
             </div>
+          </div>
+        </div>
+        <div class="admin-pane" id="apane_speed">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11.5px;font-weight:700;">长信逐字呈现速度</span>
+            <span id="adminSpeedVal" class="nums" style="font-size:11.5px;color:var(--gold-d);font-weight:700;">85 ms/字（约 11.8 字/秒）</span>
+          </div>
+          <input type="range" id="adminSpeedRange" min="25" max="240" step="5" value="85" style="width:100%;accent-color:var(--forest);cursor:pointer;" />
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-soft admin-speed-preset" data-ms="135" style="padding:3px 9px;font-size:11px;">慢品诗意 135ms</button>
+            <button type="button" class="btn-soft admin-speed-preset" data-ms="85" style="padding:3px 9px;font-size:11px;">温柔标准 85ms</button>
+            <button type="button" class="btn-soft admin-speed-preset" data-ms="50" style="padding:3px 9px;font-size:11px;">轻快流畅 50ms</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-dark" id="adminSaveSpeedBtn" style="padding:5px 12px;font-size:11px;">保存为默认速度</button>
+            <button type="button" class="btn-soft" id="adminReplayLetterBtn" style="padding:5px 12px;font-size:11px;">在左侧重播逐字效果</button>
           </div>
         </div>
         <div class="admin-pane" id="apane_likes">
@@ -422,24 +439,24 @@
 
     <!-- 右侧：四步高定长卷定制表单 -->
     <aside class="controls">
-      <!-- STEP 01: 配色 + 音乐（最初配置！） + 5 款 Happy Birthday 标题样式 -->
+      <!-- STEP 01: 配色 + 音乐 + 3 款 Happy Birthday 标题样式 -->
       <div class="ctrl-card">
-        <div class="ctrl-kicker">STEP 01 · THEME, MUSIC &amp; TITLE TYPOGRAPHY</div>
-        <div class="ctrl-title">选择长卷背景配色、率先配置背景音乐与 Happy Birthday 样式</div>
+        <div class="ctrl-kicker">STEP 01 · THEME &amp; MUSIC</div>
+        <div class="ctrl-title">选择背景配色、背景音乐与标题样式</div>
 
-        <div class="theme-group-lbl">✦ 暗调高定推荐（4 色 · 电影感与奢华感拉满）</div>
+        <div class="theme-group-lbl">✦ 暗调高定推荐（4 色）</div>
         <div class="theme-grid" id="darkThemesGrid"></div>
-        <div class="theme-group-lbl">✦ 极简文艺浅调（4 色 · 清透留白零花草）</div>
+        <div class="theme-group-lbl">✦ 极简文艺浅调（4 色）</div>
         <div class="theme-grid" id="lightThemesGrid"></div>
 
         <div class="field" style="margin-top:8px;">
-          <label>选择第 2 页「Happy Birthday」高定标题设计（5 款任选）</label>
+          <label>选择「Happy Birthday」标题样式（3 款任选）</label>
           <div class="style-grid" id="titleStyleGrid"></div>
         </div>
 
         <div class="row-2">
           <div class="field">
-            <label>背景音乐（滑入第 2 页自动温柔淡入播放）</label>
+            <label>背景音乐</label>
             <select id="inMelody">
               <option value="birthday">经典八音盒生日歌</option>
               <option value="piano">午后暖阳轻钢琴</option>
@@ -449,7 +466,7 @@
             </select>
           </div>
           <div class="field">
-            <label>立刻试听当前背景音乐</label>
+            <label>试听当前背景音乐</label>
             <button type="button" class="btn-soft" id="testMusicBtn" style="height:39px;border-radius:10px;">♫ 试听 / 暂停背景旋律</button>
           </div>
         </div>
@@ -462,33 +479,33 @@
             <input type="file" id="inMusicFile" accept="audio/*" style="font-size:12px;" />
           </div>
           <div class="field" style="margin-bottom:0;">
-            <label>方式 B：粘贴在线音频直链（随封存链接发给寿星播放）</label>
+            <label>方式 B：粘贴在线音频直链（随链接发给寿星播放）</label>
             <input type="url" id="inCustomMusicUrl" placeholder="https://.../happy-birthday.mp3" />
           </div>
         </div>
       </div>
 
-      <!-- STEP 02: 50 款无托架真实 3D 蛋糕选择 -->
+      <!-- STEP 02: 50 款真实 3D 蛋糕选择 -->
       <div class="ctrl-card">
-        <div class="ctrl-kicker">STEP 02 · 50 REAL 3D ARTISANAL CAKES (PAGE 06)</div>
-        <div class="ctrl-title">挑选第 6 页无托架 3D 许愿蛋糕（50 款所见即所得）</div>
+        <div class="ctrl-kicker">STEP 02 · 50 REAL 3D CAKES</div>
+        <div class="ctrl-title">挑选 3D 生日许愿蛋糕（50 款）</div>
         <div class="chip-row" id="catRow"></div>
         <input type="text" class="search-box" id="cakeSearch" placeholder="搜索口味，如：黑森林、草莓、桂花酒酿、榴莲、玫瑰、焦糖..." />
         <div class="cake-grid" id="cakeGrid"></div>
       </div>
 
-      <!-- STEP 03: 阳历生日倒计时、长信与 3~6 张可翻面拍立得回忆 -->
+      <!-- STEP 03: 生日信息、拍立得照片与长信 -->
       <div class="ctrl-card">
-        <div class="ctrl-kicker">STEP 03 · COUNTDOWN, POLAROIDS &amp; LONG LETTER (PAGES 01–05)</div>
-        <div class="ctrl-title">设置阳历生日倒计时（自动同步第 5 页星座）、多图翻转拍立得与数百字长信</div>
+        <div class="ctrl-kicker">STEP 03 · MEMORIES &amp; LETTER</div>
+        <div class="ctrl-title">填写生日信息、拍立得照片与生日长信</div>
 
         <div class="row-2">
           <div class="field">
-            <label>寿星阳历生日（第 1 页实时倒计时 + 第 5 页星座）</label>
+            <label>寿星阳历生日（自动同步倒计时与星座）</label>
             <input type="date" id="inDate" class="nums" />
           </div>
           <div class="field">
-            <label>寿星几岁（第 6 页 3D 立体数字蜡烛）</label>
+            <label>寿星年龄（3D 数字蜡烛）</label>
             <input type="number" id="inAge" value="24" min="1" max="99" class="nums" />
           </div>
         </div>
@@ -498,13 +515,13 @@
             <input type="text" id="inTo" value="致 亲爱的林初夏" maxlength="24" />
           </div>
           <div class="field">
-            <label>主标题文字（英文/中文皆可）</label>
+            <label>主标题文字</label>
             <input type="text" id="inTitle" value="Happy Birthday" maxlength="26" />
           </div>
         </div>
         <div class="row-2">
           <div class="field">
-            <label>第 2 页开篇导语</label>
+            <label>开篇寄语</label>
             <input type="text" id="inSubtitle" value="愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。" maxlength="48" />
           </div>
           <div class="field">
@@ -518,7 +535,7 @@
 
         <div class="field" style="margin-top:6px;">
           <label>
-            <span>第 3 页「虚幻融底拍立得回忆册」（支持 1~6 张，点照片可 3D 翻面读背面文字）</span>
+            <span>拍立得回忆照片（支持 1~6 张，可填日期与背面文字）</span>
             <button type="button" class="btn-soft" id="addPhotoBtn" style="padding:3px 10px;font-size:11px;">+ 添加回忆照片</button>
           </label>
           <div class="photo-list" id="photoEditorList"></div>
@@ -526,10 +543,10 @@
 
         <div class="field">
           <label>
-            <span>第 4 页高定长信正文（支持多段换行，最多 800 字）</span>
+            <span>写给 TA 的生日长信（支持长文多段，最多 2000 字）</span>
             <span id="letterLenHint" style="font-size:11px;color:var(--muted);">已写 148 字</span>
           </label>
-          <textarea id="inBody" rows="5" maxlength="800">一直想找一种安静又郑重的方式，把这一年里我们一起走过的晴天、深夜散步和每次忍不住笑出声的瞬间都妥帖收好。
+          <textarea id="inBody" rows="6" maxlength="2000">一直想找一种安静又郑重的方式，把这一年里我们一起走过的晴天、深夜散步和每次忍不住笑出声的瞬间都妥帖收好。
 
 新的一岁不必急着赶路，愿你永远保有一份松弛与明亮，被真诚偏爱，也永远忠于自己热爱的节奏。无论走到哪一站，回头看都有人在为你留一盏温暖的灯。
 
@@ -541,63 +558,49 @@
         </div>
       </div>
 
-      <!-- STEP 04: 刮刮券、邮箱提醒、编号海报样式与 ¥9.9 封存 -->
+      <!-- STEP 04: 心愿刮刮券、发送方式与生成链接 -->
       <div class="ctrl-card order-box">
         <div class="price-head">
           <div>
-            <div class="ctrl-kicker" style="margin-bottom:2px;">STEP 04 · SCRATCH VOUCHER, POSTER &amp; SEAL</div>
-            <div class="ctrl-title" style="margin:0;">心愿刮刮券、编号海报样式与 ¥9.9 一单一结封存</div>
+            <div class="ctrl-kicker" style="margin-bottom:2px;">STEP 04 · VOUCHER &amp; DELIVERY</div>
+            <div class="ctrl-title" style="margin:0;">心愿刮刮券与发送方式</div>
           </div>
           <div class="price-main nums">¥9.9 <small>/ 单张全含</small></div>
         </div>
 
         <div class="field">
-          <label>第 7 页「哑光暗金刮刮券」刮开后显示的专属惊喜文案</label>
+          <label>心愿刮刮券惊喜文案</label>
           <input type="text" id="inVoucher" value="凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！" maxlength="68" />
         </div>
 
         <div class="field">
-          <label>零点提醒 / 派送邮箱（选填 QQ 邮箱 · 第 8 页自动生成独立随机条码电影票根）</label>
-          <input type="email" id="inEmail" placeholder="选填，如 123456@qq.com" />
+          <label>发送方式</label>
+          <select id="inDeliveryMode">
+            <option value="manual">手动立即发送（生成链接直接发给 TA，点开即可查看）</option>
+            <option value="midnight_email">生日当天 00:00 自动发至 TA 的邮箱（点开直达，无需暗号）</option>
+          </select>
         </div>
 
-        <div class="toggle-line">
-          <div>
-            <strong>开启阳历生日当天 00:00 零点解封锁</strong>
-            <span>零点前只展示第 1 页实时倒计时卡片，00:00:00 自动解封全部 8 页长卷</span>
-          </div>
-          <input type="checkbox" id="inMidnightLock" class="switch" />
-        </div>
-
-        <div class="field" id="teaserWrap" style="display:none;margin-bottom:10px;">
-          <label>零点前显示在第 1 页的一句剧透暗号</label>
-          <input type="text" id="inTeaser" value="别偷看啦，等阳历生日 00:00 零点钟声响起，再缓缓滑开属于你的长卷。" maxlength="56" />
-        </div>
-
-        <div class="perks-list">
-          <span>· 8 页高定滑动电影长卷</span>
-          <span>· 8 色背景 + 5 款标题任选</span>
-          <span>· 50 款无托架 3D 吹蜡蛋糕</span>
-          <span>· 无界银河动态专属星图</span>
-          <span>· 暗金刮刮券 + 真实刮箔声</span>
-          <span>· 专属唯一动态条码电影票根</span>
+        <div class="field" id="emailFieldWrap" style="display:none;">
+          <label>寿星接收邮箱（生日 00:00 准时投递）</label>
+          <input type="email" id="inEmail" placeholder="请输入收礼人 QQ 邮箱或常用邮箱，如 123456@qq.com" />
         </div>
 
         <div class="code-row">
           <input type="text" id="inCode" placeholder="输入 ¥9.9 订单卡密（CAKE99-XXXXXX-XX）" />
-          <button type="button" class="btn-forest" id="sealBtn" style="border-radius:11px;padding:10px 16px;">封存生成链接</button>
+          <button type="button" class="btn-forest" id="sealBtn" style="border-radius:11px;padding:10px 16px;">生成专属链接</button>
         </div>
         <div id="codeQuotaNote" style="font-size:11px;color:var(--muted);margin-bottom:6px;">
-          纯前端零服务器加密封存（不占用网站请求带宽）；每张 ¥9.9 卡密支持首次封存 + 最多 3 次本地微调修改。
+          每张卡密支持首次生成 + 3 次内容微调修改。
         </div>
 
         <div class="result-link-box" id="resultLinkBox">
-          <div style="font-size:12.5px;font-weight:700;color:var(--forest);" id="resultHeadline">封存成功！将下方纯净 8 页长卷链接发给寿星</div>
+          <div style="font-size:12.5px;font-weight:700;color:var(--forest);" id="resultHeadline">生成成功！点击下方复制链接即可发送给 TA</div>
           <div class="result-url" id="resultUrlText"></div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button type="button" class="btn-dark" id="copySealedBtn">复制收礼链接</button>
             <a class="btn-soft" id="openSealedLink" href="#" target="_blank" style="text-decoration:none;">以寿星视角全屏预览</a>
-            <button type="button" class="btn-soft" id="downloadIcsBtn">存 23:55 零点日历提醒</button>
+            <button type="button" class="btn-soft" id="downloadIcsBtn">存 23:55 日历提醒</button>
           </div>
         </div>
       </div>
@@ -655,18 +658,18 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js';
-    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=107';
+    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=107';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=107';
     import {
       redeemSingleCode, getSavedSession, sealCardPayload, buildIcsReminder,
-      getCodeEditStatus, recordCodeEdit
-    } from './js/cardAuth.js';
+      getCodeEditStatus, recordCodeEdit, getSavedLetterSpeedMs, saveAdminLetterSpeedMs
+    } from './js/cardAuth.js?v=107';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js';
+    } from './js/feedbackStore.js?v=107';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -693,8 +696,8 @@
       age: '24',
       candleMode: 'number',
       birthdayDate: defaultBday,
-      midnightLock: false,
-      teaserHint: document.getElementById('inTeaser').value,
+      deliveryMode: 'manual',
+      letterSpeedMs: getSavedLetterSpeedMs(),
       voucherText: document.getElementById('inVoucher').value,
       melody: 'birthday',
       customMusicUrl: '',
@@ -796,6 +799,47 @@
       });
       document.getElementById('exportLikesBtn').addEventListener('click', () => { exportLikesCsv(CAKES_50); showToast('已导出喜欢排行 CSV'); });
       document.getElementById('exportSugsBtn').addEventListener('click', () => { exportSuggestionsCsv(); showToast('已导出建议 CSV'); });
+
+      // Admin Letter Typewriter Speed Controls
+      const speedRange = document.getElementById('adminSpeedRange');
+      const speedValEl = document.getElementById('adminSpeedVal');
+      const syncSpeedLabel = (ms) => {
+        const cps = (1000 / ms).toFixed(1);
+        speedValEl.textContent = `${ms} ms/字（约 ${cps} 字/秒）`;
+      };
+      speedRange.value = String(state.letterSpeedMs);
+      syncSpeedLabel(state.letterSpeedMs);
+
+      speedRange.addEventListener('input', () => {
+        const ms = Number(speedRange.value);
+        state.letterSpeedMs = ms;
+        syncSpeedLabel(ms);
+        pushPreview();
+      });
+      document.querySelectorAll('.admin-speed-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ms = Number(btn.dataset.ms);
+          speedRange.value = String(ms);
+          state.letterSpeedMs = ms;
+          syncSpeedLabel(ms);
+          saveAdminLetterSpeedMs(ms);
+          frame.contentWindow?.postMessage({ type: 'V10_REPLAY_LETTER', speedMs: ms }, '*');
+          jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '4'));
+          showToast(`已切换为 ${ms} ms/字 并在第 4 页重播`);
+        });
+      });
+      document.getElementById('adminSaveSpeedBtn').addEventListener('click', () => {
+        const savedMs = saveAdminLetterSpeedMs(speedRange.value);
+        state.letterSpeedMs = savedMs;
+        pushPreview(true);
+        showToast(`已保存全局默认逐字速度：${savedMs} ms/字`);
+      });
+      document.getElementById('adminReplayLetterBtn').addEventListener('click', () => {
+        const ms = Number(speedRange.value);
+        state.letterSpeedMs = ms;
+        frame.contentWindow?.postMessage({ type: 'V10_REPLAY_LETTER', speedMs: ms }, '*');
+        jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '4'));
+      });
     }
 
     // ---- Admin Lightbox & Gallery ----
@@ -1058,13 +1102,12 @@
     bindVal('inBody', 'body', 4);
     bindVal('inSign', 'sign', 4);
     bindVal('inVoucher', 'voucherText', 7);
-    bindVal('inTeaser', 'teaserHint', 1);
     bindVal('inEmail', 'notifyEmail');
 
     document.getElementById('inCandleMode').addEventListener('change', (e) => { state.candleMode = e.target.value; pushPreview(true); });
-    document.getElementById('inMidnightLock').addEventListener('change', (e) => {
-      state.midnightLock = e.target.checked;
-      document.getElementById('teaserWrap').style.display = state.midnightLock ? 'flex' : 'none';
+    document.getElementById('inDeliveryMode').addEventListener('change', (e) => {
+      state.deliveryMode = e.target.value;
+      document.getElementById('emailFieldWrap').style.display = state.deliveryMode === 'midnight_email' ? 'flex' : 'none';
       pushPreview(true);
     });
 
@@ -1085,16 +1128,24 @@
         return;
       }
 
+      if (state.deliveryMode === 'midnight_email' && !state.notifyEmail.trim()) {
+        showToast('请先填写寿星接收邮箱，或改选「手动立即发送」');
+        return;
+      }
+
       const res = await sealCardPayload(state, code);
       const quotaAfter = recordCodeEdit(code);
       lastSealedUrl = res.url;
       document.getElementById('resultUrlText').textContent = res.url;
       document.getElementById('openSealedLink').href = res.url;
+      document.getElementById('resultHeadline').textContent = state.deliveryMode === 'midnight_email'
+        ? `生成成功！已登记阳历生日 00:00 零点发送至 ${state.notifyEmail}（也可直接复制链接手动发）`
+        : '生成成功！复制下方专属链接发给 TA，点开即可完整观看';
       document.getElementById('resultLinkBox').classList.add('show');
       document.getElementById('codeQuotaNote').textContent = quotaAfter.unlimited
-        ? `主理人专属码已封存 · 编号 ${res.editionNo}（无限次测试）`
-        : `已封存 · 编号 ${res.editionNo}（本卡密剩余可微调次数：${quotaAfter.remaining} / 3 次）`;
-      showToast('🎉 专属 8 页生日长卷链接封存成功！');
+        ? `主理人专属码已生成 · 编号 ${res.editionNo}（无限次测试）`
+        : `已生成 · 编号 ${res.editionNo}（剩余可微调次数：${quotaAfter.remaining} / 3 次）`;
+      showToast('🎉 专属生日长卷链接生成成功！');
     });
 
     document.getElementById('copySealedBtn').addEventListener('click', async () => {

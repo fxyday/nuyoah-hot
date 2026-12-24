@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>30岁深夜解压 · 粉碎焦虑弹球小游戏</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; touch-action:none; }
+  body { background:#070b16; color:#f8fafc; font-family:"Microsoft YaHei",sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; overflow:hidden; }
+  #hud { width:min(94vw,430px); display:flex; justify-content:space-between; align-items:center; padding:10px 4px; font-size:14px; font-weight:700; }
+  canvas { width:min(94vw,430px); height:min(76vh,720px); border-radius:20px; border:1.5px solid rgba(56,189,248,.4); background:#0a1020; box-shadow:0 0 40px rgba(56,189,248,.12); }
+  #tip { margin-top:10px; font-size:12px; color:#94a3b8; }
+</style>
+</head>
+<body>
+<div id="hud"><span>🎮 粉碎焦虑弹球</span><span id="sc" style="color:#fde047;">解压值 0</span></div>
+<canvas id="g" width="540" height="860"></canvas>
+<div id="tip">👆 按住屏幕拖动瞄准发射，一球击碎所有焦虑方块！</div>
+<script>
+const c = document.getElementById('g'), ctx = c.getContext('2d'), scEl = document.getElementById('sc');
+const labels = ['房贷','KPI','加班','失眠','催婚','内耗','熬夜','焦虑','账单','社交','早起','甩锅','画饼','压力','拖延'];
+const colors = ['#38BDF8','#A855F7','#F59E0B','#34D399','#FB7185'];
+let bricks = [], balls = [], parts = [], score = 0, aiming = false, aimX = 270, aimY = 400;
+function init() {
+  bricks = []; score = 0; balls = []; parts = [];
+  const cols = 5, rows = 6, pad = 10, bw = (540 - pad*(cols+1))/cols, bh = 42;
+  for (let r=0; r<rows; r++) for (let col=0; col<cols; col++) {
+    const i = r*cols+col;
+    bricks.push({ x: pad + col*(bw+pad), y: 28 + r*(bh+10), w: bw, h: bh, alive: true, label: labels[i%labels.length], color: colors[(r+col)%colors.length] });
+  }
+}
+init();
+function fire(tx, ty) {
+  const sx = 270, sy = 810, dx = tx - sx, dy = Math.min(-40, ty - sy), len = Math.hypot(dx, dy) || 1;
+  for (let k=0; k<3; k++) {
+    setTimeout(() => balls.push({ x:sx, y:sy, vx:(dx/len)*13, vy:(dy/len)*13, r:11, color:colors[k%colors.length] }), k*90);
+  }
+}
+c.addEventListener('pointerdown', e => { aiming = true; const r = c.getBoundingClientRect(); aimX = (e.clientX-r.left)*(540/r.width); aimY = (e.clientY-r.top)*(860/r.height); });
+c.addEventListener('pointermove', e => { if (!aiming) return; const r = c.getBoundingClientRect(); aimX = (e.clientX-r.left)*(540/r.width); aimY = (e.clientY-r.top)*(860/r.height); });
+c.addEventListener('pointerup', () => { if (!aiming) return; aiming = false; fire(aimX, aimY); });
+function loop() {
+  ctx.fillStyle = '#0a1020'; ctx.fillRect(0,0,540,860);
+  if (aiming) {
+    ctx.strokeStyle = 'rgba(253,224,71,0.6)'; ctx.setLineDash([8,8]); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(270,810); ctx.lineTo(aimX, aimY); ctx.stroke(); ctx.setLineDash([]);
+  }
+  for (const br of bricks) {
+    if (!br.alive) continue;
+    ctx.fillStyle = br.color + '30'; ctx.strokeStyle = br.color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(br.x, br.y, br.w, br.h, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 17px "Microsoft YaHei"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(br.label, br.x+br.w/2, br.y+br.h/2);
+  }
+  for (let i=balls.length-1; i>=0; i--) {
+    const b = balls[i]; b.x += b.vx; b.y += b.vy;
+    if (b.x<b.r || b.x>540-b.r) b.vx *= -1;
+    if (b.y<b.r) b.vy *= -1;
+    if (b.y>860+20) { balls.splice(i,1); continue; }
+    for (const br of bricks) {
+      if (!br.alive) continue;
+      const cx = Math.max(br.x, Math.min(b.x, br.x+br.w)), cy = Math.max(br.y, Math.min(b.y, br.y+br.h));
+      if (Math.hypot(b.x-cx, b.y-cy) <= b.r) {
+        if (Math.abs(b.x-cx) > Math.abs(b.y-cy)) b.vx *= -1; else b.vy *= -1;
+        br.alive = false; score += 100; scEl.textContent = '解压值 ' + score;
+        for (let p=0; p<10; p++) parts.push({ x:cx, y:cy, vx:(Math.random()-0.5)*8, vy:(Math.random()-0.5)*8, life:1, color:br.color });
+        break;
+      }
+    }
+    ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+  }
+  for (let i=parts.length-1; i>=0; i--) {
+    const p = parts[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.04;
+    if (p.life <= 0) { parts.splice(i,1); continue; }
+    ctx.globalAlpha = p.life; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  if (bricks.every(b => !b.alive)) init();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

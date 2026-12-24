@@ -1457,7 +1457,7 @@
     const emailPreviewFrame = document.getElementById('emailPreviewFrame');
     document.getElementById('previewEmailBtn').addEventListener('click', () => {
       const sampleUrl = `${location.origin}${location.pathname.replace(/index\.html$/, '')}card.html?c=7K9M2P`;
-      document.getElementById('emailPreviewSubject').textContent = `主题：${state.toLine || '祝你生日快乐'} · 零点生日惊喜已送达`;
+      document.getElementById('emailPreviewSubject').textContent = `发件人：🎂 生日快乐  |  主题：🎂 生日快乐！${state.toLine || ''}的专属零点惊喜已送达 ✨`;
       emailPreviewFrame.srcdoc = buildEmailPreviewHtml({ ...state, cardUrl: sampleUrl });
       emailPreviewModal.classList.add('show');
     });
@@ -1484,7 +1484,7 @@
       showToast(res.ok ? `测试邮件已发至 ${em}！` : (res.message || '请先配置 EdgeOne 邮件密钥'));
       if (!res.ok) {
         // Also open the exact visual preview so user immediately sees what the email looks like!
-        document.getElementById('emailPreviewSubject').textContent = `主题：${state.toLine || '祝你生日快乐'} · 零点生日惊喜已送达`;
+        document.getElementById('emailPreviewSubject').textContent = `发件人：🎂 生日快乐  |  主题：🎂 生日快乐！${state.toLine || ''}的专属零点惊喜已送达 ✨`;
         emailPreviewFrame.srcdoc = buildEmailPreviewHtml({ ...state, cardUrl: sampleUrl });
         emailPreviewModal.classList.add('show');
       }

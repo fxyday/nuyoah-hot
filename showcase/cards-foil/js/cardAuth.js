@@ -219,15 +219,15 @@ export function buildEmailPreviewHtml({ toLine, title, subtitle, sign, birthdayD
       </div>
       <div style="padding:24px 26px 20px;text-align:center;">
         <div style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;letter-spacing:1.4px;margin-bottom:16px;">
-          ${safeDate ? `阳历生日 · ${safeDate} 零点准时送达` : '专属生日零点惊喜'}
+          ${safeDate ? `🎂 阳历生日 · ${safeDate} 零点准时送达 ✨` : '🎂 专属生日零点惊喜 ✨'}
         </div>
         <p style="margin:0 0 14px;font-size:14px;line-height:1.9;color:#332A21;">
-          有人为你悄悄封存了一份 9 页 3D 生日纪念长卷：<br/>
-          里面收好了复古拍立得、手写长信、专属语音、新岁灵签与属于你的 3D 生日烛光。
+          祝你生日快乐 🎂✨ 有人为你悄悄封存了一份 3D 生日纪念长卷：<br/>
+          里面收好了复古拍立得、手写长信、专属语音、新岁灵签与属于你的 3D 生日烛光 🕯️
         </p>
         <p style="margin:0 0 22px;font-size:13px;line-height:1.8;color:#736658;font-style:italic;">“${safeSub}”</p>
         <a href="${safeUrl}" target="_blank" style="display:inline-block;padding:12px 28px;border-radius:999px;background:#1F1A16;border:1px solid #C8A15A;color:#F6E5BE;font-size:13.5px;font-weight:600;letter-spacing:1.6px;text-decoration:none;">
-          ✦ 开启我的生日纪念长卷
+          🎂 开启我的生日惊喜 ✨
         </a>
         <div style="margin-top:18px;font-size:11px;color:#8D7E6E;line-height:1.65;">
           专属链接（永久有效）：<br/>

@@ -12,9 +12,9 @@ function cleanEnv(v) {
 
 function formatFromAddress(env) {
   const raw = cleanEnv(env?.RESEND_FROM);
-  if (!raw) return '生日惊喜 <onboarding@resend.dev>';
+  if (!raw) return '🎂 生日快乐 <onboarding@resend.dev>';
   if (raw.includes('<') && raw.includes('>')) return raw;
-  return `生日惊喜 <${raw}>`;
+  return `🎂 生日快乐 <${raw}>`;
 }
 
 function jsonResp(data, status = 200, extraHeaders = {}) {
@@ -136,11 +136,11 @@ function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthdayDate, a
           <tr>
             <td style="padding:28px 30px 22px;text-align:center;">
               <div style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;letter-spacing:1.6px;margin-bottom:18px;">
-                ${safeDate ? `阳历生日 · ${safeDate} 零点准时送达` : '专属生日零点惊喜'}
+                ${safeDate ? `🎂 阳历生日 · ${safeDate} 零点准时送达 ✨` : '🎂 专属生日零点惊喜 ✨'}
               </div>
               <p style="margin:0 0 16px;font-size:15px;line-height:1.95;color:#332A21;">
-                有人为你悄悄封存了一份 9 页 3D 生日纪念长卷：<br/>
-                里面收好了复古拍立得、手写长信、专属语音、新岁灵签与属于你的 3D 生日烛光。
+                祝你生日快乐 🎂✨ 有人为你悄悄封存了一份 3D 生日纪念长卷：<br/>
+                里面收好了复古拍立得、手写长信、专属语音、新岁灵签与属于你的 3D 生日烛光 🕯️
               </p>
               <p style="margin:0 0 24px;font-size:13.5px;line-height:1.85;color:#736658;font-style:italic;">
                 “${safeSub}”
@@ -149,7 +149,7 @@ function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthdayDate, a
                 <tr>
                   <td align="center" bgcolor="#1F1A16" style="border-radius:999px;border:1px solid #C8A15A;">
                     <a href="${safeUrl}" target="_blank" style="display:inline-block;padding:13px 32px;font-size:14px;font-weight:600;letter-spacing:1.8px;color:#F6E5BE;text-decoration:none;">
-                      ✦ 开启我的生日纪念长卷
+                      🎂 开启我的生日惊喜 ✨
                     </a>
                   </td>
                 </tr>
@@ -325,7 +325,7 @@ export async function onRequestPost(context) {
           age: payload.age,
           cardUrl
         });
-        const subject = `${payload.to || '祝你生日快乐'} · 零点生日惊喜已送达`;
+        const subject = `🎂 生日快乐！${payload.to || ''}的专属零点惊喜已送达 ✨`;
 
         if (diffMs <= 60 * 1000) {
           const res = await sendResendEmail(context.env, { to: payload.em, subject, html });

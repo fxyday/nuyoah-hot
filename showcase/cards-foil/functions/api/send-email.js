@@ -1,35 +1,52 @@
-// EdgeOne Pages Function: /api/send-email (V11.5)
-// - Dedicated Key Namespace Prefix "bday:" so it safely shares your existing Upstash Redis DB (e.g. paper-garden)
-//   with ZERO key collision and ZERO extra cost!
-// - Anti-Abuse Guard: test email endpoint is restricted to admin mode + max 10 test emails/day,
-//   so buyers can NEVER spam your Resend 3,000/mo free quota!
+// EdgeOne Pages Function: /api/send-email (V11.7 - 100% Self-Contained EdgeOne Runtime Safe!)
+// - Zero relative imports, zero Response.json() (uses standard new Response(JSON.stringify(...)))
+// - Auto-formats plain RESEND_FROM (e.g. "hi@fangyuart.top") as "方屿生日礼 <hi@fangyuart.top>"
+// - Shares Upstash Redis DB safely via dedicated "bday:" key prefix
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type'
-};
+const KEY_PREFIX = 'bday:';
 
-export const KEY_PREFIX = 'bday:';
+function cleanEnv(v) {
+  return String(v || '').trim().replace(/^["']+|["']+$/g, '').trim();
+}
 
-export function createCloudStore(env) {
-  const upUrl = String(env?.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
-  const upToken = String(env?.UPSTASH_REDIS_REST_TOKEN || '').trim();
+function formatFromAddress(env) {
+  const raw = cleanEnv(env?.RESEND_FROM);
+  if (!raw) return '生日惊喜 <onboarding@resend.dev>';
+  if (raw.includes('<') && raw.includes('>')) return raw;
+  return `生日惊喜 <${raw}>`;
+}
+
+function jsonResp(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      ...extraHeaders
+    }
+  });
+}
+
+function createCloudStore(env) {
+  const upUrl = cleanEnv(env?.UPSTASH_REDIS_REST_URL).replace(/\/+$/, '');
+  const upToken = cleanEnv(env?.UPSTASH_REDIS_REST_TOKEN);
   const ns = (k) => k.startsWith(KEY_PREFIX) ? k : (KEY_PREFIX + k);
 
   if (upUrl && upToken) {
     const exec = async (cmdArr) => {
       const r = await fetch(upUrl, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${upToken}`,
-          'Content-Type': 'application/json'
-        },
+        headers: { Authorization: `Bearer ${upToken}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(cmdArr)
       });
-      if (!r.ok) throw new Error(`UPSTASH_HTTP_${r.status}`);
-      const d = await r.json();
-      if (d?.error) throw new Error(d.error);
+      const txt = await r.text();
+      let d = null;
+      try { d = JSON.parse(txt); } catch {}
+      if (!r.ok || (d && d.error)) {
+        throw new Error(`Upstash HTTP ${r.status}: ${(d && d.error) || txt.slice(0, 100)}`);
+      }
       return d?.result ?? null;
     };
     return {
@@ -39,12 +56,8 @@ export function createCloudStore(env) {
         const res = await exec(['GET', ns(String(key))]);
         return res === null || res === undefined ? null : String(res);
       },
-      async put(key, val) {
-        await exec(['SET', ns(String(key)), String(val)]);
-      },
-      async del(key) {
-        await exec(['DEL', ns(String(key))]);
-      }
+      async put(key, val) { await exec(['SET', ns(String(key)), String(val)]); },
+      async del(key) { await exec(['DEL', ns(String(key))]); }
     };
   }
 
@@ -58,7 +71,6 @@ export function createCloudStore(env) {
       async del(key) { if (kv.delete) await kv.delete(ns(String(key))); }
     };
   }
-
   return null;
 }
 
@@ -66,12 +78,12 @@ function esc(s) {
   return String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 }
 
-export function getBeijingToday() {
+function getBeijingToday() {
   const bj = new Date(Date.now() + 8 * 3600 * 1000);
   return `${bj.getUTCFullYear()}-${String(bj.getUTCMonth() + 1).padStart(2, '0')}-${String(bj.getUTCDate()).padStart(2, '0')}`;
 }
 
-export function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthdayDate, age, cardUrl, isTest = false }) {
+function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthdayDate, age, cardUrl, isTest = false }) {
   const safeTo = esc(toLine || '致 亲爱的你');
   const safeTitle = esc(title || 'Happy Birthday');
   const safeSub = esc(subtitle || '愿今夜所有的风与星光，都缓缓落在你的肩头。');
@@ -137,11 +149,11 @@ export function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthday
 </html>`;
 }
 
-export async function sendResendEmail(env, { to, subject, html, scheduledAt = '' }) {
-  const apiKey = env?.RESEND_API_KEY;
+async function sendResendEmail(env, { to, subject, html, scheduledAt = '' }) {
+  const apiKey = cleanEnv(env?.RESEND_API_KEY);
   if (!apiKey) return { ok: false, reason: 'NO_RESEND_KEY' };
   const body = {
-    from: env.RESEND_FROM || 'Birthday Atelier <onboarding@resend.dev>',
+    from: formatFromAddress(env),
     to: [to],
     subject,
     html
@@ -151,13 +163,13 @@ export async function sendResendEmail(env, { to, subject, html, scheduledAt = ''
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${apiKey}`,
+      Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(body)
   });
   let data = null;
-  try { data = await r.json(); } catch (_) {}
+  try { data = await r.json(); } catch {}
   if (!r.ok) {
     return { ok: false, reason: data?.message || `HTTP_${r.status}`, detail: data };
   }
@@ -165,19 +177,19 @@ export async function sendResendEmail(env, { to, subject, html, scheduledAt = ''
 }
 
 export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS });
+  return jsonResp({ ok: true });
 }
 
 export async function onRequestPost(context) {
   try {
-    const { email, payload, cardUrl, isTest = true, adminFlag = false } = await context.request.json();
-    // Anti-Abuse Guard: Only admin (?admin=1) can trigger immediate test emails
+    const body = await context.request.json();
+    const { email, payload, cardUrl, isTest = true, adminFlag = false } = body || {};
     if (!adminFlag) {
-      return Response.json({ ok: false, reason: 'ADMIN_ONLY', message: '为防恶意刷邮件，测试发信仅限主理人后台 (?admin=1) 使用' }, { status: 403, headers: CORS });
+      return jsonResp({ ok: false, reason: 'ADMIN_ONLY', message: '测试发信仅限主理人后台 (?admin=1) 使用' }, 403);
     }
     const to = String(email || '').trim();
     if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
-      return Response.json({ ok: false, reason: '请填写有效的收件邮箱地址' }, { status: 400, headers: CORS });
+      return jsonResp({ ok: false, reason: 'INVALID_EMAIL', message: '请填写有效的收件邮箱地址' }, 400);
     }
 
     const html = buildBirthdayEmailHtml({
@@ -199,67 +211,72 @@ export async function onRequestPost(context) {
       const msg = res.reason === 'NO_RESEND_KEY'
         ? '尚未在 EdgeOne 环境变量中配置 RESEND_API_KEY'
         : `发信失败：${res.reason}`;
-      return Response.json({ ok: false, reason: res.reason, message: msg }, { status: 200, headers: CORS });
+      return jsonResp({ ok: false, reason: res.reason, message: msg }, 200);
     }
-    return Response.json({ ok: true, id: res.id, message: `测试邮件已发送至 ${to}，请查收收件箱` }, { status: 200, headers: CORS });
-  } catch (_) {
-    return Response.json({ ok: false, reason: 'BAD_REQUEST', message: '请求参数异常' }, { status: 400, headers: CORS });
+    return jsonResp({ ok: true, id: res.id, message: `测试邮件已发送至 ${to}，请查收收件箱` }, 200);
+  } catch (e) {
+    return jsonResp({ ok: false, reason: 'ERROR', message: String(e?.message || '发信异常') }, 500);
   }
 }
 
 export async function onRequestGet(context) {
-  const url = new URL(context.request.url);
-  if (url.searchParams.get('cron') !== '1') {
+  try {
+    const url = new URL(context.request.url);
     const store = createCloudStore(context.env);
-    return Response.json({
-      ok: true,
-      service: 'send-email',
-      storage: store?.backend || 'none',
-      keyPrefix: KEY_PREFIX,
-      resendConfigured: Boolean(context.env?.RESEND_API_KEY)
-    }, { status: 200, headers: CORS });
-  }
-  const secret = context.env?.CRON_SECRET;
-  if (secret && url.searchParams.get('key') !== secret) {
-    return Response.json({ ok: false, reason: 'UNAUTHORIZED' }, { status: 403, headers: CORS });
-  }
-  const store = createCloudStore(context.env);
-  if (!store) return Response.json({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, { status: 200, headers: CORS });
-
-  const today = getBeijingToday();
-  const queueKey = `mailq:${today}`;
-  const rawList = await store.get(queueKey);
-  if (!rawList) return Response.json({ ok: true, date: today, sent: 0 }, { status: 200, headers: CORS });
-
-  const jobs = JSON.parse(rawList);
-  let sent = 0;
-  const remaining = [];
-  for (const job of jobs) {
-    if (!job || job.sent) continue;
-    const html = buildBirthdayEmailHtml({
-      toLine: job.toLine,
-      title: job.title,
-      subtitle: job.subtitle,
-      sign: job.sign,
-      birthdayDate: job.birthdayDate,
-      age: job.age,
-      cardUrl: job.cardUrl,
-      isTest: false
-    });
-    const res = await sendResendEmail(context.env, {
-      to: job.email,
-      subject: `${job.toLine || '祝你生日快乐'} · 零点生日惊喜已送达`,
-      html
-    });
-    if (res.ok) {
-      sent += 1;
-      await store.put(`mailsent:${job.shortId}`, JSON.stringify({ to: job.email, at: Date.now(), mode: 'cron' }));
-    } else {
-      remaining.push(job);
+    if (url.searchParams.get('cron') !== '1') {
+      return jsonResp({
+        ok: true,
+        service: 'send-email',
+        storage: store?.backend || 'none',
+        keyPrefix: KEY_PREFIX,
+        resendConfigured: Boolean(cleanEnv(context.env?.RESEND_API_KEY)),
+        resendFrom: formatFromAddress(context.env)
+      });
     }
-  }
-  if (remaining.length) await store.put(queueKey, JSON.stringify(remaining));
-  else await store.del(queueKey);
 
-  return Response.json({ ok: true, date: today, sent, pending: remaining.length }, { status: 200, headers: CORS });
+    const secret = cleanEnv(context.env?.CRON_SECRET);
+    if (secret && url.searchParams.get('key') !== secret) {
+      return jsonResp({ ok: false, reason: 'UNAUTHORIZED' }, 403);
+    }
+    if (!store) return jsonResp({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, 200);
+
+    const today = getBeijingToday();
+    const queueKey = `mailq:${today}`;
+    const rawList = await store.get(queueKey);
+    if (!rawList) return jsonResp({ ok: true, date: today, sent: 0 });
+
+    const jobs = JSON.parse(rawList);
+    let sent = 0;
+    const remaining = [];
+    for (const job of jobs) {
+      if (!job || job.sent) continue;
+      const html = buildBirthdayEmailHtml({
+        toLine: job.toLine,
+        title: job.title,
+        subtitle: job.subtitle,
+        sign: job.sign,
+        birthdayDate: job.birthdayDate,
+        age: job.age,
+        cardUrl: job.cardUrl,
+        isTest: false
+      });
+      const res = await sendResendEmail(context.env, {
+        to: job.email,
+        subject: `${job.toLine || '祝你生日快乐'} · 零点生日惊喜已送达`,
+        html
+      });
+      if (res.ok) {
+        sent += 1;
+        await store.put(`mailsent:${job.shortId}`, JSON.stringify({ to: job.email, at: Date.now(), mode: 'cron' }));
+      } else {
+        remaining.push(job);
+      }
+    }
+    if (remaining.length) await store.put(queueKey, JSON.stringify(remaining));
+    else await store.del(queueKey);
+
+    return jsonResp({ ok: true, date: today, sent, pending: remaining.length });
+  } catch (e) {
+    return jsonResp({ ok: false, error: String(e?.message || 'cron_error') }, 500);
+  }
 }

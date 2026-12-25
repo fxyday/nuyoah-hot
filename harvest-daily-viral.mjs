@@ -2113,11 +2113,20 @@ async function main() {
           return best;
         };
 
-        // Phase A (Tier 1): STRICT SINGLE-VERTICAL WEATHER ASSIGNMENT — ONLY assign weather articles to accounts whose verticals explicitly include 'weather'!
+        // Phase A (Tier 1): STRICT 3-ZONE NON-OVERLAPPING WEATHER ASSIGNMENT (North / Central / South):
+        // - ONLY assigns weather to accounts with 'weather' in verticals
+        // - ENFORCES ZERO same-province collision across different weather accounts on the same day!
+        // - Strongly routes each province to its designated exclusive zone account (+60M zone bonus) & blocks cross-account title similarity >= 0.38!
+        const globalWeatherProvsUsedToday = new Set();
+        for (const pSet of accProvsUsed.values()) {
+          for (const pr of pSet) if (pr && pr !== '全国') globalWeatherProvsUsedToday.add(pr);
+        }
+        const noCrossAccSameProv = cfg.globalRules?.noSameProvinceSameDayAcrossWeatherAccounts !== false;
         const sortedWeather = [...enriched].sort((a, b) => b.viralScore - a.viralScore);
         for (const c of sortedWeather) {
           if (pickedIds.has(c.id)) continue;
-          if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.62)) continue;
+          if (selectedTitles.some(st => titleSimilarity(c.title, st) >= 0.38)) continue;
+          if (noCrossAccSameProv && c.province !== '全国' && globalWeatherProvsUsedToday.has(c.province)) continue;
           let bestAcc = null;
           let bestFit = -1e15;
           for (const { acc } of perAccQuotas) {
@@ -2127,7 +2136,9 @@ async function main() {
             if (rem <= 0) continue;
             const usedP = accProvsUsed.get(acc.id) || new Set();
             if (c.province !== '全国' && usedP.has(c.province)) continue;
-            const fit = calcAccountFitScore(c, acc) + rem * 1500000;
+            const isZoneOwner = c.province !== '全国' && Array.isArray(acc.preferredProvinces) && acc.preferredProvinces.includes(c.province);
+            const zoneBonus = isZoneOwner ? 60000000 : (c.province === '全国' ? 0 : -18000000);
+            const fit = calcAccountFitScore(c, acc) + zoneBonus + rem * 1500000;
             if (fit > bestFit) {
               bestFit = fit;
               bestAcc = acc;
@@ -2136,7 +2147,10 @@ async function main() {
           if (!bestAcc) continue;
           pickedIds.add(c.id);
           selectedTitles.push(c.title);
-          if (c.province !== '全国') accProvsUsed.get(bestAcc.id).add(c.province);
+          if (c.province !== '全国') {
+            accProvsUsed.get(bestAcc.id).add(c.province);
+            globalWeatherProvsUsedToday.add(c.province);
+          }
           recordAccVert(bestAcc.id, 'weather');
           todayDraftCountByAcc.set(bestAcc.id, (todayDraftCountByAcc.get(bestAcc.id) || 0) + 1);
           accRemain.set(bestAcc.id, (accRemain.get(bestAcc.id) || 1) - 1);

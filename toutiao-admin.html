@@ -1678,7 +1678,7 @@
             else if (lk.id === 'publish_execution') desc = '今日已发 ' + (lk.totalPublishedToday || 0) + '/' + (lk.matrixTargetToday || 50) + ' 篇';
             else if (lk.id === 'growth_loop') desc = escapeHtml(lk.growthLabel || '持续追踪');
             else if (lk.id === 'vertical_learning') desc = '已更新 ' + ((lk.accountPositioning || []).filter(function (x) { return x.profileUpdatedToday; }).length) + '/' + ((lk.accountPositioning || []).length) + ' 号赛道画像';
-            else if (lk.id === 'compliance_guard') desc = (lk.zeroFirstPublishOk ? '0首发✓' : '首发违规!') + ' · 隔离脏稿 ' + (lk.quarantinedCount || 0) + ' 篇';
+            else if (lk.id === 'compliance_guard') desc = (lk.zeroFirstPublishOk ? '0首发✓' : '首发违规!') + ' · ' + (lk.crossAccountZeroSimilarityOk === false ? ('⚠️跨号雷同' + (lk.crossPublishedCollisionCount || 0) + '起') : '跨号0雷同✓') + ' · 隔离 ' + (lk.quarantinedCount || 0) + ' 篇';
             return '<div style="border:1px solid #e2e8f0;background:#f8fafc;border-radius:9px;padding:7px 8px;">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">' +
                 '<strong style="font-size:11px;color:#0f172a;">' + escapeHtml(lk.title) + '</strong>' +

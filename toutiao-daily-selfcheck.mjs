@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -76,6 +77,41 @@ function classifyStrictTitleVertical(title) {
   if (AUTO_STRICT_RE.test(t)) return 'auto';
   if (TECH_STRICT_RE.test(t)) return 'tech';
   return 'other';
+}
+
+const KNOWN_PROVINCES = [
+  '北京','天津','河北','山西','内蒙古','辽宁','吉林','黑龙江','上海','江苏','浙江','安徽','福建','江西','山东',
+  '河南','湖北','湖南','广东','广西','海南','重庆','四川','贵州','云南','西藏','陕西','甘肃','青海','宁夏','新疆'
+];
+
+function extractProvince(text) {
+  const s = String(text || '');
+  for (const p of KNOWN_PROVINCES) if (s.includes(p)) return p;
+  return '';
+}
+
+function cnNgramSet(str, n = 2) {
+  const clean = String(str || '').replace(/[^\u4e00-\u9fa50-9a-zA-Z]/g, '');
+  const set = new Set();
+  if (clean.length < n) { if (clean) set.add(clean); return set; }
+  for (let i = 0; i <= clean.length - n; i++) set.add(clean.slice(i, i + n));
+  return set;
+}
+
+function jaccardSim(a, b, n = 2) {
+  const sa = cnNgramSet(a, n);
+  const sb = cnNgramSet(b, n);
+  if (!sa.size || !sb.size) return 0;
+  let inter = 0;
+  for (const x of sa) if (sb.has(x)) inter++;
+  return inter / Math.max(1, sa.size + sb.size - inter);
+}
+
+function fileMd5Safe(absPath) {
+  try {
+    if (!fs.existsSync(absPath)) return '';
+    return crypto.createHash('md5').update(fs.readFileSync(absPath)).digest('hex');
+  } catch { return ''; }
 }
 
 function checkDraftCompliance(art, accCfgMap) {
@@ -243,10 +279,145 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
       }
     }
   }
+  // =========================================================================
+  // CROSS-ACCOUNT 5-WAY ANTI-SIMILARITY GUARD (ZERO cross-account duplication!)
+  // Checks BOTH today's pending drafts (auto-quarantine!) AND today's published articles across all 5 accounts:
+  //   1) Same originUrl/storyGroupId  2) Title similarity >= 0.42 or same 4-char opener
+  //   3) Body 6-gram similarity >= 0.25  4) Weather same-province same-day collision  5) Image MD5 hash collision
+  // =========================================================================
+  const crossPublishedCollisions = [];
+  const crossDraftQuarantined = [];
+  const publishedTodayList = [];
+  for (const acc of activeAccounts) {
+    const stAcc = statsMap.get(acc.id);
+    const ledger = readAccountLedger(acc.id);
+    const statArts = stAcc?.daily?.[now.dateStr]?.articles || [];
+    const ledRecs = ledger.days?.[now.dateStr]?.records || [];
+    const seenT = new Set();
+    for (const a of [...statArts, ...ledRecs]) {
+      const t = String(a.title || '').trim();
+      if (!t || seenT.has(t)) continue;
+      seenT.add(t);
+      publishedTodayList.push({
+        accountId: acc.id,
+        accountName: acc.name,
+        title: t,
+        vertical: classifyStrictTitleVertical(t),
+        province: extractProvince(t),
+        opener4: t.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4),
+      });
+    }
+  }
+  for (let i = 0; i < publishedTodayList.length; i++) {
+    for (let j = i + 1; j < publishedTodayList.length; j++) {
+      const a = publishedTodayList[i], b = publishedTodayList[j];
+      if (a.accountId === b.accountId) continue;
+      const tSim = jaccardSim(a.title, b.title, 2);
+      if (tSim >= 0.42 || (a.opener4.length >= 4 && a.opener4 === b.opener4)) {
+        crossPublishedCollisions.push({
+          type: 'TITLE_SIMILAR',
+          accounts: `${a.accountName} ↔ ${b.accountName}`,
+          detail: `跨号已发标题雷同(${Math.round(tSim * 100)}%)：「${a.title.slice(0, 18)}」vs「${b.title.slice(0, 18)}」`,
+        });
+      } else if (a.vertical === 'weather' && b.vertical === 'weather' && a.province && a.province === b.province) {
+        crossPublishedCollisions.push({
+          type: 'WEATHER_SAME_PROVINCE',
+          accounts: `${a.accountName} ↔ ${b.accountName}`,
+          detail: `跨号天气同日撞省【${a.province}】：「${a.title.slice(0, 16)}」vs「${b.title.slice(0, 16)}」`,
+        });
+      }
+    }
+  }
+
+  // Also check ALL active today drafts across different accounts and auto-quarantine any cross-account duplicate BEFORE publish!
+  const seenCrossOrigin = new Map();
+  const seenCrossWeatherProv = new Map();
+  const seenCrossImgHash = new Map();
+  const seenCrossDrafts = [];
+  // Seed weather provinces already published today so pending drafts on ANOTHER weather account NEVER collide with them!
+  for (const p of publishedTodayList) {
+    if (p.vertical === 'weather' && p.province && !seenCrossWeatherProv.has(p.province)) {
+      seenCrossWeatherProv.set(p.province, p.accountName);
+    }
+  }
+  for (const art of articles) {
+    if (publishedIdSet.has(art.id) || art.reviewStatus === 'rejected') continue;
+    if (!String(art.createdAt || '').startsWith(now.dateStr)) continue;
+    const ownerId = art.targetAccountId || art.exclusiveAccountId || 'shared';
+    const ownerName = accCfgMap.get(ownerId)?.name || ownerId;
+    const title = String((art.titles && art.titles[0]) || art.title || '').trim();
+    const opener4 = title.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
+    const body = String(art.body || '');
+    const vReal = classifyStrictTitleVertical(title);
+    const prov = vReal === 'weather' ? extractProvince(title) : '';
+    const originKey = String(art.storyGroupId || art.originId || art.originUrl || '').trim();
+    let crossReason = '';
+
+    if (originKey && seenCrossOrigin.has(originKey) && seenCrossOrigin.get(originKey) !== ownerId) {
+      crossReason = `跨号同源原文撞车（已被另一号占用）`;
+    }
+    if (!crossReason && prov && seenCrossWeatherProv.has(prov) && seenCrossWeatherProv.get(prov) !== ownerName) {
+      crossReason = `跨号天气同日撞省【${prov}】（${seenCrossWeatherProv.get(prov)}已占）`;
+    }
+    if (!crossReason) {
+      for (const prev of seenCrossDrafts) {
+        if (prev.ownerId === ownerId) continue;
+        const ts = jaccardSim(title, prev.title, 2);
+        if (ts >= 0.42 || (opener4.length >= 4 && opener4 === prev.opener4)) {
+          crossReason = `跨号标题雷同(${Math.round(ts * 100)}%，撞${prev.ownerName})`;
+          break;
+        }
+        if (body.length >= 100 && prev.body.length >= 100) {
+          const bs = jaccardSim(body.slice(0, 800), prev.body.slice(0, 800), 6);
+          if (bs >= 0.25) {
+            crossReason = `跨号正文高度相似(${Math.round(bs * 100)}%，撞${prev.ownerName})`;
+            break;
+          }
+        }
+      }
+    }
+    if (!crossReason) {
+      for (const rel of (art.images || []).slice(0, 3)) {
+        const md5 = fileMd5Safe(path.join(__dirname, rel));
+        if (md5 && seenCrossImgHash.has(md5) && seenCrossImgHash.get(md5) !== ownerId) {
+          crossReason = `跨号底图完全撞图(MD5重复)`;
+          break;
+        }
+      }
+    }
+
+    if (crossReason) {
+      crossDraftQuarantined.push({ id: art.id, accountId: ownerId, title: title.slice(0, 32), reason: crossReason });
+      quarantinedDrafts.push({ id: art.id, accountId: ownerId, title: title.slice(0, 32), reason: crossReason });
+      if (applyFix) {
+        art.reviewStatus = 'rejected';
+        art.autoQuarantineReason = crossReason;
+        art.autoQuarantinedAt = now.fullStr;
+        articlesDirty = true;
+      }
+    } else {
+      if (originKey) seenCrossOrigin.set(originKey, ownerId);
+      if (prov) seenCrossWeatherProv.set(prov, ownerName);
+      for (const rel of (art.images || []).slice(0, 3)) {
+        const md5 = fileMd5Safe(path.join(__dirname, rel));
+        if (md5) seenCrossImgHash.set(md5, ownerId);
+      }
+      seenCrossDrafts.push({ ownerId, ownerName, title, opener4, body });
+    }
+  }
+
+  if (crossPublishedCollisions.length > 0) {
+    score -= Math.min(18, crossPublishedCollisions.length * 6);
+    for (const c of crossPublishedCollisions.slice(0, 3)) {
+      issuesFound.push({ link: 6, severity: 'HIGH', account: c.accounts, detail: c.detail });
+    }
+    nextOptimizationActions.push(`🚨 发现 ${crossPublishedCollisions.length} 起跨号已发雷同/撞省，请严格保持北/中/南三区天气隔离与跨号标题去重！`);
+  }
+
   if (articlesDirty) {
     articlesDoc.updatedAt = now.fullStr.slice(0, 16);
     writeJsonSafe(ARTICLES_PATH, articlesDoc);
-    autoFixesApplied.push(`已自动隔离淘汰 ${quarantinedDrafts.length} 篇违规/残缺/重复草稿（严防进入发稿队列）`);
+    autoFixesApplied.push(`已自动隔离淘汰 ${quarantinedDrafts.length} 篇违规/跨赛道/跨号雷同草稿（其中跨号雷同拦截 ${crossDraftQuarantined.length} 篇）`);
   }
 
   // =========================================================================
@@ -520,12 +691,16 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
   }
   const link6 = {
     id: 'compliance_guard',
-    title: '⑥ 零违规红线巡检与自愈',
-    status: (firstPubViolations > 0 || newPenaltyAccounts.length > 0) ? 'FAIL' : (quarantinedDrafts.length > 0 ? 'FIXED' : 'OK'),
+    title: '⑥ 零违规与跨号防雷同',
+    status: (firstPubViolations > 0 || newPenaltyAccounts.length > 0 || crossPublishedCollisions.length > 0) ? 'FAIL' : (quarantinedDrafts.length > 0 ? 'FIXED' : 'OK'),
     zeroFirstPublishOk: firstPubViolations === 0,
     firstPubViolations,
     adMissingAccounts,
     newPenaltyAccounts,
+    crossAccountZeroSimilarityOk: crossPublishedCollisions.length === 0,
+    crossPublishedCollisionCount: crossPublishedCollisions.length,
+    crossPublishedCollisions: crossPublishedCollisions.slice(0, 6),
+    crossDraftQuarantinedCount: crossDraftQuarantined.length,
     quarantinedCount: quarantinedDrafts.length,
     quarantinedSamples: quarantinedDrafts.slice(0, 8),
     complianceAccounts,

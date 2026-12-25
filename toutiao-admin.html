@@ -858,6 +858,22 @@
 
     <!-- TAB: INCOME & PER-ACCOUNT SELF-LEARNING -->
     <div id="tabPanelIncome" class="tab-panel tab-hidden">
+      <section id="modDailySelfCheck" class="card">
+        <div class="fold-head" data-fold="modDailySelfCheck">
+          <div class="fold-left">
+            <span class="fold-title">🛡️ 每日6环全链路自检与万读成长</span>
+            <span id="modSelfCheckHint" class="fold-sub">抓稿→发稿→阅读→CTR→赛道→0违规 每日自动闭环巡检</span>
+          </div>
+          <div class="fold-right" style="display:flex;gap:5px;align-items:center;">
+            <span id="selfCheckScoreBadge" class="badge blue">--分</span>
+            <button id="btnRunSelfCheckNow" type="button" class="pill-btn primary" style="padding:3px 8px;font-size:10.5px;">🔍 立即自检</button>
+          </div>
+        </div>
+        <div class="fold-body">
+          <div id="selfCheckBox" style="font-size:12px;color:var(--muted);">正在加载今日全链路自检报告...</div>
+        </div>
+      </section>
+
       <section id="modIncome" class="card">
         <div class="fold-head" data-fold="modIncome">
           <div class="fold-left">
@@ -1567,6 +1583,7 @@
         if ($('statsUpdatedAt')) $('statsUpdatedAt').textContent = st.statsUpdatedAt || '--';
         renderPublishJobBanner();
         renderAnomalyBanner();
+        renderSelfCheckPanel();
         renderIncomePanel();
         renderLearningPanel();
         renderModule1Accounts();
@@ -1632,6 +1649,85 @@
       }
 
       var learningTabAccId = '';
+
+      function renderSelfCheckPanel() {
+        var box = $('selfCheckBox');
+        if (!box) return;
+        var sc = adminState && adminState.latestSelfCheck;
+        if (!sc) {
+          box.innerHTML = '<div style="padding:4px 0;color:var(--muted);">点击右上角「🔍 立即自检」生成今日 6 环全链路诊断与万读成长报告（系统也会每天早/午/晚自动跑 3 次）</div>';
+          if ($('selfCheckScoreBadge')) $('selfCheckScoreBadge').textContent = '待检';
+          return;
+        }
+        var scoreNum = Number(sc.score || 0);
+        if ($('selfCheckScoreBadge')) {
+          $('selfCheckScoreBadge').className = 'badge ' + (scoreNum >= 85 ? 'ok' : (scoreNum >= 65 ? 'wait' : 'warn'));
+          $('selfCheckScoreBadge').textContent = scoreNum + '分';
+        }
+        if ($('modSelfCheckHint')) {
+          $('modSelfCheckHint').textContent = '最近巡检 ' + String(sc.checkedAt || '').slice(5, 16) + ' · 每日 10:30 / 14:30 / 23:25 自动闭环';
+        }
+        var links = Array.isArray(sc.links) ? sc.links : [];
+        var linkCardsHtml = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;">' +
+          links.map(function (lk) {
+            var stCls = lk.status === 'OK' ? 'ok' : (lk.status === 'FIXED' ? 'blue' : (lk.status === 'WARN' ? 'wait' : 'warn'));
+            var stTxt = lk.status === 'OK' ? '✅ 正常' : (lk.status === 'FIXED' ? '🔧 已自愈' : (lk.status === 'WARN' ? '⚠️ 需关注' : '❌ 告警'));
+            var desc = '';
+            if (lk.id === 'system_health') desc = '在线 ' + lk.onlineCount + '/' + lk.totalAccounts + ' · 异常任务 ' + (lk.haltedJobsCount || 0);
+            else if (lk.id === 'harvest_supply') desc = '今日入库 ' + (lk.totalDraftsToday || 0) + ' 篇 · ≥1万读占比 ' + (lk.ge10kPct || 0) + '% · 均源读 ' + fmtNum(lk.avgSourceReads || 0);
+            else if (lk.id === 'publish_execution') desc = '今日已发 ' + (lk.totalPublishedToday || 0) + '/' + (lk.matrixTargetToday || 50) + ' 篇';
+            else if (lk.id === 'growth_loop') desc = escapeHtml(lk.growthLabel || '持续追踪');
+            else if (lk.id === 'vertical_learning') desc = '已更新 ' + ((lk.accountPositioning || []).filter(function (x) { return x.profileUpdatedToday; }).length) + '/' + ((lk.accountPositioning || []).length) + ' 号赛道画像';
+            else if (lk.id === 'compliance_guard') desc = (lk.zeroFirstPublishOk ? '0首发✓' : '首发违规!') + ' · 隔离脏稿 ' + (lk.quarantinedCount || 0) + ' 篇';
+            return '<div style="border:1px solid #e2e8f0;background:#f8fafc;border-radius:9px;padding:7px 8px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">' +
+                '<strong style="font-size:11px;color:#0f172a;">' + escapeHtml(lk.title) + '</strong>' +
+                '<span class="badge ' + stCls + '" style="font-size:9.5px;padding:1px 5px;">' + stTxt + '</span>' +
+              '</div>' +
+              '<div style="font-size:10.5px;color:#475569;margin-top:3px;line-height:1.4;">' + desc + '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+
+        var l4 = links.find(function (l) { return l.id === 'growth_loop'; });
+        var trendHtml = '';
+        if (l4 && Array.isArray(l4.dailyTrend7d) && l4.dailyTrend7d.length) {
+          trendHtml = '<div style="margin-top:8px;padding:7px 8px;background:#ffffff;border:1px solid #e2e8f0;border-radius:9px;font-size:10.5px;">' +
+            '<div style="font-weight:800;color:#1e293b;margin-bottom:4px;">📈 近5日全矩阵正增长漏斗（目标：CTR ≥ 5% → 单篇数万读）</div>' +
+            '<div style="display:grid;grid-template-columns:56px 36px 52px 46px 46px 1fr;gap:4px;font-weight:700;color:#64748b;padding-bottom:3px;border-bottom:1px solid #f1f5f9;">' +
+              '<span>日期</span><span>篇数</span><span>均真展</span><span>均读</span><span>CTR</span><span>最高/千读</span>' +
+            '</div>' +
+            l4.dailyTrend7d.map(function (d) {
+              var ctrColor = Number(d.ctr || 0) >= 5 ? '#15803d' : (Number(d.ctr || 0) >= 3 ? '#b45309' : '#64748b');
+              return '<div style="display:grid;grid-template-columns:56px 36px 52px 46px 46px 1fr;gap:4px;padding:3px 0;border-bottom:1px dashed #f1f5f9;color:#1e293b;">' +
+                '<span>' + escapeHtml(String(d.date || '').slice(5)) + '</span>' +
+                '<span>' + (d.total || 0) + '</span>' +
+                '<span>' + fmtNum(d.avgRealImp || 0) + '</span>' +
+                '<span><b>' + fmtNum(d.avgReads || 0) + '</b></span>' +
+                '<span style="color:' + ctrColor + ';font-weight:700;">' + (d.ctr || 0) + '%</span>' +
+                '<span>' + fmtNum(d.maxReads || 0) + (d.ge1k ? (' · 千读' + d.ge1k) : '') + (d.ge10k ? (' · 🏆万读' + d.ge10k) : '') + '</span>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+        }
+
+        var fixesHtml = (sc.autoFixesApplied && sc.autoFixesApplied.length)
+          ? ('<div style="margin-top:6px;padding:6px 8px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;font-size:11px;color:#065f46;">' +
+              sc.autoFixesApplied.map(function (f) { return '<div>🔧 ' + escapeHtml(f) + '</div>'; }).join('') +
+            '</div>')
+          : '';
+        var actionsHtml = (sc.nextOptimizationActions && sc.nextOptimizationActions.length)
+          ? ('<div style="margin-top:6px;padding:6px 8px;background:#eff6ff;border-left:3px solid #3b82f6;border-radius:6px;font-size:11px;color:#1e3a8a;line-height:1.45;">' +
+              sc.nextOptimizationActions.slice(0, 3).map(function (a, i) { return '<div><b>' + (i + 1) + '.</b> ' + escapeHtml(a) + '</div>'; }).join('') +
+            '</div>')
+          : '';
+
+        box.innerHTML =
+          '<div style="padding:7px 9px;background:#f1f5f9;border-radius:8px;font-size:11.5px;font-weight:700;color:#0f172a;line-height:1.45;">' +
+            escapeHtml(sc.headline || '') +
+          '</div>' +
+          linkCardsHtml + trendHtml + fixesHtml + actionsHtml;
+      }
 
       function renderIncomePanel() {
         var box = $('incomeSummaryBox');
@@ -3883,6 +3979,17 @@
           .finally(function () { btn.disabled = false; btn.textContent = '🔄 同步'; });
       }
       $('btnTopSync').onclick = triggerSyncAll;
+      if ($('btnRunSelfCheckNow')) {
+        $('btnRunSelfCheckNow').onclick = function (ev) {
+          ev.stopPropagation();
+          var btn = $('btnRunSelfCheckNow');
+          btn.disabled = true; btn.textContent = '⏳ 巡检中...';
+          callAdminAction('POST', '/selfcheck', { syncStats: true, autoRefill: true }, 'run_selfcheck', {}, '☁️ 已下发6环全链路自检指令，约20秒更新')
+            .then(function (r) { if (r.via === 'pc') showToast('✅ 6环全链路自检与红线自愈已完成'); })
+            .catch(function () {})
+            .finally(function () { btn.disabled = false; btn.textContent = '🔍 立即自检'; });
+        };
+      }
 
       // 0ms instant startup from cache so mobile never stares at a blank screen!
       try {

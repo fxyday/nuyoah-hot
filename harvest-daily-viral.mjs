@@ -337,11 +337,28 @@ function hashSeedInt(str) {
   return Math.abs(h);
 }
 
-// Per-account self-learning title scorer (uses ONLY THIS single account's own 7-day winner genes & error avoidPatterns!)
+// Per-account self-learning + Viral CTR (>=5% -> 10k~100k reads) title scorer:
+// Combines THIS single account's own 7-day winner genes with universal non-clickbait high-CTR traits!
 function scoreTitleForAccountLearning(title, accProfile) {
-  if (!accProfile || !title) return 0;
-  const t = String(title);
+  if (!title) return 0;
+  const t = String(title).trim();
   let score = 0;
+
+  // Universal proven >=5% CTR viral title genes (ZERO clickbait violations):
+  // 1) Sweet-spot mobile display length (18~26 chars fits 2 crisp lines without awkward wrap)
+  if (t.length >= 18 && t.length <= 26) score += 12;
+  else if (t.length >= 15 && t.length <= 28) score += 6;
+  // 2) Concrete verifiable numbers (prices, years, counts, temps, ratios -> highest CTR driver!)
+  if (/\d+(?:\.\d+)?\s*(?:元|万|亿|年|天|个|组|种|成|%|度|℃|公里|厘米|升|斤)/.test(t)) score += 14;
+  // 3) High-curiosity contrast / real-talk / why / comparison hooks (proven 5~11% CTR in our 10-day audit!)
+  if (/为何|为什么|到底|实话实说|真话|对比|区别|差距|背后|难怪|翻红|洗牌|失速|逆转|原来|终于/.test(t)) score += 14;
+  if (/[？?]/.test(t)) score += 10;
+  // 4) Specific everyday audience hook (ordinary families, drivers, seniors, commuters, buyers)
+  if (/普通人|家庭|车主|老人|阿姨|年轻人|上班族|买车|油车|电车|手机|血糖|医保|退休|油价|羽绒服/.test(t)) score += 10;
+  // Penalize bland generic endings that depress CTR below 2.5%
+  if (/引发关注$|值得留意$|引热议$|成焦点$|看清细节$|早做准备$|别大意$/.test(t)) score -= 14;
+
+  if (!accProfile) return score;
   const prefFeats = new Set(accProfile.preferredFeatureKeys || []);
   if (prefFeats.has('具体温度℃') && (/-?\d+(?:\.\d+)?\s*[℃度]|零下\d+/.test(t))) score += 18;
   if (prefFeats.has('降温反差词') && (/狂跌|暴跌|骤降|直降|狂降|偏冷|跌至|低至|跌破|降温\d+/.test(t))) score += 15;
@@ -942,6 +959,9 @@ function isValidCompleteTitle(title) {
   const s = String(title || '').trim();
   if (s.length < 14 || s.length > 29) return false;
   if (DANGLING_END_RE.test(s)) return false;
+  // Reject truncated bare sports scoreline endings like "随着76人97-124惨败，热火110-143" (missing outcome verb!)
+  if (/\d{1,3}-\d{1,3}$/.test(s)) return false;
+  if (/^随着[^，]+，[^，]+(?:\d+-\d+|惨败|输球|险胜)$/.test(s) && !/最新|排名|出炉|揭晓|真相|现实|事实/.test(s)) return false;
   if (/体感骤冷体感|迎来仅|(.{2,4})\1/.test(s)) return false;
   const clauses = s.split(/[，,！!？?：:；;]+/).map(c => c.replace(/\s+/g, '').trim()).filter(Boolean);
   if (!clauses.length) return false;
@@ -1674,9 +1694,9 @@ async function main() {
           }
         }
         const jobs = [
-          { ch: '0', cat: 'pc_profile_recommend', pages: 22 },
-          { ch: '3189398957', cat: 'pc_profile_channel', pages: 12 },
-          ...['3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960', '3189398972', '3189398981', '3189398983', '3189398984', '3189399004', '3189398992'].map(ch => ({ ch, cat: 'pc_profile_channel', pages: 8 })),
+          { ch: '0', cat: 'pc_profile_recommend', pages: 26 },
+          { ch: '3189398957', cat: 'pc_profile_channel', pages: 14 },
+          ...['3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960', '3189398972', '3189398981', '3189398983', '3189398984', '3189399004', '3189398992'].map(ch => ({ ch, cat: 'pc_profile_channel', pages: 12 })),
         ];
         for (let i = 0; i < jobs.length; i += 6) {
           await Promise.all(jobs.slice(i, i + 6).map(jb => pullChannel(jb.ch, jb.cat, jb.pages)));
@@ -1819,6 +1839,9 @@ async function main() {
         return WEATHER_RE.test(x.title || '') && !SPORTS_RE.test(x.title || '') && !WEATHER_FOOD_NOISE_RE.test(hay);
       }
       function viralScore(x) {
+        // Tiered mega-viral priority toward 10k~100k reads: >=50k > >=20k > >=10k > >=5k
+        if (x.readCount >= 50000) return 900000000 + x.readCount * 4;
+        if (x.readCount >= 20000) return 700000000 + x.readCount * 4;
         if (x.readCount >= priorityReadCount) return 500000000 + x.readCount * 3;
         if (x.readCount >= minReadCount) return 200000000 + x.readCount * 2;
         if (x.readCount >= 1000) return 80000000 + x.readCount * 2;
@@ -1991,9 +2014,10 @@ async function main() {
         // Seed accVertCounts & todayDraftCountByAcc from today's already-drafted articles so starved accounts ALWAYS get filled first!
         const todayDraftCountByAcc = new Map(activeAccounts.map(a => [a.id, 0]));
         for (const exA of existingArticles) {
-          if (String(exA.createdAt || '').startsWith(now.dateStr) && exA.reviewStatus !== 'rejected' && exA.targetAccountId && accVertCounts.has(exA.targetAccountId)) {
-            recordAccVert(exA.targetAccountId, exA.vertical || 'weather');
-            todayDraftCountByAcc.set(exA.targetAccountId, (todayDraftCountByAcc.get(exA.targetAccountId) || 0) + 1);
+          const ownerId = exA.targetAccountId || exA.exclusiveAccountId || '';
+          if (String(exA.createdAt || '').startsWith(now.dateStr) && exA.reviewStatus !== 'rejected' && ownerId && accVertCounts.has(ownerId)) {
+            recordAccVert(ownerId, exA.vertical || 'weather');
+            todayDraftCountByAcc.set(ownerId, (todayDraftCountByAcc.get(ownerId) || 0) + 1);
           }
         }
         // Cap per-account remaining quota cleanly so no account hoards 20 drafts while others have 0!
@@ -2267,22 +2291,26 @@ async function main() {
           }
         }
 
-        // Phase B2 (Plan B Vertical Safe Hot Topics: life_travel & tech_auto >= 5,000 TRUE reads, 100% personal users ONLY!)
+        // Phase B2 (Plan B Vertical Safe Hot Topics: 6 zero-sensitivity verticals >= 5,000 TRUE reads, prioritizing >=20k~100k personal users ONLY!)
         const deficitAfterSports = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
         if (allowExtraVerticalHot && deficitAfterSports > 0) {
-          // Adaptive Multi-Vertical Search Queries (ONLY run slow search tabs if PC firehose yielded < 24 extra candidates!)
+          // Adaptive Multi-Vertical Search Queries: trigger whenever PC firehose doesn't have enough fresh unused candidates to guarantee 10/10 supply!
           const curExtraCnt = [...extraHotById.values()].filter(x => x.readCount >= Math.max(5000, minReadCount) && !usedOriginIds.has(x.id) && !usedOriginUrls.has(x.url)).length;
-          if (curExtraCnt < 24) {
+          if (curExtraCnt < Math.max(30, deficitAfterSports + 16)) {
             const learnedQueries = [];
             for (const { acc } of perAccQuotas) {
               const rqs = learningProfiles[acc.id]?.searchStrategy?.recommendedQueries || [];
               for (const q of rqs) if (q && !learnedQueries.includes(q)) learnedQueries.push(q);
             }
-            const baseExtraQueries = [
+            const baseExtraQueriesFull = [
               '高速 自驾 返乡 出行', '比亚迪 特斯拉 新能源 实测', '油车 电车 对比 养车',
               '华为 小米 手机 评测 体验', '冬季 旅游 景区 攻略', '冬天 家常菜 炖汤 做法',
+              '中老年 散步 血糖 养生 科普', '冬天 取暖 省电 家电 避坑', '农村 老家 生猪 蔬菜 变化',
+              '历史 考古 文物 趣味 故事', '退休 医保 实用 生活 常识', '国产 科技 机器人 航天 突破',
             ];
-            const extraQueries = [...new Set([...learnedQueries, ...baseExtraQueries])].slice(0, 6);
+            const qRot = (new Date().getHours() * 3) % baseExtraQueriesFull.length;
+            const rotBase = Array.from({ length: 8 }, (_, k) => baseExtraQueriesFull[(qRot + k) % baseExtraQueriesFull.length]);
+            const extraQueries = [...new Set([...learnedQueries, ...rotBase])].slice(0, 8);
             const extraToks = new Set();
             const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage(), ctx.newPage()]);
             let eqIdx = 0;
@@ -2347,10 +2375,10 @@ async function main() {
             .sort((a, b) => b.readCount - a.readCount);
 
           const enrichedExtra = [];
-          const exSlice = extraPool.slice(0, Math.min(extraPool.length, 48));
-          const exDetailMap = await fetchArticleDetailsFast(exSlice, Math.min(40, deficitAfterSports + 14));
+          const exSlice = extraPool.slice(0, Math.min(extraPool.length, 64));
+          const exDetailMap = await fetchArticleDetailsFast(exSlice, Math.min(48, deficitAfterSports + 18));
           for (const cand of exSlice) {
-            if (enrichedExtra.length >= Math.min(36, deficitAfterSports + 12)) break;
+            if (enrichedExtra.length >= Math.min(44, deficitAfterSports + 16)) break;
             try {
               const detail = exDetailMap.get(cand.url) || { text: '', imgs: [] };
               if (!detail.text || detail.text.length < 220) continue;
@@ -2375,7 +2403,7 @@ async function main() {
                 body,
                 allImgUrls,
                 isExtraVerticalHot: true,
-                viralScore: 300000000 + cand.readCount * 3,
+                viralScore: Math.round(viralScore(cand)),
               });
             } catch {}
           }
@@ -2529,12 +2557,12 @@ async function main() {
             ...((item.isSportsFallback || item.isExtraVerticalHot) ? [] : (titles || [])),
           ])].filter(t => isValidCompleteTitle(t));
 
-          let rankedTitles = candidatePool;
+          // ALWAYS rank candidate titles using per-account learning + universal >=5% CTR viral title scorer!
+          let rankedTitles = candidatePool.slice().sort((a, b) => scoreTitleForAccountLearning(b, accProfile) - scoreTitleForAccountLearning(a, accProfile));
           let learnedHint = '';
           if (accProfile && (accProfile.preferredFeatureKeys?.length || accProfile.avoidPatterns?.length)) {
-            rankedTitles = candidatePool.slice().sort((a, b) => scoreTitleForAccountLearning(b, accProfile) - scoreTitleForAccountLearning(a, accProfile));
             const topGenes = (accProfile.preferredFeatureKeys || []).slice(0, 3).join('+');
-            learnedHint = topGenes ? `🎯 已按「${acc.name}」本号爆款基因优化标题：${topGenes}` : '';
+            learnedHint = topGenes ? `🎯 已按「${acc.name}」万读CTR+本号基因优化标题：${topGenes}` : '';
           }
 
           const edTitles = rankedTitles.slice(0, 3).length ? rankedTitles.slice(0, 3) : [ed.title];

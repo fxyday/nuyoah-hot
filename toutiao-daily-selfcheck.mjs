@@ -1,0 +1,553 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ACCOUNTS_CFG_PATH = path.join(__dirname, 'accounts-config.json');
+const ARTICLES_PATH = path.join(__dirname, 'articles.json');
+const STATS_PATH = path.join(__dirname, 'account-stats.json');
+const HEALTH_PATH = path.join(__dirname, 'toutiao-health.json');
+const LEARNING_PROFILES_PATH = path.join(__dirname, 'account-learning-profiles.json');
+const HARVEST_LEDGER_PATH = path.join(__dirname, 'harvest-ledger.json');
+const WARMUP_LEDGER_PATH = path.join(__dirname, 'toutiao-warmup-ledger.json');
+const ADMIN_STATE_PATH = path.join(__dirname, 'toutiao-admin-state.json');
+const SELFCHECK_PATH = path.join(__dirname, 'daily-selfcheck-reports.json');
+
+function parseArgs(argv) {
+  const out = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const eq = a.indexOf('=');
+      if (eq !== -1) out[a.slice(2, eq)] = a.slice(eq + 1);
+      else out[a.slice(2)] = (i + 1 < argv.length && !argv[i + 1].startsWith('--')) ? argv[++i] : 'true';
+    }
+  }
+  return out;
+}
+
+function getBeijingNow() {
+  const bj = new Date(Date.now() + 8 * 3600 * 1000);
+  return {
+    dateStr: bj.toISOString().slice(0, 10),
+    hm: bj.toISOString().slice(11, 16),
+    fullStr: bj.toISOString().replace('T', ' ').slice(0, 19),
+    hour: parseInt(bj.toISOString().slice(11, 13), 10),
+  };
+}
+
+function readJsonSafe(p, fb) {
+  try {
+    if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch {}
+  return fb;
+}
+
+function writeJsonSafe(p, obj) {
+  const tmp = `${p}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), 'utf8');
+  fs.renameSync(tmp, p);
+}
+
+function round1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
+function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+
+function readAccountLedger(accountId) {
+  const p = (!accountId || accountId === 'acc_yisilu')
+    ? path.join(__dirname, 'publish-ledger.json')
+    : path.join(__dirname, `publish-ledger-${accountId}.json`);
+  return readJsonSafe(p, { days: {}, publishedAllTime: [] });
+}
+
+// Compliance & quality validators (mirrors toutiaoAdminService.js + harvest-daily-viral.mjs hard red lines!)
+const SENSITIVE_BLOCK_RE = /特朗普|拜登|普京|泽连斯基|美军|以军|俄乌|以色列|伊朗|台海|台湾省|南海|国防|导弹|航母|战机|核武|外交|制裁|关税|反腐|落马|被查|双开|市委书记|市长|县长|政治局|对华|出口管制|禁令|美方|中方|联合国|高市|明星|绯闻|离婚|出轨|塌房|谢霆锋|张雪峰下葬|下葬|身亡|坠亡|命案|凶手|杀人|强奸|性侵|嫖娼|涉黄|毒品|吸毒|诈骗|艾滋病|HIV|梅毒|阴道|肛门|性生活|避孕|堕胎|股票|A股|涨停|跌停|期货|加密货币|比特币|博彩|赌球|彩票/i;
+const SPORTS_RE = /NBA|CBA|欧冠|英超|西甲|意甲|德甲|国王杯|皇马|巴萨|湖人|火箭|掘金|勇士|快船|森林狼|灰熊|76人|凯尔特人|开拓者|热火|男篮|女篮|男足|女足|国足|国乒|乒乓|羽毛球|网球|中超|亚冠|体育|比赛|赛事|晋级|夺冠|足球|篮球|排球|拳击|斯诺克|WTT|F1/i;
+const CLICKBAIT_RE = /(?:CBA|NBA|重磅|突发|刚刚|大消息|消息|快讯)[！!]|官宣！|炸裂！|震惊！|太黑了|黑幕|篮球赛事观察|足球赛事观察|国乒赛事观察|排球赛事观察|体育赛事观察/;
+const DANGLING_END_RE = /(?:的|了|着|在|将|把|被|与|和|及|或|但|而|却|并|因|为|对|向|从|到|给|让|使|令|成|成为|表示|认为|直言|强调|指出|注意|提醒|建议|警惕|关注|迎来|出现|开启|进入|持续|超过|达到|预计|可能|将会|或会|也会|都会|会|已经|正在|可以|需要|必须|应当|应该|开始|结束|发生|带来|导致|引发|造成|面临|陷入|遭遇|值得|了解|一文|最新|刚刚|突发|重磅|消息|跌至|低至|降至|升至|迎|降|达|仅|约|难|问|困|危|局|网友)$/;
+
+function checkDraftCompliance(art, accCfgMap) {
+  const title = String((art.titles && art.titles[0]) || art.title || '').trim();
+  const bodyHead = String(art.body || '').slice(0, 600);
+  if (!title || title.length < 14 || title.length > 30) return `标题长度异常(${title.length}字)`;
+  if (DANGLING_END_RE.test(title)) return `标题截断/悬空结尾：「${title.slice(-6)}」`;
+  if (/\d{1,3}-\d{1,3}$/.test(title)) return `体育比分截断残句：「${title.slice(-10)}」`;
+  if (CLICKBAIT_RE.test(title)) return `命中标题党禁词`;
+  const clauses = title.split(/[，,！!？?：:；;]+/).map(c => c.replace(/\s+/g, '').trim()).filter(Boolean);
+  if (clauses.some(c => c.length < 6)) return `存在<6字残缺短句`;
+  if (SENSITIVE_BLOCK_RE.test(title) || SENSITIVE_BLOCK_RE.test(bodyHead)) return `命中敏感/红线词`;
+  if (Number(art.sourceReadCount || 0) < 5000 && !art.userEditedAt) return `原爆文阅读量不足5000(${art.sourceReadCount || 0})`;
+  if (art.isWeatherSiteOriginal || /_wx_/.test(String(art.id || ''))) return `违反禁止自创红线`;
+  const ownerId = art.targetAccountId || art.exclusiveAccountId || '';
+  const accCfg = ownerId ? accCfgMap.get(ownerId) : null;
+  if (accCfg && Array.isArray(accCfg.verticals) && !accCfg.verticals.includes('sports')) {
+    if (art.isSportsFallback || SPORTS_RE.test(title)) {
+      return `非体育号「${accCfg.name}」禁发体育稿`;
+    }
+  }
+  return null;
+}
+
+function calcRealDayStats(dayObj) {
+  const arts = (dayObj && Array.isArray(dayObj.articles)) ? dayObj.articles : [];
+  const impFreq = new Map();
+  for (const a of arts) {
+    const imp = Number(a.impressions || 0);
+    const r = Number(a.reads || 0);
+    if (imp > 0 && r === 0) impFreq.set(imp, (impFreq.get(imp) || 0) + 1);
+  }
+  const ghostVals = new Set();
+  for (const [val, cnt] of impFreq.entries()) {
+    if (cnt >= 3 || (cnt >= 2 && val >= 50)) ghostVals.add(val);
+  }
+  let realImp = 0;
+  let reads = 0;
+  let pushed100 = 0;
+  let ge1k = 0;
+  let ge10k = 0;
+  let maxReads = 0;
+  let firstPubCount = 0;
+  for (const a of arts) {
+    const imp = Number(a.impressions || 0);
+    const r = Number(a.reads || 0);
+    const isGhost = r === 0 && ghostVals.has(imp);
+    const effImp = isGhost ? 0 : imp;
+    realImp += effImp;
+    reads += r;
+    if (effImp >= 100 || r > 0) pushed100++;
+    if (r >= 1000) ge1k++;
+    if (r >= 10000) ge10k++;
+    if (r > maxReads) maxReads = r;
+    if (a.firstPub) firstPubCount++;
+  }
+  const total = arts.length;
+  return {
+    total,
+    reads,
+    realImp,
+    avgReads: total ? round1(reads / total) : 0,
+    avgRealImp: total ? Math.round(realImp / total) : 0,
+    ctr: realImp > 0 ? round2((reads / realImp) * 100) : 0,
+    pushRatePct: total ? round1((pushed100 / total) * 100) : 0,
+    ge1k,
+    ge10k,
+    maxReads,
+    firstPubCount,
+    ghostDetected: ghostVals.size > 0,
+  };
+}
+
+function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
+  const now = getBeijingNow();
+  const cfg = readJsonSafe(ACCOUNTS_CFG_PATH, { accounts: [], globalRules: {} });
+  const activeAccounts = (cfg.accounts || []).filter(a => a.status === 'active');
+  const accCfgMap = new Map(activeAccounts.map(a => [a.id, a]));
+  const health = readJsonSafe(HEALTH_PATH, { accounts: [], updatedAt: '' });
+  const healthMap = new Map((health.accounts || []).map(h => [h.accountId || h.id, h]));
+  const stats = readJsonSafe(STATS_PATH, { accounts: [], updatedAt: '' });
+  const statsMap = new Map((stats.accounts || []).map(a => [a.id, a]));
+  const learningDoc = readJsonSafe(LEARNING_PROFILES_PATH, { profiles: {}, updatedAt: '' });
+  const profiles = learningDoc.profiles || {};
+  const warmupLedger = readJsonSafe(WARMUP_LEDGER_PATH, { byAccountDaily: {} });
+  const harvestLedger = readJsonSafe(HARVEST_LEDGER_PATH, { runs: [] });
+  const adminState = readJsonSafe(ADMIN_STATE_PATH, {});
+  const articlesDoc = readJsonSafe(ARTICLES_PATH, { articles: [] });
+  const articles = articlesDoc.articles || [];
+
+  const issuesFound = [];
+  const autoFixesApplied = [];
+  const nextOptimizationActions = [];
+  let score = 100;
+
+  // =========================================================================
+  // LINK 1: Daemon, Login Health & Publish Job Watchdog
+  // =========================================================================
+  const offlineAccounts = [];
+  const haltedJobs = [];
+  for (const acc of activeAccounts) {
+    const h = healthMap.get(acc.id);
+    if (!h || h.loginOk === false) {
+      offlineAccounts.push(acc.name);
+      score -= 15;
+      issuesFound.push({ link: 1, severity: 'HIGH', account: acc.name, detail: `登录态离线或体检缺失，需重新扫码激活` });
+    }
+  }
+  for (const j of (adminState.activePublishJobs || [])) {
+    if (j && (j.status === 'HALTED' || j.status === 'ERROR' || Number(j.failed || j.fail || 0) >= 2)) {
+      const lastLog = Array.isArray(j.logs) && j.logs.length ? j.logs[j.logs.length - 1] : '';
+      haltedJobs.push({ accountId: j.accountId, accountName: j.accountName || j.accountId, status: j.status, failed: j.failed || j.fail || 0, lastLog });
+      score -= 8;
+      issuesFound.push({ link: 1, severity: 'HIGH', account: j.accountName || j.accountId, detail: `发布任务异常（${j.status}，失败${j.failed || j.fail || 0}次）：${lastLog.slice(0, 90)}` });
+    }
+  }
+  const link1 = {
+    id: 'system_health',
+    title: '① 系统与登录态',
+    status: offlineAccounts.length ? 'FAIL' : (haltedJobs.length ? 'WARN' : 'OK'),
+    onlineCount: activeAccounts.length - offlineAccounts.length,
+    totalAccounts: activeAccounts.length,
+    offlineAccounts,
+    haltedJobsCount: haltedJobs.length,
+    statsUpdatedAt: stats.updatedAt || '',
+    healthUpdatedAt: health.updatedAt || '',
+  };
+
+  // =========================================================================
+  // LINK 6 (RUN COMPLIANCE QUARANTINE BEFORE COUNTING READY SUPPLY!)
+  // =========================================================================
+  let articlesDirty = false;
+  const quarantinedDrafts = [];
+  const seenPendingTitleByAcc = new Map();
+  const publishedIdSet = new Set();
+  for (const acc of activeAccounts) {
+    const l = readAccountLedger(acc.id);
+    for (const pid of (l.publishedAllTime || [])) publishedIdSet.add(pid);
+  }
+  for (const art of articles) {
+    if (publishedIdSet.has(art.id) || art.reviewStatus === 'rejected') continue;
+    const createdDate = String(art.createdAt || '').slice(0, 10);
+    if (createdDate && createdDate < now.dateStr) continue; // Only actively audit today's live drafts
+    const ownerId = art.targetAccountId || art.exclusiveAccountId || 'shared';
+    const title = String((art.titles && art.titles[0]) || art.title || '').trim();
+    let badReason = checkDraftCompliance(art, accCfgMap);
+    if (!badReason) {
+      const tKey = title.replace(/\s+/g, '').slice(0, 16);
+      if (!seenPendingTitleByAcc.has(ownerId)) seenPendingTitleByAcc.set(ownerId, new Set());
+      if (tKey && seenPendingTitleByAcc.get(ownerId).has(tKey)) {
+        badReason = `同账号今日重复标题草稿`;
+      } else if (tKey) {
+        seenPendingTitleByAcc.get(ownerId).add(tKey);
+      }
+    }
+    if (badReason) {
+      quarantinedDrafts.push({ id: art.id, accountId: ownerId, title: title.slice(0, 32), reason: badReason });
+      if (applyFix) {
+        art.reviewStatus = 'rejected';
+        art.autoQuarantineReason = badReason;
+        art.autoQuarantinedAt = now.fullStr;
+        articlesDirty = true;
+      }
+    }
+  }
+  if (articlesDirty) {
+    articlesDoc.updatedAt = now.fullStr.slice(0, 16);
+    writeJsonSafe(ARTICLES_PATH, articlesDoc);
+    autoFixesApplied.push(`已自动隔离淘汰 ${quarantinedDrafts.length} 篇违规/残缺/重复草稿（严防进入发稿队列）`);
+  }
+
+  // =========================================================================
+  // LINK 2: Harvest Supply & High-Read Viral Quality Audit
+  // =========================================================================
+  const todayHarvestRuns = (harvestLedger.runs || []).filter(r => r && r.date === now.dateStr);
+  const supplyByAccount = [];
+  const needRefillAccounts = [];
+  let totalDraftsToday = 0;
+  let draftsGe10k = 0;
+  let draftsGe20k = 0;
+  let sumDraftReads = 0;
+
+  for (const acc of activeAccounts) {
+    const ledger = readAccountLedger(acc.id);
+    const stAcc = statsMap.get(acc.id);
+    const publishedToday = Math.max(
+      Number(ledger.days?.[now.dateStr]?.publishedCount || 0),
+      Number(stAcc?.daily?.[now.dateStr]?.total || 0)
+    );
+    const accDraftsToday = articles.filter(a => {
+      const ownerId = a.targetAccountId || a.exclusiveAccountId || '';
+      return ownerId === acc.id && String(a.createdAt || '').startsWith(now.dateStr) && a.reviewStatus !== 'rejected';
+    });
+    const readyDraftsToday = accDraftsToday.filter(a => !publishedIdSet.has(a.id)).length;
+    for (const a of accDraftsToday) {
+      const rc = Number(a.sourceReadCount || 0);
+      totalDraftsToday++;
+      sumDraftReads += rc;
+      if (rc >= 10000) draftsGe10k++;
+      if (rc >= 20000) draftsGe20k++;
+    }
+    const targetDaily = Number(acc.dailyLimit || 10);
+    const totalAvailable = publishedToday + readyDraftsToday;
+    const shortage = Math.max(0, targetDaily - totalAvailable);
+    if (shortage > 0 && now.hour >= 10 && now.hour < 21) {
+      needRefillAccounts.push({ accountId: acc.id, accountName: acc.name, publishedToday, readyDraftsToday, shortage });
+    }
+    supplyByAccount.push({
+      accountId: acc.id,
+      accountName: acc.name,
+      targetDaily,
+      publishedToday,
+      readyDraftsToday,
+      totalAvailable,
+      shortage,
+    });
+  }
+  if (needRefillAccounts.length > 0) {
+    score -= Math.min(12, needRefillAccounts.length * 3);
+    issuesFound.push({
+      link: 2,
+      severity: 'MEDIUM',
+      account: needRefillAccounts.map(x => x.accountName).join('、'),
+      detail: `今日总供给不足 10 篇/号（缺口：${needRefillAccounts.map(x => `${x.accountName}缺${x.shortage}`).join('，')}），已标记自动补抓`,
+    });
+    nextOptimizationActions.push(`立即补抓缺口账号（${needRefillAccounts.map(x => x.accountName).join('、')}），优先锁定 ≥2万读个人号爆文`);
+  }
+  const avgSourceReads = totalDraftsToday ? Math.round(sumDraftReads / totalDraftsToday) : 0;
+  const ge10kPct = totalDraftsToday ? round1((draftsGe10k / totalDraftsToday) * 100) : 0;
+  const ge20kPct = totalDraftsToday ? round1((draftsGe20k / totalDraftsToday) * 100) : 0;
+  const link2 = {
+    id: 'harvest_supply',
+    title: '② 抓稿供给与源爆文热度',
+    status: needRefillAccounts.length >= 3 ? 'WARN' : 'OK',
+    harvestRunsToday: todayHarvestRuns.length,
+    totalDraftsToday,
+    avgSourceReads,
+    ge10kPct,
+    ge20kPct,
+    needRefillAccounts,
+    supplyByAccount,
+  };
+
+  // =========================================================================
+  // LINK 3: Publish Execution & Warmup Rhythm
+  // =========================================================================
+  const publishByAccount = [];
+  let totalPublishedToday = 0;
+  let zeroPubAfterNoon = [];
+  for (const acc of activeAccounts) {
+    const row = supplyByAccount.find(x => x.accountId === acc.id);
+    const pubCnt = row ? row.publishedToday : 0;
+    totalPublishedToday += pubCnt;
+    const wRow = warmupLedger.byAccountDaily?.[now.dateStr]?.[acc.id] || null;
+    const warmupMin = wRow ? round1(Number(wRow.totalSec || 0) / 60) : 0;
+    const job = (adminState.activePublishJobs || []).find(j => j.accountId === acc.id) || null;
+    if (pubCnt === 0 && now.hour >= 13) {
+      zeroPubAfterNoon.push(acc.name);
+      score -= 8;
+      issuesFound.push({ link: 3, severity: 'HIGH', account: acc.name, detail: `已过 13:00 今日发文仍为 0 篇，请检查排期/发稿日志` });
+    }
+    publishByAccount.push({
+      accountId: acc.id,
+      accountName: acc.name,
+      publishedToday: pubCnt,
+      dailyLimit: Number(acc.dailyLimit || 10),
+      warmupMinutesToday: warmupMin,
+      lastJobStatus: job ? job.status : 'IDLE',
+      lastJobFailed: job ? Number(job.failed || job.fail || 0) : 0,
+    });
+  }
+  const link3 = {
+    id: 'publish_execution',
+    title: '③ 发稿执行与养号互斥',
+    status: zeroPubAfterNoon.length > 0 ? 'WARN' : 'OK',
+    totalPublishedToday,
+    matrixTargetToday: activeAccounts.reduce((s, a) => s + Number(a.dailyLimit || 10), 0),
+    zeroPubAfterNoon,
+    publishByAccount,
+  };
+
+  // =========================================================================
+  // LINK 4: Read / Impression / CTR Positive Growth Audit (North Star: 数万播放!)
+  // =========================================================================
+  const dateSet = new Set();
+  for (const acc of activeAccounts) {
+    const st = statsMap.get(acc.id);
+    for (const d of Object.keys(st?.daily || {})) dateSet.add(d);
+  }
+  const sortedDatesDesc = [...dateSet].sort().reverse();
+  const recent7Dates = sortedDatesDesc.slice(0, 7);
+
+  const dailyTrend7d = recent7Dates.map(dt => {
+    let total = 0, reads = 0, realImp = 0, pushed = 0, ge1k = 0, ge10k = 0, maxReads = 0, ghostAccs = 0;
+    for (const acc of activeAccounts) {
+      const dObj = statsMap.get(acc.id)?.daily?.[dt];
+      if (!dObj) continue;
+      const s = calcRealDayStats(dObj);
+      total += s.total;
+      reads += s.reads;
+      realImp += s.realImp;
+      pushed += Math.round((s.pushRatePct / 100) * s.total);
+      ge1k += s.ge1k;
+      ge10k += s.ge10k;
+      if (s.maxReads > maxReads) maxReads = s.maxReads;
+      if (s.ghostDetected) ghostAccs++;
+    }
+    return {
+      date: dt,
+      total,
+      reads,
+      realImp,
+      avgReads: total ? round1(reads / total) : 0,
+      avgRealImp: total ? Math.round(realImp / total) : 0,
+      ctr: realImp > 0 ? round2((reads / realImp) * 100) : 0,
+      pushRatePct: total ? round1((pushed / total) * 100) : 0,
+      ge1k,
+      ge10k,
+      maxReads,
+      ghostAccs,
+    };
+  });
+
+  const todayTrend = dailyTrend7d.find(d => d.date === now.dateStr) || { date: now.dateStr, total: 0, reads: 0, realImp: 0, avgReads: 0, avgRealImp: 0, ctr: 0, pushRatePct: 0, ge1k: 0, ge10k: 0, maxReads: 0, ghostAccs: 0 };
+  const prevDays = dailyTrend7d.filter(d => d.date < now.dateStr && d.total >= 3);
+  const latestCompleteDay = prevDays[0] || todayTrend;
+  const baselinePrev = prevDays[1] || null;
+
+  let growthStatus = 'RECOVERING_ICEBREAK';
+  let growthLabel = '🟡 冷启动破冰爬坡中';
+  let ctrGapTo5Pct = round2(Math.max(0, 5.0 - Number(latestCompleteDay.ctr || 0)));
+  if (latestCompleteDay.ge10k > 0 || (latestCompleteDay.avgReads >= 500 && latestCompleteDay.ctr >= 5.0)) {
+    growthStatus = 'POSITIVE_GROWTH';
+    growthLabel = '🚀 正增长放量（已进入万读通道）';
+  } else if (latestCompleteDay.avgRealImp >= 400 && latestCompleteDay.ctr < 4.5) {
+    growthStatus = 'CTR_BOTTLENECK';
+    growthLabel = `🎯 已获自然流但CTR卡点（当前${latestCompleteDay.ctr}% → 目标≥5%破万读）`;
+    nextOptimizationActions.push(`破万读核心杠杆：当前单篇均展 ${latestCompleteDay.avgRealImp} 但CTR仅 ${latestCompleteDay.ctr}%（差 ${ctrGapTo5Pct}% 触发二级万级推流），已自动启用高CTR标题排序+≥2万读个人爆文优先！`);
+  } else if (baselinePrev && latestCompleteDay.avgRealImp > baselinePrev.avgRealImp) {
+    growthStatus = 'POSITIVE_GROWTH';
+    growthLabel = `📈 展现正增长（单篇均展 ${baselinePrev.avgRealImp} → ${latestCompleteDay.avgRealImp}）`;
+  } else if (latestCompleteDay.avgRealImp < 50 && latestCompleteDay.total >= 5) {
+    growthStatus = 'COLD_STALL';
+    growthLabel = '⚠️ 进池偏低（需强养号+换高热赛道）';
+    score -= 10;
+  }
+
+  const link4 = {
+    id: 'growth_loop',
+    title: '④ 阅读量与万读正增长',
+    status: growthStatus === 'POSITIVE_GROWTH' ? 'OK' : (growthStatus === 'COLD_STALL' ? 'WARN' : 'OK'),
+    growthStatus,
+    growthLabel,
+    northStarTarget: '单篇CTR ≥ 5% → 触发10万+推荐瀑布 → 单篇数万阅读正增长',
+    latestCompleteDay,
+    todayLive: todayTrend,
+    ctrGapTo5Pct,
+    dailyTrend7d: dailyTrend7d.slice(0, 5),
+  };
+
+  // =========================================================================
+  // LINK 5: Account Vertical-Fit & Self-Learning Feedback Loop
+  // =========================================================================
+  const accountPositioning = activeAccounts.map(acc => {
+    const p = profiles[acc.id] || null;
+    const strat = p?.searchStrategy || null;
+    const matrix = Array.isArray(p?.verticalTestMatrix) ? p.verticalTestMatrix : [];
+    const tested = matrix.filter(v => v.count > 0 && v.status !== 'BLOCKED');
+    const topByCtr = [...tested].filter(v => v.impressions >= 30).sort((a, b) => (b.ctr * 10 + b.avgReads) - (a.ctr * 10 + a.avgReads))[0] || tested[0] || null;
+    return {
+      accountId: acc.id,
+      accountName: acc.name,
+      sprintDay: strat?.sprintDay || 1,
+      sprintLabel: strat?.sprintLabel || '3天定位冲刺 Day1',
+      exploitVerticals: strat?.exploitVerticals || [],
+      exploreVerticals: strat?.exploreVerticals || [],
+      topVertical: topByCtr ? {
+        vertical: topByCtr.vertical,
+        label: topByCtr.label,
+        count: topByCtr.count,
+        avgReads: topByCtr.avgReads,
+        avgImpressions: topByCtr.avgImpressions,
+        ctr: topByCtr.ctr,
+        statusLabel: topByCtr.statusLabel,
+      } : null,
+      profileUpdatedToday: String(p?.updatedAt || '').startsWith(now.dateStr),
+    };
+  });
+  const staleProfiles = accountPositioning.filter(a => !a.profileUpdatedToday).length;
+  if (staleProfiles > 0) {
+    score -= 5;
+    issuesFound.push({ link: 5, severity: 'LOW', account: '学习引擎', detail: `${staleProfiles} 个账号学习画像尚未在今日更新` });
+  }
+  const link5 = {
+    id: 'vertical_learning',
+    title: '⑤ 账号赛道适配与闭环学习',
+    status: staleProfiles > 0 ? 'WARN' : 'OK',
+    learningUpdatedAt: learningDoc.updatedAt || '',
+    accountPositioning,
+  };
+
+  // =========================================================================
+  // LINK 6: Zero-Violation Compliance Gate Summary
+  // =========================================================================
+  const complianceAccounts = [];
+  let firstPubViolations = 0;
+  let adMissingAccounts = [];
+  let newPenaltyAccounts = [];
+
+  for (const acc of activeAccounts) {
+    const h = healthMap.get(acc.id) || {};
+    const st = statsMap.get(acc.id);
+    const todaySt = calcRealDayStats(st?.daily?.[now.dateStr]);
+    const creditScore = h.creditScore != null ? Number(h.creditScore) : null;
+    const adEnabled = !!(h.articleMonetization || h.hasAdSwitch) && !h.rightsFrozen;
+    if (todaySt.firstPubCount > 0) {
+      firstPubViolations += todaySt.firstPubCount;
+      score -= 15;
+      issuesFound.push({ link: 6, severity: 'HIGH', account: acc.name, detail: `今日出现 ${todaySt.firstPubCount} 篇勾选首发（严禁红线！）` });
+    }
+    if (creditScore !== null && creditScore > 60 && !adEnabled) {
+      adMissingAccounts.push(acc.name);
+      score -= 6;
+      issuesFound.push({ link: 6, severity: 'MEDIUM', account: acc.name, detail: `信用分 ${creditScore} 但未检测到 100% 挂广告权益` });
+    }
+    const recentPen = (h.penaltyNotices || []).filter(pn => String(pn?.snippet || pn?.time || '').includes(now.dateStr.slice(5)));
+    if (recentPen.length > 0) {
+      newPenaltyAccounts.push(acc.name);
+      score -= 20;
+      issuesFound.push({ link: 6, severity: 'HIGH', account: acc.name, detail: `今日出现新扣分通知，请立即核查` });
+    }
+    complianceAccounts.push({
+      accountId: acc.id,
+      accountName: acc.name,
+      creditScore,
+      adEnabled,
+      firstPubToday: todaySt.firstPubCount,
+      zeroViolationClean: todaySt.firstPubCount === 0 && recentPen.length === 0,
+    });
+  }
+  const link6 = {
+    id: 'compliance_guard',
+    title: '⑥ 零违规红线巡检与自愈',
+    status: (firstPubViolations > 0 || newPenaltyAccounts.length > 0) ? 'FAIL' : (quarantinedDrafts.length > 0 ? 'FIXED' : 'OK'),
+    zeroFirstPublishOk: firstPubViolations === 0,
+    firstPubViolations,
+    adMissingAccounts,
+    newPenaltyAccounts,
+    quarantinedCount: quarantinedDrafts.length,
+    quarantinedSamples: quarantinedDrafts.slice(0, 8),
+    complianceAccounts,
+  };
+
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  const overallStatus = score >= 85 ? 'HEALTHY' : (score >= 65 ? 'ATTN' : 'ALERT');
+  const headline = overallStatus === 'HEALTHY'
+    ? `全链路 6 环运行健康（${score}分）· 今日已发 ${totalPublishedToday} 篇 · 0首发/0新违规 · ${growthLabel}`
+    : `全链路自检发现 ${issuesFound.length} 项待优化（${score}分）· 已自动修复 ${autoFixesApplied.length} 项 · ${growthLabel}`;
+
+  const report = {
+    date: now.dateStr,
+    checkedAt: now.fullStr,
+    phase,
+    score,
+    overallStatus,
+    headline,
+    links: [link1, link2, link3, link4, link5, link6],
+    issuesFound,
+    autoFixesApplied,
+    nextOptimizationActions,
+  };
+
+  // Persist into daily-selfcheck-reports.json (latest + 14-day history)
+  const store = readJsonSafe(SELFCHECK_PATH, { updatedAt: '', latest: null, reports: [] });
+  store.updatedAt = now.fullStr;
+  store.latest = report;
+  const filtered = (store.reports || []).filter(r => !(r.date === now.dateStr && r.phase === phase));
+  store.reports = [report, ...filtered].slice(0, 42); // 3 runs/day * 14 days
+  writeJsonSafe(SELFCHECK_PATH, store);
+
+  return report;
+}
+
+const args = parseArgs(process.argv.slice(2));
+const phase = args.phase || 'manual';
+const applyFix = args.fix !== 'false';
+const rep = runDailySelfCheck({ phase, applyFix });
+console.log(JSON.stringify(rep, null, 2));

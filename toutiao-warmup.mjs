@@ -11,22 +11,57 @@ const { chromium } = require('playwright-core');
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ACCOUNTS_CFG_PATH = path.join(__dirname, 'accounts-config.json');
 const WARMUP_LEDGER_PATH = path.join(__dirname, 'toutiao-warmup-ledger.json');
+const LEARNING_PROFILES_PATH = path.join(__dirname, 'account-learning-profiles.json');
 
-// On-topic vertical matchers: Weather + Clean Sports (matches account positioning!)
+// On-topic vertical matchers aligned 100% with the 8 zero-sensitivity vertical matrix!
 const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|低温|零下|℃|预警|气象|霜冻|湿冷|回暖|积雪|大雾|暴风雪|冰雪|严寒|供暖|台风|高温|沙尘|雷暴|冰雹|初雪|气温|晴朗/;
 const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意甲|世界杯|亚冠|国足|男篮|女篮|男排|女排|排球|乒乓球|国乒|WTT|羽毛球|国羽|网球|大满贯|澳网|法网|温网|美网|斯诺克|F1|赛车|田径|马拉松|游泳|跳水|体操|短道速滑|花样滑冰|滑雪|冬奥|奥运|全运会|世锦赛|总决赛|季后赛|常规赛|联赛|夺冠|绝杀|逆转|湖人|勇士|火箭队|掘金|凯尔特人|快船|詹姆斯|库里|杜兰特|约基奇|杨瀚森|郭艾伦|周琦|王楚钦|孙颖莎|樊振东|马龙|陈梦|林诗栋|郑钦文|丁俊晖|赵心童|梅西|C罗|姆巴佩|哈兰德|全红婵|潘展乐|赛程|战报|比分/;
+const AUTO_RE = /比亚迪|特斯拉|新能源|电动车|电车|油车|燃油车|油价|日系|丰田|本田|日产|奔驰|宝马|大众|吉利|奇瑞|小米汽车|理想|蔚来|小鹏|问界|固态电池|闪充|充电桩|续航|轮胎|油耗|智驾|自动驾驶|高速|自驾|高铁|火车|春运/;
+const TECH_RE = /华为|小米|红米|苹果|iPhone|鸿蒙|手机|电脑|芯片|人工智能|AI|大模型|机器人|航天|空间站|卫星|火箭发射|无人机|相机|路由器|宽带|数码|测评|评测|科技|家电/;
+const TRAVEL_FOOD_RE = /景区|古镇|滑雪场|冰雪大世界|旅游|出游|徒步|露营|长白山|黄山|泰山|三亚|大理|丽江|美食|家常菜|炖汤|面条|饺子|水果|餐馆|打卡|攻略|故宫|西湖|哈尔滨|公交/;
+const LIFE_HOME_RE = /取暖|地暖|暖气|冬至|元旦|跨年|春节|年货|省电|省钱|居家|收纳|买菜|超市|羽绒服|消费|退休|医保|物业|装修|生活常识/;
+const HEALTH_WELL_RE = /养生|泡脚|睡眠|失眠|血压|血糖|心脏|体检|锻炼|散步|饮食|长寿|补钙|洗澡|水温|健康|科普|中老年|保暖/;
+const CULTURE_RURAL_RE = /生猪|猪肉|农村|老家|种菜|种地|果园|大棚|农贸|历史|大明|古人|文物|考古|故居|非遗|民俗|动物|自然|地理|冷知识/;
 const LIFE_TRAVEL_RE = /高铁|火车|春运|高速|自驾|地铁|景区|古镇|滑雪场|冰雪大世界|旅游|出游|徒步|露营|取暖|地暖|暖气|冬至|元旦|跨年|春节|年货|长白山|黄山|泰山|三亚|大理|丽江/;
 const TECH_AUTO_RE = /华为|小米|苹果|iPhone|鸿蒙|手机|电脑|芯片|人工智能|大模型|机器人|新能源车|电动车|充电桩|续航|固态电池|智驾|航天|空间站|卫星|科普/;
 const OFF_TOPIC_HARD_BLOCK_RE = /违法|违规经营|舞池|包厢|查处|警方|公安|法院|检察|判刑|拘留|抓获|身亡|坠亡|命案|火灾|车祸|军事|航母|导弹|战机|美军|俄军|乌军|温压弹|俄乌|外交|总统|总理|关税|制裁|反腐|落马|被查|股市|A股|涨停|跌停|明星|离婚|出轨|塌房|手游|彩票|赌球/;
 
-const SEARCH_SEEDS = [
-  { topic: 'weather', q: '全国天气预报 降温 降雪 视频' },
-  { topic: 'weather', q: '寒潮 冷空气 暴雪 气象实况' },
-  { topic: 'weather', q: '明天 未来三天 天气 气温 预警' },
-  { topic: 'weather', q: '南方 湿冷 降雨 北方 降温 天气' },
-  { topic: 'weather', q: '雨雪 结冰 寒潮 最新天气变化' },
-  { topic: 'sports', q: 'NBA 常规赛 比赛集锦 战报' },
-  { topic: 'sports', q: '国乒 孙颖莎 王楚钦 比赛 视频' },
+const VERTICAL_SEARCH_SEEDS = {
+  weather: [
+    { topic: 'weather', q: '全国天气预报 降温 降雪 视频' },
+    { topic: 'weather', q: '寒潮 冷空气 暴雪 气象实况' },
+  ],
+  sports: [
+    { topic: 'sports', q: 'NBA 常规赛 比赛集锦 战报' },
+    { topic: 'sports', q: '国乒 孙颖莎 王楚钦 比赛 视频' },
+  ],
+  auto: [
+    { topic: 'weather', q: '新能源车 油车 实测 对比 养车' },
+    { topic: 'weather', q: '高速 自驾 汽车 实用 科普' },
+  ],
+  tech: [
+    { topic: 'weather', q: '华为 小米 手机 实测 数码 科普' },
+    { topic: 'weather', q: '人工智能 机器人 科技 突破 视频' },
+  ],
+  travel_food: [
+    { topic: 'weather', q: '冬季 旅游 景区 攻略 打卡' },
+    { topic: 'weather', q: '冬天 家常菜 炖汤 美食 做法' },
+  ],
+  life_home: [
+    { topic: 'weather', q: '冬天 居家 取暖 省电 实用 技巧' },
+    { topic: 'weather', q: '普通家庭 生活 省钱 避坑 常识' },
+  ],
+  health_well: [
+    { topic: 'weather', q: '中老年 冬季 养生 散步 血糖 科普' },
+  ],
+  culture_rural: [
+    { topic: 'weather', q: '历史 考古 趣味 故事 农村 变化' },
+  ],
+};
+let SEARCH_SEEDS = [
+  ...VERTICAL_SEARCH_SEEDS.weather,
+  ...VERTICAL_SEARCH_SEEDS.auto,
+  ...VERTICAL_SEARCH_SEEDS.tech,
 ];
 
 function getBeijingNow() {
@@ -68,6 +103,12 @@ function classifyTitle(title) {
   if (OFF_TOPIC_HARD_BLOCK_RE.test(t)) return 'off_topic';
   if (ACTIVE_ACCOUNT_VERTICALS.includes('weather') && WEATHER_RE.test(t)) return 'weather';
   if (ACTIVE_ACCOUNT_VERTICALS.includes('sports') && SPORTS_RE.test(t)) return 'sports';
+  if (ACTIVE_ACCOUNT_VERTICALS.includes('auto') && AUTO_RE.test(t)) return 'weather';
+  if (ACTIVE_ACCOUNT_VERTICALS.includes('tech') && TECH_RE.test(t)) return 'weather';
+  if (ACTIVE_ACCOUNT_VERTICALS.includes('travel_food') && TRAVEL_FOOD_RE.test(t)) return 'weather';
+  if (ACTIVE_ACCOUNT_VERTICALS.includes('life_home') && LIFE_HOME_RE.test(t)) return 'weather';
+  if (ACTIVE_ACCOUNT_VERTICALS.includes('health_well') && HEALTH_WELL_RE.test(t)) return 'weather';
+  if (ACTIVE_ACCOUNT_VERTICALS.includes('culture_rural') && CULTURE_RURAL_RE.test(t)) return 'weather';
   if (ACTIVE_ACCOUNT_VERTICALS.includes('life_travel') && LIFE_TRAVEL_RE.test(t)) return 'weather';
   if (ACTIVE_ACCOUNT_VERTICALS.includes('tech_auto') && TECH_AUTO_RE.test(t)) return 'weather';
   return 'off_topic';
@@ -219,6 +260,19 @@ async function main() {
   if (Array.isArray(acc.verticals) && acc.verticals.length) {
     ACTIVE_ACCOUNT_VERTICALS = acc.verticals;
   }
+  // Align warmup search seeds strictly with THIS account's learned winning/explore verticals!
+  const learnDoc = readJsonSafe(LEARNING_PROFILES_PATH, { profiles: {} });
+  const accStrat = learnDoc?.profiles?.[accountId]?.searchStrategy || null;
+  const focusVerts = [
+    ...((accStrat && Array.isArray(accStrat.exploitVerticals)) ? accStrat.exploitVerticals : []),
+    ...((accStrat && Array.isArray(accStrat.exploreVerticals)) ? accStrat.exploreVerticals.slice(0, 2) : []),
+    ...ACTIVE_ACCOUNT_VERTICALS,
+  ].filter((v, idx, arr) => v && ACTIVE_ACCOUNT_VERTICALS.includes(v) && arr.indexOf(v) === idx);
+  const dynamicSeeds = [];
+  for (const vk of focusVerts.slice(0, 4)) {
+    for (const s of (VERTICAL_SEARCH_SEEDS[vk] || [])) dynamicSeeds.push(s);
+  }
+  if (dynamicSeeds.length) SEARCH_SEEDS = dynamicSeeds;
 
   const profileDir = path.join(__dirname, acc.profileDir || '.chrome-profile-toutiao');
   if (!fs.existsSync(profileDir)) {

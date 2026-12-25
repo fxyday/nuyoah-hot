@@ -28,7 +28,7 @@ const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意�
 const SAFE_LIFE_TRAVEL_RE = /高铁|火车|春运|高速|自驾|地铁|航班|机场|景区|古镇|滑雪场|冰雪大世界|公园|博物馆|旅游|出游|徒步|露营|骑行|取暖|地暖|暖气|电费|水费|燃气|物业|快递|外卖|家电|空调|冰箱|洗衣机|油烟机|净水器|扫地机|羽绒服|保暖|除湿|除霜|防冻|元旦|跨年|春节|年货|腊八|故宫|西湖|长白山|尔滨|哈尔滨冰雪|黄山|泰山|三亚|大理|丽江|成都|重庆|西安|杭州|苏州|青岛|厦门|美食|家常菜|做饭|炖汤|面条|饺子|水果|菜市场|超市|省钱|收纳|装修|租房|买菜|农贸|农村|老家|种菜|种地|果园|大棚|养花|绿植|宠物|猫咪|狗狗|猫狗|科普|冷知识|养生|泡脚|睡眠|散步|跑步|锻炼|健身|阅读|书单|职场|面试|效率|习惯|育儿|亲子|家长|老人|养老生活|邻里|生活常识|实用技巧|避坑|体验|实测|攻略|历史|古人|文物|考古|故居|民俗|非遗|动物|自然|地理|海洋|森林|山峰|桥梁|工程|建筑|大学|读书|学习|记忆/;
 const SAFE_TECH_AUTO_RE = /华为|小米|苹果|iPhone|iPad|Mac|鸿蒙|安卓|OPPO|vivo|荣耀|三星|手机|电脑|笔记本|平板|耳机|手表|芯片|处理器|显卡|内存|硬盘|固态|人工智能|AI|大模型|机器人|新能源|电动车|电车|混动|插混|增程|油车|汽车|SUV|轿车|比亚迪|特斯拉|理想|蔚来|小鹏|问界|小米汽车|吉利|奇瑞|长城|丰田|大众|奔驰|宝马|充电桩|快充|续航|电池|固态电池|智驾|自动驾驶|车机|轮胎|保养|油耗|高铁技术|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|探测器|登月|天文|流星雨|日食|月食|望远镜|无人机|单反|相机|摄影|路由器|宽带|WiFi|数码|测评|评测|开箱|升级|系统更新|软件|办公技巧/;
 // Strictly allow ONLY weather forecast & sports events; HARD-BLOCK all political/policy/legal/sensitive/financial/gossip content!
-const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人大|中央|省委|市委|厅长|局长|市长|省长|县长|书记|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪|违法|外交|外交部|使馆|中方|美方|对华|出口管制|管制|禁令|封锁|全票通过|国会|参议院|众议院|白宫|五角大楼|反制|地缘|特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|温压弹|齐射|炮击|坦克|轰炸|前线|战场|火炮|防空|战事|袭击|历史观|火箭军|军队|军演|开战|干掉|航母|导弹|战机|核武|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|韩国总统|日本自卫队|高市|日官员|菲律宾|南海|台海|台岛|不统|台湾|挑衅|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉|维和|联合国|北约|欧盟|关税|制裁|贸易战|换届|监狱|坐牢|刑拘|无期|洗钱|诈骗|电诈|扫黄|报警|警方|公安局|检察院|法院|起诉|判刑|许家印|国库|美联储|下跪|断骨|针头|阻断药|问题猪肉|12345|公转私|医保|社保|养老金|延迟退休|房贷|房价|楼市|以旧换新|存款|银行|储户|利率|车船税|股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|大剧|开播|热播剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|霍震霆|霍启刚|郭晶晶|谢霆锋|刘德华|邓丽君|张雪峰|下葬|葬礼|遗嘱|前妻|前夫|豪门|网红|主播|演唱会|厚底鞋|恋情|分手|复合|去世|悼念|遗体|自然消失|阴道|肛门|私处|前列腺|性生活|游戏|手游|王者荣耀|原神|穿搭推荐|星座|运势|算命|彩票|双色球|冷链|产业园|招商引资|签约仪式|入驻|晶圆|稀土|GDP|毕业生|失业率|常住人口|氨氯地平|降压药|吃药|乱象|曝光|黑幕|坑人|骗局|宰客|造假|维权|投诉|\d{3,}度高温/;
+const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人大|中央|省委|市委|厅长|局长|市长|省长|县长|书记|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪|违法|外交|外交部|使馆|中方|美方|对华|出口管制|管制|禁令|封锁|全票通过|国会|参议院|众议院|白宫|五角大楼|反制|地缘|特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|温压弹|齐射|炮击|坦克|轰炸|前线|战场|火炮|防空|战事|袭击|历史观|火箭军|军队|军演|开战|干掉|航母|导弹|战机|核武|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|韩国总统|日本自卫队|高市|日官员|菲律宾|南海|台海|台岛|不统|台湾|挑衅|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉|维和|联合国|北约|欧盟|关税|制裁|贸易战|换届|监狱|坐牢|刑拘|无期|洗钱|诈骗|电诈|扫黄|报警|警方|公安局|检察院|法院|起诉|判刑|许家印|国库|美联储|下跪|断骨|针头|阻断药|问题猪肉|12345|公转私|医保|社保|养老金|延迟退休|房贷|房价|楼市|以旧换新|存款|银行|储户|利率|车船税|股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|大剧|开播|热播剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|霍震霆|霍启刚|郭晶晶|谢霆锋|刘德华|邓丽君|张雪峰|下葬|葬礼|遗嘱|前妻|前夫|豪门|网红|主播|演唱会|厚底鞋|恋情|分手|复合|去世|悼念|遗体|自然消失|阴道|肛门|私处|前列腺|性生活|艾滋病|HIV|性病|游戏|手游|王者荣耀|原神|穿搭推荐|星座|运势|算命|彩票|双色球|冷链|产业园|招商引资|签约仪式|入驻|晶圆|稀土|GDP|毕业生|失业率|常住人口|氨氯地平|降压药|吃药|乱象|曝光|黑幕|坑人|骗局|宰客|造假|维权|投诉|\d{3,}度高温/;
 const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|作品声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究|\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})[:：]?/;
 // Strictly exclude official news agencies, state/local media, newspapers, TV/radio, government & institutional blue-V accounts
 // Only harvest from personal creator accounts (个人号) to avoid official media copyright/originality flags on 100% first-publish!
@@ -936,7 +936,7 @@ function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag, 
 // 1) Total length 14..29 chars (<=30 Toutiao limit)
 // 2) EVERY clause separated by punctuation MUST be >= 6 visible characters (no short 2~5 char broken fragments!)
 // 3) ZERO truncated / dangling endings or duplicated adjacent words!
-const DANGLING_END_RE = /(?:的|了|着|在|将|把|被|与|和|及|或|但|而|却|并|因|为|对|向|从|到|给|让|使|令|成|成为|表示|认为|直言|强调|指出|注意|提醒|建议|警惕|关注|迎来|出现|开启|进入|持续|超过|达到|预计|可能|将会|或会|也会|都会|会|已经|正在|可以|需要|必须|应当|应该|开始|结束|发生|带来|导致|引发|造成|面临|陷入|遭遇|值得|了解|一文|最新|刚刚|突发|重磅|消息|跌至|低至|降至|升至|迎|降|达|仅|约|难|问|困|危|局)$/;
+const DANGLING_END_RE = /(?:的|了|着|在|将|把|被|与|和|及|或|但|而|却|并|因|为|对|向|从|到|给|让|使|令|成|成为|表示|认为|直言|强调|指出|注意|提醒|建议|警惕|关注|迎来|出现|开启|进入|持续|超过|达到|预计|可能|将会|或会|也会|都会|会|已经|正在|可以|需要|必须|应当|应该|开始|结束|发生|带来|导致|引发|造成|面临|陷入|遭遇|值得|了解|一文|最新|刚刚|突发|重磅|消息|跌至|低至|降至|升至|迎|降|达|仅|约|难|问|困|危|局|网友)$/;
 
 function isValidCompleteTitle(title) {
   const s = String(title || '').trim();
@@ -1385,16 +1385,18 @@ async function main() {
     ...Object.entries(weatherSeedStore.tokens || {}).filter(([k]) => isPermanentToken(k)),
   ]);
 
-  const harvestAcc = activeAccounts[0];
-  const harvestProfileDir = path.join(__dirname, harvestAcc.profileDir || '.chrome-profile-toutiao');
-  const harvestChannel = harvestAcc.channel || 'chrome';
-  const harvestResult = await withProfileLock(harvestAcc.id, 'harvest-daily-viral', async () => {
-    const ctx = await chromium.launchPersistentContext(harvestProfileDir, {
-      channel: harvestChannel,
+  // Dedicated isolated ephemeral Chrome browser for harvesting:
+  // ZERO profile-lock collisions with our 5 publishing/warmup accounts and ZERO Edge first-run directory crashes!
+  const harvestResult = await withProfileLock('harvester_ephemeral', 'harvest-daily-viral', async () => {
+    const browser = await chromium.launch({
+      channel: 'chrome',
       headless: true,
-      viewport: { width: 1440, height: 960 },
       ignoreDefaultArgs: ['--enable-automation'],
       args: ['--disable-blink-features=AutomationControlled'],
+    });
+    const ctx = await browser.newContext({
+      viewport: { width: 1440, height: 960 },
+      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
     });
     await ctx.addInitScript(() => {
       try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); } catch {}
@@ -1555,15 +1557,15 @@ async function main() {
         if (pr && pr !== '全国') hotBoardKeywords.add(pr);
       }
 
-      // 1b. Broad Multi-Province 24h Personal-Account Weather Discovery via 3-tab parallel so.toutiao.com search (20 queries in ~16s!)
-      const allWeatherQueries = [
+      // 1b. Fast Multi-Province Personal-Account Weather Discovery (6 rotating queries across 3 tabs = ~6s!)
+      const allWeatherQueriesFull = [
         '今天 天气预报 降温', '暴雪 大雪 天气预报', '寒潮 冷空气 雨雪', '明天 未来三天 天气 气温',
         '江苏 浙江 上海 天气 降温', '安徽 湖北 湖南 河南 降雪 降温', '广东 广西 福建 冷空气 降温',
-        '山东 河北 北京 天津 天气 降温', '四川 重庆 云南 贵州 降温 雨雪', '陕西 山西 甘肃 降温 降雪',
-        '东北 吉林 辽宁 黑龙江 暴雪 零下', '江西 强降温 雨夹雪 天气', '大风 结冰 预警 天气', '回暖 升温 冷空气 天气',
-        '南方 湿冷 降雨 降温 天气', '北方 零下 严寒 天气', '冬至 降温 寒潮 天气', '下周 天气 气温 变化',
-        '雨雪 天气 实况 提醒', '强冷空气 降温 幅度 天气'
+        '山东 河北 北京 天津 天气 降温', '四川 重庆 云南 贵州 降温 雨雪', '东北 吉林 辽宁 黑龙江 暴雪 零下',
+        '南方 湿冷 降雨 降温 天气', '北方 零下 严寒 天气'
       ];
+      const rotOff = (new Date().getHours() * 2) % allWeatherQueriesFull.length;
+      const allWeatherQueries = Array.from({ length: 6 }, (_, k) => allWeatherQueriesFull[(rotOff + k) % allWeatherQueriesFull.length]);
       const weatherArticleUrls = new Set();
       const weatherSearchToks = new Set();
       {
@@ -1672,12 +1674,12 @@ async function main() {
           }
         }
         const jobs = [
-          { ch: '0', cat: 'pc_profile_recommend', pages: 48 },
-          { ch: '3189398957', cat: 'pc_profile_channel', pages: 22 },
-          ...['3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960', '3189398972', '3189398981', '3189398983', '3189398984', '3189399004', '3189398992'].map(ch => ({ ch, cat: 'pc_profile_channel', pages: 14 })),
+          { ch: '0', cat: 'pc_profile_recommend', pages: 22 },
+          { ch: '3189398957', cat: 'pc_profile_channel', pages: 12 },
+          ...['3189398996', '3189398999', '3189399007', '3189398968', '3189398995', '3189398959', '3189398960', '3189398972', '3189398981', '3189398983', '3189398984', '3189399004', '3189398992'].map(ch => ({ ch, cat: 'pc_profile_channel', pages: 8 })),
         ];
-        for (let i = 0; i < jobs.length; i += 5) {
-          await Promise.all(jobs.slice(i, i + 5).map(jb => pullChannel(jb.ch, jb.cat, jb.pages)));
+        for (let i = 0; i < jobs.length; i += 6) {
+          await Promise.all(jobs.slice(i, i + 6).map(jb => pullChannel(jb.ch, jb.cat, jb.pages)));
         }
         return out;
       });
@@ -1708,10 +1710,10 @@ async function main() {
         for (const tk of seedToks) if (!tokenMap.has(tk)) tokenMap.set(tk, 'seed_hist');
       }
 
-      // 4. Parallel wave scan across up to 280 proven high-read authors — ALWAYS prioritize verified personal weather creators + fresh weather_search tokens FIRST!
+      // 4. Parallel wave scan across up to 90 proven high-read authors (~4s!)
       const weatherKeys = [...new Set([...weatherTokenMap.keys(), ...weatherSearchToks])];
       const otherKeys = [...tokenMap.keys()].filter(k => !weatherTokenMap.has(k) && !weatherSearchToks.has(k));
-      const scanTokens = [...weatherKeys.slice(0, 200), ...otherKeys.slice(-Math.max(60, 280 - Math.min(200, weatherKeys.length)))];
+      const scanTokens = [...weatherKeys.slice(0, 60), ...otherKeys.slice(-Math.max(30, 90 - Math.min(60, weatherKeys.length)))];
       const scannedTokenSet = new Set(scanTokens);
       const authorPosts = await page.evaluate(async (toks) => {
         const out = [];
@@ -1732,15 +1734,16 @@ async function main() {
       }, scanTokens);
       for (const it of authorPosts) ingest(it, 'author_feed');
 
-      // 5. Parallel 4-tab Stage-2 Sibling Snowball: visit top 16 weather articles (including fresh search URLs!) to harvest real MS4w... author tokens via DOM + passive related JSON!
-      const prelimTop = [...byId.values()]
+      // 5. Fast Stage-2 Sibling Snowball: ONLY run when PC firehose found < 20 total high-read candidates (saves 3+ minutes when PC firehose is already rich!)
+      const totalRichNow = [...byId.values(), ...sportsById.values(), ...extraHotById.values()].filter(x => x.readCount >= Math.max(5000, minReadCount)).length;
+      const prelimTop = totalRichNow >= 20 ? [] : [...byId.values()]
         .filter(x => x.pubTs && x.ageHours <= Math.max(maxFreshHours, 24) && x.readCount >= 500)
         .sort((a, b) => b.readCount - a.readCount)
-        .slice(0, 12);
-      const snowballUrls = [...new Set([
+        .slice(0, 6);
+      const snowballUrls = totalRichNow >= 20 ? [] : [...new Set([
         ...prelimTop.map(x => x.url),
-        ...[...weatherArticleUrls].slice(0, 24),
-      ])].slice(0, 32);
+        ...[...weatherArticleUrls].slice(0, 8),
+      ])].slice(0, 12);
       const siblingTokens = new Set();
       if (snowballUrls.length > 0) {
         const workers = await Promise.all(Array.from({ length: Math.min(4, snowballUrls.length) }, () => ctx.newPage()));
@@ -1860,8 +1863,8 @@ async function main() {
         ? Math.max(1, Math.min(20, parseInt(args['stories-per-slot'] || String(cfg.globalRules?.harvestStoriesPerSlot || perAccountTarget || 10), 10)))
         : perAccQuotas.reduce((s, x) => s + x.quota, 0);
 
-      // FAST 6-tab parallel real Playwright DOM extractor (runs full JS to pass Toutiao _$jsvmprt, 6x faster!)
-      async function fetchArticleDetailsFast(cands, maxSuccess = 70) {
+      // FAST 6-tab parallel real Playwright DOM extractor with hard per-URL 11s race timeout (never hangs!)
+      async function fetchArticleDetailsFast(cands, maxSuccess = 55) {
         const resMap = new Map();
         if (!cands.length) return resMap;
         const workerCount = Math.min(6, cands.length);
@@ -1869,23 +1872,29 @@ async function main() {
         let cursor = 0;
         let okCount = 0;
         await Promise.all(workers.map(async (wp) => {
-          wp.setDefaultTimeout(10000);
+          wp.setDefaultTimeout(7500);
           while (cursor < cands.length && okCount < maxSuccess) {
             const c = cands[cursor++];
             try {
-              await wp.goto(c.url, { waitUntil: 'domcontentloaded', timeout: 9500 }).catch(() => {});
-              await wp.waitForSelector('.article-content, article, .syl-article-base', { timeout: 3200 }).catch(() => {});
-              await wp.waitForTimeout(250);
-              const d = await wp.evaluate(() => {
-                const box = document.querySelector('.article-content, article, .syl-article-base');
-                const text = box ? (box.innerText || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 4500) : '';
-                const imgs = box
-                  ? [...box.querySelectorAll('img')]
-                      .map(im => im.getAttribute('data-src') || im.src || '')
-                      .filter(u => u.startsWith('http') && !/avatar|emoji|icon|logo|qrcode/i.test(u))
-                  : [];
-                return { text, imgs: [...new Set(imgs)].slice(0, 8) };
-              }).catch(() => ({ text: '', imgs: [] }));
+              const one = (async () => {
+                await wp.goto(c.url, { waitUntil: 'domcontentloaded', timeout: 7000 }).catch(() => {});
+                await wp.waitForSelector('.article-content, article, .syl-article-base', { timeout: 2500 }).catch(() => {});
+                await wp.waitForTimeout(180);
+                return await wp.evaluate(() => {
+                  const box = document.querySelector('.article-content, article, .syl-article-base');
+                  const text = box ? (box.innerText || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 4500) : '';
+                  const imgs = box
+                    ? [...box.querySelectorAll('img')]
+                        .map(im => im.getAttribute('data-src') || im.src || '')
+                        .filter(u => u.startsWith('http') && !/avatar|emoji|icon|logo|qrcode/i.test(u))
+                    : [];
+                  return { text, imgs: [...new Set(imgs)].slice(0, 8) };
+                }).catch(() => ({ text: '', imgs: [] }));
+              })();
+              const d = await Promise.race([
+                one,
+                new Promise(res => setTimeout(() => res({ text: '', imgs: [] }), 11000)),
+              ]);
               resMap.set(c.url, d);
               if (d.text && d.text.length >= 220) okCount++;
             } catch {
@@ -2085,7 +2094,7 @@ async function main() {
         const deficitAfterTier1 = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
         if (allowSportsFallback && deficitAfterTier1 > 0) {
           const existingFreshSportsCnt = [...sportsById.values()].filter(x => x.readCount >= minSportsFallbackReads && !usedOriginIds.has(x.id) && !usedOriginUrls.has(x.url)).length;
-          if (existingFreshSportsCnt < deficitAfterTier1 + 6) {
+          if (existingFreshSportsCnt < 8) {
             const sportsQueries = [
               'NBA 常规赛 战报', 'CBA 常规赛 战报', '国乒 孙颖莎 王楚钦', '英超 欧冠 战报',
               '西甲 皇马 巴萨', '羽毛球 公开赛', '网球 郑钦文', '斯诺克 丁俊晖',
@@ -2261,9 +2270,9 @@ async function main() {
         // Phase B2 (Plan B Vertical Safe Hot Topics: life_travel & tech_auto >= 5,000 TRUE reads, 100% personal users ONLY!)
         const deficitAfterSports = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
         if (allowExtraVerticalHot && deficitAfterSports > 0) {
-          // Adaptive Multi-Vertical Search Queries fed directly from per-article auto-review (`searchStrategy.recommendedQueries`)!
+          // Adaptive Multi-Vertical Search Queries (ONLY run slow search tabs if PC firehose yielded < 24 extra candidates!)
           const curExtraCnt = [...extraHotById.values()].filter(x => x.readCount >= Math.max(5000, minReadCount) && !usedOriginIds.has(x.id) && !usedOriginUrls.has(x.url)).length;
-          if (curExtraCnt < deficitAfterSports + 16) {
+          if (curExtraCnt < 24) {
             const learnedQueries = [];
             for (const { acc } of perAccQuotas) {
               const rqs = learningProfiles[acc.id]?.searchStrategy?.recommendedQueries || [];
@@ -2272,10 +2281,8 @@ async function main() {
             const baseExtraQueries = [
               '高速 自驾 返乡 出行', '比亚迪 特斯拉 新能源 实测', '油车 电车 对比 养车',
               '华为 小米 手机 评测 体验', '冬季 旅游 景区 攻略', '冬天 家常菜 炖汤 做法',
-              '取暖 省电 冬季 居家 技巧', '冬天 养生 洗澡 睡眠 科普', '农村 老家 农产品 变化',
-              '历史 考古 文物 趣味 故事', '家电 省电 实用 技巧', '自然 地理 科普 冷知识'
             ];
-            const extraQueries = [...new Set([...learnedQueries, ...baseExtraQueries])].slice(0, 14);
+            const extraQueries = [...new Set([...learnedQueries, ...baseExtraQueries])].slice(0, 6);
             const extraToks = new Set();
             const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage(), ctx.newPage()]);
             let eqIdx = 0;
@@ -2340,10 +2347,10 @@ async function main() {
             .sort((a, b) => b.readCount - a.readCount);
 
           const enrichedExtra = [];
-          const exSlice = extraPool.slice(0, Math.min(extraPool.length, Math.max(70, deficitAfterSports * 3 + 30)));
-          const exDetailMap = await fetchArticleDetailsFast(exSlice, deficitAfterSports + 30);
+          const exSlice = extraPool.slice(0, Math.min(extraPool.length, 48));
+          const exDetailMap = await fetchArticleDetailsFast(exSlice, Math.min(40, deficitAfterSports + 14));
           for (const cand of exSlice) {
-            if (enrichedExtra.length >= deficitAfterSports + 26) break;
+            if (enrichedExtra.length >= Math.min(36, deficitAfterSports + 12)) break;
             try {
               const detail = exDetailMap.get(cand.url) || { text: '', imgs: [] };
               if (!detail.text || detail.text.length < 220) continue;
@@ -2444,6 +2451,8 @@ async function main() {
       const batchUsedOpeners = new Set();
       const batchUsedTitles = [];
       const createdArticles = [];
+      let dbgSkippedImg = 0;
+      let dbgSkippedTitle = 0;
       const IMG_ORDERS_3 = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [1, 0, 2], [2, 1, 0]];
       const IMG_ORDERS_4 = [[0, 1, 2], [1, 2, 3], [2, 3, 0], [3, 0, 1], [1, 3, 2]];
 
@@ -2461,6 +2470,7 @@ async function main() {
             : [];
           baseImgs = await downloadValidImages(ctx, page, item.allImgUrls, baseImgDir, usedImgHashes, 4, rotatedNmc);
           if (baseImgs.length < storyMinImgs) {
+            dbgSkippedImg++;
             try { fs.rmSync(baseImgDir, { recursive: true, force: true }); } catch {}
             continue;
           }
@@ -2475,6 +2485,7 @@ async function main() {
         } else if (item.isExtraVerticalHot) {
           const ex = buildExtraVerticalContent(item, cleanBaseBody, item.topicTag, batchUsedOpeners, batchUsedTitles);
           if (!ex) {
+            dbgSkippedTitle++;
             if (!dryRun && fs.existsSync(baseImgDir)) { try { fs.rmSync(baseImgDir, { recursive: true, force: true }); } catch {} }
             continue;
           }
@@ -2585,12 +2596,22 @@ async function main() {
       return {
         scannedCount: byId.size,
         enrichedCount: enriched.length,
+        debugFunnel: {
+          pcDump: pcDump.length,
+          weatherById: byId.size,
+          sportsById: sportsById.size,
+          extraHotById: extraHotById.size,
+          selectedAssignments: selectedAssignments.length,
+          skippedImg: dbgSkippedImg,
+          skippedTitle: dbgSkippedTitle,
+        },
         createdArticles,
         tier2CreatedArticles,
         hotBoardTitles: hotInfo.titles,
       };
     } finally {
-      await ctx.close();
+      await ctx.close().catch(() => {});
+      await browser.close().catch(() => {});
     }
   }, { timeoutMs: 360000 });
 
@@ -2678,6 +2699,7 @@ async function main() {
     slot: slotLabel,
     scannedViralPool: harvestResult.scannedCount,
     enrichedCandidates: harvestResult.enrichedCount,
+    debugFunnel: harvestResult.debugFunnel || null,
     createdCount: allCreatedSummary.length,
     tierBreakdown: {
       tier1ViralWeather: newArts.filter(x => !x.isSportsFallback).length,

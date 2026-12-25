@@ -354,42 +354,111 @@ function makeLocalShortId() {
 
 const DRAFT_SESSION_KEY = 'atelier_draft_session_v12';
 const DRAFT_STATE_KEY = 'atelier_draft_state_v12';
+const DEVICE_ID_KEY = 'atelier_device_id_v12';
+const LOCAL_DEVICES_KEY = 'atelier_local_devices_v12';
+const SEVEN_DAYS_MS = 7 * 86400 * 1000;
+
+// Silent Zero-Permission Device Identifier (NO browser permission prompts ever!)
+export function getAnonymousDeviceInfo() {
+  let deviceId = '';
+  try { deviceId = localStorage.getItem(DEVICE_ID_KEY) || ''; } catch (_) {}
+  if (!deviceId) {
+    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    let r = '';
+    const arr = typeof crypto !== 'undefined' && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(6)) : null;
+    for (let i = 0; i < 6; i++) r += chars[(arr ? arr[i] : Math.floor(Math.random() * 1e9)) % chars.length];
+    deviceId = `DEV-${r}`;
+    try { localStorage.setItem(DEVICE_ID_KEY, deviceId); } catch (_) {}
+  }
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+  let os = '桌面端';
+  if (/iPhone/i.test(ua)) os = 'iPhone';
+  else if (/iPad/i.test(ua)) os = 'iPad';
+  else if (/Android/i.test(ua)) os = 'Android';
+  else if (/Macintosh/i.test(ua)) os = 'Mac';
+  else if (/Windows/i.test(ua)) os = 'Windows';
+
+  let app = '浏览器';
+  if (/MicroMessenger/i.test(ua)) app = '微信';
+  else if (/UCBrowser/i.test(ua)) app = 'UC浏览器';
+  else if (/QQ\//i.test(ua)) app = 'QQ';
+  else if (/Quark/i.test(ua)) app = '夸克';
+  else if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) app = 'Safari';
+  else if (/Chrome/i.test(ua)) app = 'Chrome';
+
+  return { deviceId, deviceLabel: `${os} · ${app}` };
+}
+
+export function getLocalDevicesMap() {
+  try { return JSON.parse(localStorage.getItem(LOCAL_DEVICES_KEY) || '{}') || {}; } catch (_) { return {}; }
+}
+
+function recordLocalDeviceLink(shortId, payload, updatedInPlace) {
+  try {
+    const { deviceId, deviceLabel } = getAnonymousDeviceInfo();
+    const map = getLocalDevicesMap();
+    const today = new Date().toISOString().slice(0, 10);
+    const rec = map[deviceId] || { deviceId, label: deviceLabel, firstDate: today, lastDate: today, lastAt: Date.now(), links: [] };
+    rec.label = deviceLabel;
+    rec.lastDate = today;
+    rec.lastAt = Date.now();
+    const found = rec.links.find(l => l.shortId === shortId);
+    if (found) {
+      found.edits = (Number(found.edits) || 0) + (updatedInPlace ? 1 : 0);
+      found.toLine = String(payload.to || '').slice(0, 20);
+      found.deliveryMode = payload.dm || 'manual';
+      found.updatedDate = today;
+    } else {
+      rec.links.unshift({ shortId, toLine: String(payload.to || '').slice(0, 20), deliveryMode: payload.dm || 'manual', edits: 0, createdDate: today, updatedDate: today });
+    }
+    map[deviceId] = rec;
+    localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(map));
+  } catch (_) {}
+}
 
 export function getDraftSession() {
   try {
-    const raw = sessionStorage.getItem(DRAFT_SESSION_KEY);
+    const raw = localStorage.getItem(DRAFT_SESSION_KEY);
     if (raw) {
       const obj = JSON.parse(raw);
-      if (obj && obj.editToken) return obj;
+      if (obj && obj.editToken) {
+        // Automatically enforce 7-day free edit window on this device!
+        if (!obj.createdAt || (Date.now() - obj.createdAt) <= SEVEN_DAYS_MS) return obj;
+      }
     }
   } catch (_) {}
-  const fresh = { shortId: '', editToken: 'et_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10) };
-  try { sessionStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(fresh)); } catch (_) {}
+  const fresh = {
+    shortId: '',
+    createdAt: Date.now(),
+    editToken: 'et_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10)
+  };
+  try { localStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(fresh)); } catch (_) {}
   return fresh;
 }
 
 export function setDraftShortId(shortId) {
   const sess = getDraftSession();
   sess.shortId = String(shortId || '').trim().toUpperCase();
-  try { sessionStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(sess)); } catch (_) {}
+  if (!sess.createdAt) sess.createdAt = Date.now();
+  try { localStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(sess)); } catch (_) {}
   return sess;
 }
 
 export function clearDraftSession() {
   try {
-    sessionStorage.removeItem(DRAFT_SESSION_KEY);
-    sessionStorage.removeItem(DRAFT_STATE_KEY);
+    localStorage.removeItem(DRAFT_SESSION_KEY);
+    localStorage.removeItem(DRAFT_STATE_KEY);
   } catch (_) {}
   return getDraftSession();
 }
 
 export function saveDraftState(stateObj) {
-  try { sessionStorage.setItem(DRAFT_STATE_KEY, JSON.stringify(stateObj)); } catch (_) {}
+  try { localStorage.setItem(DRAFT_STATE_KEY, JSON.stringify(stateObj)); } catch (_) {}
 }
 
 export function loadDraftState() {
   try {
-    const raw = sessionStorage.getItem(DRAFT_STATE_KEY);
+    const raw = localStorage.getItem(DRAFT_STATE_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch (_) { return null; }
 }
@@ -471,6 +540,7 @@ export async function sealCardPayload(payload, code) {
 
   // 1) Try EdgeOne Pages KV/Upstash short-link API first -> produces STABLE 6-char URL (?c=7K9M2P)
   const sess = getDraftSession();
+  const devInfo = getAnonymousDeviceInfo();
   const customApi = getShortApiBase();
   const apiEndpoint = customApi ? `${customApi}/api/card-store` : (!isStaticPreviewHost() ? '/api/card-store' : '');
   let shortId = '';
@@ -488,7 +558,9 @@ export async function sealCardPayload(payload, code) {
           code: code || 'DIRECT',
           payload: clean,
           existingShortId: sess.shortId || '',
-          editToken: sess.editToken || ''
+          editToken: sess.editToken || '',
+          deviceId: devInfo.deviceId,
+          deviceLabel: devInfo.deviceLabel
         })
       });
       if (res.ok) {
@@ -523,6 +595,7 @@ export async function sealCardPayload(payload, code) {
   }
 
   saveDraftState(payload);
+  recordLocalDeviceLink(shortId, clean, updatedInPlace);
 
   const base = new URL('./card.html', location.href);
   base.hash = '';

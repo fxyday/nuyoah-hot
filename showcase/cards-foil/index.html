@@ -333,38 +333,54 @@
     .btn-black-main:hover { background: #2B2520; }
     .btn-black-main:disabled { opacity: 0.6; cursor: wait; }
 
-    /* Interactive WYSIWYG Editable Email & Send Preview Modal */
+    /* Interactive Split Studio Modal: Left Live Preview + Right Live Editor (Zero Black Card!) */
+    .pe-modal-box {
+      max-width: min(920px, 95vw); width: 100%; max-height: 92vh; overflow-y: auto;
+      background: #FFFDF9; border-radius: 22px; padding: 20px; text-align: left;
+      border: 1px solid var(--line-s);
+    }
+    .pe-modal-box.is-manual-only { max-width: min(520px, 94vw); }
+    .pe-split-grid {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start;
+    }
+    @media (max-width: 780px) { .pe-split-grid { grid-template-columns: 1fr; } }
+
     .pe-stationery {
-      background: #FAF7F1; border: 1px solid #D9C49B; border-radius: 14px; overflow: hidden;
-      margin-bottom: 12px;
+      background: #FAF7F1; border: 1px solid #D9C49B; border-radius: 16px; overflow: hidden;
     }
-    .pe-head { padding: 18px 20px 12px; text-align: center; border-bottom: 1px solid #EAE0CE; }
-    .pe-body { padding: 18px 20px 16px; text-align: center; }
-    .pe-foot { padding: 12px 20px 14px; text-align: center; border-top: 1px solid #EAE0CE; background: #F6F1E7; }
+    .pe-head { padding: 22px 22px 14px; text-align: center; border-bottom: 1px solid #EAE0CE; }
+    .pe-body { padding: 22px 24px 18px; text-align: center; }
+    .pe-foot { padding: 14px 22px 16px; text-align: center; border-top: 1px solid #EAE0CE; background: #F6F1E7; }
+
+    .pe-editor-col {
+      background: #FBF8F2; border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .pe-editor-col label {
+      font-size: 11.5px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px;
+    }
     .pe-edit-input {
-      width: 100%; border: 1px dashed rgba(158,120,64,0.45); background: rgba(255,255,255,0.65);
-      border-radius: 8px; padding: 6px 10px; text-align: center; font-family: inherit; color: #241E18;
+      width: 100%; border: 1px solid var(--line-s); background: #FFFFFF;
+      border-radius: 9px; padding: 8px 10px; font-family: inherit; font-size: 12.5px; color: #241E18;
     }
-    .pe-edit-input:focus { outline: none; border-style: solid; border-color: #9E7840; background: #FFF; }
-    .pe-manual-box {
-      background: #171412; color: #F6F0E6; border: 1px solid rgba(228,191,118,0.42);
-      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    .pe-edit-input:focus { outline: none; border-color: #9E7840; }
+
+    /* Warm Champagne-Beige Manual Send Card (Image 3 fixed: NO harsh black block!) */
+    .pe-beige-card {
+      background: #FAF6EE; color: #241E18; border: 1px solid #D9C49B;
+      border-radius: 16px; padding: 18px; margin-bottom: 14px;
     }
-    .pe-manual-box textarea {
-      width: 100%; border-radius: 10px; padding: 9px 11px; margin: 8px 0 10px;
-      background: rgba(255,255,255,0.07); border: 1px solid rgba(228,191,118,0.28);
-      color: #FAF4EA; font-size: 12.5px; line-height: 1.65; resize: none; font-family: inherit;
+    .pe-beige-card textarea {
+      width: 100%; border-radius: 11px; padding: 11px 12px; margin: 10px 0 12px;
+      background: #FFFFFF; border: 1px solid #DFCCA8;
+      color: #241E18; font-size: 13px; line-height: 1.7; resize: none; font-family: inherit;
     }
+    .pe-beige-card textarea:focus { outline: none; border-color: #A98046; }
     .pe-chip {
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; cursor: pointer;
-      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink); font-weight: 600;
+      padding: 4px 11px; border-radius: 999px; font-size: 11px; cursor: pointer;
+      border: 1px solid #D9C49B; background: #FFFFFF; color: #5C4E3E; font-weight: 600;
     }
     .pe-chip.active { background: #171412; color: #FAF6EE; border-color: #171412; }
-    .pe-dark-chip {
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; cursor: pointer;
-      border: 1px solid rgba(228,191,118,0.34); background: rgba(255,248,236,0.08); color: #E8DFD1;
-    }
-    .pe-dark-chip.active { background: #E4BF76; color: #161310; border-color: #E4BF76; font-weight: 700; }
 
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
@@ -482,7 +498,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=120" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=121" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -504,7 +520,6 @@
           <a href="./admin.html" target="_blank" class="admin-tab-btn" style="text-decoration:none;background:#171412;color:#F0D28E;border-color:#171412;">📊 数据可视化看板</a>
           <button type="button" class="admin-tab-btn active" data-apane="design">原创设计图</button>
           <button type="button" class="admin-tab-btn" data-apane="speed">逐字调速</button>
-          <button type="button" class="admin-tab-btn" data-apane="xhs">小红书发货</button>
           <button type="button" class="admin-tab-btn" data-apane="likes">爆款喜欢 (<span id="adminTotalLikes">0</span>)</button>
           <button type="button" class="admin-tab-btn" data-apane="suggests">用户建议 (<span id="adminTotalSugs">0</span>)</button>
         </div>
@@ -535,25 +550,6 @@
             <button type="button" class="btn-dark" id="adminSaveSpeedBtn" style="padding:5px 12px;font-size:11px;">保存为默认速度</button>
             <button type="button" class="btn-soft" id="adminReplayLetterBtn" style="padding:5px 12px;font-size:11px;">在左侧重播逐字效果</button>
           </div>
-        </div>
-        <div class="admin-pane" id="apane_xhs">
-          <div style="font-size:11.5px;font-weight:700;">小红书自动发货链接池（7 天同链免费修改 · 成品永久有效 · 免卡密）</div>
-          <div style="font-size:10.5px;color:var(--muted);line-height:1.5;">买家下单即收专属入口，7 天内随时重进修改，修改后原收礼短链实时同步不变；满 7 天自动锁改防白嫖，成品永久可看。</div>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <select id="xhsValidDays" style="padding:5px 8px;border:1px solid var(--line-s);border-radius:8px;font-size:11px;background:#FFF;">
-              <option value="7" selected>7 天免费修改(推荐)</option>
-              <option value="14">14 天免费修改</option>
-              <option value="30">30 天免费修改</option>
-            </select>
-            <select id="xhsBatchCount" style="padding:5px 8px;border:1px solid var(--line-s);border-radius:8px;font-size:11px;background:#FFF;">
-              <option value="20">生成 20 条</option>
-              <option value="50" selected>生成 50 条</option>
-              <option value="100">生成 100 条</option>
-            </select>
-            <button type="button" class="btn-dark" id="xhsGenLinksBtn" style="padding:5px 12px;font-size:11px;">一键生成</button>
-            <button type="button" class="btn-soft" id="xhsExportTxtBtn" style="padding:5px 10px;font-size:11px;">导出 TXT</button>
-          </div>
-          <textarea id="xhsLinksOut" rows="3" readonly placeholder="点击「一键生成」后在此显示（一行一条，可直接复制进小红书自动发货）" style="width:100%;padding:6px 8px;border:1px solid var(--line-s);border-radius:8px;font-size:10.5px;font-family:monospace;background:#FFF;"></textarea>
         </div>
         <div class="admin-pane" id="apane_likes">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -834,59 +830,90 @@
     </div>
   </div>
 
-  <!-- 交互式可编辑「发送 / 邮件预览画面」弹窗（图2 祝福话术与短链移入此处，支持直接在预览里改字并保存！） -->
+  <!-- 弹窗：邮件模式 = 左侧实时预览 + 右侧实时编辑（无黑色短链框）；手动模式 = 温润米色香槟祝福话语+短链复制卡片 -->
   <div class="modal-mask" id="emailPreviewModal">
-    <div class="modal-box" style="max-width:580px;max-height:90vh;overflow-y:auto;text-align:left;padding:18px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;">
+    <div class="pe-modal-box" id="peModalBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;">
         <div>
-          <div class="ctrl-kicker" style="margin-bottom:2px;" id="peModalKicker">SEND &amp; EMAIL PREVIEW · 可直接点击文字编辑修改</div>
+          <div class="ctrl-kicker" style="margin-bottom:2px;" id="peModalKicker">EMAIL PREVIEW · 左侧实时预览 · 右侧修改同步更新</div>
           <div id="emailPreviewSubject" style="font-size:12.5px;font-weight:700;color:var(--ink);">发件人：🎂 生日快乐</div>
         </div>
-        <button type="button" class="btn-soft" id="closeEmailPreviewBtn" style="padding:5px 12px;font-size:12px;">关闭</button>
+        <button type="button" class="btn-soft" id="closeEmailPreviewBtn" style="padding:5px 13px;font-size:12px;">关闭</button>
       </div>
 
-      <!-- A) 可直接点击编辑的真实邮箱信纸画面 -->
-      <div class="pe-stationery" id="peEmailSection">
-        <div class="pe-head">
-          <div style="font-family:Georgia,serif;font-size:10px;letter-spacing:2.8px;color:#9E7840;margin-bottom:8px;" id="peBadgeLine">BIRTHDAY EDITION · N°24</div>
-          <input type="text" class="pe-edit-input serif" id="peTitle" style="font-size:22px;letter-spacing:2px;margin-bottom:6px;" maxlength="26" />
-          <input type="text" class="pe-edit-input" id="peTo" style="font-size:13px;color:#8D6B37;letter-spacing:1.5px;" maxlength="24" />
-        </div>
-        <div class="pe-body">
-          <div id="peDateBadge" style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;margin-bottom:12px;">🎂 阳历生日 · 零点准时送达 ✨</div>
-          <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;" id="peAssistChips"></div>
-          <textarea class="pe-edit-input" id="peNote" rows="3" maxlength="160" style="font-size:13.5px;line-height:1.75;margin-bottom:10px;text-align:left;"></textarea>
-          <input type="text" class="pe-edit-input" id="peSub" style="font-size:12px;color:#736658;font-style:italic;margin-bottom:14px;" maxlength="48" />
-          <div style="display:inline-block;padding:10px 26px;border-radius:999px;background:#171412;border:1px solid #C8A15A;color:#F6E5BE;font-size:13px;font-weight:600;letter-spacing:1.4px;">
-            🎂 开启我的生日惊喜 ✨
+      <!-- Mode A: 左侧纯实时邮箱预览 + 右侧编辑表单（无多余黑色短链卡片！） -->
+      <div class="pe-split-grid" id="peEmailSplit">
+        <div class="pe-stationery">
+          <div class="pe-head">
+            <div style="font-family:Georgia,serif;font-size:10px;letter-spacing:2.8px;color:#9E7840;margin-bottom:8px;" id="peBadgeLine">BIRTHDAY EDITION · N°24</div>
+            <div class="serif" id="pvTitle" style="font-size:26px;letter-spacing:2.5px;color:#241E18;margin-bottom:6px;">Happy Birthday</div>
+            <div id="pvTo" style="font-size:13px;color:#8D6B37;letter-spacing:1.8px;">致 亲爱的林初夏</div>
           </div>
-          <div style="font-size:11px;color:#8D7E6E;margin-top:12px;word-break:break-all;">
-            专属收礼短链（返回修改后链接不变）：<br/>
-            <span id="peLinkUrl" style="color:#9E7840;font-family:monospace;font-weight:700;">生成后自动填入真实 6 位短链</span>
+          <div class="pe-body">
+            <div id="peDateBadge" style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;margin-bottom:16px;">🎂 阳历生日 · 零点准时送达 ✨</div>
+            <p id="pvNote" style="font-size:14.5px;line-height:1.95;color:#332A21;margin:0 0 16px;white-space:pre-line;"></p>
+            <p id="pvSub" style="font-size:12.5px;line-height:1.8;color:#736658;font-style:italic;margin:0 0 20px;"></p>
+            <div style="display:inline-block;padding:11px 28px;border-radius:999px;background:#171412;border:1px solid #C8A15A;color:#F6E5BE;font-size:13px;font-weight:600;letter-spacing:1.5px;">
+              🎂 开启我的生日惊喜 ✨
+            </div>
+            <div style="font-size:11px;color:#8D7E6E;margin-top:14px;word-break:break-all;">
+              专属收礼短链（返回修改链接不变）：<br/>
+              <span id="peLinkUrl" style="color:#9E7840;font-family:monospace;font-weight:700;">生成后自动填入真实 6 位短链</span>
+            </div>
+          </div>
+          <div class="pe-foot">
+            <div id="pvSign" class="serif" style="font-size:12.5px;color:#8D6B37;">— 永远偏爱你的好朋友</div>
+            <div style="font-size:10px;color:#A19484;margin-top:4px;">此纪念长卷永久有效 · 随时可回看保存高清电影票根</div>
           </div>
         </div>
-        <div class="pe-foot">
-          <input type="text" class="pe-edit-input" id="peSign" style="font-size:12.5px;color:#8D6B37;" maxlength="24" />
+
+        <div class="pe-editor-col">
+          <div style="font-size:12.5px;font-weight:700;color:var(--ink);">在此修改邮件内容（左侧实时同步）</div>
+          <div>
+            <label>邮件主标题</label>
+            <input type="text" class="pe-edit-input" id="peTitle" maxlength="26" />
+          </div>
+          <div>
+            <label>收件人称呼</label>
+            <input type="text" class="pe-edit-input" id="peTo" maxlength="24" />
+          </div>
+          <div>
+            <label>发送祝福话语（快捷辅助填入）</label>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;" id="peAssistChips"></div>
+            <textarea class="pe-edit-input" id="peNote" rows="3" maxlength="160" style="line-height:1.65;"></textarea>
+          </div>
+          <div>
+            <label>下方寄语</label>
+            <input type="text" class="pe-edit-input" id="peSub" maxlength="48" />
+          </div>
+          <div>
+            <label>落款签名</label>
+            <input type="text" class="pe-edit-input" id="peSign" maxlength="24" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="btn-black-main" id="peSaveEditsBtn" style="flex:1;padding:10px 14px;font-size:12.5px;">💾 保存邮件修改</button>
+            <button type="button" class="btn-soft" id="peOpenShowcaseBtn" style="display:none;padding:10px 13px;font-size:12px;border-radius:12px;">👁 查看 9 页成品</button>
+          </div>
         </div>
       </div>
 
-      <!-- B) 手动复制「自己的祝福话语 + 专属短链」卡片（原图2 移至此处，绝不遮挡 9 页成品长卷！） -->
-      <div class="pe-manual-box" id="peManualBox">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-          <span style="font-size:12px;font-weight:700;color:#E4BF76;">✦ 祝福话语 + 专属短链（手动发送一键复制）</span>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;" id="peDarkChips"></div>
+      <!-- Mode B: 温润米色香槟手动发送卡片（彻底告别黑色块，高级和谐！） -->
+      <div id="peManualSection" style="display:none;">
+        <div class="pe-beige-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12.5px;font-weight:700;color:#85602B;">✦ 专属祝福话语 + 短链（一键复制发给 TA）</span>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;" id="peBeigeChips"></div>
+          </div>
+          <textarea id="peManualCopyArea" rows="4"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="peCopyAllBtn" class="btn-black-main" style="flex:1;padding:10px 14px;font-size:12.5px;border-radius:999px;">✦ 复制祝福话语 + 短链</button>
+            <button type="button" id="peCopyLinkBtn" class="btn-soft" style="padding:10px 14px;font-size:12px;background:#FFFFFF;">仅复制短链</button>
+          </div>
         </div>
-        <textarea id="peManualCopyArea" rows="3"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="peCopyAllBtn" style="flex:1;padding:9px 14px;border-radius:999px;border:none;background:#E4BF76;color:#161310;font-size:12px;font-weight:700;cursor:pointer;">✦ 复制祝福话语 + 短链</button>
-          <button type="button" id="peCopyLinkBtn" style="padding:9px 14px;border-radius:999px;border:1px solid rgba(228,191,118,0.34);background:rgba(255,248,236,0.08);color:#FAF4EA;font-size:12px;cursor:pointer;">仅复制短链</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="btn-soft" id="peManualOpenShowcaseBtn" style="flex:1;padding:10px 14px;font-size:12.5px;border-radius:12px;">👁 查看 9 页纯净成品长卷</button>
+          <button type="button" class="btn-soft" id="peManualCloseBtn" style="padding:10px 16px;font-size:12.5px;border-radius:12px;">继续返回微调</button>
         </div>
-      </div>
-
-      <!-- C) 弹窗底部保存与跳转成品预览操作栏 -->
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <button type="button" class="btn-black-main" id="peSaveEditsBtn" style="flex:1;padding:10px 14px;font-size:13px;">💾 保存预览中的修改</button>
-        <button type="button" class="btn-soft" id="peOpenShowcaseBtn" style="display:none;padding:10px 14px;font-size:12.5px;border-radius:12px;">👁 查看 9 页纯净成品长卷</button>
       </div>
     </div>
   </div>
@@ -894,22 +921,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=120';
-    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=120';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=120';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=121';
+    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=121';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=121';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
-      verifyOrderToken, batchGenerateOrderLinks, loadOrderDraft,
+      verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail
-    } from './js/cardAuth.js?v=120';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=120';
+    } from './js/cardAuth.js?v=121';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=121';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=120';
+    } from './js/feedbackStore.js?v=121';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1085,31 +1112,6 @@
         state.letterSpeedMs = ms;
         frame.contentWindow?.postMessage({ type: 'V10_REPLAY_LETTER', speedMs: ms }, '*');
         jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '4'));
-      });
-
-      // Admin Xiaohongshu 7-day Auto-Delivery Batch Link Generator (1-Order-1-Permanent-ShortLink!)
-      let lastXhsLinks = [];
-      document.getElementById('xhsGenLinksBtn').addEventListener('click', () => {
-        const cnt = Number(document.getElementById('xhsBatchCount').value) || 50;
-        const days = Number(document.getElementById('xhsValidDays').value) || 7;
-        const base = location.origin + location.pathname;
-        lastXhsLinks = batchGenerateOrderLinks(cnt, base, days);
-        document.getElementById('xhsLinksOut').value = lastXhsLinks.join('\n');
-        showToast(`已生成 ${lastXhsLinks.length} 条小红书 ${days} 天免费修改专属发货链接`);
-      });
-      document.getElementById('xhsExportTxtBtn').addEventListener('click', () => {
-        const days = Number(document.getElementById('xhsValidDays').value) || 7;
-        if (!lastXhsLinks.length) {
-          const cnt = Number(document.getElementById('xhsBatchCount').value) || 50;
-          lastXhsLinks = batchGenerateOrderLinks(cnt, location.origin + location.pathname, days);
-          document.getElementById('xhsLinksOut').value = lastXhsLinks.join('\n');
-        }
-        const blob = new Blob([lastXhsLinks.join('\n')], { type: 'text/plain;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `xiaohongshu-${days}d-links-${lastXhsLinks.length}.txt`;
-        a.click();
-        showToast('已导出小红书自动发货 TXT 链接包');
       });
     }
 
@@ -1581,61 +1583,94 @@
       return sid ? `${base}?c=${encodeURIComponent(sid)}` : `${base}?c=生成后自动生成6位短链`;
     }
 
+    function syncLeftEmailPreviewLive() {
+      const t = document.getElementById('peTitle').value.trim() || 'Happy Birthday';
+      const to = document.getElementById('peTo').value.trim() || '致 亲爱的你';
+      const note = document.getElementById('peNote').value.trim() || '祝你生日快乐 🎂✨';
+      const sub = document.getElementById('peSub').value.trim();
+      const sign = document.getElementById('peSign').value.trim();
+      document.getElementById('pvTitle').textContent = t;
+      document.getElementById('pvTo').textContent = to;
+      document.getElementById('pvNote').textContent = note;
+      document.getElementById('pvSub').textContent = sub ? `“${sub}”` : '';
+      document.getElementById('pvSign').textContent = sign;
+      document.getElementById('emailPreviewSubject').textContent = `发件人：🎂 生日快乐  |  主题：🎂 生日快乐！${to}的专属零点惊喜已送达 ✨`;
+    }
+    ['peTitle', 'peTo', 'peNote', 'peSub', 'peSign'].forEach(id => {
+      document.getElementById(id).addEventListener('input', syncLeftEmailPreviewLive);
+    });
+
     function openEditableSendModal({ afterGenerate = false } = {}) {
       const shortUrl = getCurrentShortUrlForPreview();
       const isEmailMode = state.deliveryMode === 'midnight_email';
+      const showManualOnly = afterGenerate && !isEmailMode;
+      const modalBox = document.getElementById('peModalBox');
+      const emailSplit = document.getElementById('peEmailSplit');
+      const manualSec = document.getElementById('peManualSection');
 
-      document.getElementById('peModalKicker').textContent = afterGenerate
-        ? (isEmailMode ? '✓ 已生成并预约零点邮箱 · 可直接修改内容保存' : '✓ 已生成专属祝福话语与短链 · 可一键复制或查看成品')
-        : 'PREVIEW & EDIT · 可直接在预览卡片中修改并保存';
-      document.getElementById('emailPreviewSubject').textContent = `发件人：🎂 生日快乐  |  主题：🎂 生日快乐！${state.toLine || ''}的专属零点惊喜已送达 ✨`;
-      document.getElementById('peBadgeLine').textContent = `BIRTHDAY EDITION · N°${state.age || '24'}`;
-      document.getElementById('peTitle').value = state.title || 'Happy Birthday';
-      document.getElementById('peTo').value = state.toLine || '';
-      document.getElementById('peDateBadge').textContent = state.birthdayDate
-        ? `🎂 阳历生日 · ${state.birthdayDate} 零点准时送达 ✨`
-        : '🎂 专属生日零点惊喜 ✨';
-      document.getElementById('peNote').value = state.sendNote || '';
-      document.getElementById('peSub').value = state.subtitle || '';
-      document.getElementById('peSign').value = state.sign || '';
-      document.getElementById('peLinkUrl').textContent = shortUrl;
+      modalBox.classList.toggle('is-manual-only', showManualOnly);
+      emailSplit.style.display = showManualOnly ? 'none' : 'grid';
+      manualSec.style.display = showManualOnly ? 'block' : 'none';
 
-      const presets = buildAssistSendNotes(state.toLine);
-      const peAssist = document.getElementById('peAssistChips');
-      peAssist.innerHTML = presets.map(p => `<button type="button" class="pe-chip" data-n="${p.note.replace(/"/g, '&quot;')}">${p.label}</button>`).join('');
-      peAssist.querySelectorAll('.pe-chip').forEach(b => {
-        b.addEventListener('click', () => {
-          document.getElementById('peNote').value = b.dataset.n;
-          syncManualCopyPreview();
-        });
-      });
-
-      const syncManualCopyPreview = () => {
-        const curNote = document.getElementById('peNote').value.trim();
-        const templates = buildShortBlessingTemplates(document.getElementById('peTo').value, shortUrl, curNote);
-        const darkWrap = document.getElementById('peDarkChips');
-        darkWrap.innerHTML = templates.map((t, i) => `<button type="button" class="pe-dark-chip ${i === 0 ? 'active' : ''}" data-t="${t.text.replace(/"/g, '&quot;')}">${t.label}</button>`).join('');
-        document.getElementById('peManualCopyArea').value = templates[0]?.text || `${curNote}\n${shortUrl}`;
-        darkWrap.querySelectorAll('.pe-dark-chip').forEach(ch => {
+      if (showManualOnly) {
+        // Warm Champagne-Beige Manual Send Card (ZERO black block!)
+        document.getElementById('peModalKicker').textContent = '✓ 已生成专属祝福话语与短链';
+        document.getElementById('emailPreviewSubject').textContent = '直接复制发给 TA，或点击下方预览 9 页成品';
+        const templates = buildShortBlessingTemplates(state.toLine, shortUrl, state.sendNote);
+        const chipsWrap = document.getElementById('peBeigeChips');
+        chipsWrap.innerHTML = templates.map((t, i) => `<button type="button" class="pe-chip ${i === 0 ? 'active' : ''}" data-t="${t.text.replace(/"/g, '&quot;')}">${t.label}</button>`).join('');
+        document.getElementById('peManualCopyArea').value = templates[0]?.text || `${state.sendNote}\n${shortUrl}`;
+        chipsWrap.querySelectorAll('.pe-chip').forEach(ch => {
           ch.addEventListener('click', () => {
-            darkWrap.querySelectorAll('.pe-dark-chip').forEach(x => x.classList.toggle('active', x === ch));
+            chipsWrap.querySelectorAll('.pe-chip').forEach(x => x.classList.toggle('active', x === ch));
             document.getElementById('peManualCopyArea').value = ch.dataset.t;
           });
         });
-      };
-      document.getElementById('peNote').oninput = syncManualCopyPreview;
-      syncManualCopyPreview();
+      } else {
+        // Left Live Preview + Right Live Editor (ZERO black short-link box!)
+        document.getElementById('peModalKicker').textContent = afterGenerate
+          ? '✓ 已生成并预约零点邮箱 · 右侧修改左侧实时同步'
+          : 'EMAIL PREVIEW · 左侧实时预览 · 右侧修改同步更新';
+        document.getElementById('peBadgeLine').textContent = `BIRTHDAY EDITION · N°${state.age || '24'}`;
+        document.getElementById('peTitle').value = state.title || 'Happy Birthday';
+        document.getElementById('peTo').value = state.toLine || '';
+        document.getElementById('peDateBadge').textContent = state.birthdayDate
+          ? `🎂 阳历生日 · ${state.birthdayDate} 零点准时送达 ✨`
+          : '🎂 专属生日零点惊喜 ✨';
+        document.getElementById('peNote').value = state.sendNote || '';
+        document.getElementById('peSub').value = state.subtitle || '';
+        document.getElementById('peSign').value = state.sign || '';
+        document.getElementById('peLinkUrl').textContent = shortUrl;
 
-      const openBtn = document.getElementById('peOpenShowcaseBtn');
-      const hasRealId = Boolean(lastGeneratedRes?.shortId || getDraftSession()?.shortId);
-      openBtn.style.display = hasRealId ? 'inline-block' : 'none';
-      document.getElementById('peEmailSection').style.display = isEmailMode || !afterGenerate ? 'block' : 'none';
+        const presets = buildAssistSendNotes(state.toLine);
+        const peAssist = document.getElementById('peAssistChips');
+        peAssist.innerHTML = presets.map(p => `<button type="button" class="pe-chip" data-n="${p.note.replace(/"/g, '&quot;')}">${p.label}</button>`).join('');
+        peAssist.querySelectorAll('.pe-chip').forEach(b => {
+          b.addEventListener('click', () => {
+            document.getElementById('peNote').value = b.dataset.n;
+            syncLeftEmailPreviewLive();
+          });
+        });
+
+        syncLeftEmailPreviewLive();
+        const openBtn = document.getElementById('peOpenShowcaseBtn');
+        const hasRealId = Boolean(lastGeneratedRes?.shortId || getDraftSession()?.shortId);
+        openBtn.style.display = hasRealId ? 'inline-block' : 'none';
+      }
 
       emailPreviewModal.classList.add('show');
     }
 
     document.getElementById('previewEmailBtn').addEventListener('click', () => openEditableSendModal({ afterGenerate: false }));
     document.getElementById('closeEmailPreviewBtn').addEventListener('click', () => emailPreviewModal.classList.remove('show'));
+    document.getElementById('peManualCloseBtn').addEventListener('click', () => emailPreviewModal.classList.remove('show'));
+
+    const openPureShowcase = () => {
+      saveDraftState(state);
+      const sid = lastGeneratedRes?.shortId || getDraftSession()?.shortId;
+      if (sid) location.href = `./card.html?created=1&c=${encodeURIComponent(sid)}`;
+    };
+    document.getElementById('peManualOpenShowcaseBtn').addEventListener('click', openPureShowcase);
 
     const copySafe = async (txt, msg) => {
       try { await navigator.clipboard.writeText(txt); showToast(msg); }

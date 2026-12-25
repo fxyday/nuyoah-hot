@@ -157,7 +157,7 @@
     <div class="gate-card">
       <div class="seal" style="margin:0 auto;">✦</div>
       <h2 class="serif">主理人运营数据后台</h2>
-      <p>请输入管理员口令查看实时云端数据、趋势图表与用户反馈<br/><span style="font-size:11px;color:#9A8C7D;">（默认口令 fangyu2026，可在 EdgeOne 环境变量 ADMIN_PASS 修改）</span></p>
+      <p>请输入管理员口令查看实时云端数据、趋势图表与用户反馈</p>
       <input type="password" class="gate-input" id="passInput" placeholder="输入管理员口令" />
       <button type="button" class="btn-black" id="unlockBtn" style="width:100%;">进入数据后台</button>
       <div id="gateErr" style="color:var(--danger);font-size:12px;margin-top:10px;min-height:16px;"></div>
@@ -294,38 +294,40 @@
       </div>
     </section>
 
-    <!-- Xiaohongshu 7-day Auto-Delivery Link Pool -->
+    <!-- Zero-Permission Per-Device Short-Link Tracker -->
     <section class="panel">
       <div class="panel-head">
         <div>
-          <div class="panel-title">小红书自动发货链接批量生成（7 天免费修改 · 同一订单原短链不变 · 成品永久有效）</div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">导出 TXT 直接粘贴进小红书店铺自动发货；买家下单即收链接，7 天内可改文字照片（定时发邮箱每单限 1 次）。</div>
+          <div class="panel-title">单设备 / 单用户生成与修改短链追踪（免授权自动记录）</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">无需用户开启任何系统权限，自动按设备归集每台设备生成和修改过的所有 6 位短链。</div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <select id="admXhsDays" style="padding:6px 10px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;">
-            <option value="7" selected>7 天免费修改(推荐)</option>
-            <option value="14">14 天免费修改</option>
-            <option value="30">30 天免费修改</option>
-          </select>
-          <select id="admXhsCnt" style="padding:6px 10px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;">
-            <option value="20">生成 20 条</option>
-            <option value="50" selected>生成 50 条</option>
-            <option value="100">生成 100 条</option>
-          </select>
-          <button type="button" class="btn-black" id="admGenXhsBtn" style="padding:7px 16px;font-size:12px;">一键生成</button>
-          <button type="button" class="btn-soft" id="admExportXhsBtn" style="padding:7px 14px;font-size:12px;">导出 TXT</button>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="devSearch" placeholder="搜索设备号或短链码..." style="padding:6px 11px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;" />
+          <span id="devCountBadge" class="nums" style="font-size:11.5px;color:var(--gold);font-weight:700;">0 台设备</span>
         </div>
       </div>
-      <textarea id="admXhsOut" rows="3" readonly placeholder="点击「一键生成」后在此输出专属发货链接（一行一条）" style="width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line-s);font-family:monospace;font-size:11.5px;background:#FCFBF8;"></textarea>
+      <div style="max-height:300px;overflow-y:auto;">
+        <table class="recent-table">
+          <thead>
+            <tr>
+              <th style="width:170px;">设备标识 / 环境</th>
+              <th style="width:82px;">短链数</th>
+              <th>该设备生成与修改的全部短链</th>
+              <th style="width:96px;">最近活跃</th>
+            </tr>
+          </thead>
+          <tbody id="deviceTbody"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=120';
-    import { batchGenerateOrderLinks } from './js/cardAuth.js?v=120';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=120';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=121';
+    import { getLocalDevicesMap } from './js/cardAuth.js?v=121';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=121';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -406,16 +408,16 @@
         contact: s.contact || '',
         cakeName: s.cakeName || ''
       }));
-      return { today: fmtDate(today), daily, feedbacks, likes, recent: [], storage: 'local_preview' };
+      return { today: fmtDate(today), daily, feedbacks, likes, recent: [], devices: getLocalDevicesMap(), storage: 'local_preview' };
     }
 
     async function fetchCloudAnalytics(pass) {
       const h = location.hostname.toLowerCase();
       const isStatic = !h || h === 'localhost' || h === '127.0.0.1' || h.endsWith('.github.io');
       if (isStatic) {
-        if (pass !== 'fangyu2026') return { ok: false, message: '口令错误（默认 fangyu2026）' };
+        if (pass !== 'fangyu2026') return { ok: false, message: '口令不正确' };
         cloudData = buildLocalFallbackData();
-        document.getElementById('sourceHint').textContent = '本地预览模式（部署 EdgeOne 后自动读取 Upstash 实时全网数据）';
+        document.getElementById('sourceHint').textContent = '本地预览模式（部署 EdgeOne 后自动读取云端实时全网数据）';
         return { ok: true };
       }
       const res = await fetch('/api/analytics', {
@@ -473,6 +475,7 @@
       renderFeedbackList(filteredFbs);
       renderCakeRanks(cakeRanks.slice(0, 8));
       renderRecentTable((cloudData.recent || []).filter(r => !r.date || dateSet.has(r.date) || activeDays === 0));
+      renderDevicesTable(cloudData.devices || {});
     }
 
     let lastBars = [];
@@ -712,24 +715,37 @@
       showToast('已导出用户建议 CSV');
     });
 
-    // Xiaohongshu batch order generator
-    let lastLinks = [];
-    document.getElementById('admGenXhsBtn').addEventListener('click', () => {
-      const days = Number(document.getElementById('admXhsDays').value) || 7;
-      const cnt = Number(document.getElementById('admXhsCnt').value) || 50;
-      const base = location.origin + location.pathname.replace(/admin\.html$/, 'index.html');
-      lastLinks = batchGenerateOrderLinks(cnt, base, days);
-      document.getElementById('admXhsOut').value = lastLinks.join('\n');
-      showToast(`已生成 ${lastLinks.length} 条 ${days} 天免费修改小红书发货链接`);
-    });
-    document.getElementById('admExportXhsBtn').addEventListener('click', () => {
-      if (!lastLinks.length) document.getElementById('admGenXhsBtn').click();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([lastLinks.join('\n')], { type: 'text/plain;charset=utf-8' }));
-      a.download = `xiaohongshu-order-links-${lastLinks.length}.txt`;
-      a.click();
-      showToast('已导出小红书发货 TXT');
-    });
+    function renderDevicesTable(devMap) {
+      const kw = (document.getElementById('devSearch')?.value || '').trim().toLowerCase();
+      const list = Object.values(devMap || {})
+        .sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0))
+        .filter(d => {
+          if (!kw) return true;
+          const hay = `${d.deviceId} ${d.label} ${(d.links || []).map(l => l.shortId + ' ' + l.toLine).join(' ')}`.toLowerCase();
+          return hay.includes(kw);
+        });
+      document.getElementById('devCountBadge').textContent = `${list.length} 台设备`;
+      const tb = document.getElementById('deviceTbody');
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px 0;">暂无设备生成记录</td></tr>';
+        return;
+      }
+      tb.innerHTML = list.map(d => {
+        const linksHtml = (d.links || []).map(l => {
+          const modeTag = l.deliveryMode === 'midnight_email' ? '邮箱' : '手动';
+          const edTxt = l.edits > 0 ? ` · 改${l.edits}次` : '';
+          return `<a href="./card.html?c=${encodeURIComponent(l.shortId)}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;padding:3px 9px;border-radius:99px;background:#FAF6EE;border:1px solid #D9C49B;color:#241E18;text-decoration:none;font-size:11px;"><strong style="color:#9E7840;font-family:monospace;">${l.shortId}</strong><span>${modeTag}${edTxt}</span></a>`;
+        }).join('');
+        return `
+          <tr>
+            <td><div style="font-family:monospace;font-weight:700;font-size:11.5px;">${String(d.deviceId).replace(/</g, '&lt;')}</div><div style="font-size:10.5px;color:var(--muted);">${String(d.label || '').replace(/</g, '&lt;')}</div></td>
+            <td class="nums"><strong>${(d.links || []).length}</strong> 条</td>
+            <td>${linksHtml || '—'}</td>
+            <td class="nums" style="color:var(--muted);">${d.lastDate || d.firstDate || ''}</td>
+          </tr>`;
+      }).join('');
+    }
+    document.getElementById('devSearch').addEventListener('input', () => renderDevicesTable(cloudData.devices || {}));
 
     // Unlock flow
     async function tryLogin(pass) {

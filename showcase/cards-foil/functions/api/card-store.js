@@ -208,7 +208,7 @@ async function sendResendEmail(env, { to, subject, html, scheduledAt = '' }) {
   return { ok: true, id: data?.id || '' };
 }
 
-async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggeredNow, shortId, cakeId, toLine }) {
+async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggeredNow, shortId, cakeId, toLine, deviceId, deviceLabel }) {
   try {
     const today = getBeijingToday();
     let daily = {};
@@ -241,10 +241,57 @@ async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggered
       cakeId: String(cakeId || ''),
       toLine: String(toLine || '').slice(0, 20),
       deliveryMode: deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual',
-      edited: !isNewCard
+      edited: !isNewCard,
+      deviceId: String(deviceId || '').slice(0, 24)
     });
     if (recent.length > 80) recent = recent.slice(0, 80);
     await store.put('recent:cards', JSON.stringify(recent));
+
+    // Zero-Permission Per-Device Short-Link Map (lets admin see all short links created/edited per device!)
+    const cleanDev = String(deviceId || '').trim().slice(0, 24);
+    if (cleanDev) {
+      let devMap = {};
+      try { const raw = await store.get('devices:map'); if (raw) devMap = JSON.parse(raw) || {}; } catch {}
+      const rec = devMap[cleanDev] || {
+        deviceId: cleanDev,
+        label: String(deviceLabel || '未知设备').slice(0, 32),
+        firstDate: today,
+        lastAt: Date.now(),
+        links: []
+      };
+      if (deviceLabel) rec.label = String(deviceLabel).slice(0, 32);
+      rec.lastAt = Date.now();
+      rec.lastDate = today;
+      const existingLink = rec.links.find(l => l.shortId === shortId);
+      if (existingLink) {
+        existingLink.edits = (Number(existingLink.edits) || 0) + 1;
+        existingLink.toLine = String(toLine || '').slice(0, 20);
+        existingLink.deliveryMode = deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual';
+        existingLink.updatedDate = today;
+        existingLink.updatedAt = Date.now();
+      } else {
+        rec.links.unshift({
+          shortId,
+          toLine: String(toLine || '').slice(0, 20),
+          deliveryMode: deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual',
+          edits: 0,
+          createdDate: today,
+          updatedDate: today,
+          updatedAt: Date.now()
+        });
+        if (rec.links.length > 30) rec.links = rec.links.slice(0, 30);
+      }
+      devMap[cleanDev] = rec;
+      // Keep most recent 300 devices to stay super lightweight
+      const keys = Object.keys(devMap);
+      if (keys.length > 300) {
+        keys.sort((a, b) => (devMap[b].lastAt || 0) - (devMap[a].lastAt || 0));
+        const trimmed = {};
+        keys.slice(0, 300).forEach(k => { trimmed[k] = devMap[k]; });
+        devMap = trimmed;
+      }
+      await store.put('devices:map', JSON.stringify(devMap));
+    }
   } catch {}
 }
 
@@ -308,7 +355,7 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
-    const { code, payload, existingShortId = '', editToken = '' } = body || {};
+    const { code, payload, existingShortId = '', editToken = '', deviceId = '', deviceLabel = '' } = body || {};
     if (!payload || typeof payload !== 'object') return jsonResp({ ok: false, reason: '内容为空' }, 400);
 
     const check = parseOrderToken(code);
@@ -447,7 +494,9 @@ export async function onRequestPost(context) {
       emailTriggeredNow,
       shortId,
       cakeId: payload.k,
-      toLine: payload.to
+      toLine: payload.to,
+      deviceId,
+      deviceLabel
     });
 
     const emailLocked = Boolean(await store.get(`mailsent:${shortId}`));

@@ -119,6 +119,12 @@ export async function onRequestGet(context) {
       if (raw) recent = JSON.parse(raw) || [];
     } catch {}
 
+    let devices = {};
+    try {
+      const raw = await store.get('devices:map');
+      if (raw) devices = JSON.parse(raw) || {};
+    } catch {}
+
     return jsonResp({
       ok: true,
       storage: store.backend,
@@ -126,7 +132,8 @@ export async function onRequestGet(context) {
       daily,
       feedbacks,
       likes,
-      recent
+      recent,
+      devices
     });
   } catch (e) {
     return jsonResp({ ok: false, error: String(e?.message || 'analytics_get_error') }, 500);

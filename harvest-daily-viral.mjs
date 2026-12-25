@@ -28,7 +28,7 @@ const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意�
 const SAFE_LIFE_TRAVEL_RE = /高铁|火车|春运|高速|自驾|地铁|航班|机场|景区|古镇|滑雪场|冰雪大世界|公园|博物馆|旅游|出游|徒步|露营|骑行|取暖|地暖|暖气|电费|水费|燃气|物业|快递|外卖|家电|空调|冰箱|洗衣机|油烟机|净水器|扫地机|羽绒服|保暖|除湿|除霜|防冻|元旦|跨年|春节|年货|腊八|故宫|西湖|长白山|尔滨|哈尔滨冰雪|黄山|泰山|三亚|大理|丽江|成都|重庆|西安|杭州|苏州|青岛|厦门|美食|家常菜|做饭|炖汤|面条|饺子|水果|菜市场|超市|省钱|收纳|装修|租房|买菜|农贸|农村|老家|种菜|种地|果园|大棚|养花|绿植|宠物|猫咪|狗狗|猫狗|科普|冷知识|养生|泡脚|睡眠|散步|跑步|锻炼|健身|阅读|书单|职场|面试|效率|习惯|育儿|亲子|家长|老人|养老生活|邻里|生活常识|实用技巧|避坑|体验|实测|攻略|历史|古人|文物|考古|故居|民俗|非遗|动物|自然|地理|海洋|森林|山峰|桥梁|工程|建筑|大学|读书|学习|记忆/;
 const SAFE_TECH_AUTO_RE = /华为|小米|苹果|iPhone|iPad|Mac|鸿蒙|安卓|OPPO|vivo|荣耀|三星|手机|电脑|笔记本|平板|耳机|手表|芯片|处理器|显卡|内存|硬盘|固态|人工智能|AI|大模型|机器人|新能源|电动车|电车|混动|插混|增程|油车|汽车|SUV|轿车|比亚迪|特斯拉|理想|蔚来|小鹏|问界|小米汽车|吉利|奇瑞|长城|丰田|大众|奔驰|宝马|充电桩|快充|续航|电池|固态电池|智驾|自动驾驶|车机|轮胎|保养|油耗|高铁技术|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|探测器|登月|天文|流星雨|日食|月食|望远镜|无人机|单反|相机|摄影|路由器|宽带|WiFi|数码|测评|评测|开箱|升级|系统更新|软件|办公技巧/;
 // Strictly allow ONLY weather forecast & sports events; HARD-BLOCK all political/policy/legal/sensitive/financial/gossip content!
-const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人大|中央|省委|市委|厅长|局长|市长|省长|县长|书记|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪|违法|外交|外交部|使馆|中方|美方|对华|出口管制|管制|禁令|封锁|全票通过|国会|参议院|众议院|白宫|五角大楼|反制|地缘|特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|温压弹|齐射|炮击|坦克|轰炸|前线|战场|火炮|防空|战事|袭击|历史观|火箭军|军队|军演|开战|干掉|航母|导弹|战机|核武|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|韩国总统|日本自卫队|高市|日官员|菲律宾|南海|台海|台湾|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉|维和|联合国|北约|欧盟|关税|制裁|贸易战|换届|监狱|坐牢|刑拘|洗钱|诈骗|电诈|报警|警方|公安局|检察院|法院|起诉|判刑|断骨|针头|阻断药|问题猪肉|12345|公转私|医保|社保|养老金|延迟退休|房贷|房价|楼市|以旧换新|存款|银行|储户|利率|车船税|股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|霍震霆|霍启刚|郭晶晶|谢霆锋|刘德华|张雪峰|下葬|葬礼|遗嘱|前妻|前夫|豪门|网红|主播|演唱会|厚底鞋|恋情|分手|复合|去世|悼念|遗体|游戏|手游|王者荣耀|原神|穿搭推荐|星座|运势|算命|彩票|双色球|冷链|产业园|招商引资|签约仪式|入驻|晶圆|稀土|GDP|毕业生|失业率|常住人口|氨氯地平|降压药|吃药|乱象|曝光|黑幕|坑人|骗局|宰客|造假|维权|投诉|\d{3,}度高温/;
+const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人大|中央|省委|市委|厅长|局长|市长|省长|县长|书记|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪|违法|外交|外交部|使馆|中方|美方|对华|出口管制|管制|禁令|封锁|全票通过|国会|参议院|众议院|白宫|五角大楼|反制|地缘|特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|温压弹|齐射|炮击|坦克|轰炸|前线|战场|火炮|防空|战事|袭击|历史观|火箭军|军队|军演|开战|干掉|航母|导弹|战机|核武|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|韩国总统|日本自卫队|高市|日官员|菲律宾|南海|台海|台岛|不统|台湾|挑衅|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉|维和|联合国|北约|欧盟|关税|制裁|贸易战|换届|监狱|坐牢|刑拘|无期|洗钱|诈骗|电诈|扫黄|报警|警方|公安局|检察院|法院|起诉|判刑|许家印|国库|美联储|下跪|断骨|针头|阻断药|问题猪肉|12345|公转私|医保|社保|养老金|延迟退休|房贷|房价|楼市|以旧换新|存款|银行|储户|利率|车船税|股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|大剧|开播|热播剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|霍震霆|霍启刚|郭晶晶|谢霆锋|刘德华|邓丽君|张雪峰|下葬|葬礼|遗嘱|前妻|前夫|豪门|网红|主播|演唱会|厚底鞋|恋情|分手|复合|去世|悼念|遗体|自然消失|阴道|肛门|私处|前列腺|性生活|游戏|手游|王者荣耀|原神|穿搭推荐|星座|运势|算命|彩票|双色球|冷链|产业园|招商引资|签约仪式|入驻|晶圆|稀土|GDP|毕业生|失业率|常住人口|氨氯地平|降压药|吃药|乱象|曝光|黑幕|坑人|骗局|宰客|造假|维权|投诉|\d{3,}度高温/;
 const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|作品声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究|\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})[:：]?/;
 // Strictly exclude official news agencies, state/local media, newspapers, TV/radio, government & institutional blue-V accounts
 // Only harvest from personal creator accounts (个人号) to avoid official media copyright/originality flags on 100% first-publish!
@@ -516,30 +516,48 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
 function buildExtraVerticalContent(item, cleanBaseBody, topicTag, batchUsedOpeners, batchUsedTitles) {
   const srcTitle = String(item.title || '')
     .replace(/【[^】]*】/g, '')
-    .replace(/^(?:爆|重磅|突发|刚刚|最新|官宣|炸裂|大消息|快讯)[！!：:\s]*/g, '')
+    .replace(/^(?:爆|重磅|突发|刚刚|最新|官宣|炸裂|大消息|快讯|提醒|注意|真相|实测|揭秘|警惕|曝光|盘点|紧急|看清|终于)[！!：:\s]*/g, '')
+    .replace(/[“”"]/g, '')
     .trim();
-  const clauses = srcTitle
+  const rawParts = srcTitle
     .replace(/[|｜]/g, '，')
     .split(/[！!？?，,。：:；;\s]+/)
     .map(c => c.replace(/[+＋\/\-]+$/, '').trim())
-    .filter(c => c.length >= 6 && c.length <= 22);
-  const c0 = clauses[0] || '';
-  const c1 = clauses[1] || '';
-  const c2 = clauses[2] || '';
+    .filter(c => c.length >= 2);
+  // Intelligently merge short (<6 char) adjacent clauses so real 20k~50k viral titles NEVER get discarded!
+  const clauses = [];
+  for (const part of rawParts) {
+    if (clauses.length && clauses[clauses.length - 1].length < 6) {
+      clauses[clauses.length - 1] = `${clauses[clauses.length - 1]}${part}`;
+    } else if (part.length < 6 && clauses.length && (clauses[clauses.length - 1].length + part.length) <= 18) {
+      clauses[clauses.length - 1] = `${clauses[clauses.length - 1]}${part}`;
+    } else {
+      clauses.push(part);
+    }
+  }
+  const goodClauses = clauses.filter(c => c.length >= 6 && c.length <= 24);
+  const c0 = goodClauses[0] || clauses[0] || '';
+  const c1 = goodClauses[1] || clauses[1] || '';
+  const c2 = goodClauses[2] || clauses[2] || '';
   const seed = hashSeedInt(item.id || srcTitle);
   const tagLabel = topicTag || '生活热点';
 
-  const bodyLead = String(cleanBaseBody || '')
+  const bodySents = String(cleanBaseBody || '')
     .split(/[。！？\n]+/)
-    .map(s => s.trim())
-    .find(s => s.length >= 8 && s.length <= 18) || '';
+    .map(s => s.replace(/^[，、：:\s]+/, '').trim())
+    .filter(s => s.length >= 8 && s.length <= 24);
+  const bodyLead = bodySents.find(s => s.length >= 8 && s.length <= 16 && !DANGLING_END_RE.test(s)) || '';
+  const mergedSrc = goodClauses.join('，');
 
   const rawCands = [
     c0 && c1 ? `${c0}，${c1}` : '',
     c0 && c2 ? `${c0}，${c2}` : '',
+    mergedSrc,
     srcTitle.replace(/[!！]/g, '，'),
     c0 && bodyLead ? `${c0}，${bodyLead}` : '',
     c1 && bodyLead ? `${c1}，${bodyLead}` : '',
+    c0 && c0.length >= 14 && c0.length <= 28 ? c0 : '',
+    bodySents[0] && bodySents[0].length >= 14 && bodySents[0].length <= 28 ? bodySents[0] : '',
   ].filter(Boolean);
 
   const titles = [];
@@ -555,11 +573,14 @@ function buildExtraVerticalContent(item, cleanBaseBody, topicTag, batchUsedOpene
     titles.push(t);
   }
   if (!titles.length) {
-    const cleanSrc = trimToTitleLen(srcTitle.replace(/[!！]/g, '，'), 29);
+    const cleanSrc = trimToTitleLen(mergedSrc || srcTitle.replace(/[!！]/g, '，'), 29);
     if (isValidCompleteTitle(cleanSrc)) {
       titles.push(cleanSrc);
+    } else if (c0 && c0.length >= 8 && c0.length <= 18 && !DANGLING_END_RE.test(c0)) {
+      const rescued = trimToTitleLen(`${c0}，真实细节与背后逻辑一次看清`, 29);
+      if (isValidCompleteTitle(rescued)) titles.push(rescued);
+      else return null;
     } else {
-      // NEVER fabricate a generic placeholder title like "出行生活引发全网热议..." — skip cleanly instead!
       return null;
     }
   }
@@ -915,7 +936,7 @@ function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag, 
 // 1) Total length 14..29 chars (<=30 Toutiao limit)
 // 2) EVERY clause separated by punctuation MUST be >= 6 visible characters (no short 2~5 char broken fragments!)
 // 3) ZERO truncated / dangling endings or duplicated adjacent words!
-const DANGLING_END_RE = /(?:的|了|着|在|将|把|被|与|和|及|或|但|而|却|并|因|为|对|向|从|到|给|让|使|令|成|成为|表示|认为|直言|强调|指出|注意|提醒|建议|警惕|关注|迎来|出现|开启|进入|持续|超过|达到|预计|可能|将会|已经|正在|可以|需要|必须|应当|应该|开始|结束|发生|带来|导致|引发|造成|面临|陷入|遭遇|值得|了解|一文|最新|刚刚|突发|重磅|消息|跌至|低至|降至|升至|迎|降|达|仅|约|难|问|困|危|局)$/;
+const DANGLING_END_RE = /(?:的|了|着|在|将|把|被|与|和|及|或|但|而|却|并|因|为|对|向|从|到|给|让|使|令|成|成为|表示|认为|直言|强调|指出|注意|提醒|建议|警惕|关注|迎来|出现|开启|进入|持续|超过|达到|预计|可能|将会|或会|也会|都会|会|已经|正在|可以|需要|必须|应当|应该|开始|结束|发生|带来|导致|引发|造成|面临|陷入|遭遇|值得|了解|一文|最新|刚刚|突发|重磅|消息|跌至|低至|降至|升至|迎|降|达|仅|约|难|问|困|危|局)$/;
 
 function isValidCompleteTitle(title) {
   const s = String(title || '').trim();
@@ -1839,11 +1860,11 @@ async function main() {
         ? Math.max(1, Math.min(20, parseInt(args['stories-per-slot'] || String(cfg.globalRules?.harvestStoriesPerSlot || perAccountTarget || 10), 10)))
         : perAccQuotas.reduce((s, x) => s + x.quota, 0);
 
-      // FAST 4-tab parallel real Playwright DOM extractor (runs full JS to pass Toutiao _$jsvmprt, 4x faster!)
-      async function fetchArticleDetailsFast(cands, maxSuccess = 50) {
+      // FAST 6-tab parallel real Playwright DOM extractor (runs full JS to pass Toutiao _$jsvmprt, 6x faster!)
+      async function fetchArticleDetailsFast(cands, maxSuccess = 70) {
         const resMap = new Map();
         if (!cands.length) return resMap;
-        const workerCount = Math.min(4, cands.length);
+        const workerCount = Math.min(6, cands.length);
         const workers = await Promise.all(Array.from({ length: workerCount }, () => ctx.newPage()));
         let cursor = 0;
         let okCount = 0;
@@ -1958,11 +1979,20 @@ async function main() {
           const m = accVertCounts.get(accId);
           m.set(vKey, (m.get(vKey) || 0) + 1);
         };
-        // Seed accVertCounts from today's already-drafted articles so multi-slot harvests maintain full-day vertical spread!
+        // Seed accVertCounts & todayDraftCountByAcc from today's already-drafted articles so starved accounts ALWAYS get filled first!
+        const todayDraftCountByAcc = new Map(activeAccounts.map(a => [a.id, 0]));
         for (const exA of existingArticles) {
           if (String(exA.createdAt || '').startsWith(now.dateStr) && exA.reviewStatus !== 'rejected' && exA.targetAccountId && accVertCounts.has(exA.targetAccountId)) {
             recordAccVert(exA.targetAccountId, exA.vertical || 'weather');
+            todayDraftCountByAcc.set(exA.targetAccountId, (todayDraftCountByAcc.get(exA.targetAccountId) || 0) + 1);
           }
+        }
+        // Cap per-account remaining quota cleanly so no account hoards 20 drafts while others have 0!
+        for (const { acc } of perAccQuotas) {
+          const alreadyToday = todayDraftCountByAcc.get(acc.id) || 0;
+          const capTarget = Math.max(12, Number(acc.dailyLimit || 10) + 2);
+          const room = Math.max(0, capTarget - alreadyToday);
+          accRemain.set(acc.id, Math.min(accRemain.get(acc.id) || 0, room));
         }
 
         const calcAccountFitScore = (c, acc) => {
@@ -2310,10 +2340,10 @@ async function main() {
             .sort((a, b) => b.readCount - a.readCount);
 
           const enrichedExtra = [];
-          const exSlice = extraPool.slice(0, Math.min(extraPool.length, deficitAfterSports * 2 + 40));
-          const exDetailMap = await fetchArticleDetailsFast(exSlice, deficitAfterSports + 20);
+          const exSlice = extraPool.slice(0, Math.min(extraPool.length, Math.max(70, deficitAfterSports * 3 + 30)));
+          const exDetailMap = await fetchArticleDetailsFast(exSlice, deficitAfterSports + 30);
           for (const cand of exSlice) {
-            if (enrichedExtra.length >= deficitAfterSports + 16) break;
+            if (enrichedExtra.length >= deficitAfterSports + 26) break;
             try {
               const detail = exDetailMap.get(cand.url) || { text: '', imgs: [] };
               if (!detail.text || detail.text.length < 220) continue;
@@ -2346,7 +2376,9 @@ async function main() {
           let exProgress = true;
           while (exProgress) {
             exProgress = false;
-            for (const { acc } of perAccQuotas) {
+            // Always serve the account with the FEWEST today drafts first (starvation-free round-robin!)
+            const orderedQuotas = [...perAccQuotas].sort((a, b) => (todayDraftCountByAcc.get(a.acc.id) || 0) - (todayDraftCountByAcc.get(b.acc.id) || 0));
+            for (const { acc } of orderedQuotas) {
               const rem = accRemain.get(acc.id) || 0;
               if (rem <= 0) continue;
               const accVerts = Array.isArray(acc.verticals) ? acc.verticals : ['weather', 'auto', 'tech', 'travel_food', 'life_home', 'health_well', 'culture_rural'];
@@ -2359,6 +2391,7 @@ async function main() {
               pickedIds.add(chosen.id);
               selectedTitles.push(chosen.title);
               recordAccVert(acc.id, chosen.vertical || 'life_home');
+              todayDraftCountByAcc.set(acc.id, (todayDraftCountByAcc.get(acc.id) || 0) + 1);
               accRemain.set(acc.id, rem - 1);
               selectedAssignments.push({ item: chosen, accs: [acc] });
               exProgress = true;

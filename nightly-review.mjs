@@ -375,14 +375,21 @@ function buildSingleAccountLearningProfile(acc, targetDate, allowedVerticals = n
       if (!recommendedQueries.includes(q)) recommendedQueries.push(q);
     }
   }
-  const exploreMode = exploreVerticals.length > 0;
-  const dailyTestPlan = exploreMode
-    ? `每日10篇动态配比：${exploitVerticals.length ? `优势/潜力加测【${exploitVerticals.slice(0, 2).map(v => VERTICAL_LABELS[v]).join('、')}】约4~5篇 + ` : ''}新赛道轮测【${exploreVerticals.slice(0, 3).map(v => VERTICAL_LABELS[v]).join('、')}】约5~6篇（单赛道每日≤3篇防盲赌）`
-    : `优势赛道已锁定【${exploitVerticals.slice(0, 2).map(v => VERTICAL_LABELS[v]).join('、')}】，按 70% 优势放大 + 30% 轮测新热点稳步冲量`;
+  const sprintDay = targetDate <= '2026-12-25' ? 1 : (targetDate === '2026-12-26' ? 2 : 3);
+  const sprintLabel = sprintDay === 1
+    ? '3天定位冲刺 Day1（5赛道×2篇广撒网测CTR与进池率）'
+    : (sprintDay === 2
+        ? '3天定位冲刺 Day2（砍掉末尾2道，6篇压前2优势+4篇挑战赛）'
+        : '3天定位冲刺 Day3（7篇锁定头号万读赛道+3篇次优验证放量）');
+  const maxPerVertSprint = sprintDay === 1 ? 2 : (sprintDay === 2 ? 3 : 7);
+  const exploreMode = sprintDay < 3 || exploreVerticals.length > 0;
+  const dailyTestPlan = `${sprintLabel}：${exploitVerticals.length ? `优势/潜力【${exploitVerticals.slice(0, 2).map(v => VERTICAL_LABELS[v]).join('、')}】+ ` : ''}重点轮测【${exploreVerticals.slice(0, 3).map(v => VERTICAL_LABELS[v]).join('、') || '全赛道优胜'}】（单赛道每日≤${maxPerVertSprint}篇，优先≥1万读高CTR原爆文）`;
 
   const searchStrategy = {
+    sprintDay,
+    sprintLabel,
     exploreMode,
-    maxPerVerticalPerDay: exploreMode ? 3 : 5,
+    maxPerVerticalPerDay: maxPerVertSprint,
     exploitVerticals,
     exploreVerticals,
     deprioritizeVerticals,

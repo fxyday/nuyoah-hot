@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>豆包拉新创新想法 · 海外低粉爆款 C.R.A.F.T. 审核与双分叠加排产台</title>
+  <style>
+    :root {
+      --bg-paper: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --ink: #1E1A16;
+      --ink-soft: #5C5248;
+      --ink-muted: #8C8074;
+      --gold: #A67C42;
+      --gold-soft: rgba(166, 124, 66, 0.12);
+      --sage: #2D7A6E;
+      --sage-soft: rgba(45, 122, 110, 0.10);
+      --persimmon: #C86A36;
+      --rose: #B84A62;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+      background:
+        radial-gradient(85% 42% at 10% 0%, rgba(250, 244, 232, 0.92), transparent 60%),
+        radial-gradient(75% 38% at 90% 8%, rgba(242, 246, 250, 0.78), transparent 58%),
+        var(--bg-paper);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.62;
+      padding-bottom: 112px;
+    }
+    .serif { font-family: Georgia, "Songti SC", "Noto Serif SC", serif; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* 顶部纯净导航栏 */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 1px 0 rgba(30, 26, 22, 0.07), 0 8px 24px rgba(30, 26, 22, 0.035);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .back-link {
+      color: var(--ink-soft); text-decoration: none; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: color 0.2s var(--ease);
+    }
+    .back-link:hover { color: var(--gold); }
+    .top-right { display: flex; align-items: center; gap: 10px; }
+    .sync-pill {
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: #F5F2EB; color: var(--ink-soft); cursor: pointer; border: none;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.08);
+      transition: background 0.2s var(--ease);
+    }
+    .sync-pill.synced { background: var(--sage-soft); color: var(--sage); box-shadow: inset 0 0 0 1px rgba(45, 122, 110, 0.28); }
+
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 20px 14px 28px; }
+
+    /* 云同步 Token 折叠抽屉 */
+    .token-drawer {
+      display: none; margin-bottom: 16px; padding: 14px 16px; border-radius: 14px;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(166, 124, 66, 0.25), 0 8px 24px rgba(30, 26, 22, 0.05);
+    }
+    .token-drawer.open { display: block; }
+    .token-drawer p { font-size: 12px; color: var(--ink-soft); margin-bottom: 8px; }
+    .token-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .token-input {
+      flex: 1; min-width: 210px; padding: 8px 12px; border-radius: 10px; border: none;
+      background: #F7F5F0; font-size: 12.5px; color: var(--ink); outline: none;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.1);
+    }
+    .sm-btn {
+      border: none; border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 600;
+      cursor: pointer; background: var(--ink); color: #FFF; transition: transform 0.16s var(--ease);
+    }
+    .sm-btn.ghost { background: #F3EFE8; color: var(--ink-soft); }
+    .sm-btn:active { transform: scale(0.97); }
+
+    /* 卷首标题与排产公式说明 */
+    .hero { padding: 6px 4px 18px; box-shadow: inset 0 -1px 0 rgba(30, 26, 22, 0.08); margin-bottom: 16px; }
+    .hero-eyebrow {
+      font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2.4px;
+      color: var(--gold); text-transform: uppercase; margin-bottom: 6px; font-weight: 700;
+    }
+    .hero h1 {
+      font-size: 26px; font-weight: 700; letter-spacing: 0.4px;
+      color: var(--ink); text-wrap: balance; line-height: 1.3;
+    }
+    .hero p {
+      margin-top: 8px; font-size: 13px; color: var(--ink-soft);
+      max-width: 760px; text-wrap: pretty;
+    }
+
+    /* 统计指标卡（三层透明微影 + 同心圆角） */
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px;
+    }
+    @media (max-width: 680px) { .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-box {
+      background: var(--bg-card); border-radius: 16px; padding: 13px 15px;
+      box-shadow:
+        0 0 0 1px rgba(30, 26, 22, 0.06),
+        0 3px 9px -2px rgba(30, 26, 22, 0.04),
+        0 12px 28px rgba(30, 26, 22, 0.045);
+    }
+    .kpi-box span { display: block; font-size: 11.5px; color: var(--ink-muted); }
+    .kpi-box strong { display: block; font-size: 22px; margin-top: 2px; color: var(--ink); }
+    .kpi-box small { font-size: 11px; color: var(--gold); font-weight: 600; }
+
+    /* 筛选与日期切换栏 */
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 18px; padding-bottom: 10px;
+      box-shadow: inset 0 -1px 0 rgba(30, 26, 22, 0.08);
+    }
+    .filter-tabs { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+    .filter-tabs::-webkit-scrollbar { display: none; }
+    .f-tab {
+      background: none; border: none; color: var(--ink-muted);
+      font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+      padding: 4px 2px 8px; position: relative; transition: color 0.2s var(--ease);
+    }
+    .f-tab.active { color: var(--ink); }
+    .f-tab.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ink);
+    }
+    .date-select {
+      border: none; border-radius: 10px; padding: 6px 12px; font-size: 12.5px; font-weight: 600;
+      background: #FFFFFF; color: var(--ink); outline: none; cursor: pointer;
+      box-shadow: 0 0 0 1px rgba(30, 26, 22, 0.1), 0 2px 6px rgba(30, 26, 22, 0.04);
+    }
+
+    /* 双栏高定卡片网格 */
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-card); border-radius: 18px; overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow:
+        0 0 0 1px rgba(30, 26, 22, 0.065),
+        0 3px 10px -2px rgba(30, 26, 22, 0.045),
+        0 14px 32px rgba(30, 26, 22, 0.055);
+      transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease), opacity 0.24s var(--ease);
+    }
+    .card.is-priority {
+      box-shadow:
+        0 0 0 1.5px rgba(166, 124, 66, 0.62),
+        0 10px 28px rgba(166, 124, 66, 0.13),
+        0 16px 36px rgba(30, 26, 22, 0.07);
+    }
+    .card.is-dropped { opacity: 0.5; filter: saturate(0.45); }
+
+    /* 印象派光影油画程序画布头部 */
+    .visual-box {
+      position: relative; width: 100%; height: 156px; overflow: hidden; background: #161412;
+    }
+    .visual-box canvas { width: 100%; height: 100%; display: block; }
+    .v-badge-l {
+      position: absolute; top: 10px; left: 12px;
+      font-family: Georgia, serif; font-size: 10px; letter-spacing: 1.3px;
+      color: #6B5230; background: rgba(255, 255, 255, 0.92); padding: 3px 10px; border-radius: 999px;
+      font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .v-badge-r {
+      position: absolute; top: 10px; right: 12px;
+      font-size: 10.5px; color: #1E1A16; background: rgba(255, 255, 255, 0.92);
+      padding: 3px 10px; border-radius: 999px; font-weight: 600;
+    }
+    .v-scene-tag {
+      position: absolute; bottom: 10px; left: 12px;
+      font-size: 11px; color: #FFFDF8; background: rgba(20, 18, 16, 0.68);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      padding: 3px 10px; border-radius: 999px; font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
+    }
+    .v-total-orb {
+      position: absolute; bottom: 10px; right: 12px;
+      font-family: Georgia, serif; font-size: 12px; font-weight: 700;
+      color: #1E1A16; background: rgba(255, 249, 235, 0.95);
+      padding: 3px 11px; border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.22), inset 0 0 0 1px rgba(166, 124, 66, 0.45);
+    }
+
+    .swatch-ribbon { height: 4px; width: 100%; display: flex; }
+    .swatch-ribbon i { flex: 1; display: block; }
+
+    .body { padding: 16px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+    .source-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 11.5px; color: var(--sage); font-weight: 600;
+    }
+    .source-row span:last-child { color: var(--ink-muted); font-weight: 500; }
+    .card h2 {
+      font-size: 17px; font-weight: 700; color: var(--ink);
+      line-height: 1.38; text-wrap: balance;
+    }
+
+    /* 双分叠加核算仪（Concentric Radius: 18 - 6 = 12px） */
+    .score-engine {
+      background: #FAF7F0; border-radius: 12px; padding: 11px 13px;
+      box-shadow: inset 0 0 0 1px rgba(166, 124, 66, 0.22);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .score-equation {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    }
+    .eq-part { display: flex; flex-direction: column; }
+    .eq-part small { font-size: 10.5px; color: var(--ink-muted); font-weight: 600; }
+    .eq-part strong { font-size: 18px; color: var(--ink); }
+    .eq-part.final strong { font-size: 22px; color: var(--gold); }
+    .eq-op { font-family: Georgia, serif; font-size: 16px; color: var(--ink-muted); font-weight: 700; }
+    .subscore-line {
+      font-size: 11px; color: var(--ink-soft);
+      padding-top: 6px; box-shadow: inset 0 1px 0 rgba(30, 26, 22, 0.06);
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+
+    /* 主理人打分控件 */
+    .slider-row { display: flex; align-items: center; gap: 8px; }
+    .score-slider {
+      flex: 1; accent-color: #1E1A16; height: 5px; cursor: pointer;
+    }
+    .step-btn {
+      width: 26px; height: 26px; border-radius: 8px; border: none;
+      background: #FFFFFF; color: var(--ink); font-weight: 700; font-size: 14px; cursor: pointer;
+      box-shadow: 0 0 0 1px rgba(30, 26, 22, 0.12);
+    }
+    .quick-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+    .preset-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .p-chip {
+      border: none; border-radius: 8px; padding: 4px 9px; font-size: 11.5px; font-weight: 600;
+      background: #FFFFFF; color: var(--ink-soft); cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.10);
+      transition: all 0.16s var(--ease);
+    }
+    .p-chip.active { background: var(--ink); color: #FFFFFF; box-shadow: none; }
+    .prod-state-select {
+      border: none; border-radius: 8px; padding: 4px 8px; font-size: 11.5px; font-weight: 600;
+      background: #FFFFFF; color: var(--ink); cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.12);
+    }
+
+    /* C.R.A.F.T. 五维深度拆解框 */
+    .craft-box {
+      background: #FDFCFA; border-radius: 12px; padding: 11px 13px;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.07);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .craft-row { font-size: 12.2px; color: var(--ink-soft); line-height: 1.62; text-wrap: pretty; }
+    .craft-letter {
+      display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center;
+      border-radius: 5px; background: #F2ECE1; color: #7A5828;
+      font-family: Georgia, serif; font-size: 11px; font-weight: 700; margin-right: 6px;
+    }
+
+    /* 豆包真机指令与抖音合规标题一键复制区 */
+    .prompt-drawer {
+      background: #F7F5F0; border-radius: 11px; padding: 10px 12px;
+      font-size: 11.8px; color: var(--ink-soft); line-height: 1.58;
+    }
+    .prompt-drawer strong { color: var(--ink); display: block; margin-bottom: 3px; font-size: 11.5px; }
+    .action-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
+    .copy-btn {
+      flex: 1; min-width: 135px; border: none; border-radius: 10px; padding: 8px 11px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      background: #1E1A16; color: #FFFFFF;
+      transition: transform 0.16s var(--ease), opacity 0.16s;
+    }
+    .copy-btn.secondary {
+      background: #FFFFFF; color: var(--ink);
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.15);
+    }
+    .copy-btn:active { transform: scale(0.97); }
+
+    .memo-input {
+      width: 100%; border: none; border-radius: 10px;
+      background: #F8F6F1; color: var(--ink);
+      padding: 8px 11px; font-size: 12px; outline: none;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.08);
+    }
+    .memo-input:focus { background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(166, 124, 66, 0.55); }
+
+    /* 底部悬浮排产总控台 */
+    .dock {
+      position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 50;
+      max-width: 780px; margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-radius: 16px; padding: 10px 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 0 0 1px rgba(30, 26, 22, 0.08), 0 14px 36px rgba(30, 26, 22, 0.12);
+    }
+    .dock-stat { font-size: 12px; color: var(--ink-soft); line-height: 1.4; }
+    .dock-stat strong { color: var(--ink); }
+    .dock-actions { display: flex; gap: 8px; }
+    .dock-btn {
+      border: none; border-radius: 11px; padding: 9px 14px;
+      background: var(--ink); color: #FFFFFF; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; transition: transform 0.16s var(--ease);
+    }
+    .dock-btn:active { transform: scale(0.97); }
+
+    .toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      background: #1E1A16; color: #FAF9F6; padding: 8px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; z-index: 95; display: none;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.2);
+    }
+    .toast.show { display: block; }
+
+    /* 导出排产弹窗 */
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(15, 14, 12, 0.72); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-mask.show { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 18px; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    }
+    .modal-card h3 { font-size: 17px; color: var(--ink); margin-bottom: 5px; }
+    .modal-card p { font-size: 12px; color: var(--ink-soft); margin-bottom: 10px; }
+    .modal-card textarea {
+      width: 100%; height: 250px; border-radius: 12px; border: none; padding: 12px;
+      background: #F7F5F0; color: var(--ink); font-size: 12px; line-height: 1.62;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.09); resize: none;
+    }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-link" href="../../?tab=design">← 返回设计灵感展厅</a>
+    <div class="top-right">
+      <button type="button" class="sync-pill" id="syncStatusBtn">云端同步设置</button>
+      <span style="font-family:Georgia,serif;font-size:11px;color:var(--gold);font-weight:700;" id="updatedMeta">2026-12-25</span>
+    </div>
+  </header>
+
+  <div class="toast" id="toast"></div>
+
+  <main class="wrap">
+    <div class="token-drawer" id="tokenDrawer">
+      <p>手机与电脑双向实时云同步：自动共享你在主站「我的」保存的 GitHub Token；若当前浏览器未登录，粘贴一次 Token 即可将你的每次打分实时写回 GitHub 仓库 <code>doubao-ideas-reviews.json</code>。</p>
+      <div class="token-row">
+        <input type="password" class="token-input" id="ghTokenInput" placeholder="粘贴 GitHub Token (ghp_... 或 github_pat_...)" />
+        <button type="button" class="sm-btn" id="saveTokenBtn">保存并立即云同步</button>
+        <button type="button" class="sm-btn ghost" id="pullCloudBtn">从云端拉取最新打分</button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div class="hero-eyebrow">OVERSEAS LOW-FOLLOWER VIRAL RADAR · C.R.A.F.T. EDITION</div>
+      <h1 class="serif">豆包拉新创新想法</h1>
+      <p>每日自动巡检海外 TikTok（TeacherTok / CorporateTok / BudgetTok / StudyTok）、X 设计工程师与 ProductHunt 低粉爆火大众创意，严守零违规红线与七大光影油画色板美学。每条由 AI 先给初始评分（0–50 分），你审核打分（0–50 分）后自动叠加为最终分数（100 分满分），按最终总分从高到低排产制作。</p>
+    </section>
+
+    <section class="kpi-strip" id="kpiStrip"></section>
+
+    <div class="toolbar">
+      <nav class="filter-tabs" id="filterTabs">
+        <button type="button" class="f-tab active" data-filter="ranked">按最终总分排产榜</button>
+        <button type="button" class="f-tab" data-filter="unrated">待我审核打分</button>
+        <button type="button" class="f-tab" data-filter="high">高分优先制作 (≥85分)</button>
+        <button type="button" class="f-tab" data-filter="done">已制作发布</button>
+      </nav>
+      <select class="date-select" id="dateSelect"></select>
+    </div>
+
+    <section class="grid" id="ideaGrid"></section>
+  </main>
+
+  <div class="dock">
+    <div class="dock-stat num" id="dockStat">加载选题中...</div>
+    <div class="dock-actions">
+      <button type="button" class="dock-btn" id="exportQueueBtn">导出高分排产单发给 AI</button>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="exportModal">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 class="serif">豆包拉新创新想法 · 叠加总分排产指令单</h3>
+      <p id="exportHint">已按「AI 初始评分 + 我的打分 = 最终总分」由高到低排好序，直接粘贴发给 AI 即可按序精雕制作。</p>
+      <textarea id="exportArea" readonly></textarea>
+      <div class="modal-foot">
+        <button type="button" class="sm-btn ghost" id="closeModalBtn">关闭</button>
+        <button type="button" class="sm-btn" id="copyModalBtn">复制全部排产单</button>
+      </div>
+    </div>
+  </div>
+
+  <script>document.write('<script src="./doubao-ideas-data.js?v=' + Date.now() + '"><\/script>');</script>
+  <script>
+    (function () {
+      const STORE_KEY = 'nuyoah_doubao_ideas_reviews_v1';
+      const GH_REPO_API = 'https://api.github.com/repos/fxyday/nuyoah-hot/contents/doubao-ideas-reviews.json';
+      const DATA = window.DOUBAO_IDEAS_DATA || { updatedAt: '', batches: [] };
+
+      if (DATA.updatedAt) {
+        document.getElementById('updatedMeta').textContent = 'SYNC · ' + DATA.updatedAt;
+      }
+
+      // 展平全部历史批次，同时保留日期筛选
+      const allItems = [];
+      const dates = [];
+      (DATA.batches || []).forEach(b => {
+        if (b && b.date && !dates.includes(b.date)) dates.push(b.date);
+        (b.items || []).forEach(it => allItems.push(it));
+      });
+
+      const dateSelect = document.getElementById('dateSelect');
+      dateSelect.innerHTML = '<option value="ALL">全部日期 (' + allItems.length + '条)</option>' +
+        dates.map(d => '<option value="' + d + '">' + d + ' 批次</option>').join('');
+
+      function getSavedGhToken() {
+        try {
+          const t1 = (localStorage.getItem('TOUTIAO_GH_SYNC_TOKEN_V1') || '').trim();
+          const t2 = (localStorage.getItem('ks_drama_gh_token_v1') || '').trim();
+          return t1 || t2 || '';
+        } catch { return ''; }
+      }
+
+      function saveGhToken(tok) {
+        try {
+          const clean = (tok || '').trim();
+          localStorage.setItem('TOUTIAO_GH_SYNC_TOKEN_V1', clean);
+          localStorage.setItem('ks_drama_gh_token_v1', clean);
+        } catch {}
+      }
+
+      function loadLocalReviews() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; }
+      }
+      function saveLocalReviews(map) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(map)); } catch {}
+      }
+
+      let reviews = loadLocalReviews();
+      let activeFilter = 'ranked';
+      let activeDate = dates[0] || 'ALL';
+      if (dates.length) dateSelect.value = dates[0];
+      let syncTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window.__dbToast);
+        window.__dbToast = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      function utf8ToBase64(str) {
+        return btoa(unescape(encodeURIComponent(str)));
+      }
+      function base64ToUtf8(b64) {
+        return decodeURIComponent(escape(atob(b64)));
+      }
+
+      function updateSyncBadge(text, ok) {
+        const btn = document.getElementById('syncStatusBtn');
+        btn.textContent = text;
+        btn.classList.toggle('synced', Boolean(ok));
+      }
+
+      // 从 GitHub 云端拉取最新打分并合并（按 updatedAt 取最新）
+      async function pullReviewsFromCloud(silent) {
+        const tok = getSavedGhToken();
+        try {
+          const headers = { 'Accept': 'application/vnd.github+json' };
+          if (tok) headers['Authorization'] = 'Bearer ' + tok;
+          const resp = await fetch(GH_REPO_API + '?ref=main&t=' + Date.now(), { headers, cache: 'no-store' });
+          if (!resp.ok) {
+            if (!silent) showToast('云端尚未初始化或网络受限，当前使用本机记录');
+            return;
+          }
+          const meta = await resp.json();
+          if (meta && meta.content) {
+            const parsed = JSON.parse(base64ToUtf8(String(meta.content).replace(/\s+/g, '')));
+            const remoteMap = (parsed && parsed.reviews) || {};
+            let mergedCount = 0;
+            Object.keys(remoteMap).forEach(id => {
+              const r = remoteMap[id];
+              const l = reviews[id];
+              if (!l || (r.updatedAt && (!l.updatedAt || r.updatedAt > l.updatedAt))) {
+                reviews[id] = r;
+                mergedCount++;
+              }
+            });
+            saveLocalReviews(reviews);
+            renderAll();
+            updateSyncBadge(tok ? '云端双向已连接' : '云端只读（点此配Token）', Boolean(tok));
+            if (!silent) showToast('已同步云端最新打分 (' + mergedCount + ' 条更新)');
+          }
+        } catch (e) {
+          if (!silent) showToast('云端拉取失败：' + e.message);
+        }
+      }
+
+      // 将打分与最终叠加总分实时写回 GitHub 仓库 doubao-ideas-reviews.json
+      async function pushReviewsToCloud() {
+        const tok = getSavedGhToken();
+        if (!tok) {
+          updateSyncBadge('本机已存（配Token可云同步）', false);
+          return;
+        }
+        updateSyncBadge('正在同步云端...', false);
+        try {
+          const headers = {
+            'Authorization': 'Bearer ' + tok,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          };
+          const getResp = await fetch(GH_REPO_API + '?ref=main&t=' + Date.now(), { headers, cache: 'no-store' });
+          let sha = undefined;
+          let remoteReviews = {};
+          if (getResp.ok) {
+            const meta = await getResp.json();
+            sha = meta.sha;
+            if (meta.content) {
+              try {
+                const parsed = JSON.parse(base64ToUtf8(String(meta.content).replace(/\s+/g, '')));
+                remoteReviews = (parsed && parsed.reviews) || {};
+              } catch {}
+            }
+          }
+          const combined = Object.assign({}, remoteReviews);
+          Object.keys(reviews).forEach(id => {
+            const it = allItems.find(x => x.id === id);
+            const r = reviews[id];
+            const hasUser = typeof r.userScore === 'number';
+            combined[id] = {
+              title: it ? it.title : '',
+              date: it ? it.date : '',
+              initialScore: it ? it.initialScore : 0,
+              userScore: hasUser ? r.userScore : null,
+              finalScore: it ? (it.initialScore + (hasUser ? r.userScore : 0)) : 0,
+              prodState: r.prodState || 'pending',
+              memo: r.memo || '',
+              updatedAt: r.updatedAt || new Date().toISOString()
+            };
+          });
+
+          const payload = {
+            updatedAt: new Date().toISOString(),
+            scoringFormula: 'finalScore = initialScore (0-50) + userScore (0-50)',
+            reviews: combined
+          };
+          const putBody = {
+            message: 'chore(doubao-ideas): sync owner review scores',
+            content: utf8ToBase64(JSON.stringify(payload, null, 2)),
+            branch: 'main'
+          };
+          if (sha) putBody.sha = sha;
+
+          const putResp = await fetch(GH_REPO_API, {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify(putBody)
+          });
+          if (putResp.ok) {
+            const nowStr = new Date().toTimeString().slice(0, 8);
+            updateSyncBadge('云端已同步 · ' + nowStr, true);
+          } else {
+            updateSyncBadge('Token权限不足(点此检查)', false);
+          }
+        } catch {
+          updateSyncBadge('本机已存(网络待重试)', false);
+        }
+      }
+
+      function scheduleCloudSync() {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(pushReviewsToCloud, 1100);
+      }
+
+      // 印象派油画笔触 + 矩阵微颗粒（零呆板方块与纯圆）
+      function paintOilHeader(canvas, type) {
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width = 520;
+        const h = canvas.height = 190;
+        let seed = 2026;
+        for (let i = 0; i < type.length; i++) seed = (seed * 33 + type.charCodeAt(i)) % 99991;
+        const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+        const palettes = {
+          'gold-firework':      { bg1: '#0F1116', bg2: '#241D14', glows: ['#FFE94A', '#FFB84D', '#5F8BFF', '#FFF8E2'] },
+          'twilight-depth':     { bg1: '#0D1020', bg2: '#1C224A', glows: ['#FF7A1A', '#FFE57F', '#F6B7C6', '#FFFDF5'] },
+          'winter-glacier':     { bg1: '#0E131D', bg2: '#1E293B', glows: ['#56CCF2', '#F0F7FF', '#38BDF8', '#CBD5E1'] },
+          'dawn-beams':         { bg1: '#1D1812', bg2: '#3A2B18', glows: ['#FFD93D', '#E69F24', '#FFF7D6', '#81C784'] },
+          'afterglow-embers':   { bg1: '#261E1B', bg2: '#3D312C', glows: ['#E94E1B', '#FFB91E', '#5C9CE6', '#FFF3D1'] },
+          'roaming-flow':       { bg1: '#061824', bg2: '#0A2636', glows: ['#3EF0D0', '#0BC5EA', '#FFD166', '#ECFEFF'] },
+          'reflection-ripples': { bg1: '#07142E', bg2: '#0B2249', glows: ['#0EA5E9', '#A5F3FC', '#38BDF8', '#E0F2FE'] }
+        };
+        const cfg = palettes[type] || palettes['dawn-beams'];
+
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, cfg.bg1);
+        bg.addColorStop(1, cfg.bg2);
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // 有机刮刀弧线笔触
+        for (let i = 0; i < 150; i++) {
+          const col = cfg.glows[Math.floor(rand() * cfg.glows.length)];
+          const x = rand() * w, y = rand() * h;
+          const len = 36 + rand() * 105;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate((rand() - 0.5) * 0.65);
+          ctx.globalAlpha = 0.06 + rand() * 0.16;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 3 + rand() * 13;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.5, 0);
+          ctx.quadraticCurveTo(0, (rand() - 0.5) * 22, len * 0.5, (rand() - 0.5) * 10);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 立体翻开棉纸折页剪影与暖阳斜束
+        const glow = ctx.createRadialGradient(w * 0.52, h * 0.56, 8, w * 0.52, h * 0.56, 175);
+        glow.addColorStop(0, cfg.glows[0]);
+        glow.addColorStop(0.4, 'rgba(255,245,220,0.26)');
+        glow.addColorStop(1, 'transparent');
+        ctx.globalAlpha = 0.58;
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalAlpha = 1;
+
+        // 翻开的折页书脊有机曲线轮廓
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 252, 244, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, h * 0.78);
+        ctx.quadraticCurveTo(w * 0.36, h * 0.66, w * 0.22, h * 0.74);
+        ctx.moveTo(w * 0.5, h * 0.78);
+        ctx.quadraticCurveTo(w * 0.64, h * 0.66, w * 0.78, h * 0.74);
+        ctx.stroke();
+        ctx.restore();
+
+        // 细微星屑光尘（菱形有机笔点，拒绝呆板正圆泡沫）
+        for (let i = 0; i < 48; i++) {
+          ctx.fillStyle = cfg.glows[Math.floor(rand() * cfg.glows.length)];
+          ctx.globalAlpha = 0.24 + rand() * 0.55;
+          const px = rand() * w, py = rand() * h, s = 1.1 + rand() * 2.1;
+          ctx.beginPath();
+          ctx.moveTo(px, py - s * 1.4);
+          ctx.lineTo(px + s, py);
+          ctx.lineTo(px, py + s * 1.4);
+          ctx.lineTo(px - s, py);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function computeFinal(it) {
+        const r = reviews[it.id] || {};
+        const hasUser = typeof r.userScore === 'number';
+        const u = hasUser ? r.userScore : 0;
+        return {
+          hasUser,
+          userScore: u,
+          finalScore: it.initialScore + u,
+          prodState: r.prodState || 'pending',
+          memo: r.memo || ''
+        };
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderKpis(scopedItems) {
+        let ratedCount = 0, highCount = 0, topScore = 0, topTitle = '待打分解锁';
+        scopedItems.forEach(it => {
+          const st = computeFinal(it);
+          if (st.hasUser) {
+            ratedCount++;
+            if (st.finalScore >= 85) highCount++;
+            if (st.finalScore > topScore) {
+              topScore = st.finalScore;
+              topTitle = it.title.slice(0, 13) + '…';
+            }
+          }
+        });
+        document.getElementById('kpiStrip').innerHTML = `
+          <div class="kpi-box num">
+            <span>当前批次创新点子</span>
+            <strong>${scopedItems.length} 条</strong>
+            <small>每日拉取海外最火 10 条</small>
+          </div>
+          <div class="kpi-box num">
+            <span>主理人已审核打分</span>
+            <strong>${ratedCount} / ${scopedItems.length}</strong>
+            <small>未评 ${scopedItems.length - ratedCount} 条待叠加</small>
+          </div>
+          <div class="kpi-box num">
+            <span>高分优先排产 (≥85分)</span>
+            <strong>${highCount} 条</strong>
+            <small>初始分 + 我的分双高</small>
+          </div>
+          <div class="kpi-box num">
+            <span>当前最高叠加总分</span>
+            <strong>${topScore ? (topScore + ' 分') : '待叠加'}</strong>
+            <small>${escapeHtml(topTitle)}</small>
+          </div>
+        `;
+        document.getElementById('dockStat').innerHTML =
+          `已审 <strong>${ratedCount}</strong>/${scopedItems.length} · 优先排产(≥85分) <strong>${highCount}</strong> 条 · 评分公式：<strong>初始分(50) + 我的分(50) = 最终总分(100)</strong>`;
+      }
+
+      function renderAll() {
+        const scoped = allItems.filter(it => activeDate === 'ALL' || it.date === activeDate);
+        renderKpis(scoped);
+
+        let list = scoped.filter(it => {
+          const st = computeFinal(it);
+          if (activeFilter === 'unrated') return !st.hasUser;
+          if (activeFilter === 'high') return st.hasUser && st.finalScore >= 85;
+          if (activeFilter === 'done') return st.prodState === 'done';
+          return true;
+        });
+
+        // 按最终总分排序：已打分且未淘汰项按 finalScore 降序置顶 -> 未打分按 initialScore 降序 -> 0分淘汰垫底
+        list.sort((a, b) => {
+          const sa = computeFinal(a), sb = computeFinal(b);
+          const groupA = !sa.hasUser ? 1 : (sa.userScore === 0 ? 0 : 2);
+          const groupB = !sb.hasUser ? 1 : (sb.userScore === 0 ? 0 : 2);
+          if (groupA !== groupB) return groupB - groupA;
+          if (sb.finalScore !== sa.finalScore) return sb.finalScore - sa.finalScore;
+          return b.initialScore - a.initialScore;
+        });
+
+        const grid = document.getElementById('ideaGrid');
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:52px 16px;color:var(--ink-muted);font-size:13.5px;">该筛选条件下暂无条目，可切回「按最终总分排产榜」查看全部灵感。</div>';
+          return;
+        }
+
+        const presets = [
+          { label: '淘汰 0', val: 0 },
+          { label: '备选 +25', val: 25 },
+          { label: '可拍 +38', val: 38 },
+          { label: '重点 +45', val: 45 },
+          { label: '王炸 +50', val: 50 }
+        ];
+
+        grid.innerHTML = list.map((it, idx) => {
+          const st = computeFinal(it);
+          const bd = it.initialBreakdown || {};
+          const cardCls = st.hasUser ? (st.userScore === 0 ? 'is-dropped' : (st.finalScore >= 85 ? 'is-priority' : '')) : '';
+          const ribbon = (it.swatches || []).map(c => `<i style="background:${c}"></i>`).join('');
+          const orbText = st.hasUser ? (`最终总分 ${st.finalScore} / 100`) : (`AI 初始 ${it.initialScore} / 50 · 待叠加`);
+
+          return `
+            <article class="card ${cardCls}" data-card-id="${it.id}">
+              <div class="visual-box">
+                <canvas id="cv-${it.id}" data-shader="${escapeHtml(it.shaderType)}"></canvas>
+                <span class="v-badge-l">RANK ${String(idx + 1).padStart(2, '0')} · ${escapeHtml(it.paletteName)}</span>
+                <span class="v-badge-r">${escapeHtml(it.date)}</span>
+                <span class="v-scene-tag">豆包合规场景：${escapeHtml(it.workSceneTag)}</span>
+                <span class="v-total-orb num" id="orb-${it.id}">${orbText}</span>
+              </div>
+              <div class="swatch-ribbon">${ribbon}</div>
+
+              <div class="body">
+                <div class="source-row">
+                  <span>${escapeHtml(it.sourcePlatform)}</span>
+                  <span>${escapeHtml(it.viralMetric)}</span>
+                </div>
+                <h2 class="serif">${escapeHtml(it.title)}</h2>
+
+                <!-- 双分叠加排产仪 -->
+                <div class="score-engine num">
+                  <div class="score-equation">
+                    <div class="eq-part">
+                      <small>AI 初始评分 (满分50)</small>
+                      <strong>${it.initialScore} 分</strong>
+                    </div>
+                    <span class="eq-op">+</span>
+                    <div class="eq-part">
+                      <small>我的审核打分 (0-50)</small>
+                      <strong id="uScoreTxt-${it.id}">${st.hasUser ? (st.userScore + ' 分') : '待打分'}</strong>
+                    </div>
+                    <span class="eq-op">=</span>
+                    <div class="eq-part final">
+                      <small>最终叠加总分 (满分100)</small>
+                      <strong id="fScoreTxt-${it.id}">${st.hasUser ? (st.finalScore + ' 分') : (it.initialScore + ' (待加)')}</strong>
+                    </div>
+                  </div>
+
+                  <div class="slider-row">
+                    <button type="button" class="step-btn" data-step="-1" data-id="${it.id}">-</button>
+                    <input type="range" min="0" max="50" step="1" class="score-slider" data-slider="${it.id}" value="${st.hasUser ? st.userScore : 40}" />
+                    <button type="button" class="step-btn" data-step="1" data-id="${it.id}">+</button>
+                  </div>
+
+                  <div class="quick-presets">
+                    <div class="preset-group">
+                      ${presets.map(p => `<button type="button" class="p-chip ${st.hasUser && st.userScore === p.val ? 'active' : ''}" data-preset="${p.val}" data-id="${it.id}">${p.label}</button>`).join('')}
+                    </div>
+                    <select class="prod-state-select" data-state="${it.id}">
+                      <option value="pending" ${st.prodState === 'pending' ? 'selected' : ''}>状态：待排产</option>
+                      <option value="making" ${st.prodState === 'making' ? 'selected' : ''}>状态：制作中</option>
+                      <option value="done" ${st.prodState === 'done' ? 'selected' : ''}>状态：已拍完发布</option>
+                    </select>
+                  </div>
+
+                  <div class="subscore-line">
+                    <span>初始分构成：3秒钩子 ${bd.hook3s || 9}/10</span>
+                    <span>· 大众拉新 ${bd.massAppeal || 9}/10</span>
+                    <span>· 豆包直出 ${bd.doubaoFit || 9}/10</span>
+                    <span>· 高定美感 ${bd.aestheticFit || 9}/10</span>
+                    <span>· 合规安全 ${bd.compliance || 10}/10</span>
+                  </div>
+                </div>
+
+                <!-- C.R.A.F.T. 五维分析 -->
+                <div class="craft-box">
+                  <div class="craft-row"><span class="craft-letter">C</span><strong>采灵基因：</strong>${escapeHtml(it.craft.C)}</div>
+                  <div class="craft-row"><span class="craft-letter">R</span><strong>视觉溯源：</strong>${escapeHtml(it.craft.R)}</div>
+                  <div class="craft-row"><span class="craft-letter">A</span><strong>剥离与合规：</strong>${escapeHtml(it.craft.A)}</div>
+                  <div class="craft-row"><span class="craft-letter">F</span><strong>真机锻造：</strong>${escapeHtml(it.craft.F)}</div>
+                  <div class="craft-row"><span class="craft-letter">T</span><strong>拉新闭环：</strong>${escapeHtml(it.craft.T)}</div>
+                </div>
+
+                <div class="prompt-drawer">
+                  <strong>电脑端豆包【工作任务】直出指令：</strong>
+                  ${escapeHtml(it.doubaoPrompt)}
+                </div>
+
+                <div class="action-bar">
+                  <button type="button" class="copy-btn" data-copy-prompt="${it.id}">复制豆包工作指令</button>
+                  <button type="button" class="copy-btn secondary" data-copy-title="${it.id}">复制抖音合规标题(含话题)</button>
+                </div>
+
+                <input type="text" class="memo-input" data-memo="${it.id}" value="${escapeHtml(st.memo)}" placeholder="审核批注（如：色板换成暮色橘紫更吸睛 / 明天第一条先拍这个）" />
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('canvas[data-shader]').forEach(cv => {
+          paintOilHeader(cv, cv.dataset.shader);
+        });
+      }
+
+      function applyUserScore(id, val, rerenderNow) {
+        const clamped = Math.max(0, Math.min(50, Math.round(Number(val) || 0)));
+        const cur = reviews[id] || {};
+        cur.userScore = clamped;
+        cur.updatedAt = new Date().toISOString();
+        reviews[id] = cur;
+        saveLocalReviews(reviews);
+
+        const it = allItems.find(x => x.id === id);
+        if (it && !rerenderNow) {
+          const finalVal = it.initialScore + clamped;
+          const uEl = document.getElementById('uScoreTxt-' + id);
+          const fEl = document.getElementById('fScoreTxt-' + id);
+          const oEl = document.getElementById('orb-' + id);
+          const sl = document.querySelector('input[data-slider="' + id + '"]');
+          if (uEl) uEl.textContent = clamped + ' 分';
+          if (fEl) fEl.textContent = finalVal + ' 分';
+          if (oEl) oEl.textContent = '最终总分 ' + finalVal + ' / 100';
+          if (sl && Number(sl.value) !== clamped) sl.value = clamped;
+          const scoped = allItems.filter(x => activeDate === 'ALL' || x.date === activeDate);
+          renderKpis(scoped);
+        } else {
+          renderAll();
+        }
+        scheduleCloudSync();
+      }
+
+      // 事件委托
+      document.getElementById('ideaGrid').addEventListener('input', e => {
+        const sl = e.target.closest('input[data-slider]');
+        if (sl) {
+          applyUserScore(sl.dataset.slider, sl.value, false);
+          return;
+        }
+        const memo = e.target.closest('input[data-memo]');
+        if (memo) {
+          const id = memo.dataset.memo;
+          const cur = reviews[id] || {};
+          cur.memo = memo.value;
+          cur.updatedAt = new Date().toISOString();
+          reviews[id] = cur;
+          saveLocalReviews(reviews);
+          scheduleCloudSync();
+        }
+      });
+
+      document.getElementById('ideaGrid').addEventListener('change', e => {
+        const sl = e.target.closest('input[data-slider]');
+        if (sl) {
+          renderAll();
+          return;
+        }
+        const stSel = e.target.closest('select[data-state]');
+        if (stSel) {
+          const id = stSel.dataset.state;
+          const cur = reviews[id] || {};
+          cur.prodState = stSel.value;
+          cur.updatedAt = new Date().toISOString();
+          reviews[id] = cur;
+          saveLocalReviews(reviews);
+          renderAll();
+          scheduleCloudSync();
+        }
+      });
+
+      document.getElementById('ideaGrid').addEventListener('click', async e => {
+        const preset = e.target.closest('button[data-preset]');
+        if (preset) {
+          applyUserScore(preset.dataset.id, preset.dataset.preset, true);
+          return;
+        }
+        const step = e.target.closest('button[data-step]');
+        if (step) {
+          const id = step.dataset.id;
+          const cur = reviews[id] || {};
+          const base = typeof cur.userScore === 'number' ? cur.userScore : 40;
+          applyUserScore(id, base + Number(step.dataset.step), true);
+          return;
+        }
+        const cpPrompt = e.target.closest('button[data-copy-prompt]');
+        if (cpPrompt) {
+          const it = allItems.find(x => x.id === cpPrompt.dataset.copyPrompt);
+          if (it) {
+            await navigator.clipboard.writeText(it.doubaoPrompt);
+            showToast('已复制豆包工作指令，可直接粘贴至电脑端豆包');
+          }
+          return;
+        }
+        const cpTitle = e.target.closest('button[data-copy-title]');
+        if (cpTitle) {
+          const it = allItems.find(x => x.id === cpTitle.dataset.copyTitle);
+          if (it) {
+            await navigator.clipboard.writeText(it.douyinTitle);
+            showToast('已复制抖音100%合规标题（含切换到豆包工作+指令+双话题）');
+          }
+        }
+      });
+
+      document.getElementById('filterTabs').addEventListener('click', e => {
+        const btn = e.target.closest('.f-tab');
+        if (!btn) return;
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.f-tab').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+
+      dateSelect.addEventListener('change', () => {
+        activeDate = dateSelect.value;
+        renderAll();
+      });
+
+      // 云同步抽屉交互
+      document.getElementById('syncStatusBtn').addEventListener('click', () => {
+        const dr = document.getElementById('tokenDrawer');
+        dr.classList.toggle('open');
+        document.getElementById('ghTokenInput').value = getSavedGhToken();
+      });
+      document.getElementById('saveTokenBtn').addEventListener('click', () => {
+        const val = document.getElementById('ghTokenInput').value.trim();
+        saveGhToken(val);
+        showToast('Token 已保存，正在同步至 GitHub 云端...');
+        pushReviewsToCloud();
+      });
+      document.getElementById('pullCloudBtn').addEventListener('click', () => pullReviewsFromCloud(false));
+
+      // 导出排产队列单
+      function buildProductionReport() {
+        const rated = allItems
+          .map(it => ({ it, st: computeFinal(it) }))
+          .filter(x => x.st.hasUser && x.st.userScore > 0)
+          .sort((a, b) => b.st.finalScore - a.st.finalScore);
+
+        const lines = [
+          `【豆包拉新创新想法 · 双分叠加排产审核单 (${new Date().toISOString().slice(0, 10)})】`,
+          `规则：最终分数 = AI 初始评分(50) + 我的打分(50)，按最终总分从高到低制作：`,
+          ''
+        ];
+        if (!rated.length) {
+          lines.push('（当前尚未对卡片打分，请先在卡片滑块或快捷按钮打分后再导出）');
+        } else {
+          rated.forEach((x, i) => {
+            lines.push(`${i + 1}. 【最终总分 ${x.st.finalScore}/100】（AI初始 ${x.it.initialScore} + 我的打分 ${x.st.userScore}｜状态：${x.st.prodState}）`);
+            lines.push(`   标题：${x.it.title}`);
+            lines.push(`   色板：${x.it.paletteName}｜合规场景：${x.it.workSceneTag}`);
+            if (x.st.memo) lines.push(`   主理人批注：${x.st.memo}`);
+            lines.push(`   豆包指令：${x.it.doubaoPrompt}`);
+            lines.push('');
+          });
+        }
+        return lines.join('\n');
+      }
+
+      document.getElementById('exportQueueBtn').addEventListener('click', async () => {
+        const txt = buildProductionReport();
+        document.getElementById('exportArea').value = txt;
+        document.getElementById('exportModal').classList.add('show');
+        try { await navigator.clipboard.writeText(txt); showToast('排产单已自动复制到剪贴板'); } catch {}
+      });
+      document.getElementById('copyModalBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(document.getElementById('exportArea').value);
+          showToast('已再次复制全部排产单');
+        } catch {}
+      });
+      document.getElementById('closeModalBtn').addEventListener('click', () => {
+        document.getElementById('exportModal').classList.remove('show');
+      });
+      document.getElementById('exportModal').addEventListener('click', () => {
+        document.getElementById('exportModal').classList.remove('show');
+      });
+
+      renderAll();
+      pullReviewsFromCloud(true);
+    })();
+  </script>
+</body>
+</html>

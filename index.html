@@ -13375,28 +13375,43 @@
             var detailHref = './wechat-detail.html?id=' + encodeURIComponent(v.videoId);
             var isLand = v.aspectRatio === '16:9';
 
+            var shortT = v.shortTitle || '';
+            var cov34 = v.cover3x4Url || '';
+            var cov43 = v.cover4x3Url || '';
+            var quickStrip = (shortT || cov34 || cov43)
+              ? ('<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:7px;padding-top:7px;border-top:1px dashed #e2e8f0;">' +
+                  (shortT ? '<button type="button" class="btn btn-soft wx-quick-copy-short" data-short="' + escapeHtml(shortT) + '" style="padding:4px 9px;font-size:11px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;font-weight:800;">🔥 短标题：' + escapeHtml(shortT) + '（点此复制）</button>' : '') +
+                  (cov34 ? '<a class="btn btn-soft" href="' + escapeHtml(cov34) + '" download="' + escapeHtml(v.videoId + '_3比4主页封面.jpg') + '" target="_blank" style="padding:4px 9px;font-size:11px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-weight:700;text-decoration:none;">📱 3:4主页封面</a>' : '') +
+                  (cov43 ? '<a class="btn btn-soft" href="' + escapeHtml(cov43) + '" download="' + escapeHtml(v.videoId + '_4比3朋友圈封面.jpg') + '" target="_blank" style="padding:4px 9px;font-size:11px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:700;text-decoration:none;">🖼️ 4:3分享封面</a>' : '') +
+                '</div>')
+              : '';
+
             cardsHtml.push(
-              '<a class="wx-list-card' + (isPub ? ' is-published' : '') + '" href="' + escapeHtml(detailHref) + '">' +
-                '<div class="wx-thumb-wrap' + (isLand ? ' is-landscape' : '') + '">' +
-                  '<img src="' + escapeHtml(v.coverUrl) + '" alt="' + escapeHtml(v.title) + '" loading="lazy" />' +
-                  '<span class="wx-thumb-dur">▶ ' + v.durationSec + 's</span>' +
-                '</div>' +
-                '<div class="wx-list-main">' +
-                  '<div>' +
-                    '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' +
-                      '<span class="wx-badge wx-badge-slot">#' + v.slot + ' ' + escapeHtml(v.suggestedTime) + '</span>' +
-                      '<span class="wx-badge wx-badge-theme">🎨 ' + escapeHtml(vFamLabel) + '</span>' +
-                      '<span class="wx-badge ' + (isPub ? 'wx-badge-ok' : 'wx-badge-wait') + '">' + (isPub ? '已发' : '待发') + '</span>' +
+              '<div class="wx-list-card' + (isPub ? ' is-published' : '') + '" style="display:block;">' +
+                '<a href="' + escapeHtml(detailHref) + '" style="display:flex;gap:11px;text-decoration:none;color:inherit;align-items:stretch;">' +
+                  '<div class="wx-thumb-wrap' + (isLand ? ' is-landscape' : '') + '">' +
+                    '<img src="' + escapeHtml(v.coverUrl) + '" alt="' + escapeHtml(v.title) + '" loading="lazy" />' +
+                    '<span class="wx-thumb-dur">▶ ' + v.durationSec + 's</span>' +
+                  '</div>' +
+                  '<div class="wx-list-main">' +
+                    '<div>' +
+                      '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' +
+                        '<span class="wx-badge wx-badge-slot">#' + v.slot + ' ' + escapeHtml(v.suggestedTime) + '</span>' +
+                        '<span class="wx-badge wx-badge-theme">🎨 ' + escapeHtml(vFamLabel) + '</span>' +
+                        ((cov34 && cov43) ? '<span class="wx-badge wx-badge-cat">🖼️ 双封面</span>' : '') +
+                        '<span class="wx-badge ' + (isPub ? 'wx-badge-ok' : 'wx-badge-wait') + '">' + (isPub ? '已发' : '待发') + '</span>' +
+                      '</div>' +
+                      '<div class="wx-list-title">' + escapeHtml(v.title) + '</div>' +
+                      '<div style="font-size:11px;color:#6b7280;line-height:1.45;">' + escapeHtml(v.category) + ' ｜ ' + escapeHtml(v.visualTheme) + '</div>' +
                     '</div>' +
-                    '<div class="wx-list-title">' + escapeHtml(v.title) + '</div>' +
-                    '<div style="font-size:11px;color:#6b7280;line-height:1.45;">' + escapeHtml(v.category) + ' ｜ ' + escapeHtml(v.visualTheme) + '</div>' +
+                    '<div class="wx-list-foot">' +
+                      '<span style="color:#475569;font-weight:600;">' + escapeHtml(playsTxt) + '</span>' +
+                      '<span>进入详情页 ›</span>' +
+                    '</div>' +
                   '</div>' +
-                  '<div class="wx-list-foot">' +
-                    '<span style="color:#475569;font-weight:600;">' + escapeHtml(playsTxt) + '</span>' +
-                    '<span>进入详情页 ›</span>' +
-                  '</div>' +
-                '</div>' +
-              '</a>'
+                '</a>' +
+                quickStrip +
+              '</div>'
             );
           }
           html.push(
@@ -13410,6 +13425,20 @@
           );
         }
         $('wxVideoList').innerHTML = html.join('');
+        var qBtns = $('wxVideoList').querySelectorAll('.wx-quick-copy-short');
+        for (var qi = 0; qi < qBtns.length; qi++) {
+          (function (btn) {
+            btn.onclick = function (ev) {
+              ev.preventDefault(); ev.stopPropagation();
+              var txt = btn.getAttribute('data-short') || '';
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(function () { showToast('✅ 已复制短标题：' + txt); }).catch(function () { showToast('短标题：' + txt); });
+              } else {
+                showToast('短标题：' + txt);
+              }
+            };
+          })(qBtns[qi]);
+        }
         renderWxReferences();
         renderWxLearningLog();
       }

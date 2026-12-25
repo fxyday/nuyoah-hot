@@ -1,7 +1,11 @@
-// EdgeOne Pages Function: /api/card-store (V11.7 - 100% Self-Contained EdgeOne Runtime Safe!)
-// - Zero relative imports, zero Response.json() (uses standard new Response(JSON.stringify(...)))
-// - Shares your existing Upstash Redis DB safely via dedicated "bday:" prefix
-// - 7-day same-link free content edits + strictly 1 scheduled birthday email per order
+// EdgeOne Pages Function: /api/card-store (V12.0 - Self-Contained + Stable Same-Link Reuse + Cloud Analytics!)
+// - Zero relative imports, zero Response.json()
+// - Shares existing Upstash Redis DB safely via dedicated "bday:" prefix
+// - STABLE SHORT LINK: Both 7-day ?order=ORD-... AND direct editor sessions (via editToken + existingShortId)
+//   ALWAYS update the EXACT SAME 6-char short link in place — returning to edit NEVER creates duplicate garbage links!
+// - Records daily Beijing-time analytics (cardsCreated, emailsScheduled, manualCount, editsCount) + recent summary log
+//   for the visual Admin Dashboard (admin.html).
+// - Strictly 1 scheduled email per order/card while allowing 7-day edits of all card contents + custom email greeting!
 
 const ORDER_SECRET = 'XHS#ATELIER#2026';
 const KEY_PREFIX = 'bday:';
@@ -75,6 +79,11 @@ function createCloudStore(env) {
   return null;
 }
 
+function getBeijingToday() {
+  const bj = new Date(Date.now() + 8 * 3600 * 1000);
+  return `${bj.getUTCFullYear()}-${String(bj.getUTCMonth() + 1).padStart(2, '0')}-${String(bj.getUTCDate()).padStart(2, '0')}`;
+}
+
 function signOrderBody(body) {
   const raw = `${body}-${ORDER_SECRET}`;
   let h = 2166136261;
@@ -109,10 +118,11 @@ function esc(s) {
   return String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 }
 
-function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthdayDate, age, cardUrl }) {
+function buildBirthdayEmailHtml({ toLine, title, subtitle, sendNote, sign, birthdayDate, age, cardUrl }) {
   const safeTo = esc(toLine || '致 亲爱的你');
   const safeTitle = esc(title || 'Happy Birthday');
   const safeSub = esc(subtitle || '愿今夜所有的风与星光，都缓缓落在你的肩头。');
+  const safeNote = esc(sendNote || '把这一年的温柔与悄悄话都收进这份长卷里了，点开吹灭属于你的 3D 生日烛光吧 🎂✨').replace(/\n/g, '<br/>');
   const safeSign = esc(sign || '— 永远偏爱你的好朋友');
   const safeDate = esc(birthdayDate || '');
   const safeAge = esc(age || '24');
@@ -138,9 +148,8 @@ function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthdayDate, a
               <div style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;letter-spacing:1.6px;margin-bottom:18px;">
                 ${safeDate ? `🎂 阳历生日 · ${safeDate} 零点准时送达 ✨` : '🎂 专属生日零点惊喜 ✨'}
               </div>
-              <p style="margin:0 0 16px;font-size:15px;line-height:1.95;color:#332A21;">
-                祝你生日快乐 🎂✨ 有人为你悄悄封存了一份 3D 生日纪念长卷：<br/>
-                里面收好了复古拍立得、手写长信、专属语音、新岁灵签与属于你的 3D 生日烛光 🕯️
+              <p style="margin:0 0 18px;font-size:15px;line-height:1.95;color:#332A21;">
+                ${safeNote}
               </p>
               <p style="margin:0 0 24px;font-size:13.5px;line-height:1.85;color:#736658;font-style:italic;">
                 “${safeSub}”
@@ -199,6 +208,46 @@ async function sendResendEmail(env, { to, subject, html, scheduledAt = '' }) {
   return { ok: true, id: data?.id || '' };
 }
 
+async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggeredNow, shortId, cakeId, toLine }) {
+  try {
+    const today = getBeijingToday();
+    let daily = {};
+    try { const raw = await store.get('stats:daily'); if (raw) daily = JSON.parse(raw) || {}; } catch {}
+    if (!daily[today]) daily[today] = { cards: 0, emails: 0, manual: 0, edits: 0, feedbacks: 0 };
+
+    if (isNewCard) {
+      daily[today].cards = (Number(daily[today].cards) || 0) + 1;
+      if (deliveryMode === 'midnight_email') {
+        daily[today].emails = (Number(daily[today].emails) || 0) + 1;
+      } else {
+        daily[today].manual = (Number(daily[today].manual) || 0) + 1;
+      }
+    } else {
+      daily[today].edits = (Number(daily[today].edits) || 0) + 1;
+      if (emailTriggeredNow) {
+        daily[today].emails = (Number(daily[today].emails) || 0) + 1;
+      }
+    }
+    await store.put('stats:daily', JSON.stringify(daily));
+
+    // Update recent summary log (max 80 entries, privacy-safe)
+    let recent = [];
+    try { const raw = await store.get('recent:cards'); if (raw) recent = JSON.parse(raw) || []; } catch {}
+    recent = recent.filter(r => r.shortId !== shortId);
+    recent.unshift({
+      shortId,
+      date: today,
+      at: Date.now(),
+      cakeId: String(cakeId || ''),
+      toLine: String(toLine || '').slice(0, 20),
+      deliveryMode: deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual',
+      edited: !isNewCard
+    });
+    if (recent.length > 80) recent = recent.slice(0, 80);
+    await store.put('recent:cards', JSON.stringify(recent));
+  } catch {}
+}
+
 export async function onRequestOptions() {
   return jsonResp({ ok: true });
 }
@@ -208,7 +257,6 @@ export async function onRequestGet(context) {
     const url = new URL(context.request.url);
     const store = createCloudStore(context.env);
 
-    // Instant 1-Click Deployment Health Check: /api/card-store?health=1
     if (url.searchParams.get('health') === '1') {
       let storageWriteOk = false;
       let storageErr = '';
@@ -251,7 +299,7 @@ export async function onRequestGet(context) {
     if (!c) return jsonResp({ ok: false }, 404);
     const raw = await store.get(`card:${c}`);
     if (!raw) return jsonResp({ ok: false }, 404);
-    return jsonResp({ ok: true, payload: JSON.parse(raw) }, 200, { 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300' });
+    return jsonResp({ ok: true, payload: JSON.parse(raw) }, 200, { 'Cache-Control': 'public, max-age=30, stale-while-revalidate=120' });
   } catch (e) {
     return jsonResp({ ok: false, error: String(e?.message || 'get_error') }, 500);
   }
@@ -260,7 +308,7 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
-    const { code, payload } = body || {};
+    const { code, payload, existingShortId = '', editToken = '' } = body || {};
     if (!payload || typeof payload !== 'object') return jsonResp({ ok: false, reason: '内容为空' }, 400);
 
     const check = parseOrderToken(code);
@@ -274,8 +322,13 @@ export async function onRequestPost(context) {
       return jsonResp({ ok: false, reason: '照片与语音总体积过大，请适当精简' }, 413);
     }
 
+    // STABLE SHORT LINK RESOLUTION:
+    // 1) Order token bound shortId (7-day same-link edits)
+    // 2) Session editToken verified existingShortId (prevents creating duplicate links when returning to edit!)
     let shortId = '';
     let updatedInPlace = false;
+    const cleanEditTok = String(editToken || '').trim().slice(0, 48);
+
     if (check.isOrder) {
       const existing = await store.get(`order:${check.norm}`);
       if (existing) {
@@ -286,6 +339,13 @@ export async function onRequestPost(context) {
             updatedInPlace = true;
           }
         } catch {}
+      }
+    } else if (existingShortId && cleanEditTok) {
+      const normId = String(existingShortId).trim().toUpperCase();
+      const savedTok = await store.get(`edit:${normId}`);
+      if (savedTok && savedTok === cleanEditTok) {
+        shortId = normId;
+        updatedInPlace = true;
       }
     }
 
@@ -301,11 +361,14 @@ export async function onRequestPost(context) {
     await store.put(`card:${shortId}`, serialized);
     if (check.isOrder) {
       await store.put(`order:${check.norm}`, JSON.stringify({ shortId, updatedAt: Date.now() }));
+    } else if (cleanEditTok) {
+      await store.put(`edit:${shortId}`, cleanEditTok);
     }
 
-    // Strictly 1 scheduled email per order while allowing 7-day edits of all card contents!
+    // Strictly 1 scheduled email per order/card while allowing 7-day edits of all card contents!
     let emailScheduled = false;
     let emailMode = '';
+    let emailTriggeredNow = false;
     if (payload.dm === 'midnight_email' && payload.em && payload.dt) {
       const alreadySent = await store.get(`mailsent:${shortId}`);
       if (alreadySent) {
@@ -320,6 +383,7 @@ export async function onRequestPost(context) {
           toLine: payload.to,
           title: payload.t,
           subtitle: payload.sb,
+          sendNote: payload.sn,
           sign: payload.s,
           birthdayDate: payload.dt,
           age: payload.age,
@@ -331,7 +395,10 @@ export async function onRequestPost(context) {
           const res = await sendResendEmail(context.env, { to: payload.em, subject, html });
           emailScheduled = res.ok;
           emailMode = res.ok ? 'sent_now' : res.reason;
-          if (res.ok) await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'sent_now' }));
+          if (res.ok) {
+            emailTriggeredNow = true;
+            await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'sent_now' }));
+          }
         } else if (diffMs <= 70 * 3600 * 1000) {
           const res = await sendResendEmail(context.env, {
             to: payload.em,
@@ -341,7 +408,10 @@ export async function onRequestPost(context) {
           });
           emailScheduled = res.ok;
           emailMode = res.ok ? 'resend_scheduled' : res.reason;
-          if (res.ok) await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'resend_scheduled', dt: payload.dt }));
+          if (res.ok) {
+            emailTriggeredNow = true;
+            await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'resend_scheduled', dt: payload.dt }));
+          }
         } else {
           const qKey = `mailq:${payload.dt}`;
           let list = [];
@@ -356,6 +426,7 @@ export async function onRequestPost(context) {
             toLine: payload.to,
             title: payload.t,
             subtitle: payload.sb,
+            sendNote: payload.sn,
             sign: payload.s,
             birthdayDate: payload.dt,
             age: payload.age,
@@ -364,17 +435,29 @@ export async function onRequestPost(context) {
           await store.put(qKey, JSON.stringify(list));
           await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'kv_queued', dt: payload.dt }));
           emailScheduled = true;
+          emailTriggeredNow = true;
           emailMode = 'kv_queued';
         }
       }
     }
 
+    await recordCloudStats(store, {
+      isNewCard: !updatedInPlace,
+      deliveryMode: payload.dm,
+      emailTriggeredNow,
+      shortId,
+      cakeId: payload.k,
+      toLine: payload.to
+    });
+
+    const emailLocked = Boolean(await store.get(`mailsent:${shortId}`));
     return jsonResp({
       ok: true,
       shortId,
       storage: store.backend,
       updatedInPlace,
       emailScheduled,
+      emailLocked,
       emailMode
     });
   } catch (e) {

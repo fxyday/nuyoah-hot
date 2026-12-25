@@ -83,10 +83,11 @@ function getBeijingToday() {
   return `${bj.getUTCFullYear()}-${String(bj.getUTCMonth() + 1).padStart(2, '0')}-${String(bj.getUTCDate()).padStart(2, '0')}`;
 }
 
-function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthdayDate, age, cardUrl, isTest = false }) {
+function buildBirthdayEmailHtml({ toLine, title, subtitle, sendNote, sign, birthdayDate, age, cardUrl, isTest = false }) {
   const safeTo = esc(toLine || '致 亲爱的你');
   const safeTitle = esc(title || 'Happy Birthday');
   const safeSub = esc(subtitle || '愿今夜所有的风与星光，都缓缓落在你的肩头。');
+  const safeNote = esc(sendNote || '祝你生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，点开吹灭属于你的 3D 生日烛光吧 🕯️').replace(/\n/g, '<br/>');
   const safeSign = esc(sign || '— 永远偏爱你的好朋友');
   const safeDate = esc(birthdayDate || '');
   const safeAge = esc(age || '24');
@@ -113,9 +114,8 @@ function buildBirthdayEmailHtml({ toLine, title, subtitle, sign, birthdayDate, a
               <div style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;letter-spacing:1.6px;margin-bottom:18px;">
                 ${safeDate ? `🎂 阳历生日 · ${safeDate} 零点准时送达 ✨` : '🎂 专属生日零点惊喜 ✨'}
               </div>
-              <p style="margin:0 0 16px;font-size:15px;line-height:1.95;color:#332A21;">
-                祝你生日快乐 🎂✨ 有人为你悄悄封存了一份 3D 生日纪念长卷：<br/>
-                里面收好了复古拍立得、手写长信、专属语音、新岁灵签与属于你的 3D 生日烛光 🕯️
+              <p style="margin:0 0 18px;font-size:15px;line-height:1.95;color:#332A21;">
+                ${safeNote}
               </p>
               <p style="margin:0 0 24px;font-size:13.5px;line-height:1.85;color:#736658;font-style:italic;">
                 “${safeSub}”
@@ -196,6 +196,7 @@ export async function onRequestPost(context) {
       toLine: payload?.toLine || payload?.to,
       title: payload?.title || payload?.t,
       subtitle: payload?.subtitle || payload?.sb,
+      sendNote: payload?.sendNote || payload?.sn,
       sign: payload?.sign || payload?.s,
       birthdayDate: payload?.birthdayDate || payload?.dt,
       age: payload?.age,
@@ -254,6 +255,7 @@ export async function onRequestGet(context) {
         toLine: job.toLine,
         title: job.title,
         subtitle: job.subtitle,
+        sendNote: job.sendNote,
         sign: job.sign,
         birthdayDate: job.birthdayDate,
         age: job.age,

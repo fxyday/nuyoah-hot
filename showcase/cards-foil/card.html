@@ -637,52 +637,17 @@
       margin-bottom: 18px;
     }
 
-    /* Creator Direct-Showcase Share Panel (ONLY visible when ?created=1, NEVER shown to recipient!) */
-    .creator-dock {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      z-index: 95; display: none; flex-direction: column; align-items: stretch; gap: 10px;
-      width: min(392px, 92vw); padding: 14px 14px 12px; border-radius: 18px;
-      background: rgba(18, 15, 13, 0.94); backdrop-filter: blur(16px);
-      border: 1px solid rgba(228, 191, 118, 0.42);
-      color: #F6F0E6;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+    /* Minimal Top-Left Return-to-Edit Pill (ONLY visible when ?created=1, ZERO clutter, NEVER shown to recipient!) */
+    .creator-back-fab {
+      position: fixed; top: 14px; left: 14px; z-index: 95;
+      display: none; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); color: var(--accent);
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.6px; cursor: pointer;
     }
-    .creator-dock.show { display: flex; }
-    .creator-dock.minimized {
-      width: auto; padding: 7px 10px; border-radius: 999px; flex-direction: row; align-items: center;
-    }
-    .creator-dock.minimized .creator-panel-body { display: none; }
-    .creator-dock:not(.minimized) .creator-min-bar { display: none; }
-    .creator-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 12px; font-weight: 700; color: #E4BF76; letter-spacing: 0.6px;
-    }
-    .creator-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .creator-chip {
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; cursor: pointer;
-      border: 1px solid rgba(228, 191, 118, 0.30);
-      background: rgba(255, 248, 236, 0.06); color: #E8DFD1;
-    }
-    .creator-chip.active {
-      background: #E4BF76; color: #161310; border-color: #E4BF76; font-weight: 700;
-    }
-    .creator-textarea {
-      width: 100%; border-radius: 11px; padding: 9px 11px;
-      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(228, 191, 118, 0.24);
-      color: #FAF4EA; font-size: 12px; line-height: 1.65; resize: none; font-family: inherit;
-    }
-    .creator-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
-    .creator-btn {
-      padding: 8px 14px; border-radius: 999px; border: none; cursor: pointer;
-      font-size: 12px; font-weight: 700; white-space: nowrap;
-      background: #E4BF76; color: #161310; flex: 1;
-    }
-    .creator-btn.ghost {
-      flex: 0 0 auto;
-      background: rgba(255, 248, 236, 0.08); color: #F5EFE6; font-weight: 600;
-      border: 1px solid rgba(228, 191, 118, 0.28);
-    }
-    .creator-min-bar { display: flex; align-items: center; gap: 8px; }
+    .creator-back-fab.show { display: inline-flex; }
+    .creator-back-fab:hover { border-color: var(--accent); }
 
     /* ---- PAGE 06: ZERO-PEDESTAL 3D CAKE CEREMONY (NO CAKE NAME!) ---- */
     .cake-stage-wrap {
@@ -1300,43 +1265,25 @@
     </section>
   </div>
 
-  <div class="creator-dock" id="creatorDock">
-    <div class="creator-panel-body" style="display:flex;flex-direction:column;gap:9px;">
-      <div class="creator-head">
-        <span>✦ 已生成专属祝福话术与短链</span>
-        <button type="button" class="creator-chip" id="creatorMinBtn" style="padding:2px 9px;">收起</button>
-      </div>
-      <div class="creator-chips" id="creatorStyleChips"></div>
-      <textarea class="creator-textarea" id="creatorCopyArea" rows="4"></textarea>
-      <div class="creator-actions">
-        <button type="button" class="creator-btn" id="creatorCopyAllBtn">✦ 复制祝福话术 + 短链</button>
-        <button type="button" class="creator-btn ghost" id="creatorCopyLinkBtn">仅复制短链</button>
-        <button type="button" class="creator-btn ghost" id="creatorEditBtn">返回微调</button>
-      </div>
-    </div>
-    <div class="creator-min-bar">
-      <button type="button" class="creator-btn" id="creatorExpandBtn">✦ 祝福话术与短链</button>
-      <button type="button" class="creator-btn ghost" id="creatorEditMinBtn">返回微调</button>
-    </div>
-  </div>
+  <button type="button" class="creator-back-fab" id="creatorBackBtn" title="返回编辑修改">← 返回修改</button>
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=115';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=115';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=115';
-    import { mountScratchCard } from './js/scratchCard.js?v=115';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=115';
-    import { createBlowDetector } from './js/blowDetector.js?v=115';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=120';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=120';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=120';
+    import { mountScratchCard } from './js/scratchCard.js?v=120';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=120';
+    import { createBlowDetector } from './js/blowDetector.js?v=120';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=115';
+    } from './js/musicBox.js?v=120';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
-      getSavedLetterSpeedMs, buildShortBlessingTemplates
-    } from './js/cardAuth.js?v=115';
+      getSavedLetterSpeedMs
+    } from './js/cardAuth.js?v=120';
 
     const qs = new URLSearchParams(location.search);
     const isPreviewMode = qs.get('preview') === '1';
@@ -1641,61 +1588,17 @@
       voiceAudioEl.currentTime = ratio * voiceAudioEl.duration;
     });
 
-    // ---- Creator Direct-Showcase Share Panel (Short Link + Concise Blessing Copy! ONLY visible on ?created=1) ----
+    // ---- Creator Minimal Top-Left Return Button (ONLY visible when ?created=1, ZERO floating share box clutter!) ----
     if (isCreatedMode) {
-      const dock = document.getElementById('creatorDock');
-      const chipsWrap = document.getElementById('creatorStyleChips');
-      const copyArea = document.getElementById('creatorCopyArea');
-      const cleanUrlObj = new URL(location.href);
-      const cParam = cleanUrlObj.searchParams.get('c');
-      cleanUrlObj.search = cParam ? `?c=${encodeURIComponent(cParam)}` : '';
-      const pureShortUrl = cleanUrlObj.toString();
-
-      const templates = buildShortBlessingTemplates(state.toLine, pureShortUrl);
-      let activeTplKey = templates[0].key;
-      copyArea.value = templates[0].text;
-
-      function renderCreatorChips() {
-        chipsWrap.innerHTML = templates.map(t =>
-          `<button type="button" class="creator-chip ${t.key === activeTplKey ? 'active' : ''}" data-tk="${t.key}">${t.label}</button>`
-        ).join('');
-        chipsWrap.querySelectorAll('.creator-chip').forEach(b => {
-          b.addEventListener('click', () => {
-            activeTplKey = b.dataset.tk;
-            const found = templates.find(x => x.key === activeTplKey);
-            if (found) copyArea.value = found.text;
-            renderCreatorChips();
-          });
-        });
-      }
-      renderCreatorChips();
-      dock.classList.add('show');
-
-      const copyTextSafe = async (txt, okMsg) => {
-        try {
-          await navigator.clipboard.writeText(txt);
-          showToast(okMsg);
-        } catch (_) {
-          copyArea.select();
-          document.execCommand?.('copy');
-          showToast(okMsg);
+      const backBtn = document.getElementById('creatorBackBtn');
+      backBtn.classList.add('show');
+      backBtn.addEventListener('click', () => {
+        if (history.length > 1 && document.referrer && document.referrer.includes(location.origin)) {
+          history.back();
+        } else {
+          location.href = './index.html';
         }
-      };
-
-      document.getElementById('creatorCopyAllBtn').addEventListener('click', () => {
-        copyTextSafe(copyArea.value.trim(), '✓ 已复制祝福话术与专属短链，直接发给 TA 即可！');
       });
-      document.getElementById('creatorCopyLinkBtn').addEventListener('click', () => {
-        copyTextSafe(pureShortUrl, '✓ 已复制专属短链');
-      });
-      document.getElementById('creatorMinBtn').addEventListener('click', () => dock.classList.add('minimized'));
-      document.getElementById('creatorExpandBtn').addEventListener('click', () => dock.classList.remove('minimized'));
-      const goBackEdit = () => {
-        if (history.length > 1) history.back();
-        else location.href = './index.html';
-      };
-      document.getElementById('creatorEditBtn').addEventListener('click', goBackEdit);
-      document.getElementById('creatorEditMinBtn').addEventListener('click', goBackEdit);
     }
 
     // ---- Page 6: 3-Stage Cake Ceremony (1. Light Candles -> 2. Make a Wish & Blow Out -> 3. Unlock Page 7 Voucher!) ----

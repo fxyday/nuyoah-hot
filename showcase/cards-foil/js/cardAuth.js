@@ -352,7 +352,49 @@ function makeLocalShortId() {
   return out;
 }
 
-export function buildShortBlessingTemplates(toLine = '', shortUrl = '') {
+const DRAFT_SESSION_KEY = 'atelier_draft_session_v12';
+const DRAFT_STATE_KEY = 'atelier_draft_state_v12';
+
+export function getDraftSession() {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_SESSION_KEY);
+    if (raw) {
+      const obj = JSON.parse(raw);
+      if (obj && obj.editToken) return obj;
+    }
+  } catch (_) {}
+  const fresh = { shortId: '', editToken: 'et_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10) };
+  try { sessionStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(fresh)); } catch (_) {}
+  return fresh;
+}
+
+export function setDraftShortId(shortId) {
+  const sess = getDraftSession();
+  sess.shortId = String(shortId || '').trim().toUpperCase();
+  try { sessionStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(sess)); } catch (_) {}
+  return sess;
+}
+
+export function clearDraftSession() {
+  try {
+    sessionStorage.removeItem(DRAFT_SESSION_KEY);
+    sessionStorage.removeItem(DRAFT_STATE_KEY);
+  } catch (_) {}
+  return getDraftSession();
+}
+
+export function saveDraftState(stateObj) {
+  try { sessionStorage.setItem(DRAFT_STATE_KEY, JSON.stringify(stateObj)); } catch (_) {}
+}
+
+export function loadDraftState() {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_STATE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) { return null; }
+}
+
+export function buildAssistSendNotes(toLine = '') {
   const rawName = String(toLine || '').replace(/^致\s*/, '').replace(/^亲爱的/, '').trim();
   const call = rawName ? `${rawName}，` : '';
   const sal = rawName ? `致 ${rawName}：\n` : '';
@@ -360,19 +402,28 @@ export function buildShortBlessingTemplates(toLine = '', shortUrl = '') {
     {
       key: 'warm',
       label: '温柔偏爱',
-      text: `${call}生日快乐 ✨\n把这一年的温柔与悄悄话都收进这份长卷里了，点开看看吧：\n${shortUrl}`
+      note: `${call}生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，记得在安静的时候点开看看～`
     },
     {
       key: 'ritual',
       label: '仪式惊喜',
-      text: `${sal}为你留了一盏生日烛光和一封手写信，记得点开吹蜡烛 🎂\n${shortUrl}`
+      note: `${sal}为你留了一盏零点的 3D 生日烛光和一封手写信，记得点开许愿吹蜡烛 🕯️🎂`
     },
     {
       key: 'minimal',
       label: '极简高级',
-      text: `一份专属于你的生日纪念长卷，请查收 ✦\n${shortUrl}`
+      note: `一份专属于你的生日纪念长卷，愿新岁万事胜意，请查收 ✨`
     }
   ];
+}
+
+export function buildShortBlessingTemplates(toLine = '', shortUrl = '', customNote = '') {
+  const presets = buildAssistSendNotes(toLine);
+  const list = presets.map(p => ({ key: p.key, label: p.label, text: `${p.note}\n${shortUrl}` }));
+  if (String(customNote || '').trim()) {
+    return [{ key: 'custom', label: '我的话语', text: `${String(customNote).trim()}\n${shortUrl}` }, ...list];
+  }
+  return list;
 }
 
 export async function sealCardPayload(payload, code) {
@@ -397,6 +448,7 @@ export async function sealCardPayload(payload, code) {
     ts: payload.titleStyle || 'vogue',
     to: payload.toLine || '致 亲爱的你',
     sb: payload.subtitle || '愿今夜所有的风与星光，都缓缓落在你的肩头。',
+    sn: payload.sendNote || '',
     b: payload.body || '',
     s: payload.sign || '— 永远偏爱你的好朋友',
     age: payload.age || '24',
@@ -417,11 +469,14 @@ export async function sealCardPayload(payload, code) {
     no: payload.editionNo || defaultNo
   };
 
-  // 1) Try EdgeOne Pages KV short-link API first -> produces crisp 6-char URL (?c=7K9M2P)
+  // 1) Try EdgeOne Pages KV/Upstash short-link API first -> produces STABLE 6-char URL (?c=7K9M2P)
+  const sess = getDraftSession();
   const customApi = getShortApiBase();
   const apiEndpoint = customApi ? `${customApi}/api/card-store` : (!isStaticPreviewHost() ? '/api/card-store' : '');
   let shortId = '';
   let emailScheduled = false;
+  let emailLocked = false;
+  let updatedInPlace = false;
   let mode = 'local';
 
   if (apiEndpoint) {
@@ -429,32 +484,45 @@ export async function sealCardPayload(payload, code) {
       const res = await fetch(apiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: code || 'DIRECT', payload: clean })
+        body: JSON.stringify({
+          code: code || 'DIRECT',
+          payload: clean,
+          existingShortId: sess.shortId || '',
+          editToken: sess.editToken || ''
+        })
       });
       if (res.ok) {
         const d = await res.json();
         if (d?.ok && d.shortId) {
           shortId = String(d.shortId).toUpperCase();
           emailScheduled = Boolean(d.emailScheduled);
-          mode = 'kv';
+          emailLocked = Boolean(d.emailLocked);
+          updatedInPlace = Boolean(d.updatedInPlace);
+          mode = d.storage || 'kv';
+          setDraftShortId(shortId);
         }
       }
     } catch (_) {}
   }
 
-  // 2) Fallback when KV API is not bound yet: store locally under a crisp 6-char short ID
-  // (also reuse same shortId for the same order token so 7-day in-place editing works identically!)
+  // 2) Fallback when cloud API is not bound yet: reuse SAME shortId across session edits!
   if (!shortId) {
     const normCode = String(code || '').trim().toUpperCase();
     if (normCode.startsWith('ORD-')) {
       try { shortId = localStorage.getItem('atelier_order_map_' + normCode) || ''; } catch (_) {}
+    } else if (sess.shortId) {
+      shortId = sess.shortId;
+      updatedInPlace = true;
     }
     if (!shortId) shortId = 'L' + makeLocalShortId().slice(0, 5);
+    setDraftShortId(shortId);
     try {
       localStorage.setItem(LOCAL_SHORT_PREFIX + shortId, JSON.stringify(clean));
       if (normCode.startsWith('ORD-')) localStorage.setItem('atelier_order_map_' + normCode, shortId);
     } catch (_) {}
   }
+
+  saveDraftState(payload);
 
   const base = new URL('./card.html', location.href);
   base.hash = '';
@@ -465,7 +533,7 @@ export async function sealCardPayload(payload, code) {
   creatorObj.search = `?created=1&c=${encodeURIComponent(shortId)}`;
   const creatorUrl = creatorObj.toString();
 
-  return { url: cardUrl, creatorUrl, shortId, editionNo: clean.no, mode, deliveryMode, emailScheduled };
+  return { url: cardUrl, creatorUrl, shortId, editionNo: clean.no, mode, updatedInPlace, deliveryMode, emailScheduled, emailLocked };
 }
 
 export async function loadSealedCardPayload() {
@@ -521,6 +589,7 @@ function expandPayload(p) {
     titleStyle: (p.ts === 'gallery' || p.ts === 'cinema') ? 'vogue' : (p.ts || 'vogue'),
     toLine: p.to || '致 亲爱的你',
     subtitle: p.sb || '愿今夜所有的风与星光，都缓缓落在你的肩头。',
+    sendNote: p.sn || '',
     body: p.b || '愿你新的一岁，被暖光与偏爱温柔环抱。',
     sign: p.s || '— 永远偏爱你的好朋友',
     age: p.age || '24',

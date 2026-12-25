@@ -31,6 +31,22 @@ export function setWebhookUrl(url) {
   try { localStorage.setItem(ENDPOINT_KEY, String(url || '').trim()); } catch (_) {}
 }
 
+function isStaticHost() {
+  const h = (typeof location !== 'undefined' && location.hostname) ? location.hostname.toLowerCase() : '';
+  return !h || h === 'localhost' || h === '127.0.0.1' || h.endsWith('.github.io');
+}
+
+function pushCloudAnalytics(payload) {
+  if (isStaticHost()) return;
+  try {
+    fetch('/api/analytics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  } catch (_) {}
+}
+
 function pushToWebhook(eventType, data) {
   const url = getWebhookUrl();
   if (!url || !/^https?:\/\//i.test(url)) return;
@@ -76,6 +92,7 @@ export function toggleCakeLike(cakeId, cakeName = '') {
   }
   writeJson(LIKES_KEY, map);
   writeJson(USER_LIKED_KEY, Array.from(likedSet));
+  pushCloudAnalytics({ action: 'like', cakeId, liked });
   return { liked, count: map[cakeId] };
 }
 
@@ -101,21 +118,24 @@ export function getSuggestions() {
   return readJson(SUGGESTIONS_KEY, []);
 }
 
-export function addSuggestion({ category = '想新增蛋糕款', content = '', contact = '', currentCake = '' }) {
+export function addSuggestion({ category = '想新增蛋糕款', content = '', contact = '', currentCake = '', cakeName = '' }) {
   const txt = String(content || '').trim();
   if (!txt) return null;
+  const refCake = String(cakeName || currentCake || '').slice(0, 48);
   const item = {
     id: 'sug_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     category: String(category || '其他建议').slice(0, 20),
     content: txt.slice(0, 300),
     contact: String(contact || '').trim().slice(0, 60),
-    currentCake: String(currentCake || '').slice(0, 40),
+    currentCake: refCake,
+    cakeName: refCake,
     createdAt: new Date().toLocaleString('zh-CN', { hour12: false })
   };
   const list = getSuggestions();
   list.unshift(item);
   writeJson(SUGGESTIONS_KEY, list.slice(0, 200));
   pushToWebhook('user_suggestion', item);
+  pushCloudAnalytics({ action: 'feedback', category: item.category, content: item.content, contact: item.contact, cakeName: refCake });
   return item;
 }
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="方屿后台" />
-  <title>方屿造物社 · 订单号与会员控制台</title>
+  <title>方屿造物社 · 实时订单审核与会员控制台</title>
   <style>
     :root{
       --bg:#F6F2E9;--card:#FFFFFF;--ink:#241D18;--muted:#786B5E;
@@ -42,23 +42,25 @@
 
     .wrap{max-width:1120px;margin:0 auto;padding:12px 14px 28px}
     .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+    .kpi-grid.four{grid-template-columns:repeat(2,1fr)}
     .kpi{background:#FFF;border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center;box-shadow:0 4px 14px rgba(48,36,24,.04)}
     .kpi strong{display:block;font-size:22px;color:var(--forest);font-weight:900}
     .kpi span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:700}
 
-    .panel-box{background:#FFFDF9;border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:13px;box-shadow:0 4px 14px rgba(48,36,24,.04)}
-    .panel-title{font-size:14.5px;font-weight:900;color:var(--forest);margin-bottom:6px}
-    .panel-sub{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px}
-    .batch-ta{width:100%;min-height:84px;padding:10px 12px;border:1.5px solid #D2C3AC;border-radius:12px;font-size:13.5px;font-family:Consolas,Menlo,monospace;background:#FFF;resize:vertical;line-height:1.6}
-    .btn-primary{border:none;background:var(--forest);color:#FFFDF8;padding:9px 16px;border-radius:11px;font-size:13px;font-weight:800;cursor:pointer}
+    .panel-box{background:#FFFDF9;border:1.5px solid var(--line);border-radius:18px;padding:13px 14px;margin-bottom:13px;box-shadow:0 4px 14px rgba(48,36,24,.04)}
+    .panel-title{font-size:14px;font-weight:900;color:var(--forest);margin-bottom:4px}
+    .panel-sub{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:9px}
+    .batch-ta{width:100%;min-height:74px;padding:10px 12px;border:1.5px solid #D2C3AC;border-radius:12px;font-size:13.5px;font-family:Consolas,Menlo,monospace;background:#FFF;resize:vertical;line-height:1.6}
+    .btn-primary{border:none;background:var(--forest);color:#FFFDF8;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer}
+    .btn-ok{border:1px solid #76B88A;background:#EAF7EE;color:#1A5C38;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer}
     .btn-outline{border:1px solid #CDBEA7;background:#FFF;color:#4B4035;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer}
     .btn-danger{border:1px solid #E5B3AC;background:#FFF4F2;color:#B83A2D;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer}
     .add-result{margin-top:9px;font-size:12.5px;font-weight:700;padding:8px 11px;border-radius:10px;line-height:1.55}
     .add-result.ok{background:#EAF6EE;color:#1D5C3A;border:1px solid #A4D3B2}
     .add-result.warn{background:#FFF5E5;color:#9A4C10;border:1px solid #E5C28A}
 
-    .filter-bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:11px}
-    .f-pill{border:1px solid #CDBEA7;background:#FFFDF9;color:#4B4035;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer}
+    .filter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:11px}
+    .f-pill{border:1px solid #CDBEA7;background:#FFFDF9;color:#4B4035;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer}
     .f-pill.on{background:var(--forest);color:#FFFDF8;border-color:var(--forest)}
 
     .search-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
@@ -66,13 +68,19 @@
 
     .order-list{display:grid;grid-template-columns:1fr;gap:10px}
     .o-card{background:#FFF;border:1.5px solid var(--line);border-radius:16px;padding:13px;display:grid;gap:8px;box-shadow:0 4px 12px rgba(48,36,24,.04)}
-    .o-card.bound{border-color:#98CFA9;background:#FAFEFB}
+    .o-card.unverified{border-color:#E5C28A;background:#FFFDF7}
+    .o-card.verified{border-color:#98CFA9;background:#FAFEFB}
+    .o-card.banned{border-color:#E5B3AC;background:#FFF8F7;opacity:.82}
     .o-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
     .o-badge{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px}
-    .o-badge.pending{background:#FFF6E5;color:#8A5D1F;border:1px solid #E5CE9E}
-    .o-badge.bound{background:#E5F5EA;color:#1A5C38;border:1px solid #8CC69F}
-    .o-bound-alert{background:#EEF8F1;border:1px solid #A9D5B6;border-radius:10px;padding:8px 11px;font-size:12.5px;color:#195434;font-weight:700;line-height:1.55}
-    .o-edit-row{display:grid;grid-template-columns:1.25fr 1fr auto;gap:7px;align-items:center}
+    .o-badge.unverified{background:#FFF4E0;color:#9A5212;border:1px solid #E5C28A}
+    .o-badge.verified{background:#E5F5EA;color:#1A5C38;border:1px solid #8CC69F}
+    .o-badge.banned{background:#FDECEB;color:#B83A2D;border:1px solid #E5B3AC}
+    .o-badge.pending{background:#F2F2F2;color:#555;border:1px solid #DDD}
+    .o-bound-alert{background:#FAF6EE;border:1px solid #E5D7BF;border-radius:10px;padding:8px 11px;font-size:12.5px;color:#3E332A;font-weight:700;line-height:1.55}
+    .o-card.verified .o-bound-alert{background:#EEF8F1;border-color:#A9D5B6;color:#195434}
+    .o-card.banned .o-bound-alert{background:#FFF0EE;border-color:#E8BEB8;color:#9A2C20}
+    .o-edit-row{display:grid;grid-template-columns:1.15fr 1fr auto;gap:7px;align-items:center}
     .o-input{width:100%;padding:8px 10px;border:1px solid #D2C3AC;border-radius:9px;font-size:13px;background:#FFF;font-family:Consolas,Menlo,monospace}
     .o-input.note-in{font-family:inherit}
     .o-input[readonly]{background:#F5F2EB;color:#5D5348}
@@ -105,6 +113,7 @@
       .hdr-inner{padding:14px 20px 12px}
       .hdr h1{font-size:19px}
       .mnav-btn{font-size:13.5px}
+      .kpi-grid.four{grid-template-columns:repeat(4,1fr)}
       .member-grid{grid-template-columns:repeat(2,1fr);gap:14px}
       .fb-grid{grid-template-columns:1fr 1fr;gap:16px}
     }
@@ -116,9 +125,9 @@
 <body>
   <section class="lock-screen" id="lockScreen">
     <div class="lock-card">
-      <span class="lock-badge">🔒 主理人专属 · 云端实时管控</span>
-      <h1>方屿造物社 · 订单号与会员后台</h1>
-      <p>每日录入有效订单号、查看订单号唯一绑定状态、实时掌控永久会员家庭名册与作品人气许愿。</p>
+      <span class="lock-badge">🔒 主理人专属 · 云端实时审核</span>
+      <h1>方屿造物社 · 订单审核与会员后台</h1>
+      <p>买家提交订单号认证后自动实时同步到这里，方便您核对小红书/闲鱼真实订单，真单点「核实通过」，瞎填虚假订单一键「封号」！</p>
       <input type="password" class="lock-input" id="keyInput" placeholder="请输入主理人管理密钥" autocomplete="off" />
       <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4B4035;font-weight:700;">
         <input type="checkbox" id="rememberChk" checked /> 记住本机登录（下次免输密码）
@@ -134,53 +143,55 @@
       <div class="hdr-inner">
         <div class="hdr-top">
           <div>
-            <h1>方屿造物社 · 订单号与会员控制台</h1>
+            <h1>方屿造物社 · 实时订单审核台</h1>
             <div class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncTxt">Upstash 云端实时同步中…</span></div>
           </div>
           <div class="hdr-actions">
             <a href="./index.html" class="mini-btn">📖 体验站</a>
-            <a href="./vip-garden.html" class="mini-btn">👑 VIP认证页</a>
+            <a href="./vip-garden.html" class="mini-btn">👑 永久会员页</a>
             <button type="button" class="mini-btn" id="refreshBtn">🔄 立即同步</button>
             <button type="button" class="mini-btn" id="logoutBtn">锁定退出</button>
           </div>
         </div>
         <div class="main-nav">
-          <button type="button" class="mnav-btn on" id="navOrdersBtn">🧾 订单号管理库</button>
+          <button type="button" class="mnav-btn on" id="navOrdersBtn">🧾 实时订单审核</button>
           <button type="button" class="mnav-btn" id="navMembersBtn">👥 实时会员名册</button>
           <button type="button" class="mnav-btn" id="navFbBtn">🔥 反馈与许愿</button>
         </div>
       </div>
     </header>
 
-    <!-- 板块一：每日有效订单号管理库 -->
+    <!-- 板块一：买家提交订单号实时审核台 -->
     <main class="wrap" id="ordersSection">
-      <div class="kpi-grid">
-        <div class="kpi"><strong id="kpiOrdTotal">0</strong><span>订单库总计</span></div>
-        <div class="kpi"><strong id="kpiOrdPending" style="color:#B8741E;">0</strong><span>🟡 待认证订单号</span></div>
-        <div class="kpi"><strong id="kpiOrdBound" style="color:#1D6B42;">0</strong><span>🟢 已唯一绑定账号</span></div>
+      <div class="kpi-grid four">
+        <div class="kpi"><strong id="kpiOrdUnverified" style="color:#B8741E;">0</strong><span>🟡 待核实新提交</span></div>
+        <div class="kpi"><strong id="kpiOrdVerified" style="color:#1D6B42;">0</strong><span>✅ 已核实真单</span></div>
+        <div class="kpi"><strong id="kpiOrdBanned" style="color:#C23B2B;">0</strong><span>🚫 已封禁虚假号</span></div>
+        <div class="kpi"><strong id="kpiOrdTotal">0</strong><span>订单记录总计</span></div>
       </div>
 
-      <section class="panel-box">
-        <div class="panel-title">➕ 每日新增有效订单号（支持批量粘贴，一行一个）</div>
-        <div class="panel-sub">
-          买家在小红书或闲鱼付款后，把订单号粘贴到这里入库，买家即可在会员通道输入订单号完成唯一认证！可在订单号后加空格填写备注（如 <code>P202612250001 小红书</code>）。
-        </div>
-        <textarea id="batchOrdersInput" class="batch-ta" placeholder="每行粘贴 1 个有效订单号，可空格后加备注，例如：&#10;P202612258801 小红书&#10;2026122599123 闲鱼"></textarea>
-        <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="btn-primary" id="addOrdersBtn">➕ 保存新增订单号</button>
-          <button type="button" class="btn-outline" id="clearBatchBtn">清空输入框</button>
-        </div>
-        <div id="addOrderResult" class="add-result hidden"></div>
-      </section>
-
       <div class="filter-bar">
-        <button type="button" class="f-pill on" data-f="all">全部订单</button>
-        <button type="button" class="f-pill" data-f="pending">🟡 待认证</button>
-        <button type="button" class="f-pill" data-f="bound">🟢 已唯一绑定</button>
-        <input type="text" class="search-in" id="orderSearch" placeholder="搜索订单号、备注或已绑定账号昵称…" style="margin-left:auto;" />
+        <button type="button" class="f-pill on" data-f="all">全部记录</button>
+        <button type="button" class="f-pill" data-f="unverified">🟡 待核实</button>
+        <button type="button" class="f-pill" data-f="verified">✅ 已核实真单</button>
+        <button type="button" class="f-pill" data-f="banned">🚫 已封号</button>
+        <input type="text" class="search-in" id="orderSearch" placeholder="搜索订单号、备注或账号昵称…" style="margin-left:auto;" />
       </div>
 
       <div class="order-list" id="orderList"></div>
+
+      <details class="panel-box" style="margin-top:14px;">
+        <summary style="cursor:pointer;font-size:13.5px;font-weight:900;color:var(--forest);">➕ 手动预录订单号（可选，买家无需等预录也能自助提交）</summary>
+        <div style="margin-top:10px;">
+          <div class="panel-sub">如想提前把已知真单录入（买家认证时自动标记为「已核实真单」），可在此每行粘贴 1 个订单号。</div>
+          <textarea id="batchOrdersInput" class="batch-ta" placeholder="每行粘贴 1 个订单号，可空格后加备注，例如：&#10;P202612258801 小红书"></textarea>
+          <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;">
+            <button type="button" class="btn-primary" id="addOrdersBtn">➕ 保存新增订单号</button>
+            <button type="button" class="btn-outline" id="clearBatchBtn">清空</button>
+          </div>
+          <div id="addOrderResult" class="add-result hidden"></div>
+        </div>
+      </details>
     </main>
 
     <!-- 板块二：实时会员 & 家庭名册 -->
@@ -256,8 +267,9 @@
     function renderOrders() {
       const q = (document.getElementById('orderSearch').value || '').trim().toLowerCase();
       const filtered = allOrders.filter(o => {
-        if (orderFilter === 'pending' && o.used) return false;
-        if (orderFilter === 'bound' && !o.used) return false;
+        if (orderFilter === 'unverified' && !(o.used && !o.verified && !o.banned)) return false;
+        if (orderFilter === 'verified' && !(o.used && o.verified && !o.banned)) return false;
+        if (orderFilter === 'banned' && !o.banned) return false;
         if (!q) return true;
         const hay = [o.orderId, o.note, o.boundNickname, o.boundMemberNo, o.boundInviteCode].join(' ').toLowerCase();
         return hay.includes(q);
@@ -266,28 +278,37 @@
       const box = document.getElementById('orderList');
       if (!filtered.length) {
         box.innerHTML = '<div style="text-align:center;padding:34px 14px;color:var(--muted);font-size:13.5px;background:#FFFDF9;border:1px dashed var(--line);border-radius:16px;">' +
-          (q || orderFilter !== 'all' ? '没有匹配到符合条件的订单号' : '当前订单库为空，请在上方输入今天的新订单号并点击「保存新增订单号」～') + '</div>';
+          (q || orderFilter !== 'all' ? '当前筛选下暂无订单记录' : '暂无买家提交的订单号（买家在永久会员页填入订单号后，这里会立刻自动同步显示，供您核对真假并一键审核或封号！）') + '</div>';
         return;
       }
 
       box.innerHTML = filtered.map(o => {
         const isBound = Boolean(o.used);
-        const boundText = `✅ 该订单号已唯一绑定「${escHtml(o.boundNickname || '已认证主账号')}」账号` +
-          (o.boundMemberNo ? `（${escHtml(o.boundMemberNo)} · 邀请码 ${escHtml(o.boundInviteCode || '')} · 绑定时间 ${escHtml(o.boundAt || '')}）` : '');
+        const isBan = Boolean(o.banned);
+        const isVer = Boolean(o.verified);
+        const cardCls = isBan ? 'banned' : (isBound ? (isVer ? 'verified' : 'unverified') : '');
+        const badgeCls = isBan ? 'banned' : (isBound ? (isVer ? 'verified' : 'unverified') : 'pending');
+        const badgeTxt = isBan
+          ? '🚫 已封号（虚假/异常订单）'
+          : (isBound ? (isVer ? '✅ 已核实真单' : '🟡 待核实 · 买家刚提交') : '⚪ 预录未使用');
+
+        const boundText = `该订单号已唯一绑定「${escHtml(o.boundNickname || '主账号')}」账号（${escHtml(o.boundMemberNo || '-')} · 邀请码 ${escHtml(o.boundInviteCode || '-')} · 共享 ${Number(o.familyCount || 0)}/${maxFamilyLimit} 台 · 提交时间 ${escHtml(o.boundAt || o.createdAt || '')}）`;
+
         return `
-          <div class="o-card ${isBound ? 'bound' : ''}" data-oid="${escHtml(o.orderId)}">
+          <div class="o-card ${cardCls}" data-oid="${escHtml(o.orderId)}">
             <div class="o-head">
-              <span class="o-badge ${isBound ? 'bound' : 'pending'}">${isBound ? '🟢 已唯一绑定（不可再次认证）' : '🟡 待认证（尚未使用）'}</span>
-              <span style="font-size:11.5px;color:var(--muted);">入库：${escHtml(o.createdAt || '')}</span>
+              <span class="o-badge ${badgeCls}">${badgeTxt}</span>
+              <span style="font-size:11.5px;color:var(--muted);">${isBound ? '唯一绑定 · 不可再次认证' : '入库：' + escHtml(o.createdAt || '')}</span>
             </div>
             ${isBound ? `<div class="o-bound-alert">${boundText}</div>` : ''}
             <div class="o-edit-row">
-              <input type="text" class="o-input ord-id-in" value="${escHtml(o.orderId)}" ${isBound ? 'readonly title="已唯一绑定主账号，不可修改订单号"' : ''} placeholder="有效订单号" />
-              <input type="text" class="o-input note-in ord-note-in" value="${escHtml(o.note || '')}" placeholder="备注（如 小红书 / 闲鱼）" />
+              <input type="text" class="o-input ord-id-in" value="${escHtml(o.orderId)}" ${isBound ? 'readonly title="已唯一绑定主账号，不可修改订单号"' : ''} placeholder="订单号" />
+              <input type="text" class="o-input note-in ord-note-in" value="${escHtml(o.note || '')}" placeholder="审核备注（如 小红书真单 / 闲鱼）" />
               <div class="o-actions">
                 <button type="button" class="btn-outline ord-save-btn">${isBound ? '💾 保存备注' : '💾 修改保存'}</button>
-                ${isBound
-                  ? `<button type="button" class="btn-outline ord-info-btn" style="color:#1D5C3A;border-color:#98CFA9;">查看绑定</button>`
+                ${isBound && !isBan ? `<button type="button" class="btn-ok ord-verify-btn">${isVer ? '取消核实' : '✅ 核实真单'}</button>` : ''}
+                ${isBound && o.boundInviteCode
+                  ? `<button type="button" class="${isBan ? 'btn-ok' : 'btn-danger'} ord-ban-btn">${isBan ? '恢复正常' : '🚫 虚假封号'}</button>`
                   : `<button type="button" class="btn-danger ord-del-btn">🗑️ 删除</button>`
                 }
               </div>
@@ -301,13 +322,12 @@
         const idIn = card.querySelector('.ord-id-in');
         const noteIn = card.querySelector('.ord-note-in');
         const saveBtn = card.querySelector('.ord-save-btn');
+        const verifyBtn = card.querySelector('.ord-verify-btn');
+        const banBtn = card.querySelector('.ord-ban-btn');
         const delBtn = card.querySelector('.ord-del-btn');
-        const infoBtn = card.querySelector('.ord-info-btn');
         const rec = allOrders.find(x => x.orderId === oldOid);
 
         saveBtn?.addEventListener('click', async () => {
-          const newOid = idIn.value.trim();
-          const note = noteIn.value.trim();
           saveBtn.disabled = true;
           try {
             const r = await fetch(API_BASE + '/api/members', {
@@ -317,32 +337,50 @@
                 action: 'admin_update_order',
                 adminKey,
                 oldOrderId: oldOid,
-                newOrderId: newOid,
-                note
+                newOrderId: idIn.value.trim(),
+                note: noteIn.value.trim()
               })
             });
             const d = await r.json();
-            if (d.ok) {
-              toast(d.message || '已保存！');
-              await fetchAll(true);
-            } else {
-              alert(d.message || '保存失败');
-              saveBtn.disabled = false;
-            }
-          } catch {
-            toast('网络异常，请重试');
-            saveBtn.disabled = false;
-          }
+            if (d.ok) { toast(d.message || '已保存！'); await fetchAll(true); }
+            else { alert(d.message || '保存失败'); saveBtn.disabled = false; }
+          } catch { toast('网络异常，请重试'); saveBtn.disabled = false; }
         });
 
-        infoBtn?.addEventListener('click', () => {
-          if (rec) {
-            alert(`订单号：${rec.orderId}\n该订单号已唯一绑定「${rec.boundNickname || '已认证主账号'}」账号（内部编号 ${rec.boundMemberNo || '-'}，邀请码 ${rec.boundInviteCode || '-'}），不可再次用于会员认证！`);
-          }
+        verifyBtn?.addEventListener('click', async () => {
+          if (!rec) return;
+          verifyBtn.disabled = true;
+          try {
+            const r = await fetch(API_BASE + '/api/members', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'admin_verify_order', adminKey, orderId: oldOid, verified: !rec.verified })
+            });
+            const d = await r.json();
+            if (d.ok) { toast(d.message || '已更新核实状态'); await fetchAll(true); }
+            else { alert(d.message || '操作失败'); verifyBtn.disabled = false; }
+          } catch { toast('网络异常，请重试'); verifyBtn.disabled = false; }
+        });
+
+        banBtn?.addEventListener('click', async () => {
+          if (!rec || !rec.boundInviteCode) return;
+          const actTxt = rec.banned ? '恢复正常' : '封禁该账号';
+          if (!confirm(`确定对订单号「${rec.orderId}」绑定的账号「${rec.boundNickname}」执行【${actTxt}】吗？\n${rec.banned ? '恢复后该主账号及名下家人可继续正常使用。' : '封号后该主账号及名下全部共享设备将立即失效，且此订单号无法再次认证！'}`)) return;
+          banBtn.disabled = true;
+          try {
+            const r = await fetch(API_BASE + '/api/members', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'admin_toggle_ban', adminKey, inviteCode: rec.boundInviteCode, banned: !rec.banned })
+            });
+            const d = await r.json();
+            if (d.ok) { toast(`已对「${rec.boundNickname}」执行${actTxt}`); await fetchAll(true); }
+            else { alert(d.message || '操作失败'); banBtn.disabled = false; }
+          } catch { toast('网络异常，请重试'); banBtn.disabled = false; }
         });
 
         delBtn?.addEventListener('click', async () => {
-          if (!confirm(`确定删除待认证订单号「${oldOid}」吗？删除后该订单号将无法用于会员认证。`)) return;
+          if (!confirm(`确定删除未使用的预录订单号「${oldOid}」吗？`)) return;
           delBtn.disabled = true;
           try {
             const r = await fetch(API_BASE + '/api/members', {
@@ -351,17 +389,9 @@
               body: JSON.stringify({ action: 'admin_delete_order', adminKey, orderId: oldOid })
             });
             const d = await r.json();
-            if (d.ok) {
-              toast(d.message || '已删除');
-              await fetchAll(true);
-            } else {
-              alert(d.message || '删除失败');
-              delBtn.disabled = false;
-            }
-          } catch {
-            toast('网络异常，请重试');
-            delBtn.disabled = false;
-          }
+            if (d.ok) { toast(d.message || '已删除'); await fetchAll(true); }
+            else { alert(d.message || '删除失败'); delBtn.disabled = false; }
+          } catch { toast('网络异常，请重试'); delBtn.disabled = false; }
         });
       });
     }
@@ -420,17 +450,9 @@
               body: JSON.stringify({ action: 'admin_toggle_ban', adminKey, inviteCode: code, banned: !curBan })
             });
             const d = await r.json();
-            if (d.ok) {
-              toast(`已${actTxt}「${nick}」`);
-              await fetchAll(true);
-            } else {
-              toast(d.message || '操作失败');
-              btn.disabled = false;
-            }
-          } catch {
-            toast('网络异常，请重试');
-            btn.disabled = false;
-          }
+            if (d.ok) { toast(`已${actTxt}「${nick}」`); await fetchAll(true); }
+            else { toast(d.message || '操作失败'); btn.disabled = false; }
+          } catch { toast('网络异常，请重试'); btn.disabled = false; }
         });
       });
     }
@@ -440,8 +462,9 @@
       allOrders = d.orders || [];
       maxFamilyLimit = Number(d.maxFamily || 6);
       document.getElementById('kpiOrdTotal').textContent = String(d.stats?.orderTotal ?? allOrders.length);
-      document.getElementById('kpiOrdPending').textContent = String(d.stats?.orderPending ?? allOrders.filter(x => !x.used).length);
-      document.getElementById('kpiOrdBound').textContent = String(d.stats?.orderBound ?? allOrders.filter(x => x.used).length);
+      document.getElementById('kpiOrdUnverified').textContent = String(d.stats?.orderUnverified ?? allOrders.filter(x => x.used && !x.verified && !x.banned).length);
+      document.getElementById('kpiOrdVerified').textContent = String(d.stats?.orderVerified ?? allOrders.filter(x => x.used && x.verified && !x.banned).length);
+      document.getElementById('kpiOrdBanned').textContent = String(d.stats?.orderBanned ?? allOrders.filter(x => x.banned).length);
       document.getElementById('kpiOwners').textContent = String(d.stats?.ownerCount || 0);
       document.getElementById('kpiFamily').textContent = String(d.stats?.familyCount || 0);
       document.getElementById('kpiTotal').textContent = String(d.stats?.totalUsers || 0);
@@ -594,7 +617,7 @@
       if (activeTab === 'fb') {
         await fetchFeedback(); toast('已同步最新人气与许愿！');
       } else {
-        if (await fetchAll(false)) toast('已同步云端最新订单号与会员名册！');
+        if (await fetchAll(false)) toast('已同步云端最新订单审核与会员名册！');
       }
     });
 

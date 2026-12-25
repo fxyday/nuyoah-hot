@@ -65,6 +65,19 @@ const SPORTS_RE = /NBA|CBA|欧冠|英超|西甲|意甲|德甲|国王杯|皇马|�
 const CLICKBAIT_RE = /(?:CBA|NBA|重磅|突发|刚刚|大消息|消息|快讯)[！!]|官宣！|炸裂！|震惊！|太黑了|黑幕|篮球赛事观察|足球赛事观察|国乒赛事观察|排球赛事观察|体育赛事观察/;
 const DANGLING_END_RE = /(?:的|了|着|在|将|把|被|与|和|及|或|但|而|却|并|因|为|对|向|从|到|给|让|使|令|成|成为|表示|认为|直言|强调|指出|注意|提醒|建议|警惕|关注|迎来|出现|开启|进入|持续|超过|达到|预计|可能|将会|或会|也会|都会|会|已经|正在|可以|需要|必须|应当|应该|开始|结束|发生|带来|导致|引发|造成|面临|陷入|遭遇|值得|了解|一文|最新|刚刚|突发|重磅|消息|跌至|低至|降至|升至|迎|降|达|仅|约|难|问|困|危|局|网友)$/;
 
+const WEATHER_STRICT_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|降雨|降雪|大风|阵风|零下|℃|预警|气象|霜冻|湿冷|回暖|积雪|气温|晴冷|冷暖/;
+const AUTO_STRICT_RE = /比亚迪|特斯拉|新能源车|电动车|电车|油车|燃油车|混动|油混|增程|油价|日系车|日系三强|丰田|本田|日产|奔驰|宝马|奥迪|大众|吉利|奇瑞|广汽|长安汽车|长城汽车|小米汽车|理想|蔚来|小鹏|问界|鸿蒙智行|固态电池|闪充|充电桩|续航|轮胎|油耗|智驾|自动驾驶|高速|自驾|开车|买车|养车|车型|车企|SUV|轿车/;
+const TECH_STRICT_RE = /华为|小米手机|红米|苹果|iPhone|鸿蒙|国产手机|手机|电脑|笔记本|显卡|芯片|半导体|光刻机|人工智能|AI|大模型|JEPA|机器人|宇树|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|无人机|相机|路由器|数码|测评|评测|操作系统|算力|量子/i;
+
+function classifyStrictTitleVertical(title) {
+  const t = String(title || '');
+  if (SPORTS_RE.test(t)) return 'sports';
+  if (WEATHER_STRICT_RE.test(t)) return 'weather';
+  if (AUTO_STRICT_RE.test(t)) return 'auto';
+  if (TECH_STRICT_RE.test(t)) return 'tech';
+  return 'other';
+}
+
 function checkDraftCompliance(art, accCfgMap) {
   const title = String((art.titles && art.titles[0]) || art.title || '').trim();
   const bodyHead = String(art.body || '').slice(0, 600);
@@ -79,9 +92,11 @@ function checkDraftCompliance(art, accCfgMap) {
   if (art.isWeatherSiteOriginal || /_wx_/.test(String(art.id || ''))) return `违反禁止自创红线`;
   const ownerId = art.targetAccountId || art.exclusiveAccountId || '';
   const accCfg = ownerId ? accCfgMap.get(ownerId) : null;
-  if (accCfg && Array.isArray(accCfg.verticals) && !accCfg.verticals.includes('sports')) {
-    if (art.isSportsFallback || SPORTS_RE.test(title)) {
-      return `非体育号「${accCfg.name}」禁发体育稿`;
+  if (accCfg && Array.isArray(accCfg.verticals) && accCfg.verticals.length && !art.userEditedAt) {
+    const realVert = classifyStrictTitleVertical(title);
+    const metaVert = String(art.vertical || (art.isSportsFallback ? 'sports' : 'weather')).trim();
+    if (!accCfg.verticals.includes(realVert) || (metaVert && !accCfg.verticals.includes(metaVert))) {
+      return `跨赛道拦截：「${accCfg.name}」仅限[${accCfg.verticals.join(',')}]，该稿实为[${realVert}/${metaVert}]`;
     }
   }
   return null;

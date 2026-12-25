@@ -1447,13 +1447,16 @@ async function main() {
       if (NOISE_RE.test(title)) return;
       const hayNiche = `${title} ${String(it.abstract || '')}`;
       if (NOISE_RE.test(hayNiche)) return;
-      const isTechCh = tag === 'pc:3189398996' || tag === 'pc:3189398999' || tag === 'pc:3189399007';
-      const isLifeCh = tag === 'pc:3189398968' || tag === 'pc:3189398995' || tag === 'pc:3189398959' || tag === 'pc:3189398960' || tag === 'pc:3189398972' || tag === 'pc:3189398981' || tag === 'pc:3189398983' || tag === 'pc:3189398984' || tag === 'pc:3189399004' || tag === 'pc:3189398992';
+      // STRICT TITLE-KEYWORD VERTICAL CLASSIFICATION (ZERO loose channel-id bleed! Prevents gossip/variety/micro-drama/random posts from ever leaking!)
+      const STRICT_AUTO_TITLE_RE = /比亚迪|特斯拉|新能源车|电动车|电车|油车|燃油车|混动|油混|增程|油价|日系车|日系三强|丰田|本田|日产|奔驰|宝马|奥迪|大众|吉利|奇瑞|广汽|长安汽车|长城汽车|小米汽车|理想|蔚来|小鹏|问界|鸿蒙智行|固态电池|闪充|充电桩|续航|轮胎|油耗|智驾|自动驾驶|高速|自驾|开车|买车|养车|车型|车企|SUV|轿车/;
+      const STRICT_TECH_TITLE_RE = /华为|小米手机|红米|苹果|iPhone|鸿蒙|国产手机|手机|电脑|笔记本|显卡|芯片|半导体|光刻机|人工智能|AI|大模型|JEPA|机器人|宇树|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|无人机|相机|路由器|数码|测评|评测|操作系统|算力|量子/;
       const isWeatherMatch = WEATHER_RE.test(title) && !SPORTS_RE.test(title) && !WEATHER_FOOD_NOISE_RE.test(hayNiche);
       const isSafeSportsMatch = allowSportsFallback && SPORTS_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
-      const isSafeLifeTravel = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !SPORTS_RE.test(hayNiche) && (SAFE_LIFE_TRAVEL_RE.test(title) || isLifeCh) && !SPORTS_SENSITIVE_RE.test(hayNiche);
-      const isSafeTechAuto = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !isSafeLifeTravel && !SPORTS_RE.test(hayNiche) && (SAFE_TECH_AUTO_RE.test(title) || isTechCh) && !SPORTS_SENSITIVE_RE.test(hayNiche);
-      if (!isWeatherMatch && !isSafeSportsMatch && !isSafeLifeTravel && !isSafeTechAuto) return;
+      const isStrictAutoMatch = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !SPORTS_RE.test(hayNiche) && STRICT_AUTO_TITLE_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
+      const isStrictTechMatch = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !isStrictAutoMatch && !SPORTS_RE.test(hayNiche) && STRICT_TECH_TITLE_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
+      if (!isWeatherMatch && !isSafeSportsMatch && !isStrictAutoMatch && !isStrictTechMatch) return;
+      const isSafeLifeTravel = false;
+      const isSafeTechAuto = isStrictAutoMatch || isStrictTechMatch;
       // Skip pure video posts with no text
       if (it.has_video && !it.article_type && Number(it.video_duration || 0) > 0 && !it.abstract) return;
       const source = String(it.source || it.media_name || it.user_info?.name || '').trim();
@@ -1499,17 +1502,15 @@ async function main() {
         if (u && u.startsWith('http')) imgs.push(u);
       }
 
-      function classifyFineVertical(t, isW, isSp, isTechFlag) {
+      function classifyFineVertical(t, isW, isSp, isAutoFlag, isTechFlag) {
         if (isW) return 'weather';
         if (isSp) return 'sports';
-        if (/比亚迪|特斯拉|新能源|电动车|电车|油车|日系|丰田|本田|日产|奔驰|宝马|大众|吉利|奇瑞|小米汽车|理想|蔚来|小鹏|问界|固态电池|闪充|充电桩|续航|轮胎|油耗|智驾|自动驾驶|高速|自驾|高铁|火车|春运/.test(t)) return 'auto';
-        if (isTechFlag || /华为|小米|红米|Note|苹果|iPhone|鸿蒙|手机|电脑|芯片|人工智能|AI|大模型|机器人|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|无人机|相机|路由器|宽带|数码|测评|评测/i.test(t)) return 'tech';
-        if (/糖尿病|洗澡|水温|养生|泡脚|睡眠|失眠|血压|血糖|心脏|体检|锻炼|散步|饮食|长寿|补钙|医生科普|健康/.test(t)) return 'health_well';
-        if (/公交|旅游|景区|古镇|滑雪|公园|博物馆|出游|徒步|美食|家常菜|炖汤|面条|饺子|水果|餐馆|打卡|攻略|故宫|西湖|哈尔滨|三亚/.test(t)) return 'travel_food';
-        if (/生猪|猪肉|农村|老家|种菜|种地|果园|大棚|农贸|历史|古人|文物|考古|故居|非遗|民俗|动物|自然|地理|科普|冷知识/.test(t)) return 'culture_rural';
-        return 'life_home';
+        if (isAutoFlag) return 'auto';
+        if (isTechFlag) return 'tech';
+        return 'other';
       }
-      const vertical = classifyFineVertical(title, isWeatherMatch, isSafeSportsMatch, isSafeTechAuto);
+      const vertical = classifyFineVertical(title, isWeatherMatch, isSafeSportsMatch, isStrictAutoMatch, isStrictTechMatch);
+      if (vertical === 'other') return;
       const targetMap = isWeatherMatch ? byId : (isSafeSportsMatch ? sportsById : extraHotById);
       const prev = targetMap.get(id);
       if (!prev || readCount > prev.readCount || showCount > prev.showCount) {
@@ -2082,11 +2083,12 @@ async function main() {
           else if (exploitV.includes(cVert)) bonus += 24000000;
           else if (exploreV.includes(cVert)) bonus += 28000000; // Strong boost to test untested/low-sample verticals every day!
           if (depriV.includes(cVert)) bonus -= 25000000;
-          // Per-account daily vertical diversity cap (prevents putting all 10 articles in 1 vertical while exploring!)
-          const maxPerVert = Number(strat?.maxPerVerticalPerDay || 3);
+          // Per-account daily vertical diversity cap: when account is LOCKED to 1 single vertical, NEVER penalize its own vertical (allow full 10/day)!
+          const isSingleLocked = Array.isArray(acc.verticals) && acc.verticals.length === 1;
+          const maxPerVert = isSingleLocked ? Number(acc.dailyLimit || 10) : Number(strat?.maxPerVerticalPerDay || 3);
           const alreadyInVert = (accVertCounts.get(acc.id)?.get(cVert)) || 0;
-          if (alreadyInVert >= maxPerVert) bonus -= 90000000; // Strong push toward testing other verticals first!
-          else if (alreadyInVert === 0) bonus += 15000000; // Bonus for covering a fresh vertical today!
+          if (!isSingleLocked && alreadyInVert >= maxPerVert) bonus -= 90000000;
+          else if (!isSingleLocked && alreadyInVert === 0) bonus += 15000000;
           // Title gene fit from single-account learning profile
           bonus += scoreTitleForAccountLearning(c.title || '', accProfile) * 250000;
           return c.viralScore + bonus;
@@ -2111,8 +2113,7 @@ async function main() {
           return best;
         };
 
-        // Phase A (Tier 1): Smart-match PURE WEATHER viral stories FIRST (each candidate goes to the account with highest live-trend fit!)
-        // Sort weather candidates descending by viralScore, and for each candidate pick the highest-fit eligible account with remaining quota!
+        // Phase A (Tier 1): STRICT SINGLE-VERTICAL WEATHER ASSIGNMENT — ONLY assign weather articles to accounts whose verticals explicitly include 'weather'!
         const sortedWeather = [...enriched].sort((a, b) => b.viralScore - a.viralScore);
         for (const c of sortedWeather) {
           if (pickedIds.has(c.id)) continue;
@@ -2120,12 +2121,13 @@ async function main() {
           let bestAcc = null;
           let bestFit = -1e15;
           for (const { acc } of perAccQuotas) {
+            const accVerts = Array.isArray(acc.verticals) ? acc.verticals : ['weather'];
+            if (!accVerts.includes('weather')) continue; // HARD SINGLE-VERTICAL LOCK!
             const rem = accRemain.get(acc.id) || 0;
             if (rem <= 0) continue;
             const usedP = accProvsUsed.get(acc.id) || new Set();
-            // Strictly 1 province once per account! (Other accounts can still take a DIFFERENT article in the same province!)
             if (c.province !== '全国' && usedP.has(c.province)) continue;
-            const fit = calcAccountFitScore(c, acc) + rem * 1500000; // Gentle load balance toward accounts with higher remaining quota
+            const fit = calcAccountFitScore(c, acc) + rem * 1500000;
             if (fit > bestFit) {
               bestFit = fit;
               bestAcc = acc;
@@ -2136,6 +2138,7 @@ async function main() {
           selectedTitles.push(c.title);
           if (c.province !== '全国') accProvsUsed.get(bestAcc.id).add(c.province);
           recordAccVert(bestAcc.id, 'weather');
+          todayDraftCountByAcc.set(bestAcc.id, (todayDraftCountByAcc.get(bestAcc.id) || 0) + 1);
           accRemain.set(bestAcc.id, (accRemain.get(bestAcc.id) || 1) - 1);
           selectedAssignments.push({ item: c, accs: [bestAcc] });
         }
@@ -2302,20 +2305,22 @@ async function main() {
           }
 
           // Vertical-aware sports assignment: ONLY assign sports to accounts whose `acc.verticals` explicitly allows 'sports'!
-          const sportsEligibleQuotas = perAccQuotas.filter(({ acc }) => Array.isArray(acc.verticals) ? acc.verticals.includes('sports') : true);
+          const sportsEligibleQuotas = perAccQuotas.filter(({ acc }) => Array.isArray(acc.verticals) ? acc.verticals.includes('sports') : false);
           let spProgress = true;
           while (spProgress) {
             spProgress = false;
             for (const { acc } of sportsEligibleQuotas) {
               const rem = accRemain.get(acc.id) || 0;
               if (rem <= 0) continue;
-              const maxSpToday = Number(learningProfiles[acc.id]?.searchStrategy?.maxPerVerticalPerDay || 3);
+              const isSingleSp = Array.isArray(acc.verticals) && acc.verticals.length === 1;
+              const maxSpToday = isSingleSp ? Number(acc.dailyLimit || 10) : Number(learningProfiles[acc.id]?.searchStrategy?.maxPerVerticalPerDay || 3);
               if ((accVertCounts.get(acc.id)?.get('sports') || 0) >= maxSpToday) continue;
               const chosen = pickBestForAcc(acc, false, enrichedSports);
               if (!chosen) continue;
               pickedIds.add(chosen.id);
               selectedTitles.push(chosen.title);
               recordAccVert(acc.id, 'sports');
+              todayDraftCountByAcc.set(acc.id, (todayDraftCountByAcc.get(acc.id) || 0) + 1);
               accRemain.set(acc.id, rem - 1);
               selectedAssignments.push({ item: chosen, accs: [acc] });
               spProgress = true;
@@ -2335,10 +2340,10 @@ async function main() {
               for (const q of rqs) if (q && !learnedQueries.includes(q)) learnedQueries.push(q);
             }
             const baseExtraQueriesFull = [
-              '高速 自驾 返乡 出行', '比亚迪 特斯拉 新能源 实测', '油车 电车 对比 养车',
-              '华为 小米 手机 评测 体验', '冬季 旅游 景区 攻略', '冬天 家常菜 炖汤 做法',
-              '中老年 散步 血糖 养生 科普', '冬天 取暖 省电 家电 避坑', '农村 老家 生猪 蔬菜 变化',
-              '历史 考古 文物 趣味 故事', '退休 医保 实用 生活 常识', '国产 科技 机器人 航天 突破',
+              '比亚迪 特斯拉 新能源 实测', '油车 电车 燃油车 对比 养车', '油价 混动 续航 电池 车型',
+              '国产车 日系车 丰田 本田 对比', '小米汽车 理想 问界 智驾 实测', '高速 自驾 轮胎 油耗 买车',
+              '华为 小米 苹果 手机 评测 体验', '人工智能 AI 大模型 机器人 突破', '芯片 半导体 鸿蒙 数码 测评',
+              '航天 空间站 卫星 火箭发射 科技', '电脑 显卡 算力 操作系统 科技', '国产手机 洗牌 实测 对比',
             ];
             const qRot = (new Date().getHours() * 3) % baseExtraQueriesFull.length;
             const rotBase = Array.from({ length: 8 }, (_, k) => baseExtraQueriesFull[(qRot + k) % baseExtraQueriesFull.length]);
@@ -2451,11 +2456,9 @@ async function main() {
             for (const { acc } of orderedQuotas) {
               const rem = accRemain.get(acc.id) || 0;
               if (rem <= 0) continue;
-              const accVerts = Array.isArray(acc.verticals) ? acc.verticals : ['weather', 'auto', 'tech', 'travel_food', 'life_home', 'health_well', 'culture_rural'];
-              const allowsVert = (v) => accVerts.includes(v)
-                || (accVerts.includes('life_travel') && ['travel_food', 'life_home', 'health_well', 'culture_rural'].includes(v))
-                || (accVerts.includes('tech_auto') && ['auto', 'tech'].includes(v));
-              const matchingPool = enrichedExtra.filter(c => allowsVert(c.vertical));
+              const accVerts = Array.isArray(acc.verticals) && acc.verticals.length ? acc.verticals : ['weather'];
+              // HARD EXACT SINGLE-VERTICAL MATCH ONLY! Never leak auto/tech into weather/sports accounts or vice versa!
+              const matchingPool = enrichedExtra.filter(c => accVerts.includes(c.vertical));
               const chosen = pickBestForAcc(acc, false, matchingPool);
               if (!chosen) continue;
               pickedIds.add(chosen.id);

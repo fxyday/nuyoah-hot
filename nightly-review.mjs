@@ -375,25 +375,33 @@ function buildSingleAccountLearningProfile(acc, targetDate, allowedVerticals = n
       if (!recommendedQueries.includes(q)) recommendedQueries.push(q);
     }
   }
-  const sprintDay = targetDate <= '2026-12-25' ? 1 : (targetDate === '2026-12-26' ? 2 : 3);
-  const sprintLabel = sprintDay === 1
-    ? '3天定位冲刺 Day1（5赛道×2篇广撒网测CTR与进池率）'
-    : (sprintDay === 2
-        ? '3天定位冲刺 Day2（砍掉末尾2道，6篇压前2优势+4篇挑战赛）'
-        : '3天定位冲刺 Day3（7篇锁定头号万读赛道+3篇次优验证放量）');
-  const maxPerVertSprint = sprintDay === 1 ? 2 : (sprintDay === 2 ? 3 : 7);
-  const exploreMode = sprintDay < 3 || exploreVerticals.length > 0;
-  const dailyTestPlan = `${sprintLabel}：${exploitVerticals.length ? `优势/潜力【${exploitVerticals.slice(0, 2).map(v => VERTICAL_LABELS[v]).join('、')}】+ ` : ''}重点轮测【${exploreVerticals.slice(0, 3).map(v => VERTICAL_LABELS[v]).join('、') || '全赛道优胜'}】（单赛道每日≤${maxPerVertSprint}篇，优先≥1万读高CTR原爆文）`;
+  const isSingleLocked = allowedSet && allowedSet.size === 1;
+  const lockedKey = isSingleLocked ? [...allowedSet][0] : '';
+  const sprintDay = isSingleLocked ? 3 : (targetDate <= '2026-12-25' ? 1 : (targetDate === '2026-12-26' ? 2 : 3));
+  const sprintLabel = isSingleLocked
+    ? `🎯 精准单赛道锁定：【${VERTICAL_LABELS[lockedKey] || lockedKey}】（严禁跨赛道混发，100%垂直冲万读）`
+    : (sprintDay === 1
+        ? '3天定位冲刺 Day1（5赛道×2篇广撒网测CTR与进池率）'
+        : (sprintDay === 2
+            ? '3天定位冲刺 Day2（砍掉末尾2道，6篇压前2优势+4篇挑战赛）'
+            : '3天定位冲刺 Day3（7篇锁定头号万读赛道+3篇次优验证放量）'));
+  const maxPerVertSprint = isSingleLocked ? 10 : (sprintDay === 1 ? 2 : (sprintDay === 2 ? 3 : 7));
+  const exploreMode = isSingleLocked ? false : (sprintDay < 3 || exploreVerticals.length > 0);
+  const dailyTestPlan = isSingleLocked
+    ? `${sprintLabel}：每日 10 篇全部锁定「${VERTICAL_LABELS[lockedKey] || lockedKey}」≥1万~10万读高CTR个人爆文，养号先屏蔽全部非本赛道内容再深度完播本赛道`
+    : `${sprintLabel}：${exploitVerticals.length ? `优势/潜力【${exploitVerticals.slice(0, 2).map(v => VERTICAL_LABELS[v]).join('、')}】+ ` : ''}重点轮测【${exploreVerticals.slice(0, 3).map(v => VERTICAL_LABELS[v]).join('、') || '全赛道优胜'}】（单赛道每日≤${maxPerVertSprint}篇，优先≥1万读高CTR原爆文）`;
 
   const searchStrategy = {
     sprintDay,
     sprintLabel,
     exploreMode,
+    strictSingleVertical: !!isSingleLocked,
+    lockedVertical: lockedKey,
     maxPerVerticalPerDay: maxPerVertSprint,
-    exploitVerticals,
-    exploreVerticals,
+    exploitVerticals: isSingleLocked ? [lockedKey] : exploitVerticals,
+    exploreVerticals: isSingleLocked ? [] : exploreVerticals,
     deprioritizeVerticals,
-    recommendedQueries: recommendedQueries.slice(0, 8),
+    recommendedQueries: (isSingleLocked ? (VERTICAL_DEFS[lockedKey]?.queries || []) : recommendedQueries).slice(0, 8),
     dailyTestPlan,
   };
   const articleReviews = buildPerArticleReviews(acc, targetDate);

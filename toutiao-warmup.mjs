@@ -16,8 +16,8 @@ const LEARNING_PROFILES_PATH = path.join(__dirname, 'account-learning-profiles.j
 // On-topic vertical matchers aligned 100% with the 8 zero-sensitivity vertical matrix!
 const WEATHER_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|大雨|降雨|降雪|大风|阵风|低温|零下|℃|预警|气象|霜冻|湿冷|回暖|积雪|大雾|暴风雪|冰雪|严寒|供暖|台风|高温|沙尘|雷暴|冰雹|初雪|气温|晴朗/;
 const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意甲|世界杯|亚冠|国足|男篮|女篮|男排|女排|排球|乒乓球|国乒|WTT|羽毛球|国羽|网球|大满贯|澳网|法网|温网|美网|斯诺克|F1|赛车|田径|马拉松|游泳|跳水|体操|短道速滑|花样滑冰|滑雪|冬奥|奥运|全运会|世锦赛|总决赛|季后赛|常规赛|联赛|夺冠|绝杀|逆转|湖人|勇士|火箭队|掘金|凯尔特人|快船|詹姆斯|库里|杜兰特|约基奇|杨瀚森|郭艾伦|周琦|王楚钦|孙颖莎|樊振东|马龙|陈梦|林诗栋|郑钦文|丁俊晖|赵心童|梅西|C罗|姆巴佩|哈兰德|全红婵|潘展乐|赛程|战报|比分/;
-const AUTO_RE = /比亚迪|特斯拉|新能源|电动车|电车|油车|燃油车|油价|日系|丰田|本田|日产|奔驰|宝马|大众|吉利|奇瑞|小米汽车|理想|蔚来|小鹏|问界|固态电池|闪充|充电桩|续航|轮胎|油耗|智驾|自动驾驶|高速|自驾|高铁|火车|春运/;
-const TECH_RE = /华为|小米|红米|苹果|iPhone|鸿蒙|手机|电脑|芯片|人工智能|AI|大模型|机器人|航天|空间站|卫星|火箭发射|无人机|相机|路由器|宽带|数码|测评|评测|科技|家电/;
+const AUTO_RE = /比亚迪|特斯拉|新能源车|电动车|电车|油车|燃油车|混动|油混|增程|油价|日系车|日系三强|丰田|本田|日产|奔驰|宝马|奥迪|大众|吉利|奇瑞|广汽|长安汽车|长城汽车|小米汽车|理想|蔚来|小鹏|问界|鸿蒙智行|固态电池|闪充|充电桩|续航|轮胎|油耗|智驾|自动驾驶|高速|自驾|开车|买车|养车|车型|车企|SUV|轿车/;
+const TECH_RE = /华为|小米手机|红米|苹果|iPhone|鸿蒙|国产手机|手机|电脑|笔记本|显卡|芯片|半导体|光刻机|人工智能|AI|大模型|JEPA|机器人|宇树|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|无人机|相机|路由器|数码|测评|评测|操作系统|算力|量子/i;
 const TRAVEL_FOOD_RE = /景区|古镇|滑雪场|冰雪大世界|旅游|出游|徒步|露营|长白山|黄山|泰山|三亚|大理|丽江|美食|家常菜|炖汤|面条|饺子|水果|餐馆|打卡|攻略|故宫|西湖|哈尔滨|公交/;
 const LIFE_HOME_RE = /取暖|地暖|暖气|冬至|元旦|跨年|春节|年货|省电|省钱|居家|收纳|买菜|超市|羽绒服|消费|退休|医保|物业|装修|生活常识/;
 const HEALTH_WELL_RE = /养生|泡脚|睡眠|失眠|血压|血糖|心脏|体检|锻炼|散步|饮食|长寿|补钙|洗澡|水温|健康|科普|中老年|保暖/;
@@ -260,16 +260,9 @@ async function main() {
   if (Array.isArray(acc.verticals) && acc.verticals.length) {
     ACTIVE_ACCOUNT_VERTICALS = acc.verticals;
   }
-  // Align warmup search seeds strictly with THIS account's learned winning/explore verticals!
-  const learnDoc = readJsonSafe(LEARNING_PROFILES_PATH, { profiles: {} });
-  const accStrat = learnDoc?.profiles?.[accountId]?.searchStrategy || null;
-  const focusVerts = [
-    ...((accStrat && Array.isArray(accStrat.exploitVerticals)) ? accStrat.exploitVerticals : []),
-    ...((accStrat && Array.isArray(accStrat.exploreVerticals)) ? accStrat.exploreVerticals.slice(0, 2) : []),
-    ...ACTIVE_ACCOUNT_VERTICALS,
-  ].filter((v, idx, arr) => v && ACTIVE_ACCOUNT_VERTICALS.includes(v) && arr.indexOf(v) === idx);
+  // STRICT SINGLE-VERTICAL SEARCH SEEDS: ONLY use seeds strictly belonging to acc.verticals (NEVER mix other verticals!)
   const dynamicSeeds = [];
-  for (const vk of focusVerts.slice(0, 4)) {
+  for (const vk of ACTIVE_ACCOUNT_VERTICALS) {
     for (const s of (VERTICAL_SEARCH_SEEDS[vk] || [])) dynamicSeeds.push(s);
   }
   if (dynamicSeeds.length) SEARCH_SEEDS = dynamicSeeds;
@@ -362,14 +355,12 @@ async function main() {
         let scrollsInPass = 0;
         let watchedInPass = 0;
 
-        // Sweep ALL THE WAY DOWN the current homepage feed:
-        // - Watch/read every matching weather/sports item encountered (up to 2 per scroll pass so muting sweeps fast!)
-        // - Mute EVERY SINGLE off-topic card encountered (no arbitrary 3-card cap!)
-        // - Keep scrolling down until bottom / no new cards load (or max 12 scroll depths per pass), then refresh!
-        while (Date.now() < deadlineMs - 15000 && scrollsInPass < 12 && noNewCardsScrolls < 3) {
-          // 1) Exhaustively mute EVERY visible off-topic card currently loaded in DOM (re-scanning after each mute because DOM indices shift!)
+        // STRICT 2-PHASE MUTE-FIRST SINGLE-VERTICAL CURATION ("先屏蔽不相关的赛道，再去深度完播/阅读相关赛道的视频与文章"):
+        // PHASE 1: Scroll down the entire feed and exhaustively MUTE EVERY SINGLE off-vertical card FIRST (ZERO watching until all off-vertical cards are muted!)
+        const onTopicQueue = [];
+        while (Date.now() < deadlineMs - 20000 && scrollsInPass < 10 && noNewCardsScrolls < 3) {
           let sweepSafety = 0;
-          while (Date.now() < deadlineMs - 14000 && sweepSafety < 25) {
+          while (Date.now() < deadlineMs - 18000 && sweepSafety < 25) {
             sweepSafety++;
             const curCards = await scanAllFeedCards();
             const targetOff = curCards.find(c => {
@@ -384,36 +375,24 @@ async function main() {
             if (ok) {
               stats.mutedOffTopic++;
               if (stats.sampleMuted.length < 15) stats.sampleMuted.push(targetOff.title.slice(0, 36));
-              await sleep(randInt(650, 1250));
+              await sleep(randInt(600, 1150));
             }
           }
 
-          // 2) Watch/read matching ON-TOPIC weather/sports cards found in this scroll slice
-          if (watchedInPass < 2 && Date.now() < deadlineMs - 20000) {
-            const curCards = await scanAllFeedCards();
-            for (const c of curCards) {
-              if (watchedInPass >= 2 || Date.now() >= deadlineMs - 20000) break;
-              if (!c.href || seenUrls.has(c.href)) continue;
-              const cls = classifyTitle(c.title);
-              if (cls === 'weather' || cls === 'sports') {
-                seenUrls.add(c.href);
-                const remainSec = Math.max(20, Math.floor((deadlineMs - Date.now()) / 1000));
-                const res = await consumeOnTopicItem(ctx, c.href, cls, Math.min(115, remainSec));
-                if (cls === 'weather') stats.watchedWeather++;
-                else stats.watchedSports++;
-                if (res.kind === 'video' && res.completed) stats.completedVideos++;
-                if (res.kind === 'article') stats.readArticles++;
-                if (stats.sampleWatched.length < 12) stats.sampleWatched.push(`[${cls}/${res.kind}] ${c.title.slice(0, 40)}`);
-                watchedInPass++;
-                await sleep(randInt(1200, 2400));
-              }
+          // Collect matching ON-VERTICAL cards encountered AFTER muting this slice (deferred strictly to Phase 2!)
+          const postMuteCards = await scanAllFeedCards();
+          for (const c of postMuteCards) {
+            if (!c.href || seenUrls.has(c.href)) continue;
+            const cls = classifyTitle(c.title);
+            if ((cls === 'weather' || cls === 'sports') && !onTopicQueue.some(x => x.href === c.href)) {
+              onTopicQueue.push({ href: c.href, title: c.title, cls });
             }
           }
 
-          // 3) Scroll down to trigger infinite-scroll next batch ("往下滑刷新到底")
-          const beforeCount = (await scanAllFeedCards()).length;
+          // Scroll down to pull & mute the next batch all the way to the bottom
+          const beforeCount = postMuteCards.length;
           await page.evaluate(() => window.scrollBy({ top: 1150, behavior: 'smooth' })).catch(() => {});
-          await sleep(randInt(1600, 2600));
+          await sleep(randInt(1500, 2400));
           scrollsInPass++;
           stats.scrollSweeps++;
           const afterCount = (await scanAllFeedCards()).length;
@@ -423,6 +402,23 @@ async function main() {
             noNewCardsScrolls = 0;
           }
           prevTotalDomCards = Math.max(prevTotalDomCards, afterCount);
+        }
+
+        // PHASE 2: ONLY AFTER all off-vertical cards have been muted, deeply watch/read up to 2 matched ON-VERTICAL videos/articles to completion!
+        // (Strictly personal feed curation via full-completion watching & reading — NO automated/scripted third-party liking or commenting!)
+        for (const item of onTopicQueue) {
+          if (watchedInPass >= 2 || Date.now() >= deadlineMs - 20000) break;
+          if (seenUrls.has(item.href)) continue;
+          seenUrls.add(item.href);
+          const remainSec = Math.max(20, Math.floor((deadlineMs - Date.now()) / 1000));
+          const res = await consumeOnTopicItem(ctx, item.href, item.cls, Math.min(115, remainSec));
+          if (item.cls === 'weather') stats.watchedWeather++;
+          else stats.watchedSports++;
+          if (res.kind === 'video' && res.completed) stats.completedVideos++;
+          if (res.kind === 'article') stats.readArticles++;
+          if (stats.sampleWatched.length < 12) stats.sampleWatched.push(`[${item.cls}/${res.kind}] ${item.title.slice(0, 40)}`);
+          watchedInPass++;
+          await sleep(randInt(1200, 2400));
         }
 
         // 4) Between full-feed sweeps, actively reinforce vertical weather/sports interest by watching 1 targeted video/article to completion!

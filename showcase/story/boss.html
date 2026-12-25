@@ -153,15 +153,15 @@
           </div>
         </div>
         <div class="main-nav">
-          <button type="button" class="mnav-btn on" id="navOrdersBtn">🧾 实时订单审核</button>
-          <button type="button" class="mnav-btn" id="navMembersBtn">👥 实时会员名册</button>
+          <button type="button" class="mnav-btn on" id="navMembersBtn">👥 已注册账号名册</button>
+          <button type="button" class="mnav-btn" id="navOrdersBtn">🧾 订单号审核台</button>
           <button type="button" class="mnav-btn" id="navFbBtn">🔥 反馈与许愿</button>
         </div>
       </div>
     </header>
 
     <!-- 板块一：买家提交订单号实时审核台 -->
-    <main class="wrap" id="ordersSection">
+    <main class="wrap hidden" id="ordersSection">
       <div class="kpi-grid four">
         <div class="kpi"><strong id="kpiOrdUnverified" style="color:#B8741E;">0</strong><span>🟡 待核实新提交</span></div>
         <div class="kpi"><strong id="kpiOrdVerified" style="color:#1D6B42;">0</strong><span>✅ 已核实真单</span></div>
@@ -193,8 +193,8 @@
       </details>
     </main>
 
-    <!-- 板块二：实时会员 & 家庭名册 -->
-    <main class="wrap hidden" id="membersSection">
+    <!-- 板块二：实时会员 & 家庭名册（含全部已注册历史账号、注册时间与防误删删除权限） -->
+    <main class="wrap" id="membersSection">
       <div class="kpi-grid">
         <div class="kpi"><strong id="kpiOwners">0</strong><span>永久会员主账号</span></div>
         <div class="kpi"><strong id="kpiFamily">0</strong><span>已绑定共享设备（限6台/户）</span></div>
@@ -239,7 +239,7 @@
     let allOrders = [];
     let orderFilter = 'all';
     let maxFamilyLimit = 6;
-    let activeTab = 'orders';
+    let activeTab = 'members';
 
     const lockScreen = document.getElementById('lockScreen');
     const appShell = document.getElementById('appShell');
@@ -307,7 +307,7 @@
                 <button type="button" class="btn-outline ord-save-btn">${isBound ? '💾 保存备注' : '💾 修改保存'}</button>
                 ${isBound && !isBan ? `<button type="button" class="btn-ok ord-verify-btn">${isVer ? '取消核实' : '✅ 核实真单'}</button>` : ''}
                 ${isBound && o.boundInviteCode
-                  ? `<button type="button" class="${isBan ? 'btn-ok' : 'btn-danger'} ord-ban-btn">${isBan ? '恢复正常' : '🚫 虚假封号'}</button>`
+                  ? `<button type="button" class="${isBan ? 'btn-ok' : 'btn-danger'} ord-ban-btn">${isBan ? '恢复正常' : '🚫 虚假封号'}</button><button type="button" class="btn-danger ord-del-owner-btn">🗑️ 删除账号</button>`
                   : `<button type="button" class="btn-danger ord-del-btn">🗑️ 删除</button>`
                 }
               </div>
@@ -323,6 +323,7 @@
         const saveBtn = card.querySelector('.ord-save-btn');
         const verifyBtn = card.querySelector('.ord-verify-btn');
         const banBtn = card.querySelector('.ord-ban-btn');
+        const delOwnerBtn = card.querySelector('.ord-del-owner-btn');
         const delBtn = card.querySelector('.ord-del-btn');
         const rec = allOrders.find(x => x.orderId === oldOid);
 
@@ -378,6 +379,22 @@
           } catch { toast('网络异常，请重试'); banBtn.disabled = false; }
         });
 
+        delOwnerBtn?.addEventListener('click', async () => {
+          if (!rec || !rec.boundInviteCode) return;
+          if (!confirm(`确定删除吗？\n即将永久删除主账号「${rec.boundNickname || rec.boundInviteCode}」（${rec.boundMemberNo || ''}，订单号 ${rec.orderId}，注册时间 ${rec.boundAt || rec.createdAt || ''}）及其名下全部共享设备记录，删除后无法恢复！`)) return;
+          delOwnerBtn.disabled = true;
+          try {
+            const r = await fetch(API_BASE + '/api/members', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'admin_delete_owner', adminKey, inviteCode: rec.boundInviteCode })
+            });
+            const d = await r.json();
+            if (d.ok) { toast(d.message || '账号已永久删除'); await fetchAll(true); }
+            else { alert(d.message || '删除失败'); delOwnerBtn.disabled = false; }
+          } catch { toast('网络异常，请重试'); delOwnerBtn.disabled = false; }
+        });
+
         delBtn?.addEventListener('click', async () => {
           if (!confirm(`确定删除未使用的预录订单号「${oldOid}」吗？`)) return;
           delBtn.disabled = true;
@@ -421,9 +438,12 @@
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
             '<div>' +
               '<div class="m-nick">👑 ' + escHtml(o.nickname) + '</div>' +
-              '<div class="m-meta">开通时间：' + escHtml(o.createdAt) + ' · ' + escHtml(o.deviceType || '移动设备') + '</div>' +
+              '<div class="m-meta">注册时间：' + escHtml(o.createdAt) + ' · ' + escHtml(o.deviceType || '移动设备') + '</div>' +
             '</div>' +
-            '<button type="button" class="ban-btn" data-code="' + escHtml(o.inviteCode) + '" data-ban="' + (isBan ? '1' : '0') + '" data-nick="' + escHtml(o.nickname) + '" style="border:1px solid ' + (isBan ? '#74B586' : '#E5B3AC') + ';background:' + (isBan ? '#EEF8F1' : '#FFF4F2') + ';color:' + (isBan ? '#1D4536' : '#B83A2D') + ';border-radius:9px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">' + (isBan ? '恢复正常' : '封禁账号') + '</button>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
+              '<button type="button" class="ban-btn" data-code="' + escHtml(o.inviteCode) + '" data-ban="' + (isBan ? '1' : '0') + '" data-nick="' + escHtml(o.nickname) + '" style="border:1px solid ' + (isBan ? '#74B586' : '#E5CE9E') + ';background:' + (isBan ? '#EEF8F1' : '#FFF7E8') + ';color:' + (isBan ? '#1D4536' : '#8A5D1F') + ';border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">' + (isBan ? '恢复正常' : '封禁') + '</button>' +
+              '<button type="button" class="del-owner-btn" data-code="' + escHtml(o.inviteCode) + '" data-no="' + escHtml(o.memberNo) + '" data-nick="' + escHtml(o.nickname) + '" data-time="' + escHtml(o.createdAt) + '" style="border:1px solid #E5B3AC;background:#FFF4F2;color:#B83A2D;border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">🗑️ 删除账号</button>' +
+            '</div>' +
           '</div>' +
           '<div class="fam-box">' +
             '<div class="fam-title">👨‍👩‍👧‍👦 名下已绑定家人/设备（' + fam.length + ' / ' + maxFamilyLimit + ' 台）</div>' +
@@ -433,6 +453,27 @@
           '</div>' +
         '</div>';
       }).join('');
+
+      grid.querySelectorAll('.del-owner-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const code = btn.getAttribute('data-code');
+          const no = btn.getAttribute('data-no') || '';
+          const nick = btn.getAttribute('data-nick') || code;
+          const regTime = btn.getAttribute('data-time') || '';
+          if (!confirm(`确定删除吗？\n即将永久删除主账号「${nick}」（${no}，注册时间 ${regTime}）及其名下全部共享设备与订单绑定记录，删除后无法恢复！`)) return;
+          btn.disabled = true;
+          try {
+            const r = await fetch(API_BASE + '/api/members', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'admin_delete_owner', adminKey, inviteCode: code })
+            });
+            const d = await r.json();
+            if (d.ok) { toast(d.message || `已删除账号「${nick}」`); await fetchAll(true); }
+            else { alert(d.message || '删除失败'); btn.disabled = false; }
+          } catch { toast('网络异常，请重试'); btn.disabled = false; }
+        });
+      });
 
       grid.querySelectorAll('.ban-btn').forEach(btn => {
         btn.addEventListener('click', async () => {

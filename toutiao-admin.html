@@ -3984,7 +3984,7 @@
           ev.stopPropagation();
           var btn = $('btnRunSelfCheckNow');
           btn.disabled = true; btn.textContent = '⏳ 巡检中...';
-          callAdminAction('POST', '/selfcheck', { syncStats: true, autoRefill: true }, 'run_selfcheck', {}, '☁️ 已下发6环全链路自检指令，约20秒更新')
+          callAdminAction('POST', '/selfcheck', { syncStats: false, autoRefill: true }, 'run_selfcheck', {}, '☁️ 已下发6环全链路自检指令，约10秒更新')
             .then(function (r) { if (r.via === 'pc') showToast('✅ 6环全链路自检与红线自愈已完成'); })
             .catch(function () {})
             .finally(function () { btn.disabled = false; btn.textContent = '🔍 立即自检'; });

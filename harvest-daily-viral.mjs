@@ -1412,7 +1412,14 @@ async function main() {
       channel: 'chrome',
       headless: true,
       ignoreDefaultArgs: ['--enable-automation'],
-      args: ['--disable-blink-features=AutomationControlled'],
+      args: [
+        '--disable-blink-features=AutomationControlled',
+        '--disable-gpu',
+        '--disable-dev-shm-usage',
+        '--no-sandbox',
+        '--disable-extensions',
+        '--renderer-process-limit=2',
+      ],
     });
     const ctx = await browser.newContext({
       viewport: { width: 1440, height: 960 },
@@ -1549,20 +1556,26 @@ async function main() {
       await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 22000 }).catch(() => {});
       await page.waitForTimeout(1400);
 
-      // 1. Live Hot-Board top 28 domestic non-noise topics (parallel waves of 6)
+      // 1. Live Hot-Board top 28 domestic non-noise topics (parallel waves of 6, each fetch hard-capped at 7s!)
       const hotInfo = await page.evaluate(async () => {
         const noiseRe = /明星|娱乐|绯闻|离婚|出轨|电视剧|电影票房|综艺|游戏|手游|特朗普|美军|以军|航母|导弹|俄乌|以色列|伊朗|台海|高市|莎拉|维和|反腐|落马/;
         const tokens = [];
         const titles = [];
+        async function fetchTimed(u, ms = 7000) {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), ms);
+          try { return await fetch(u, { credentials: 'include', signal: ctrl.signal }); }
+          finally { clearTimeout(t); }
+        }
         try {
-          const r = await fetch('https://www.toutiao.com/hot-event/hot-board/?origin=toutiao_pc', { credentials: 'include' });
+          const r = await fetchTimed('https://www.toutiao.com/hot-event/hot-board/?origin=toutiao_pc', 7000);
           const j = await r.json();
           const hots = (j.data || []).filter(x => x.Title && x.Url && !noiseRe.test(x.Title)).slice(0, 28);
           for (let i = 0; i < hots.length; i += 6) {
             await Promise.all(hots.slice(i, i + 6).map(async (h) => {
               titles.push(h.Title);
               try {
-                const hr = await fetch(h.Url, { credentials: 'include' });
+                const hr = await fetchTimed(h.Url, 7000);
                 const html = await hr.text();
                 for (const m of html.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) tokens.push(m[1]);
               } catch {}
@@ -1589,7 +1602,7 @@ async function main() {
       const weatherArticleUrls = new Set();
       const weatherSearchToks = new Set();
       {
-        const sWorkers = await Promise.all([ctx.newPage(), ctx.newPage(), ctx.newPage()]);
+        const sWorkers = await Promise.all([ctx.newPage(), ctx.newPage()]);
         let qIdx = 0;
         await Promise.all(sWorkers.map(async (sp) => {
           sp.setDefaultTimeout(10000);
@@ -1656,11 +1669,14 @@ async function main() {
           const found = [];
           for (let i = 0; i < urls.length; i += 10) {
             await Promise.all(urls.slice(i, i + 10).map(async (u) => {
+              const ctrl = new AbortController();
+              const t = setTimeout(() => ctrl.abort(), 7000);
               try {
-                const r = await fetch(u, { credentials: 'include' });
+                const r = await fetch(u, { credentials: 'include', signal: ctrl.signal });
                 const html = await r.text();
                 for (const m of html.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) found.push(m[1]);
               } catch {}
+              finally { clearTimeout(t); }
             }));
           }
           return [...new Set(found)];
@@ -1897,11 +1913,11 @@ async function main() {
         ? Math.max(1, Math.min(20, parseInt(args['stories-per-slot'] || String(cfg.globalRules?.harvestStoriesPerSlot || perAccountTarget || 10), 10)))
         : perAccQuotas.reduce((s, x) => s + x.quota, 0);
 
-      // FAST 6-tab parallel real Playwright DOM extractor with hard per-URL 11s race timeout (never hangs!)
+      // FAST 2-tab low-RAM real Playwright DOM extractor with hard per-URL 11s race timeout (never crashes page file!)
       async function fetchArticleDetailsFast(cands, maxSuccess = 55) {
         const resMap = new Map();
         if (!cands.length) return resMap;
-        const workerCount = Math.min(6, cands.length);
+        const workerCount = Math.min(2, cands.length);
         const workers = await Promise.all(Array.from({ length: workerCount }, () => ctx.newPage()));
         let cursor = 0;
         let okCount = 0;
@@ -2179,14 +2195,22 @@ async function main() {
               for (const tk of sToks) if (isPermanentToken(tk) && !sportsTokenMap.has(tk)) sportsTokenMap.set(tk, 'sports_art');
             }
 
-            // Scan 60 pages of Sports Channel (3189398957) + pc_profile_article (pure articles!) of 220 personal sports authors!
+            // Scan 30 pages of Sports Channel (3189398957) + pc_profile_article of 120 personal sports authors (all with 7s abort timeout!)
             const spFeedItems = await page.evaluate(async (toks) => {
               const out = [];
-              let mb = 0;
-              for (let p = 0; p < 60; p++) {
+              async function fetchJsonTimed(u, ms = 7000) {
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), ms);
                 try {
-                  const r = await fetch(`https://www.toutiao.com/api/pc/list/feed?channel_id=3189398957&max_behot_time=${mb}&category=pc_profile_channel&aid=24&app_name=toutiao_web`, { credentials: 'include' });
-                  const j = await r.json().catch(() => null);
+                  const r = await fetch(u, { credentials: 'include', signal: ctrl.signal });
+                  return await r.json().catch(() => null);
+                } catch { return null; }
+                finally { clearTimeout(t); }
+              }
+              let mb = 0;
+              for (let p = 0; p < 30; p++) {
+                try {
+                  const j = await fetchJsonTimed(`https://www.toutiao.com/api/pc/list/feed?channel_id=3189398957&max_behot_time=${mb}&category=pc_profile_channel&aid=24&app_name=toutiao_web`, 7000);
                   if (!j || !Array.isArray(j.data) || !j.data.length) break;
                   for (const it of j.data) out.push(it);
                   const nb = Number(j.data[j.data.length - 1].behot_time || 0);
@@ -2197,16 +2221,13 @@ async function main() {
               }
               for (let i = 0; i < toks.length; i += 18) {
                 await Promise.all(toks.slice(i, i + 18).map(async (token) => {
-                  try {
-                    const r = await fetch(`https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, { credentials: 'include' });
-                    const j = await r.json().catch(() => null);
-                    if (j && Array.isArray(j.data)) for (const it of j.data.slice(0, 12)) out.push(it);
-                  } catch {}
+                  const j = await fetchJsonTimed(`https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, 7000);
+                  if (j && Array.isArray(j.data)) for (const it of j.data.slice(0, 12)) out.push(it);
                 }));
                 await new Promise(res => setTimeout(res, 35));
               }
               return out;
-            }, [...sportsTokenMap.keys()].slice(-220)).catch(() => []);
+            }, [...sportsTokenMap.keys()].slice(-120)).catch(() => []);
             for (const it of spFeedItems) ingest(it, 'sports_10k_viral');
 
             // Snowball ONLY verified personal-account sports creators with >= 5,000 true reads!
@@ -2323,7 +2344,7 @@ async function main() {
             const rotBase = Array.from({ length: 8 }, (_, k) => baseExtraQueriesFull[(qRot + k) % baseExtraQueriesFull.length]);
             const extraQueries = [...new Set([...learnedQueries, ...rotBase])].slice(0, 8);
             const extraToks = new Set();
-            const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage(), ctx.newPage()]);
+            const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage()]);
             let eqIdx = 0;
             await Promise.all(exWorkers.map(async (ep) => {
               ep.setDefaultTimeout(10000);
@@ -2359,16 +2380,19 @@ async function main() {
                 const out = [];
                 for (let i = 0; i < toks.length; i += 16) {
                   await Promise.all(toks.slice(i, i + 16).map(async (token) => {
+                    const ctrl = new AbortController();
+                    const t = setTimeout(() => ctrl.abort(), 7000);
                     try {
-                      const r = await fetch(`https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, { credentials: 'include' });
+                      const r = await fetch(`https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, { credentials: 'include', signal: ctrl.signal });
                       const j = await r.json().catch(() => null);
                       if (j && Array.isArray(j.data)) for (const it of j.data.slice(0, 14)) out.push(it);
                     } catch {}
+                    finally { clearTimeout(t); }
                   }));
                   await new Promise(res => setTimeout(res, 40));
                 }
                 return out;
-              }, [...extraToks].slice(0, 140)).catch(() => []);
+              }, [...extraToks].slice(0, 100)).catch(() => []);
               for (const it of exPosts) ingest(it, 'extra_vert_author');
               const saveToksEx = {};
               for (const [k, v] of [...tokenMap.entries()].slice(-480)) saveToksEx[k] = v;

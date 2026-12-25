@@ -420,7 +420,10 @@
         var hasSilent = Boolean(v.silentVideoUrl);
         var silentLanUrl = hasSilent ? ('http://10.10.1.6:3789/toutiao/' + v.silentVideoUrl) : '';
         var hdCover = v.hdCoverUrl || v.coverUrl || '';
+        var cov3x4 = v.cover3x4Url || '';
+        var cov4x3 = v.cover4x3Url || '';
         var coverLanUrl = hdCover ? ('http://10.10.1.6:3789/toutiao/' + hdCover) : '';
+        var shortTitle = v.shortTitle || '';
         var fullCopy = (v.publishDesc || '') + ((v.hashtags && v.hashtags.length) ? ('\n' + v.hashtags.join(' ')) : '');
         var quoteLines = (v.quotes || []).map(function (q) { return '• ' + q.head + '：' + q.body; }).join('\n');
         var prods = (v.recommendedProducts || []).join(' / ');
@@ -464,18 +467,32 @@
                 (canPlay ? '<a class="btn ' + (isLocal ? 'btn-emerald' : 'btn-outline') + '" href="' + escapeHtml(v.videoUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">' + (isLocal ? '🚀 极速下载配乐版 (' + v.sizeMb + 'MB)' : '📥 外网下载配乐版 (' + v.sizeMb + 'MB)') + '</a>' : '') +
                 (canPlay && hasSilent && !isLocal ? '<a class="btn btn-navy" href="' + escapeHtml(silentLanUrl) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '">🚀 局域网秒下无配乐版 (配热歌)</a>' : '') +
                 (canPlay && hasSilent ? '<a class="btn ' + (isLocal ? 'btn-navy' : 'btn-outline') + '"' + (isLocal ? ' style="flex:1 1 100%;"' : '') + ' href="' + escapeHtml(v.silentVideoUrl) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '">' + (isLocal ? '🔇 极速下载无配乐纯净版（去视频号配热歌 · ' + (v.silentSizeMb || v.sizeMb) + 'MB）' : '🔇 外网下载无配乐版 (' + (v.silentSizeMb || v.sizeMb) + 'MB)') + '</a>' : '') +
-                (hdCover && !isLocal ? '<a class="btn btn-soft" href="' + escapeHtml(coverLanUrl) + '" download="' + escapeHtml(v.videoId + '_专属高清封面.jpg') + '">🖼️ 局域网秒存高清封面</a>' : '') +
-                (hdCover ? '<a class="btn btn-soft" href="' + escapeHtml(hdCover) + '" download="' + escapeHtml(v.videoId + '_专属高清封面.jpg') + '" target="_blank">🖼️ ' + (isLocal ? '保存专属高清封面图 (设视频号封面)' : '外网保存高清封面图') + '</a>' : '') +
+                (cov3x4 ? '<a class="btn btn-primary" href="' + escapeHtml(cov3x4) + '" download="' + escapeHtml(v.videoId + '_3比4主页封面.jpg') + '" target="_blank">📱 保存 3:4 主页封面</a>' : '') +
+                (cov4x3 ? '<a class="btn btn-emerald" href="' + escapeHtml(cov4x3) + '" download="' + escapeHtml(v.videoId + '_4比3朋友圈封面.jpg') + '" target="_blank">🖼️ 保存 4:3 朋友圈封面</a>' : '') +
+                (!cov3x4 && hdCover && !isLocal ? '<a class="btn btn-soft" href="' + escapeHtml(coverLanUrl) + '" download="' + escapeHtml(v.videoId + '_专属高清封面.jpg') + '">🖼️ 局域网秒存高清封面</a>' : '') +
+                (!cov3x4 && hdCover ? '<a class="btn btn-soft" href="' + escapeHtml(hdCover) + '" download="' + escapeHtml(v.videoId + '_专属高清封面.jpg') + '" target="_blank">🖼️ ' + (isLocal ? '保存专属高清封面图 (设视频号封面)' : '外网保存高清封面图') + '</a>' : '') +
               '</div>' +
-              (hdCover ? '<details class="fold-details" style="width:100%;margin-top:8px;"><summary><span>🖼️ 展开高清专属封面（手机可长按直接存相册）</span><span>▾</span></summary><div style="margin-top:10px;text-align:center;"><img src="' + escapeHtml(hdCover) + '" alt="专属高清封面" style="width:100%;max-width:260px;border-radius:12px;border:1px solid #e5e7eb;box-shadow:0 4px 12px rgba(0,0,0,0.08);" /></div></details>' : '') +
+              ((cov3x4 || cov4x3)
+                ? '<details class="fold-details" open style="width:100%;margin-top:8px;"><summary><span>🖼️ 双比例原生高清封面（3:4 视频号主页 + 4:3 朋友圈分享 · 零裁切）</span><span>▾</span></summary><div style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:flex-start;">' +
+                    (cov3x4 ? '<div style="text-align:center;flex:1 1 180px;max-width:220px;"><div style="font-size:11px;font-weight:700;color:#0f766e;margin-bottom:5px;">📱 3:4 个人主页封面 (1080×1440)</div><a href="' + escapeHtml(cov3x4) + '" download="' + escapeHtml(v.videoId + '_3比4主页封面.jpg') + '" target="_blank"><img src="' + escapeHtml(cov3x4) + '" alt="3:4主页封面" style="width:100%;border-radius:10px;border:1px solid #e5e7eb;" /></a></div>' : '') +
+                    (cov4x3 ? '<div style="text-align:center;flex:1 1 220px;max-width:270px;"><div style="font-size:11px;font-weight:700;color:#1d4ed8;margin-bottom:5px;">🖼️ 4:3 朋友圈/聊天封面 (1440×1080)</div><a href="' + escapeHtml(cov4x3) + '" download="' + escapeHtml(v.videoId + '_4比3朋友圈封面.jpg') + '" target="_blank"><img src="' + escapeHtml(cov4x3) + '" alt="4:3朋友圈封面" style="width:100%;border-radius:10px;border:1px solid #e5e7eb;" /></a></div>' : '') +
+                  '</div></details>'
+                : (hdCover ? '<details class="fold-details" style="width:100%;margin-top:8px;"><summary><span>🖼️ 展开高清专属封面（手机可长按直接存相册）</span><span>▾</span></summary><div style="margin-top:10px;text-align:center;"><img src="' + escapeHtml(hdCover) + '" alt="专属高清封面" style="width:100%;max-width:260px;border-radius:12px;border:1px solid #e5e7eb;box-shadow:0 4px 12px rgba(0,0,0,0.08);" /></div></details>' : '')) +
             '</div>' +
           '</div>' +
 
           '<div class="card">' +
             '<div class="card-head">' +
-              '<span class="card-title">📋 一键复制发布文案与首评</span>' +
+              '<span class="card-title">📋 一键复制短标题、发布文案与首评</span>' +
               '<span class="wx-badge wx-badge-ok">🛡️ 零违禁词 · 零版权侵权</span>' +
             '</div>' +
+            (shortTitle ? (
+              '<div style="font-size:12px;font-weight:700;color:#b45309;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;">' +
+                '<span>🔥 视频号短标题（6-16字 · 直接粘贴进「短标题」框）：</span>' +
+                '<button id="copyShortBtn" type="button" class="btn btn-primary" style="flex:0 0 auto;padding:6px 12px;min-height:32px;font-size:12px;">⚡ 复制短标题</button>' +
+              '</div>' +
+              '<div class="copy-box copy-box-warm" style="font-weight:800;font-size:15px;color:#92400e;">' + escapeHtml(shortTitle) + '</div>'
+            ) : '') +
             '<div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;">' +
               '<span>视频号发布框描述 &amp; 话题标签：</span>' +
               '<button id="copyDescBtn" type="button" class="btn btn-navy" style="flex:0 0 auto;padding:6px 12px;min-height:32px;font-size:12px;">📋 复制文案+话题</button>' +
@@ -517,6 +534,7 @@
             '</div>' +
           '</div>';
 
+        if ($('copyShortBtn')) $('copyShortBtn').onclick = function () { copyText(shortTitle, '✅ 已复制视频号短标题'); };
         $('copyDescBtn').onclick = function () { copyText(fullCopy, '✅ 已复制视频描述 + 话题标签'); };
         $('copyCmtBtn').onclick = function () { copyText(v.pinnedComment || '', '✅ 已复制推荐置顶首评'); };
         $('saveBtn').onclick = function () {

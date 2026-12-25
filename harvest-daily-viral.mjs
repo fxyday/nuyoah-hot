@@ -1673,16 +1673,24 @@ async function main() {
         }
       }
 
-      // 2. Parallelized Firehose PC feeds: pc_profile_recommend (30p) + 14 pc_profile_channel numeric channels (8p each, waves of 5!)
+      // 2. Parallelized Firehose PC feeds: pc_profile_recommend + 14 pc_profile_channel numeric channels (each fetch hard-capped at 8s timeout!)
       const pcDump = await page.evaluate(async () => {
         const out = [];
+        async function fetchJsonTimed(u, ms = 8000) {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), ms);
+          try {
+            const r = await fetch(u, { credentials: 'include', signal: ctrl.signal });
+            return await r.json().catch(() => null);
+          } catch { return null; }
+          finally { clearTimeout(t); }
+        }
         async function pullChannel(ch, category, maxPages) {
           let maxBehot = 0;
           for (let p = 0; p < maxPages; p++) {
             try {
               const u = `https://www.toutiao.com/api/pc/list/feed?channel_id=${ch}&max_behot_time=${maxBehot}&category=${category}&aid=24&app_name=toutiao_web`;
-              const r = await fetch(u, { credentials: 'include' });
-              const j = await r.json().catch(() => null);
+              const j = await fetchJsonTimed(u, 8000);
               const list = (j && Array.isArray(j.data)) ? j.data : [];
               if (!list.length) break;
               for (const it of list) out.push({ ch, it });
@@ -1740,13 +1748,16 @@ async function main() {
         for (let i = 0; i < toks.length; i += 18) {
           const batch = toks.slice(i, i + 18);
           await Promise.all(batch.map(async (token) => {
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), 7000);
             try {
               const u = `https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`;
-              const r = await fetch(u, { credentials: 'include' });
+              const r = await fetch(u, { credentials: 'include', signal: ctrl.signal });
               const j = await r.json().catch(() => null);
               const list = (j && Array.isArray(j.data)) ? j.data : [];
               for (const it of list.slice(0, 20)) out.push(it);
             } catch {}
+            finally { clearTimeout(t); }
           }));
           await new Promise(res => setTimeout(res, 40));
         }

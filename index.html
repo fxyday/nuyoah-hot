@@ -2891,6 +2891,9 @@
         </div>
       </div>
 
+      <!-- Daily Expected-vs-Actual Positive Feedback Report + Urgent Single-Digit Hide & Circuit Breaker Board -->
+      <div id="dramaPositiveFeedbackBoard" style="margin-bottom:10px;"></div>
+
       <!-- Compact Nightly 1-Per-Day Single-Digit Low-View Hide Reminder (text-only, user hides manually) -->
       <div id="dramaNightlyHideBoard" style="margin-bottom:10px;"></div>
 
@@ -7621,6 +7624,91 @@
         };
       }
 
+      function renderDramaPositiveFeedbackBoard(report, cloudStatus, curAcc) {
+        var box = $('dramaPositiveFeedbackBoard');
+        if (!box) return;
+        if (!report || !Array.isArray(report.accounts) || !report.accounts.length) {
+          box.innerHTML = '';
+          return;
+        }
+        var curId = curAcc ? Number(curAcc.id || 1) : 1;
+        var accRep = null;
+        for (var i = 0; i < report.accounts.length; i++) {
+          if (Number(report.accounts[i].accountId) === curId) { accRep = report.accounts[i]; break; }
+        }
+        if (!accRep) accRep = report.accounts[0];
+
+        var urgentHtml = '';
+        var alerts = Array.isArray(report.urgentHideAlerts) ? report.urgentHideAlerts : [];
+        if (alerts.length > 0) {
+          var aLines = alerts.map(function (al) {
+            return '<div style="font-size:12px;color:#991b1b;line-height:1.5;">• <b>' + escapeHtml(al.nickname || '') + '</b>：立即隐藏 <b>《' + escapeHtml(al.dramaName || '') + '》</b>（' + Number(al.views || 0) + '播 · ' + escapeHtml(String(al.publishTime || '').slice(5, 16)) + '）— ' + escapeHtml(al.reason || '') + '</div>';
+          }).join('');
+          urgentHtml = '<div class="card" style="margin-bottom:8px;background:#fef2f2;border:1.5px solid #fca5a5;padding:10px 12px;">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">'
+            + '<b style="font-size:12.5px;color:#991b1b;">🚨 个位数低播紧急隐藏预警（单日最多1条防线 · 已触发发前强制复盘纠偏）</b>'
+            + '<span class="d-badge" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">' + (report.anyCircuitBreakerTripped ? '🛑 已触发精准度熔断' : ('紧急待隐 ' + alerts.length + ' 条')) + '</span>'
+            + '</div>'
+            + '<div style="display:flex;flex-direction:column;gap:4px;">' + aLines + '</div>'
+            + '</div>';
+        }
+
+        var sm = accRep.summary || {};
+        var ek = accRep.expectedKpis || {};
+        var df = accRep.defense || {};
+        var achPct = Number(sm.viewsAchievementPct || 0);
+        var achColor = achPct >= 100 ? '#15803d' : achPct >= 70 ? '#b45309' : '#b91c1c';
+        var momPct = Number(sm.momentumPct || 0);
+        var momTxt = (momPct >= 0 ? '+' : '') + momPct + '%';
+        var cloudBadge = cloudStatus && cloudStatus.lastRunAt
+          ? '<span class="d-badge d-badge-green">☁️ 云端24h巡检 ' + escapeHtml(String(cloudStatus.lastRunAt).slice(5, 16)) + '</span>'
+          : '<span class="d-badge d-badge-blue">🤖 自动正反馈闭环 · ' + escapeHtml(String(report.updatedAt || '').slice(5, 16)) + '</span>';
+
+        var copyLines = (accRep.copyFindings || []).length
+          ? accRep.copyFindings.map(function (t) { return '<div>• ' + escapeHtml(t) + '</div>'; }).join('')
+          : '<div style="color:#15803d;">✅ 标题与标签规范正常，无明显文案点击短板</div>';
+        var videoLines = (accRep.videoFindings || []).length
+          ? accRep.videoFindings.map(function (t) { return '<div>• ' + escapeHtml(t) + '</div>'; }).join('')
+          : '<div style="color:#15803d;">✅ 视频时长、垂直赛道与去重指纹健康</div>';
+        var actionLines = (accRep.nextActionPlan || []).map(function (t) {
+          return '<div style="font-size:11.5px;color:#1e3a8a;">• ' + escapeHtml(t) + '</div>';
+        }).join('');
+
+        var worksRows = (accRep.diagnosedWorks || []).slice(0, 5).map(function (dw) {
+          var vCol = dw.verdictCode === 'SINGLE_DIGIT_CRITICAL' ? '#b91c1c'
+            : dw.verdictCode === 'EXCEEDED_EXPECTATION' ? '#15803d'
+            : dw.verdictCode === 'ON_TRACK' ? '#0f766e' : '#b45309';
+          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:11.5px;">'
+            + '<div style="min-width:0;flex:1 1 180px;"><b>《' + escapeHtml(dw.dramaName || '') + '》</b> <span style="color:#64748b;">(' + escapeHtml(String(dw.publishTime || '').slice(5, 16)) + ')</span></div>'
+            + '<div style="white-space:nowrap;">播 <b>' + dFmtNum((dw.actual && dw.actual.views) || 0) + '</b> / 预期 ' + dFmtNum((dw.expected && dw.expected.views) || 0) + ' (' + Number((dw.achievement && dw.achievement.viewsPct) || 0) + '%) · 赞 ' + Number((dw.actual && dw.actual.likes) || 0) + ' (' + Number((dw.actual && dw.actual.likeRatePct) || 0) + '%)</div>'
+            + '<div style="color:' + vCol + ';font-weight:700;">' + escapeHtml(dw.verdictLabel || '') + '</div>'
+            + '</div>';
+        }).join('');
+
+        box.innerHTML = urgentHtml
+          + '<div class="card" style="margin-bottom:0;background:#ffffff;border:1.5px solid #cbd5e1;padding:10px 12px;">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'
+            + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'
+              + '<span class="card-title">📊 每日自动化正反馈复盘（' + escapeHtml(accRep.nickname || '') + ' · ' + escapeHtml(report.date || '') + '）</span>'
+              + cloudBadge
+            + '</div>'
+            + '<span class="d-badge ' + (df.circuitBreakerTripped ? 'd-badge-red' : df.mandatoryPrePublishReview ? 'd-badge-amber' : 'd-badge-green') + '">' + escapeHtml(df.statusLabel || '') + '</span>'
+          + '</div>'
+          + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;margin-bottom:8px;">'
+            + '<div style="padding:7px 9px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;"><div style="font-size:10.5px;color:#64748b;">近期均播 vs 预期</div><div style="font-size:14px;font-weight:800;color:' + achColor + ';">' + dFmtNum(sm.avgViews || 0) + ' / ' + dFmtNum(ek.expectedViews || 0) + '</div><div style="font-size:10.5px;color:#64748b;">达成率 ' + achPct + '%（下条+15%爬坡）</div></div>'
+            + '<div style="padding:7px 9px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;"><div style="font-size:10.5px;color:#64748b;">实际点赞率 vs 预期</div><div style="font-size:14px;font-weight:800;color:#0f172a;">' + Number(sm.avgLikeRatePct || 0) + '% / ' + Number(ek.expectedLikeRatePct || 1) + '%</div><div style="font-size:10.5px;color:#64748b;">近期共 ' + Number(sm.totalLikes || 0) + ' 赞</div></div>'
+            + '<div style="padding:7px 9px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;"><div style="font-size:10.5px;color:#64748b;">近3条 vs 前3条环比</div><div style="font-size:14px;font-weight:800;color:' + (momPct >= 0 ? '#15803d' : '#b91c1c') + ';">' + momTxt + '</div><div style="font-size:10.5px;color:#64748b;">' + dFmtNum(sm.recent3AvgViews || 0) + ' vs ' + dFmtNum(sm.prev3AvgViews || 0) + ' 播</div></div>'
+            + '<div style="padding:7px 9px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;"><div style="font-size:10.5px;color:#64748b;">今日个位数红线</div><div style="font-size:14px;font-weight:800;color:' + ((df.todaySingleDigitCount || 0) >= 2 ? '#b91c1c' : (df.todaySingleDigitCount || 0) === 1 ? '#b45309' : '#15803d') + ';">' + Number(df.todaySingleDigitCount || 0) + ' / 1 条</div><div style="font-size:10.5px;color:#64748b;">超1条自动熔断禁发</div></div>'
+          + '</div>'
+          + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px;margin-bottom:8px;">'
+            + '<div style="padding:7px 9px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;font-size:11.5px;line-height:1.5;"><b style="color:#92400e;">📝 文案/标题排查：</b>' + copyLines + '</div>'
+            + '<div style="padding:7px 9px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:11.5px;line-height:1.5;"><b style="color:#166534;">🎬 视频/画面/赛道排查：</b>' + videoLines + '</div>'
+          + '</div>'
+          + '<div style="padding:7px 9px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;margin-bottom:8px;line-height:1.55;"><b style="font-size:11.5px;color:#1e40af;">🚀 下条视频自动正反馈改进指令：</b>' + actionLines + '</div>'
+          + (worksRows ? '<div style="display:flex;flex-direction:column;gap:5px;">' + worksRows + '</div>' : '')
+          + '</div>';
+      }
+
       function renderDramaNightlyHideBoard(plan) {
         var box = $('dramaNightlyHideBoard');
         if (!box) return;
@@ -8183,6 +8271,7 @@
         var gate = bundle.trafficGate;
 
         renderDramaWarmupPanel(dramaData.warmup || null);
+        try { renderDramaPositiveFeedbackBoard(dramaData.positiveFeedbackReport || null, dramaData.cloudStatus || null, acc); } catch (e) { console.warn('positiveFeedback render warn:', e); }
         try { renderDramaNightlyHideBoard(dramaData.nightlyHidePlan || null); } catch (e) { console.warn('nightlyHide render warn:', e); }
         renderDramaBenchmarkPanel(dramaData.benchmarks || [], bundle.sprintDiagnosis || null, acc);
 

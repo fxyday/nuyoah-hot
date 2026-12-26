@@ -4,9 +4,84 @@
 // ============================================================
 
 window.CURATOR_DATA = {
-  updatedAt: "2026-12-24 08:30",
+  updatedAt: "2026-12-26 08:58",
   items: [
     // ---------- 最新 X 设计博主每日灵感（按日期倒序置顶，打开即见今日上新） ----------
+    {
+      id: "x-2026-12-26-01",
+      group: "x-designer",
+      date: "2026-12-26",
+      creator: "Anderson Mancini",
+      handle: "@Andersonmancini",
+      url: "https://andersonmancini.dev",
+      title: "Anderson Mancini：WebGPU 实时水波焦散与 Fresnel 全息材质",
+      image: null,
+      shaderType: "reflection-ripples",
+      swatches: ["#07142E", "#0EA5E9", "#A5F3FC", "#1E40AF", "#E0F2FE"],
+      philosophy: "用 RGB 三通道偏移焦散、TSL 环境挡雨反射与零重型后处理的 Fresnel 边缘扫光，让 3D 水面与玻璃透射在移动端也能折射出晶莹真实的光影流动。",
+      craft: "RGB 色散水波焦散 + WebGPU TSL 湿润地面反射 + 轻量自定义 Fresnel ShaderMaterial。",
+      application: "《海风灯塔》海面焦散光斑、《深海琉璃蓝》波光倒影与《纸上雨夜书店》湿润石板倒影。"
+    },
+    {
+      id: "x-2026-12-26-02",
+      group: "x-designer",
+      date: "2026-12-26",
+      creator: "Ksenia Kondrashova",
+      handle: "@uuuuuulala",
+      url: "https://ksenia-k.com",
+      title: "Ksenia Kondrashova：三维纸盒关节折叠与交互式 GLSL 着色器",
+      image: null,
+      shaderType: "dawn-beams",
+      swatches: ["#1D1812", "#FFD93D", "#E69F24", "#FFF7D6", "#38A169"],
+      philosophy: "按真实压痕折线构建父子铰链骨骼层级（Pivot Hierarchy），配合几何体合并与纸面受光着色器，让 3D 纸盒与对折卡在逐片开合过程中 100% 零穿模。",
+      craft: "多级 Pivot 轴心先后折合 + mergeBufferGeometries 性能优化 + GLSL 纸面质感。",
+      application: "《天地盖礼盒》防穿模丝带开合、350g 薄纸对折卡展开序章与《纸上花园》折页物理。"
+    },
+    {
+      id: "x-2026-12-26-03",
+      group: "x-designer",
+      date: "2026-12-26",
+      creator: "Jesse Zhou",
+      handle: "@Jessezhouu",
+      url: "https://jesse-zhou.com",
+      title: "Jesse Zhou：Blender 光影烘焙与微缩摊位 60fps 工程范式",
+      image: null,
+      shaderType: "afterglow-embers",
+      swatches: ["#261E1B", "#E94E1B", "#FFB91E", "#5C9CE6", "#D9468F"],
+      philosophy: "把厚重的光追柔影与环境光遮蔽预烘焙到贴图中承载高密度微缩道具，再叠加以极轻量实时 GLSL 蒸汽、灯牌与局部 Bloom 辉光，实现手机端稳跑 60fps 的烟火气立体场景。",
+      craft: "Blender 离线光影烘焙 + 静态底图/实时微光分层 + 点击推镜靶点交互导览。",
+      application: "《月光烘焙屋》暖灯烘焙质感、《深夜小面摊》热汤蒸汽粒子与高密度微缩小物提速。"
+    },
+    {
+      id: "x-2026-12-26-04",
+      group: "x-designer",
+      date: "2026-12-26",
+      creator: "Gavin Nelson",
+      handle: "@gavinmn",
+      url: "https://nelson.co",
+      title: "Gavin Nelson：非物理偏置折射玻璃与高对比微物触感",
+      image: null,
+      shaderType: "twilight-depth",
+      swatches: ["#181C3A", "#FF7A1A", "#FFE57F", "#F6B7C6", "#FFFDF5"],
+      philosophy: "刻意跳出盲从写实物理的参数误区，用偏置折射率与边缘粗糙度调出锋利晶莹的玻璃受光脊线，并把缝线皮革、倒角金属的微距光影揉进空间视差交互。",
+      craft: "非物理 IOR 玻璃高对比边缘轮廓 + 皮革/阳极氧化金属微距材质 + 空间视差切换。",
+      application: "《婚礼玻璃花房》晶莹拱顶边缘光、精装书脊铜牌倒角与《拾光收纳》木盒扣件触感。"
+    },
+    {
+      id: "x-2026-12-26-05",
+      group: "x-designer",
+      date: "2026-12-26",
+      creator: "Shu Ding",
+      handle: "@shuding_",
+      url: "https://shud.in",
+      title: "Shu Ding：COBE 5KB 纯着色器斐波那契球面点阵与克制排印",
+      image: null,
+      shaderType: "roaming-flow",
+      swatches: ["#061824", "#3EF0D0", "#0BC5EA", "#FFD166", "#EF476F"],
+      philosophy: "不用成千上万个几何顶点拖垮页面，直接在不到 5KB 的片元着色器里用球面斐波那契映射算出无极点畸变的均匀光点阵，在极致轻量下守住画册般的排版呼吸。",
+      craft: "Spherical Fibonacci Lattice 纯着色器星尘映射 + 零冗余出版级排版定力。",
+      application: "《雪夜地球仪》《星空许愿球》丝滑星尘点阵与《秘境青碧》微信秒开轻量粒子背景。"
+    },
     {
       id: "x-2026-12-24-01",
       group: "x-designer",

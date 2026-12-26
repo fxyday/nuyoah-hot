@@ -3,271 +3,324 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>森系书屋与观雪双肥喵 · 0到1商业变现全套套装实机预览 (4K动态 + iPad胡桃木书架图标套装)</title>
+  <title>Boho Green · 莫兰迪晨雾冷杉极简桌面套装 (iPad + 手机满屏适配 + 电脑4K微雾动态)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235A6554'/%3E%3Cpath d='M16 25V9M16 22c-5-.4-7-4-6-8 1.2.7 3.2 1.3 4 .5-.6-1.3-3.2-2.4-2.4-5 1.4-1 2.8-1.4 4.4-1.4s3 .4 4.4 1.4c.8 2.6-1.8 3.7-2.4 5 .8.8 2.8.2 4-.5 1 4-1 7.6-6 8z' fill='none' stroke='%23F8F9F6' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
+    @font-face {
+      font-family: "Sacramento";
+      src: url("./sacramento.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
     :root {
-      --bg-dark: #141814;
-      --olive: #536648;
-      --walnut: #3E281B;
-      --oat: #F3ECE1;
-      --gold: #DFB76C;
+      --studio-bg: #DCDFD9;
+      --sage-1: #5A6554; /* Deep Pine Sage */
+      --sage-2: #818A7B; /* Muted Moss Sage */
+      --sage-3: #A7AFA1; /* Soft Eucalyptus */
+      --sage-4: #C5CBC0; /* Mist Pebble */
+      --ink-dark: #2C312A;
+      --ink-muted: #656D62;
+      --line-white: #F8F9F6;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, #252E23 0%, #111511 78%);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
-      color: #F6F2E9;
+      background: linear-gradient(160deg, #E3E6E0 0%, #D3D8CF 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+      color: var(--ink-dark);
       user-select: none;
     }
-    .serif { font-family: Georgia, "Songti SC", "Noto Serif SC", serif; }
+    .serif { font-family: "Cormorant Garamond", Georgia, "Songti SC", serif; }
+    .script { font-family: "Sacramento", "Snell Roundhand", "Segoe Script", "Bradley Hand", cursive; }
     .num { font-variant-numeric: tabular-nums; }
 
-    /* 顶部轻盈导航栏 */
+    /* 顶部极简浅雾玻璃导航栏（零黑底厚重感，与图 2 SanArtStudioo 浅灰绿展台浑然一体） */
     .topbar {
-      position: fixed; top: 12px; left: 16px; right: 16px; z-index: 35;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      position: fixed; top: 12px; left: 14px; right: 14px; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
       pointer-events: none;
+      transition: opacity 0.28s var(--ease);
     }
+    body.immersive .topbar,
+    body.immersive .dock-wrap { opacity: 0; pointer-events: none; }
     .top-left, .top-right {
-      pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap;
     }
-    .glass-pill {
-      background: rgba(20, 24, 19, 0.72);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border-radius: 999px; padding: 7px 14px;
-      box-shadow: inset 0 0 0 1px rgba(243, 236, 225, 0.16), 0 8px 24px rgba(0,0,0,0.35);
-      color: #F6F2E9; font-size: 12px; font-weight: 600; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 7px; cursor: pointer; border: none;
+    .pill {
+      background: rgba(250, 251, 249, 0.82);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-radius: 999px; padding: 6px 13px;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 0 0 1px rgba(60, 70, 56, 0.10), 0 6px 18px rgba(45, 54, 42, 0.06);
+      color: var(--ink-dark); font-size: 12px; font-weight: 500; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none;
       transition: transform 0.16s var(--ease), background 0.2s var(--ease);
     }
-    .glass-pill:hover { background: rgba(34, 42, 32, 0.85); }
-    .glass-pill:active { transform: scale(0.97); }
-    .glass-pill.gold-outline {
-      box-shadow: inset 0 0 0 1.2px rgba(223, 183, 108, 0.65), 0 8px 24px rgba(0,0,0,0.35);
-      color: #F8DDA4;
-    }
-    .tag-gold {
-      font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 1.4px;
-      color: var(--gold); font-weight: 700;
-    }
+    .pill:hover { background: rgba(255, 255, 255, 0.95); }
+    .pill:active { transform: scale(0.97); }
+    .pill.sage { background: var(--sage-1); color: #F8F9F6; }
 
-    /* 中央主舞台 */
+    .exit-immersive {
+      position: fixed; top: 14px; right: 14px; z-index: 55; display: none;
+    }
+    body.immersive .exit-immersive { display: inline-flex; opacity: 0.65; }
+
+    /* 主舞台：电脑端展示极简黑边真机样机 + Apple Pencil 投影；真手机访问时支持 100% 满屏无黑边适配！ */
     .stage-wrap {
       position: fixed; inset: 0;
       display: flex; align-items: center; justify-content: center;
-      padding: 58px 18px 82px;
+      padding: 54px 20px 76px;
     }
-    .device-shell {
-      position: relative;
-      overflow: hidden;
-      background: #1A2019;
-      border-radius: 22px;
-      box-shadow:
-        0 0 0 2px rgba(243, 236, 225, 0.15),
-        0 0 0 8px rgba(18, 20, 17, 0.92),
-        0 28px 80px rgba(0, 0, 0, 0.68);
-      transition: width 0.38s var(--ease), height 0.38s var(--ease), border-radius 0.38s var(--ease);
-    }
-    #liveCanvas {
-      width: 100%; height: 100%; display: block;
+    body.immersive .stage-wrap,
+    body.is-mobile-full .stage-wrap {
+      padding: 0 !important;
     }
 
-    /* iPadOS 书架摆图标与小组件真实上机叠层（仅在 iPad 模式且开启模拟时显示） */
-    .ipad-homescreen {
-      position: absolute; inset: 0; z-index: 8;
+    .device-bezel {
+      position: relative;
+      background: #141614;
+      padding: 14px;
+      border-radius: 28px;
+      box-shadow:
+        0 0 0 1.5px rgba(255, 255, 255, 0.28),
+        0 26px 65px rgba(36, 44, 34, 0.22),
+        0 8px 20px rgba(36, 44, 34, 0.10);
+      transition: width 0.35s var(--ease), height 0.35s var(--ease), padding 0.3s var(--ease), border-radius 0.3s var(--ease);
+    }
+    .screen-inner {
+      position: relative; width: 100%; height: 100%;
+      overflow: hidden; border-radius: 16px; background: #F5F6F3;
+    }
+    body.immersive .device-bezel,
+    body.is-mobile-full .device-bezel {
+      width: 100vw !important; height: 100dvh !important;
+      padding: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    }
+    body.immersive .screen-inner,
+    body.is-mobile-full .screen-inner {
+      border-radius: 0 !important;
+    }
+
+    #mistCanvas { width: 100%; height: 100%; display: block; }
+
+    /* ==================== 图 2 1:1 极简 Boho Green iPadOS 桌面层 ==================== */
+    .ipad-ui {
+      position: absolute; inset: 0; z-index: 6;
       display: none; flex-direction: column; justify-content: space-between;
+      padding: 2.2% 4.2% 2.4%;
       pointer-events: none;
     }
-    .ipad-homescreen.show { display: flex; }
-    .ipad-statusbar {
+    .ipad-ui.show { display: flex; }
+
+    .ios-statusbar {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 18px 0; font-size: 11px; font-weight: 600;
-      color: rgba(250, 246, 238, 0.9); text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      font-size: 10.5px; font-weight: 500; color: #3A4038; opacity: 0.78;
+      padding: 0 2px;
     }
 
-    /* 精确对齐 4 层胡桃木书架隔板的图标网格区 */
-    .shelf-overlay {
-      position: absolute;
-      left: 21.8%; right: 22.0%;
-      top: 10.5%; bottom: 8.5%;
+    /* 图 2 经典左组件 + 右 6×4 四色阶莫兰迪图标网格 */
+    .ipad-main-grid {
+      flex: 1;
       display: grid;
-      grid-template-rows: 1fr 1fr 1fr 1fr;
+      grid-template-columns: 27.5% 1fr;
+      gap: 4.5%;
+      align-items: start;
+      padding-top: 2.2%;
     }
-    .shelf-row {
-      display: flex; align-items: flex-end; justify-content: space-around;
-      padding-bottom: 1.8%;
-      gap: 6px;
+    .ipad-left-col {
+      display: flex; flex-direction: column; gap: clamp(10px, 1.9vh, 18px);
+    }
+    .ipad-clock-block { padding: 2px 2px 4px; }
+    .ipad-clock-time {
+      font-size: clamp(26px, 4.4vh, 40px); font-weight: 300; letter-spacing: -0.8px;
+      color: #262B24; line-height: 1.05;
+    }
+    .ipad-clock-date {
+      font-size: clamp(10px, 1.45vh, 12.5px); font-weight: 400; color: #4E564B; margin-top: 2px;
     }
 
-    /* 压纹布面 + 烫金细边 App 图标（拒绝呆板纯色块！） */
-    .app-item {
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    .small-widgets-pair {
+      display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.5vh, 14px);
+    }
+    .boho-widget-sq {
+      aspect-ratio: 1 / 1;
+      border-radius: 20%;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16%;
+      box-shadow: 0 4px 14px rgba(45, 54, 42, 0.06);
+    }
+    .boho-widget-sq svg {
+      width: 100%; height: 100%; stroke: var(--line-white);
+      stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; fill: none;
+    }
+    .boho-widget-wide {
+      aspect-ratio: 2.12 / 1;
+      border-radius: 18px;
+      background: var(--sage-1);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 10px 14px;
+      box-shadow: 0 6px 18px rgba(45, 54, 42, 0.09);
+      text-align: center;
+    }
+    .quote-line {
+      color: var(--line-white);
+      font-size: clamp(18px, 3.2vh, 30px);
+      line-height: 1.08;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+    }
+
+    /* 右侧 6列×4行 平涂哑光莫兰迪四色混搭图标（零浮雕、零缝线、零阴影杂音！） */
+    .ipad-apps-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      row-gap: clamp(10px, 2.2vh, 20px);
+      column-gap: clamp(8px, 1.6vw, 18px);
+      padding-top: 4px;
+    }
+    .boho-app {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
       pointer-events: auto; cursor: pointer;
       transition: transform 0.18s var(--ease);
     }
-    .app-item:hover { transform: translateY(-3px) scale(1.04); }
-    .app-squircle {
-      width: clamp(34px, 5.1vh, 52px);
-      height: clamp(34px, 5.1vh, 52px);
-      border-radius: 23%;
+    .boho-app:hover { transform: translateY(-2px); }
+    .boho-squircle {
+      width: clamp(32px, 5.2vh, 50px);
+      height: clamp(32px, 5.2vh, 50px);
+      border-radius: 22.5%;
       display: flex; align-items: center; justify-content: center;
-      position: relative;
-      box-shadow:
-        0 6px 12px rgba(18, 12, 6, 0.48),
-        inset 0 1px 1px rgba(255, 250, 238, 0.35),
-        inset 0 -2px 3px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 3px 10px rgba(40, 48, 38, 0.07);
     }
-    .app-squircle::after {
-      content: ""; position: absolute; inset: 3px;
-      border-radius: 19%;
-      border: 1px solid rgba(245, 228, 192, 0.32);
+    .boho-squircle svg {
+      width: 50%; height: 50%;
+      stroke: var(--line-white); stroke-width: 1.4;
+      stroke-linecap: round; stroke-linejoin: round; fill: none;
+    }
+    .boho-app-name {
+      font-size: clamp(8.5px, 1.08vh, 10.5px);
+      color: #384036; font-weight: 400; letter-spacing: 0.1px;
+      white-space: nowrap;
+    }
+
+    /* 底部半透明磨砂植物单线画 Dock（1:1 复刻图 2 底部 4 枚植物/弯月/手捧嫩芽 Dock） */
+    .ipad-dock-wrap { display: flex; justify-content: center; padding-top: 4px; }
+    .ipad-dock {
+      display: inline-flex; align-items: center; gap: clamp(10px, 1.6vw, 16px);
+      padding: clamp(6px, 1vh, 10px) clamp(12px, 1.8vw, 18px);
+      border-radius: 22px;
+      background: rgba(216, 222, 213, 0.44);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.36);
+    }
+
+    /* ==================== 手机 9:19.5 原生满屏适配 UI（锁屏 + 主屏双视图） ==================== */
+    .mobile-ui {
+      position: absolute; inset: 0; z-index: 6;
+      display: none; flex-direction: column; justify-content: space-between;
+      padding: 6.5% 6.5% 4.5%;
       pointer-events: none;
     }
-    .app-squircle svg {
-      width: 54%; height: 54%;
-      stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; fill: none;
+    .mobile-ui.show { display: flex; }
+
+    /* 手机视图 A：极简晨雾锁屏（深灰绿纤细高级锁屏时钟，置于黄金上三分之一晨雾留白区） */
+    .m-lock-view {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding-top: 8.5%;
+      margin-bottom: auto;
     }
-    .app-label {
-      font-size: clamp(8.5px, 1.15vh, 10.5px); font-weight: 600;
-      color: #FAF5EA; text-shadow: 0 1px 4px rgba(12, 8, 4, 0.92);
-      letter-spacing: 0.2px;
+    .m-lock-date { font-size: 13px; font-weight: 500; color: #4E584B; letter-spacing: 0.4px; }
+    .m-lock-clock {
+      font-size: clamp(54px, 9.5vh, 76px); font-weight: 300; letter-spacing: -2px;
+      color: #363E34; line-height: 1.02; margin-top: 3px;
     }
 
-    /* 三套可售卖主题图标配色实时切换 */
-    .ipad-homescreen[data-ipal="olive"] .app-squircle {
-      background: linear-gradient(155deg, #5B704F 0%, #44563B 100%);
+    /* 真机手机满屏打开且未隐藏上下悬浮栏时，自动避让上下栏安全边距，100% 不遮挡状态栏与底部 Dock */
+    body.is-mobile-full:not(.immersive) .mobile-ui {
+      padding: 56px 20px 124px;
     }
-    .ipad-homescreen[data-ipal="olive"] .app-squircle svg { stroke: #F7EFE0; }
+    body.is-mobile-full.immersive .mobile-ui {
+      padding: 24px 20px 26px;
+    }
 
-    .ipad-homescreen[data-ipal="oat"] .app-squircle {
-      background: linear-gradient(155deg, #F6F0E4 0%, #E3D7C3 100%);
+    /* 手机视图 B：手机主屏 Boho Green 组件 + 4列图标排版 */
+    .m-home-view {
+      display: none; flex-direction: column; gap: clamp(12px, 2vh, 18px); flex: 1; padding-top: 4%;
     }
-    .ipad-homescreen[data-ipal="oat"] .app-squircle::after { border-color: rgba(78, 52, 34, 0.22); }
-    .ipad-homescreen[data-ipal="oat"] .app-squircle svg { stroke: #4A3321; }
+    .mobile-ui.home-mode .m-lock-view { display: none; }
+    .mobile-ui.home-mode .m-home-view { display: flex; }
 
-    .ipad-homescreen[data-ipal="walnut"] .app-squircle {
-      background: linear-gradient(155deg, #4F3524 0%, #352115 100%);
+    .m-top-widgets {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
     }
-    .ipad-homescreen[data-ipal="walnut"] .app-squircle::after { border-color: rgba(235, 195, 125, 0.42); }
-    .ipad-homescreen[data-ipal="walnut"] .app-squircle svg { stroke: #F0CB85; }
+    .m-apps-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      row-gap: clamp(12px, 2.1vh, 18px); column-gap: 10px;
+      margin-top: 2px;
+    }
+    .m-home-bar {
+      width: 108px; height: 4px; border-radius: 99px;
+      background: rgba(245, 247, 243, 0.80); margin: 0 auto;
+    }
 
-    /* 架上治愈小组件卡片（月历卡 & 熟睡双喵画框卡） */
-    .shelf-widget {
-      height: clamp(46px, 7.6vh, 76px);
-      width: clamp(98px, 16vh, 162px);
-      border-radius: 13px;
-      overflow: hidden;
-      position: relative;
-      background: #F6F0E4;
-      color: #3D2B1D;
-      box-shadow: 0 7px 16px rgba(15, 10, 5, 0.52), inset 0 0 0 1px rgba(255,255,255,0.55);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 6px 10px;
-      pointer-events: auto;
-    }
-    .w-cal-left small {
-      display: block; font-family: Georgia, serif; font-size: 8.5px;
-      letter-spacing: 1.2px; color: #536648; font-weight: 700;
-    }
-    .w-cal-left strong {
-      font-family: Georgia, serif; font-size: clamp(16px, 2.6vh, 24px); line-height: 1.05; color: #2E2016;
-    }
-    .w-cal-right {
-      font-size: 8.5px; line-height: 1.35; color: #6B5847; text-align: right; font-family: Georgia, serif;
-    }
-    .shelf-widget.art-widget { padding: 0; }
-    .shelf-widget.art-widget canvas { width: 100%; height: 100%; display: block; }
-
-    /* iPhone 锁屏时间预览叠层 */
-    .iphone-lock {
-      position: absolute; inset: 0; z-index: 8; pointer-events: none;
-      display: none; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: 36px 16px 14px;
-      color: rgba(252, 249, 242, 0.94);
-      text-shadow: 0 4px 22px rgba(8, 14, 28, 0.55);
-    }
-    .iphone-lock.show { display: flex; }
-    .ip-date { font-size: 12.5px; font-weight: 600; letter-spacing: 0.6px; text-align: center; opacity: 0.9; }
-    .ip-clock { font-size: clamp(44px, 7.6vh, 66px); font-weight: 700; letter-spacing: -1.5px; line-height: 1.02; }
-    .ip-bar { width: 104px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.78); }
-
-    /* 底部单行紧凑总控台 */
+    /* 底部极简胶囊切换栏 */
     .dock-wrap {
-      position: fixed; left: 12px; right: 12px; bottom: 13px; z-index: 35;
+      position: fixed; left: 10px; right: 10px; bottom: 12px; z-index: 40;
       display: flex; justify-content: center; pointer-events: none;
+      transition: opacity 0.28s var(--ease);
     }
-    .dock {
+    .ctrl-dock {
       pointer-events: auto;
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
-      padding: 7px 11px; border-radius: 16px;
-      background: rgba(18, 22, 18, 0.80);
-      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      box-shadow: inset 0 0 0 1px rgba(243, 236, 225, 0.16), 0 16px 42px rgba(0,0,0,0.52);
-      max-width: 1180px;
+      padding: 6px 10px; border-radius: 16px;
+      background: rgba(250, 251, 249, 0.90);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 0 0 1px rgba(60, 70, 56, 0.11), 0 14px 36px rgba(36, 44, 34, 0.14);
+      max-width: 1240px;
     }
-    .seg-group {
-      display: inline-flex; align-items: center; gap: 3px;
-      background: rgba(255, 255, 255, 0.07); padding: 3px; border-radius: 11px;
+    .seg {
+      display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; justify-content: center;
+      background: rgba(84, 96, 78, 0.08); padding: 3px; border-radius: 11px;
     }
-    .seg-btn {
-      border: none; background: transparent; color: rgba(246, 242, 233, 0.76);
-      font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 8px;
+    .seg button {
+      border: none; background: transparent; color: var(--ink-muted);
+      font-size: 11.5px; font-weight: 500; padding: 5px 9px; border-radius: 8px;
       cursor: pointer; white-space: nowrap; transition: all 0.16s var(--ease);
     }
-    .seg-btn.active { background: #F3ECE1; color: #241A12; box-shadow: 0 2px 8px rgba(0,0,0,0.28); }
-    .act-btn {
-      border: none; border-radius: 10px; padding: 6px 12px;
-      font-size: 11.8px; font-weight: 700; cursor: pointer; white-space: nowrap;
-      background: linear-gradient(135deg, #EED08E 0%, #C79345 100%); color: #1F160C;
+    .seg button.active {
+      background: var(--sage-1); color: #F8F9F6; font-weight: 600;
+      box-shadow: 0 2px 6px rgba(45, 54, 42, 0.18);
+    }
+    .dl-btn {
+      border: none; border-radius: 10px; padding: 6px 11px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      background: #2C312A; color: #F8F9F6;
       transition: transform 0.16s var(--ease);
     }
-    .act-btn.ghost {
-      background: rgba(255, 255, 255, 0.10); color: #F6F2E9; font-weight: 600;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14);
+    .dl-btn.soft {
+      background: rgba(84, 96, 78, 0.11); color: var(--ink-dark);
     }
-    .act-btn:active { transform: scale(0.96); }
+    .dl-btn:active { transform: scale(0.96); }
 
-    /* 全套变现成品包总览弹窗（展示 90 图标 + 16 组件 + 上架文案一键复制） */
-    .modal-mask {
-      position: fixed; inset: 0; z-index: 80;
-      background: rgba(10, 13, 10, 0.78); backdrop-filter: blur(12px);
-      display: none; align-items: center; justify-content: center; padding: 16px;
+    .m-short { display: none; }
+    @media (max-width: 640px) {
+      .topbar { top: 8px; left: 8px; right: 8px; flex-wrap: nowrap; }
+      .brand-sub { display: none; }
+      .m-full { display: none; }
+      .m-short { display: inline; }
+      .pill { font-size: 11px; padding: 5px 9px; }
+      .dock-wrap { left: 8px; right: 8px; bottom: 8px; }
+      .ctrl-dock { padding: 6px; gap: 5px; width: 100%; }
+      #deviceSeg { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
+      .seg button { font-size: 10.5px; padding: 5px 4px; text-align: center; }
+      .dl-btn { font-size: 10.8px; padding: 5px 9px; }
     }
-    .modal-mask.show { display: flex; }
-    .kit-modal {
-      width: 100%; max-width: 860px; max-height: 88vh; overflow-y: auto;
-      background: #FAF8F3; color: #1E1A16; border-radius: 22px; padding: 22px;
-      box-shadow: 0 28px 80px rgba(0,0,0,0.6); line-height: 1.62;
-    }
-    .kit-head {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
-      padding-bottom: 12px; margin-bottom: 14px;
-      box-shadow: inset 0 -1px 0 rgba(30,26,22,0.09);
-    }
-    .kit-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
-    }
-    @media (max-width: 680px) { .kit-grid { grid-template-columns: 1fr; } }
-    .kit-box {
-      background: #FFFFFF; border-radius: 14px; padding: 13px 15px;
-      box-shadow: 0 0 0 1px rgba(30,26,22,0.07), 0 4px 14px rgba(30,26,22,0.04);
-      font-size: 12.4px; color: #4E453C;
-    }
-    .kit-box strong { color: #1E1A16; display: block; font-size: 14px; margin-bottom: 4px; }
-    .copy-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .dark-btn {
-      border: none; border-radius: 10px; padding: 8px 13px;
-      background: #1E1A16; color: #FFF; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .dark-btn.olive { background: #4C5E42; }
 
     .toast {
-      position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
-      z-index: 95; background: #FAF8F3; color: #1E1A16;
-      padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.4); display: none; white-space: nowrap;
+      position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
+      z-index: 95; background: #2C312A; color: #F8F9F6;
+      padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.18); display: none; white-space: nowrap;
     }
     .toast.show { display: block; }
   </style>
@@ -275,641 +328,477 @@
 <body>
   <header class="topbar">
     <div class="top-left">
-      <a class="glass-pill" href="./index.html">← 返回 AI动态精美壁纸</a>
-      <div class="glass-pill" style="cursor:default;">
-        <span class="tag-gold">CRAFT V2 · 0-TO-1 BUNDLE</span>
-        <span class="serif">森系橄榄书屋与观雪双肥喵 · 全套售卖成品实测</span>
-      </div>
+      <a class="pill" href="./index.html">← <span class="m-full">返回列表</span><span class="m-short">返回</span></a>
+      <span class="pill" style="cursor:default;">
+        <strong class="serif" style="font-size:13.5px;letter-spacing:0.5px;">Boho Green</strong>
+        <span class="brand-sub" style="color:var(--ink-muted);font-size:11px;">莫兰迪晨雾冷杉极简套装 (对标图2)</span>
+      </span>
     </div>
     <div class="top-right">
-      <button type="button" class="glass-pill" id="toggleOverlayBtn">上机图标/锁屏预览：开</button>
-      <button type="button" class="glass-pill" id="toggleSoundBtn">壁炉落雪白噪音：关</button>
-      <button type="button" class="glass-pill gold-outline" id="openKitModalBtn">0到1售卖包清单 &amp; 复制上架文案</button>
+      <button type="button" class="pill" id="toggleIconsBtn">图标组件：开</button>
+      <button type="button" class="pill" id="fullScreenBtn"><span class="m-full">真机无边框满屏</span><span class="m-short">纯净满屏</span></button>
     </div>
   </header>
 
+  <button type="button" class="pill sage exit-immersive" id="exitImmersiveBtn">退出满屏预览</button>
   <div class="toast" id="toast"></div>
 
   <main class="stage-wrap" id="stageWrap">
-    <div class="device-shell" id="deviceShell">
-      <canvas id="liveCanvas"></canvas>
+    <div class="device-bezel" id="deviceBezel">
+      <div class="screen-inner" id="screenInner">
+        <canvas id="mistCanvas"></canvas>
 
-      <!-- iPad 胡桃木书架图标+小组件真实摆放模拟层（Etsy $12.90 销冠同款上机效果！） -->
-      <div class="ipad-homescreen" id="ipadOverlay" data-ipal="olive">
-        <div class="ipad-statusbar num">
-          <span>14:56 · 12月26日 周六</span>
-          <span>Wi-Fi · 100%</span>
-        </div>
-        <div class="shelf-overlay" id="shelfGrid"></div>
-      </div>
+        <!-- iPad Pro 横屏 Boho Green 极简桌面（1:1 对标图 2 SanArtStudioo 排版） -->
+        <div class="ipad-ui" id="ipadUi">
+          <div class="ios-statusbar num">
+            <span>iPad</span>
+            <span>47%</span>
+          </div>
 
-      <!-- iPhone 9:19.5 锁屏时间安全区模拟层 -->
-      <div class="iphone-lock" id="iphoneOverlay">
-        <div>
-          <div class="ip-date">12月26日 星期六</div>
-          <div class="ip-clock num">14:56</div>
+          <div class="ipad-main-grid">
+            <div class="ipad-left-col">
+              <div class="ipad-clock-block">
+                <div class="ipad-clock-time num" id="ipadTime">13:18</div>
+                <div class="ipad-clock-date" id="ipadDate">Saturday, 26 December</div>
+              </div>
+
+              <div class="small-widgets-pair">
+                <!-- 左方格：单线条手绘龟背竹叶 -->
+                <div class="boho-widget-sq" style="background:var(--sage-3);">
+                  <svg viewBox="0 0 64 64">
+                    <path d="M32 56 C32 42, 31 24, 32 10"/>
+                    <path d="M32 49 C18 48, 12 37, 15 26 C18 28, 25 30, 27 28 C25 24, 17 21, 19 14 C23 11, 28 10, 32 10 C36 10, 41 11, 45 14 C47 21, 39 24, 37 28 C39 30, 46 28, 49 26 C52 37, 46 48, 32 49 Z"/>
+                    <path d="M22 36 C26 36, 29 37, 32 39"/>
+                    <path d="M42 36 C38 36, 35 37, 32 39"/>
+                  </svg>
+                </div>
+                <!-- 右方格：单线条手绘弯月与云浪 -->
+                <div class="boho-widget-sq" style="background:var(--sage-4);">
+                  <svg viewBox="0 0 64 64">
+                    <path d="M39 14 C29 16, 24 26, 28 35 C32 42, 41 44, 48 40 C42 47, 30 47, 23 39 C16 31, 18 18, 28 13 C32 11, 36 12, 39 14 Z"/>
+                    <path d="M14 48 C22 45, 29 49, 36 47 C43 45, 48 48, 52 47"/>
+                    <path d="M18 53 C25 51, 33 54, 46 52"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- 横版深冷杉绿手写连笔语录组件 -->
+              <div class="boho-widget-wide">
+                <div class="quote-line script">think progress</div>
+                <div class="quote-line script">not perfection</div>
+              </div>
+            </div>
+
+            <div class="ipad-apps-grid" id="ipadAppsGrid"></div>
+          </div>
+
+          <div class="ipad-dock-wrap">
+            <div class="ipad-dock" id="ipadDock"></div>
+          </div>
         </div>
-        <div class="ip-bar"></div>
+
+        <!-- 手机 9:19.5 原生等比满屏 UI（支持「手机主屏组件图标」与「极简锁屏」切换） -->
+        <div class="mobile-ui home-mode" id="mobileUi">
+          <div class="ios-statusbar num">
+            <span>15:52</span>
+            <span>5G · 96%</span>
+          </div>
+
+          <!-- 手机锁屏态 -->
+          <div class="m-lock-view">
+            <div class="m-lock-date">Saturday, 26 December</div>
+            <div class="m-lock-clock num">15:52</div>
+          </div>
+
+          <!-- 手机主屏态（莫兰迪灰绿四色图标 + 龟背竹/弯月组件 + 语录） -->
+          <div class="m-home-view">
+            <div class="m-top-widgets">
+              <div class="boho-widget-sq" style="background:var(--sage-3);">
+                <svg viewBox="0 0 64 64">
+                  <path d="M32 56 C32 42, 31 24, 32 10"/>
+                  <path d="M32 49 C18 48, 12 37, 15 26 C18 28, 25 30, 27 28 C25 24, 17 21, 19 14 C23 11, 28 10, 32 10 C36 10, 41 11, 45 14 C47 21, 39 24, 37 28 C39 30, 46 28, 49 26 C52 37, 46 48, 32 49 Z"/>
+                </svg>
+              </div>
+              <div class="boho-widget-sq" style="background:var(--sage-4);">
+                <svg viewBox="0 0 64 64">
+                  <path d="M39 14 C29 16, 24 26, 28 35 C32 42, 41 44, 48 40 C42 47, 30 47, 23 39 C16 31, 18 18, 28 13 C32 11, 36 12, 39 14 Z"/>
+                  <path d="M14 48 C22 45, 29 49, 36 47 C43 45, 48 48, 52 47"/>
+                </svg>
+              </div>
+            </div>
+            <div class="m-apps-grid" id="mobileAppsGrid"></div>
+          </div>
+
+          <div>
+            <div class="ipad-dock-wrap" style="margin-bottom:8px;" id="mobileDockWrap">
+              <div class="ipad-dock" id="mobileDock"></div>
+            </div>
+            <div class="m-home-bar"></div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
 
   <div class="dock-wrap">
-    <div class="dock">
-      <!-- 1. 三大售卖终端切换 -->
-      <div class="seg-group" id="modeGroup">
-        <button type="button" class="seg-btn active" data-mode="pc">电脑 4K 动态窗景 (16:9)</button>
-        <button type="button" class="seg-btn" data-mode="ipad">iPad 胡桃木书架套装 (4:3)</button>
-        <button type="button" class="seg-btn" data-mode="iphone">手机实况锁屏版 (9:19.5)</button>
+    <div class="ctrl-dock">
+      <div class="seg" id="deviceSeg">
+        <button type="button" class="active" data-dev="ipad"><span class="m-full">iPad 极简桌面 (4:3)</span><span class="m-short">iPad 4:3</span></button>
+        <button type="button" data-dev="mobile-home"><span class="m-full">手机主屏套装 (9:19.5)</span><span class="m-short">手机主屏</span></button>
+        <button type="button" data-dev="mobile-lock"><span class="m-full">手机晨雾锁屏 (9:19.5)</span><span class="m-short">手机锁屏</span></button>
+        <button type="button" data-dev="desktop"><span class="m-full">电脑 4K 微雾动态 (16:9)</span><span class="m-short">电脑 4K</span></button>
       </div>
 
-      <!-- 2. 图标三色系切换（在 iPad 模式下直观切换套装内含的 3 套 90 枚图标！） -->
-      <div class="seg-group" id="palGroup">
-        <button type="button" class="seg-btn active" data-ipal="olive">图标色：橄榄绿布面</button>
-        <button type="button" class="seg-btn" data-ipal="oat">暖燕麦羊皮</button>
-        <button type="button" class="seg-btn" data-ipal="walnut">胡桃木鎏金</button>
+      <div class="seg" id="toneSeg">
+        <button type="button" class="active" data-tone="mix4"><span class="m-full">四色混搭 (图2原味)</span><span class="m-short">四色混搭</span></button>
+        <button type="button" data-tone="deep">深冷杉绿</button>
+        <button type="button" data-tone="eucalyptus">尤加利灰绿</button>
       </div>
 
-      <!-- 3. 窗外雪势与暖灯氛围 -->
-      <div class="seg-group" id="vibeGroup">
-        <button type="button" class="seg-btn active" data-vibe="cozy">冬夜暖灯</button>
-        <button type="button" class="seg-btn" data-vibe="amber">深夜伴读</button>
-        <button type="button" class="seg-btn" data-vibe="twilight">暮色樱雪</button>
-      </div>
-
-      <!-- 4. 无损商业导出 -->
-      <button type="button" class="act-btn" id="exportPngBtn">导出当前超清壁纸 PNG</button>
-      <button type="button" class="act-btn ghost" id="recordWebmBtn">录制 6s 60fps 动态视频</button>
-    </div>
-  </div>
-
-  <!-- 0到1商业售卖包详情与一键复制文案弹窗 -->
-  <div class="modal-mask" id="kitModal">
-    <div class="kit-modal" onclick="event.stopPropagation()">
-      <div class="kit-head">
-        <div>
-          <div style="font-family:Georgia,serif;font-size:10.5px;letter-spacing:2px;color:#536648;font-weight:700;">READY-TO-SELL COMMERCIAL BUNDLE · 0 TO 1 MONETIZATION</div>
-          <h2 class="serif" style="font-size:20px;margin-top:3px;">《森系书屋与观雪双肥喵》中英双套自动发货包已生成就绪</h2>
-        </div>
-        <button type="button" class="dark-btn" id="closeKitBtn">关闭</button>
-      </div>
-
-      <div class="kit-grid">
-        <div class="kit-box">
-          <strong>① 海外美金售卖英文包（定价 $12.90 · Payhip / Ko-fi / Etsy）</strong>
-          本地路径：<code>虚拟产品/森系书屋观雪双喵_0到1变现全套上架包/02_Global_USD_Olive_Bookshop_Snowy_Cats_Kit.zip</code><br />
-          内含：4K 静态与 60fps 动态桌面壁纸 + iPad 胡桃木书架壁纸 (2732×2048) + iPhone 锁屏壁纸 (1290×2796) + <b>90 枚三色系压纹布面图标 (512×512 PNG)</b> + <b>16 张手绘插画与月历小组件</b> + 英文图文安装指南。
-          <div class="copy-row">
-            <button type="button" class="dark-btn" id="copyEnTitleBtn">复制英文 SEO 标题</button>
-            <button type="button" class="dark-btn olive" id="copyEnDescBtn">复制英文商详描述+13标签</button>
-          </div>
-        </div>
-
-        <div class="kit-box">
-          <strong>② 国内小红书 / 闲鱼 / 元气桌面售卖中文包（定价 ¥14.9）</strong>
-          本地路径：<code>虚拟产品/森系书屋观雪双喵_0到1变现全套上架包/01_国内小红书闲鱼_森系书屋观雪双喵全套包.zip</code><br />
-          同时已为你渲染好 <b>5 张高点击率商详主图与小红书 3:4 竖版种草首图</b>，存放在 <code>03_上架商详主图与0到1绑卡发品SOP/</code> 文件夹，绑好支付宝或 PayPal 即可直接发品收款！
-          <div class="copy-row">
-            <button type="button" class="dark-btn" id="copyCnCopyBtn">复制小红书/闲鱼种草标题与正文</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="kit-box" style="background:#F4EFE6;">
-        <strong>③ 绑卡与开店直达链接（详细步骤已同步至 Obsidian <code>创业/AI精美壁纸/04-...SOP.md</code>）</strong>
-        · 海外收美金总枢纽：<a href="https://www.paypal.com/c2/webapps/mpp/merchant" target="_blank" style="color:#2C6E91;font-weight:700;">PayPal 中国商业账户注册 ↗</a>（绑本人国内银联一类储蓄卡提现）<br />
-        · 0 月租美金自动发货店：<a href="https://payhip.com/auth/register" target="_blank" style="color:#2C6E91;font-weight:700;">Payhip 注册 ↗</a> &amp; <a href="https://ko-fi.com/" target="_blank" style="color:#2C6E91;font-weight:700;">Ko-fi Shop ↗</a>（后台直接填 PayPal 邮箱，买家付美金秒进你 PayPal）<br />
-        · 国内人民币变现：<a href="https://ark.xiaohongshu.com/" target="_blank" style="color:#2C6E91;font-weight:700;">小红书千帆店铺 ↗</a> / 闲鱼鱼小铺 / <a href="https://bizhi.cheetahfun.com/" target="_blank" style="color:#2C6E91;font-weight:700;">元气桌面创作者投稿 ↗</a>（绑本人支付宝或国内储蓄卡）
-      </div>
+      <button type="button" class="dl-btn" id="dlPngBtn"><span class="m-full">下载当前原生尺寸壁纸</span><span class="m-short">下载原图</span></button>
+      <button type="button" class="dl-btn soft" id="dlLiveBtn"><span class="m-full">录制 6s 晨雾流动动态版</span><span class="m-short">6s动态视频</span></button>
     </div>
   </div>
 
   <script>
     (function () {
-      const canvas = document.getElementById('liveCanvas');
+      const canvas = document.getElementById('mistCanvas');
       const ctx = canvas.getContext('2d');
 
-      const IMAGES = {
-        pc: new Image(),
-        ipad: new Image(),
-        widgets: new Image()
+      const masterImg = new Image();
+      masterImg.src = './boho-misty-pines-master.jpg';
+
+      // 莫兰迪灰绿四色阶（直接提取自图 2 SanArtStudioo）
+      const TONES = ['#5A6554', '#818A7B', '#A7AFA1', '#C5CBC0'];
+
+      // 24 款极简纤细奶白单线条图标（零粗重边框、零浮雕杂音）
+      const APPS_24 = [
+        { name: 'Etsy',       tone: 2, svg: '<text x="12" y="16.5" text-anchor="middle" fill="#F8F9F6" stroke="none" font-family="Georgia,serif" font-size="13.5">E</text>' },
+        { name: 'Podcasts',   tone: 1, svg: '<circle cx="12" cy="11" r="2.5"/><path d="M8.5 14.5a5 5 0 1 1 7 0"/><path d="M12 14v5"/>' },
+        { name: 'Shortcuts',  tone: 0, svg: '<polygon points="12 4 20 9 12 14 4 9 12 4"/><polyline points="4 14 12 19 20 14"/>' },
+        { name: 'Pinterest',  tone: 3, svg: '<circle cx="12" cy="12" r="8"/><path d="M10.5 17.5l1.5-6.5"/><path d="M10.5 11.5c0-2 1.5-3 3-2.5 1.4.5 1.5 2.8.2 3.8-.9.7-2 .3-2.2-.3"/>' },
+        { name: 'Calendar',   tone: 1, svg: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><line x1="4" y1="9.5" x2="20" y2="9.5"/><line x1="8.5" y1="3.5" x2="8.5" y2="6.5"/><line x1="15.5" y1="3.5" x2="15.5" y2="6.5"/>' },
+        { name: 'Mail',       tone: 0, svg: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><polyline points="4 6.5 12 12.5 20 6.5"/>' },
+
+        { name: 'Books',      tone: 1, svg: '<path d="M12 6.5c-2-1.5-5-1.5-7.5-.5v12c2.5-1 5.5-1 7.5.5 2-1.5 5-1.5 7.5-.5V6c-2.5-1-5.5-1-7.5.5z"/><line x1="12" y1="6.5" x2="12" y2="18.5"/>' },
+        { name: 'App Store',  tone: 3, svg: '<line x1="12" y1="5" x2="6.5" y2="18"/><line x1="12" y1="5" x2="17.5" y2="18"/><line x1="7.5" y1="14.5" x2="16.5" y2="14.5"/>' },
+        { name: 'Notes',      tone: 2, svg: '<rect x="5" y="4" width="14" height="16" rx="2"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15.5" x2="13" y2="15.5"/>' },
+        { name: 'Photos',     tone: 0, svg: '<circle cx="12" cy="7.5" r="2.6"/><circle cx="16.2" cy="10.8" r="2.6"/><circle cx="14.5" cy="15.6" r="2.6"/><circle cx="9.5" cy="15.6" r="2.6"/><circle cx="7.8" cy="10.8" r="2.6"/>' },
+        { name: 'Trello',     tone: 3, svg: '<rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/><rect x="7.2" y="7.2" width="3.6" height="8.5" rx="1"/><rect x="13.2" y="7.2" width="3.6" height="5.5" rx="1"/>' },
+        { name: 'Music',      tone: 2, svg: '<path d="M9.5 17.5V7l9-1.8v10.5"/><circle cx="7.5" cy="17.5" r="2.2"/><circle cx="16.5" cy="15.7" r="2.2"/>' },
+
+        { name: 'Social',     tone: 3, svg: '<path d="M14 8h2V5h-2c-2.2 0-3.5 1.3-3.5 3.5V11H8v3h2.5v5h3v-5H16l.5-3h-3V8.7c0-.5.2-.7.5-.7z"/>' },
+        { name: 'YouTube',    tone: 0, svg: '<rect x="3.5" y="6" width="17" height="12" rx="3"/><polygon points="10.2 9.3 15.2 12 10.2 14.7 10.2 9.3"/>' },
+        { name: 'Photoshop',  tone: 3, svg: '<text x="12" y="15.8" text-anchor="middle" fill="#F8F9F6" stroke="none" font-family="-apple-system,sans-serif" font-weight="500" font-size="11.5">Ps</text>' },
+        { name: 'Lightroom',  tone: 2, svg: '<text x="12" y="15.8" text-anchor="middle" fill="#F8F9F6" stroke="none" font-family="-apple-system,sans-serif" font-weight="500" font-size="11.5">Lr</text>' },
+        { name: 'Instagram',  tone: 0, svg: '<rect x="4.5" y="4.5" width="15" height="15" rx="4.2"/><circle cx="12" cy="12" r="3.4"/><circle cx="16.3" cy="7.7" r="0.6" fill="#F8F9F6"/>' },
+        { name: 'GoodNotes',  tone: 3, svg: '<path d="M15.5 4.5l4 4L8.5 19.5l-4.5 1 1-4.5z"/><line x1="13.5" y1="6.5" x2="17.5" y2="10.5"/>' },
+
+        { name: 'Netflix',    tone: 3, svg: '<path d="M8 5v14M16 5v14M8 5l8 14"/>' },
+        { name: 'Illustrator',tone: 2, svg: '<text x="12" y="15.8" text-anchor="middle" fill="#F8F9F6" stroke="none" font-family="-apple-system,sans-serif" font-weight="500" font-size="11.5">Ai</text>' },
+        { name: 'Procreate',  tone: 0, svg: '<path d="M18 4c-3 1-6.5 4.5-8 8.5-1 .3-2.5 1.2-3.5 3.5 2.5.3 4.8-.5 5.8-2.2 3.8-1.6 6.2-5.8 5.7-9.8z"/>' },
+        { name: 'Camera',     tone: 3, svg: '<rect x="3.5" y="6.5" width="17" height="12" rx="2.5"/><circle cx="12" cy="12.5" r="3.2"/><path d="M8.5 6.5l1.2-2h4.6l1.2 2"/>' },
+        { name: 'Zoom',       tone: 1, svg: '<rect x="3.5" y="7" width="11.5" height="10" rx="2"/><polygon points="15 10.5 20.5 7.8 20.5 16.2 15 13.5"/>' },
+        { name: 'Clock',      tone: 0, svg: '<circle cx="12" cy="12" r="8"/><polyline points="12 7.5 12 12 15 14"/>' }
+      ];
+
+      // 底部 Dock 4 枚 Boho 植物/雏菊/弯月/手捧新芽单线图标（1:1 对标图 2 底部 Dock！）
+      const DOCK_4 = [
+        { tone: 1, svg: '<path d="M12 20V6"/><path d="M12 17c-4.5-.3-6.5-3.8-5.5-7.5 1 .6 3 1.2 3.8.5-.6-1.2-3-2.2-2.3-4.5 1.3-1 2.6-1.3 4-1.3s2.7.3 4 1.3c.7 2.3-1.7 3.3-2.3 4.5.8.7 2.8.1 3.8-.5 1 3.7-1 7.2-5.5 7.5z"/>' },
+        { tone: 2, svg: '<circle cx="12" cy="11" r="1.8"/><ellipse cx="12" cy="6.2" rx="1.6" ry="2.8"/><ellipse cx="12" cy="15.8" rx="1.6" ry="2.8"/><ellipse cx="7.2" cy="11" rx="2.8" ry="1.6"/><ellipse cx="16.8" cy="11" rx="2.8" ry="1.6"/><path d="M12 18.5v3"/>' },
+        { tone: 1, svg: '<path d="M14.5 5.5c-3.8.8-5.8 4.6-4.2 8.2 1.5 2.8 5 3.6 7.7 2-2.3 2.7-6.8 2.7-9.5-.4-2.6-3-1.8-8 2-10 .9-.5 2.5-.2 4 .2z"/><path d="M5.5 18.5c3-1 5.5.5 8-.3 2.5-.8 4.2.4 5.5 0"/>' },
+        { tone: 2, svg: '<path d="M4.5 16.5c2.5 0 4.5-1.2 7-1.2 2.2 0 4.2.8 7.5-.8"/><path d="M12 14.5V8.5"/><path d="M12 11.5c-2.5 0-4-1.8-3.8-4 2.2-.2 3.8 1.5 3.8 4z"/><path d="M12 10c2.4 0 3.8-1.6 3.6-3.6-2-.2-3.6 1.3-3.6 3.6z"/>' }
+      ];
+
+      let currentDevice = 'ipad';
+      let currentToneMode = 'mix4';
+      let showIcons = true;
+
+      const urlParams = new URLSearchParams(location.search);
+      if (urlParams.get('dev') && ['ipad', 'mobile-home', 'mobile-lock', 'desktop'].includes(urlParams.get('dev'))) {
+        currentDevice = urlParams.get('dev');
+      } else if (urlParams.get('mode') === 'iphone') {
+        currentDevice = 'mobile-home';
+      } else if (urlParams.get('mode') === 'pc') {
+        currentDevice = 'desktop';
+      } else if (window.innerWidth <= 640 && !urlParams.get('mode')) {
+        // 真手机直接打开时，自动进入 100% 满屏无黑边手机适配模式！
+        currentDevice = 'mobile-home';
+        document.body.classList.add('is-mobile-full');
+      }
+
+      function pickColor(defaultIdx) {
+        if (currentToneMode === 'deep') return TONES[0];
+        if (currentToneMode === 'eucalyptus') return TONES[2];
+        return TONES[defaultIdx % TONES.length];
+      }
+
+      function renderIconsDom() {
+        document.getElementById('ipadAppsGrid').innerHTML = APPS_24.map((a, idx) => {
+          const onTrees = idx >= 18 ? 'on-trees' : '';
+          return `
+            <div class="boho-app ${onTrees}">
+              <div class="boho-squircle" style="background:${pickColor(a.tone)};">
+                <svg viewBox="0 0 24 24">${a.svg}</svg>
+              </div>
+              <span class="boho-app-name">${a.name}</span>
+            </div>
+          `;
+        }).join('');
+
+        // 手机主屏精选 12 款核心图标（3行×4列，完美留出底部晨雾冷杉呼吸空间！）
+        document.getElementById('mobileAppsGrid').innerHTML = APPS_24.slice(0, 12).map((a, idx) => {
+          const onTrees = idx >= 8 ? 'on-trees' : '';
+          return `
+            <div class="boho-app ${onTrees}">
+              <div class="boho-squircle" style="background:${pickColor((idx + a.tone) % 4)};width:clamp(42px,6.2vh,54px);height:clamp(42px,6.2vh,54px);">
+                <svg viewBox="0 0 24 24">${a.svg}</svg>
+              </div>
+              <span class="boho-app-name">${a.name}</span>
+            </div>
+          `;
+        }).join('');
+
+        const dockHtml = DOCK_4.map(d => `
+          <div class="boho-squircle" style="background:${pickColor(d.tone)};">
+            <svg viewBox="0 0 24 24">${d.svg}</svg>
+          </div>
+        `).join('');
+        document.getElementById('ipadDock').innerHTML = dockHtml;
+        document.getElementById('mobileDock').innerHTML = dockHtml;
+      }
+
+      // ==================== 核心铁律：100% 严格 1:1 等比无畸变绘制晨雾松林（绝不挤压拉伸、绝无拼接断层！） ====================
+      const SPECS = {
+        'ipad':        { ratio: 4 / 3,    outW: 2732, outH: 2048 },
+        'mobile-home': { ratio: 9 / 19.5, outW: 1290, outH: 2796 },
+        'mobile-lock': { ratio: 9 / 19.5, outW: 1290, outH: 2796 },
+        'desktop':     { ratio: 16 / 9,   outW: 3840, outH: 2160 }
       };
-      let loadedCount = 0;
-      const onImgLoad = () => { loadedCount++; };
-      IMAGES.pc.onload = onImgLoad;
-      IMAGES.ipad.onload = onImgLoad;
-      IMAGES.widgets.onload = () => { loadedCount++; paintArtWidgets(); };
 
-      IMAGES.pc.src = './v2-pc-olive-bookshop-cats.jpg';
-      IMAGES.ipad.src = './v2-ipad-bookshelf-organizer.jpg';
-      IMAGES.widgets.src = './v2-widgets-storybook-quad.jpg';
+      function updateLayout() {
+        const wrap = document.getElementById('stageWrap');
+        const bezel = document.getElementById('deviceBezel');
+        const isFull = document.body.classList.contains('immersive') || document.body.classList.contains('is-mobile-full');
 
-      // 支持 URL 参数 ?mode=ipad / ?mode=pc / ?mode=iphone 直接打开指定视图
-      const params = new URLSearchParams(location.search);
-      let currentMode = ['pc', 'ipad', 'iphone'].includes(params.get('mode')) ? params.get('mode') : 'pc';
-      let currentVibe = 'cozy';
-      let overlayOn = true;
+        if (isFull) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(window.innerWidth * dpr);
+          canvas.height = Math.round(window.innerHeight * dpr);
+        } else {
+          const rect = wrap.getBoundingClientRect();
+          const availW = Math.max(250, rect.width - 40);
+          const availH = Math.max(250, rect.height - 134);
+          const asp = SPECS[currentDevice].ratio;
+
+          let w = availW, h = w / asp;
+          if (h > availH) { h = availH; w = h * asp; }
+          bezel.style.width = `${Math.round(w)}px`;
+          bezel.style.height = `${Math.round(h)}px`;
+          bezel.style.padding = currentDevice.startsWith('mobile') ? '11px' : '14px';
+          bezel.style.borderRadius = currentDevice.startsWith('mobile') ? '40px' : '26px';
+          document.getElementById('screenInner').style.borderRadius = currentDevice.startsWith('mobile') ? '30px' : '16px';
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round((w - 24) * dpr);
+          canvas.height = Math.round((h - 24) * dpr);
+        }
+
+        document.getElementById('ipadUi').classList.toggle('show', currentDevice === 'ipad' && showIcons);
+        const mobUi = document.getElementById('mobileUi');
+        mobUi.classList.toggle('show', currentDevice.startsWith('mobile') && showIcons);
+        mobUi.classList.toggle('home-mode', currentDevice === 'mobile-home');
+        document.getElementById('mobileDockWrap').style.display = currentDevice === 'mobile-home' ? 'flex' : 'none';
+      }
+
+      // 真实自然薄雾游走粒子带（仅在松林树梢区极缓慢横向漂移，安静克制）
+      const MIST_BANKS = Array.from({ length: 14 }, (_, i) => ({
+        x: (i / 14),
+        y: 0.56 + (i % 5) * 0.075,
+        rx: 0.24 + (i % 3) * 0.11,
+        ry: 0.055 + (i % 4) * 0.025,
+        spd: 0.008 + (i % 4) * 0.004,
+        alpha: 0.07 + (i % 3) * 0.035
+      }));
+
+      function drawProportionalMistyPines(g, W, H, t) {
+        // 1. 先铺设与摄影原片顶部完全同色号的柔和自然晨雾底 (#F4F4F2 -> #EFEFED)
+        const sky = g.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#F5F5F3');
+        sky.addColorStop(0.55, '#F2F2EF');
+        sky.addColorStop(1, '#E6E8E3');
+        g.fillStyle = sky;
+        g.fillRect(0, 0, W, H);
+
+        if (masterImg.complete && masterImg.naturalWidth) {
+          const iw = masterImg.naturalWidth;
+          const ih = masterImg.naturalHeight;
+
+          // 严格 1:1 各向同性等比缩放（scaleX === scaleY，绝不产生任何横向挤压或纵向拉伸！）
+          // 对竖屏手机：让松林在底部占约 38% 高度，等比放大原片并居中取景，原片上半部本身就是 #F4F4F2 纯白晨雾，天然无缝融为一体！
+          const imgAspect = iw / ih;
+          const targetAspect = W / H;
+
+          if (targetAspect >= imgAspect) {
+            // 横宽屏 (4:3 iPad 或 16:9 电脑)：按宽度等比铺满，贴齐底部松林！
+            const drawW = W;
+            const drawH = W / imgAspect;
+            const drawY = H - drawH;
+            g.drawImage(masterImg, 0, drawY, drawW, drawH);
+          } else {
+            // 竖屏手机 (9:19.5)：保证底部松林高度占屏幕 ~76% 的原片等比高度（树梢在屏幕下 36%），水平居中 1:1 等比裁剪！
+            const drawH = Math.max(H * 0.78, W / imgAspect);
+            const drawW = drawH * imgAspect;
+            const drawX = (W - drawW) * 0.5;
+            const drawY = H - drawH;
+            g.drawImage(masterImg, drawX, drawY, drawW, drawH);
+
+            // 在原片顶边 (drawY) 处做一段柔和同色晨雾羽化，100% 抹除任何微弱胶片颗粒边界！
+            if (drawY > -10) {
+              const feather = g.createLinearGradient(0, Math.max(0, drawY - H * 0.04), 0, drawY + H * 0.16);
+              feather.addColorStop(0, '#F3F3F0');
+              feather.addColorStop(0.45, 'rgba(243, 243, 240, 0.85)');
+              feather.addColorStop(1, 'rgba(243, 243, 240, 0)');
+              g.fillStyle = feather;
+              g.fillRect(0, 0, W, drawY + H * 0.17);
+            }
+          }
+        }
+
+        // 2. 林梢缓慢流动的清晨薄雾（仅在树林交界处轻柔浮动，零廉价雪花点）
+        MIST_BANKS.forEach((m, idx) => {
+          const cx = (((m.x + t * m.spd) % 1.4) - 0.2) * W;
+          const cy = (m.y + Math.sin(t * 0.35 + idx) * 0.012) * H;
+          const rx = m.rx * W;
+          const ry = m.ry * H;
+          g.save();
+          g.translate(cx, cy);
+          g.scale(1, ry / Math.max(1, rx));
+          const mg = g.createRadialGradient(0, 0, rx * 0.05, 0, 0, rx);
+          mg.addColorStop(0, `rgba(244, 246, 242, ${m.alpha})`);
+          mg.addColorStop(0.55, `rgba(242, 244, 240, ${m.alpha * 0.45})`);
+          mg.addColorStop(1, 'rgba(242, 244, 240, 0)');
+          g.fillStyle = mg;
+          g.beginPath();
+          g.arc(0, 0, rx, 0, Math.PI * 2);
+          g.fill();
+          g.restore();
+        });
+      }
+
+      const t0 = performance.now();
+      function loop(now) {
+        const t = (now - t0) * 0.001;
+        drawProportionalMistyPines(ctx, canvas.width, canvas.height, t);
+        requestAnimationFrame(loop);
+      }
 
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
         el.classList.add('show');
-        clearTimeout(window.__v2Toast);
-        window.__v2Toast = setTimeout(() => el.classList.remove('show'), 2500);
+        clearTimeout(window.__bgToast);
+        window.__bgToast = setTimeout(() => el.classList.remove('show'), 2400);
       }
 
-      // ==================== 1. 构建 iPad 4 层胡桃木书架上的精致图标与小组件 ====================
-      const SHELF_APPS = [
-        // 第 1 层书架：月历小组件 + 4 个核心学习创作 App
-        {
-          widget: 'calendar',
-          apps: [
-            { name: 'GoodNotes', svg: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>' },
-            { name: 'Procreate', svg: '<path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>' },
-            { name: 'Books', svg: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h6"/>' },
-            { name: 'Notes', svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>' }
-          ]
-        },
-        // 第 2 层书架：5 个日常效率 App + 右侧木窗正好露出两只看雪的肥喵！
-        {
-          widget: null,
-          apps: [
-            { name: 'Calendar', svg: '<rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' },
-            { name: 'Reminders', svg: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>' },
-            { name: 'Safari', svg: '<circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>' },
-            { name: 'Mail', svg: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>' },
-            { name: 'Notion', svg: '<path d="M5 4h11l3 3v13H5z"/><path d="M9 15V9l6 6V9"/>' }
-          ]
-        },
-        // 第 3 层书架：相拥熟睡双肥喵画框小组件 + 4 个影音生活 App
-        {
-          widget: 'sleeping-cats',
-          apps: [
-            { name: 'Photos', svg: '<path d="M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V9m-4.5 3a4.5 4.5 0 1 0 4.5 4.5M7.5 12H9m3 4.5a4.5 4.5 0 1 0 4.5-4.5M12 16.5V15m4.5-3H15"/>' },
-            { name: 'Music', svg: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' },
-            { name: 'Camera', svg: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>' },
-            { name: 'Podcasts', svg: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>' }
-          ]
-        },
-        // 第 4 层书架：5 个系统工具 App 稳稳立在最底层胡桃木搁板上
-        {
-          widget: null,
-          apps: [
-            { name: 'Weather', svg: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>' },
-            { name: 'Clock', svg: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/>' },
-            { name: 'Files', svg: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>' },
-            { name: 'Maps', svg: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>' },
-            { name: 'Settings', svg: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
-          ]
+      // 切换设备视图
+      document.getElementById('deviceSeg').addEventListener('click', e => {
+        const b = e.target.closest('[data-dev]');
+        if (!b) return;
+        currentDevice = b.dataset.dev;
+        if (!currentDevice.startsWith('mobile')) {
+          document.body.classList.remove('is-mobile-full');
         }
-      ];
-
-      function buildShelfDom() {
-        const grid = document.getElementById('shelfGrid');
-        grid.innerHTML = SHELF_APPS.map(row => {
-          let widgetHtml = '';
-          if (row.widget === 'calendar') {
-            widgetHtml = `
-              <div class="shelf-widget">
-                <div class="w-cal-left">
-                  <small>DECEMBER</small>
-                  <strong class="num">26</strong>
-                </div>
-                <div class="w-cal-right">
-                  Cozy Bookshop<br />Snowy Reading Day
-                </div>
-              </div>
-            `;
-          } else if (row.widget === 'sleeping-cats') {
-            widgetHtml = `
-              <div class="shelf-widget art-widget">
-                <canvas id="sleepingCatsWidgetCv" width="320" height="160"></canvas>
-              </div>
-            `;
-          }
-          const appsHtml = row.apps.map(a => `
-            <div class="app-item">
-              <div class="app-squircle">
-                <svg viewBox="0 0 24 24">${a.svg}</svg>
-              </div>
-              <span class="app-label">${a.name}</span>
-            </div>
-          `).join('');
-          return `<div class="shelf-row">${widgetHtml}${appsHtml}</div>`;
-        }).join('');
-      }
-      buildShelfDom();
-
-      function paintArtWidgets() {
-        const cv = document.getElementById('sleepingCatsWidgetCv');
-        if (!cv || !IMAGES.widgets.complete || !IMAGES.widgets.naturalWidth) return;
-        const g = cv.getContext('2d');
-        const sw = IMAGES.widgets.naturalWidth;
-        const sh = IMAGES.widgets.naturalHeight;
-        // 取右上格相拥熟睡双肥喵手绘插画！
-        g.drawImage(IMAGES.widgets, sw * 0.52, sh * 0.14, sw * 0.45, sh * 0.23, 0, 0, cv.width, cv.height);
-      }
-
-      // ==================== 2. 粒子与呼吸光效数据（窗外三层景深雪 + 茶杯热气 + 暖灯微尘） ====================
-      const SNOW_FLAKES = Array.from({ length: 85 }, (_, i) => ({
-        x: Math.random(),
-        y: Math.random(),
-        r: i < 25 ? (2.2 + Math.random() * 1.8) : (1.0 + Math.random() * 1.4),
-        spdY: 0.045 + Math.random() * 0.065,
-        swayAmp: 0.015 + Math.random() * 0.025,
-        swayFreq: 0.8 + Math.random() * 1.3,
-        phase: Math.random() * Math.PI * 2,
-        alpha: 0.45 + Math.random() * 0.50
-      }));
-
-      const DUST_MOTES = Array.from({ length: 34 }, () => ({
-        x: Math.random(),
-        y: Math.random(),
-        r: 1.0 + Math.random() * 1.8,
-        spd: 0.25 + Math.random() * 0.45,
-        phase: Math.random() * Math.PI * 2
-      }));
-
-      // ==================== 3. 视口尺寸自适应 ====================
-      const ASPECTS = {
-        pc:     { ratio: 16 / 9,   outW: 3840, outH: 2160 },
-        ipad:   { ratio: 4 / 3,    outW: 2732, outH: 2048 },
-        iphone: { ratio: 9 / 19.5, outW: 1290, outH: 2796 }
-      };
-
-      function updateShellSize() {
-        const wrap = document.getElementById('stageWrap');
-        const shell = document.getElementById('deviceShell');
-        const rect = wrap.getBoundingClientRect();
-        const availW = Math.max(240, rect.width - 36);
-        const availH = Math.max(240, rect.height - 140);
-        const asp = ASPECTS[currentMode].ratio;
-
-        let w = availW, h = w / asp;
-        if (h > availH) { h = availH; w = h * asp; }
-        shell.style.width = `${Math.round(w)}px`;
-        shell.style.height = `${Math.round(h)}px`;
-        shell.style.borderRadius = currentMode === 'iphone' ? '36px' : (currentMode === 'ipad' ? '24px' : '18px');
-
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-
-        document.getElementById('ipadOverlay').classList.toggle('show', currentMode === 'ipad' && overlayOn);
-        document.getElementById('iphoneOverlay').classList.toggle('show', currentMode === 'iphone' && overlayOn);
-      }
-
-      // ==================== 4. 核心高定绘制引擎（严格遮罩窗格内下雪，绝不飘进室内！） ====================
-      function renderSceneToContext(g, W, H, t) {
-        g.clearRect(0, 0, W, H);
-
-        if (currentMode === 'pc') {
-          if (IMAGES.pc.complete && IMAGES.pc.naturalWidth) {
-            g.drawImage(IMAGES.pc, 0, 0, W, H);
-          }
-          // ① 严格裁剪在 4 扇木窗玻璃框内（且避开下方白猫右耳尖与虎斑猫双耳！）的三层景深飘雪
-          g.save();
-          g.beginPath();
-          // 左上双窗格
-          g.rect(W * 0.534, H * 0.128, W * 0.118, H * 0.198);
-          // 右上双窗格
-          g.rect(W * 0.684, H * 0.088, W * 0.132, H * 0.232);
-          // 左下窗格（下沿停在白猫耳尖上方 H*0.478，再加右侧窄条到窗台 H*0.538）
-          g.rect(W * 0.534, H * 0.348, W * 0.118, H * 0.125);
-          g.rect(W * 0.602, H * 0.473, W * 0.050, H * 0.065);
-          // 右下窗格（避开虎斑猫头部 W*0.67..0.735，开放右侧林中小屋窗格 W*0.736..0.816）
-          g.rect(W * 0.684, H * 0.344, W * 0.132, H * 0.130);
-          g.rect(W * 0.738, H * 0.474, W * 0.078, H * 0.075);
-          g.clip();
-
-          const snowTint = currentVibe === 'twilight' ? '255, 224, 236' : '244, 250, 255';
-          SNOW_FLAKES.forEach(f => {
-            const py = ((f.y + t * f.spdY) % 1.0);
-            const px = (f.x + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp + 1.0) % 1.0;
-            const wx = W * (0.525 + px * 0.30);
-            const wy = H * (0.08 + py * 0.48);
-            const rad = f.r * (W / 1280);
-            g.fillStyle = `rgba(${snowTint}, ${f.alpha})`;
-            g.beginPath();
-            g.arc(wx, wy, rad, 0, Math.PI * 2);
-            g.fill();
-          });
-          g.restore();
-
-          // ② 窗外远处雪林小木屋暖窗微闪烁 + 茶几双茶杯袅袅热气
-          drawWarmGlow(g, W * 0.778, H * 0.428, W * 0.025, 0.16 + 0.10 * Math.sin(t * 2.8), '255, 205, 112');
-          drawTeaSteam(g, W * 0.367, H * 0.808, W, H, t, 0.0);
-          drawTeaSteam(g, W * 0.457, H * 0.844, W, H, t, 2.4);
-
-          // ③ 黄铜小提灯烛光摇曳 + 左右两盏百褶台灯柔和暖呼吸
-          const candlePulse = 0.20 + 0.07 * Math.sin(t * 5.2) + 0.04 * Math.cos(t * 8.3);
-          drawWarmGlow(g, W * 0.308, H * 0.825, W * 0.095, candlePulse, '255, 196, 98');
-          const lampPulse = 0.13 + 0.05 * Math.sin(t * 1.9);
-          drawWarmGlow(g, W * 0.402, H * 0.495, W * 0.16, lampPulse, '255, 214, 136');
-          drawWarmGlow(g, W * 0.915, H * 0.545, W * 0.17, lampPulse, '255, 210, 130');
-
-          // ④ 室内暖灯下的浮游金尘微粒
-          drawDustMotes(g, W, H, t);
-        } else if (currentMode === 'ipad') {
-          if (IMAGES.ipad.complete && IMAGES.ipad.naturalWidth) {
-            g.drawImage(IMAGES.ipad, 0, 0, W, H);
-          }
-          // iPad 右侧第 2 层书架拱形小木窗内同样实时飘落细腻冬雪！
-          g.save();
-          g.beginPath();
-          g.arc(W * 0.858, H * 0.395, W * 0.039, Math.PI, 0, false);
-          g.lineTo(W * 0.897, H * 0.468);
-          g.lineTo(W * 0.819, H * 0.468);
-          g.closePath();
-          g.clip();
-          for (let i = 0; i < 28; i++) {
-            const f = SNOW_FLAKES[i];
-            const py = (f.y + t * f.spdY * 1.2) % 1.0;
-            const px = (f.x + Math.sin(t * f.swayFreq + f.phase) * 0.04 + 1.0) % 1.0;
-            const wx = W * (0.818 + px * 0.08);
-            const wy = H * (0.345 + py * 0.125);
-            g.fillStyle = `rgba(245, 250, 255, ${f.alpha})`;
-            g.beginPath();
-            g.arc(wx, wy, Math.max(1, f.r * (W / 1800)), 0, Math.PI * 2);
-            g.fill();
-          }
-          g.restore();
-
-          // 左侧书架小台灯与蘑菇玻璃罩柔和呼吸暖光
-          const pulse = 0.16 + 0.06 * Math.sin(t * 2.1);
-          drawWarmGlow(g, W * 0.115, H * 0.415, W * 0.095, pulse, '255, 214, 132');
-          drawWarmGlow(g, W * 0.126, H * 0.640, W * 0.075, pulse * 0.85, '255, 224, 152');
-        } else {
-          // iPhone 9:19.5 竖屏锁屏同源手绘合成构图（顶部 36% 纯净冬夜星空承托锁屏时间 + 下半屏双肥喵观雪）
-          const skyGrad = g.createLinearGradient(0, 0, 0, H * 0.46);
-          skyGrad.addColorStop(0, currentVibe === 'twilight' ? '#1E1A36' : '#13203B');
-          skyGrad.addColorStop(0.72, currentVibe === 'twilight' ? '#2E2A4F' : '#1E335A');
-          skyGrad.addColorStop(1, '#263B5E');
-          g.fillStyle = skyGrad;
-          g.fillRect(0, 0, W, H);
-
-          // 下半屏裁取 PC 原创手绘主画作右侧精华区（完整包含木窗雪松 + 白肥喵&虎斑肥喵 + 暖光台灯 + 格纹沙发）
-          if (IMAGES.pc.complete && IMAGES.pc.naturalWidth) {
-            const iw = IMAGES.pc.naturalWidth, ih = IMAGES.pc.naturalHeight;
-            const sx = iw * 0.34, sy = ih * 0.055, sw = iw * 0.64, sh = ih * 0.945;
-            const destY = H * 0.34;
-            const destH = H * 0.66;
-            g.drawImage(IMAGES.pc, sx, sy, sw, sh, 0, destY, W, destH);
-
-            // 顶部星空天窗与室内墙面之间设计一道温润胡桃木天窗横梁（彻底消灭生硬水平拼接线！）
-            const beamY = destY - H * 0.012;
-            const beamH = H * 0.024;
-            const bg = g.createLinearGradient(0, beamY, 0, beamY + beamH);
-            bg.addColorStop(0, '#2B1B10');
-            bg.addColorStop(0.38, '#5C3D27');
-            bg.addColorStop(0.75, '#432B1B');
-            bg.addColorStop(1, '#22150C');
-            g.fillStyle = bg;
-            g.fillRect(0, beamY, W, beamH);
-            // 横梁下方柔和投影自然洒在橄榄绿墙面上
-            const drop = g.createLinearGradient(0, beamY + beamH, 0, beamY + beamH + H * 0.045);
-            drop.addColorStop(0, 'rgba(12, 16, 12, 0.55)');
-            drop.addColorStop(1, 'rgba(12, 16, 12, 0)');
-            g.fillStyle = drop;
-            g.fillRect(0, beamY + beamH, W, H * 0.045);
-          }
-
-          // 顶部锁屏深蓝夜空微星与极轻柔细雪（不干扰锁屏时间阅读）
-          for (let i = 0; i < 36; i++) {
-            const f = SNOW_FLAKES[i];
-            const py = (f.y + t * f.spdY * 0.65) % 1.0;
-            const px = (f.x + Math.sin(t * 0.8 + f.phase) * 0.03 + 1.0) % 1.0;
-            const sy = py * H * 0.34;
-            g.fillStyle = `rgba(240, 248, 255, ${0.22 + 0.35 * Math.sin(t * 2 + i)})`;
-            g.beginPath();
-            g.arc(px * W, sy, Math.max(1, f.r * (W / 900)), 0, Math.PI * 2);
-            g.fill();
-          }
-
-          // 下半屏木窗框内实时飘雪 + 台灯暖呼吸
-          g.save();
-          g.beginPath();
-          g.rect(W * 0.30, H * 0.41, W * 0.45, H * 0.21);
-          g.clip();
-          for (let i = 0; i < 45; i++) {
-            const f = SNOW_FLAKES[i];
-            const py = (f.y + t * f.spdY) % 1.0;
-            const px = (f.x + Math.sin(t * f.swayFreq + f.phase) * 0.03 + 1.0) % 1.0;
-            g.fillStyle = `rgba(246, 250, 255, ${f.alpha})`;
-            g.beginPath();
-            g.arc(W * (0.29 + px * 0.46), H * (0.41 + py * 0.21), Math.max(1.1, f.r * (W / 720)), 0, Math.PI * 2);
-            g.fill();
-          }
-          g.restore();
-          drawWarmGlow(g, W * 0.11, H * 0.66, W * 0.24, 0.16 + 0.06 * Math.sin(t * 2.0), '255, 214, 136');
-          drawWarmGlow(g, W * 0.90, H * 0.70, W * 0.24, 0.16 + 0.06 * Math.sin(t * 2.0), '255, 214, 136');
-        }
-
-        // 氛围滤镜叠层（深夜琥珀伴读 / 暮色樱雪）
-        if (currentVibe === 'amber') {
-          g.fillStyle = 'rgba(255, 168, 68, 0.08)';
-          g.fillRect(0, 0, W, H);
-        } else if (currentVibe === 'twilight') {
-          g.fillStyle = 'rgba(196, 118, 168, 0.075)';
-          g.fillRect(0, 0, W, H);
-        }
-      }
-
-      function drawWarmGlow(g, cx, cy, rad, alpha, rgb) {
-        const grad = g.createRadialGradient(cx, cy, rad * 0.04, cx, cy, rad);
-        grad.addColorStop(0, `rgba(${rgb}, ${alpha})`);
-        grad.addColorStop(0.5, `rgba(${rgb}, ${alpha * 0.42})`);
-        grad.addColorStop(1, `rgba(${rgb}, 0)`);
-        g.save();
-        g.globalCompositeOperation = 'screen';
-        g.fillStyle = grad;
-        g.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
-        g.restore();
-      }
-
-      function drawTeaSteam(g, bx, by, W, H, t, seed) {
-        g.save();
-        for (let k = 0; k < 4; k++) {
-          const cyc = ((t * 0.28 + k * 0.25 + seed) % 1.0);
-          const sy = by - cyc * H * 0.065;
-          const sx = bx + Math.sin(cyc * 5.0 + seed + k) * W * 0.006;
-          const r = (W * 0.007) * (0.6 + cyc * 1.4);
-          const al = Math.sin(cyc * Math.PI) * 0.24;
-          const sg = g.createRadialGradient(sx, sy, 1, sx, sy, r);
-          sg.addColorStop(0, `rgba(255, 250, 242, ${al})`);
-          sg.addColorStop(1, 'rgba(255, 250, 242, 0)');
-          g.fillStyle = sg;
-          g.beginPath();
-          g.arc(sx, sy, r, 0, Math.PI * 2);
-          g.fill();
-        }
-        g.restore();
-      }
-
-      function drawDustMotes(g, W, H, t) {
-        g.save();
-        g.globalCompositeOperation = 'screen';
-        DUST_MOTES.forEach((m, idx) => {
-          const mx = ((m.x + Math.sin(t * 0.25 + m.phase) * 0.03) % 1.0) * W;
-          const my = ((m.y - t * 0.012 * m.spd + 1.0) % 1.0) * H;
-          const al = (0.12 + 0.18 * Math.sin(t * 1.8 + idx)) * (mx < W * 0.52 || mx > W * 0.80 ? 1 : 0.35);
-          g.fillStyle = `rgba(255, 232, 178, ${al})`;
-          g.beginPath();
-          g.arc(mx, my, m.r * (W / 1400), 0, Math.PI * 2);
-          g.fill();
-        });
-        g.restore();
-      }
-
-      // 实时主循环
-      const startTs = performance.now();
-      function tick(now) {
-        const t = (now - startTs) * 0.001;
-        renderSceneToContext(ctx, canvas.width, canvas.height, t);
-        requestAnimationFrame(tick);
-      }
-
-      // ==================== 5. 轻柔壁炉柴火 + 冬夜微风声景 ====================
-      let audioCtx = null, soundOn = false, masterGain = null;
-      document.getElementById('toggleSoundBtn').addEventListener('click', () => {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          audioCtx = new AC();
-          const len = audioCtx.sampleRate * 3;
-          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-          const ch = buf.getChannelData(0);
-          let last = 0;
-          for (let i = 0; i < len; i++) {
-            const w = Math.random() * 2 - 1;
-            last = (last + 0.02 * w) / 1.02;
-            const crackle = Math.random() > 0.9985 ? (Math.random() * 0.45) : 0;
-            ch[i] = last * 1.8 + crackle;
-          }
-          const src = audioCtx.createBufferSource();
-          src.buffer = buf; src.loop = true;
-          masterGain = audioCtx.createGain();
-          masterGain.gain.value = 0;
-          src.connect(masterGain);
-          masterGain.connect(audioCtx.destination);
-          src.start();
-        }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        soundOn = !soundOn;
-        if (masterGain) masterGain.gain.setTargetAtTime(soundOn ? 0.16 : 0, audioCtx.currentTime, 0.35);
-        document.getElementById('toggleSoundBtn').textContent = `壁炉落雪白噪音：${soundOn ? '开' : '关'}`;
+        document.querySelectorAll('#deviceSeg button').forEach(x => x.classList.toggle('active', x === b));
+        updateLayout();
       });
 
-      // ==================== 6. 超清无损 PNG 导出 & 6s 60fps 动态视频录制 ====================
-      document.getElementById('exportPngBtn').addEventListener('click', () => {
-        const spec = ASPECTS[currentMode];
-        showToast(`正在导出 ${spec.outW}×${spec.outH} 超清无水印售卖级原图...`);
+      // 切换莫兰迪四色混搭 / 单色
+      document.getElementById('toneSeg').addEventListener('click', e => {
+        const b = e.target.closest('[data-tone]');
+        if (!b) return;
+        currentToneMode = b.dataset.tone;
+        document.querySelectorAll('#toneSeg button').forEach(x => x.classList.toggle('active', x === b));
+        renderIconsDom();
+      });
+
+      document.getElementById('toggleIconsBtn').addEventListener('click', () => {
+        showIcons = !showIcons;
+        document.getElementById('toggleIconsBtn').textContent = `图标组件：${showIcons ? '开' : '关'}`;
+        updateLayout();
+      });
+
+      document.getElementById('fullScreenBtn').addEventListener('click', () => {
+        document.body.classList.add('immersive');
+        updateLayout();
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      });
+      document.getElementById('exitImmersiveBtn').addEventListener('click', () => {
+        document.body.classList.remove('immersive');
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        updateLayout();
+      });
+
+      // 下载当前设备 100% 原生等比无水印壁纸 PNG
+      document.getElementById('dlPngBtn').addEventListener('click', () => {
+        const sp = SPECS[currentDevice];
+        showToast(`正在导出 ${sp.outW}×${sp.outH} 原生等比极简晨雾壁纸...`);
         setTimeout(() => {
           const off = document.createElement('canvas');
-          off.width = spec.outW;
-          off.height = spec.outH;
-          const og = off.getContext('2d');
-          renderSceneToContext(og, spec.outW, spec.outH, (performance.now() - startTs) * 0.001);
+          off.width = sp.outW; off.height = sp.outH;
+          drawProportionalMistyPines(off.getContext('2d'), sp.outW, sp.outH, (performance.now() - t0) * 0.001);
           off.toBlob(blob => {
             if (!blob) return;
             const u = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = u;
-            a.download = `OliveBookshop_SnowyCats_${currentMode}_${spec.outW}x${spec.outH}.png`;
+            a.download = `BohoGreen_MistyPines_${currentDevice}_${sp.outW}x${sp.outH}.png`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(u), 4000);
-            showToast(`已导出 ${spec.outW}×${spec.outH} 超清无水印 PNG！`);
+            showToast(`已下载 ${sp.outW}×${sp.outH} 原生无损壁纸 PNG`);
           }, 'image/png');
-        }, 50);
+        }, 40);
       });
 
-      document.getElementById('recordWebmBtn').addEventListener('click', () => {
-        const btn = document.getElementById('recordWebmBtn');
+      // 录制 6 秒晨雾轻流动态壁纸视频
+      document.getElementById('dlLiveBtn').addEventListener('click', () => {
+        const btn = document.getElementById('dlLiveBtn');
         if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
-          showToast('请使用桌面 Chrome / Edge 录制 60fps 动态壁纸视频');
+          showToast('请使用桌面 Chrome / Edge 录制动态壁纸视频');
           return;
         }
         btn.disabled = true;
-        btn.textContent = '录制中 (6s)...';
-        showToast('正在录制纯净无 UI 6 秒 60fps 动态壁纸视频...');
+        btn.textContent = '录制晨雾中 (6s)...';
         const stream = canvas.captureStream(60);
         const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 14000000 });
+        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12000000 });
         const chunks = [];
         rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
         rec.onstop = () => {
           btn.disabled = false;
-          btn.textContent = '录制 6s 60fps 动态视频';
+          btn.textContent = '录制 6s 晨雾流动动态版';
           const blob = new Blob(chunks, { type: 'video/webm' });
           const u = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = u;
-          a.download = `OliveBookshop_SnowyCats_60fps_Live_${currentMode}.webm`;
+          a.download = `BohoGreen_MistyPines_Live_${currentDevice}.webm`;
           a.click();
           setTimeout(() => URL.revokeObjectURL(u), 5000);
-          showToast('6s 动态壁纸视频已下载！可直接上传元气桌面 / 转手机实况壁纸');
+          showToast('6s 晨雾流动动态壁纸已下载');
         };
         rec.start();
         setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 6050);
       });
 
-      // ==================== 7. 控件绑定与上架文案一键复制 ====================
-      function setMode(m) {
-        currentMode = m;
-        document.querySelectorAll('#modeGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
-        updateShellSize();
-        paintArtWidgets();
-      }
-      document.getElementById('modeGroup').addEventListener('click', e => {
-        const b = e.target.closest('[data-mode]');
-        if (b) setMode(b.dataset.mode);
-      });
-
-      document.getElementById('palGroup').addEventListener('click', e => {
-        const b = e.target.closest('[data-ipal]');
-        if (!b) return;
-        document.querySelectorAll('#palGroup .seg-btn').forEach(x => x.classList.toggle('active', x === b));
-        document.getElementById('ipadOverlay').setAttribute('data-ipal', b.dataset.ipal);
-        if (currentMode !== 'ipad') setMode('ipad');
-      });
-
-      document.getElementById('vibeGroup').addEventListener('click', e => {
-        const b = e.target.closest('[data-vibe]');
-        if (!b) return;
-        currentVibe = b.dataset.vibe;
-        document.querySelectorAll('#vibeGroup .seg-btn').forEach(x => x.classList.toggle('active', x === b));
-      });
-
-      document.getElementById('toggleOverlayBtn').addEventListener('click', () => {
-        overlayOn = !overlayOn;
-        document.getElementById('toggleOverlayBtn').textContent = `上机图标/锁屏预览：${overlayOn ? '开' : '关'}`;
-        updateShellSize();
-      });
-
-      document.getElementById('openKitModalBtn').addEventListener('click', () => document.getElementById('kitModal').classList.add('show'));
-      document.getElementById('closeKitBtn').addEventListener('click', () => document.getElementById('kitModal').classList.remove('show'));
-      document.getElementById('kitModal').addEventListener('click', () => document.getElementById('kitModal').classList.remove('show'));
-
-      const EN_TITLE = 'Cozy Olive Bookshop & Snowy Cats iPad Wallpaper Theme Kit | Bookshelf App Icon Pack, 90+ Aesthetic Icons, 16 Widgets & 4K Live PC Wallpaper';
-      const EN_DESC = `Turn your iPad, iPhone, and Mac/PC into a warm, peaceful vintage bookshop on a snowy winter night!\n\n✦ WHAT'S INCLUDED IN YOUR INSTANT DOWNLOAD (.ZIP):\n• iPad Landscape Bookshelf Organizer (2732×2048 PNG — aligned cleanly for app icons!)\n• 4K Desktop Illustrated Wallpaper (3840×2160 PNG) + 60fps Seamless Looping Live Wallpaper (.webm)\n• iPhone Lockscreen Wallpaper (1290×2796 PNG — clean starry sky top area for clock readability)\n• 90 Handcrafted Bookcloth & Foil App Icons (30 apps × 3 palettes: Sage Olive, Warm Oat, Walnut Gold)\n• 16 Matching Cozy Storybook & Calendar Widgets + 3-Minute Setup Guide\n\nTAGS: ipad wallpaper pack, bookshelf wallpaper, cozy ipad theme, app icon pack ios, cute cat wallpaper, cottagecore ipad, dark academia ipad, aesthetic widgets, live wallpaper 4k, desk setup wallpaper, olive green theme, goodnotes aesthetic, iphone theme kit`;
-      const CN_COPY = `标题：把iPad装进橄榄绿猫书屋！App摆在木书架上太治愈了\n\n正文：终于把最喜欢的「复古橄榄绿书屋 + 百褶暖灯 + 窗前并排看雪的两只圆滚滚肥喵」做成了一整套三端桌面装修包！\n1. iPad胡桃木书架壁纸(2732×2048)：隔板精准对齐图标，GoodNotes和日历全稳稳立在木书架上！\n2. 电脑4K超清静态+60fps动态窗景壁纸(3840×2160)：雪花只在木窗外飘，室内台灯暖呼吸、热茶冒轻烟。\n3. iPhone锁屏壁纸(1290×2796)：顶部纯净夜空不挡锁屏大时间。\n4. 配套90枚三色系布面压纹图标(橄榄绿/暖燕麦/胡桃鎏金) + 16张肥喵与月历小组件 + 1页3分钟换装图解！`;
-
-      document.getElementById('copyEnTitleBtn').addEventListener('click', async () => {
-        await navigator.clipboard.writeText(EN_TITLE);
-        showToast('已复制海外 Etsy / Payhip 英文高搜标题');
-      });
-      document.getElementById('copyEnDescBtn').addEventListener('click', async () => {
-        await navigator.clipboard.writeText(EN_DESC);
-        showToast('已复制海外英文详情描述 + 13 个 SEO 标签');
-      });
-      document.getElementById('copyCnCopyBtn').addEventListener('click', async () => {
-        await navigator.clipboard.writeText(CN_COPY);
-        showToast('已复制小红书 / 闲鱼爆款种草标题与正文');
-      });
-
-      window.addEventListener('resize', updateShellSize);
-      setMode(currentMode);
-      requestAnimationFrame(tick);
+      window.addEventListener('resize', updateLayout);
+      document.querySelectorAll('#deviceSeg button').forEach(b => b.classList.toggle('active', b.dataset.dev === currentDevice));
+      renderIconsDom();
+      updateLayout();
+      requestAnimationFrame(loop);
     })();
   </script>
 </body>

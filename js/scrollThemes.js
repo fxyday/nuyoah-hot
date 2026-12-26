@@ -76,33 +76,34 @@ export const SCROLL_THEMES = {
     btnText: '#FAF7F1',
     posterBg: '#F6F2E9'
   },
-  oat: {
-    key: 'oat',
+  glacier: {
+    key: 'glacier',
     group: 'light',
-    name: '香槟燕麦奶',
-    en: 'CHAMPAGNE OAT',
+    name: '晴雪天青',
+    en: 'CELADON MIST',
     isDark: false,
-    swatch: '#EFE6D7',
-    bgTop: '#F4EDE2',
-    bgBottom: '#E7DCC9',
-    surface: 'rgba(255, 252, 246, 0.68)',
-    surfaceBorder: 'rgba(150, 110, 59, 0.24)',
-    text: '#2C231B',
-    muted: '#746453',
-    accent: '#966E3B',
-    accentSoft: 'rgba(150, 110, 59, 0.14)',
-    cakeGlow: 'rgba(218, 176, 112, 0.0)',
-    nebulaA: '#B8976F',
-    nebulaB: '#A37E52',
-    scratchA: '#D5C7B2',
-    scratchB: '#C2B198',
-    btnBg: '#2C231B',
-    btnText: '#F8F2E8',
-    posterBg: '#EFE7DA'
+    swatch: '#EBF4FA',
+    bgTop: '#F7FBFE',
+    bgBottom: '#E6F1F8',
+    surface: 'rgba(255, 255, 255, 0.78)',
+    surfaceBorder: 'rgba(82, 122, 156, 0.22)',
+    text: '#1A2733',
+    muted: '#5F7588',
+    accent: '#4B7FA8',
+    accentSoft: 'rgba(75, 127, 168, 0.13)',
+    cakeGlow: 'rgba(180, 214, 240, 0.0)',
+    nebulaA: '#8EB3CE',
+    nebulaB: '#6E98B8',
+    scratchA: '#DCEAF4',
+    scratchB: '#C7DCEA',
+    btnBg: '#1A2733',
+    btnText: '#F7FBFE',
+    posterBg: '#F1F7FB'
   }
 };
 
 export function getScrollTheme(key) {
+  if (key === 'oat') return SCROLL_THEMES.glacier;
   return SCROLL_THEMES[key] || SCROLL_THEMES.obsidian;
 }
 

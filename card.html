@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '132';
+      var VER = '133';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -1383,21 +1383,21 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=132';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=132';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=132';
-    import { mountScratchCard } from './js/scratchCard.js?v=132';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=132';
-    import { createBlowDetector } from './js/blowDetector.js?v=132';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=133';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=133';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=133';
+    import { mountScratchCard } from './js/scratchCard.js?v=133';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=133';
+    import { createBlowDetector } from './js/blowDetector.js?v=133';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=132';
+    } from './js/musicBox.js?v=133';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=132';
+    } from './js/cardAuth.js?v=133';
 
     (async () => {
     const qs = new URLSearchParams(location.search);

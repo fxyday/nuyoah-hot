@@ -654,7 +654,7 @@ function expandPayload(p) {
   // Map removed/legacy themes cleanly to the 4 curated V11.2 luxury themes
   const legacyMap = {
     cream: 'alabaster', blush: 'oat', mist: 'alabaster', lavender: 'oat',
-    burgundy: 'espresso', emerald: 'obsidian', sage: 'alabaster', rose: 'oat'
+    burgundy: 'espresso', emerald: 'obsidian', sage: 'alabaster', rose: 'glacier', oat: 'glacier'
   };
   const rawTheme = p.th || 'obsidian';
   const cardTheme = legacyMap[rawTheme] || rawTheme;

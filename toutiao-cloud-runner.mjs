@@ -61,6 +61,17 @@ function hydrateAccountsConfigOnly() {
 function mergeHarvestLedgers(remoteLedger, cloudLedger) {
   const base = (remoteLedger && typeof remoteLedger === 'object') ? { ...remoteLedger } : {};
   const src = (cloudLedger && typeof cloudLedger === 'object') ? cloudLedger : {};
+  if (Array.isArray(base.runs) || Array.isArray(src.runs)) {
+    const seen = new Set();
+    const merged = [];
+    for (const item of [...(src.runs || []), ...(base.runs || [])]) {
+      const k = item && `${item.date || ''}|${item.slot || ''}|${item.executedAt || ''}`;
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      merged.push(item);
+    }
+    base.runs = merged.slice(0, 600);
+  }
   if (Array.isArray(base.entries) || Array.isArray(src.entries)) {
     const seen = new Set();
     const merged = [];
@@ -76,7 +87,7 @@ function mergeHarvestLedgers(remoteLedger, cloudLedger) {
     base.seenOriginIds = [...new Set([...(src.seenOriginIds || []), ...(base.seenOriginIds || [])])].slice(0, 4000);
   }
   for (const [k, v] of Object.entries(src)) {
-    if (k === 'entries' || k === 'seenOriginIds') continue;
+    if (k === 'runs' || k === 'entries' || k === 'seenOriginIds') continue;
     if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) {
       base[k] = { ...base[k], ...v };
     } else if (v !== undefined) {
@@ -239,10 +250,15 @@ async function main() {
     }
 
     // 2. Anonymous Public Viral Harvest (morning / midday / evening) — ZERO cookies, ZERO login!
+    const preHarvestIds = new Set(
+      (readJsonSafe(ARTICLES_PATH, { articles: [] }).articles || [])
+        .map(a => a && a.id)
+        .filter(Boolean)
+    );
     const createdIds = [];
     if (phase !== 'nightly' && phase !== 'review_only') {
       try {
-        const hOut = execFileSync(process.execPath, [
+        execFileSync(process.execPath, [
           path.join(__dirname, 'harvest-daily-viral.mjs'),
           '--slot', `cloud_${phase}`,
           '--stories-per-slot', '6',
@@ -258,22 +274,22 @@ async function main() {
           timeout: 420000,
           env: { ...process.env, TOUTIAO_CLOUD_MODE: '1' },
         });
-        const jIdx = hOut.lastIndexOf('{');
-        if (jIdx !== -1) {
-          const parsed = JSON.parse(hOut.slice(jIdx));
-          summary.harvested = Number(parsed.createdCount || 0);
-          summary.byAccount = parsed.byAccount || {};
-          for (const a of (parsed.articles || [])) {
-            if (a && a.id) createdIds.push(a.id);
-          }
-        }
       } catch (e) {
         summary.errors.push(`harvest warning: ${String(e.message || e).slice(0, 140)}`);
       }
 
+      // Diff articles.json directly (100% immune to nested JSON / log text in stdout!)
+      const artsDoc = readJsonSafe(ARTICLES_PATH, { articles: [] });
+      const newlyAdded = (artsDoc.articles || []).filter(a => a && a.id && !preHarvestIds.has(a.id));
+      summary.harvested = newlyAdded.length;
+      for (const a of newlyAdded) {
+        createdIds.push(a.id);
+        const accKey = a.targetAccountId || 'unknown';
+        summary.byAccount[accKey] = (summary.byAccount[accKey] || 0) + 1;
+      }
+
       // 3. V8 Cloud Watermark Scrub + Bright Editorial Filter + Cover Score for every newly harvested article
       const pyBin = process.platform === 'win32' ? 'python' : 'python3';
-      const artsDoc = readJsonSafe(ARTICLES_PATH, { articles: [] });
       const targetIds = createdIds.length
         ? createdIds
         : (artsDoc.articles || []).filter(a => String(a.createdAt || '').startsWith(now.dateStr) && a.reviewStatus !== 'rejected').slice(0, 30).map(a => a.id);

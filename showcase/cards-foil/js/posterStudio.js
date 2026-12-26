@@ -6,7 +6,7 @@
 //   - 极简星座排版（无生硬星图连线、无无意义英文废话、无行首孤标点）
 // ============================================================
 
-import { getScrollTheme, getZodiacFromDate } from './scrollThemes.js';
+import { getScrollTheme, getZodiacByKey, getZodiacFromDate } from './scrollThemes.js';
 
 export const POSTER_STYLES = [
   { key: 'ticket', name: '专属电影票根' }
@@ -183,7 +183,7 @@ export async function renderCollectiblePoster(canvas, data = {}) {
   const ctx = canvas.getContext('2d');
 
   const theme = getScrollTheme(data.theme || 'obsidian');
-  const zodiac = getZodiacFromDate(data.birthDate || data.birthdayDate);
+  const zodiac = (data.zodiacKey && getZodiacByKey(data.zodiacKey)) || getZodiacFromDate(data.birthDate || data.birthdayDate);
   const ticketId = data.ticketIdentity || generateUniqueTicketIdentity(data);
   const serialNo = ticketId.serialNo;
   const verifyCode = ticketId.verifyCode;

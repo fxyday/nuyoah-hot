@@ -157,41 +157,6 @@
       100% { transform: rotateX(0deg) translateY(0); opacity: 1; filter: blur(0); }
     }
     .flip-lbl { font-size: 9px; letter-spacing: 2px; color: var(--muted); margin-top: 8px; }
-    .flip-grid.is-bday-today .flip-card {
-      border-color: var(--accent);
-      background: linear-gradient(160deg, rgba(228,191,118,0.16), var(--surface) 62%, rgba(228,191,118,0.10));
-    }
-    .flip-grid.is-bday-today .flip-card::after { opacity: 0.25; }
-    .flip-grid.is-bday-today .flip-num {
-      font-family: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
-      font-size: clamp(26px, 7vw, 36px); font-weight: 600;
-      background: linear-gradient(120deg, var(--text) 18%, var(--accent) 52%, var(--text) 86%);
-      background-size: 220% 100%;
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      animation: goldSweep 4.6s ease-in-out infinite;
-    }
-    .flip-grid.is-bday-today .flip-lbl { color: var(--accent); font-weight: 600; letter-spacing: 1.8px; }
-    .today-badge {
-      display: none; align-items: center; justify-content: center; gap: 6px;
-      margin: 2px auto 12px; padding: 7px 16px; border-radius: 999px;
-      border: 1px solid var(--accent); background: rgba(228,191,118,0.12);
-      color: var(--accent); font-size: 12px; letter-spacing: 1.2px;
-      max-width: 92vw;
-    }
-    .today-badge.show { display: inline-flex; animation: todayPulse 2.8s ease-in-out infinite; }
-    @keyframes todayPulse {
-      0%, 100% { transform: scale(1); opacity: 0.94; }
-      50% { transform: scale(1.025); opacity: 1; }
-    }
-    body.is-light .flip-grid.is-bday-today .flip-card {
-      background: #FAF5EA !important;
-      border-color: #C9A461 !important;
-    }
-    body.is-light .today-badge {
-      background: #FAF5EA !important;
-      border-color: #C9A461 !important;
-      color: #8C6624 !important;
-    }
     .scroll-cue {
       position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
       z-index: 5; font-size: 11px; letter-spacing: 2.2px; color: var(--accent);
@@ -755,7 +720,6 @@
     /* STRICT GLOBAL ZERO-SHADOW & ZERO-HALO GUARD ON ALL LIGHT THEMES */
     body.is-light .flip-card,
     body.is-light .flip-card.tick,
-    body.is-light .today-badge,
     body.is-light .voice-stage-card,
     body.is-light .temple-slip-card,
     body.is-light .scratch-shell,
@@ -809,11 +773,11 @@
   </button>
 
   <div class="scroll-deck" id="scrollDeck">
-    <!-- ==================== PAGE 01: 实时 3D 翻页波动倒计时 ==================== -->
+    <!-- ==================== PAGE 01: 生日前零点封存倒计时锁页（到点后自动移除） ==================== -->
     <section class="chapter in-view" id="p1" data-page="1">
       <div class="ambient-halo"></div>
       <div class="chapter-inner">
-        <div class="chap-kicker reveal" id="p1Kicker">CHAPTER I · BIRTHDAY COUNTDOWN</div>
+        <div class="chap-kicker reveal" id="p1Kicker">BIRTHDAY COUNTDOWN</div>
         <h2 class="chap-title serif reveal d1" id="p1Headline">距离你的生日零点</h2>
         <div class="flip-grid reveal d2" id="flipGrid">
           <div class="flip-card" id="fcD"><span class="flip-num nums" id="cdDays">00</span><div class="flip-lbl" id="lblD">DAYS</div></div>
@@ -821,17 +785,16 @@
           <div class="flip-card" id="fcM"><span class="flip-num nums" id="cdMins">00</span><div class="flip-lbl" id="lblM">MIN</div></div>
           <div class="flip-card" id="fcS"><span class="flip-num nums" id="cdSecs">00</span><div class="flip-lbl" id="lblS">SEC</div></div>
         </div>
-        <div class="today-badge reveal d2" id="p1TodayBadge"></div>
-        <div class="chap-sub reveal d3" id="p1Sub">阳历生日实时精准倒计时 · 每一秒都在靠近属于你的时刻</div>
+        <div class="chap-sub reveal d3" id="p1Sub">阳历生日零点自动解封 · 专属惊喜正在等待开启</div>
       </div>
-      <button type="button" class="scroll-cue" id="p1ScrollCue">向下滑动 · 开启长卷 ↓</button>
+      <button type="button" class="scroll-cue" id="p1ScrollCue" style="display:none;">向下滑动 · 预览解封后正文 ↓</button>
     </section>
 
     <!-- ==================== PAGE 02: 流金扫光渐现 Happy Birthday + 致 XXX ==================== -->
-    <section class="chapter" id="p2" data-page="2">
+    <section class="chapter in-view" id="p2" data-page="2" data-kicker-label="PROLOGUE">
       <div class="ambient-halo"></div>
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER II · PROLOGUE</div>
+        <div class="chap-kicker reveal">CHAPTER I · PROLOGUE</div>
         <div class="reveal d1" id="p2TitleSlot" style="width:100%;"></div>
         <div class="hairline reveal d2"></div>
         <div class="to-line serif reveal d2" id="p2ToLine">致 亲爱的林初夏</div>
@@ -841,10 +804,10 @@
     </section>
 
     <!-- ==================== PAGE 03: 高定精雕复古拍立得相机（逐张咔嚓出片 + 化学显影 + 复古相片 3D 翻面） ==================== -->
-    <section class="chapter" id="p3" data-page="3">
+    <section class="chapter" id="p3" data-page="3" data-kicker-label="INSTANT MEMORIES">
       <div class="cam-flash-burst" id="camFlash"></div>
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER III · INSTANT MEMORIES</div>
+        <div class="chap-kicker reveal">CHAPTER II · INSTANT MEMORIES</div>
 
         <div class="cam-stage reveal d1">
           <!-- 100% Detail-Crafted Luxury Vintage Instant Camera (Layered Metallic + Leatherette + Animated 7-Blade Iris) -->
@@ -1078,9 +1041,9 @@
     </section>
 
     <!-- ==================== PAGE 04: 独立高定文字长信阅读页（纯文字，与语音完全分开） ==================== -->
-    <section class="chapter" id="p4" data-page="4">
+    <section class="chapter" id="p4" data-page="4" data-kicker-label="A LETTER FOR YOU">
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER IV · A LETTER FOR YOU</div>
+        <div class="chap-kicker reveal">CHAPTER III · A LETTER FOR YOU</div>
         <h2 class="chap-title serif reveal d1" id="p4Heading">写给你的生日长信</h2>
         <article class="letter-shell reveal d2" id="letterShell">
           <div class="letter-salute" id="p4Salute">致 亲爱的林初夏：</div>
@@ -1092,10 +1055,10 @@
     </section>
 
     <!-- ==================== PAGE 05: 独立动态声波语音留声页（紧随长信之后，沉浸聆听） ==================== -->
-    <section class="chapter" id="p5" data-page="5">
+    <section class="chapter" id="p5" data-page="5" data-kicker-label="VOICE LETTER">
       <div class="ambient-halo"></div>
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER V · VOICE LETTER</div>
+        <div class="chap-kicker reveal">CHAPTER IV · VOICE LETTER</div>
         <h2 class="chap-title serif reveal d1">听一听 TA 留给你的声音</h2>
 
         <div class="voice-stage-card reveal d2">
@@ -1123,10 +1086,10 @@
     </section>
 
     <!-- ==================== PAGE 06: 宫廷紫檀鎏金寺庙求签筒（单签摇筒落签仪式） ==================== -->
-    <section class="chapter" id="p6" data-page="6">
+    <section class="chapter" id="p6" data-page="6" data-kicker-label="NEW YEAR FORTUNE">
       <canvas id="zenAmbientCanvas"></canvas>
       <div class="temple-stage">
-        <div class="chap-kicker reveal">CHAPTER VI · NEW YEAR FORTUNE</div>
+        <div class="chap-kicker reveal">CHAPTER V · NEW YEAR FORTUNE</div>
         <h2 class="chap-title serif reveal d1" id="p6FortuneTitle">诚心摇签 · 求取新岁一签</h2>
 
         <div class="cylinder-zone reveal d2" id="cylinderZone">
@@ -1244,9 +1207,9 @@
     </section>
 
     <!-- ==================== PAGE 07: 先点亮蜡烛许愿 → 再吹灭蜡烛 → 解锁第 8 页刮刮券 ==================== -->
-    <section class="chapter" id="p7" data-page="7">
+    <section class="chapter" id="p7" data-page="7" data-kicker-label="LIGHT & WISH">
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER VII · LIGHT &amp; WISH</div>
+        <div class="chap-kicker reveal">CHAPTER VI · LIGHT &amp; WISH</div>
         <h2 class="chap-title serif reveal d1" id="p6Heading">点亮属于你的 24 岁烛光</h2>
 
         <div class="cake-stage-wrap reveal d2">
@@ -1281,10 +1244,10 @@
     </section>
 
     <!-- ==================== PAGE 08: 许愿后弹出哑光暗金刮刮券 ==================== -->
-    <section class="chapter" id="p8" data-page="8">
+    <section class="chapter" id="p8" data-page="8" data-kicker-label="WISH VOUCHER">
       <div class="ambient-halo"></div>
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER VIII · WISH VOUCHER</div>
+        <div class="chap-kicker reveal">CHAPTER VII · WISH VOUCHER</div>
         <h2 class="chap-title serif reveal d1">许愿成功 · 专属心愿刮刮券</h2>
         <div class="scratch-shell reveal d2">
           <div class="scratch-under">
@@ -1302,9 +1265,9 @@
     </section>
 
     <!-- ==================== PAGE 09: 唯一高定电影票根纪念海报 ==================== -->
-    <section class="chapter" id="p9" data-page="9">
+    <section class="chapter" id="p9" data-page="9" data-kicker-label="COLLECTIBLE TICKET">
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER IX · COLLECTIBLE TICKET</div>
+        <div class="chap-kicker reveal">CHAPTER VIII · COLLECTIBLE TICKET</div>
         <h2 class="chap-title serif reveal d1">专属纪念电影票根</h2>
         <div class="chap-sub reveal d1" id="p8SerialBadge" style="color:var(--accent);font-family:Georgia,monospace;letter-spacing:1.8px;">NO.2026-1224-K7M4</div>
 
@@ -1323,21 +1286,21 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=123';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=123';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=123';
-    import { mountScratchCard } from './js/scratchCard.js?v=123';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=123';
-    import { createBlowDetector } from './js/blowDetector.js?v=123';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=124';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=124';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=124';
+    import { mountScratchCard } from './js/scratchCard.js?v=124';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=124';
+    import { createBlowDetector } from './js/blowDetector.js?v=124';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=123';
+    } from './js/musicBox.js?v=124';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=123';
+    } from './js/cardAuth.js?v=124';
 
     const qs = new URLSearchParams(location.search);
     const isPreviewMode = qs.get('preview') === '1';
@@ -1359,9 +1322,9 @@
       { img: './v2-designs/cake-v2-01.jpg', date: '2026.11.02', note: '愿往后的每一个重要日子，我都还能陪你一起慢慢走过。' }
     ];
 
-    const tomorrow = new Date(Date.now() + 86400000);
+    const bjNowInit = new Date(Date.now() + 8 * 3600 * 1000);
     const pad2 = n => String(n).padStart(2, '0');
-    const defaultBday = `${tomorrow.getFullYear()}-${pad2(tomorrow.getMonth() + 1)}-${pad2(tomorrow.getDate())}`;
+    const defaultBday = `${bjNowInit.getUTCFullYear()}-${pad2(bjNowInit.getUTCMonth() + 1)}-${pad2(bjNowInit.getUTCDate())}`;
 
     let state = (await loadSealedCardPayload()) || {
       cakeId: 'c01_black_forest',
@@ -1375,6 +1338,7 @@
       candleMode: 'number',
       birthdayDate: defaultBday,
       birthDate: '',
+      zodiacKey: '',
       deliveryMode: 'manual',
       letterSpeedMs: getSavedLetterSpeedMs(),
       voucherText: '凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！',
@@ -1940,6 +1904,7 @@
         age: state.age,
         birthdayDate: state.birthdayDate,
         birthDate: state.birthDate || state.birthdayDate,
+        zodiacKey: state.zodiacKey || '',
         cakeSnapshotUrl: cakeSnap,
         ticketIdentity
       });
@@ -2095,31 +2060,31 @@
     }
 
     // ---- Real-time 3D Flip-Clock Countdown + Optional Midnight Lock ----
+    // ---- Strict Pre-Birthday Midnight Lock Gate + Automatic Dynamic Chapter Renumbering ----
     const serverNow = isPreviewMode ? Date.now() : await getVerifiedNowMs();
     const clockOffset = serverNow - Date.now();
     let prevClock = { d: '', h: '', m: '', s: '' };
-    let prevCountdownMode = '';
+    let wasLockedBeforeMidnight = null;
     const chapters = [...document.querySelectorAll('.chapter')];
+    const p1Chapter = document.getElementById('p1');
+    const contentChapters = chapters.filter(c => Number(c.dataset.page) >= 2);
+    const ROMAN_NUMS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 
-    function parseYmd(str) {
-      const mt = String(str || '').trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
-      if (!mt) return null;
-      return { y: Number(mt[1]), m: Number(mt[2]), d: Number(mt[3]) };
+    function syncChapterNumbers() {
+      let idx = 0;
+      for (const ch of contentChapters) {
+        if (ch.classList.contains('locked-hide')) continue;
+        const label = ch.dataset.kickerLabel || '';
+        const kicker = ch.querySelector('.chap-kicker');
+        if (kicker && label) {
+          kicker.textContent = `CHAPTER ${ROMAN_NUMS[idx] || (idx + 1)} · ${label}`;
+        }
+        idx += 1;
+      }
     }
 
-    function getBeijingYmd(ms) {
-      const bj = new Date(ms + 8 * 3600 * 1000);
-      return { y: bj.getUTCFullYear(), m: bj.getUTCMonth() + 1, d: bj.getUTCDate() };
-    }
-
-    function getSolarMidnightForYear(year, month, day) {
-      const isLeap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
-      const safeDay = (month === 2 && day === 29 && !isLeap) ? 28 : day;
-      return Date.parse(`${year}-${pad2(month)}-${pad2(safeDay)}T00:00:00+08:00`);
-    }
-
-    function setFlipVal(cardId, numId, val, key, rawText = false) {
-      const s = rawText ? String(val) : pad2(val);
+    function setFlipVal(cardId, numId, val, key) {
+      const s = pad2(val);
       if (prevClock[key] !== s) {
         prevClock[key] = s;
         document.getElementById(numId).textContent = s;
@@ -2132,91 +2097,91 @@
 
     function updateCountdown() {
       const nowMs = Date.now() + clockOffset;
-      const nowBj = getBeijingYmd(nowMs);
-      const parsed = parseYmd(state.birthdayDate);
+      const targetMs = getSolarMidnightBeijingMs(state.birthdayDate);
       const shortName = String(state.toLine || '你').replace(/^致\s*/, '').replace(/^亲爱的/, '').trim() || '你';
+      const isBeforeMidnight = Boolean(targetMs && targetMs > nowMs);
 
-      const grid = document.getElementById('flipGrid');
       const kicker = document.getElementById('p1Kicker');
       const headline = document.getElementById('p1Headline');
-      const badge = document.getElementById('p1TodayBadge');
       const sub = document.getElementById('p1Sub');
       const cue = document.getElementById('p1ScrollCue');
-      cue.style.display = 'block';
+      const musicFab = document.getElementById('musicFab');
 
-      const isTodayBirthday = Boolean(parsed && nowBj.m === parsed.m && nowBj.d === parsed.d);
+      kicker.textContent = 'BIRTHDAY COUNTDOWN';
+      headline.textContent = `距离${shortName}的生日零点`;
 
-      if (isTodayBirthday) {
-        if (prevCountdownMode !== 'today') {
-          prevCountdownMode = 'today';
-          prevClock = { d: '', h: '', m: '', s: '' };
-          grid.classList.add('is-bday-today');
-          document.getElementById('lblD').textContent = 'HAPPY';
-          document.getElementById('lblH').textContent = 'BIRTH';
-          document.getElementById('lblM').textContent = 'DAY';
-          document.getElementById('lblS').textContent = 'TODAY';
-          setFlipVal('fcD', 'cdDays', '生', 'd', true);
-          setFlipVal('fcH', 'cdHours', '日', 'h', true);
-          setFlipVal('fcM', 'cdMins', '快', 'm', true);
-          setFlipVal('fcS', 'cdSecs', '乐', 's', true);
-        }
-        kicker.textContent = 'CHAPTER I · TODAY IS YOUR DAY';
-        headline.textContent = `今天，就是属于${shortName}的生日`;
-        badge.textContent = `🎂 主角时刻生效中 · 阳历 ${parsed.m}月${parsed.d}日 生日快乐 ✨`;
-        badge.classList.add('show');
-        sub.textContent = '今天你最大 · 全世界的温柔与偏爱，都在此刻为你亮起';
-        cue.textContent = '向下滑动 · 拆开今天的专属惊喜 ↓';
+      const isStrictlyLocked = (!isPreviewMode) && isSealedLink && !isCreatedMode && isBeforeMidnight;
+
+      if (isPreviewMode) {
+        // Workshop preview: Page 1 previews pre-midnight lock screen; Pages 2..9 stay unlocked starting at CHAPTER I!
+        p1Chapter.classList.remove('locked-hide');
+        contentChapters.forEach(ch => {
+          if (ch.id === 'p5') return; // managed by syncVoicePageUI
+          ch.classList.remove('locked-hide');
+        });
+        syncVoicePageUI();
+        syncChapterNumbers();
+        cue.style.display = 'block';
+        cue.textContent = '向下滑动 · 预览解封后正文 ↓';
+        musicFab.style.display = '';
+        const diff = isBeforeMidnight ? Math.max(1000, targetMs - nowMs) : 0;
+        const secTotal = Math.floor(diff / 1000);
+        setFlipVal('fcD', 'cdDays', Math.floor(secTotal / 86400), 'd');
+        setFlipVal('fcH', 'cdHours', Math.floor((secTotal % 86400) / 3600), 'h');
+        setFlipVal('fcM', 'cdMins', Math.floor((secTotal % 3600) / 60), 'm');
+        setFlipVal('fcS', 'cdSecs', secTotal % 60, 's');
+        sub.textContent = isBeforeMidnight
+          ? `提前发送预览：阳历 ${state.birthdayDate} 零点前仅显示本封存倒计时，到点自动解封正文`
+          : `已到生日零点：寿星打开时将自动跳过本页，直接从「Happy Birthday」开启`;
         return;
       }
 
-      // Not birthday day: compute exact future target (never 00:00:00:00, never "time elapsed"!)
-      let targetMs = getSolarMidnightBeijingMs(state.birthdayDate);
-      let isNextYearCycle = false;
-      if (!targetMs || targetMs <= nowMs) {
-        if (parsed) {
-          let nextMs = getSolarMidnightForYear(nowBj.y, parsed.m, parsed.d);
-          if (nextMs <= nowMs) {
-            nextMs = getSolarMidnightForYear(nowBj.y + 1, parsed.m, parsed.d);
-            isNextYearCycle = true;
-          }
-          targetMs = nextMs;
-        } else {
-          targetMs = nowMs + 86400000;
+      if (isStrictlyLocked) {
+        // Strictly sealed before solar birthday 00:00:00 — ONLY show countdown lock page, hide ALL content pages!
+        p1Chapter.classList.remove('locked-hide');
+        contentChapters.forEach(ch => ch.classList.add('locked-hide'));
+        cue.style.display = 'none';
+        musicFab.style.display = 'none';
+        const diff = Math.max(1000, targetMs - nowMs);
+        const secTotal = Math.floor(diff / 1000);
+        setFlipVal('fcD', 'cdDays', Math.floor(secTotal / 86400), 'd');
+        setFlipVal('fcH', 'cdHours', Math.floor((secTotal % 86400) / 3600), 'h');
+        setFlipVal('fcM', 'cdMins', Math.floor((secTotal % 3600) / 60), 'm');
+        setFlipVal('fcS', 'cdSecs', secTotal % 60, 's');
+        sub.textContent = `✦ 阳历生日 ${state.birthdayDate} 零点自动解封 · 专属惊喜正在等待开启`;
+        if (wasLockedBeforeMidnight !== true) {
+          wasLockedBeforeMidnight = true;
+          currentPage = 1;
+          deck.scrollTop = 0;
         }
+        return;
       }
 
-      if (prevCountdownMode !== 'countdown') {
-        prevCountdownMode = 'countdown';
-        prevClock = { d: '', h: '', m: '', s: '' };
-        grid.classList.remove('is-bday-today');
-        document.getElementById('lblD').textContent = 'DAYS';
-        document.getElementById('lblH').textContent = 'HRS';
-        document.getElementById('lblM').textContent = 'MIN';
-        document.getElementById('lblS').textContent = 'SEC';
-        badge.classList.remove('show');
+      // Birthday day (00:00+) / Auto-email arrival / Permanent re-read:
+      // COMPLETELY REMOVE Page 1 countdown! Start directly from Page 2 (Happy Birthday) as CHAPTER I!
+      const justUnlockedAtMidnight = wasLockedBeforeMidnight === true;
+      wasLockedBeforeMidnight = false;
+      p1Chapter.classList.add('locked-hide');
+      contentChapters.forEach(ch => {
+        if (ch.id === 'p5') return; // managed by syncVoicePageUI
+        ch.classList.remove('locked-hide');
+      });
+      syncVoicePageUI();
+      syncChapterNumbers();
+      musicFab.style.display = '';
+      if (currentPage === 1) {
+        currentPage = 2;
+        const p2El = document.getElementById('p2');
+        p2El.classList.add('in-view');
+        deck.scrollTop = 0;
       }
-
-      const diff = Math.max(1000, targetMs - nowMs);
-      const secTotal = Math.floor(diff / 1000);
-      setFlipVal('fcD', 'cdDays', Math.floor(secTotal / 86400), 'd');
-      setFlipVal('fcH', 'cdHours', Math.floor((secTotal % 86400) / 3600), 'h');
-      setFlipVal('fcM', 'cdMins', Math.floor((secTotal % 3600) / 60), 'm');
-      setFlipVal('fcS', 'cdSecs', secTotal % 60, 's');
-
-      if (isNextYearCycle && parsed) {
-        kicker.textContent = 'CHAPTER I · NEXT CHAPTER';
-        headline.textContent = `距离${shortName}下一岁生日零点`;
-        sub.textContent = `阳历 ${parsed.m}月${parsed.d}日 · 愿新一岁的每一天，都像生日一样闪耀`;
-        cue.textContent = '向下滑动 · 重温专属纪念长卷 ↓';
-      } else {
-        kicker.textContent = 'CHAPTER I · BIRTHDAY COUNTDOWN';
-        headline.textContent = `距离${shortName}的生日零点`;
-        sub.textContent = `阳历生日 ${state.birthdayDate} · 每一秒都在靠近属于你的时刻`;
-        cue.textContent = '向下滑动 · 开启长卷 ↓';
+      if (justUnlockedAtMidnight) {
+        showToast('✨ 生日零点已至 · 专属纪念长卷已为你自动解封');
+        if (typeof jumpToPage === 'function') jumpToPage(2, true);
       }
     }
 
-    let currentPage = 1;
+    let currentPage = isPreviewMode ? 2 : 1;
     if (isPreviewMode) chapters.forEach(ch => ch.classList.add('in-view'));
     hydrateAll();
     updateCountdown();
@@ -2298,7 +2263,10 @@
         if (realPage === 9) refreshPoster();
       }
     }
-    syncActiveCanvasLoops(1);
+    syncActiveCanvasLoops(currentPage);
+    if (isPreviewMode) {
+      requestAnimationFrame(() => jumpToPage(2, true));
+    }
 
     // Failsafe full-page snap guard: after manual touch/drag scrolling ends, align cleanly to nearest full chapter
     let snapGuardTimer = null;

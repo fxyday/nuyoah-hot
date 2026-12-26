@@ -177,6 +177,21 @@ const ZODIAC_DATA = [
     edges: [[0,1],[1,2],[2,3],[3,4],[3,5],[5,6],[6,7],[7,0],[1,3],[3,6]] }
 ];
 
+const ZODIAC_ORDER = [
+  'aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo',
+  'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'
+];
+
+export const ZODIAC_OPTIONS = ZODIAC_ORDER.map(k => {
+  const z = ZODIAC_DATA.find(item => item.key === k);
+  return { key: z.key, cn: z.cn, latin: z.latin, range: z.range, label: `${z.cn} · ${z.latin}（阳历 ${z.range}）` };
+});
+
+export function getZodiacByKey(key) {
+  if (!key) return null;
+  return ZODIAC_DATA.find(z => z.key === key) || null;
+}
+
 export function getZodiacFromDate(dateStr) {
   let m = 12, d = 15;
   const raw = String(dateStr || '').trim();

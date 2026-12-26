@@ -178,10 +178,6 @@ function drawUniqueBarcode(ctx, x, y, totalW, barH, entropy, color) {
 
 export async function renderCollectiblePoster(canvas, data = {}) {
   const W = 1080, H = 1920;
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-
   const theme = getScrollTheme(data.theme || 'obsidian');
   const zodiac = (data.zodiacKey && getZodiacByKey(data.zodiacKey)) || getZodiacFromDate(data.birthDate || data.birthdayDate);
   const ticketId = data.ticketIdentity || generateUniqueTicketIdentity(data);
@@ -189,7 +185,12 @@ export async function renderCollectiblePoster(canvas, data = {}) {
   const verifyCode = ticketId.verifyCode;
   const bdayStr = data.birthdayDate || '';
   const cleanQuote = pickCleanQuote(data.body);
+  // IMPORTANT: Await image load BEFORE resizing/clearing canvas so concurrent calls NEVER wipe each other!
   const cakeImg = await loadImage(data.cakeSnapshotUrl);
+
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
 
   // 1. Rich theme velvet backdrop
   const bg = ctx.createLinearGradient(0, 0, 0, H);

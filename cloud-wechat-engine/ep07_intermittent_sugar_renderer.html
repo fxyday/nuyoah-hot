@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>CRAFT Flagship EP07 V25 — 《间歇喂糖》 63-Beat 10ms Exact Chaikovsky #2 Master</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; background: #000; overflow: hidden; }
+  canvas { display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W = 1920, H = 1080, FPS = 30;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const SERIF = '"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif';
+const SANS  = '"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif';
+
+// EXACT 10ms-extracted attacks from chaikovsky_v22_33s_verified.mp3 (Obsidian V25 Master)
+const VIOLIN_HITS = [0.050, 1.976, 3.672, 4.959, 5.737, 7.283, 8.860, 9.369, 10.636, 12.691, 13.918, 14.367, 14.826];
+const EXACT_KICKS = [
+  { t: 14.976, p: 0.92 }, { t: 15.215, p: 1.40 }, { t: 15.525, p: 0.96 },
+  { t: 16.443, p: 1.04 }, { t: 16.782, p: 0.88 }, { t: 17.021, p: 0.96 }, { t: 17.331, p: 1.15 },
+  { t: 18.618, p: 0.86 }, { t: 18.867, p: 1.18 }, { t: 19.146, p: 0.92 },
+  { t: 20.054, p: 1.02 }, { t: 20.493, p: 0.86 }, { t: 20.733, p: 0.90 }, { t: 20.962, p: 1.14 },
+  { t: 22.269, p: 1.20 }, { t: 22.509, p: 1.22 }, { t: 22.788, p: 0.94 },
+  { t: 23.696, p: 0.96 }, { t: 24.055, p: 1.08 }, { t: 24.315, p: 1.28 }, { t: 24.604, p: 0.92 },
+  { t: 25.991, p: 0.94 }, { t: 26.430, p: 1.06 }, { t: 27.328, p: 0.96 }, { t: 27.897, p: 1.22 }, { t: 28.256, p: 0.92 },
+  { t: 29.573, p: 0.90 }, { t: 30.082, p: 1.20 }, { t: 30.970, p: 0.96 }, { t: 31.369, p: 1.02 }, { t: 31.888, p: 1.22 },
+  { t: 33.185, p: 1.06 }, { t: 33.424, p: 1.32 }, { t: 33.693, p: 1.25 },
+  { t: 34.611, p: 1.02 }, { t: 34.951, p: 0.88 }, { t: 35.180, p: 1.24 }, { t: 35.509, p: 1.12 },
+  { t: 36.886, p: 0.96 }, { t: 37.335, p: 1.18 }, { t: 38.243, p: 1.02 }, { t: 38.602, p: 0.96 }, { t: 38.852, p: 1.02 }, { t: 39.151, p: 1.12 },
+  { t: 40.448, p: 1.20 }, { t: 40.678, p: 1.34 }, { t: 40.967, p: 0.90 },
+  { t: 41.885, p: 0.96 }, { t: 42.454, p: 1.20 }, { t: 42.813, p: 1.06 }
+];
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const snap = p => 1 - Math.pow(1 - clamp(p), 5);
+const ease3 = p => 1 - Math.pow(1 - clamp(p), 3);
+
+function rngFn(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function loadImg(url) {
+  return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+}
+function makeFeathered(img, sz = 760) {
+  if (!img) return null;
+  const c = document.createElement('canvas'); c.width = sz; c.height = sz;
+  const g = c.getContext('2d');
+  const sc = Math.min(sz/img.width, sz/img.height);
+  g.drawImage(img, (sz-img.width*sc)/2, (sz-img.height*sc)/2, img.width*sc, img.height*sc);
+  g.globalCompositeOperation = 'destination-in';
+  const mg = g.createRadialGradient(sz/2,sz/2,sz*0.30,sz/2,sz/2,sz*0.49);
+  mg.addColorStop(0,'rgba(255,255,255,1)'); mg.addColorStop(0.76,'rgba(255,255,255,0.95)'); mg.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = mg; g.fillRect(0,0,sz,sz);
+  return c;
+}
+
+let IMG_PRISM = null, PROP_LEVER = null, PROP_SUGAR = null, PROP_GAUGE = null;
+Promise.all([
+  loadImg('/assets/prop_prism.jpg'),
+  loadImg('/props/prop_obsidian_slot_lever.jpg'),
+  loadImg('/props/prop_crystal_sugar_cube.jpg'),
+  loadImg('/props/prop_gold_pulse_prism.jpg'),
+]).then(([pr, lv, sg, gg]) => {
+  IMG_PRISM = pr; PROP_LEVER = makeFeathered(lv, 780); PROP_SUGAR = makeFeathered(sg, 740); PROP_GAUGE = makeFeathered(gg, 740);
+  window.__EP07_READY = true;
+});
+
+const sparkleNoise = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d'), r = rngFn(7707);
+  for (let i = 0; i < 2400; i++) {
+    g.fillStyle = r() > 0.48 ? `rgba(255,255,255,${0.08 + r()*0.24})` : `rgba(60,22,0,${0.06 + r()*0.16})`;
+    g.fillRect(r()*256, r()*256, 2 + r()*3, 2 + r()*3);
+  }
+  return c;
+})();
+
+const DUST = Array.from({ length: 165 }, (_, i) => {
+  const r = rngFn(7000 + i * 41);
+  return { x: r()*W, y: r()*H, vx: (r()-0.5)*36, vy: -16 - r()*46, sz: 1.5 + r()*3.5, ph: r()*6.28 };
+});
+
+function getImpulse(t) {
+  let flash = 0, rx = 0, ry = 0, zoom = 0, flare = 0;
+  for (let i = 0; i < EXACT_KICKS.length; i++) {
+    const k = EXACT_KICKS[i], dt = t - k.t;
+    if (dt >= 0 && dt < 0.17) {
+      if (dt < 0.048) flash = Math.max(flash, (1 - dt/0.048) * (k.p >= 1.22 ? 0.56 : (k.p >= 1.05 ? 0.34 : 0.18)));
+      flare = Math.max(flare, Math.exp(-dt * 18) * k.p);
+      const osc = Math.sin(dt * 110) * Math.exp(-dt * 24);
+      const amp = k.p >= 1.22 ? 28 : (k.p >= 1.05 ? 18 : 11);
+      rx += osc * amp * (i % 2 === 0 ? 1 : -1);
+      ry += Math.cos(dt * 92) * Math.exp(-dt * 24) * amp * 0.72;
+      zoom = Math.max(zoom, Math.exp(-dt * 28) * (k.p >= 1.20 ? 0.068 : (k.p >= 1.02 ? 0.042 : 0.025)));
+    }
+  }
+  for (let i = 0; i < VIOLIN_HITS.length; i++) {
+    const dt = t - VIOLIN_HITS[i];
+    if (dt >= 0 && dt < 0.12) {
+      zoom = Math.max(zoom, Math.exp(-dt * 30) * 0.024);
+      if (VIOLIN_HITS[i] === 10.636 || VIOLIN_HITS[i] === 14.826) {
+        ry += Math.sin(dt * 95) * Math.exp(-dt * 22) * 20;
+        flash = Math.max(flash, dt < 0.04 ? 0.34 : 0);
+      }
+    }
+  }
+  return { flash, rx, ry, zoom, flare };
+}
+
+function drawAnamorphicFlare(cx, cy, width, intensity, tint = 'gold') {
+  if (intensity <= 0.02) return;
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = clamp(intensity);
+  const cMid = tint === 'cold' ? 'rgba(125,211,252,0.95)' : (tint === 'red' ? 'rgba(255,107,87,0.95)' : 'rgba(255,226,145,0.95)');
+  const cOut = tint === 'cold' ? 'rgba(56,189,248,0)' : (tint === 'red' ? 'rgba(239,68,68,0)' : 'rgba(245,158,11,0)');
+  const rg = ctx.createRadialGradient(cx, cy, 4, cx, cy, width * 0.34);
+  rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.28, cMid); rg.addColorStop(1, cOut);
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, width * 0.34, 0, Math.PI*2); ctx.fill();
+  const lg = ctx.createLinearGradient(cx - width/2, cy, cx + width/2, cy);
+  lg.addColorStop(0, cOut); lg.addColorStop(0.35, cMid); lg.addColorStop(0.5, '#ffffff'); lg.addColorStop(0.65, cMid); lg.addColorStop(1, cOut);
+  ctx.fillStyle = lg; ctx.fillRect(cx - width/2, cy - 3.5, width, 7);
+  ctx.globalAlpha = clamp(intensity * 0.38); ctx.fillRect(cx - width*0.42, cy - 20, width*0.84, 40);
+  ctx.restore();
+}
+
+function drawCinemaBacklight(cx, cy, r, col0, col1) {
+  const g = ctx.createRadialGradient(cx, cy, r*0.05, cx, cy, r);
+  g.addColorStop(0, col0); g.addColorStop(0.48, col1); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+function drawBg(mode) {
+  const g = ctx.createRadialGradient(W/2, H*0.45, 50, W/2, H*0.45, W*0.72);
+  if (mode === 'warm') { g.addColorStop(0,'#462208'); g.addColorStop(0.50,'#1c0d04'); g.addColorStop(1,'#040204'); }
+  else if (mode === 'crimson') { g.addColorStop(0,'#450a0f'); g.addColorStop(0.50,'#1b0509'); g.addColorStop(1,'#040206'); }
+  else if (mode === 'split') {
+    const lg = ctx.createLinearGradient(0, 0, W, 0);
+    lg.addColorStop(0,'#091428'); lg.addColorStop(0.48,'#060914'); lg.addColorStop(0.52,'#261305'); lg.addColorStop(1,'#422006');
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H); return;
+  } else { g.addColorStop(0,'#0c1e3a'); g.addColorStop(0.55,'#050c19'); g.addColorStop(1,'#02040a'); }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+function drawWetFloor(y = 835, glow = 'rgba(255,190,85,0.22)') {
+  const g = ctx.createLinearGradient(0, y, 0, H);
+  g.addColorStop(0, glow); g.addColorStop(0.28, 'rgba(4,7,14,0.86)'); g.addColorStop(1, '#020308');
+  ctx.fillStyle = g; ctx.fillRect(0, y, W, H - y);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+}
+
+function drawDust(t, tone = 'gold', spd = 1, alpha = 0.6) {
+  ctx.save();
+  for (const d of DUST) {
+    const x = ((d.x + d.vx * t * spd) % W + W) % W, y = ((d.y + d.vy * t * spd) % H + H) % H;
+    const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.5 + d.ph));
+    ctx.fillStyle = tone === 'cold' ? `rgba(147,197,253,${alpha*tw})` : (tone === 'red' ? `rgba(255,115,95,${alpha*tw})` : `rgba(255,215,120,${alpha*tw})`);
+    ctx.beginPath(); ctx.arc(x, y, d.sz, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawProp(prop, cx, cy, sz, halo, rot = 0, a = 1) {
+  if (!prop) return;
+  ctx.save(); ctx.globalAlpha = clamp(a);
+  if (halo) {
+    const rg = ctx.createRadialGradient(cx, cy, sz*0.08, cx, cy, sz*0.72);
+    rg.addColorStop(0, halo); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, sz*0.72, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.translate(cx, cy); if (rot) ctx.rotate(rot);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.drawImage(prop, -sz/2, -sz/2, sz, sz);
+  ctx.restore();
+}
+
+function drawHeroText(txt, x, y, fsz, style = 'gold', a = 1) {
+  ctx.save(); ctx.globalAlpha = clamp(a); ctx.translate(x, y);
+  const sf = Math.min(fsz, Math.floor(1720 / Math.max(1, txt.length)));
+  ctx.font = `900 ${sf}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const gr = ctx.createLinearGradient(0, -sf*0.56, 0, sf*0.56);
+  if (style === 'gold') { gr.addColorStop(0,'#fffdf5'); gr.addColorStop(0.32,'#ffe8a3'); gr.addColorStop(0.74,'#f5a623'); gr.addColorStop(1,'#c2590a'); ctx.shadowColor='rgba(255,165,38,0.94)'; ctx.strokeStyle='rgba(46,12,0,0.94)'; }
+  else if (style === 'cold') { gr.addColorStop(0,'#ffffff'); gr.addColorStop(0.4,'#bae6fd'); gr.addColorStop(0.8,'#38bdf8'); gr.addColorStop(1,'#1d4ed8'); ctx.shadowColor='rgba(56,189,248,0.92)'; ctx.strokeStyle='rgba(6,18,40,0.94)'; }
+  else { gr.addColorStop(0,'#ffe4e6'); gr.addColorStop(0.45,'#ff6b57'); gr.addColorStop(1,'#991b1b'); ctx.shadowColor='rgba(239,68,68,0.94)'; ctx.strokeStyle='rgba(45,4,4,0.94)'; }
+  ctx.shadowBlur = 40; ctx.lineWidth = Math.max(6, sf * 0.058); ctx.strokeText(txt, 0, 0);
+  ctx.fillStyle = gr; ctx.fillText(txt, 0, 0);
+  ctx.shadowBlur = 0; ctx.fillStyle = ctx.createPattern(sparkleNoise, 'repeat'); ctx.fillText(txt, 0, 0);
+  ctx.restore();
+}
+
+function drawSub(txt, gold = false) {
+  if (!txt) return;
+  ctx.save();
+  const fsz = txt.length > 22 ? 38 : 44;
+  ctx.font = `700 ${fsz}px ${SANS}`;
+  const vg = ctx.createLinearGradient(0, H - 150, 0, H); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.88)');
+  ctx.fillStyle = vg; ctx.fillRect(0, H - 150, W, 150);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(0,0,0,0.96)'; ctx.strokeText(txt, W/2, H - 62);
+  ctx.fillStyle = gold ? '#ffd56b' : '#f4f7fb'; ctx.fillText(txt, W/2, H - 62);
+  ctx.restore();
+}
+
+function drawFirework(cx, cy, p, count = 96, seed = 77, colA = '#fff4c4', colB = '#ff9f1c') {
+  if (p <= 0 || p >= 1) return;
+  const r = rngFn(seed); ctx.save();
+  ctx.globalAlpha = clamp(p < 0.14 ? p/0.14 : Math.pow(1 - (p-0.14)/0.86, 1.5));
+  for (let i = 0; i < count; i++) {
+    const ang = r()*Math.PI*2, spd = 190 + r()*850, dist = spd * ease3(p), tail = dist * 0.72;
+    ctx.strokeStyle = i % 3 === 0 ? colA : colB; ctx.lineWidth = 2 + r()*3.8;
+    ctx.beginPath(); ctx.moveTo(cx+Math.cos(ang)*tail, cy+Math.sin(ang)*tail + p*p*75);
+    ctx.lineTo(cx+Math.cos(ang)*dist, cy+Math.sin(ang)*dist + p*p*120); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawActor(x, footY, h, rim, pose = 'stand', flipX = false, t = 0) {
+  ctx.save(); ctx.translate(x, footY);
+  const s = h / 220; ctx.scale(flipX ? -s : s, s);
+  ctx.fillStyle = '#05060b'; ctx.strokeStyle = rim; ctx.lineWidth = 2.6;
+  ctx.shadowColor = rim; ctx.shadowBlur = 18;
+  if (pose === 'walk_forward') {
+    const step = Math.sin(t * 7) * 14;
+    ctx.beginPath(); ctx.ellipse(4,-194, 13, 15, 0.14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8,-176); ctx.lineTo(10,-176); ctx.lineTo(24,-146); ctx.lineTo(22+step,0); ctx.lineTo(8+step,0); ctx.lineTo(0,-66); ctx.lineTo(-10-step,0); ctx.lineTo(-22-step,0); ctx.lineTo(-22,-146); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (pose === 'open_arms') {
+    const b = Math.sin(t * 14) * 10;
+    ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6,-176); ctx.lineTo(8,-176); ctx.lineTo(74,-158); ctx.lineTo(78,-147); ctx.lineTo(20,-146); ctx.quadraticCurveTo(38+b*0.6,-90, 56+b,-24); ctx.lineTo(14,-36); ctx.lineTo(12,0); ctx.lineTo(2,0); ctx.lineTo(-2,-62); ctx.lineTo(-9,0); ctx.lineTo(-19,0); ctx.lineTo(-18,-36); ctx.lineTo(-56-b,-24); ctx.quadraticCurveTo(-36-b*0.6,-90, -20,-146); ctx.lineTo(-78,-147); ctx.lineTo(-74,-158); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8,-176); ctx.lineTo(10,-176); ctx.lineTo(24,-148); ctx.lineTo(20,0); ctx.lineTo(-20,0); ctx.lineTo(-24,-148); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawLuxuryPrismGallery(p, laws, heroIdx = 2, archiveNo = '08') {
+  ctx.fillStyle = '#030408'; ctx.fillRect(0, 0, W, H);
+  drawCinemaBacklight(W*0.56, H*0.52, 760, 'rgba(245,165,45,0.22)', 'rgba(30,64,130,0.12)');
+  drawDust(p * 3, 'gold', 0.9, 0.50);
+  ctx.save(); ctx.font = `700 30px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(235,205,140,0.88)';
+  ctx.fillText(`人性定律  ◆  棱镜档案 · ${archiveNo}`, W/2, 74); ctx.restore();
+  if (IMG_PRISM) {
+    const sc = 410 / IMG_PRISM.height, dw = IMG_PRISM.width * sc;
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.88;
+    ctx.drawImage(IMG_PRISM, W*0.13 - dw/2, H*0.54 - 205, dw, 410); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    const mg = ctx.createLinearGradient(W*0.18, H*0.54, W*0.65, H*0.52);
+    mg.addColorStop(0, 'rgba(125,211,252,0.22)'); mg.addColorStop(0.45, 'rgba(255,212,102,0.16)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.moveTo(W*0.17, H*0.51); ctx.lineTo(W*0.68, H*0.24); ctx.lineTo(W*0.68, H*0.82); ctx.lineTo(W*0.17, H*0.57); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  const drawOrder = [0, 4, 1, 3, 2];
+  for (const i of drawOrder) {
+    const lp = snap((p - Math.abs(i - heroIdx) * 0.06) * 3.0);
+    const off = i - heroIdx, isH = (i === heroIdx);
+    const tx = W*0.57 + off * 255, ty = H*0.53 + Math.abs(off) * 32 - (isH ? 18 : 0);
+    const x = lerp(W*0.25, tx, lp), y = lerp(H*0.55, ty, lp);
+    const sc = (isH ? 1.16 : (Math.abs(off) === 1 ? 0.90 : 0.74)) * lerp(0.5, 1, lp);
+    const rot = off * 0.048, alpha = isH ? 1 : (Math.abs(off) === 1 ? 0.52 : 0.28);
+    ctx.save(); ctx.globalAlpha = clamp(alpha * lp); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+    const cg = ctx.createLinearGradient(-115, -180, 115, 180);
+    if (isH) { cg.addColorStop(0, 'rgba(42,26,9,0.96)'); cg.addColorStop(0.55, 'rgba(18,12,6,0.96)'); cg.addColorStop(1, 'rgba(34,20,7,0.96)'); }
+    else { cg.addColorStop(0, 'rgba(14,22,38,0.88)'); cg.addColorStop(1, 'rgba(6,10,20,0.90)'); }
+    ctx.fillStyle = cg;
+    if (isH) { ctx.shadowColor = 'rgba(255,180,45,0.75)'; ctx.shadowBlur = 46; }
+    ctx.beginPath(); ctx.roundRect(-115, -180, 230, 360, 18); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = isH ? '#ffd166' : 'rgba(148,185,245,0.28)'; ctx.lineWidth = isH ? 3.5 : 1.5; ctx.stroke();
+    if (isH) {
+      ctx.strokeStyle = 'rgba(255,245,210,0.24)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(-105, -170, 210, 340, 12); ctx.stroke();
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `900 ${isH ? 48 : 40}px ${SERIF}`; ctx.fillStyle = isH ? '#fff7dc' : '#cbd5e1';
+    ctx.fillText(laws[i].slice(0, 2), 0, -28); ctx.fillText(laws[i].slice(2), 0, 28);
+    if (isH) {
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(-36, 94, 72, 3);
+      ctx.font = `700 15px ${SANS}`; ctx.fillStyle = 'rgba(255,222,140,0.88)';
+      ctx.fillText(`ARCHIVE ${archiveNo}`, 0, 124);
+    }
+    ctx.restore();
+  }
+}
+
+function drawLuxuryHeroReveal(p, t, lawCn, lawEn, archiveNo) {
+  ctx.fillStyle = '#070403'; ctx.fillRect(0, 0, W, H);
+  drawCinemaBacklight(W/2, H*0.52, 820, 'rgba(255,175,45,0.44)', 'rgba(125,55,10,0.18)');
+  drawDust(t, 'gold', 1.6, 0.72);
+  drawAnamorphicFlare(W/2, H*0.52, lerp(480, 1650, snap(p*2.6)), clamp(1.15 - p*0.45), 'gold');
+  const sl = snap(p * 3.0);
+  ctx.save(); ctx.translate(W/2, H*0.52); ctx.rotate(lerp(-0.10, -0.025, sl));
+  const sc = lerp(0.70, 1.08 + p*0.09, sl); ctx.scale(sc, sc);
+  const cg = ctx.createLinearGradient(-200, -280, 200, 280);
+  cg.addColorStop(0, '#2a1a08'); cg.addColorStop(0.45, '#120b05'); cg.addColorStop(1, '#241506');
+  ctx.fillStyle = cg; ctx.shadowColor = 'rgba(255,165,30,0.68)'; ctx.shadowBlur = 72;
+  ctx.beginPath(); ctx.roundRect(-200, -280, 400, 560, 22); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,244,210,0.32)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(-186, -266, 372, 532, 15); ctx.stroke();
+  ctx.font = `700 18px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,220,145,0.75)';
+  ctx.fillText(`HUMAN NATURE ARCHIVE · ${archiveNo}`, 0, -212);
+  drawHeroText(lawCn.slice(0, 2), 0, -68, 108, 'gold');
+  drawHeroText(lawCn.slice(2), 0, 58, 108, 'gold');
+  ctx.fillStyle = '#fbbf24'; ctx.fillRect(-56, 150, 112, 3);
+  ctx.font = `700 19px ${SANS}`; ctx.fillStyle = '#fbbf24'; ctx.fillText(lawEn, 0, 192);
+  ctx.restore();
+}
+
+window.renderEp07Frame = function(fIdx) {
+  const t = fIdx / FPS;
+
+  if ((t >= 14.84 && t < 14.96) || (t >= 33.04 && t < 33.16)) {
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H); return;
+  }
+
+  const imp = getImpulse(t);
+  ctx.save();
+  ctx.translate(W/2 + imp.rx, H/2 + imp.ry); ctx.scale(1 + imp.zoom, 1 + imp.zoom); ctx.translate(-W/2, -H/2);
+
+  if (t < 1.976) {
+    // S01 (0.000 -> 1.976s): DECOY-LEVEL INSTANT NUMBER CONTRAST HOOK! 100% vs 30%!
+    drawBg('split'); drawWetFloor(840, 'rgba(255,150,55,0.28)');
+    ctx.strokeStyle = 'rgba(255,255,255,0.26)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W/2, 90); ctx.lineTo(W/2, 840); ctx.stroke();
+    drawHeroText('100%', W*0.24, 240, 138, 'cold');
+    ctx.font = `900 44px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#bae6fd'; ctx.fillText('稳定对你好', W*0.24, 370);
+    ctx.font = `700 32px ${SANS}`; ctx.fillStyle = '#94a3b8'; ctx.fillText('你反而觉得太理所当然', W*0.24, 435);
+    drawHeroText('30%', W*0.76, 240, 148, 'red');
+    ctx.font = `900 44px ${SERIF}`; ctx.fillStyle = '#ffe8a3'; ctx.fillText('忽冷忽热喂糖', W*0.76, 370);
+    ctx.font = `700 32px ${SANS}`; ctx.fillStyle = '#fbbf24'; ctx.fillText('你却上瘾戒都戒不掉', W*0.76, 435);
+    drawProp(PROP_LEVER, W/2, 650, 440, 'rgba(255,120,60,0.68)');
+    drawDust(t, 'gold', 1.4, 0.65);
+    drawSub('100%对你好你觉得平淡 30%忽冷忽热你却上瘾戒不掉？', true);
+  } else if (t < 3.672) {
+    // S02 (1.976 -> 3.672s): Real-Life Blood-Pressure Quote!
+    drawBg('crimson'); drawWetFloor(840, 'rgba(239,68,68,0.34)');
+    drawProp(PROP_SUGAR, W*0.30, 480, 560, 'rgba(255,110,60,0.68)');
+    ctx.save(); ctx.fillStyle = 'rgba(30,8,12,0.92)'; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(820, 265, 920, 135, 16); ctx.fill(); ctx.stroke();
+    ctx.font = `900 48px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe8a3';
+    ctx.fillText('冷落你七天 · 第八天一句「想你了」', 1280, 345); ctx.restore();
+    drawHeroText('你瞬间原谅全部委屈', 1280, 540, 74, 'red');
+    drawSub('十次里冷漠你七次 只要给一颗糖你就瞬间忘了所有痛');
+  } else if (t < 5.737) {
+    drawLuxuryPrismGallery((t - 3.672) / (5.737 - 3.672), ['诱饵逼选', '冷战税', '间歇喂糖', '反向破局', '恶意滤镜'], 2, '08');
+  } else if (t < 7.283) {
+    drawLuxuryHeroReveal((t - 5.737) / (7.283 - 5.737), t, '间歇喂糖', 'INTERMITTENT REWARD', '08');
+  } else if (t < 9.369) {
+    // S05 (7.283 -> 9.369s): Harvard Skinner Box 1957 3-Group Bar Experiment (2 violin steps!)
+    const p = (t - 7.283) / (9.369 - 7.283), step2 = t >= 8.860;
+    drawBg('cold'); drawWetFloor(840, 'rgba(56,189,248,0.28)');
+    ctx.font = `600 22px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(215,226,245,0.78)';
+    ctx.fillText('B.F. Skinner, 1957 · Harvard Schedules of Reinforcement (Skinner Box)', W/2, 38);
+    const bars = [
+      { x: 420, h: 170, lbl: 'A组 · 100%掉食', val: '吃饱就走', col: '#64748b' },
+      { x: 960, h: 90,  lbl: 'B组 · 0%掉食', val: '3分钟放弃', col: '#475569' },
+      { x: 1500, h: step2 ? 540 : 380, lbl: 'C组 · 30%随机掉食', val: '狂按 10,000 次!', col: '#ff5733' }
+    ];
+    for (const b of bars) {
+      const ch = b.h * snap(p * 2.5);
+      ctx.fillStyle = b.col; ctx.beginPath(); ctx.roundRect(b.x - 135, 790 - ch, 270, ch, 12); ctx.fill();
+      ctx.textAlign = 'center'; ctx.font = `800 32px ${SANS}`; ctx.fillStyle = '#f8fafc'; ctx.fillText(b.lbl, b.x, 825);
+      ctx.font = `900 ${b.x===1500?46:34}px ${SERIF}`; ctx.fillStyle = b.x===1500?'#ffe8a3':'#cbd5e1'; ctx.fillText(b.val, b.x, 765 - ch);
+    }
+    drawSub('哈佛斯金纳箱实验揭秘：随机给糖的那组 疯狂按到停不下来');
+  } else if (t < 10.636) {
+    // S06 (9.369 -> 10.636s): Dopamine Spike Waveform — Uncertainty Peaks Higher Than Certainty!
+    const p = (t - 9.369) / (10.636 - 9.369);
+    drawBg('crimson'); drawWetFloor(840, 'rgba(239,68,68,0.34)');
+    ctx.save(); ctx.strokeStyle = '#ff6b57'; ctx.lineWidth = 6; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 24;
+    ctx.beginPath();
+    for (let x = 160; x <= lerp(160, 1760, snap(p*2.4)); x += 14) {
+      const y = 520 - Math.pow(Math.abs(Math.sin((x - 160) * 0.014)), 3) * 320 * (0.5 + 0.5*Math.sin(x*0.03));
+      if (x === 160) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.restore();
+    drawHeroText('多巴胺狂飙的不是得到', W/2, 240, 74, 'gold', snap(p*2.5));
+    drawHeroText('而是「不确定这次给不给」', W/2, 690, 78, 'red', snap(p*2.0));
+    drawSub('大脑上瘾的开关 从来不是他有多好 而是「下次会不会给糖」');
+  } else if (t < 12.691) {
+    // S07 (10.636s EXACT VIOLIN STAB!): Crystal Sugar Cube Slamming + Anamorphic Red Flare!
+    const p = (t - 10.636) / (12.691 - 10.636), sl = snap(p * 4.5);
+    drawBg('crimson'); drawWetFloor(810, 'rgba(239,68,68,0.44)');
+    drawProp(PROP_SUGAR, W/2, lerp(150, 435, sl), 580, 'rgba(255,100,60,0.78)');
+    drawAnamorphicFlare(W/2, 610, 1520, (1 - p) * 0.95, 'red');
+    drawHeroText('一颗糖 · 骗走整年眼泪', W/2, 700, 96, 'red', sl);
+    drawSub('这就是赌场老虎机和渣男画饼老板 最常用的成瘾机制');
+  } else if (t < 14.84) {
+    // S08 (12.691 -> 14.84s): 3-Stage Addiction Loop (12.691 / 13.918 / 14.367s)!
+    const stage = t < 13.918 ? 1 : (t < 14.367 ? 2 : 3);
+    drawBg('cold'); drawWetFloor(845, 'rgba(239,68,68,0.30)');
+    const steps = ['1. 突然冷落断联', '2. 你焦虑自我怀疑', '3. 偶尔给糖彻底沦陷'];
+    for (let i = 0; i < stage; i++) {
+      const y = 240 + i * 190;
+      ctx.fillStyle = 'rgba(34,10,16,0.92)'; ctx.strokeStyle = i === 2 ? '#ffd166' : '#ef4444'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(420, y - 62, 1080, 124, 16); ctx.fill(); ctx.stroke();
+      ctx.font = `900 54px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = i === 2 ? '#ffe8a3' : '#fca5a5';
+      ctx.fillText(steps[i], W/2, y + 14);
+    }
+    drawSub('你越想证明自己值得被爱 拉杆就把你锁得越死', true);
+  } else if (t < 16.443) {
+    // ★★ DROP 1 RAPID 3-HIT BURST (14.976 / 15.215★★★ / 15.525s)!
+    drawBg('cold'); drawWetFloor(800, 'rgba(56,189,248,0.42)');
+    drawCinemaBacklight(W/2, H*0.46, 860, 'rgba(56,189,248,0.42)', 'rgba(15,35,85,0.22)');
+    if (t < 15.215) {
+      drawHeroText('不是', W/2, H*0.46, 160, 'cold');
+    } else if (t < 15.525) {
+      drawAnamorphicFlare(W/2, H*0.46, 1680, 0.96, 'cold');
+      drawHeroText('不是他有多迷人', W/2, H*0.46, 162, 'cold');
+    } else {
+      const p = (t - 15.525) / (16.443 - 15.525);
+      drawAnamorphicFlare(W/2, H*0.46, 1860, 1 - p*0.42, 'cold');
+      drawHeroText('不是他有多迷人', W/2, H*0.46, 194 + p*18, 'cold');
+    }
+    drawDust(t, 'cold', 3.0, 0.88);
+  } else if (t < 19.146) {
+    // ★★ S10 6-HIT MULTI-SLAM (16.443 / 16.782 / 17.021 / 17.331 / 18.618 / 18.867★★) — ZERO HOLLOW CIRCLE!
+    drawBg('crimson'); drawWetFloor(825, 'rgba(255,165,40,0.44)');
+    drawCinemaBacklight(W/2, H*0.48, 940, 'rgba(255,185,60,0.52)', 'rgba(140,22,18,0.32)');
+    const propSz = t < 16.782 ? 560 : (t < 17.021 ? 640 : (t < 17.331 ? 700 : (t < 18.618 ? 760 : (t < 18.867 ? 830 : 910))));
+    drawProp(PROP_LEVER, W/2, H*0.48, propSz, 'rgba(255,180,60,0.82)');
+    drawAnamorphicFlare(W/2, H*0.48, 1780, 0.56 + imp.flare * 0.44, 'gold');
+
+    if (t >= 16.782 && t < 17.021) {
+      drawHeroText('是忽冷', W/2, H*0.23, 136, 'gold');
+    } else if (t >= 17.021) {
+      const topSz = t >= 18.867 ? 152 : (t >= 18.618 ? 142 : 132);
+      drawHeroText('是忽冷忽热的落差', W/2, H*0.22, topSz, 'gold');
+    }
+    if (t >= 17.331) {
+      const botSz = t >= 18.867 ? 176 : (t >= 18.618 ? 162 : 148);
+      drawHeroText('劫持了你的大脑', W/2, H*0.75, botSz, 'gold');
+      drawFirework(W/2, H*0.48, clamp((t - 17.331)/1.4), 115, 1733);
+    }
+    if (t >= 18.867) drawFirework(W/2, H*0.48, clamp((t - 18.867)/0.5), 82, 1886);
+    drawDust(t, 'gold', 3.2, 0.90);
+  } else if (t < 20.962) {
+    // S11 (19.146 -> 20.962s): Love + Workplace Dual Trap Split!
+    drawBg('split'); drawWetFloor(835, 'rgba(255,140,60,0.28)');
+    ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.lineWidth = 4; ctx.setLineDash([14, 14]);
+    ctx.beginPath(); ctx.moveTo(W/2, 90); ctx.lineTo(W/2, 835); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = `900 42px ${SERIF}`; ctx.textAlign = 'center';
+    ctx.fillStyle = '#fca5a5'; ctx.fillText('恋爱：十次冷漠配一次温柔', W*0.25, 165);
+    drawProp(PROP_SUGAR, W*0.25, 510, 440, 'rgba(239,68,68,0.52)');
+    if (t >= 20.054) {
+      ctx.fillStyle = '#fde68a'; ctx.fillText('职场：十次压榨配一次画饼', W*0.75, 165);
+      drawProp(PROP_LEVER, W*0.75, 510, t >= 20.493 ? 470 : 420, 'rgba(245,158,11,0.58)');
+    }
+    drawSub('感情里被吊着 职场上被画饼 背后全都是同一套斯金纳箱');
+  } else if (t < 22.788) {
+    // S12 (20.962 -> 22.788s): 49-Cell Self-Hypnosis Matrix Double-Tap Hammer!
+    const p = (t - 20.962) / (22.788 - 20.962), zOut = snap(p * 3.0);
+    const pulse = t >= 22.509 ? 1.06 : (t >= 22.269 ? 0.96 : lerp(2.4, 0.86, zOut));
+    drawBg('crimson');
+    const tags = ['他只是太忙','其实他心里有我','上次还夸过我','再等等就好了','他本性不坏','肯定会变好','是我太敏感','再试最后一次'];
+    ctx.save(); ctx.translate(W/2, H*0.48); ctx.rotate(lerp(0, -0.14, zOut)); ctx.scale(pulse, pulse);
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        const x = (c - 3) * 265, y = (r - 3) * 142, hero = (r === 3 && c === 3);
+        ctx.fillStyle = hero ? '#5c0c0c' : 'rgba(28,10,14,0.84)';
+        ctx.strokeStyle = hero ? '#ffd166' : 'rgba(239,68,68,0.42)'; ctx.lineWidth = hero ? 5 : 2;
+        ctx.beginPath(); ctx.roundRect(x - 118, y - 54, 236, 108, 12); ctx.fill(); ctx.stroke();
+        ctx.font = `900 26px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = hero ? '#ffe8a3' : '#fca5a5';
+        ctx.fillText(hero ? '间歇喂糖' : tags[(r*7+c)%tags.length], x, y + 8);
+      }
+    }
+    ctx.restore();
+    drawSub('你把「偶尔的施舍」当成深爱 把「常态的消耗」当成意外');
+  } else if (t < 24.604) {
+    // S13 (22.788 -> 24.604s): 4-Hit Breakthrough -> 24.315s★★ "看均值 不看峰值"!
+    const boom = t >= 24.315;
+    const bp = boom ? snap((t - 24.315) * 4.5) : 0;
+    drawBg(boom ? 'warm' : 'crimson'); drawWetFloor(835, boom ? 'rgba(255,195,75,0.42)' : 'rgba(239,68,68,0.34)');
+    drawProp(boom ? PROP_GAUGE : PROP_LEVER, W/2, H*0.48, boom ? lerp(520, 690, bp) : 540, boom ? 'rgba(255,205,85,0.75)' : 'rgba(239,68,68,0.45)');
+    if (boom) {
+      drawAnamorphicFlare(W/2, H*0.46, 1820, 0.95, 'gold');
+      drawHeroText('看均值 不看峰值', W/2, H*0.46, lerp(108, 152, bp), 'gold');
+      drawFirework(W/2, H*0.46, (t - 24.315)/0.35, 95, 2431);
+    } else {
+      drawHeroText(t >= 23.696 ? '识破随机陷阱' : '多巴胺囚笼', W/2, H*0.46, 100, 'red');
+    }
+    drawSub('顶级清醒法则「看均值 不看峰值」：一招戒掉所有情绪操控');
+  } else if (t < 27.897) {
+    // S14 (24.604 -> 27.897s): Locked-Camera Tilt Reversal at 25.991s!
+    const rev = t >= 25.991, rp = rev ? (t - 25.991)/(27.897 - 25.991) : 0;
+    ctx.save();
+    ctx.translate(W/2, H/2); ctx.rotate(rev ? lerp(-0.08, 0, snap(rp*5)) : -0.08); ctx.translate(-W/2, -H/2);
+    drawBg(rev ? 'warm' : 'cold'); drawWetFloor(840, rev ? 'rgba(255,195,75,0.42)' : 'rgba(239,68,68,0.28)');
+    drawProp(rev ? PROP_GAUGE : PROP_SUGAR, W/2, 500, t >= 26.430 ? 680 : 590, rev ? 'rgba(255,205,85,0.78)' : 'rgba(239,68,68,0.45)');
+    drawHeroText(rev ? '算他常态那 9 次怎么对你' : '盯他最好那 1 次有多甜', W/2, 185, t >= 26.430 ? 78 : 70, rev ? 'gold' : 'red');
+    ctx.restore();
+    if (rev) { drawAnamorphicFlare(W/2, 480, 1550, Math.max(0.25, 1 - rp), 'gold'); drawDust(t, 'gold', 2.4, 0.85); }
+    drawSub('别盯他最好那1次有多甜 算他最近10次里让你委屈了几天', true);
+  } else if (t < 30.082) {
+    // S15 (27.897s★★ -> 30.082s): Stepping Out of Shadow Into Warm Golden Clarity!
+    const rp = (t - 27.897) / (30.082 - 27.897);
+    drawBg('warm'); drawCinemaBacklight(W*0.68, 500, 820, 'rgba(255,215,105,0.52)', 'rgba(140,65,12,0.18)');
+    drawWetFloor(835, 'rgba(255,205,90,0.42)');
+    drawActor(lerp(W*0.26, W*0.58, ease3(rp)), 850, 385, '#fff3c4', 'walk_forward', false, t);
+    drawAnamorphicFlare(W*0.64, 520, 1650, Math.max(0.22, 1 - rp*0.7), 'gold');
+    drawFirework(W*0.64, 520, rp, 90, 2789);
+    drawDust(t, 'gold', 2.5, 0.88);
+    drawSub('当你不再为那颗随机糖伸手 操控你的局瞬间就破了', true);
+  } else if (t < 33.04) {
+    // S16 (30.082 -> 33.04s): 4-Hit Escalation -> 120ms Blackout!
+    if (t < 30.970) {
+      drawBg('warm'); drawWetFloor(840, 'rgba(255,190,75,0.38)');
+      drawProp(PROP_GAUGE, W/2, 460, 620, 'rgba(255,205,85,0.76)');
+    } else if (t < 31.888) {
+      drawBg('warm');
+      const sz = t >= 31.369 ? 180 : 146;
+      drawAnamorphicFlare(W/2, H*0.46, 1720, 0.85, 'gold');
+      drawHeroText('戒掉随机糖', W/2, H*0.46, sz, 'gold');
+    } else {
+      const p = (t - 31.888) / (33.04 - 31.888);
+      ctx.fillStyle = '#050408'; ctx.fillRect(0, 0, W, H);
+      drawCinemaBacklight(W/2, H/2, lerp(260, 920, ease3(p)), 'rgba(255,220,120,0.65)', 'rgba(245,140,25,0.18)');
+      drawAnamorphicFlare(W/2, H/2, lerp(420, 1920, p), p, 'gold');
+    }
+    drawSub('因为能陪你走一辈子的感情 永远长这样：');
+  } else if (t < 36.886) {
+    // ★★ CLIMAX DROP 2 — 7-HIT EXPLOSIVE ESCALATION!
+    drawBg('warm');
+    drawCinemaBacklight(W/2, H*0.56, 1080, '#fffdf2', 'rgba(245,140,25,0.55)');
+    drawWetFloor(835, 'rgba(255,205,95,0.50)');
+    drawAnamorphicFlare(W/2, H*0.50, 1920, 0.65 + imp.flare * 0.35, 'gold');
+    drawActor(W*0.44, 855, 365, '#fff7d6', 'open_arms', false, t);
+    drawActor(W*0.56, 855, 365, '#ffd166', 'open_arms', true, t);
+
+    if (t < 33.424) {
+      drawHeroText('真正的爱', W/2, H*0.33, 142, 'gold');
+    } else if (t < 34.611) {
+      const sz = t >= 33.693 ? 162 : 142;
+      drawHeroText('真正的爱从不让你猜', W/2, H*0.33, sz, 'gold');
+      drawFirework(W/2, H*0.33, clamp((t - 33.424)/1.1), 110, 3342);
+    } else {
+      const botSz = t >= 35.509 ? 192 : (t >= 35.180 ? 176 : (t >= 34.951 ? 158 : 142));
+      drawHeroText('真正的爱从不让你猜', W/2, H*0.20, 88, 'gold', 0.62);
+      drawHeroText('稳定偏爱才叫底气', W/2, H*0.42, botSz, 'gold');
+      drawFirework(W/2, H*0.42, clamp((t - 35.180)/1.4), 135, 3518);
+    }
+    drawDust(t, 'gold', 3.8, 0.95);
+  } else if (t < 40.448) {
+    // S18 (36.886 -> 40.448s): Dual Payoff Split!
+    drawBg('warm');
+    ctx.strokeStyle = 'rgba(255,215,110,0.48)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W/2, 90); ctx.lineTo(W/2, 850); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.font = `900 44px ${SERIF}`; ctx.fillStyle = '#fca5a5'; ctx.fillText('围着随机糖患得患失', W*0.25, 185);
+    ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#cbd5e1'; ctx.fillText('把内耗错当成心动', W*0.25, 245);
+    drawProp(PROP_SUGAR, W*0.25, 560, 400, 'rgba(239,68,68,0.52)');
+    if (t >= 37.335) {
+      ctx.font = `900 44px ${SERIF}`; ctx.fillStyle = '#ffe8a3'; ctx.fillText('留在稳定偏爱里生长', W*0.75, 185);
+      ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#fbbf24'; ctx.fillText('踏实安心且永远有回响', W*0.75, 245);
+      drawProp(PROP_GAUGE, W*0.75, 560, 440, 'rgba(255,205,85,0.75)');
+    }
+    drawDust(t, 'gold', 1.8, 0.74);
+    drawSub('30%随机喂糖 vs 100%稳定偏爱', true);
+  } else if (t < 43.25) {
+    // S19 (40.448 -> 43.25s): LEFT 3-HAMMER + RIGHT 3-HAMMER!
+    const rightOn = t >= 41.885;
+    const ls = t >= 40.678 ? 1.08 : 0.94;
+    const rs = t >= 42.813 ? 1.12 : (t >= 42.454 ? 1.04 : 0.92);
+    drawBg('split'); drawWetFloor(825, 'rgba(255,195,85,0.24)');
+    ctx.save(); ctx.translate(W*0.26, 480); ctx.scale(ls, ls); ctx.translate(-W*0.26, -480);
+    drawProp(PROP_LEVER, W*0.26, 520, 480, 'rgba(239,68,68,0.52)', -0.04);
+    ctx.font = `900 56px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#fca5a5'; ctx.fillText('随机喂糖', W*0.26, 155);
+    ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#cbd5e1'; ctx.fillText('忽冷忽热消耗你', W*0.26, 215); ctx.restore();
+    if (rightOn) {
+      ctx.save(); ctx.translate(W*0.74, 480); ctx.scale(rs, rs); ctx.translate(-W*0.74, -480);
+      drawProp(PROP_GAUGE, W*0.74, 520, 500, 'rgba(255,205,80,0.82)', 0);
+      ctx.font = `900 56px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe8a3'; ctx.fillText('稳定偏爱', W*0.74, 155);
+      ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#fbbf24'; ctx.fillText('看均值 选清醒', W*0.74, 215); ctx.restore();
+      drawFirework(W*0.74, 480, clamp((t - 42.454)/0.8), 90, 4245);
+    }
+    drawSub(rightOn ? '随机喂糖 · 稳定偏爱' : '忽冷忽热消耗你', rightOn);
+  } else {
+    // S20 (43.25 -> 48.00s EXACT DRUMLESS VIOLIN OUTRO!): Golden Dawn Horizon Over Calm Sea!
+    const p = (t - 43.25) / 4.75;
+    ctx.save();
+    const zm = lerp(1.38, 1.0, ease3(p));
+    ctx.translate(W/2, H/2); ctx.scale(zm, zm); ctx.translate(-W/2, -H/2);
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0,'#061024'); sky.addColorStop(0.55,'#152845'); sky.addColorStop(0.72,'#b86d24'); sky.addColorStop(0.76,'#ffd573'); sky.addColorStop(1,'#060b16');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    const sun = ctx.createRadialGradient(W/2, 745, 16, W/2, 745, 420);
+    sun.addColorStop(0,'#fffdf2'); sun.addColorStop(0.3,'rgba(255,212,102,0.58)'); sun.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = sun; ctx.fillRect(0, 0, W, H);
+    drawActor(W*0.50, 760, 235, '#fff3c4', 'stand', false, t);
+    ctx.restore();
+    drawDust(t, 'gold', 0.85, 0.65);
+    const a1 = clamp(p * 4.5), a2 = clamp((p - 0.16) * 4.0);
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = a1;
+    ctx.font = `800 54px ${SERIF}`; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(4,8,18,0.90)';
+    ctx.strokeText('真正爱你的人，不会让你靠猜来续命，', W/2, 205); ctx.fillStyle = '#f1f5f9'; ctx.fillText('真正爱你的人，不会让你靠猜来续命，', W/2, 205); ctx.restore();
+    if (a2 > 0.01) drawHeroText('别为了一颗偶尔的糖，赔掉整年的清醒。', W/2, 312, 58, 'gold', a2);
+    if (t > 47.65) { ctx.fillStyle = `rgba(0,0,0,${clamp((t-47.65)/0.35)})`; ctx.fillRect(0,0,W,H); }
+  }
+
+  ctx.restore();
+  if (imp.flash > 0.01) { ctx.save(); ctx.globalAlpha = imp.flash; ctx.fillStyle = '#fff5dc'; ctx.fillRect(0,0,W,H); ctx.restore(); }
+  const vig = ctx.createRadialGradient(W/2, H/2, W*0.36, W/2, H/2, W*0.64);
+  vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(0,0,0,0.48)');
+  ctx.fillStyle = vig; ctx.fillRect(0,0,W,H);
+};
+</script>
+</body>
+</html>

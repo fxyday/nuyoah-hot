@@ -173,6 +173,27 @@ window.renderUnifiedSeriousCover = async function(cfg, mode) {
     const fY = midY + (is3x4 ? 235 : 195);
     drawSilhouette(W/2 - 185, fY, is3x4 ? 220 : 200, '#ff6b57', 'phone', false);
     drawSilhouette(W/2 + 185, fY, is3x4 ? 225 : 205, '#ffe8a3', 'open_arms', true);
+  } else if (cfg.sceneId === 'ep06_cold_war_tax') {
+    // Story visual: Confronting Chess Kings left + Cracked Glowing Hourglass center + Warm Bronze Lantern & Key right + Couple Reaching!
+    drawFeatheredProp(imgL, is3x4 ? 195 : 235, midY + 45, is3x4 ? 340 : 380, 'rgba(239,68,68,0.48)', -0.04);
+    drawFeatheredProp(imgR, is3x4 ? 885 : 1205, midY + 45, is3x4 ? 340 : 380, 'rgba(255,195,70,0.55)', 0.03);
+    drawFeatheredProp(imgC, W/2, midY - 10, is3x4 ? 460 : 445, 'rgba(255,140,55,0.62)', 0);
+    const fY = midY + (is3x4 ? 235 : 195);
+    drawSilhouette(W/2 - 195, fY, is3x4 ? 225 : 205, '#ff6b57', 'stand', false);
+    drawSilhouette(W/2 + 195, fY, is3x4 ? 225 : 205, '#ffd166', 'reach', true);
+  } else if (cfg.sceneId === 'ep07_intermittent_sugar') {
+    // Story visual: Molten Crystal Sugar Cube left + Luxury Obsidian Probability Lever center + Gold Equilibrium Gauge right!
+    drawFeatheredProp(imgL, is3x4 ? 195 : 235, midY + 45, is3x4 ? 335 : 375, 'rgba(239,68,68,0.52)', -0.04);
+    drawFeatheredProp(imgR, is3x4 ? 885 : 1205, midY + 45, is3x4 ? 345 : 385, 'rgba(255,205,85,0.58)', 0);
+    drawFeatheredProp(imgC, W/2, midY - 12, is3x4 ? 465 : 450, 'rgba(255,120,65,0.60)', 0);
+    const fY = midY + (is3x4 ? 235 : 195);
+    drawSilhouette(W/2 - 195, fY, is3x4 ? 220 : 200, '#7dd3fc', 'reach', false);
+    drawSilhouette(W/2 + 195, fY, is3x4 ? 225 : 205, '#ffe8a3', 'open_arms', true);
+  } else {
+    // Universal bespoke fallback so ANY future episode always displays its 3 bespoke 8K C4D hero props!
+    drawFeatheredProp(imgL, is3x4 ? 195 : 235, midY + 45, is3x4 ? 335 : 375, 'rgba(239,68,68,0.46)', -0.04);
+    drawFeatheredProp(imgR, is3x4 ? 885 : 1205, midY + 45, is3x4 ? 335 : 375, 'rgba(255,195,70,0.54)', 0.04);
+    drawFeatheredProp(imgC, W/2, midY - 10, is3x4 ? 460 : 445, 'rgba(255,190,70,0.62)', 0);
   }
 
   // ── FIXED SERIOUS TYPOGRAPHY POSITIONS (EXACT EP03《反向破局》 PIXEL COORDINATES — NEVER CHANGE!) ──

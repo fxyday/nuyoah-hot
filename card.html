@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '130';
+      var VER = '131';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -1384,21 +1384,21 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=130';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=130';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=130';
-    import { mountScratchCard } from './js/scratchCard.js?v=130';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=130';
-    import { createBlowDetector } from './js/blowDetector.js?v=130';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=131';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=131';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=131';
+    import { mountScratchCard } from './js/scratchCard.js?v=131';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=131';
+    import { createBlowDetector } from './js/blowDetector.js?v=131';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=130';
+    } from './js/musicBox.js?v=131';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=130';
+    } from './js/cardAuth.js?v=131';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
@@ -1666,7 +1666,7 @@
       document.getElementById('voiceSenderTitle').textContent = hasVoice
         ? 'TA 留给你的专属语音祝福'
         : '专属语音留声台';
-      if (!hasVoice && voicePlaying) stopVoicePlayback();
+      if (!hasVoice && voicePlaying && voiceAudioEl && !voiceAudioEl.paused) stopVoicePlayback();
     }
 
     voicePlayBtn.addEventListener('click', () => {

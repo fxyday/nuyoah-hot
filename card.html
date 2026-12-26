@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '131';
+      var VER = '132';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -849,9 +849,8 @@
     </div>
     <div class="browser-gate-card">
       <h3>🎂 请在系统浏览器中打开</h3>
-      <p>当前处于邮箱或应用内置页面，系统会限制<b>麦克风吹蜡烛</b>与<b>保存高清票根</b>。跳转系统浏览器即可获得完整 3D 仪式感！</p>
-      <a class="browser-gate-btn primary" id="openSysBrowserBtn" href="#">✨ 一键跳转系统浏览器打开</a>
-      <button type="button" class="browser-gate-btn secondary" id="copyBrowserUrlBtn">📋 复制链接（去浏览器粘贴）</button>
+      <p>点击右上角「<b>···</b>」选择「<b>在浏览器打开</b>」，即可完整体验<b>麦克风吹蜡烛</b>与<b>保存高清票根</b>。</p>
+      <button type="button" class="browser-gate-btn primary" id="copyBrowserUrlBtn">📋 复制链接（去浏览器粘贴打开）</button>
       <button type="button" class="browser-gate-skip" id="dismissBrowserGateBtn">仍在此页面继续浏览</button>
     </div>
   </div>
@@ -1384,21 +1383,21 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=131';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=131';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=131';
-    import { mountScratchCard } from './js/scratchCard.js?v=131';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=131';
-    import { createBlowDetector } from './js/blowDetector.js?v=131';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=132';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=132';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=132';
+    import { mountScratchCard } from './js/scratchCard.js?v=132';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=132';
+    import { createBlowDetector } from './js/blowDetector.js?v=132';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=131';
+    } from './js/musicBox.js?v=132';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=131';
+    } from './js/cardAuth.js?v=132';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
@@ -1728,7 +1727,7 @@
       try { voiceAudioEl.currentTime = ratio * dur; } catch (_) {}
     });
 
-    // ---- Creator Minimal Top-Left Return Button (ONLY visible when ?created=1, ZERO floating share box clutter!) ----
+    // ---- Creator Minimal Top-Left Return Button (ONLY visible when ?created=1, strip param so forwarding is clean!) ----
     if (isCreatedMode) {
       const backBtn = document.getElementById('creatorBackBtn');
       backBtn.classList.add('show');
@@ -1739,6 +1738,11 @@
           location.href = './index.html';
         }
       });
+      try {
+        const cleanU = new URL(location.href);
+        cleanU.searchParams.delete('created');
+        history.replaceState(null, '', cleanU.toString());
+      } catch (_) {}
     }
 
     // ---- Page 6: 3-Stage Cake Ceremony (1. Light Candles -> 2. Make a Wish & Blow Out -> 3. Unlock Page 7 Voucher!) ----
@@ -1833,7 +1837,7 @@
       syncMusicBtn();
     }
 
-    // ---- In-App Mail / WebView Detection & System Browser Escape Gate ----
+    // ---- In-App Mail / WebView Detection & System Browser Guide (ONLY shown AFTER midnight unlock, NEVER over countdown!) ----
     function isInAppMailOrWebView() {
       if (isPreviewMode) return false;
       const ua = navigator.userAgent || '';
@@ -1843,34 +1847,13 @@
       return isMailOrSocial || isAndroidWv || isIosEmbedded;
     }
 
-    (function setupBrowserJumpGate() {
-      if (!isInAppMailOrWebView()) return;
+    let browserGateDismissed = false;
+    (function initBrowserGateButtons() {
       const overlay = document.getElementById('browserJumpOverlay');
-      const jumpBtn = document.getElementById('openSysBrowserBtn');
       const copyBtn = document.getElementById('copyBrowserUrlBtn');
       const skipBtn = document.getElementById('dismissBrowserGateBtn');
-      const ua = navigator.userAgent || '';
-      const isAndroid = /Android/i.test(ua);
-      const curUrl = location.href;
-      const cleanNoProto = curUrl.replace(/^https?:\/\//i, '');
-      const intentUrl = `intent://${cleanNoProto}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
-
-      if (isAndroid) {
-        jumpBtn.href = intentUrl;
-        jumpBtn.style.display = 'block';
-        // Attempt gentle automatic Android system-browser handoff on first open from mail apps
-        if (/QQMail|MailMaster|NetEaseMail|163Mail|Coremail|Alimail|Foxmail|Gmail/i.test(ua)) {
-          setTimeout(() => {
-            try { location.href = intentUrl; } catch (_) {}
-          }, 180);
-        }
-      } else {
-        // iOS cannot force Safari via intent://; guide user cleanly to tap top-right Safari icon or copy URL
-        jumpBtn.style.display = 'none';
-      }
-
-      overlay.classList.add('show');
       copyBtn.addEventListener('click', async () => {
+        const curUrl = location.href;
         try {
           await navigator.clipboard.writeText(curUrl);
           showToast('已复制链接，去手机浏览器粘贴打开即可');
@@ -1884,8 +1867,21 @@
           showToast('已复制链接，去手机浏览器粘贴打开即可');
         }
       });
-      skipBtn.addEventListener('click', () => overlay.classList.remove('show'));
+      skipBtn.addEventListener('click', () => {
+        browserGateDismissed = true;
+        overlay.classList.remove('show');
+      });
     })();
+
+    function syncBrowserJumpGate(isLocked) {
+      const overlay = document.getElementById('browserJumpOverlay');
+      if (!overlay) return;
+      if (isLocked || isPreviewMode || browserGateDismissed || !isInAppMailOrWebView()) {
+        overlay.classList.remove('show');
+      } else {
+        overlay.classList.add('show');
+      }
+    }
 
     // ---- Page 3: Ultra-Detailed Retro Camera Click-by-Click Sequential Dispensing + Vintage Film Polaroids ----
     let photoList = [];
@@ -2313,9 +2309,10 @@
       kicker.textContent = 'BIRTHDAY COUNTDOWN';
       headline.textContent = `距离${shortName}的生日零点`;
 
-      const isStrictlyLocked = (!isPreviewMode) && isSealedLink && !isCreatedMode && isBeforeMidnight;
+      const isStrictlyLocked = (!isPreviewMode) && isSealedLink && isBeforeMidnight;
 
       if (isPreviewMode) {
+        syncBrowserJumpGate(true);
         // Workshop preview: Page 1 previews pre-midnight lock screen; Pages 2..9 stay unlocked starting at CHAPTER I!
         p1Chapter.classList.remove('locked-hide');
         contentChapters.forEach(ch => {
@@ -2340,7 +2337,8 @@
       }
 
       if (isStrictlyLocked) {
-        // Strictly sealed before solar birthday 00:00:00 — ONLY show countdown lock page, hide ALL content pages!
+        // Strictly sealed before solar birthday 00:00:00 — ONLY show countdown lock page, NEVER show browser gate or content!
+        syncBrowserJumpGate(true);
         p1Chapter.classList.remove('locked-hide');
         contentChapters.forEach(ch => ch.classList.add('locked-hide'));
         cue.style.display = 'none';
@@ -2371,6 +2369,7 @@
       });
       syncVoicePageUI();
       syncChapterNumbers();
+      syncBrowserJumpGate(false);
       musicFab.style.display = '';
       if (currentPage === 1) {
         currentPage = 2;

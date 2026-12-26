@@ -1,0 +1,95 @@
+name: Toutiao Cloud Harvest & Positive Feedback (Zero-Risk)
+
+on:
+  schedule:
+    # 06:45 Beijing Time (22:45 UTC prev day) - Pre-boot Morning Harvest + V8 Dedup + Anti-Similarity (ready before 08:00 PC boot!)
+    - cron: '45 22 * * *'
+    # 11:45 Beijing Time (03:45 UTC) - Midday Adaptive Harvest (reads PC 10:30 stats/feedback -> swaps search topics!)
+    - cron: '45 3 * * *'
+    # 16:45 Beijing Time (08:45 UTC) - Evening Adaptive Harvest (reads PC 14:30 positive feedback -> swaps search topics for 17:40~21:10!)
+    - cron: '45 8 * * *'
+    # 23:15 Beijing Time (15:15 UTC) - Overnight Positive-Feedback Digest & Next-Morning Query Evolution (after PC 22:35 stats push & 23:00 shutdown!)
+    - cron: '15 15 * * *'
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: 'Run phase (morning / midday / evening / nightly / review_only)'
+        required: true
+        default: 'morning'
+        type: choice
+        options:
+          - morning
+          - midday
+          - evening
+          - nightly
+          - review_only
+
+permissions:
+  contents: write
+
+concurrency:
+  group: toutiao-cloud-harvest-review
+  cancel-in-progress: false
+
+jobs:
+  harvest-and-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright Chromium & Pillow/NumPy
+        run: |
+          npm install --no-save playwright-core
+          npx playwright-core install chromium
+          npx playwright-core install-deps chromium
+          pip install --quiet pillow numpy
+
+      - name: Select Beijing time phase
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "phase=${{ inputs.phase }}" >> $GITHUB_OUTPUT
+          else
+            HOUR_UTC=$(date -u +%H)
+            if [ "$HOUR_UTC" = "22" ] || [ "$HOUR_UTC" = "23" ]; then
+              echo "phase=morning" >> $GITHUB_OUTPUT
+            elif [ "$HOUR_UTC" = "03" ] || [ "$HOUR_UTC" = "04" ]; then
+              echo "phase=midday" >> $GITHUB_OUTPUT
+            elif [ "$HOUR_UTC" = "08" ] || [ "$HOUR_UTC" = "09" ]; then
+              echo "phase=evening" >> $GITHUB_OUTPUT
+            else
+              echo "phase=nightly" >> $GITHUB_OUTPUT
+            fi
+          fi
+
+      - name: Run Zero-Risk Cloud Harvest & Positive Feedback (NO account login, NO publishing)
+        env:
+          TOUTIAO_CLOUD_MODE: '1'
+          TOUTIAO_ACCOUNTS_CONFIG_B64: ${{ secrets.TOUTIAO_ACCOUNTS_CONFIG_B64 }}
+        run: |
+          node toutiao-cloud-runner.mjs --phase="${{ steps.pick.outputs.phase }}"
+
+      - name: Commit & Push Cloud-Harvested Drafts, Images, and Positive-Feedback Report
+        run: |
+          git config user.name "toutiao-cloud-bot"
+          git config user.email "toutiao-cloud-bot@users.noreply.github.com"
+          git add articles.json harvest-ledger.json nightly-reviews.json account-learning-profiles.json daily-positive-feedback.json daily-positive-feedback-report.md daily-selfcheck-reports.json toutiao-admin-state.json images/ images_review/ 2>/dev/null || true
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "chore(cloud-${{ steps.pick.outputs.phase }}): zero-risk harvest, dedup images & positive-feedback report"
+            git pull --rebase --autostash origin main
+            git push origin main
+          fi

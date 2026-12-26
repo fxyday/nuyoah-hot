@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>CRAFT Flagship EP04 — 《情绪接球》 20-Scene 100% Bespoke High-Tension Chaikovsky #2 (33.0s+) Master</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; background: #000; overflow: hidden; }
+  canvas { display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// ============================================================================
+// CRAFT FLAGSHIP EP04: 《情绪接球》(EMOTIONAL BIDS · John Gottman, 1999)
+// 100% BESPOKE 20-SCENE COUPLE LIVING-ROOM DRAMA — ZERO REUSE OF EP03/EP01 SCENES!
+// Strictly locked to REAL Chaikovsky #2 Radio Edit (33.0s -> 81.0s = 48.00s, 1440f)
+// ============================================================================
+const W = 1920, H = 1080, FPS = 30;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const SERIF = '"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif';
+const SANS  = '"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif';
+
+// EXACT verified DSP beats from chaikovsky_v22_33s_verified.mp3!
+const VIOLIN_BEATS = [0.064, 2.107, 3.924, 5.741, 7.558, 9.375, 11.198, 13.015, 14.832];
+const HEAVY_KICKS = [
+  { t: 15.221, p: 1.15 }, { t: 15.540, p: 0.85 }, { t: 16.457, p: 0.80 },
+  { t: 17.340, p: 1.24 }, { t: 18.483, p: 0.58 }, { t: 19.156, p: 0.82 },
+  { t: 20.062, p: 0.68 }, { t: 20.666, p: 0.74 }, { t: 20.979, p: 1.18 },
+  { t: 22.448, p: 0.76 }, { t: 22.796, p: 0.72 }, { t: 23.708, p: 0.75 },
+  { t: 24.271, p: 1.12 }, { t: 26.105, p: 0.92 }, { t: 26.517, p: 0.80 },
+  { t: 27.341, p: 0.82 }, { t: 27.916, p: 1.12 }, { t: 29.733, p: 0.80 },
+  { t: 30.076, p: 0.84 }, { t: 30.987, p: 0.98 }, { t: 31.887, p: 0.95 },
+  { t: 33.698, p: 1.38 }, { t: 34.621, p: 0.96 }, { t: 35.521, p: 1.12 },
+  { t: 37.349, p: 1.00 }, { t: 38.255, p: 0.86 }, { t: 40.635, p: 1.26 },
+  { t: 42.458, p: 1.22 }
+];
+const WHIP_CUTS = [3.924, 7.558, 19.156, 22.796, 24.613, 30.076, 37.349];
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const snap = p => 1 - Math.pow(1 - clamp(p), 5);
+const overshoot = p => { const t = clamp(p); return t < 0.74 ? snap(t/0.74)*1.08 : 1.08 - 0.08*((t-0.74)/0.26); };
+const ease3 = p => 1 - Math.pow(1 - clamp(p), 3);
+
+function rngFn(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function loadImg(url) {
+  return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+}
+function makeFeathered(img, sz = 720) {
+  if (!img) return null;
+  const c = document.createElement('canvas'); c.width = sz; c.height = sz;
+  const g = c.getContext('2d');
+  const sc = Math.min(sz/img.width, sz/img.height);
+  g.drawImage(img, (sz-img.width*sc)/2, (sz-img.height*sc)/2, img.width*sc, img.height*sc);
+  g.globalCompositeOperation = 'destination-in';
+  const mg = g.createRadialGradient(sz/2,sz/2,sz*0.30,sz/2,sz/2,sz*0.49);
+  mg.addColorStop(0,'rgba(255,255,255,1)'); mg.addColorStop(0.76,'rgba(255,255,255,0.95)'); mg.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = mg; g.fillRect(0,0,sz,sz);
+  return c;
+}
+
+let IMG_PRISM = null, PROP_BOTTLE = null, PROP_TRAY = null, PROP_PHONE = null;
+Promise.all([
+  loadImg('/assets/prop_prism.jpg'),
+  loadImg('/props/prop_warm_bottle.jpg'),
+  loadImg('/props/prop_cafe_tray.jpg'),
+  loadImg('/props/prop_phone_dark.jpg'),
+]).then(([pr, bo, tr, ph]) => {
+  IMG_PRISM = pr;
+  PROP_BOTTLE = makeFeathered(bo, 740);
+  PROP_TRAY = makeFeathered(tr, 700);
+  PROP_PHONE = makeFeathered(ph, 680);
+  window.__EP04_READY = true;
+});
+
+const sparkleNoise = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d'), r = rngFn(4404);
+  for (let i = 0; i < 2400; i++) {
+    g.fillStyle = r() > 0.48 ? `rgba(255,255,255,${0.08 + r()*0.24})` : `rgba(60,22,0,${0.06 + r()*0.16})`;
+    g.fillRect(r()*256, r()*256, 2 + r()*3, 2 + r()*3);
+  }
+  return c;
+})();
+
+const DUST = Array.from({ length: 160 }, (_, i) => {
+  const r = rngFn(4000 + i * 31);
+  return { x: r()*W, y: r()*H, vx: (r()-0.5)*38, vy: -16 - r()*46, sz: 1.5 + r()*3.5, ph: r()*6.28 };
+});
+
+function getKick(t) {
+  let flash = 0, rx = 0, ry = 0, zoom = 0;
+  for (let i = 0; i < HEAVY_KICKS.length; i++) {
+    const k = HEAVY_KICKS[i], dt = t - k.t;
+    if (dt >= 0 && dt < 0.20) {
+      if (dt < 0.055 && k.p >= 0.92) flash = Math.max(flash, (1 - dt/0.055) * (k.p >= 1.15 ? 0.58 : 0.30));
+      if (dt < 0.14) {
+        const osc = Math.sin(dt * 96) * Math.exp(-dt * 21);
+        const amp = k.p >= 1.12 ? 24 : (k.p >= 0.90 ? 15 : 8);
+        rx += osc * amp * (i % 2 === 0 ? 1 : -1);
+        ry += Math.cos(dt * 84) * Math.exp(-dt * 21) * amp * 0.68;
+        zoom = Math.max(zoom, Math.exp(-dt * 26) * (k.p >= 1.0 ? 0.052 : 0.025));
+      }
+    }
+  }
+  for (const vb of VIOLIN_BEATS) {
+    const dt = t - vb;
+    if (dt >= 0 && dt < 0.11) {
+      zoom = Math.max(zoom, Math.exp(-dt * 32) * 0.020);
+      if (vb === 11.198) { ry += Math.sin(dt * 92) * Math.exp(-dt * 20) * 20; flash = Math.max(flash, dt < 0.045 ? 0.38 : 0); }
+    }
+  }
+  return { flash, rx, ry, zoom };
+}
+
+function drawBg(mode) {
+  ctx.fillStyle = '#030408'; ctx.fillRect(0, 0, W, H);
+  if (mode === 'dusk') {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0,'#2e1308'); g.addColorStop(0.45,'#111c33'); g.addColorStop(1,'#040812');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  } else if (mode === 'cold') {
+    const g = ctx.createRadialGradient(W/2, H*0.44, 40, W/2, H*0.44, W*0.66);
+    g.addColorStop(0,'#12314d'); g.addColorStop(0.55,'#071424'); g.addColorStop(1,'#020408');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  } else if (mode === 'warm') {
+    const g = ctx.createRadialGradient(W/2, H*0.46, 50, W/2, H*0.46, W*0.68);
+    g.addColorStop(0,'#78360a'); g.addColorStop(0.52,'#2a1004'); g.addColorStop(1,'#040202');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  } else if (mode === 'crimson') {
+    const g = ctx.createRadialGradient(W/2, H*0.44, 40, W/2, H*0.44, W*0.66);
+    g.addColorStop(0,'#751412'); g.addColorStop(0.52,'#240607'); g.addColorStop(1,'#040102');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  } else {
+    const lg = ctx.createRadialGradient(W*0.24, H*0.48, 30, W*0.24, H*0.48, W*0.54);
+    lg.addColorStop(0,'rgba(30,105,198,0.48)'); lg.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle = lg; ctx.fillRect(0,0,W,H);
+    const rg = ctx.createRadialGradient(W*0.76, H*0.48, 30, W*0.76, H*0.48, W*0.54);
+    rg.addColorStop(0,'rgba(245,155,35,0.56)'); rg.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.fillRect(0,0,W,H);
+  }
+}
+
+function drawWetFloor(y, tint) {
+  const g = ctx.createLinearGradient(0, y, 0, H);
+  g.addColorStop(0, tint); g.addColorStop(0.28, 'rgba(5,7,12,0.88)'); g.addColorStop(1, '#020305');
+  ctx.fillStyle = g; ctx.fillRect(0, y, W, H - y);
+  ctx.strokeStyle = tint; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+}
+
+function drawDust(t, mode = 'gold', spd = 1, a = 0.65) {
+  ctx.save();
+  for (const d of DUST) {
+    const x = ((d.x + d.vx * t * spd) % W + W) % W, y = ((d.y + d.vy * t * spd) % H + H) % H;
+    ctx.globalAlpha = a * (0.45 + 0.55 * Math.sin(t * 4.5 + d.ph));
+    ctx.fillStyle = mode === 'gold' ? '#ffd97d' : (mode === 'red' ? '#ff6b57' : '#93c5fd');
+    ctx.beginPath(); ctx.arc(x, y, d.sz * 0.65, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawProp(prop, cx, cy, sz, halo, rot = 0, a = 1) {
+  if (!prop || a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = clamp(a);
+  if (halo) {
+    const rg = ctx.createRadialGradient(cx, cy, sz*0.08, cx, cy, sz*0.72);
+    rg.addColorStop(0, halo); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, sz*0.72, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.translate(cx, cy); if (rot) ctx.rotate(rot);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.drawImage(prop, -sz/2, -sz/2, sz, sz);
+  ctx.restore();
+}
+
+function drawOrb(x, y, r, colCore = '#fffdf0', colMid = '#ffd166', colOut = 'rgba(245,158,11,0)') {
+  ctx.save();
+  const g = ctx.createRadialGradient(x, y, r*0.1, x, y, r);
+  g.addColorStop(0, colCore); g.addColorStop(0.4, colMid); g.addColorStop(1, colOut);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawActor(x, footY, h, rim, pose = 'stand', flipX = false, t = 0) {
+  ctx.save(); ctx.translate(x, footY);
+  const s = h / 220; ctx.scale(flipX ? -s : s, s);
+  ctx.fillStyle = '#05060b'; ctx.strokeStyle = rim; ctx.lineWidth = 2.6;
+  ctx.shadowColor = rim; ctx.shadowBlur = 18;
+  if (pose === 'point_sky') {
+    ctx.beginPath(); ctx.ellipse(-4,-196, 13, 15.5, -0.15, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-10,-176); ctx.lineTo(10,-176); ctx.lineTo(24,-146); ctx.lineTo(20,0); ctx.lineTo(-20,0); ctx.lineTo(-24,-120); ctx.lineTo(-82,-188); ctx.lineTo(-72,-198); ctx.lineTo(-16,-146); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (pose === 'slump_phone') {
+    ctx.beginPath(); ctx.ellipse(16,-156, 13, 15, 0.42, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-14,-142); ctx.quadraticCurveTo(10,-144, 28,-122); ctx.lineTo(44,-95); ctx.lineTo(26,0); ctx.lineTo(-24,0); ctx.quadraticCurveTo(-26,-76, -14,-142); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (pose === 'toss') {
+    ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8,-176); ctx.lineTo(10,-176); ctx.lineTo(26,-152); ctx.lineTo(78,-172); ctx.lineTo(82,-160); ctx.lineTo(22,-130); ctx.lineTo(20,0); ctx.lineTo(5,0); ctx.lineTo(0,-64); ctx.lineTo(-8,0); ctx.lineTo(-20,0); ctx.lineTo(-24,-148); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (pose === 'catch') {
+    ctx.beginPath(); ctx.ellipse(-4,-196, 13, 15.5, -0.1, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-10,-176); ctx.lineTo(10,-176); ctx.lineTo(22,-148); ctx.lineTo(20,0); ctx.lineTo(-20,0); ctx.lineTo(-24,-128); ctx.lineTo(-78,-156); ctx.lineTo(-74,-168); ctx.lineTo(-20,-144); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (pose === 'open_arms') {
+    const b = Math.sin(t * 14) * 10;
+    ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6,-176); ctx.lineTo(8,-176); ctx.lineTo(74,-158); ctx.lineTo(78,-147); ctx.lineTo(20,-146); ctx.quadraticCurveTo(38+b*0.6,-90, 56+b,-24); ctx.lineTo(14,-36); ctx.lineTo(12,0); ctx.lineTo(2,0); ctx.lineTo(-2,-62); ctx.lineTo(-9,0); ctx.lineTo(-19,0); ctx.lineTo(-18,-36); ctx.lineTo(-56-b,-24); ctx.quadraticCurveTo(-36-b*0.6,-90, -20,-146); ctx.lineTo(-78,-147); ctx.lineTo(-74,-158); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (pose === 'droop') {
+    ctx.beginPath(); ctx.ellipse(8,-168, 13, 15, 0.35, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-12,-154); ctx.lineTo(12,-154); ctx.lineTo(22,-112); ctx.lineTo(18,0); ctx.lineTo(-18,0); ctx.lineTo(-22,-112); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8,-176); ctx.lineTo(10,-176); ctx.lineTo(24,-148); ctx.lineTo(20,0); ctx.lineTo(-20,0); ctx.lineTo(-24,-148); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawHeroText(txt, x, y, fsz, style = 'gold', a = 1) {
+  ctx.save(); ctx.globalAlpha = clamp(a); ctx.translate(x, y);
+  const sf = Math.min(fsz, Math.floor(1720 / Math.max(1, txt.length)));
+  ctx.font = `900 ${sf}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const gr = ctx.createLinearGradient(0, -sf*0.56, 0, sf*0.56);
+  if (style === 'gold') { gr.addColorStop(0,'#fffdf5'); gr.addColorStop(0.32,'#ffe8a3'); gr.addColorStop(0.74,'#f5a623'); gr.addColorStop(1,'#c2590a'); ctx.shadowColor='rgba(255,165,38,0.94)'; ctx.strokeStyle='rgba(46,12,0,0.94)'; }
+  else if (style === 'cold') { gr.addColorStop(0,'#ffffff'); gr.addColorStop(0.4,'#bae6fd'); gr.addColorStop(0.8,'#38bdf8'); gr.addColorStop(1,'#1d4ed8'); ctx.shadowColor='rgba(56,189,248,0.92)'; ctx.strokeStyle='rgba(6,18,40,0.94)'; }
+  else { gr.addColorStop(0,'#ffe4e6'); gr.addColorStop(0.45,'#ff6b57'); gr.addColorStop(1,'#991b1b'); ctx.shadowColor='rgba(239,68,68,0.94)'; ctx.strokeStyle='rgba(45,4,4,0.94)'; }
+  ctx.shadowBlur = 40; ctx.lineWidth = Math.max(6, sf * 0.058); ctx.strokeText(txt, 0, 0);
+  ctx.fillStyle = gr; ctx.fillText(txt, 0, 0);
+  ctx.shadowBlur = 0; ctx.fillStyle = ctx.createPattern(sparkleNoise, 'repeat'); ctx.fillText(txt, 0, 0);
+  ctx.restore();
+}
+
+function drawSub(txt, gold = false) {
+  if (!txt) return;
+  ctx.save();
+  const fsz = txt.length > 22 ? 38 : 44;
+  ctx.font = `700 ${fsz}px ${SANS}`;
+  const vg = ctx.createLinearGradient(0, H - 150, 0, H); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.88)');
+  ctx.fillStyle = vg; ctx.fillRect(0, H - 150, W, 150);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(0,0,0,0.96)'; ctx.strokeText(txt, W/2, H - 62);
+  ctx.fillStyle = gold ? '#ffd56b' : '#f4f7fb'; ctx.fillText(txt, W/2, H - 62);
+  ctx.restore();
+}
+
+function drawShock(cx, cy, r, col, lw = 8, a = 1) {
+  if (r <= 1 || a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = clamp(a); ctx.strokeStyle = col; ctx.lineWidth = lw;
+  ctx.shadowColor = col; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.stroke(); ctx.restore();
+}
+
+function drawFirework(cx, cy, p, count = 96, seed = 42, colA = '#fff4c4', colB = '#ff9f1c') {
+  if (p <= 0 || p >= 1) return;
+  const r = rngFn(seed); ctx.save();
+  ctx.globalAlpha = clamp(p < 0.14 ? p/0.14 : Math.pow(1 - (p-0.14)/0.86, 1.5));
+  for (let i = 0; i < count; i++) {
+    const ang = r()*Math.PI*2, spd = 190 + r()*850, dist = spd * ease3(p), tail = dist * 0.72;
+    ctx.strokeStyle = i % 3 === 0 ? colA : colB; ctx.lineWidth = 2 + r()*3.8;
+    ctx.beginPath(); ctx.moveTo(cx+Math.cos(ang)*tail, cy+Math.sin(ang)*tail + p*p*75);
+    ctx.lineTo(cx+Math.cos(ang)*dist, cy+Math.sin(ang)*dist + p*p*120); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawGodRays(cx, cy, t, col = 'rgba(255,215,110,0.38)', n = 18) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.44);
+  for (let i = 0; i < n; i++) {
+    ctx.rotate(Math.PI*2/n);
+    const rg = ctx.createLinearGradient(0,0,0,-820); rg.addColorStop(0,col); rg.addColorStop(1,'rgba(255,175,40,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(-20,0); ctx.lineTo(20,0); ctx.lineTo(74,-820); ctx.lineTo(-74,-820); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+window.renderEp04Frame = function(fIdx) {
+  const t = fIdx / FPS;
+  if ((t >= 15.08 && t < 15.205) || (t >= 33.55 && t < 33.685)) {
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H); return;
+  }
+  const k = getKick(t);
+  let whip = 0; for (const ct of WHIP_CUTS) { const dt = Math.abs(t - ct); if (dt < 0.06) whip = Math.max(whip, 1 - dt/0.06); }
+  ctx.save();
+  ctx.translate(W/2 + k.rx, H/2 + k.ry); ctx.scale(1 + k.zoom, 1 + k.zoom); ctx.translate(-W/2, -H/2);
+
+  if (t < 2.107) {
+    // S01: Tilted Dusk Living Room — Warm Sunset Balcony Window Left vs 10x Giant Cold Phone Screen Right!
+    const p = t / 2.107;
+    ctx.save(); ctx.translate(W/2, H/2); ctx.rotate(-0.075); ctx.scale(1.05 + p*0.04, 1.05 + p*0.04); ctx.translate(-W/2, -H/2);
+    drawBg('dusk'); drawWetFloor(845, 'rgba(245,158,11,0.28)');
+    // Warm sunset balcony window on left
+    const wg = ctx.createLinearGradient(120, 140, 120, 740);
+    wg.addColorStop(0,'#7c2d12'); wg.addColorStop(0.5,'#ea580c'); wg.addColorStop(1,'#fde047');
+    ctx.fillStyle = wg; ctx.strokeStyle = '#ffedd5'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.roundRect(140, 150, 520, 580, 10); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(400,150); ctx.lineTo(400,730); ctx.moveTo(140,440); ctx.lineTo(660,440); ctx.stroke();
+    // Her warm silhouette excitedly pointing at the sunset sky
+    drawActor(620, 860, 350, '#ffd166', 'point_sky', false, t);
+    // Giant 10x glowing icy-blue phone screen towering behind His slumped silhouette on the sofa!
+    ctx.fillStyle = '#071428'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.shadowColor = '#0284c7'; ctx.shadowBlur = 45;
+    ctx.beginPath(); ctx.roundRect(1260, 140, 420, 620, 32); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+    drawActor(1220, 865, 340, '#7dd3fc', 'slump_phone', false, t);
+    ctx.restore();
+    drawDust(t, 'gold', 1.1, 0.50);
+    drawSub('下班回家你兴冲冲指着窗外说：「快看今天的晚霞！」');
+  } else if (t < 3.924) {
+    // S02: Sudden Cold Push onto Giant Phone Screen displaying cold "嗯 / 有啥好看的" while She droops into shadow!
+    const p = (t - 2.107) / (3.924 - 2.107), sl = snap(p * 3.8);
+    drawBg('cold'); drawWetFloor(850, 'rgba(56,189,248,0.28)');
+    // Giant glowing cold smartphone center-right
+    ctx.save(); ctx.translate(W*0.64, 460); ctx.scale(lerp(0.85, 1.14, sl), lerp(0.85, 1.14, sl));
+    ctx.fillStyle = '#061121'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 48;
+    ctx.beginPath(); ctx.roundRect(-220, -320, 440, 640, 34); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(30,58,108,0.85)'; ctx.beginPath(); ctx.roundRect(-170, -140, 340, 96, 16); ctx.fill();
+    ctx.font = `900 44px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = '#bae6fd'; ctx.fillText('嗯，有啥好看的', 0, -78);
+    ctx.fillStyle = 'rgba(153,27,27,0.85)'; ctx.beginPath(); ctx.roundRect(-150, 10, 300, 86, 16); ctx.fill();
+    ctx.fillStyle = '#fecaca'; ctx.fillText('赶紧吃饭吧', 0, 68);
+    ctx.restore();
+    // Her drooping silhouette shrinking left into shadow
+    drawActor(W*0.24, 865, lerp(360, 290, sl), '#64748b', 'droop', false, t);
+    drawDust(t, 'cold', 1.6, 0.55);
+    drawSub('他头也没抬回了一句：「有什么好看的，赶紧吃饭」', true);
+  } else if (t < 5.741) {
+    // S03: Original Crystal Prism Refracting 5 Law Slices -> locks onto 情绪接球!
+    const p = (t - 3.924) / (5.741 - 3.924);
+    ctx.fillStyle = '#020307'; ctx.fillRect(0, 0, W, H);
+    drawDust(t, 'gold', 0.9, 0.45);
+    ctx.save(); ctx.font = `700 32px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#e7c888';
+    ctx.fillText('人性定律  ◆  棱镜档案 · 04', W/2, 74); ctx.restore();
+    if (IMG_PRISM) {
+      const sc = 430 / IMG_PRISM.height, dw = IMG_PRISM.width * sc;
+      ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(IMG_PRISM, W*0.16 - dw/2, H*0.54 - 215, dw, 430); ctx.restore();
+    }
+    const laws = ['诱饵逼选', '未完执念', '情绪接球', '反向破局', '恶意滤镜'];
+    for (let i = 0; i < 5; i++) {
+      const lp = snap((p - i*0.08) * 3.2), x = lerp(420, 660 + i*248, lp), y = lerp(550, 540 + (i-2)*14, lp), isH = (i===2);
+      ctx.strokeStyle = isH ? `rgba(255,212,95,${0.65*lp})` : `rgba(125,195,255,${0.20*lp})`; ctx.lineWidth = isH ? 4 : 1.5;
+      ctx.beginPath(); ctx.moveTo(395, 530); ctx.lineTo(x, y); ctx.stroke();
+      ctx.save(); ctx.translate(x, y); ctx.scale(lp, lp);
+      ctx.fillStyle = isH ? 'rgba(42,24,6,0.92)' : 'rgba(10,16,28,0.85)';
+      ctx.strokeStyle = isH ? '#ffd166' : 'rgba(147,197,253,0.42)'; ctx.lineWidth = isH ? 4 : 2;
+      ctx.beginPath(); ctx.roundRect(-108, -165, 216, 330, 14); ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 44px ${SERIF}`;
+      ctx.fillStyle = isH ? '#fff3c4' : '#cbd5e1';
+      ctx.fillText(laws[i].slice(0,2), 0, -28); ctx.fillText(laws[i].slice(2), 0, 26); ctx.restore();
+    }
+  } else if (t < 7.558) {
+    // S04: Hero Law Card 情绪接球 + 360 God Rays!
+    const p = (t - 5.741) / (7.558 - 5.741), sl = overshoot(p * 3.2);
+    drawBg('warm'); drawGodRays(W/2, H*0.52, t);
+    ctx.save(); ctx.translate(W/2, H*0.53); ctx.rotate(lerp(-0.18, -0.05, sl)); const sc = lerp(0.55, 1.08 + p*0.12, sl); ctx.scale(sc, sc);
+    ctx.fillStyle = '#211205'; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 5; ctx.shadowColor = 'rgba(255,180,45,0.95)'; ctx.shadowBlur = 55;
+    ctx.beginPath(); ctx.roundRect(-180, -265, 360, 530, 20); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+    drawHeroText('情绪', 0, -68, 106, 'gold'); drawHeroText('接球', 0, 56, 106, 'gold');
+    ctx.font = `700 20px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = '#fbbf24'; ctx.fillText('EMOTIONAL BIDS', 0, 178); ctx.restore();
+    drawShock(W/2, H*0.53, 120 + p*560, 'rgba(255,212,102,0.85)', 5, 1 - p);
+  } else if (t < 9.375) {
+    // S05: Seattle Love Lab — 3,000 Couple Spark-Pairs Splitting into 86% Gold Wave vs 33% Cracking Cyan Wave!
+    const p = (t - 7.558) / (9.375 - 7.558);
+    drawBg('cold'); drawWetFloor(860, 'rgba(56,189,248,0.22)');
+    ctx.save(); ctx.font = `600 22px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(215,226,245,0.75)';
+    ctx.fillText('John Gottman, 1999 · University of Washington Love Lab (3,000 Couples · 6-Year Tracking)', W/2, 36); ctx.restore();
+    // Rising 86% golden couple curve vs falling 33% blue curve
+    const r = rngFn(1999);
+    for (let i = 0; i < 120; i++) {
+      const frac = i / 120;
+      const x = 180 + frac * 1560;
+      const isGold = i % 2 === 0;
+      const y = isGold ? lerp(640, 240, Math.pow(frac, 0.85) * snap(p*1.6)) + (r()-0.5)*36
+                       : lerp(640, 790, Math.pow(frac, 0.9) * snap(p*1.6)) + (r()-0.5)*36;
+      ctx.fillStyle = isGold ? 'rgba(255,212,102,0.85)' : 'rgba(96,165,250,0.62)';
+      ctx.beginPath(); ctx.arc(x, y, isGold ? 5 : 4, 0, Math.PI*2); ctx.fill();
+    }
+    drawHeroText('86% 幸福伴侣', W*0.72, 220, 74, 'gold', snap(p*2));
+    drawHeroText('33% 走向破裂', W*0.72, 745, 68, 'cold', snap(p*2));
+    drawSub('西雅图爱情实验室跟踪了三千对夫妻整整六年');
+  } else if (t < 11.198) {
+    // S06: Glowing Golden Light-Ball (情绪小球) Tossed in Slow-Motion Arc Toward His Turned Back!
+    const p = (t - 9.375) / (11.198 - 9.375);
+    drawBg('dusk'); drawWetFloor(840, 'rgba(255,195,75,0.28)');
+    drawActor(W*0.22, 855, 370, '#ffd166', 'toss', false, t);
+    drawActor(W*0.78, 855, 370, '#64748b', 'slump_phone', false, t);
+    // Parabolic luminous trail + glowing golden bid orb flying across room!
+    const ox = lerp(W*0.27, W*0.73, ease3(p));
+    const oy = lerp(550, 580, p) - Math.sin(p * Math.PI) * 290;
+    ctx.save(); ctx.strokeStyle = 'rgba(255,215,105,0.55)'; ctx.lineWidth = 5; ctx.setLineDash([12, 10]);
+    ctx.beginPath(); ctx.moveTo(W*0.27, 550); ctx.quadraticCurveTo(W*0.50, 250, ox, oy); ctx.stroke(); ctx.restore();
+    drawOrb(ox, oy, 72);
+    drawSub('决定感情生死的从来不是大吵 而是每天几十次「情绪小球」');
+  } else if (t < 13.015) {
+    // S07: 11.198s VIOLIN STAB! Orb Drops on Wet Floor & SHATTERS into 48 Dying Blue Sparks + Floor Rift!
+    const p = (t - 11.198) / (13.015 - 11.198);
+    drawBg('crimson'); drawWetFloor(820, 'rgba(56,189,248,0.34)');
+    // Jagged glowing floor crack shooting between them
+    ctx.save(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.shadowColor = '#0284c7'; ctx.shadowBlur = 28;
+    ctx.beginPath(); ctx.moveTo(W/2, 820); ctx.lineTo(W/2 - 22, 880); ctx.lineTo(W/2 + 28, 945); ctx.lineTo(W/2 - 15, 1080); ctx.stroke(); ctx.restore();
+    drawActor(W*0.22, 835, 350, '#7dd3fc', 'droop', false, t);
+    drawActor(W*0.78, 835, 360, '#ef4444', 'slump_phone', false, t);
+    // Shattering dying embers from impact point
+    drawFirework(W*0.66, 815, p, 64, 1119, '#bae6fd', '#38bdf8');
+    drawShock(W*0.66, 815, 60 + p*520, 'rgba(56,189,248,0.82)', 6, 1 - p);
+    drawHeroText('一次落空 · 满地心碎', W/2, 260, 96, 'red', snap(p*3));
+    drawSub('你兴冲冲递出一颗真心 只要换来三次冷漠低头');
+  } else if (t < 15.08) {
+    // S08: Rising Translucent Frost-Glass Wall Sealing Her Behind Cold Ice!
+    const p = (t - 13.015) / (15.08 - 13.015);
+    drawBg('cold'); drawWetFloor(840, 'rgba(56,189,248,0.32)');
+    // 3 dimmed fallen orbs on floor
+    for (let i = 0; i < 3; i++) drawOrb(W*0.42 + i*85, 830, 26, '#93c5fd', 'rgba(56,189,248,0.5)', 'rgba(0,0,0,0)');
+    drawActor(W*0.28, 850, 350, '#93c5fd', 'droop', false, t);
+    drawActor(W*0.74, 850, 360, '#64748b', 'slump_phone', false, t);
+    // Towering frost-glass wall rising right down center!
+    const wallH = lerp(60, 760, ease3(p));
+    const wg = ctx.createLinearGradient(W/2 - 36, 840 - wallH, W/2 + 36, 840);
+    wg.addColorStop(0,'rgba(186,230,253,0.72)'); wg.addColorStop(0.5,'rgba(56,189,248,0.36)'); wg.addColorStop(1,'rgba(14,116,144,0.68)');
+    ctx.fillStyle = wg; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 4;
+    ctx.fillRect(W/2 - 28, 840 - wallH, 56, wallH); ctx.strokeRect(W/2 - 28, 840 - wallH, 56, wallH);
+    drawSub('大脑就会悄悄拉起冰墙：以后再也别对他敞开心扉', true);
+  } else if (t < 17.340) {
+    // S09: ★ DROP 1 (15.221s)! Icy Glass Wall Fracture + X->XX Growing Cold Truth (NO subtitle!)
+    const p = (t - 15.205) / (17.340 - 15.205);
+    drawBg('cold'); drawWetFloor(790, 'rgba(56,189,248,0.38)');
+    // Shattering frost web across whole frame
+    ctx.save(); ctx.strokeStyle = 'rgba(186,230,253,0.45)'; ctx.lineWidth = 3;
+    for (let i = 0; i < 14; i++) {
+      const ang = (i/14)*Math.PI*2;
+      ctx.beginPath(); ctx.moveTo(W/2, H*0.46); ctx.lineTo(W/2 + Math.cos(ang)*950*snap(p*2), H*0.46 + Math.sin(ang)*620*snap(p*2)); ctx.stroke();
+    }
+    ctx.restore();
+    drawHeroText('不是不爱了', W/2, H*0.45, lerp(112, 178, snap(p*2.6)) + p*20, 'cold');
+    drawShock(W/2, H*0.45, 110 + p*960, 'rgba(56,189,248,0.94)', 10, clamp(1 - p*1.3));
+    drawDust(t, 'cold', 2.8, 0.85);
+  } else if (t < 19.156) {
+    // S10: ★ RED PEAK 17.340s (1.48)! 8K Cinema4D Crystal Message Bottle Erupting in Crimson-Gold Rays!
+    const p = (t - 17.340) / (19.156 - 17.340);
+    drawBg('crimson'); drawWetFloor(825, 'rgba(255,165,40,0.42)');
+    drawGodRays(W/2, H*0.48, t, 'rgba(255,195,65,0.46)', 20);
+    drawProp(PROP_BOTTLE, W/2, H*0.48, lerp(440, 740, overshoot(p*2.8)), 'rgba(255,195,65,0.80)', lerp(-0.08, 0.04, p));
+    const sc = lerp(0.76, 1.08, snap(p*3.0)) + p*0.10;
+    drawHeroText('是攒够了', W/2, H*0.23, 136 * sc, 'gold');
+    drawHeroText('没人接的球', W/2, H*0.73, 156 * sc, 'gold');
+    drawFirework(W/2, H*0.48, p, 105, 1734);
+    drawShock(W/2, H*0.48, 120 + p*960, 'rgba(255,195,60,0.96)', 12, 1 - p);
+  } else if (t < 20.979) {
+    // S11: Living Dinner-Table Split — Warm Lamp & Her Animated Sharing vs Cold Towering Phone Monolith!
+    drawBg('split'); drawWetFloor(820, 'rgba(255,150,60,0.28)');
+    // Dinner table silhouette spanning center
+    ctx.fillStyle = '#090c14'; ctx.strokeStyle = 'rgba(255,215,120,0.40)'; ctx.lineWidth = 3;
+    ctx.fillRect(320, 620, 1280, 26); ctx.strokeRect(320, 620, 1280, 26);
+    ctx.fillRect(460, 646, 20, 180); ctx.fillRect(1440, 646, 20, 180);
+    // Warm pendant lamp on left
+    drawOrb(W*0.30, 220, 240, '#fff7d6', 'rgba(251,191,36,0.42)', 'rgba(0,0,0,0)');
+    drawActor(W*0.30, 825, 360, '#ffd166', 'toss', false, t);
+    // Towering cold phone monolith right in front of Him on right!
+    drawProp(PROP_PHONE, W*0.64, 480, 420, 'rgba(56,189,248,0.52)');
+    drawActor(W*0.74, 825, 360, '#7dd3fc', 'slump_phone', true, t);
+    drawSub('餐桌前一边兴致勃勃分享日常 一边头也不抬敷衍嗯嗯');
+  } else if (t < 22.796) {
+    // S12: ★ RED PEAK 20.979s (1.39)! 1 -> 49 Tilted Glowing Unanswered Daily-Bid Chat Matrix!
+    const p = (t - 20.979) / (22.796 - 20.979), zOut = snap(p * 2.8);
+    drawBg('crimson');
+    const bids = ['看今天晚霞','这家店好香','我今天好累','快看这只猫','猜我买啥了','头有点痛','周末去哪玩','你看这衣服'];
+    ctx.save(); ctx.translate(W/2, H*0.48); ctx.rotate(lerp(0, -0.14, zOut));
+    const gs = lerp(2.4, 0.88, zOut); ctx.scale(gs, gs);
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        const x = (c - 3) * 265, y = (r - 3) * 142, hero = (r === 3 && c === 3);
+        ctx.fillStyle = hero ? '#5c0c0c' : 'rgba(22,14,24,0.84)';
+        ctx.strokeStyle = hero ? '#ffd166' : 'rgba(148,163,184,0.38)'; ctx.lineWidth = hero ? 5 : 2;
+        ctx.beginPath(); ctx.roundRect(x - 118, y - 54, 236, 108, 14); ctx.fill(); ctx.stroke();
+        ctx.font = `900 28px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = hero ? '#ffe8a3' : '#cbd5e1';
+        ctx.fillText(hero ? '已读 · 落空' : bids[(r*7+c)%bids.length], x, y + 8);
+      }
+    }
+    ctx.restore();
+    drawSub('五十句热腾腾的废话落空 心里就悄悄筑起一堵冷墙');
+  } else if (t < 24.613) {
+    // S13: ★ RED PEAK 24.271s! Physical Shattering of Frost Glass Wall -> Golden "六秒转向法则" Burst!
+    const boom = t >= 24.271;
+    const bp = boom ? snap((t - 24.271) * 4.5) : 0;
+    drawBg(boom ? 'warm' : 'cold'); drawWetFloor(835, boom ? 'rgba(255,195,75,0.40)' : 'rgba(56,189,248,0.28)');
+    if (!boom) {
+      ctx.fillStyle = 'rgba(186,230,253,0.35)'; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 5;
+      ctx.fillRect(W/2 - 42, 120, 84, 715); ctx.strokeRect(W/2 - 42, 120, 84, 715);
+      drawHeroText('冰 墙', W/2, 470, 92, 'cold');
+    } else {
+      // Exploding glass shards flying left & right!
+      const r = rngFn(2427);
+      for (let i = 0; i < 36; i++) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const sx = W/2 + side * (80 + r()*760) * bp, sy = 180 + r()*580 + bp*bp*120;
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(r()*6 + bp*4*side);
+        ctx.fillStyle = 'rgba(255,225,140,0.75)';
+        ctx.beginPath(); ctx.moveTo(-24,-14); ctx.lineTo(28,0); ctx.lineTo(-8,24); ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+      drawHeroText('六秒转向法则', W/2, H*0.46, lerp(110, 152, bp), 'gold');
+      drawFirework(W/2, H*0.46, (t - 24.271)/0.35, 88, 2427);
+    }
+    drawSub('戈特曼给幸福夫妻的秘密武器：「六秒转向法则」');
+  } else if (t < 27.916) {
+    // S14: LOCKED-CAMERA S01 LIVING ROOM REVERSAL (26.105s SNAP!) — Phone Set Face-Down, He Turns Toward Her!
+    const rev = t >= 26.105, rp = rev ? (t - 26.105)/(27.916 - 26.105) : 0;
+    ctx.save();
+    ctx.translate(W/2, H/2); ctx.rotate(rev ? lerp(-0.075, 0, snap(rp*4.5)) : -0.075); ctx.translate(-W/2, -H/2);
+    drawBg(rev ? 'warm' : 'cold'); drawWetFloor(845, rev ? 'rgba(255,195,75,0.42)' : 'rgba(56,189,248,0.24)');
+    // Same sunset window now flooding ENTIRE room with warm golden light!
+    const wg = ctx.createLinearGradient(140, 150, 140, 730);
+    wg.addColorStop(0, rev ? '#f59e0b' : '#1e293b'); wg.addColorStop(1, rev ? '#fef08a' : '#334155');
+    ctx.fillStyle = wg; ctx.strokeStyle = rev ? '#fffbeb' : '#64748b'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.roundRect(140, 150, 480, 560, 10); ctx.fill(); ctx.stroke();
+    drawActor(680, 860, 360, rev ? '#fff3c4' : '#7dd3fc', 'point_sky', false, t);
+    drawActor(1180, 860, 370, rev ? '#ffd166' : '#64748b', rev ? 'catch' : 'slump_phone', false, t);
+    ctx.restore();
+    if (rev) { drawShock(W/2, H*0.48, 80 + rp*840, 'rgba(255,215,100,0.92)', 10, 1 - rp); drawDust(t, 'gold', 2.4, 0.85); }
+    drawSub('放下手机扣在桌上 抬头接一句：「真的挺美，帮我拍张照！」', true);
+  } else if (t < 30.076) {
+    // S15: ★ RED PEAK 27.916s! Glowing Golden Orb CAUGHT MID-AIR -> Expanding Golden Warmth Bridge!
+    const rp = (t - 27.916) / (30.076 - 27.916);
+    drawBg('warm'); drawWetFloor(835, 'rgba(255,205,90,0.42)');
+    drawActor(W*0.32, 850, 380, '#fff3c4', 'toss', false, t);
+    drawActor(W*0.68, 850, 380, '#ffd166', 'catch', false, t);
+    // Warm golden bridge connecting both hearts!
+    ctx.save(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 8; ctx.shadowColor = '#ffb703'; ctx.shadowBlur = 32;
+    ctx.beginPath(); ctx.moveTo(W*0.36, 565); ctx.quadraticCurveTo(W*0.50, 460, W*0.64, 565); ctx.stroke(); ctx.restore();
+    drawOrb(W*0.62, 560, lerp(55, 110, snap(rp*2.5)));
+    drawShock(W*0.62, 560, 80 + rp*860, 'rgba(255,220,110,0.94)', 9, 1 - rp);
+    drawDust(t, 'gold', 2.5, 0.86);
+    drawSub('只要肯接住八成这样的小呼唤 感情瞬间回温如初', true);
+  } else if (t < 33.55) {
+    // S16: 3-Beat Rapid-Fire Warmth Surge -> 130ms #000000 Blackout!
+    const ph = t < 30.987 ? 0 : (t < 31.887 ? 1 : 2);
+    if (ph === 0) {
+      drawBg('warm'); drawWetFloor(840, 'rgba(255,190,75,0.38)');
+      drawOrb(W/2, 190, 320, '#fff7d6', 'rgba(251,191,36,0.45)', 'rgba(0,0,0,0)');
+      drawActor(W*0.44, 855, 360, '#fff3c4', 'stand', false, t);
+      drawActor(W*0.56, 855, 360, '#ffd166', 'stand', true, t);
+    } else if (ph === 1) {
+      drawBg('warm');
+      drawProp(PROP_TRAY, W/2, H*0.48, 620, 'rgba(255,205,85,0.72)', 0, 0.78);
+      drawHeroText('六秒接球', W/2, H*0.46, 152, 'gold');
+      drawShock(W/2, H*0.46, 80 + (t - 30.987)*740, 'rgba(255,225,130,0.94)', 10, 1 - (t - 30.987));
+    } else {
+      const p = (t - 31.887) / (33.55 - 31.887);
+      ctx.fillStyle = '#050408'; ctx.fillRect(0, 0, W, H);
+      // Twin golden orbs spiraling inward to collide at center!
+      const rad = lerp(420, 10, ease3(p)), ang = p * Math.PI * 3.5;
+      drawOrb(W/2 + Math.cos(ang)*rad, H/2 + Math.sin(ang)*rad*0.55, 90);
+      drawOrb(W/2 - Math.cos(ang)*rad, H/2 - Math.sin(ang)*rad*0.55, 90);
+    }
+    drawSub('最高级的爱意 从来不在昂贵节日里：');
+  } else if (t < 37.349) {
+    // S17: ★★ CLIMAX DROP 2 (33.698s HIGHEST PEAK 1.64!) — Sunset Horizon Explosion + X->XX->XXX Slam!
+    const tier2 = t >= 35.521;
+    const p = tier2 ? (t - 35.521)/(37.349 - 35.521) : (t - 33.685)/(35.521 - 33.685);
+    drawBg('warm');
+    const sun = ctx.createRadialGradient(W/2, H*0.58, 30, W/2, H*0.58, (tier2 ? 560 : 440) * 1.68);
+    sun.addColorStop(0,'#fffdf2'); sun.addColorStop(0.35,'#ffd466'); sun.addColorStop(0.7,'rgba(245,130,20,0.48)'); sun.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = sun; ctx.fillRect(0,0,W,H); drawWetFloor(835, 'rgba(255,205,95,0.48)');
+    drawGodRays(W/2, H*0.58, t, 'rgba(255,220,120,0.36)', 20);
+    drawActor(W*0.43, 855, 360, '#fff7d6', 'open_arms', false, t);
+    drawActor(W*0.57, 855, 360, '#ffd166', 'open_arms', true, t);
+    if (!tier2) {
+      drawHeroText('接住废话', W/2, H*0.32, lerp(96, 148, snap(p*2.6)) + p*20, 'gold');
+      drawFirework(W/2, H*0.32, p, 105, 3370);
+    } else {
+      drawHeroText('接住废话', W/2, H*0.21, 92, 'gold', 0.58);
+      drawHeroText('才接得住余生', W/2, H*0.42, lerp(136, 188, snap(p*2.8)) + p*24, 'gold');
+      drawFirework(W/2, H*0.42, p, 135, 3552);
+    }
+    drawDust(t, 'gold', 3.6, 0.94);
+  } else if (t < 40.635) {
+    // S18: Complete Ending Act 1 — Real-Life Dual Payoff Split!
+    drawBg('warm');
+    ctx.strokeStyle = 'rgba(255,215,110,0.48)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W/2, 90); ctx.lineTo(W/2, 850); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.font = `900 44px ${SERIF}`; ctx.fillStyle = '#93c5fd'; ctx.fillText('冷漠敷衍嗯嗯', W*0.25, 185);
+    ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#cbd5e1'; ctx.fillText('把最亲的人耗成合租室友', W*0.25, 245);
+    drawActor(W*0.18, 810, 310, '#7dd3fc', 'droop', false, t);
+    drawActor(W*0.33, 810, 310, '#64748b', 'slump_phone', false, t);
+    ctx.font = `900 44px ${SERIF}`; ctx.fillStyle = '#ffe8a3'; ctx.fillText('抬头回应六秒', W*0.75, 185);
+    ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#fbbf24'; ctx.fillText('瞬间点亮满满安全感', W*0.75, 245);
+    drawOrb(W*0.75, 530, 140, '#fffbeb', 'rgba(251,191,36,0.52)', 'rgba(0,0,0,0)');
+    drawActor(W*0.69, 810, 330, '#fff3c4', 'toss', false, t);
+    drawActor(W*0.81, 810, 330, '#ffd166', 'catch', false, t);
+    drawDust(t, 'gold', 1.8, 0.74);
+    drawSub('各自低头 vs 转身接球', true);
+  } else if (t < 43.50) {
+    // S19: Complete Ending Act 2 — 40.64s / 42.46s Final Double Hammer A vs B Showdown!
+    const h2 = t >= 42.458, p1 = clamp((t - 40.635)/(42.458 - 40.635)), p2 = clamp((t - 42.458)/(43.50 - 42.458));
+    drawBg('split'); drawWetFloor(825, 'rgba(255,195,85,0.24)');
+    ctx.save(); const s1 = overshoot(p1*4.5); ctx.translate(W*0.26, 480); ctx.scale(s1, s1); ctx.translate(-W*0.26, -480);
+    drawProp(PROP_PHONE, W*0.26, 520, 440, 'rgba(56,189,248,0.48)', -0.05);
+    ctx.font = `900 56px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#93c5fd'; ctx.fillText('各自低头', W*0.26, 155);
+    ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#cbd5e1'; ctx.fillText('无数小冷落攒成绝望', W*0.26, 215); ctx.restore();
+    if (h2) {
+      ctx.save(); const s2 = overshoot(p2*4.8); ctx.translate(W*0.74, 480); ctx.scale(s2, s2); ctx.translate(-W*0.74, -480);
+      drawProp(PROP_BOTTLE, W*0.74, 520, 500, 'rgba(255,205,80,0.82)', 0.04);
+      ctx.font = `900 56px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe8a3'; ctx.fillText('转身接球', W*0.74, 155);
+      ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#fbbf24'; ctx.fillText('每一句废话都有回响', W*0.74, 215); ctx.restore();
+      drawFirework(W*0.74, 480, p2, 86, 4245);
+    }
+    drawSub(h2 ? '各自低头 · 转身接球' : '无数小冷落攒成绝望', h2);
+  } else {
+    // S20: Complete Ending Act 3 — 4.5s Drumless Violin Slow-Zoom Sunset Balcony Panorama!
+    const p = (t - 43.50) / 4.50;
+    ctx.save();
+    const zm = lerp(1.42, 1.0, ease3(p));
+    ctx.translate(W/2, H/2); ctx.scale(zm, zm); ctx.translate(-W/2, -H/2);
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0,'#091126'); sky.addColorStop(0.50,'#1f2948'); sky.addColorStop(0.76,'#b45309'); sky.addColorStop(0.92,'#f59e0b'); sky.addColorStop(1,'#090d16');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    // Warm sunset sun sinking over silhouetted city bridge & balcony railing
+    drawOrb(W/2, 740, 440, '#fffdf0', 'rgba(255,212,102,0.75)', 'rgba(245,158,11,0)');
+    // Balcony railing silhouette foreground + couple leaning side-by-side watching dusk
+    ctx.strokeStyle = '#0d1321'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 770); ctx.lineTo(W, 770); ctx.stroke();
+    for (let x = 60; x < W; x += 120) { ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, 770); ctx.lineTo(x, H); ctx.stroke(); }
+    drawActor(W*0.45, 960, 310, '#fff3c4', 'stand', false, t);
+    drawActor(W*0.55, 960, 310, '#ffd166', 'stand', true, t);
+    ctx.restore();
+    drawDust(t, 'gold', 0.85, 0.65);
+    const a1 = clamp(p * 4.5), a2 = clamp((p - 0.16) * 4.0);
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = a1;
+    ctx.font = `800 54px ${SERIF}`; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(4,8,18,0.90)';
+    ctx.strokeText('真正寒心的不是没给你买玫瑰，', W/2, 205); ctx.fillStyle = '#f1f5f9'; ctx.fillText('真正寒心的不是没给你买玫瑰，', W/2, 205); ctx.restore();
+    if (a2 > 0.01) drawHeroText('而是我兴冲冲分享世界时，你连头都没抬。', W/2, 312, 60, 'gold', a2);
+    if (t > 47.65) { ctx.fillStyle = `rgba(0,0,0,${clamp((t-47.65)/0.35)})`; ctx.fillRect(0,0,W,H); }
+  }
+
+  ctx.restore();
+  if (whip > 0.01) {
+    ctx.save(); ctx.globalAlpha = whip * 0.44;
+    for (let i = 0; i < 16; i++) { ctx.fillStyle = 'rgba(255,230,170,0.68)'; ctx.fillRect(0, (i/16)*H, W, 14); }
+    ctx.restore();
+  }
+  if (k.flash > 0.01) { ctx.save(); ctx.globalAlpha = k.flash; ctx.fillStyle = '#fff5dc'; ctx.fillRect(0,0,W,H); ctx.restore(); }
+  const vig = ctx.createRadialGradient(W/2, H/2, W*0.36, W/2, H/2, W*0.64);
+  vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(0,0,0,0.48)');
+  ctx.fillStyle = vig; ctx.fillRect(0,0,W,H);
+};
+</script>
+</body>
+</html>

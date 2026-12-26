@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>CRAFT Flagship Unified Serious Covers (Fixed Typography Positions · Bespoke Story Visuals)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #020305; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// ============================================================================
+// UNIFIED SERIOUS BRAND COVERS (EXACT EP03《反向破局》 FIXED TEXT POSITIONS!)
+// Text coordinates NEVER move across episodes — ONLY the bespoke story-specific
+// silhouettes, scenes & 8K Cinema4D hero props change in the center visual zone!
+// ============================================================================
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const SERIF = '"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif';
+const SANS  = '"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif';
+
+function rngFn(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const sparkleNoise = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d'), r = rngFn(7744);
+  for (let i = 0; i < 2400; i++) {
+    g.fillStyle = r() > 0.48 ? `rgba(255,255,255,${0.09 + r()*0.24})` : `rgba(60,22,0,${0.06 + r()*0.16})`;
+    g.fillRect(r()*256, r()*256, 2 + r()*3, 2 + r()*3);
+  }
+  return c;
+})();
+
+function loadImg(url) {
+  return new Promise(res => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => res(im); im.onerror = () => res(null); im.src = url;
+  });
+}
+
+function drawFeatheredProp(img, cx, cy, sz, haloCol, rot = 0) {
+  if (!img) return;
+  ctx.save();
+  if (haloCol) {
+    const rg = ctx.createRadialGradient(cx, cy, sz*0.08, cx, cy, sz*0.68);
+    rg.addColorStop(0, haloCol); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, sz*0.68, 0, Math.PI*2); ctx.fill();
+  }
+  const tmp = document.createElement('canvas'); tmp.width = Math.round(sz); tmp.height = Math.round(sz);
+  const g = tmp.getContext('2d');
+  const sc = Math.min(tmp.width/img.width, tmp.height/img.height);
+  g.drawImage(img, (tmp.width - img.width*sc)/2, (tmp.height - img.height*sc)/2, img.width*sc, img.height*sc);
+  g.globalCompositeOperation = 'destination-in';
+  const mg = g.createRadialGradient(tmp.width/2, tmp.height/2, tmp.width*0.30, tmp.width/2, tmp.height/2, tmp.width*0.49);
+  mg.addColorStop(0,'rgba(255,255,255,1)'); mg.addColorStop(0.75,'rgba(255,255,255,0.95)'); mg.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = mg; g.fillRect(0,0,tmp.width,tmp.height);
+  ctx.translate(cx, cy); if (rot) ctx.rotate(rot);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.drawImage(tmp, -tmp.width/2, -tmp.height/2);
+  ctx.restore();
+}
+
+function drawSilhouette(x, footY, h, rimCol, pose = 'stand', flipX = false) {
+  ctx.save(); ctx.translate(x, footY);
+  const s = h / 220; ctx.scale(flipX ? -s : s, s);
+  ctx.fillStyle = '#05060b'; ctx.strokeStyle = rimCol; ctx.lineWidth = 2.8;
+  ctx.shadowColor = rimCol; ctx.shadowBlur = 18;
+  if (pose === 'reach') {
+    ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6,-176); ctx.lineTo(8,-176); ctx.lineTo(24,-150); ctx.lineTo(78,-144); ctx.lineTo(76,-131); ctx.lineTo(20,-130); ctx.lineTo(20,0); ctx.lineTo(5,0); ctx.lineTo(0,-64); ctx.lineTo(-8,0); ctx.lineTo(-20,0); ctx.lineTo(-24,-148); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (pose === 'phone') {
+    ctx.beginPath(); ctx.ellipse(6,-192, 13, 15, 0.22, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6,-176); ctx.lineTo(10,-176); ctx.lineTo(26,-146); ctx.lineTo(50,-128); ctx.lineTo(58,-154); ctx.lineTo(48,-158); ctx.lineTo(36,-138); ctx.lineTo(18,-130); ctx.lineTo(18,0); ctx.lineTo(4,0); ctx.lineTo(0,-66); ctx.lineTo(-8,0); ctx.lineTo(-20,0); ctx.lineTo(-22,-146); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (pose === 'open_arms') {
+    ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6,-176); ctx.lineTo(8,-176); ctx.lineTo(74,-158); ctx.lineTo(78,-147); ctx.lineTo(20,-146); ctx.lineTo(44,-24); ctx.lineTo(14,-36); ctx.lineTo(12,0); ctx.lineTo(2,0); ctx.lineTo(-2,-62); ctx.lineTo(-9,0); ctx.lineTo(-19,0); ctx.lineTo(-18,-36); ctx.lineTo(-44,-24); ctx.lineTo(-20,-146); ctx.lineTo(-78,-147); ctx.lineTo(-74,-158); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6,-176); ctx.lineTo(8,-176); ctx.lineTo(24,-150); ctx.lineTo(24,-100); ctx.lineTo(18,-98); ctx.lineTo(20,0); ctx.lineTo(4,0); ctx.lineTo(0,-64); ctx.lineTo(-8,0); ctx.lineTo(-20,0); ctx.lineTo(-18,-98); ctx.lineTo(-24,-100); ctx.lineTo(-24,-150); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawGoldWord(txt, x, y, fsz) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.font = `900 ${fsz}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const gr = ctx.createLinearGradient(0, -fsz*0.56, 0, fsz*0.56);
+  gr.addColorStop(0,'#fffdf5'); gr.addColorStop(0.32,'#ffe8a3'); gr.addColorStop(0.74,'#f5a623'); gr.addColorStop(1,'#c2590a');
+  ctx.shadowColor = 'rgba(255,160,38,0.92)'; ctx.shadowBlur = 46;
+  ctx.lineWidth = Math.max(8, fsz*0.06); ctx.strokeStyle = 'rgba(46,12,0,0.94)'; ctx.strokeText(txt, 0, 0);
+  ctx.fillStyle = gr; ctx.fillText(txt, 0, 0);
+  ctx.shadowBlur = 0; ctx.fillStyle = ctx.createPattern(sparkleNoise, 'repeat'); ctx.fillText(txt, 0, 0);
+  ctx.restore();
+}
+
+function drawTag(x, y, mainTxt, subTxt, style, sc = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  ctx.font = `900 32px ${SANS}`;
+  const tw = Math.max(225, ctx.measureText(mainTxt).width + 58), th = 84;
+  ctx.fillStyle = style === 'gold' ? 'rgba(38,18,5,0.92)' : 'rgba(36,10,12,0.92)';
+  ctx.strokeStyle = style === 'gold' ? '#ffd166' : '#ff5733'; ctx.lineWidth = 3.2;
+  ctx.shadowColor = style === 'gold' ? 'rgba(255,175,40,0.75)' : 'rgba(239,68,68,0.68)'; ctx.shadowBlur = 22;
+  ctx.beginPath(); ctx.roundRect(-tw/2, -th/2, tw, th, 12); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = style === 'gold' ? '#fff0b8' : '#ffe4e6'; ctx.fillText(mainTxt, 0, -13);
+  ctx.font = `700 18px ${SANS}`; ctx.fillStyle = style === 'gold' ? '#fbbf24' : '#fca5a5'; ctx.fillText(subTxt, 0, 22);
+  ctx.restore();
+}
+
+window.renderUnifiedSeriousCover = async function(cfg, mode) {
+  const is3x4 = (mode === '3x4');
+  const W = is3x4 ? 1080 : 1440, H = is3x4 ? 1440 : 1080;
+  canvas.width = W; canvas.height = H;
+
+  const [imgL, imgC, imgR] = await Promise.all([
+    cfg.propLeft ? loadImg(cfg.propLeft) : Promise.resolve(null),
+    cfg.propCenter ? loadImg(cfg.propCenter) : Promise.resolve(null),
+    cfg.propRight ? loadImg(cfg.propRight) : Promise.resolve(null),
+  ]);
+
+  // Unified Serious Dark Volumetric Stage (EXACT EP03《反向破局》 color polarity & mood!)
+  ctx.fillStyle = '#030408'; ctx.fillRect(0, 0, W, H);
+  const lg = ctx.createRadialGradient(W*0.20, H*0.42, 30, W*0.20, H*0.42, W*0.58);
+  lg.addColorStop(0, cfg.leftTint || 'rgba(185,32,32,0.44)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+  const rg = ctx.createRadialGradient(W*0.80, H*0.42, 30, W*0.80, H*0.42, W*0.60);
+  rg.addColorStop(0, 'rgba(245,155,32,0.52)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+  const r = rngFn(cfg.seed || 2026);
+  for (let i = 0; i < 140; i++) {
+    const px = r()*W, py = r()*H*0.86;
+    ctx.fillStyle = px > W*0.5 ? `rgba(255,214,102,${0.25 + r()*0.55})` : `rgba(252,165,165,${0.20 + r()*0.38})`;
+    ctx.fillRect(px, py, 3 + r()*6, 2 + r()*3);
+  }
+
+  // ── BESPOKE STORY VISUAL SCENE IN CENTER ZONE (ONLY THIS CHANGES PER VIDEO!) ──
+  const midY = is3x4 ? 500 : 395;
+  if (cfg.sceneId === 'ep04_emotional_bid') {
+    // Story visual: Glowing golden light-orb tossed between Couple Silhouettes + Frost Crack on Left vs Warm Crystal Bottle on Right!
+    drawFeatheredProp(imgL, is3x4 ? 195 : 230, midY + 45, is3x4 ? 320 : 370, 'rgba(56,189,248,0.42)', -0.06);
+    drawFeatheredProp(imgR, is3x4 ? 885 : 1210, midY + 45, is3x4 ? 340 : 390, 'rgba(255,190,65,0.52)', 0.04);
+    drawFeatheredProp(imgC, W/2, midY - 35, is3x4 ? 370 : 360, 'rgba(255,205,85,0.65)', 0);
+
+    // Living couple silhouettes reaching across the dark rift catching a glowing golden orb!
+    const fY = midY + (is3x4 ? 225 : 185);
+    ctx.strokeStyle = 'rgba(255,205,90,0.45)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(W/2 - 220, fY); ctx.lineTo(W/2 + 220, fY); ctx.stroke();
+    // Parabolic golden bid arc
+    ctx.save(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]);
+    ctx.shadowColor = '#ffb703'; ctx.shadowBlur = 22;
+    ctx.beginPath(); ctx.moveTo(W/2 - 140, fY - 145); ctx.quadraticCurveTo(W/2, fY - 265, W/2 + 140, fY - 145); ctx.stroke();
+    ctx.setLineDash([]);
+    // Glowing golden emotional orb mid-flight
+    const og = ctx.createRadialGradient(W/2, fY - 205, 4, W/2, fY - 205, 46);
+    og.addColorStop(0,'#ffffff'); og.addColorStop(0.35,'#ffd166'); og.addColorStop(1,'rgba(245,158,11,0)');
+    ctx.fillStyle = og; ctx.beginPath(); ctx.arc(W/2, fY - 205, 46, 0, Math.PI*2); ctx.fill(); ctx.restore();
+
+    drawSilhouette(W/2 - 170, fY, is3x4 ? 230 : 210, '#7dd3fc', 'reach', false);
+    drawSilhouette(W/2 + 170, fY, is3x4 ? 230 : 210, '#ffd166', 'reach', true);
+  } else if (cfg.sceneId === 'ep05_hostile_filter') {
+    // Story visual: Crimson Midnight Clock left + Monumental Obsidian-Brass Balance Scale center + Golden Seal & Embracing Couple right!
+    drawFeatheredProp(imgL, is3x4 ? 195 : 235, midY + 40, is3x4 ? 330 : 370, 'rgba(239,68,68,0.48)', -0.05);
+    drawFeatheredProp(imgR, is3x4 ? 885 : 1205, midY + 40, is3x4 ? 330 : 370, 'rgba(255,190,65,0.52)', 0.04);
+    drawFeatheredProp(imgC, W/2, midY - 10, is3x4 ? 460 : 450, 'rgba(255,205,85,0.62)', 0);
+
+    // Living confrontation -> warm clarity silhouettes right at base of the balance scale
+    const fY = midY + (is3x4 ? 235 : 195);
+    drawSilhouette(W/2 - 185, fY, is3x4 ? 220 : 200, '#ff6b57', 'phone', false);
+    drawSilhouette(W/2 + 185, fY, is3x4 ? 225 : 205, '#ffe8a3', 'open_arms', true);
+  }
+
+  // ── FIXED SERIOUS TYPOGRAPHY POSITIONS (EXACT EP03《反向破局》 PIXEL COORDINATES — NEVER CHANGE!) ──
+  ctx.save(); ctx.textAlign = 'center';
+  ctx.font = `700 ${is3x4 ? 30 : 28}px ${SERIF}`; ctx.fillStyle = 'rgba(255,222,145,0.88)';
+  ctx.fillText(`人性定律  ◆  棱镜档案 · ${cfg.archiveNo}`, W/2, is3x4 ? 76 : 62); ctx.restore();
+
+  if (is3x4) {
+    drawTag(230, 215, cfg.leftTag, cfg.leftSub, 'red', 0.90);
+    drawTag(850, 215, cfg.rightTag, cfg.rightSub, 'gold', 0.92);
+    drawGoldWord(cfg.lawCn, 540, 915, 184);
+    ctx.save(); ctx.textAlign = 'center';
+    ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#f59e0b'; ctx.fillText(cfg.lawEn, 540, 1032);
+    ctx.font = `800 44px ${SANS}`; ctx.fillStyle = '#f8fafc'; ctx.fillText(cfg.sub1, 540, 1170);
+    ctx.fillStyle = '#ffd56b'; ctx.fillText(cfg.sub2, 540, 1246); ctx.restore();
+  } else {
+    drawTag(265, 195, cfg.leftTag, cfg.leftSub, 'red', 0.96);
+    drawTag(1175, 195, cfg.rightTag, cfg.rightSub, 'gold', 0.98);
+    drawGoldWord(cfg.lawCn, 720, 742, 178);
+    ctx.save(); ctx.textAlign = 'center';
+    ctx.font = `700 28px ${SANS}`; ctx.fillStyle = '#f59e0b'; ctx.fillText(cfg.lawEn, 720, 848);
+    ctx.font = `800 40px ${SANS}`;
+    const s1 = cfg.sub1 + ' · ', s2 = cfg.sub2;
+    let fz = 40;
+    while (ctx.measureText(s1 + s2).width > W - 100 && fz > 24) { fz -= 2; ctx.font = `800 ${fz}px ${SANS}`; }
+    const w1 = ctx.measureText(s1).width, w2 = ctx.measureText(s2).width;
+    const sx = (W - (w1 + w2)) / 2;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#f8fafc'; ctx.fillText(s1, sx, 958);
+    ctx.fillStyle = '#ffd56b'; ctx.fillText(s2, sx + w1, 958); ctx.restore();
+  }
+
+  const vig = ctx.createRadialGradient(W/2, H/2, W*0.36, W/2, H/2, W*0.66);
+  vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(0,0,0,0.46)');
+  ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+};
+window.__UNIFIED_COVER_READY = true;
+</script>
+</body>
+</html>

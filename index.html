@@ -117,7 +117,7 @@
       .topbar { padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; }
       .brand-txt p { display: none; }
       .stage-panel { position: static; padding: 14px; border-radius: 22px; }
-      .phone-bezel { max-width: min(380px, 100%); max-height: 70dvh; }
+      .phone-bezel { max-width: min(380px, 100%); max-height: 70vh; max-height: 70dvh; }
     }
     @media (max-width: 640px) {
       .workspace { padding: 10px 10px calc(42px + env(safe-area-inset-bottom, 0px)); gap: 12px; }
@@ -128,7 +128,7 @@
       .jump-btn { font-size: 10.5px; padding: 6px 2px; border-radius: 8px; }
       .phone-bezel {
         width: 100%; max-width: min(330px, 100%);
-        aspect-ratio: 9 / 16.2; max-height: 66dvh;
+        aspect-ratio: 9 / 16.2; max-height: 66vh; max-height: 66dvh;
         border-radius: 28px; padding: 6px;
         box-shadow: 0 12px 28px rgba(24, 20, 16, 0.18);
       }
@@ -540,7 +540,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=127" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=128" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -967,22 +967,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=127';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=127';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=127';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=128';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=128';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=128';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail
-    } from './js/cardAuth.js?v=127';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=127';
+    } from './js/cardAuth.js?v=128';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=128';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=127';
+    } from './js/feedbackStore.js?v=128';
 
     function showToast(msg) {
       const el = document.getElementById('toast');

@@ -6,7 +6,7 @@
 //   - 极简星座排版（无生硬星图连线、无无意义英文废话、无行首孤标点）
 // ============================================================
 
-import { getScrollTheme, getZodiacByKey, getZodiacFromDate } from './scrollThemes.js?v=127';
+import { getScrollTheme, getZodiacByKey, getZodiacFromDate } from './scrollThemes.js?v=128';
 
 export const POSTER_STYLES = [
   { key: 'ticket', name: '专属电影票根' }

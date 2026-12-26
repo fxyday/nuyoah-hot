@@ -2099,13 +2099,25 @@
         var fpHtml = fpRate === 0
           ? ' <span class="badge blue" style="font-size:10px;padding:1px 6px;">🛡️ 0首发</span>'
           : ' <span class="badge warn" style="font-size:10px;padding:1px 6px;">⚠️ 首发' + fpRate + '%</span>';
+        var tkInfo = (function (acc) {
+          var id = (acc && acc.id) || '';
+          var role = String((acc && acc.role) || '');
+          var vs = (acc && Array.isArray(acc.verticals)) ? acc.verticals : [];
+          if (id === 'acc_4' || /华南\/西南/.test(role)) return { lbl: '🌤️ 华南/西南天气', bg: '#e0f2fe', bd: '#7dd3fc', fg: '#0369a1' };
+          if (id === 'acc_5' || /北方专属/.test(role)) return { lbl: '❄️ 北方天气', bg: '#eef2ff', bd: '#a5b4fc', fg: '#3730a3' };
+          if (id === 'acc_2' || /华东\/华中/.test(role)) return { lbl: '🌧️ 华东/华中天气', bg: '#ccfbf1', bd: '#5eead4', fg: '#0f766e' };
+          if (id === 'acc_3' || vs.indexOf('sports') !== -1 || /纯体育/.test(role)) return { lbl: '🏀 纯体育赛事', bg: '#ffedd5', bd: '#fdba74', fg: '#c2410c' };
+          if (id === 'acc_yisilu' || vs.indexOf('auto') !== -1 || /纯汽车/.test(role)) return { lbl: '🚗 纯汽车出行', bg: '#f3e8ff', bd: '#d8b4fe', fg: '#7e22ce' };
+          return { lbl: '📌 垂直赛道', bg: '#f1f5f9', bd: '#cbd5e1', fg: '#334155' };
+        })(a);
+        var tkHtml = '<span style="display:inline-block;margin-right:4px;padding:1px 7px;border-radius:999px;background:' + tkInfo.bg + ';border:1px solid ' + tkInfo.bd + ';color:' + tkInfo.fg + ';font-size:10px;font-weight:800;">' + tkInfo.lbl + '</span>';
         var tc = (a && a.trafficControl) || null;
         var tcHtml = '';
         if (tc && tc.badge) {
           var tcCls = tc.state === 'GREEN' ? 'ok' : (tc.state === 'PROBE' ? 'wait' : 'warn');
           tcHtml = ' <span class="badge ' + tcCls + '" style="font-size:10px;padding:1px 6px;" title="' + escapeHtml(tc.reason || '') + '">' + escapeHtml(tc.badge) + '</span>';
         }
-        return scoreHtml + adHtml + fpHtml + tcHtml;
+        return tkHtml + scoreHtml + adHtml + fpHtml + tcHtml;
       }
 
       // MODULE 1: Multi-Account Sandbox & QR Login

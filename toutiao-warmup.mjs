@@ -1,9 +1,20 @@
 import fs from 'fs';
 import path from 'path';
+import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { withProfileLock } from './profile-lock.mjs';
 import { resolveAccountProxy, resolveAccountViewport } from './proxy-config.mjs';
+
+function killProfileBrowserTree(profileDir) {
+  if (process.platform !== 'win32' || !profileDir) return;
+  try {
+    const tag = path.basename(String(profileDir)).replace(/'/g, "''");
+    if (!tag || !/toutiao/i.test(tag)) return;
+    const ps = `Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq 'chrome.exe' -or $_.Name -eq 'msedge.exe') -and $_.CommandLine -and $_.CommandLine.IndexOf('${tag}', [System.StringComparison]::OrdinalIgnoreCase) -ge 0 } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
+    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { timeout: 8000, windowsHide: true, stdio: 'ignore' });
+  } catch {}
+}
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
@@ -300,16 +311,47 @@ async function main() {
   };
 
   await withProfileLock(accountId, 'toutiao-warmup', async () => {
+    const cleanStaleProfileLocks = () => {
+      killProfileBrowserTree(profileDir);
+      for (const lf of ['SingletonLock', 'SingletonSocket', 'SingletonCookie', 'DevToolsActivePort']) {
+        try { fs.unlinkSync(path.join(profileDir, lf)); } catch {}
+      }
+    };
+    cleanStaleProfileLocks();
+    await sleep(450);
+
     const launchOpts = {
       channel: acc.channel || 'chrome',
       headless,
       viewport,
       ignoreDefaultArgs: ['--enable-automation'],
-      args: ['--disable-blink-features=AutomationControlled', '--no-first-run', '--no-default-browser-check'],
+      args: [
+        '--disable-blink-features=AutomationControlled',
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--disable-gpu',
+        '--disable-dev-shm-usage',
+        '--disable-extensions',
+        '--disable-background-networking',
+        '--renderer-process-limit=2',
+      ],
     };
     if (proxyOpt) launchOpts.proxy = proxyOpt;
 
-    const ctx = await chromium.launchPersistentContext(profileDir, launchOpts);
+    let ctx = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        ctx = await chromium.launchPersistentContext(profileDir, launchOpts);
+        const testPage = ctx.pages()[0] || await ctx.newPage();
+        if (testPage && !testPage.isClosed()) break;
+      } catch (e) {
+        if (ctx) await ctx.close().catch(() => {});
+        ctx = null;
+        if (attempt === 2) throw e;
+        cleanStaleProfileLocks();
+        await sleep(1200);
+      }
+    }
     await ctx.addInitScript(() => {
       try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); } catch {}
     });
@@ -478,7 +520,9 @@ async function main() {
       }).length;
       stats.endPurityPct = finalCards.length ? Math.round((finalMatched / finalCards.length) * 100) : stats.startPurityPct;
     } finally {
-      await ctx.close().catch(() => {});
+      if (ctx) await ctx.close().catch(() => {});
+      await sleep(600);
+      killProfileBrowserTree(profileDir);
     }
   }, { timeoutMs: Math.max(120000, Math.ceil((targetMinutes + 3) * 60 * 1000)) });
 
@@ -533,6 +577,7 @@ async function main() {
   stats.todayTotalMinutes = nextDay.totalMinutes;
   stats.todaySessions = nextDay.sessions;
   console.log(JSON.stringify(stats, null, 2));
+  process.exit(0);
 }
 
 main().catch((err) => {

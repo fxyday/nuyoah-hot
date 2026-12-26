@@ -1620,14 +1620,15 @@ async function main() {
         for (const q of dqs) if (q && !fbWeatherQueries.includes(q)) fbWeatherQueries.push(q);
       }
       const allWeatherQueriesFull = [
-        '今天 天气预报 降温', '暴雪 大雪 天气预报', '寒潮 冷空气 雨雪', '明天 未来三天 天气 气温',
-        '江苏 浙江 上海 天气 降温', '安徽 湖北 湖南 河南 降雪 降温', '广东 广西 福建 冷空气 降温',
-        '山东 河北 北京 天津 天气 降温', '四川 重庆 云南 贵州 降温 雨雪', '东北 吉林 辽宁 黑龙江 暴雪 零下',
-        '南方 湿冷 降雨 降温 天气', '北方 零下 严寒 天气'
+        // 北方专属区 (林小晴记天)
+        '北京 天津 河北 降温 天气预报', '山东 山西 陕西 降温 降雪 天气', '东北 黑龙江 吉林 辽宁 零下 暴雪', '内蒙古 新疆 甘肃 寒潮 大风 天气',
+        // 华东/华中专属区 (晴雨观象记)
+        '江苏 浙江 上海 降温 降雨 天气预报', '安徽 湖北 湖南 湿冷 雨雪 天气', '河南 江西 气温 降温 寒潮 天气', '华东 华中 未来三天 天气 气温',
+        // 华南/西南专属区 (周远聊天气)
+        '广东 广西 福建 冷空气 降温 天气', '四川 重庆 降温 降雨 下雪 天气', '云南 贵州 海南 湿冷 气温 天气', '暴雪 寒潮 冷空气 全国 天气预报'
       ];
-      const rotOff = (new Date().getHours() * 2) % allWeatherQueriesFull.length;
-      const rotWeatherBase = Array.from({ length: 6 }, (_, k) => allWeatherQueriesFull[(rotOff + k) % allWeatherQueriesFull.length]);
-      const allWeatherQueries = [...new Set([...fbWeatherQueries.slice(0, 4), ...rotWeatherBase])].slice(0, 6);
+      // Cover ALL 3 weather zones EVERY single run (never starve Central/South/North!) + prepend positive-feedback evolved queries
+      const allWeatherQueries = [...new Set([...fbWeatherQueries.slice(0, 4), ...allWeatherQueriesFull])].slice(0, 12);
       const weatherArticleUrls = new Set();
       const weatherSearchToks = new Set();
       {
@@ -2387,29 +2388,54 @@ async function main() {
           }
         }
 
-        // Phase B2 (Plan B Vertical Safe Hot Topics: 6 zero-sensitivity verticals >= 5,000 TRUE reads, prioritizing >=20k~100k personal users ONLY!)
-        const deficitAfterSports = [...accRemain.values()].reduce((s, v) => s + Math.max(0, v), 0);
-        if (allowExtraVerticalHot && deficitAfterSports > 0) {
-          // Adaptive Multi-Vertical Search Queries: trigger whenever PC firehose doesn't have enough fresh unused candidates to guarantee 10/10 supply!
-          const curExtraCnt = [...extraHotById.values()].filter(x => x.readCount >= Math.max(5000, minReadCount) && !usedOriginIds.has(x.id) && !usedOriginUrls.has(x.url)).length;
-          if (curExtraCnt < Math.max(30, deficitAfterSports + 16)) {
+        // Phase B2 (Plan B Vertical Safe Hot Topics: STRICTLY scoped to active non-weather/non-sports verticals like `auto` so zero detail slots are wasted on unused verticals!)
+        const activeExtraVerts = new Set();
+        for (const { acc } of perAccQuotas) {
+          if ((accRemain.get(acc.id) || 0) <= 0) continue;
+          for (const v of (Array.isArray(acc.verticals) ? acc.verticals : [])) {
+            if (v !== 'weather' && v !== 'sports') activeExtraVerts.add(v);
+          }
+        }
+        const deficitAfterSports = [...perAccQuotas]
+          .filter(({ acc }) => (Array.isArray(acc.verticals) ? acc.verticals : []).some(v => activeExtraVerts.has(v)))
+          .reduce((s, { acc }) => s + Math.max(0, accRemain.get(acc.id) || 0), 0);
+        if (allowExtraVerticalHot && activeExtraVerts.size > 0 && deficitAfterSports > 0) {
+          // Adaptive Active-Vertical Search Queries (100% focused on active extra verticals e.g. `auto`!)
+          const curExtraCnt = [...extraHotById.values()].filter(x =>
+            activeExtraVerts.has(x.vertical) &&
+            x.readCount >= Math.max(5000, minReadCount) &&
+            !usedOriginIds.has(x.id) &&
+            !usedOriginUrls.has(x.url)
+          ).length;
+          if (curExtraCnt < Math.max(20, deficitAfterSports + 12)) {
             const learnedQueries = [];
             for (const { acc } of perAccQuotas) {
+              const accVs = Array.isArray(acc.verticals) ? acc.verticals : [];
+              if (!accVs.some(v => activeExtraVerts.has(v))) continue;
               const fbDqs = learningProfiles[acc.id]?.feedbackDirectives?.dynamicSearchQueries || [];
               for (const q of fbDqs) if (q && !learnedQueries.includes(q)) learnedQueries.push(q);
               const rqs = learningProfiles[acc.id]?.searchStrategy?.recommendedQueries || [];
               for (const q of rqs) if (q && !learnedQueries.includes(q)) learnedQueries.push(q);
             }
-            const baseExtraQueriesFull = [
-              '比亚迪 特斯拉 新能源 实测', '油车 电车 燃油车 对比 养车', '油价 混动 续航 电池 车型',
-              '国产车 日系车 丰田 本田 对比', '小米汽车 理想 问界 智驾 实测', '高速 自驾 轮胎 油耗 买车',
-              '华为 小米 苹果 手机 评测 体验', '人工智能 AI 大模型 机器人 突破', '芯片 半导体 鸿蒙 数码 测评',
-              '航天 空间站 卫星 火箭发射 科技', '电脑 显卡 算力 操作系统 科技', '国产手机 洗牌 实测 对比',
-            ];
-            const qRot = (new Date().getHours() * 3) % baseExtraQueriesFull.length;
-            const rotBase = Array.from({ length: 8 }, (_, k) => baseExtraQueriesFull[(qRot + k) % baseExtraQueriesFull.length]);
-            const extraQueries = [...new Set([...learnedQueries, ...rotBase])].slice(0, 8);
+            const EXTRA_QUERIES_BY_VERT = {
+              auto: [
+                '比亚迪 特斯拉 新能源车 实测', '燃油车 电动车 混动 对比 养车', '油价 调整 车主 油耗 续航',
+                '丰田 本田 日产 日系车 销量 对比', '小米汽车 理想 问界 鸿蒙智行 智驾', '国产车 吉利 奇瑞 长安 SUV 评测',
+                '冬天 电动车 续航 电池 实测', '高速 自驾 买车 避坑 车型 推荐', '奔驰 宝马 奥迪 降价 车型 实测',
+                '固态电池 充电桩 闪充 新能源 汽车'
+              ],
+              tech: [
+                '华为 小米 苹果 手机 评测 体验', '人工智能 AI 大模型 机器人 突破', '芯片 半导体 鸿蒙 数码 测评',
+                '航天 空间站 卫星 火箭发射 科技', '电脑 显卡 算力 操作系统 科技'
+              ],
+            };
+            const basePool = [];
+            for (const v of activeExtraVerts) {
+              for (const q of (EXTRA_QUERIES_BY_VERT[v] || [])) basePool.push(q);
+            }
+            const extraQueries = [...new Set([...learnedQueries, ...basePool])].slice(0, 10);
             const extraToks = new Set();
+            const extraArtUrls = new Set();
             const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage()]);
             let eqIdx = 0;
             await Promise.all(exWorkers.map(async (ep) => {
@@ -2420,28 +2446,77 @@ async function main() {
                   const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=information&action_type=search_subtab_switch&page_num=0`;
                   await ep.goto(su, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => {});
                   await ep.waitForTimeout(700);
-                  const foundToks = await ep.evaluate(() => {
-                    const toks = [];
+                  const found = await ep.evaluate(() => {
+                    const toks = [], gids = [];
                     for (const a of document.querySelectorAll('a[href]')) {
                       let s = a.href || '';
                       try { s = decodeURIComponent(decodeURIComponent(s)); } catch {}
-                      const mt = s.match(/\/c\/user\/token\/(MS4w[A-Za-z0-9_-]{20,})/);
+                      const mt = s.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
                       if (mt) toks.push(mt[1]);
+                      const mg = s.match(/(?:group\/|article\/|item\/|\/a)(\d{15,22})/);
+                      if (mg) gids.push(mg[1]);
                     }
-                    return [...new Set(toks)];
-                  }).catch(() => []);
-                  for (const tk of foundToks) {
+                    return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 16) };
+                  }).catch(() => ({ toks: [], gids: [] }));
+                  for (const tk of found.toks) {
                     if (isPermanentToken(tk)) {
                       extraToks.add(tk);
                       if (!tokenMap.has(tk)) tokenMap.set(tk, 'extra_vert_search');
                     }
                   }
+                  for (const gid of found.gids) extraArtUrls.add(`https://www.toutiao.com/article/${gid}/`);
                 } catch {}
               }
               await ep.close().catch(() => {});
             }));
+            await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
+            // Resolve personal author tokens directly from search-matched auto article URLs
+            if (extraArtUrls.size > 0) {
+              const aToks = await page.evaluate(async (urls) => {
+                const found = [];
+                for (let i = 0; i < urls.length; i += 10) {
+                  await Promise.all(urls.slice(i, i + 10).map(async (u) => {
+                    const ctrl = new AbortController();
+                    const t = setTimeout(() => ctrl.abort(), 7000);
+                    try {
+                      const r = await fetch(u, { credentials: 'include', signal: ctrl.signal });
+                      const h = await r.text();
+                      for (const m of h.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) found.push(m[1]);
+                    } catch {}
+                    finally { clearTimeout(t); }
+                  }));
+                }
+                return [...new Set(found)];
+              }, [...extraArtUrls].slice(0, 50)).catch(() => []);
+              for (const tk of aToks) if (isPermanentToken(tk)) extraToks.add(tk);
+            }
+            // Also scan Toutiao Auto Channel (3189398999) 20 pages when `auto` is active!
+            const chScanPosts = activeExtraVerts.has('auto') ? await page.evaluate(async () => {
+              const out = [];
+              let mb = 0;
+              for (let p = 0; p < 20; p++) {
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), 7000);
+                try {
+                  const r = await fetch(`https://www.toutiao.com/api/pc/list/feed?channel_id=3189398999&max_behot_time=${mb}&category=pc_profile_channel&aid=24&app_name=toutiao_web`, { credentials: 'include', signal: ctrl.signal });
+                  const j = await r.json().catch(() => null);
+                  if (!j || !Array.isArray(j.data) || !j.data.length) break;
+                  for (const it of j.data) out.push(it);
+                  const nb = Number(j.data[j.data.length - 1].behot_time || 0);
+                  if (!nb || nb === mb) break;
+                  mb = nb;
+                } catch { break; }
+                finally { clearTimeout(t); }
+                await new Promise(res => setTimeout(res, 30));
+              }
+              return out;
+            }).catch(() => []) : [];
+            for (const it of chScanPosts) {
+              ingest(it, 'auto_channel');
+              const tk = it?.user_info?.token;
+              if (isPermanentToken(tk)) extraToks.add(tk);
+            }
             if (extraToks.size > 0) {
-              await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
               const exPosts = await page.evaluate(async (toks) => {
                 const out = [];
                 for (let i = 0; i < toks.length; i += 16) {
@@ -2458,7 +2533,7 @@ async function main() {
                   await new Promise(res => setTimeout(res, 40));
                 }
                 return out;
-              }, [...extraToks].slice(0, 100)).catch(() => []);
+              }, [...extraToks].slice(0, 120)).catch(() => []);
               for (const it of exPosts) ingest(it, 'extra_vert_author');
               const saveToksEx = {};
               for (const [k, v] of [...tokenMap.entries()].slice(-480)) saveToksEx[k] = v;
@@ -2468,6 +2543,7 @@ async function main() {
 
           const extraPool = [...extraHotById.values()]
             .filter(x => {
+              if (!activeExtraVerts.has(x.vertical)) return false; // NEVER waste detail fetches on unused verticals!
               if (x.readCount < Math.max(5000, minReadCount)) return false;
               if (usedOriginIds.has(x.id) || usedOriginUrls.has(x.url)) return false;
               if (recentTitles24h.some(prevT => titleSimilarity(x.title, prevT) >= 0.45)) return false;

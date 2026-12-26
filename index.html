@@ -12341,6 +12341,18 @@
             var fpPillHtml = tFpRate === 0
               ? '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:10px;font-weight:800;">🛡️ 0首发</span>'
               : '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:10px;font-weight:800;">⚠️ 首发' + tFpRate + '%</span>';
+            var trackInfo = (function (acc) {
+              var id = acc.id || '';
+              var role = String(acc.role || '');
+              var vs = Array.isArray(acc.verticals) ? acc.verticals : [];
+              if (id === 'acc_4' || /华南\/西南/.test(role)) return { lbl: '🌤️ 华南/西南天气', bg: '#e0f2fe', bd: '#7dd3fc', fg: '#0369a1' };
+              if (id === 'acc_5' || /北方专属/.test(role)) return { lbl: '❄️ 北方天气', bg: '#eef2ff', bd: '#a5b4fc', fg: '#3730a3' };
+              if (id === 'acc_2' || /华东\/华中/.test(role)) return { lbl: '🌧️ 华东/华中天气', bg: '#ccfbf1', bd: '#5eead4', fg: '#0f766e' };
+              if (id === 'acc_3' || vs.indexOf('sports') !== -1 || /纯体育/.test(role)) return { lbl: '🏀 纯体育赛事', bg: '#ffedd5', bd: '#fdba74', fg: '#c2410c' };
+              if (id === 'acc_yisilu' || vs.indexOf('auto') !== -1 || /纯汽车/.test(role)) return { lbl: '🚗 纯汽车出行', bg: '#f3e8ff', bd: '#d8b4fe', fg: '#7e22ce' };
+              return { lbl: '📌 垂直赛道', bg: '#f1f5f9', bd: '#cbd5e1', fg: '#334155' };
+            })(a);
+            var trackPillHtml = '<span style="display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:' + trackInfo.bg + ';border:1px solid ' + trackInfo.bd + ';color:' + trackInfo.fg + ';font-size:10.5px;font-weight:800;">' + trackInfo.lbl + '</span>';
             var wDayMap = (ttWarmupData && ttWarmupData.byAccountDaily && todayKey) ? ttWarmupData.byAccountDaily[todayKey] : null;
             var wRow = wDayMap ? wDayMap[a.id] : null;
             var wMins = wRow ? Math.round(((wRow.totalSec || 0) / 60) * 10) / 10 : 0;
@@ -12349,7 +12361,7 @@
             var warmupLineHtml = '<div style="color:' + (wMins >= 25 ? '#15803d' : (wMins > 0 ? '#0369a1' : '#94a3b8')) + ';font-size:10.5px;margin-top:2px;">🌱 今日养号 <b>' + wMins + '/30分</b> (' + wPct + '%) · 屏蔽无关 <b>' + wMuted + '</b> 篇</div>';
             return '<div class="an-acc-mini' + (isCur ? ' active' : '') + '" data-an-acc-card="' + escapeHtml(a.id) + '">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;flex-wrap:wrap;">' +
-                '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + scorePillHtml + adPillHtml + fpPillHtml + ' <span style="font-weight:500;color:#64748b;font-size:10px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
+                '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + trackPillHtml + scorePillHtml + adPillHtml + fpPillHtml + ' <span style="font-weight:500;color:#64748b;font-size:10px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
                 '<span class="an-status-pill ' + pillCls + '">' + pillTxt + '</span>' +
               '</div>' +
               '<div style="color:#475569;">今日 <b>' + tCount + '/' + (a.dailyLimit || 10) + '</b>篇 · 阅读 <b>' + fmtNum(tReads) + '</b> · 展现 <b>' + fmtNum(tImp) + '</b>' + (a.income ? (' · <span style="color:#15803d;">累¥' + Number(a.income.total || 0).toFixed(2) + '</span>') : '') + '</div>' +

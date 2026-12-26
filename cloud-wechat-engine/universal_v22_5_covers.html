@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>CRAFT v22.5 Universal Dual Native Covers (3:4 Profile & 4:3 Moments) — Zero Watermark</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #020305; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const SERIF = '"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif';
+const SANS  = '"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif';
+
+function rngFn(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const sparkleNoise = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d'), r = rngFn(7744);
+  for (let i = 0; i < 2200; i++) {
+    g.fillStyle = r() > 0.48 ? `rgba(255,255,255,${0.08 + r()*0.22})` : `rgba(60,22,0,${0.06 + r()*0.16})`;
+    g.fillRect(r()*256, r()*256, 2 + r()*3, 2 + r()*3);
+  }
+  return c;
+})();
+
+function drawGoldWord(txt, x, y, fsz) {
+  ctx.save(); ctx.translate(x, y);
+  const safeFsz = Math.min(fsz, Math.floor((canvas.width * 0.86) / Math.max(1, String(txt).length)));
+  ctx.font = `900 ${safeFsz}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const gr = ctx.createLinearGradient(0, -safeFsz*0.56, 0, safeFsz*0.56);
+  gr.addColorStop(0,'#fffdf5'); gr.addColorStop(0.32,'#ffe8a3'); gr.addColorStop(0.74,'#f5a623'); gr.addColorStop(1,'#c2590a');
+  ctx.shadowColor = 'rgba(255,160,38,0.92)'; ctx.shadowBlur = 44;
+  ctx.lineWidth = Math.max(8, safeFsz*0.06); ctx.strokeStyle = 'rgba(46,12,0,0.92)'; ctx.strokeText(txt, 0, 0);
+  ctx.fillStyle = gr; ctx.fillText(txt, 0, 0);
+  ctx.shadowBlur = 0; ctx.fillStyle = ctx.createPattern(sparkleNoise, 'repeat'); ctx.fillText(txt, 0, 0); ctx.restore();
+}
+
+function drawTag(x, y, mainTxt, subTxt, style, sc = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  ctx.font = `900 32px ${SANS}`;
+  const tw = Math.max(210, ctx.measureText(mainTxt).width + 54), th = 82;
+  ctx.fillStyle = style === 'gold' ? 'rgba(38,18,5,0.92)' : 'rgba(14,16,30,0.92)';
+  ctx.strokeStyle = style === 'gold' ? '#ffd166' : '#ff5733'; ctx.lineWidth = 3.2;
+  ctx.shadowColor = style === 'gold' ? 'rgba(255,175,40,0.75)' : 'rgba(239,68,68,0.68)'; ctx.shadowBlur = 22;
+  ctx.beginPath(); ctx.roundRect(-tw/2, -th/2, tw, th, 12); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = style === 'gold' ? '#fff0b8' : '#ffe4e6'; ctx.fillText(mainTxt, 0, -13);
+  ctx.font = `700 18px ${SANS}`; ctx.fillStyle = style === 'gold' ? '#fbbf24' : '#fca5a5'; ctx.fillText(subTxt, 0, 22);
+  ctx.restore();
+}
+
+function drawUniverseEmblem(u, cx, cy, R) {
+  ctx.save(); ctx.translate(cx, cy);
+  // Glowing Hero Emblem distinct for each of the 5 visual universes!
+  const rg = ctx.createRadialGradient(0, 0, R*0.15, 0, 0, R*1.3);
+  rg.addColorStop(0, 'rgba(255,212,102,0.52)'); rg.addColorStop(0.55, 'rgba(235,120,25,0.22)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, R*1.3, 0, Math.PI*2); ctx.fill();
+
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 8; ctx.shadowColor = '#ffaa00'; ctx.shadowBlur = 32;
+  if (u === 'A') { // Precision Redline Dial
+    ctx.fillStyle = '#06080f'; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(0,0,R*0.76,Math.PI*0.78,Math.PI*1.7); ctx.stroke();
+    ctx.strokeStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0,0,R*0.76,Math.PI*1.7,Math.PI*2.22); ctx.stroke();
+    ctx.save(); ctx.rotate(0.55); ctx.fillStyle = '#ffd56b'; ctx.beginPath(); ctx.moveTo(-12,-6); ctx.lineTo(R*0.8,0); ctx.lineTo(-12,6); ctx.closePath(); ctx.fill(); ctx.restore();
+  } else if (u === 'B') { // Luminous Apartment Window Opening Into Dawn
+    ctx.fillStyle = '#1b1208'; ctx.beginPath(); ctx.roundRect(-R*0.82, -R*0.92, R*1.64, R*1.84, 16); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffd166'; ctx.globalAlpha = 0.25; ctx.fillRect(-R*0.65, -R*0.75, R*1.3, R*1.5); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.moveTo(0,-R*0.92); ctx.lineTo(0,R*0.92); ctx.moveTo(-R*0.82,0); ctx.lineTo(R*0.82,0); ctx.stroke();
+  } else if (u === 'C') { // Tilted Golden Balance Scale
+    ctx.beginPath(); ctx.moveTo(0,-R*0.85); ctx.lineTo(0,R*0.85); ctx.moveTo(-R*0.5,R*0.85); ctx.lineTo(R*0.5,R*0.85); ctx.stroke();
+    ctx.save(); ctx.rotate(-0.18); ctx.beginPath(); ctx.moveTo(-R*0.92,-R*0.55); ctx.lineTo(R*0.92,-R*0.55); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-R*0.92, R*0.05, R*0.34, 0, Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(R*0.92, R*0.05, R*0.34, 0, Math.PI); ctx.stroke(); ctx.restore();
+  } else if (u === 'D') { // Mountain Sunrise Halo
+    ctx.beginPath(); ctx.arc(0, -R*0.1, R*0.68, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = '#080e1a'; ctx.beginPath(); ctx.moveTo(-R, R*0.78); ctx.lineTo(-R*0.25, -R*0.2); ctx.lineTo(R*0.22, R*0.35); ctx.lineTo(R*0.65, -R*0.1); ctx.lineTo(R, R*0.78); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else { // Open Golden Cage + Soaring Birds
+    ctx.beginPath(); ctx.arc(0, -R*0.2, R*0.72, Math.PI, 0); ctx.lineTo(R*0.72, R*0.85); ctx.lineTo(-R*0.72, R*0.85); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(R*0.25, R*0.85); ctx.lineTo(R*0.98, R*0.62); ctx.lineTo(R*0.98, -R*0.15); ctx.lineTo(R*0.25, -R*0.2); ctx.stroke();
+  }
+  // Open-armed hero silhouette rising cleanly in foreground
+  ctx.shadowBlur = 18; ctx.fillStyle = '#05060b'; ctx.strokeStyle = '#ffe8a3'; ctx.lineWidth = 2.8;
+  ctx.beginPath(); ctx.ellipse(0, R*0.12, 13, 15, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-6, R*0.25); ctx.lineTo(8, R*0.25); ctx.lineTo(68, R*0.38); ctx.lineTo(72, R*0.48); ctx.lineTo(18, R*0.48);
+  ctx.lineTo(42, R*1.12); ctx.lineTo(-42, R*1.12); ctx.lineTo(-18, R*0.48); ctx.lineTo(-72, R*0.48); ctx.lineTo(-68, R*0.38); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+window.renderNativeCover = function(ep, mode, boost = 1.08) {
+  const is3x4 = (mode === '3x4');
+  const W = is3x4 ? 1080 : 1440, H = is3x4 ? 1440 : 1080;
+  canvas.width = W; canvas.height = H;
+
+  const u = ep.universe || 'A';
+  ctx.fillStyle = '#030408'; ctx.fillRect(0, 0, W, H);
+  const lg = ctx.createRadialGradient(W*0.22, H*0.38, 30, W*0.22, H*0.38, W*0.64);
+  lg.addColorStop(0, u === 'B' ? 'rgba(20,130,175,0.48)' : 'rgba(185,32,32,0.46)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+  const rg = ctx.createRadialGradient(W*0.78, H*0.38, 30, W*0.78, H*0.38, W*0.64);
+  rg.addColorStop(0, `rgba(245,155,32,${Math.min(0.68, 0.52 * boost)})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+  const r = rngFn(ep.id.split('').reduce((a,c)=>a+c.charCodeAt(0), 2026));
+  for (let i = 0; i < 140; i++) {
+    const px = r()*W, py = r()*H*0.86;
+    ctx.fillStyle = px > W*0.5 ? `rgba(255,214,102,${0.25 + r()*0.55})` : `rgba(147,197,253,${0.2 + r()*0.4})`;
+    ctx.fillRect(px, py, 3 + r()*6, 2 + r()*3);
+  }
+
+  ctx.save(); ctx.textAlign = 'center';
+  ctx.font = `700 ${is3x4 ? 30 : 28}px ${SERIF}`; ctx.fillStyle = 'rgba(255,222,145,0.88)';
+  ctx.fillText(`人性定律  ◆  棱镜档案 · ${ep.archiveNo}`, W/2, is3x4 ? 76 : 62); ctx.restore();
+
+  if (is3x4) {
+    drawTag(230, 225, ep.coverLeftTag, ep.coverLeftSub, 'red', 0.90);
+    drawTag(850, 225, ep.coverRightTag, ep.coverRightSub, 'gold', 0.92);
+    drawUniverseEmblem(u, 540, 500, 175);
+    drawGoldWord(ep.lawCn, 540, 915, 178);
+    ctx.save(); ctx.textAlign = 'center';
+    ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#f59e0b'; ctx.fillText(ep.lawEn, 540, 1032);
+    ctx.font = `800 44px ${SANS}`; ctx.fillStyle = '#f8fafc'; ctx.fillText(ep.coverSub1, 540, 1170);
+    ctx.fillStyle = '#ffd56b'; ctx.fillText(ep.coverSub2, 540, 1246); ctx.restore();
+  } else {
+    drawTag(265, 225, ep.coverLeftTag, ep.coverLeftSub, 'red', 0.96);
+    drawTag(1175, 225, ep.coverRightTag, ep.coverRightSub, 'gold', 0.98);
+    drawUniverseEmblem(u, 720, 385, 165);
+    drawGoldWord(ep.lawCn, 720, 735, 170);
+    ctx.save(); ctx.textAlign = 'center';
+    ctx.font = `700 28px ${SANS}`; ctx.fillStyle = '#f59e0b'; ctx.fillText(ep.lawEn, 720, 840);
+    ctx.font = `800 40px ${SANS}`;
+    const s1 = ep.coverSub1 + ' · ', s2 = ep.coverSub2;
+    const w1 = ctx.measureText(s1).width, w2 = ctx.measureText(s2).width;
+    const sx = (W - (w1 + w2)) / 2;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#f8fafc'; ctx.fillText(s1, sx, 958);
+    ctx.fillStyle = '#ffd56b'; ctx.fillText(s2, sx + w1, 958); ctx.restore();
+  }
+  const vig = ctx.createRadialGradient(W/2, H/2, W*0.36, W/2, H/2, W*0.66);
+  vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(0,0,0,0.46)');
+  ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+};
+window.__COVER_READY = true;
+</script>
+</body>
+</html>

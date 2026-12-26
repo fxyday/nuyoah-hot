@@ -3861,6 +3861,8 @@
           <div id="wxReviewSummary" style="font-size:12px;color:#374151;line-height:1.65;">加载中…</div>
           <div id="wxReviewKpi" class="wx-kpi-grid"></div>
           <div id="wxReviewActions" style="font-size:11px;color:#065f46;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 10px;line-height:1.65;"></div>
+          <div id="wxReviewTracks" style="margin-top:8px;"></div>
+          <div id="wxReviewDiag" style="margin-top:8px;"></div>
         </div>
       </details>
 
@@ -13323,23 +13325,79 @@
             : '首轮 5 条均分测试中：支持「后台自动拉取 + 发截图AI摘取 + 前台手动改错保存」三合一，每日 12:30 / 17:30 / 22:30 定时同步更新数据。') + syncMsgLine;
         }
         if ($('wxReviewKpi')) {
-          var tp = latestRev ? (latestRev.totalPlays || 0) : 0;
-          var tl = latestRev ? (latestRev.totalLikes || 0) : 0;
-          var ts = latestRev ? (latestRev.totalShares || 0) : 0;
-          var tc = latestRev ? (latestRev.totalComments || 0) : 0;
-          $('wxReviewKpi').innerHTML =
-            '<div class="wx-kpi"><div class="wx-kpi-num">' + tp + '</div><div class="wx-kpi-lbl">最近日总播放</div></div>' +
-            '<div class="wx-kpi"><div class="wx-kpi-num">' + tl + '</div><div class="wx-kpi-lbl">总点赞</div></div>' +
-            '<div class="wx-kpi"><div class="wx-kpi-num">' + ts + '</div><div class="wx-kpi-lbl">总转发</div></div>' +
-            '<div class="wx-kpi"><div class="wx-kpi-num">' + tc + '</div><div class="wx-kpi-lbl">总评论</div></div>';
+          var expKpi = (strat && strat.expectedKPIs) ? strat.expectedKPIs : null;
+          var actKpi = (strat && strat.actualKPIs) ? strat.actualKPIs : null;
+          var cc = (strat && strat.causeCounts) ? strat.causeCounts : null;
+          if (expKpi && actKpi) {
+            $('wxReviewKpi').innerHTML =
+              '<div class="wx-kpi"><div class="wx-kpi-num">' + actKpi.avgPlays + ' <span style="font-size:11px;color:#6b7280;font-weight:600;">/ ' + expKpi.expectedPlays + '</span></div><div class="wx-kpi-lbl">近14条均播 / 预期</div></div>' +
+              '<div class="wx-kpi"><div class="wx-kpi-num">' + actKpi.avgLikeRate + '% <span style="font-size:11px;color:#6b7280;font-weight:600;">/ ' + expKpi.expectedLikeRate + '%</span></div><div class="wx-kpi-lbl">平均赞率 / 预期</div></div>' +
+              '<div class="wx-kpi"><div class="wx-kpi-num">' + actKpi.avgFullPlay + '% <span style="font-size:11px;color:#6b7280;font-weight:600;">/ ' + expKpi.expectedFullPlay + '%</span></div><div class="wx-kpi-lbl">完播率 / 预期</div></div>' +
+              '<div class="wx-kpi"><div class="wx-kpi-num">' + (cc ? ('🔥' + (cc.win || 0) + ' 🎨' + (cc.visual_cover || 0) + ' ✍️' + (cc.copy_empathy || 0)) : '--') + '</div><div class="wx-kpi-lbl">爆款 / 画面 / 文案归因</div></div>';
+          } else {
+            var tp = latestRev ? (latestRev.totalPlays || 0) : 0;
+            var tl = latestRev ? (latestRev.totalLikes || 0) : 0;
+            var ts = latestRev ? (latestRev.totalShares || 0) : 0;
+            var tc = latestRev ? (latestRev.totalComments || 0) : 0;
+            $('wxReviewKpi').innerHTML =
+              '<div class="wx-kpi"><div class="wx-kpi-num">' + tp + '</div><div class="wx-kpi-lbl">最近日总播放</div></div>' +
+              '<div class="wx-kpi"><div class="wx-kpi-num">' + tl + '</div><div class="wx-kpi-lbl">总点赞</div></div>' +
+              '<div class="wx-kpi"><div class="wx-kpi-num">' + ts + '</div><div class="wx-kpi-lbl">总转发</div></div>' +
+              '<div class="wx-kpi"><div class="wx-kpi-num">' + tc + '</div><div class="wx-kpi-lbl">总评论</div></div>';
+          }
         }
         if ($('wxReviewActions')) {
           var acts = (strat && Array.isArray(strat.actionItems) && strat.actionItems.length)
             ? strat.actionItems
             : ['每日错峰手动发布（建议间隔 3~4 小时），发完在下方填播放量供夜间自动复盘优化。'];
-          $('wxReviewActions').innerHTML = '<strong>明日改进执行要点：</strong><br />' + acts.map(function (a, idx) {
+          $('wxReviewActions').innerHTML = '<strong>云端正反馈自动进化执行要点：</strong><br />' + acts.map(function (a, idx) {
             return (idx + 1) + '. ' + escapeHtml(a);
           }).join('<br />');
+        }
+        if ($('wxReviewTracks')) {
+          var tps = (strat && Array.isArray(strat.trackPerformance)) ? strat.trackPerformance : [];
+          var slots = (strat && Array.isArray(strat.dailySlots)) ? strat.dailySlots : [];
+          if (tps.length) {
+            $('wxReviewTracks').innerHTML =
+              '<div style="font-size:11px;font-weight:700;color:#111827;margin-bottom:4px;">🏆 四大赛道正反馈得分榜（自动决定每日 5 条配比）</div>' +
+              '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;">' +
+              tps.map(function (t, i) {
+                var allocCnt = slots.filter(function (s) { return s === t.label; }).length;
+                return '<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:6px 8px;font-size:11px;">' +
+                  '<div style="font-weight:700;color:#111827;">#' + (i + 1) + ' ' + escapeHtml(t.label) + '</div>' +
+                  '<div style="color:#4b5563;margin-top:2px;">均播 <strong>' + t.avgPlays + '</strong> · 赞率 <strong>' + t.avgLikeRate + '%</strong></div>' +
+                  '<div style="color:#059669;font-weight:700;margin-top:2px;">正反馈分 ' + (t.score != null ? t.score : '--') + ' · 今日分配 ' + allocCnt + ' 条</div>' +
+                '</div>';
+              }).join('') +
+              '</div>';
+          } else {
+            $('wxReviewTracks').innerHTML = '';
+          }
+        }
+        if ($('wxReviewDiag')) {
+          var diags = (strat && Array.isArray(strat.postDiagnostics)) ? strat.postDiagnostics : [];
+          if (diags.length) {
+            $('wxReviewDiag').innerHTML =
+              '<details style="background:#ffffff;border:1px solid #e5e7eb;border-radius:10px;padding:6px 8px;">' +
+              '<summary style="cursor:pointer;font-size:11px;font-weight:700;color:#1f2937;">🔬 展开单条作品「预期 vs 实际」根因诊断（文案问题 vs 封面/画面问题 · 共 ' + diags.length + ' 条）</summary>' +
+              '<div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">' +
+              diags.map(function (d) {
+                var bg = d.rootCauseType === 'win' ? '#ecfdf5' : (d.rootCauseType === 'visual_cover' ? '#fffbeb' : (d.rootCauseType === 'copy_empathy' ? '#fef2f2' : '#f3f4f6'));
+                var bd = d.rootCauseType === 'win' ? '#a7f3d0' : (d.rootCauseType === 'visual_cover' ? '#fde68a' : (d.rootCauseType === 'copy_empathy' ? '#fecaca' : '#e5e7eb'));
+                return '<div style="background:' + bg + ';border:1px solid ' + bd + ';border-radius:8px;padding:6px 8px;font-size:11px;line-height:1.55;">' +
+                  '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:700;color:#111827;">' +
+                    '<span>' + escapeHtml(d.rootCauseLabel) + '</span>' +
+                    '<span style="color:#4b5563;">' + escapeHtml((d.createTimeStr || '').slice(5, 16)) + ' · 播 ' + d.plays + '/' + d.expectedPlays + ' · 赞 ' + d.likeRate + '%/' + d.expectedLikeRate + '% · 完播 ' + d.fullPlayPct + '%</span>' +
+                  '</div>' +
+                  '<div style="color:#374151;margin-top:2px;">《' + escapeHtml(d.title) + '》</div>' +
+                  '<div style="color:#4b5563;margin-top:2px;"><strong>归因：</strong>' + escapeHtml(d.diagnosis) + '</div>' +
+                  '<div style="color:#065f46;margin-top:2px;"><strong>自动进化：</strong>' + escapeHtml(d.improvement) + '</div>' +
+                '</div>';
+              }).join('') +
+              '</div></details>';
+          } else {
+            $('wxReviewDiag').innerHTML = '';
+          }
         }
 
         // Group filtered videos by date so every day is cleanly collapsible & clicking any card opens wechat-detail.html

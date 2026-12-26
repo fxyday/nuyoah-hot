@@ -1,0 +1,97 @@
+name: Daily WeChat Cloud Producer & Positive Feedback (CRAFT v22.5)
+
+on:
+  schedule:
+    # 22:30 UTC = 06:30 Beijing Time (UTC+8) every single morning (runs even when local PC is OFF)
+    - cron: '30 22 * * *'
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'Number of new videos to generate (default 5)'
+        required: false
+        default: '5'
+      date:
+        description: 'Optional YYYY-MM-DD override (defaults to Beijing today)'
+        required: false
+        default: ''
+      force:
+        description: 'Force regenerate even if today already has 5 videos (true/false)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-wechat-cloud-v22
+  cancel-in-progress: false
+
+jobs:
+  cloud-produce-and-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install FFmpeg & Chinese Serif/Sans CJK Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk fonts-noto-cjk-extra fontconfig
+          fc-cache -f
+
+      - name: Install Playwright Chromium for 1080p Canvas Rendering
+        run: |
+          npm install --no-save playwright-core
+          npx playwright-core install chromium --with-deps
+
+      - name: Run Positive-Feedback Attribution & Generate 5 Daily CRAFT v22.5 Videos
+        run: |
+          ARGS="--count ${{ github.event.inputs.count || '5' }}"
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ github.event.inputs.date }}"
+          fi
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            ARGS="$ARGS --force"
+          fi
+          echo "Running cloud pipeline with: $ARGS"
+          node cloud-wechat-engine/cloud_daily_pipeline.mjs $ARGS
+
+      - name: Commit & Push Daily Videos + Dual Covers + Positive-Feedback Report
+        run: |
+          git config user.name "CRAFT Cloud Producer"
+          git config user.email "actions@users.noreply.github.com"
+
+          # Stage ONLY clean production assets & review reports (NEVER copyrighted bgm/ or node_modules/)
+          git add wechat-channels.json wechat-reviews.json wechat-learning-log.json
+          git add reviews/ wechat-videos/
+          git add cloud-wechat-engine/strategy_state.json cloud-wechat-engine/used_episodes.json
+
+          if git diff --cached --quiet; then
+            echo "No new changes to commit."
+            exit 0
+          fi
+
+          TODAY_CST=$(TZ='Asia/Shanghai' date +%Y-%m-%d)
+          git commit -m "chore(cloud-wechat): daily 5 CRAFT v22.5 videos + positive feedback review (${TODAY_CST})"
+
+          for i in 1 2 3 4; do
+            git pull --rebase --autostash origin main || true
+            if git push origin main; then
+              echo "Pushed daily cloud batch successfully on attempt $i!"
+              exit 0
+            fi
+            echo "Push conflict on attempt $i, retrying in 8s..."
+            sleep 8
+          done
+          echo "Failed to push after 4 attempts"
+          exit 1

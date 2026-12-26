@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>CRAFT v23.0 Cinema4D Photorealistic 3-Prop Dual Native Covers (3:4 & 4:3) — Zero Watermark</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #020305; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const SERIF = '"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif';
+const SANS  = '"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif';
+
+function rngFn(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const sparkleNoise = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d'), r = rngFn(7744);
+  for (let i = 0; i < 2400; i++) {
+    g.fillStyle = r() > 0.48 ? `rgba(255,255,255,${0.09 + r()*0.24})` : `rgba(60,22,0,${0.06 + r()*0.16})`;
+    g.fillRect(r()*256, r()*256, 2 + r()*3, 2 + r()*3);
+  }
+  return c;
+})();
+
+function loadImg(url) {
+  return new Promise((res) => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    im.src = url;
+  });
+}
+
+// Draw photorealistic Cinema4D black-background 3D prop with feathered elliptical vignette + screen blend so edges melt 100% invisibly!
+function drawCinemaProp(img, cx, cy, targetSize, haloColor = 'rgba(255,195,70,0.42)', rot = 0) {
+  if (!img) return;
+  ctx.save();
+  // Volumetric rim glow behind prop
+  const rg = ctx.createRadialGradient(cx, cy, targetSize * 0.08, cx, cy, targetSize * 0.72);
+  rg.addColorStop(0, haloColor);
+  rg.addColorStop(0.55, haloColor.replace(/[\d.]+\)$/, '0.14)'));
+  rg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = rg;
+  ctx.beginPath(); ctx.arc(cx, cy, targetSize * 0.72, 0, Math.PI * 2); ctx.fill();
+
+  // Feather mask offscreen so outer black margin never shows a hard rectangle
+  const tmp = document.createElement('canvas');
+  tmp.width = Math.round(targetSize); tmp.height = Math.round(targetSize);
+  const tg = tmp.getContext('2d');
+  const scale = Math.min(tmp.width / img.width, tmp.height / img.height);
+  const dw = img.width * scale, dh = img.height * scale;
+  tg.drawImage(img, (tmp.width - dw) / 2, (tmp.height - dh) / 2, dw, dh);
+  tg.globalCompositeOperation = 'destination-in';
+  const mg = tg.createRadialGradient(tmp.width/2, tmp.height/2, tmp.width*0.30, tmp.width/2, tmp.height/2, tmp.width*0.49);
+  mg.addColorStop(0, 'rgba(255,255,255,1)');
+  mg.addColorStop(0.75, 'rgba(255,255,255,0.95)');
+  mg.addColorStop(1, 'rgba(255,255,255,0)');
+  tg.fillStyle = mg; tg.fillRect(0, 0, tmp.width, tmp.height);
+
+  ctx.translate(cx, cy);
+  if (rot) ctx.rotate(rot);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.drawImage(tmp, -tmp.width / 2, -tmp.height / 2);
+  ctx.restore();
+}
+
+function drawGoldWord(txt, x, y, fsz) {
+  ctx.save(); ctx.translate(x, y);
+  const safeFsz = Math.min(fsz, Math.floor((canvas.width * 0.86) / Math.max(1, String(txt).length)));
+  ctx.font = `900 ${safeFsz}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const gr = ctx.createLinearGradient(0, -safeFsz*0.56, 0, safeFsz*0.56);
+  gr.addColorStop(0,'#fffdf5'); gr.addColorStop(0.32,'#ffe8a3'); gr.addColorStop(0.74,'#f5a623'); gr.addColorStop(1,'#c2590a');
+  ctx.shadowColor = 'rgba(255,160,38,0.94)'; ctx.shadowBlur = 46;
+  ctx.lineWidth = Math.max(8, safeFsz*0.06); ctx.strokeStyle = 'rgba(46,12,0,0.94)'; ctx.strokeText(txt, 0, 0);
+  ctx.fillStyle = gr; ctx.fillText(txt, 0, 0);
+  ctx.shadowBlur = 0; ctx.fillStyle = ctx.createPattern(sparkleNoise, 'repeat'); ctx.fillText(txt, 0, 0); ctx.restore();
+}
+
+function drawTag(x, y, mainTxt, subTxt, style, sc = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  ctx.font = `900 32px ${SANS}`;
+  const tw = Math.max(220, ctx.measureText(mainTxt).width + 58), th = 84;
+  ctx.fillStyle = style === 'gold' ? 'rgba(38,18,5,0.92)' : (style === 'blue' ? 'rgba(10,24,48,0.92)' : 'rgba(48,10,12,0.92)');
+  ctx.strokeStyle = style === 'gold' ? '#ffd166' : (style === 'blue' ? '#38bdf8' : '#ff5733'); ctx.lineWidth = 3.2;
+  ctx.shadowColor = style === 'gold' ? 'rgba(255,175,40,0.78)' : (style === 'blue' ? 'rgba(56,189,248,0.72)' : 'rgba(239,68,68,0.72)'); ctx.shadowBlur = 24;
+  ctx.beginPath(); ctx.roundRect(-tw/2, -th/2, tw, th, 14); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = style === 'gold' ? '#fff0b8' : (style === 'blue' ? '#e0f2fe' : '#ffe4e6'); ctx.fillText(mainTxt, 0, -13);
+  ctx.font = `700 18px ${SANS}`; ctx.fillStyle = style === 'gold' ? '#fbbf24' : (style === 'blue' ? '#7dd3fc' : '#fca5a5'); ctx.fillText(subTxt, 0, 22);
+  ctx.restore();
+}
+
+window.renderCinemaCoverV23 = async function(ep, resolvedProps, mode, boost = 1.12) {
+  const is3x4 = (mode === '3x4');
+  const W = is3x4 ? 1080 : 1440, H = is3x4 ? 1440 : 1080;
+  canvas.width = W; canvas.height = H;
+
+  const [imgL, imgC, imgR] = await Promise.all([
+    loadImg(resolvedProps.left.url),
+    loadImg(resolvedProps.center.url),
+    loadImg(resolvedProps.right.url),
+  ]);
+
+  // Deep Cinema4D dual-temperature volumetric dark backdrop (matching EP01 cover luxury!)
+  ctx.fillStyle = '#030408'; ctx.fillRect(0, 0, W, H);
+  const lg = ctx.createRadialGradient(W*0.18, H*0.44, 30, W*0.18, H*0.44, W*0.60);
+  lg.addColorStop(0, 'rgba(18,86,155,0.52)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+  const rg = ctx.createRadialGradient(W*0.82, H*0.44, 30, W*0.82, H*0.44, W*0.62);
+  rg.addColorStop(0, `rgba(235,148,28,${Math.min(0.68, 0.54 * boost)})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+  const cg = ctx.createRadialGradient(W*0.5, H*0.36, 20, W*0.5, H*0.36, W*0.42);
+  cg.addColorStop(0, 'rgba(255,195,70,0.28)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
+
+  // Subtle floating dust particles (matching EP01/EP03!)
+  const r = rngFn(ep.id.split('').reduce((a,c)=>a+c.charCodeAt(0), 2026));
+  for (let i = 0; i < 160; i++) {
+    const px = r()*W, py = r()*H*0.88;
+    ctx.fillStyle = px > W*0.5 ? `rgba(255,214,102,${0.25 + r()*0.55})` : `rgba(125,211,252,${0.22 + r()*0.44})`;
+    ctx.fillRect(px, py, 3 + r()*6, 2 + r()*3);
+  }
+
+  ctx.save(); ctx.textAlign = 'center';
+  ctx.font = `700 ${is3x4 ? 30 : 28}px ${SERIF}`; ctx.fillStyle = 'rgba(255,222,145,0.90)';
+  ctx.fillText(`人性定律  ◆  棱镜档案 · ${ep.archiveNo}`, W/2, is3x4 ? 76 : 62); ctx.restore();
+
+  if (is3x4) {
+    drawTag(230, 210, ep.coverLeftTag, ep.coverLeftSub, 'blue', 0.90);
+    drawTag(850, 210, ep.coverRightTag, ep.coverRightSub, 'gold', 0.92);
+    // 3 REAL Cinema4D Photorealistic 3D Hero Props!
+    drawCinemaProp(imgL, 215, 515, 360, 'rgba(56,189,248,0.42)', -0.05);
+    drawCinemaProp(imgR, 865, 515, 360, 'rgba(255,180,45,0.48)', 0.05);
+    drawCinemaProp(imgC, 540, 470, 460, 'rgba(255,205,85,0.58)', 0);
+
+    // Center crimson tension pill (just like EP01's "对方正在输入..."!)
+    ctx.save();
+    ctx.fillStyle = 'rgba(58,8,8,0.92)'; ctx.strokeStyle = '#ff5733'; ctx.lineWidth = 3;
+    ctx.shadowColor = 'rgba(239,68,68,0.78)'; ctx.shadowBlur = 24;
+    ctx.beginPath(); ctx.roundRect(W/2 - 220, 725, 440, 62, 14); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `800 30px ${SANS}`; ctx.fillStyle = '#ffe4e6';
+    ctx.fillText(ep.drop1Cold, W/2, 757); ctx.restore();
+
+    drawGoldWord(ep.lawCn, 540, 925, 186);
+    ctx.save(); ctx.textAlign = 'center';
+    ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#f59e0b'; ctx.fillText(ep.lawEn, 540, 1042);
+    ctx.font = `800 44px ${SANS}`; ctx.fillStyle = '#f8fafc'; ctx.fillText(ep.coverSub1, 540, 1178);
+    ctx.fillStyle = '#ffd56b'; ctx.fillText(ep.coverSub2, 540, 1254); ctx.restore();
+  } else {
+    drawTag(240, 175, ep.coverLeftTag, ep.coverLeftSub, 'blue', 0.96);
+    drawTag(1200, 175, ep.coverRightTag, ep.coverRightSub, 'gold', 0.98);
+    // 3 REAL Cinema4D Photorealistic 3D Hero Props — exact EP01 4:3 luxury composition!
+    drawCinemaProp(imgL, 240, 445, 430, 'rgba(56,189,248,0.44)', -0.05);
+    drawCinemaProp(imgR, 1200, 445, 430, 'rgba(255,180,45,0.52)', 0.05);
+    drawCinemaProp(imgC, 720, 340, 440, 'rgba(255,205,85,0.62)', 0);
+
+    // Crimson tension pill directly under center Cinema4D hero prop!
+    ctx.save();
+    ctx.fillStyle = 'rgba(58,8,8,0.92)'; ctx.strokeStyle = '#ff5733'; ctx.lineWidth = 3;
+    ctx.shadowColor = 'rgba(239,68,68,0.78)'; ctx.shadowBlur = 24;
+    ctx.beginPath(); ctx.roundRect(W/2 - 220, 560, 440, 60, 14); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `800 30px ${SANS}`; ctx.fillStyle = '#ffe4e6';
+    ctx.fillText(ep.drop1Cold, W/2, 591); ctx.restore();
+
+    drawGoldWord(ep.lawCn, 720, 742, 178);
+    ctx.save(); ctx.textAlign = 'center';
+    ctx.font = `700 28px ${SANS}`; ctx.fillStyle = '#f59e0b'; ctx.fillText(ep.lawEn, 720, 848);
+    ctx.font = `800 40px ${SANS}`;
+    const s1 = ep.coverSub1 + ' · ', s2 = ep.coverSub2;
+    const w1 = ctx.measureText(s1).width, w2 = ctx.measureText(s2).width;
+    const totalW = w1 + w2;
+    if (totalW > W - 120) {
+      ctx.font = `800 ${Math.floor(40 * (W - 120) / totalW)}px ${SANS}`;
+    }
+    const nw1 = ctx.measureText(s1).width, nw2 = ctx.measureText(s2).width;
+    const sx = (W - (nw1 + nw2)) / 2;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#f8fafc'; ctx.fillText(s1, sx, 962);
+    ctx.fillStyle = '#ffd56b'; ctx.fillText(s2, sx + nw1, 962); ctx.restore();
+  }
+
+  const vig = ctx.createRadialGradient(W/2, H/2, W*0.36, W/2, H/2, W*0.66);
+  vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(0,0,0,0.44)');
+  ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+};
+window.__COVER_V23_READY = true;
+</script>
+</body>
+</html>

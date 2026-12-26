@@ -514,6 +514,31 @@
             '</details>' +
           '</div>' +
 
+          (v.pipelineAudit ? (
+            '<div class="card">' +
+              '<div class="card-head">' +
+                '<span class="card-title">🔬 云端 5 阶段严苛自测留痕（≥9.0 门禁）</span>' +
+                '<span class="wx-badge wx-badge-ok">🏆 终审 ' + escapeHtml(String(v.pipelineAudit.finalScore)) + ' / 10</span>' +
+              '</div>' +
+              '<div style="font-size:12px;color:#374151;line-height:1.75;margin-bottom:8px;">' +
+                '• <strong>Stage 1 方案脚本：</strong>20 镜毫秒分镜 + Cinema4D 道具规划' + (v.pipelineAudit.stage1ScriptUrl ? ' <a href="' + escapeHtml(v.pipelineAudit.stage1ScriptUrl) + '" target="_blank" style="color:#0f766e;font-weight:700;">[查看脚本]</a>' : '') + '<br />' +
+                '• <strong>Stage 2 可行性自测：</strong><strong>' + escapeHtml(String(v.pipelineAudit.stage2Score)) + ' / 10</strong>（痛点/反转/9.5秒收尾/零“为什么”短标题全检）<br />' +
+                '• <strong>Stage 3 C4D 道具与双封面：</strong><strong>' + escapeHtml(String(v.pipelineAudit.stage3Score)) + ' / 10</strong>（' + (v.pipelineAudit.stage3Props || []).map(function (p) { return escapeHtml(p.label + ' ' + p.score); }).join(' · ') + '）<br />' +
+                '• <strong>Stage 4 重鼓卡点实测：</strong>Chaikovsky #2 (33.0s+) <strong>' + escapeHtml(String(v.pipelineAudit.stage4BeatSummary || '')) + ' (' + escapeHtml(String(v.pipelineAudit.stage4BeatHitRatePct || '')) + '%)</strong> 脉冲咬合 ≤33ms<br />' +
+                '• <strong>Stage 5 终审质检：</strong>20/20 镜零黑屏 · 终审综合 <strong>' + escapeHtml(String(v.pipelineAudit.finalScore)) + ' / 10</strong>' +
+              '</div>' +
+              ((v.pipelineAudit.stage5QaSheet1 || v.pipelineAudit.stage5QaSheet2) ? (
+                '<details class="fold-details">' +
+                  '<summary><span>🎞️ 展开 20 镜全片高清抽帧总览表（Stage 5 视觉验货）</span><span>▾</span></summary>' +
+                  '<div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">' +
+                    (v.pipelineAudit.stage5QaSheet1 ? '<img src="' + escapeHtml(v.pipelineAudit.stage5QaSheet1) + '" alt="S01-S10抽帧" style="width:100%;border-radius:10px;border:1px solid #e5e7eb;" />' : '') +
+                    (v.pipelineAudit.stage5QaSheet2 ? '<img src="' + escapeHtml(v.pipelineAudit.stage5QaSheet2) + '" alt="S11-S20抽帧" style="width:100%;border-radius:10px;border:1px solid #e5e7eb;" />' : '') +
+                  '</div>' +
+                '</details>'
+              ) : '') +
+            '</div>'
+          ) : '') +
+
           '<div class="card">' +
             '<div class="card-head" style="margin-bottom:6px;">' +
               '<span class="card-title">📈 播放量复盘校准 ' + srcBadge + '</span>' +

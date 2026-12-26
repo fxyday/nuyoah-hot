@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '138';
+      var VER = '139';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -560,7 +560,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=138" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=139" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -986,22 +986,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=138';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=138';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=138';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=139';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=139';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=139';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail
-    } from './js/cardAuth.js?v=138';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=138';
+    } from './js/cardAuth.js?v=139';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=139';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=138';
+    } from './js/feedbackStore.js?v=139';
 
     function showToast(msg) {
       const el = document.getElementById('toast');

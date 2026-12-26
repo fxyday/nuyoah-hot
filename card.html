@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '138';
+      var VER = '139';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -767,6 +767,10 @@
     body.is-light .cake-halo {
       display: none !important;
     }
+    body.is-light .voice-wave-box,
+    body.is-light .scratch-under {
+      background: transparent !important;
+    }
 
     @media (max-height: 690px) {
       /* Compact vertical scaling for iPhone SE (667px) & short Android screens */
@@ -1413,20 +1417,20 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=138';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=138';
-    import { mountScratchCard } from './js/scratchCard.js?v=138';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=138';
-    import { createBlowDetector } from './js/blowDetector.js?v=138';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=139';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=139';
+    import { mountScratchCard } from './js/scratchCard.js?v=139';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=139';
+    import { createBlowDetector } from './js/blowDetector.js?v=139';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=138';
+    } from './js/musicBox.js?v=139';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=138';
+    } from './js/cardAuth.js?v=139';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
@@ -1895,7 +1899,7 @@
       ensure3DLoaded() {
         if (cake3dLoadStarted || realCake3d) return;
         cake3dLoadStarted = true;
-        import('./js/cakeStage3d.js?v=138').then(({ mountCakeStage3D }) => {
+        import('./js/cakeStage3d.js?v=139').then(({ mountCakeStage3D }) => {
           realCake3d = mountCakeStage3D(cakeHostEl, {
             cakeId: state.cakeId,
             age: state.age,

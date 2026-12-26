@@ -7685,6 +7685,10 @@
             + '</div>';
         }).join('');
 
+        var strategyHtml = report.dynamicHuntStrategy && report.dynamicHuntStrategy.reasonSummary
+          ? '<div style="padding:6px 9px;border-radius:8px;background:#f5f3ff;border:1px solid #ddd6fe;margin-bottom:8px;font-size:11.5px;color:#5b21b6;line-height:1.5;"><b>🔄 复盘后已即时更换查找方向：</b>' + escapeHtml(report.dynamicHuntStrategy.reasonSummary) + (Array.isArray(report.dynamicHuntStrategy.activeSearchKeywords) && report.dynamicHuntStrategy.activeSearchKeywords.length ? (' <span style="color:#7c3aed;">（最新主攻词：' + escapeHtml(report.dynamicHuntStrategy.activeSearchKeywords.slice(0, 5).map(function (k) { return String(k).replace(/#快来看短剧\s*/g, ''); }).join(' / ')) + '）</span>') : '') + '</div>'
+          : '';
+
         box.innerHTML = urgentHtml
           + '<div class="card" style="margin-bottom:0;background:#ffffff;border:1.5px solid #cbd5e1;padding:10px 12px;">'
           + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'
@@ -7694,6 +7698,7 @@
             + '</div>'
             + '<span class="d-badge ' + (df.circuitBreakerTripped ? 'd-badge-red' : df.mandatoryPrePublishReview ? 'd-badge-amber' : 'd-badge-green') + '">' + escapeHtml(df.statusLabel || '') + '</span>'
           + '</div>'
+          + strategyHtml
           + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;margin-bottom:8px;">'
             + '<div style="padding:7px 9px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;"><div style="font-size:10.5px;color:#64748b;">近期均播 vs 预期</div><div style="font-size:14px;font-weight:800;color:' + achColor + ';">' + dFmtNum(sm.avgViews || 0) + ' / ' + dFmtNum(ek.expectedViews || 0) + '</div><div style="font-size:10.5px;color:#64748b;">达成率 ' + achPct + '%（下条+15%爬坡）</div></div>'
             + '<div style="padding:7px 9px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;"><div style="font-size:10.5px;color:#64748b;">实际点赞率 vs 预期</div><div style="font-size:14px;font-weight:800;color:#0f172a;">' + Number(sm.avgLikeRatePct || 0) + '% / ' + Number(ek.expectedLikeRatePct || 1) + '%</div><div style="font-size:10.5px;color:#64748b;">近期共 ' + Number(sm.totalLikes || 0) + ' 赞</div></div>'
@@ -8272,6 +8277,17 @@
 
         renderDramaWarmupPanel(dramaData.warmup || null);
         try { renderDramaPositiveFeedbackBoard(dramaData.positiveFeedbackReport || null, dramaData.cloudStatus || null, acc); } catch (e) { console.warn('positiveFeedback render warn:', e); }
+        if (!window._ksCloudFbFetchedOnce) {
+          window._ksCloudFbFetchedOnce = true;
+          fetch('./daily-drama-feedback.json?t=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (cf) {
+              if (cf && cf.updatedAt && (!dramaData.positiveFeedbackReport || String(cf.updatedAt) > String(dramaData.positiveFeedbackReport.updatedAt || ''))) {
+                dramaData.positiveFeedbackReport = cf;
+                try { renderDramaPositiveFeedbackBoard(cf, dramaData.cloudStatus || null, acc); } catch (e) {}
+              }
+            }).catch(function () {});
+        }
         try { renderDramaNightlyHideBoard(dramaData.nightlyHidePlan || null); } catch (e) { console.warn('nightlyHide render warn:', e); }
         renderDramaBenchmarkPanel(dramaData.benchmarks || [], bundle.sprintDiagnosis || null, acc);
 

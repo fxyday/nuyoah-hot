@@ -1,45 +1,43 @@
-name: Kuaishou Short-Drama 24/7 Cloud Auto-Hunt, Publish & Positive Feedback
+name: Kuaishou Short-Drama Cloud Relay (24/7 Hunt + Positive Feedback + Keyword Rotation)
 
 on:
   schedule:
-    # 08:05 Beijing Time (00:05 UTC) - Morning 4-Account /new-reco Low-Fan Hunt + Positive Feedback + Auto-Publish
-    - cron: '5 0 * * *'
-    # 11:05 Beijing Time (03:05 UTC) - Late-Morning Velocity Check, Pre-Publish Review & Auto-Publish
-    - cron: '5 3 * * *'
-    # 13:05 Beijing Time (05:05 UTC) - Midday Expected-vs-Actual Positive Feedback + Refill + Auto-Publish
-    - cron: '5 5 * * *'
-    # 16:05 Beijing Time (08:05 UTC) - Afternoon Velocity Check, Single-Digit Guard & Auto-Publish
-    - cron: '5 8 * * *'
-    # 19:05 Beijing Time (11:05 UTC) - Evening Golden-Window Hunt + Auto-Publish
-    - cron: '5 11 * * *'
-    # 21:45 Beijing Time (13:45 UTC) - Nightly Expected-vs-Actual Copy/Video Positive Feedback Report & Hide List
-    - cron: '45 13 * * *'
+    # 00:30 Beijing Time (16:30 UTC prev day) - PC OFF: Final yesterday Expected-vs-Actual review & rotate today's hunt keywords!
+    - cron: '30 16 * * *'
+    # 06:30 Beijing Time (22:30 UTC prev day) - PC OFF: Pre-boot 4-Account /new-reco low-fan hunt -> Cloud Inbox ready for 08:00 PC boot!
+    - cron: '30 22 * * *'
+    # 12:45 Beijing Time (04:45 UTC) - Midday review, rotate afternoon hunt keywords & refill Cloud Inbox
+    - cron: '45 4 * * *'
+    # 17:45 Beijing Time (09:45 UTC) - Pre-evening review, rotate evening hunt keywords & refill Cloud Inbox
+    - cron: '45 9 * * *'
+    # 22:30 Beijing Time (14:30 UTC) - Pre-shutdown daily review report, urgent hide check & rotate tomorrow's keywords
+    - cron: '30 14 * * *'
   workflow_dispatch:
     inputs:
       phase:
-        description: 'Execution phase (morning / midday / afternoon / evening / nightly / review_only)'
+        description: 'Cloud relay phase'
         required: true
-        default: 'morning'
+        default: 'morning_hunt'
         type: choice
         options:
-          - morning
-          - midday
-          - afternoon
-          - evening
-          - nightly
+          - overnight_review
+          - morning_hunt
+          - midday_review_hunt
+          - evening_review_hunt
+          - bedtime_review
           - review_only
 
 permissions:
   contents: write
 
 concurrency:
-  group: kuaishou-drama-cloud-pipeline
+  group: kuaishou-drama-cloud-relay
   cancel-in-progress: false
 
 jobs:
-  run-kuaishou-drama-cloud:
+  run-kuaishou-cloud-relay:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -51,50 +49,47 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install Playwright Chromium & FFmpeg
+      - name: Install Playwright Chromium
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           npm install --no-save playwright-core
           npx playwright-core install chromium
           npx playwright-core install-deps chromium
 
-      - name: Determine Beijing Time Phase
+      - name: Determine Beijing Time Relay Phase
         id: pick
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "phase=${{ inputs.phase }}" >> $GITHUB_OUTPUT
           else
             HOUR_UTC=$(date -u +%H)
-            if [ "$HOUR_UTC" = "00" ] || [ "$HOUR_UTC" = "01" ]; then
-              echo "phase=morning" >> $GITHUB_OUTPUT
-            elif [ "$HOUR_UTC" = "03" ] || [ "$HOUR_UTC" = "04" ]; then
-              echo "phase=afternoon" >> $GITHUB_OUTPUT
-            elif [ "$HOUR_UTC" = "05" ] || [ "$HOUR_UTC" = "06" ]; then
-              echo "phase=midday" >> $GITHUB_OUTPUT
-            elif [ "$HOUR_UTC" = "08" ] || [ "$HOUR_UTC" = "09" ]; then
-              echo "phase=afternoon" >> $GITHUB_OUTPUT
-            elif [ "$HOUR_UTC" = "11" ] || [ "$HOUR_UTC" = "12" ]; then
-              echo "phase=evening" >> $GITHUB_OUTPUT
+            if [ "$HOUR_UTC" = "16" ] || [ "$HOUR_UTC" = "17" ]; then
+              echo "phase=overnight_review" >> $GITHUB_OUTPUT
+            elif [ "$HOUR_UTC" = "22" ] || [ "$HOUR_UTC" = "23" ]; then
+              echo "phase=morning_hunt" >> $GITHUB_OUTPUT
+            elif [ "$HOUR_UTC" = "04" ] || [ "$HOUR_UTC" = "05" ]; then
+              echo "phase=midday_review_hunt" >> $GITHUB_OUTPUT
+            elif [ "$HOUR_UTC" = "09" ] || [ "$HOUR_UTC" = "10" ]; then
+              echo "phase=evening_review_hunt" >> $GITHUB_OUTPUT
             else
-              echo "phase=nightly" >> $GITHUB_OUTPUT
+              echo "phase=bedtime_review" >> $GITHUB_OUTPUT
             fi
           fi
 
-      - name: Run Kuaishou Cloud Closed-Loop Engine (Sync + Positive Feedback + 4-Account /new-reco Hunt + Auto-Publish)
+      - name: Run Kuaishou Cloud Relay (Sync + Positive Feedback + Rotate Hunt Strategy + Low-Fan Inbox)
         env:
           KUAISHOU_SESSIONS_B64: ${{ secrets.KUAISHOU_SESSIONS_B64 }}
           KUAISHOU_CHINA_PROXY: ${{ secrets.KUAISHOU_CHINA_PROXY }}
-          KUAISHOU_CLOUD_AUTOPUBLISH: ${{ secrets.KUAISHOU_CLOUD_AUTOPUBLISH || '1' }}
+          KUAISHOU_CLOUD_AUTOPUBLISH: ${{ secrets.KUAISHOU_CLOUD_AUTOPUBLISH || '0' }}
         run: |
           node cloud-kuaishou-engine/kuaishou-cloud-runner.mjs --phase="${{ steps.pick.outputs.phase }}"
 
-      - name: Commit & Push Updated Drama Pool, Positive-Feedback Report & Hide Alerts
+      - name: Commit & Push Cloud Inbox, Rotated Hunt Strategy & Daily Positive Feedback Report
         run: |
           git config user.name "kuaishou-cloud-bot"
           git config user.email "kuaishou-cloud-bot@users.noreply.github.com"
-          git add -f kuaishou-drama.json daily-drama-feedback.json daily-drama-feedback-report.md cloud-kuaishou-engine/cloud_feedback_state.json cloud-kuaishou-engine/cloud_run_status.json 2>/dev/null || true
+          git add -f daily-drama-feedback.json daily-drama-feedback-report.md cloud-kuaishou-engine/cloud-candidates-inbox.json cloud-kuaishou-engine/dynamic_hunt_strategy.json cloud-kuaishou-engine/cloud_feedback_state.json cloud-kuaishou-engine/cloud_run_status.json 2>/dev/null || true
           if [ -n "$(git status --porcelain)" ]; then
-            git commit -m "chore(ks-cloud-${{ steps.pick.outputs.phase }}): auto sync, low-fan hunt & positive-feedback report"
+            git commit -m "chore(ks-cloud-${{ steps.pick.outputs.phase }}): review, rotated hunt strategy & cloud inbox"
             git pull --rebase --autostash origin main
             git push origin main
           fi

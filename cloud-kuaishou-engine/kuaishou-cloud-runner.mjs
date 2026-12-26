@@ -37,10 +37,16 @@ const FEEDBACK_JSON_PATH = path.join(REPO_ROOT, 'daily-drama-feedback.json');
 const FEEDBACK_MD_PATH = path.join(REPO_ROOT, 'daily-drama-feedback-report.md');
 const CLOUD_STATE_PATH = path.join(__dirname, 'cloud_feedback_state.json');
 const CLOUD_STATUS_PATH = path.join(__dirname, 'cloud_run_status.json');
+const CLOUD_INBOX_PATH = path.join(__dirname, 'cloud-candidates-inbox.json');
+const CLOUD_STRATEGY_PATH = path.join(__dirname, 'dynamic_hunt_strategy.json');
 const TMP_WORK_DIR = path.join(__dirname, '.tmp-cloud-media');
 
-const PHASE_ARG = (process.argv.find((a) => a.startsWith('--phase=')) || '--phase=morning').split('=')[1];
-const CLOUD_AUTOPUBLISH = String(process.env.KUAISHOU_CLOUD_AUTOPUBLISH || '1') !== '0';
+const PHASE_ARG = (process.argv.find((a) => a.startsWith('--phase=')) || '--phase=morning_hunt').split('=')[1];
+// Hybrid Cloud+Local Division of Labor:
+//   - PC ON (08:00~23:00): PC handles publishing (home IP, exact banner mount, AI portrait cover), 5-min velocity sync & warmup!
+//   - Cloud 24/7 (especially 23:00~08:00 shutdown window!): Cloud focuses on Expected-vs-Actual review, rotating hunt keywords & finding fresh <=7d low-fan dramas!
+//   - Cloud auto-publish is OFF by default ('0') unless explicitly enabled via Secret KUAISHOU_CLOUD_AUTOPUBLISH=1.
+const CLOUD_AUTOPUBLISH = String(process.env.KUAISHOU_CLOUD_AUTOPUBLISH || '0') === '1';
 const CHINA_PROXY = String(process.env.KUAISHOU_CHINA_PROXY || '').trim();
 
 function cstDate(offsetDays = 0) {
@@ -635,6 +641,58 @@ function runCloudPositiveFeedback(snapshot) {
     });
   }
 
+  const SUB_NICHE_KW_BANK = {
+    '男频·年代赶山打猎/致富': ['#快来看短剧 赶山打猎', '#快来看短剧 重生八零打猎', '#快来看短剧 七零猎户', '#快来看短剧 农村致富'],
+    '男频·战神护短/保镖大佬': ['#快来看短剧 战神护短', '#快来看短剧 退伍归来', '#快来看短剧 保镖大佬', '#快来看短剧 隐龙归来'],
+    '男频·都市现实逆袭/隐富归乡': ['#快来看短剧 隐富归乡', '#快来看短剧 底层逆袭', '#快来看短剧 布衣归乡', '#快来看短剧 藏锋逆袭'],
+    '女频·婆媳反击/家庭爽剧': ['#快来看短剧 婆媳反击', '#快来看短剧 辣媳进门', '#快来看短剧 婚姻觉醒', '#快来看短剧 离婚逆袭'],
+    '女频·大女主自立/职场商战': ['#快来看短剧 大女主逆袭', '#快来看短剧 职场打脸', '#快来看短剧 女性觉醒'],
+    '女频·萌宝锦鲤/团宠福星': ['#快来看短剧 萌娃福宝', '#快来看短剧 萌宝锦鲤', '#快来看短剧 八零带娃', '#快来看短剧 锦鲤福星'],
+    '双频·年代乡村/苦情真情': ['#快来看短剧 年代农村亲情', '#快来看短剧 七零下乡', '#快来看短剧 八零岁月'],
+    '双频·现实亲情觉醒/悬疑反转': ['#快来看短剧 现实家庭反转', '#快来看短剧 情感反转', '#快来看短剧 亲情觉醒'],
+  };
+
+  // Immediately rotate dynamic hunt strategy based on this cloud review's expected-vs-actual findings!
+  const prevStrat = readJsonSafe(CLOUD_STRATEGY_PATH, { strategyVersion: 0 });
+  const snScores = new Map();
+  const avoidSn = new Set();
+  const blockedNorms = new Set();
+  const rotReasons = [];
+  for (const a of accountReports) {
+    const vp = VERTICAL_PROFILES[a.accountId] || VERTICAL_PROFILES[1];
+    const baseBoost = a.defense && a.defense.mandatoryPrePublishReview ? 16 : 8;
+    for (const sn of vp.primary || []) snScores.set(sn, (snScores.get(sn) || 0) + baseBoost);
+    for (const [sn, d] of Object.entries((a.nextMutations && a.nextMutations.subNicheDeltas) || {})) {
+      snScores.set(sn, (snScores.get(sn) || 0) + Number(d || 0));
+      if (Number(d || 0) <= -8) { avoidSn.add(sn); rotReasons.push(`降权淘汰【${sn}】(${a.nickname}低播/0-1播)`); }
+      else if (Number(d || 0) >= 8) { rotReasons.push(`提权扩搜【${sn}】(${a.nickname}超预期)`); }
+    }
+    for (const bn of (a.nextMutations && a.nextMutations.hardBlockedDramaNorms14d) || []) blockedNorms.add(bn);
+  }
+  const prioritySubNiches = Array.from(snScores.entries()).filter(([sn]) => !avoidSn.has(sn)).sort((x, y) => y[1] - x[1]).map(([sn]) => sn).slice(0, 6);
+  const nextVer = Number(prevStrat.strategyVersion || 0) + 1;
+  const activeSearchKeywords = [];
+  for (const sn of prioritySubNiches) {
+    const bank = SUB_NICHE_KW_BANK[sn] || [];
+    if (!bank.length) continue;
+    const off = nextVer % bank.length;
+    const rot = bank.slice(off).concat(bank.slice(0, off));
+    for (const kw of rot.slice(0, 3)) if (!activeSearchKeywords.includes(kw)) activeSearchKeywords.push(kw);
+  }
+  const dynamicHuntStrategy = {
+    strategyVersion: nextVer,
+    updatedAt: nowStr,
+    updatedBy: `cloud_${PHASE_ARG}`,
+    prioritySubNiches,
+    avoidSubNiches: Array.from(avoidSn),
+    blockedDramaNorms: Array.from(blockedNorms).slice(0, 80),
+    activeSearchKeywords: activeSearchKeywords.slice(0, 24),
+    reasonSummary: rotReasons.length
+      ? `☁️ 云端复盘后即时换词（v${nextVer}）：${rotReasons.slice(0, 3).join('；')}`
+      : `☁️ 云端轮换4赛道查找池（v${nextVer}），主攻：${prioritySubNiches.slice(0, 3).join(' / ')}`,
+  };
+  writeJsonSafe(CLOUD_STRATEGY_PATH, dynamicHuntStrategy);
+
   const reportPayload = {
     ok: true,
     date: todayYmd,
@@ -643,6 +701,7 @@ function runCloudPositiveFeedback(snapshot) {
     cloudMode: true,
     urgentHideAlerts,
     anyCircuitBreakerTripped: accountReports.some((r) => r.defense.circuitBreakerTripped),
+    dynamicHuntStrategy,
     accounts: accountReports,
   };
 
@@ -696,6 +755,12 @@ async function huntCloudRecoDramas(browser, snapshot, sessions) {
       if (nk.length >= 2) existingNorms.add(nk);
     }
   }
+
+  // Read latest post-review dynamic hunt strategy so we immediately skip blocked dramas & avoid low-performing sub-niches!
+  const dynStrat = readJsonSafe(CLOUD_STRATEGY_PATH, {});
+  const dynBlocked = new Set(Array.isArray(dynStrat.blockedDramaNorms) ? dynStrat.blockedDramaNorms : []);
+  const dynAvoidSn = new Set(Array.isArray(dynStrat.avoidSubNiches) ? dynStrat.avoidSubNiches : []);
+  for (const bn of dynBlocked) existingNorms.add(bn);
 
   const videoMap = new Map();
   const authorProfs = {};
@@ -839,8 +904,10 @@ async function huntCloudRecoDramas(browser, snapshot, sessions) {
       age_days: meta.ageDays ?? v.ageDays,
       duration_sec: v.durationSec || meta.durationSec,
     });
+    if (dynAvoidSn.has(winInfo.subNiche) && v.likes < 1500) continue;
     const candObj = {
       id: Date.now() + Math.floor(Math.random() * 10000),
+      account_id: v.discoveredByAccountId || 1,
       source_photo_id: v.photoId,
       numeric_photo_id: meta.numericPhotoId,
       duration_sec: v.durationSec || meta.durationSec || 480,
@@ -870,7 +937,24 @@ async function huntCloudRecoDramas(browser, snapshot, sessions) {
     newlyAdded.push(candObj);
   }
 
-  // Merge into every account bundle's radarCandidates (and prune >7d / >50k expired items!)
+  // Persist into conflict-free Cloud Inbox (`cloud-candidates-inbox.json`) so local PC auto-imports cleanly on boot!
+  const prevInbox = readJsonSafe(CLOUD_INBOX_PATH, { updatedAt: '', items: [] });
+  const keptOld = (Array.isArray(prevInbox.items) ? prevInbox.items : []).filter((it) => {
+    const pubMs = it.published_at ? Date.parse(String(it.published_at).replace(' ', 'T') + '+08:00') : 0;
+    const age = Number.isFinite(pubMs) && pubMs > 0 ? (Date.now() - pubMs) / 86400000 : Number(it.age_days || 0);
+    return age <= 7.0 && Number(it.source_author_followers || 0) <= 50000 && Number(it.likes || 0) >= 300;
+  });
+  const seenInboxPids = new Set(keptOld.map((x) => String(x.source_photo_id || '')));
+  const mergedInboxItems = [...newlyAdded.filter((x) => !seenInboxPids.has(x.source_photo_id)), ...keptOld].slice(0, 60);
+  writeJsonSafe(CLOUD_INBOX_PATH, {
+    updatedAt: cstIso(),
+    strategyVersion: Number(dynStrat.strategyVersion || 0),
+    strategySummary: dynStrat.reasonSummary || '',
+    totalItems: mergedInboxItems.length,
+    items: mergedInboxItems,
+  });
+
+  // Also merge into every account bundle's radarCandidates for immediate web preview while PC is off!
   if (newlyAdded.length > 0) {
     for (const b of bundles) {
       const list = Array.isArray(b.radarCandidates) ? b.radarCandidates : [];
@@ -1101,12 +1185,16 @@ async function main() {
       const fbBefore = runCloudPositiveFeedback(snapshot);
       snapshot.positiveFeedbackReport = fbBefore;
 
-      // 3) Hunt fresh <=7d low-fan viral dramas via 4-account /new-reco on morning / midday / evening phases
-      if (['morning', 'midday', 'evening'].includes(PHASE_ARG)) {
+      // 3) Hunt fresh <=7d low-fan viral dramas using latest post-review rotated strategy!
+      if (['morning_hunt', 'midday_review_hunt', 'evening_review_hunt', 'morning', 'midday', 'evening'].includes(PHASE_ARG)) {
         huntResult = await huntCloudRecoDramas(browser, snapshot, sessions).catch((e) => ({ ok: false, error: e.message, insertedCount: 0 }));
       }
-      // 4) Cloud Auto-Publish (strictly guarded by single-digit circuit breaker & mandatory pre-publish review!)
-      publishResult = await maybeCloudAutoPublish(browser, snapshot, fbBefore, sessions).catch((e) => ({ ok: false, error: e.message }));
+      // 4) Cloud Auto-Publish (OFF by default — PC handles publishing 08:00~23:00 from home IP unless user enables KUAISHOU_CLOUD_AUTOPUBLISH=1)
+      if (CLOUD_AUTOPUBLISH) {
+        publishResult = await maybeCloudAutoPublish(browser, snapshot, fbBefore, sessions).catch((e) => ({ ok: false, error: e.message }));
+      } else {
+        publishResult = { skipped: true, reason: 'hybrid_mode_pc_handles_publish_08_23' };
+      }
     } finally {
       await browser.close().catch(() => {});
     }

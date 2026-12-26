@@ -874,6 +874,21 @@
         </div>
       </section>
 
+      <section id="modPositiveFeedback" class="card">
+        <div class="fold-head" data-fold="modPositiveFeedback">
+          <div class="fold-left">
+            <span class="fold-title">📈 每日正反馈复盘（预期 vs 实际 · 文案/图片归因）</span>
+            <span id="modFeedbackHint" class="fold-sub">对照播放与点赞达标率 · 诊断文案/图片短板 · 下一篇自动进化</span>
+          </div>
+          <div class="fold-right">
+            <span id="feedbackAchieveBadge" class="badge blue">达标 --%</span>
+          </div>
+        </div>
+        <div class="fold-body">
+          <div id="positiveFeedbackBox" style="font-size:12px;color:var(--muted);">正在加载正反馈复盘报告...</div>
+        </div>
+      </section>
+
       <section id="modIncome" class="card">
         <div class="fold-head" data-fold="modIncome">
           <div class="fold-left">
@@ -1584,6 +1599,7 @@
         renderPublishJobBanner();
         renderAnomalyBanner();
         renderSelfCheckPanel();
+        renderPositiveFeedbackPanel();
         renderIncomePanel();
         renderLearningPanel();
         renderModule1Accounts();
@@ -1727,6 +1743,73 @@
             escapeHtml(sc.headline || '') +
           '</div>' +
           linkCardsHtml + trendHtml + fixesHtml + actionsHtml;
+      }
+
+      function renderPositiveFeedbackPanel() {
+        var box = $('positiveFeedbackBox');
+        if (!box) return;
+        var fb = adminState && adminState.latestPositiveFeedback;
+        if (!fb || !fb.matrixSummary) {
+          box.innerHTML = '<div style="padding:4px 0;color:var(--muted);">暂无正反馈复盘数据，下一轮自动复盘或点击「🔄 同步」后自动生成</div>';
+          if ($('feedbackAchieveBadge')) $('feedbackAchieveBadge').textContent = '待生成';
+          return;
+        }
+        var ms = fb.matrixSummary;
+        var cb = ms.causeBreakdownPct || {};
+        var ach = Number(ms.readAchievementPct || 0);
+        if ($('feedbackAchieveBadge')) {
+          $('feedbackAchieveBadge').className = 'badge ' + (ach >= 90 ? 'ok' : (ach >= 45 ? 'wait' : 'warn'));
+          $('feedbackAchieveBadge').textContent = '达标 ' + ach + '%';
+        }
+        if ($('modFeedbackHint')) {
+          $('modFeedbackHint').textContent = '复盘日期 ' + escapeHtml(fb.date || '') + ' · 实际' + fmtNum(ms.actualReads) + '读/' + (ms.actualLikes || 0) + '赞 vs 预期' + fmtNum(ms.expectedReads) + '读';
+        }
+        var summaryHtml =
+          '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px;">' +
+            '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 8px;">' +
+              '<div style="font-size:10px;color:#64748b;">阅读（实际/预期）</div>' +
+              '<div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:2px;">' + fmtNum(ms.actualReads) + ' / ' + fmtNum(ms.expectedReads) + '</div>' +
+              '<div style="font-size:10px;color:#475569;">CTR ' + (ms.actualCtr || 0) + '% (目标5%)</div>' +
+            '</div>' +
+            '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 8px;">' +
+              '<div style="font-size:10px;color:#64748b;">点赞 / 评论</div>' +
+              '<div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:2px;">👍 ' + (ms.actualLikes || 0) + ' · 💬 ' + (ms.actualComments || 0) + '</div>' +
+              '<div style="font-size:10px;color:#475569;">点赞率 ' + (ms.actualLikeRate || 0) + '%</div>' +
+            '</div>' +
+            '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 8px;">' +
+              '<div style="font-size:10px;color:#64748b;">云端/自动闭环</div>' +
+              '<div style="font-size:12px;font-weight:800;color:#15803d;margin-top:2px;">已下发下篇进化</div>' +
+              '<div style="font-size:10px;color:#475569;">' + escapeHtml(String(fb.generatedAt || '').slice(5, 16)) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;font-size:10.5px;">' +
+            '<span class="badge warn">✍️ 文案标题问题 ' + (cb.copyTitlePct || 0) + '%</span>' +
+            '<span class="badge wait">🖼️ 图片封面问题 ' + (cb.imageCoverPct || 0) + '%</span>' +
+            '<span class="badge blue">👍 正文互动问题 ' + (cb.bodyEngagePct || 0) + '%</span>' +
+            '<span class="badge" style="background:#f1f5f9;color:#475569;">🚀 进池/源热度 ' + (cb.poolHeatPct || 0) + '%</span>' +
+          '</div>';
+
+        var accCards = (fb.accounts || []).map(function (a) {
+          var vBadge = a.passRatePct >= 50 ? 'ok' : (a.actualDayTotal.reads > 0 ? 'wait' : 'warn');
+          var topWin = (a.topWinners && a.topWinners[0])
+            ? '<div style="font-size:10.5px;color:#166534;margin-top:3px;">🏆 标杆：《' + escapeHtml(a.topWinners[0].title.slice(0, 22)) + '》(' + fmtNum(a.topWinners[0].actual.reads) + '读/' + a.topWinners[0].actual.likes + '赞/CTR ' + a.topWinners[0].actual.ctr + '%)</div>'
+            : '';
+          var topMiss = (a.missedSamples && a.missedSamples[0])
+            ? '<div style="font-size:10.5px;color:#991b1b;margin-top:3px;">⚠️ 错因：' + escapeHtml(a.missedSamples[0].causeLabel + ' — ' + a.missedSamples[0].causeDetail.slice(0, 68)) + '</div>'
+            : '';
+          var nextFix = (a.nextDirectives && a.nextDirectives.actionSummary && a.nextDirectives.actionSummary[0])
+            ? '<div style="font-size:10.5px;color:#1d4ed8;margin-top:3px;font-weight:600;">➡️ ' + escapeHtml(a.nextDirectives.actionSummary[0]) + '</div>'
+            : '';
+          return '<div style="border:1px solid #e2e8f0;background:#ffffff;border-radius:9px;padding:7px 9px;margin-top:6px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;">' +
+              '<strong style="font-size:11.5px;color:#0f172a;">' + escapeHtml(a.accountName) + ' <span style="font-weight:500;color:#64748b;">(' + escapeHtml(a.lockedVertical) + ' · ' + a.totalArticles + '篇)</span></strong>' +
+              '<span class="badge ' + vBadge + '" style="font-size:10px;">均读 ' + a.actualDayTotal.avgReads + '/预期' + a.expectedPerArticle.reads + ' · 👍' + a.actualDayTotal.likes + ' · CTR ' + a.actualDayTotal.ctr + '%</span>' +
+            '</div>' +
+            topWin + topMiss + nextFix +
+          '</div>';
+        }).join('');
+
+        box.innerHTML = summaryHtml + accCards;
       }
 
       function renderIncomePanel() {

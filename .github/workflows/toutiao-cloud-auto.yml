@@ -1,0 +1,97 @@
+name: Toutiao Cloud Auto Harvest Publish & Positive Feedback
+
+on:
+  schedule:
+    # 07:15 Beijing Time (23:15 UTC prev day) - Morning harvest, positive-feedback tune & auto-publish
+    - cron: '15 23 * * *'
+    # 12:15 Beijing Time (04:15 UTC) - Midday positive-feedback tune, refill & auto-publish
+    - cron: '15 4 * * *'
+    # 18:15 Beijing Time (10:15 UTC) - Evening refill & auto-publish
+    - cron: '15 10 * * *'
+    # 23:10 Beijing Time (15:10 UTC) - Nightly Expected-vs-Actual Copy/Image Positive-Feedback Report
+    - cron: '10 15 * * *'
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: 'Execution phase (morning / midday / evening / nightly / review_only)'
+        required: true
+        default: 'morning'
+        type: choice
+        options:
+          - morning
+          - midday
+          - evening
+          - nightly
+          - review_only
+
+permissions:
+  contents: write
+
+concurrency:
+  group: toutiao-cloud-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run-toutiao-closed-loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright & Pillow/NumPy
+        run: |
+          npm install --no-save playwright-core
+          npx playwright-core install chromium
+          npx playwright-core install-deps chromium
+          pip install --quiet pillow numpy
+
+      - name: Determine phase from schedule or manual input
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "phase=${{ inputs.phase }}" >> $GITHUB_OUTPUT
+          else
+            HOUR_UTC=$(date -u +%H)
+            if [ "$HOUR_UTC" = "23" ] || [ "$HOUR_UTC" = "00" ]; then
+              echo "phase=morning" >> $GITHUB_OUTPUT
+            elif [ "$HOUR_UTC" = "04" ] || [ "$HOUR_UTC" = "05" ]; then
+              echo "phase=midday" >> $GITHUB_OUTPUT
+            elif [ "$HOUR_UTC" = "10" ] || [ "$HOUR_UTC" = "11" ]; then
+              echo "phase=evening" >> $GITHUB_OUTPUT
+            else
+              echo "phase=nightly" >> $GITHUB_OUTPUT
+            fi
+          fi
+
+      - name: Run Toutiao Cloud Closed-Loop Pipeline (Zero-Review Auto Publish + Positive Feedback)
+        env:
+          TOUTIAO_CLOUD_MODE: '1'
+          TOUTIAO_ACCOUNTS_CONFIG_B64: ${{ secrets.TOUTIAO_ACCOUNTS_CONFIG_B64 }}
+          TOUTIAO_SESSIONS_B64: ${{ secrets.TOUTIAO_SESSIONS_B64 }}
+          TOUTIAO_CHINA_PROXY: ${{ secrets.TOUTIAO_CHINA_PROXY }}
+        run: |
+          node toutiao-cloud-runner.mjs --phase="${{ steps.pick.outputs.phase }}" --per-account=3
+
+      - name: Commit & Push Updated Stats, Drafts, and Daily Positive-Feedback Report
+        run: |
+          git config user.name "toutiao-cloud-bot"
+          git config user.email "toutiao-cloud-bot@users.noreply.github.com"
+          git add -f account-stats.json nightly-reviews.json account-learning-profiles.json daily-positive-feedback.json daily-positive-feedback-report.md daily-selfcheck-reports.json cloud-publish-ledger.json toutiao-admin-state.json articles.json harvest-ledger.json 2>/dev/null || true
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "chore(cloud-${{ steps.pick.outputs.phase }}): auto harvest, publish & positive-feedback report"
+            git pull --rebase --autostash origin main
+            git push origin main
+          fi

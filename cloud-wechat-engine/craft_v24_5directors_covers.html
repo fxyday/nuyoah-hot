@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>CRAFT v24.0 — 5 Completely Independent Visual Director Cover Systems (<10% Overlap)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #000; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// ============================================================================
+// CRAFT v24.0 — 5 COMPLETELY INDEPENDENT COVER DESIGNERS (ZERO TEMPLATE OVERLAP!)
+//   D1: Dark Cinema Asymmetric Poster (Deep Navy + Tungsten Gold, Right Bleed Prop, Left Vertical Editorial Type)
+//   D2: Swiss Ivory Paper Magazine (LIGHT Warm Cream Paper #f4efe6 + Ink Black + Vermilion Seal — 100% Light!)
+//   D3: Emerald Architectural Blueprint (Deep Emerald Teal #071e22 + Mint Schematics + Circular Compass Centerpiece)
+//   D4: 35mm Sepia Film Darkroom (Espresso Sepia #18100c + Film Sprocket Rails + Tilted Polaroid Hero Card)
+//   D5: Minimalist Alabaster Museum Gallery (BRIGHT Stone #ebeef3 + Deep Indigo Arch + Gold Horizontal Divider)
+// ============================================================================
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const SERIF = '"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif';
+const SANS  = '"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif';
+
+function loadImg(url) {
+  return new Promise((res) => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => res(im); im.onerror = () => res(null); im.src = url;
+  });
+}
+
+function drawFeatheredProp(img, cx, cy, sz, blend = 'screen', rot = 0) {
+  if (!img) return;
+  const tmp = document.createElement('canvas'); tmp.width = Math.round(sz); tmp.height = Math.round(sz);
+  const g = tmp.getContext('2d');
+  const sc = Math.min(tmp.width / img.width, tmp.height / img.height);
+  const dw = img.width * sc, dh = img.height * sc;
+  g.drawImage(img, (tmp.width - dw)/2, (tmp.height - dh)/2, dw, dh);
+  g.globalCompositeOperation = 'destination-in';
+  const mg = g.createRadialGradient(tmp.width/2, tmp.height/2, tmp.width*0.30, tmp.width/2, tmp.height/2, tmp.width*0.49);
+  mg.addColorStop(0,'rgba(255,255,255,1)'); mg.addColorStop(0.75,'rgba(255,255,255,0.95)'); mg.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = mg; g.fillRect(0, 0, tmp.width, tmp.height);
+  ctx.save(); ctx.translate(cx, cy); if (rot) ctx.rotate(rot);
+  ctx.globalCompositeOperation = blend;
+  ctx.drawImage(tmp, -tmp.width/2, -tmp.height/2);
+  ctx.restore();
+}
+
+// For LIGHT backgrounds (D2 Ivory Paper & D5 Alabaster Gallery): frame the dark studio Cinema4D prop inside an editorial dark medallion / Polaroid window so it looks intentional & ultra-premium!
+function drawFramedPropPlate(img, x, y, w, h, radius, borderCol, shadowCol = 'rgba(0,0,0,0.22)') {
+  ctx.save();
+  ctx.shadowColor = shadowCol; ctx.shadowBlur = 36; ctx.shadowOffsetY = 18;
+  ctx.fillStyle = '#07080c';
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, radius); ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.clip();
+  if (img) {
+    const sc = Math.max(w / img.width, h / img.height) * 0.92;
+    const dw = img.width * sc, dh = img.height * sc;
+    ctx.drawImage(img, x + (w - dw)/2, y + (h - dh)/2, dw, dh);
+  }
+  ctx.restore();
+  if (borderCol) {
+    ctx.save(); ctx.strokeStyle = borderCol; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, radius); ctx.stroke(); ctx.restore();
+  }
+}
+
+function drawFittedText(txt, x, y, maxW, fsz, fontStr, fill, align = 'left') {
+  ctx.save(); ctx.font = fontStr; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  let cur = fsz;
+  while (ctx.measureText(txt).width > maxW && cur > 20) {
+    cur -= 3;
+    ctx.font = fontStr.replace(/\d+px/, cur + 'px');
+  }
+  ctx.fillStyle = fill;
+  ctx.fillText(txt, x, y);
+  ctx.restore();
+}
+
+window.renderDirectorCoverV24 = async function(ep, resolvedProps, directorId, mode) {
+  const is3x4 = (mode === '3x4');
+  const W = is3x4 ? 1080 : 1440, H = is3x4 ? 1440 : 1080;
+  canvas.width = W; canvas.height = H;
+  const [imgL, imgC, imgR] = await Promise.all([
+    loadImg(resolvedProps.left.url),
+    loadImg(resolvedProps.center.url),
+    loadImg(resolvedProps.right.url),
+  ]);
+
+  if (directorId === 'D1') {
+    // ═══════════════════════════════════════════════════════════════════════
+    // D1: DARK CINEMA ASYMMETRIC POSTER (Left Editorial Typography + Right Giant Prop)
+    // ═══════════════════════════════════════════════════════════════════════
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#040812'); bg.addColorStop(0.55, '#0b1628'); bg.addColorStop(1, '#261405');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(W*0.72, H*0.46, 30, W*0.72, H*0.46, W*0.58);
+    glow.addColorStop(0, 'rgba(245,166,35,0.55)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+    // Giant asymmetric bleeding hero prop on right/top-right
+    if (is3x4) {
+      drawFeatheredProp(imgC, W*0.64, H*0.36, 760, 'screen', 0.05);
+      // Editorial left-aligned stack (NO symmetry, NO red center pill!)
+      ctx.fillStyle = '#f5a623'; ctx.fillRect(78, 120, 64, 7);
+      drawFittedText(`NO.${ep.archiveNo}  ·  HUMAN NATURE ARCHIVE`, 78, 165, W-160, 24, `700 24px ${SANS}`, '#94a3b8', 'left');
+      drawFittedText(ep.lawCn.slice(0,2), 72, 740, 520, 195, `900 195px ${SERIF}`, '#fff7e6', 'left');
+      drawFittedText(ep.lawCn.slice(2), 72, 935, 520, 195, `900 195px ${SERIF}`, '#fbbf24', 'left');
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(78, 1068, W-156, 2);
+      drawFittedText(ep.coverSub1, 78, 1140, W-156, 40, `800 40px ${SANS}`, '#f8fafc', 'left');
+      drawFittedText(ep.coverSub2, 78, 1210, W-156, 38, `700 38px ${SANS}`, '#fbbf24', 'left');
+      drawFittedText(`「 ${ep.shortTitle} 」`, 78, 1320, W-156, 30, `600 30px ${SERIF}`, '#93c5fd', 'left');
+    } else {
+      drawFeatheredProp(imgC, W*0.73, H*0.48, 860, 'screen', 0.04);
+      ctx.fillStyle = '#f5a623'; ctx.fillRect(88, 108, 72, 7);
+      drawFittedText(`NO.${ep.archiveNo}  ·  ${ep.lawEn}`, 88, 154, 700, 24, `700 24px ${SANS}`, '#94a3b8', 'left');
+      drawFittedText(ep.lawCn.slice(0,2), 82, 345, 620, 188, `900 188px ${SERIF}`, '#fff7e6', 'left');
+      drawFittedText(ep.lawCn.slice(2), 82, 535, 620, 188, `900 188px ${SERIF}`, '#fbbf24', 'left');
+      ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(88, 675, 680, 2);
+      drawFittedText(ep.coverSub1, 88, 745, 760, 38, `800 38px ${SANS}`, '#f8fafc', 'left');
+      drawFittedText(ep.coverSub2, 88, 815, 760, 36, `700 36px ${SANS}`, '#fbbf24', 'left');
+      drawFittedText(`「 ${ep.shortTitle} 」`, 88, 935, 860, 30, `600 30px ${SERIF}`, '#93c5fd', 'left');
+    }
+  } else if (directorId === 'D2') {
+    // ═══════════════════════════════════════════════════════════════════════
+    // D2: SWISS IVORY PAPER EDITORIAL MAGAZINE (100% BRIGHT WARM PAPER + INK BLACK + VERMILION RED!)
+    // ═══════════════════════════════════════════════════════════════════════
+    ctx.fillStyle = '#f4efe6'; ctx.fillRect(0, 0, W, H);
+    // Crisp editorial outer hairline frame
+    ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 4; ctx.strokeRect(42, 42, W-84, H-84);
+    ctx.strokeStyle = 'rgba(28,25,23,0.20)'; ctx.lineWidth = 2; ctx.strokeRect(54, 54, W-108, H-108);
+
+    // Top Swiss masthead bar
+    ctx.fillStyle = '#d9381e'; ctx.fillRect(78, 82, 160, 44);
+    drawFittedText(`特刊 NO.${ep.archiveNo}`, 158, 105, 140, 22, `800 22px ${SANS}`, '#fff7ed', 'center');
+    drawFittedText(`${ep.lawEn}  ·  PSYCHOLOGY REVIEW`, W - 82, 105, 620, 22, `700 22px ${SANS}`, '#57534e', 'right');
+    ctx.fillStyle = '#1c1917'; ctx.fillRect(78, 144, W-156, 3);
+
+    if (is3x4) {
+      drawFittedText(ep.lawCn, 78, 265, W-156, 178, `900 178px ${SERIF}`, '#141210', 'left');
+      drawFramedPropPlate(imgC, 82, 395, W-164, 560, 12, '#1c1917');
+      // Vermilion seal stamp overlapping bottom-right of photo
+      ctx.save(); ctx.translate(W - 180, 915); ctx.rotate(-0.14);
+      ctx.fillStyle = '#d9381e'; ctx.beginPath(); ctx.roundRect(-115, -42, 230, 84, 8); ctx.fill();
+      drawFittedText(ep.coverRightTag, 0, 2, 200, 32, `900 32px ${SERIF}`, '#fff7ed', 'center'); ctx.restore();
+      ctx.fillStyle = '#1c1917'; ctx.fillRect(78, 1015, W-156, 2);
+      drawFittedText(ep.coverSub1, 78, 1105, W-156, 44, `900 44px ${SANS}`, '#141210', 'left');
+      drawFittedText(ep.coverSub2, 78, 1185, W-156, 42, `800 42px ${SANS}`, '#b91c1c', 'left');
+      drawFittedText(`破局短签：${ep.shortTitle}`, 78, 1300, W-156, 30, `700 30px ${SANS}`, '#57534e', 'left');
+    } else {
+      drawFramedPropPlate(imgC, 78, 185, 590, 620, 12, '#1c1917');
+      // Right magazine editorial column
+      drawFittedText(ep.lawCn, 715, 290, 640, 152, `900 152px ${SERIF}`, '#141210', 'left');
+      ctx.fillStyle = '#d9381e'; ctx.fillRect(718, 392, 120, 8);
+      drawFittedText(ep.coverSub1, 715, 470, 640, 40, `900 40px ${SANS}`, '#141210', 'left');
+      drawFittedText(ep.coverSub2, 715, 540, 640, 38, `800 38px ${SANS}`, '#b91c1c', 'left');
+      // Contrast callout strip
+      ctx.fillStyle = '#e7e0d3'; ctx.fillRect(715, 620, 640, 185);
+      ctx.fillStyle = '#1c1917'; ctx.fillRect(715, 620, 8, 185);
+      drawFittedText(`✕ ${ep.coverLeftTag}：${ep.coverLeftSub}`, 745, 678, 590, 28, `700 28px ${SANS}`, '#57534e', 'left');
+      drawFittedText(`✓ ${ep.coverRightTag}：${ep.coverRightSub}`, 745, 748, 590, 30, `900 30px ${SANS}`, '#b91c1c', 'left');
+      ctx.fillStyle = '#1c1917'; ctx.fillRect(78, 860, W-156, 3);
+      drawFittedText(`本期导读 · ${ep.shortTitle}`, W/2, 938, W-160, 38, `800 38px ${SERIF}`, '#1c1917', 'center');
+    }
+  } else if (directorId === 'D3') {
+    // ═══════════════════════════════════════════════════════════════════════
+    // D3: EMERALD ARCHITECTURAL BLUEPRINT (Teal Blueprint Grid + Circular Compass + 45° Callouts)
+    // ═══════════════════════════════════════════════════════════════════════
+    const bg = ctx.createRadialGradient(W/2, H*0.44, 60, W/2, H*0.44, W*0.75);
+    bg.addColorStop(0, '#0c353d'); bg.addColorStop(0.6, '#061d22'); bg.addColorStop(1, '#030d10');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // Technical blueprint grid
+    ctx.strokeStyle = 'rgba(94,234,212,0.10)'; ctx.lineWidth = 1.5;
+    for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+    const cx = W/2, cy = is3x4 ? 540 : 415, rad = is3x4 ? 275 : 245;
+    // Technical concentric compass rings
+    ctx.strokeStyle = 'rgba(94,234,212,0.52)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI*2); ctx.stroke();
+    ctx.setLineDash([10, 10]); ctx.strokeStyle = 'rgba(226,149,88,0.65)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, rad + 36, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+    // Crosshair lines
+    ctx.strokeStyle = 'rgba(94,234,212,0.28)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - rad - 80, cy); ctx.lineTo(cx + rad + 80, cy);
+    ctx.moveTo(cx, cy - rad - 80); ctx.lineTo(cx, cy + rad + 80); ctx.stroke();
+
+    drawFeatheredProp(imgC, cx, cy, rad * 2.05, 'screen', 0);
+
+    // 45-degree technical callout leader lines
+    ctx.strokeStyle = '#5eead4'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx - rad*0.72, cy - rad*0.72); ctx.lineTo(cx - rad - 55, cy - rad - 35); ctx.lineTo(80, cy - rad - 35); ctx.stroke();
+    drawFittedText(ep.coverLeftTag, 84, cy - rad - 65, 360, 30, `800 30px ${SANS}`, '#5eead4', 'left');
+    ctx.strokeStyle = '#e29558';
+    ctx.beginPath(); ctx.moveTo(cx + rad*0.72, cy - rad*0.72); ctx.lineTo(cx + rad + 55, cy - rad - 35); ctx.lineTo(W - 80, cy - rad - 35); ctx.stroke();
+    drawFittedText(ep.coverRightTag, W - 84, cy - rad - 65, 360, 30, `800 30px ${SANS}`, '#f6bd60', 'right');
+
+    // Bottom monolithic technical title band
+    const bandY = is3x4 ? 950 : 735;
+    ctx.fillStyle = 'rgba(4,17,20,0.88)'; ctx.fillRect(0, bandY, W, H - bandY);
+    ctx.fillStyle = '#5eead4'; ctx.fillRect(0, bandY, W, 4);
+    drawFittedText(`FIG.${ep.archiveNo}  //  ${ep.lawEn}`, W/2, bandY + 52, W-120, 24, `700 24px Consolas, monospace`, '#5eead4', 'center');
+    drawFittedText(ep.lawCn, W/2, bandY + (is3x4 ? 175 : 150), W-140, is3x4 ? 168 : 148, `900 ${is3x4 ? 168 : 148}px ${SERIF}`, '#f0fdfa', 'center');
+    drawFittedText(`${ep.coverSub1}  ·  ${ep.coverSub2}`, W/2, H - (is3x4 ? 110 : 62), W-120, is3x4 ? 36 : 34, `700 ${is3x4 ? 36 : 34}px ${SANS}`, '#f6bd60', 'center');
+  } else if (directorId === 'D4') {
+    // ═══════════════════════════════════════════════════════════════════════
+    // D4: 35MM SEPIA FILM DARKROOM (Warm Espresso + Film Sprocket Holes + Tilted Polaroid Card)
+    // ═══════════════════════════════════════════════════════════════════════
+    const bg = ctx.createRadialGradient(W*0.5, H*0.45, 40, W*0.5, H*0.45, W*0.72);
+    bg.addColorStop(0, '#361a14'); bg.addColorStop(0.55, '#190c09'); bg.addColorStop(1, '#090403');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // Warm film light leak top-right corner
+    const leak = ctx.createRadialGradient(W*0.92, H*0.12, 10, W*0.92, H*0.12, W*0.45);
+    leak.addColorStop(0, 'rgba(225,29,72,0.42)'); leak.addColorStop(0.5, 'rgba(249,115,22,0.20)'); leak.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = leak; ctx.fillRect(0, 0, W, H);
+
+    // 35mm film sprocket holes along top & bottom edges
+    ctx.fillStyle = '#050202'; ctx.fillRect(0, 0, W, 62); ctx.fillRect(0, H - 62, W, 62);
+    ctx.fillStyle = '#e7d7c1';
+    for (let x = 28; x < W - 28; x += 72) {
+      ctx.beginPath(); ctx.roundRect(x, 16, 40, 28, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(x, H - 44, 40, 28, 5); ctx.fill();
+    }
+
+    // Tilted vintage Polaroid frame containing the Cinema4D Hero Prop!
+    const pw = is3x4 ? 640 : 540, ph = is3x4 ? 690 : 590;
+    const px = is3x4 ? W/2 : W*0.30, py = is3x4 ? 485 : H*0.50;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(-0.045);
+    ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 45;
+    ctx.fillStyle = '#faf3e8'; ctx.beginPath(); ctx.roundRect(-pw/2, -ph/2, pw, ph, 10); ctx.fill();
+    ctx.shadowBlur = 0;
+    drawFramedPropPlate(imgC, -pw/2 + 28, -ph/2 + 28, pw - 56, ph - 140, 4, null, 'transparent');
+    drawFittedText(`35MM REEL #${ep.archiveNo}  ·  ${ep.shortTitle}`, 0, ph/2 - 54, pw - 60, 26, `800 26px ${SERIF}`, '#292524', 'center');
+    ctx.restore();
+
+    if (is3x4) {
+      drawFittedText(ep.lawCn, W/2, 1020, W-120, 178, `900 178px ${SERIF}`, '#fff7ed', 'center');
+      ctx.fillStyle = '#e11d48'; ctx.fillRect(W/2 - 190, 1118, 380, 9);
+      drawFittedText(ep.coverSub1, W/2, 1190, W-120, 42, `800 42px ${SANS}`, '#fed7aa', 'center');
+      drawFittedText(ep.coverSub2, W/2, 1265, W-120, 40, `800 40px ${SANS}`, '#fda4af', 'center');
+    } else {
+      const rx = W*0.56;
+      drawFittedText(`FILM ARCHIVE · ${ep.archiveNo}`, rx, 200, 560, 24, `700 24px Consolas, monospace`, '#fda4af', 'left');
+      drawFittedText(ep.lawCn, rx, 355, 580, 152, `900 152px ${SERIF}`, '#fff7ed', 'left');
+      ctx.fillStyle = '#e11d48'; ctx.fillRect(rx, 455, 280, 9);
+      drawFittedText(ep.coverSub1, rx, 545, 580, 38, `800 38px ${SANS}`, '#fed7aa', 'left');
+      drawFittedText(ep.coverSub2, rx, 615, 580, 38, `800 38px ${SANS}`, '#fda4af', 'left');
+      drawFittedText(`${ep.coverLeftTag}  →  ${ep.coverRightTag}`, rx, 760, 580, 34, `900 34px ${SERIF}`, '#fde68a', 'left');
+    }
+  } else {
+    // ═══════════════════════════════════════════════════════════════════════
+    // D5: MINIMALIST ALABASTER MUSEUM GALLERY (BRIGHT STONE #ebeef3 + DEEP INDIGO ARCH + GOLD LINE)
+    // ═══════════════════════════════════════════════════════════════════════
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#f3f5f8'); bg.addColorStop(1, '#dce3ed');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    // Towering Architectural Museum Arch filled with Deep Indigo framing the 3D Hero Prop
+    const archW = is3x4 ? 580 : 500, archH = is3x4 ? 640 : 620;
+    const ax = is3x4 ? W/2 : W*0.72, ay = is3x4 ? 460 : H*0.50;
+    ctx.save();
+    ctx.shadowColor = 'rgba(30,27,75,0.22)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+    ctx.fillStyle = '#13112e';
+    ctx.beginPath();
+    ctx.arc(ax, ay - archH/2 + archW/2, archW/2, Math.PI, 0);
+    ctx.lineTo(ax + archW/2, ay + archH/2);
+    ctx.lineTo(ax - archW/2, ay + archH/2);
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.clip();
+    drawFeatheredProp(imgC, ax, ay, archW * 1.05, 'screen', 0);
+    ctx.restore();
+    // Gold arch rim
+    ctx.strokeStyle = '#d97706'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(ax, ay - archH/2 + archW/2, archW/2, Math.PI, 0);
+    ctx.lineTo(ax + archW/2, ay + archH/2); ctx.lineTo(ax - archW/2, ay + archH/2); ctx.closePath(); ctx.stroke();
+
+    if (is3x4) {
+      drawFittedText(`MUSEUM OF HUMANITY  ·  NO.${ep.archiveNo}`, W/2, 82, W-120, 24, `700 24px ${SANS}`, '#475569', 'center');
+      drawFittedText(ep.lawCn, W/2, 920, W-120, 178, `900 178px ${SERIF}`, '#1e1b4b', 'center');
+      ctx.fillStyle = '#d97706'; ctx.fillRect(W/2 - 140, 1022, 280, 5);
+      drawFittedText(ep.lawEn, W/2, 1068, W-120, 26, `700 26px ${SANS}`, '#b45309', 'center');
+      drawFittedText(ep.coverSub1, W/2, 1175, W-120, 42, `800 42px ${SANS}`, '#1e293b', 'center');
+      drawFittedText(ep.coverSub2, W/2, 1248, W-120, 40, `800 40px ${SANS}`, '#b45309', 'center');
+    } else {
+      drawFittedText(`EXHIBITION NO.${ep.archiveNo}`, 92, 150, 580, 24, `700 24px ${SANS}`, '#64748b', 'left');
+      drawFittedText(ep.lawCn.slice(0,2), 88, 315, 580, 178, `900 178px ${SERIF}`, '#1e1b4b', 'left');
+      drawFittedText(ep.lawCn.slice(2), 88, 495, 580, 178, `900 178px ${SERIF}`, '#b45309', 'left');
+      ctx.fillStyle = '#d97706'; ctx.fillRect(92, 620, 240, 6);
+      drawFittedText(ep.coverSub1, 92, 700, 600, 38, `800 38px ${SANS}`, '#1e293b', 'left');
+      drawFittedText(ep.coverSub2, 92, 770, 600, 38, `800 38px ${SANS}`, '#b45309', 'left');
+      drawFittedText(`「 ${ep.shortTitle} 」`, 92, 905, 620, 32, `700 32px ${SERIF}`, '#312e81', 'left');
+    }
+  }
+};
+window.__COVER_V24_READY = true;
+</script>
+</body>
+</html>

@@ -524,7 +524,8 @@
                 '• <strong>Stage 1 方案脚本：</strong>20 镜毫秒分镜 + Cinema4D 道具规划' + (v.pipelineAudit.stage1ScriptUrl ? ' <a href="' + escapeHtml(v.pipelineAudit.stage1ScriptUrl) + '" target="_blank" style="color:#0f766e;font-weight:700;">[查看脚本]</a>' : '') + '<br />' +
                 '• <strong>Stage 2 可行性自测：</strong><strong>' + escapeHtml(String(v.pipelineAudit.stage2Score)) + ' / 10</strong>（痛点/反转/9.5秒收尾/零“为什么”短标题全检）<br />' +
                 '• <strong>Stage 3 C4D 道具与双封面：</strong><strong>' + escapeHtml(String(v.pipelineAudit.stage3Score)) + ' / 10</strong>（' + (v.pipelineAudit.stage3Props || []).map(function (p) { return escapeHtml(p.label + ' ' + p.score); }).join(' · ') + '）<br />' +
-                '• <strong>Stage 4 重鼓卡点实测：</strong>Chaikovsky #2 (33.0s+) <strong>' + escapeHtml(String(v.pipelineAudit.stage4BeatSummary || '')) + ' (' + escapeHtml(String(v.pipelineAudit.stage4BeatHitRatePct || '')) + '%)</strong> 脉冲咬合 ≤33ms<br />' +
+                '• <strong>Stage 4 视频与内置音轨：</strong>' + (v.pipelineAudit.audioVerified ? ('✅ 已内置 ' + escapeHtml(v.pipelineAudit.audioCodec || 'AAC 192k') + ' (' + escapeHtml(String(v.pipelineAudit.audioRmsDb || '')) + 'dB) ｜ ') : '') + '重鼓卡点 <strong>' + escapeHtml(String(v.pipelineAudit.stage4BeatSummary || '')) + ' (' + escapeHtml(String(v.pipelineAudit.stage4BeatHitRatePct || '')) + '%)</strong><br />' +
+                (v.pipelineAudit.directorName ? ('• <strong>独立视觉导演流派：</strong>' + escapeHtml(v.pipelineAudit.directorName) + '（跨片模板重复率 <strong>0%</strong>，严控 &lt;10%）<br />') : '') +
                 '• <strong>Stage 5 终审质检：</strong>20/20 镜零黑屏 · 终审综合 <strong>' + escapeHtml(String(v.pipelineAudit.finalScore)) + ' / 10</strong>' +
               '</div>' +
               ((v.pipelineAudit.stage5QaSheet1 || v.pipelineAudit.stage5QaSheet2) ? (

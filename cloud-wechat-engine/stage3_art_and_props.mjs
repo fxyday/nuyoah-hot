@@ -96,7 +96,7 @@ async function ensureCloudPropImage(propSpec, propsDir) {
   throw new Error(`Stage 3 FAILED: Missing Cinema4D prop ${propSpec.key}`);
 }
 
-export async function runStage3ArtAndProps({ plan, browser, port, propsDir, outDir, vidId, runDir, ffmpegBin, contrastBoost = 1.12 }) {
+export async function runStage3ArtAndProps({ plan, directorId, browser, port, propsDir, outDir, vidId, runDir, ffmpegBin, contrastBoost = 1.12 }) {
   const triad = plan.propTriad;
   const resolvedProps = {};
   const propAudits = [];
@@ -112,23 +112,23 @@ export async function runStage3ArtAndProps({ plan, browser, port, propsDir, outD
     propAudits.push({ slot, key: spec.key, label: spec.label, source: res.source, ...stats, score: evalR.score, issues: evalR.issues });
   }
 
-  // 2. Render Native Watermark-Free 3:4 (1080x1440) & 4:3 (1440x1080) Cinema4D 3-Prop Covers!
+  // 2. Render Native Watermark-Free 3:4 (1080x1440) & 4:3 (1440x1080) Director-Exclusive Covers (ZERO cross-video layout overlap!)
   const c34Path = path.join(outDir, `${vidId}_cover_3x4.jpg`);
   const c43Path = path.join(outDir, `${vidId}_cover_4x3.jpg`);
   const cPage = await browser.newPage({ viewport: { width: 1440, height: 1440 }, deviceScaleFactor: 1 });
-  await cPage.goto(`http://127.0.0.1:${port}/covers_v23.html`, { waitUntil: 'networkidle' });
-  await cPage.waitForFunction(() => window.__COVER_V23_READY === true);
+  await cPage.goto(`http://127.0.0.1:${port}/covers_v24.html`, { waitUntil: 'networkidle' });
+  await cPage.waitForFunction(() => window.__COVER_V24_READY === true);
 
   const coverAudits = [];
   for (const [mode, dest] of [['3x4', c34Path], ['4x3', c43Path]]) {
-    await cPage.evaluate(async ([ep, props, m, b]) => {
-      await window.renderCinemaCoverV23(ep, props, m, b);
-    }, [plan.episode, resolvedProps, mode, contrastBoost]);
+    await cPage.evaluate(async ([ep, props, dir, m]) => {
+      await window.renderDirectorCoverV24(ep, props, dir, m);
+    }, [plan.episode, resolvedProps, directorId || 'D1', mode]);
     const dataUrl = await cPage.evaluate(() => document.getElementById('c').toDataURL('image/jpeg', 0.94));
     fs.writeFileSync(dest, Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'));
     const stats = analyzeImagePixels(ffmpegBin, dest);
     const evalR = scoreCoverAsset(stats);
-    coverAudits.push({ mode, file: path.basename(dest), ...stats, score: evalR.score, issues: evalR.issues });
+    coverAudits.push({ mode, directorId: directorId || 'D1', file: path.basename(dest), ...stats, score: evalR.score, issues: evalR.issues });
   }
   await cPage.close();
 

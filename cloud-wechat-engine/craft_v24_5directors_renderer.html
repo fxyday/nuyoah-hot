@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>CRAFT v24.0 — 5 Completely Independent Film Directors Engine (<10% Cross-Video Overlap)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; background: #000; overflow: hidden; }
+  canvas { display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// ============================================================================
+// CRAFT v24.0 — 5 COMPLETELY INDEPENDENT FILM DIRECTORS (TRUE <10% OVERLAP!)
+//   D1: Dark Navy & Amber Intimate Cinema (rain glass, tungsten lamps, lens flares)
+//   D2: Bright Ivory Swiss Editorial Magazine (#f4efe6 paper, ink black, vermilion red)
+//   D3: Deep Emerald Architectural CAD Blueprint (#061d22 grid, mint schematics, isometric)
+//   D4: 35mm Sepia Film Darkroom (#1a0d0a film sprockets, Polaroid frames, crimson light leaks)
+//   D5: Bright Alabaster Museum Gallery (#eceff4 stone, deep indigo arches, sweeping shadows)
+// All 5 lock 100% to exact 48.00s (1440f @ 30fps) beat grid (15.221s Drop1, 33.698s Drop2, 43.5s outro)!
+// ============================================================================
+const W = 1920, H = 1080, FPS = 30;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const SERIF = '"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif';
+const SANS  = '"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif';
+
+const HEAVY_KICKS = [
+  { t: 15.221, p: 1.15 }, { t: 15.540, p: 0.72 }, { t: 16.457, p: 0.78 },
+  { t: 17.340, p: 1.20 }, { t: 18.483, p: 0.60 }, { t: 19.156, p: 0.80 },
+  { t: 20.062, p: 0.68 }, { t: 20.666, p: 0.72 }, { t: 20.979, p: 1.16 },
+  { t: 22.448, p: 0.74 }, { t: 22.796, p: 0.72 }, { t: 23.708, p: 0.75 },
+  { t: 24.271, p: 1.08 }, { t: 26.105, p: 0.86 }, { t: 26.517, p: 0.76 },
+  { t: 27.341, p: 0.80 }, { t: 27.916, p: 1.10 }, { t: 29.733, p: 0.78 },
+  { t: 30.076, p: 0.82 }, { t: 30.987, p: 0.96 }, { t: 31.887, p: 0.94 },
+  { t: 33.698, p: 1.35 }, { t: 34.621, p: 0.92 }, { t: 35.521, p: 1.08 },
+  { t: 37.349, p: 0.98 }, { t: 38.255, p: 0.84 }, { t: 40.635, p: 1.24 },
+  { t: 42.458, p: 1.20 }
+];
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const snap = p => 1 - Math.pow(1 - clamp(p), 5);
+const ease3 = p => 1 - Math.pow(1 - clamp(p), 3);
+
+function loadImg(url) {
+  return new Promise(res => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => res(im); im.onerror = () => res(null); im.src = url;
+  });
+}
+function makeFeathered(img, sz = 680) {
+  if (!img) return null;
+  const c = document.createElement('canvas'); c.width = sz; c.height = sz;
+  const g = c.getContext('2d');
+  const sc = Math.min(sz / img.width, sz / img.height);
+  const dw = img.width * sc, dh = img.height * sc;
+  g.drawImage(img, (sz - dw)/2, (sz - dh)/2, dw, dh);
+  g.globalCompositeOperation = 'destination-in';
+  const mg = g.createRadialGradient(sz/2, sz/2, sz*0.30, sz/2, sz/2, sz*0.49);
+  mg.addColorStop(0,'rgba(255,255,255,1)'); mg.addColorStop(0.75,'rgba(255,255,255,0.95)'); mg.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = mg; g.fillRect(0, 0, sz, sz);
+  return c;
+}
+
+let EP = null, DIR = 'D1';
+let RAW_L = null, RAW_C = null, RAW_R = null;
+let PROP_L = null, PROP_C = null, PROP_R = null, IMG_PRISM = null;
+
+loadImg('/assets/prop_prism.jpg').then(im => { IMG_PRISM = im; window.__V24_READY = true; });
+
+window.setEpisodeV24 = async function(epData, resolvedProps, directorId) {
+  EP = epData; DIR = directorId || 'D1';
+  [RAW_L, RAW_C, RAW_R] = await Promise.all([
+    loadImg(resolvedProps.left.url),
+    loadImg(resolvedProps.center.url),
+    loadImg(resolvedProps.right.url),
+  ]);
+  PROP_L = makeFeathered(RAW_L, 700);
+  PROP_C = makeFeathered(RAW_C, 740);
+  PROP_R = makeFeathered(RAW_R, 700);
+};
+
+function getKick(t) {
+  let flash = 0, rx = 0, ry = 0, zoom = 0;
+  for (let i = 0; i < HEAVY_KICKS.length; i++) {
+    const k = HEAVY_KICKS[i], dt = t - k.t;
+    if (dt >= 0 && dt < 0.19) {
+      if (dt < 0.055 && k.p >= 0.92) flash = Math.max(flash, (1 - dt/0.055) * (k.p >= 1.12 ? 0.54 : 0.28));
+      if (dt < 0.14) {
+        const osc = Math.sin(dt * 95) * Math.exp(-dt * 21);
+        const amp = k.p >= 1.08 ? 22 : (k.p >= 0.90 ? 13 : 7);
+        rx += osc * amp * (i % 2 === 0 ? 1 : -1);
+        ry += Math.cos(dt * 84) * Math.exp(-dt * 21) * amp * 0.65;
+        zoom = Math.max(zoom, Math.exp(-dt * 26) * (k.p >= 1.0 ? 0.048 : 0.022));
+      }
+    }
+  }
+  return { flash, rx, ry, zoom };
+}
+
+function drawScreenProp(prop, cx, cy, sz, halo = 'rgba(255,195,75,0.45)', rot = 0, alpha = 1) {
+  if (!prop || alpha <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = clamp(alpha);
+  const rg = ctx.createRadialGradient(cx, cy, sz*0.08, cx, cy, sz*0.72);
+  rg.addColorStop(0, halo); rg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, sz*0.72, 0, Math.PI*2); ctx.fill();
+  ctx.translate(cx, cy); if (rot) ctx.rotate(rot);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.drawImage(prop, -sz/2, -sz/2, sz, sz);
+  ctx.restore();
+}
+
+function drawFramedPhoto(img, x, y, w, h, rad, border, shadow = 'rgba(0,0,0,0.22)') {
+  ctx.save();
+  ctx.shadowColor = shadow; ctx.shadowBlur = 32; ctx.shadowOffsetY = 14;
+  ctx.fillStyle = '#07080d'; ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.clip();
+  if (img) {
+    const sc = Math.max(w / img.width, h / img.height) * 0.94;
+    ctx.drawImage(img, x + (w - img.width*sc)/2, y + (h - img.height*sc)/2, img.width*sc, img.height*sc);
+  }
+  ctx.restore();
+  if (border) { ctx.save(); ctx.strokeStyle = border; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.stroke(); ctx.restore(); }
+}
+
+function fitTxt(txt, x, y, maxW, fsz, family, weight, fill, align = 'center', strokeCol = null) {
+  if (!txt) return;
+  ctx.save();
+  let cur = fsz;
+  ctx.font = `${weight} ${cur}px ${family}`;
+  while (ctx.measureText(txt).width > maxW && cur > 22) { cur -= 3; ctx.font = `${weight} ${cur}px ${family}`; }
+  ctx.textAlign = align; ctx.textBaseline = 'middle';
+  if (strokeCol) { ctx.lineWidth = Math.max(5, cur * 0.06); ctx.strokeStyle = strokeCol; ctx.strokeText(txt, x, y); }
+  ctx.fillStyle = fill; ctx.fillText(txt, x, y);
+  ctx.restore();
+}
+
+function drawSubThemed(txt, theme) {
+  if (!txt) return;
+  ctx.save();
+  if (theme === 'light_ivory') {
+    ctx.fillStyle = 'rgba(244,239,230,0.92)'; ctx.fillRect(0, H - 115, W, 115);
+    ctx.fillStyle = '#1c1917'; ctx.fillRect(100, H - 115, W - 200, 2);
+    fitTxt(txt, W/2, H - 56, W - 180, 42, SANS, 800, '#141210', 'center');
+  } else if (theme === 'light_stone') {
+    ctx.fillStyle = 'rgba(236,239,244,0.92)'; ctx.fillRect(0, H - 115, W, 115);
+    ctx.fillStyle = '#d97706'; ctx.fillRect(W/2 - 220, H - 115, 440, 3);
+    fitTxt(txt, W/2, H - 56, W - 180, 42, SANS, 800, '#1e1b4b', 'center');
+  } else if (theme === 'emerald') {
+    ctx.fillStyle = 'rgba(4,17,20,0.86)'; ctx.fillRect(0, H - 116, W, 116);
+    ctx.fillStyle = '#5eead4'; ctx.fillRect(0, H - 116, W, 2);
+    fitTxt(txt, W/2, H - 58, W - 180, 42, SANS, 700, '#f0fdfa', 'center');
+  } else if (theme === 'film') {
+    ctx.fillStyle = 'rgba(10,5,4,0.88)'; ctx.fillRect(0, H - 135, W, 85);
+    fitTxt(txt, W/2, H - 92, W - 180, 40, SERIF, 700, '#fde68a', 'center');
+  } else {
+    const g = ctx.createLinearGradient(0, H - 145, 0, H); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,0.86)');
+    ctx.fillStyle = g; ctx.fillRect(0, H - 145, W, 145);
+    fitTxt(txt, W/2, H - 60, W - 180, 42, SANS, 700, '#f8fafc', 'center', 'rgba(0,0,0,0.92)');
+  }
+  ctx.restore();
+}
+
+// ============================================================================
+// DIRECTOR D1: DARK NAVY & TUNGSTEN AMBER INTIMATE CINEMA (Rain Glass & Warm Pools)
+// ============================================================================
+function renderD1(t) {
+  // Subtle rain streaks & warm tungsten bokeh — ZERO 3 executives, ZERO steel shutter, ZERO 56-grid!
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#040812'); bg.addColorStop(0.55, '#0b182e'); bg.addColorStop(1, '#1d1208');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  // Soft cinematic rain streaks on glass
+  ctx.save(); ctx.strokeStyle = 'rgba(147,197,253,0.14)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 45; i++) {
+    const x = ((i * 73 + t * 22) % W), y = ((i * 131 + t * 380) % H);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 48); ctx.stroke();
+  }
+  ctx.restore();
+
+  if (t < 3.924) {
+    const p = t / 3.924;
+    // Overhead warm tungsten hanging lamp swinging gently over dark interior table
+    const swing = Math.sin(t * 2.2) * 40;
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(W*0.30, 0); ctx.lineTo(W*0.30 + swing, 240); ctx.stroke();
+    const pool = ctx.createRadialGradient(W*0.30 + swing, 280, 20, W*0.30 + swing, 460, 560);
+    pool.addColorStop(0, 'rgba(251,191,36,0.45)'); pool.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = pool; ctx.fillRect(0, 0, W, H);
+    drawScreenProp(t < 2.107 ? PROP_L : PROP_C, W*0.66, 480, lerp(520, 680, snap(p)), 'rgba(245,166,35,0.52)', 0.04);
+    fitTxt(t < 2.107 ? EP.coverLeftTag : EP.drop1Cold, W*0.28, 520, 640, 84, SERIF, 900, t < 2.107 ? '#93c5fd' : '#fbbf24', 'center');
+    drawSubThemed(t < 2.107 ? EP.hookS01 : EP.hookS02, 'dark');
+  } else if (t < 7.558) {
+    const p = (t - 3.924) / (7.558 - 3.924);
+    if (IMG_PRISM && t < 5.741) {
+      ctx.save(); ctx.globalCompositeOperation = 'screen';
+      ctx.drawImage(IMG_PRISM, W*0.18 - 190, H*0.50 - 200, 380, 380); ctx.restore();
+      fitTxt(EP.lawCn, W*0.60, H*0.44, 900, lerp(90, 165, snap(p*2)), SERIF, 900, '#fff7e6', 'center');
+      fitTxt(EP.lawEn, W*0.60, H*0.60, 800, 34, SANS, 700, '#fbbf24', 'center');
+    } else {
+      drawScreenProp(PROP_C, W*0.50, H*0.48, 720, 'rgba(251,191,36,0.68)', (t - 5.74) * 0.08);
+      fitTxt(EP.lawCn, W*0.50, H*0.22, 1200, 150, SERIF, 900, '#ffe8a3', 'center', '#291202');
+      fitTxt(`档案 · ${EP.archiveNo}  |  ${EP.shortTitle}`, W*0.50, H*0.82, 1400, 40, SANS, 700, '#93c5fd', 'center');
+    }
+  } else if (t < 15.08) {
+    const seg = Math.floor((t - 7.558) / 1.88);
+    const sub = [EP.scene05, EP.scene06, EP.scene07, EP.scene08][Math.min(3, seg)];
+    // Horizontal cinema letterbox bands + sweeping anamorphic blue flare
+    ctx.fillStyle = '#020408'; ctx.fillRect(0, 0, W, 105); ctx.fillRect(0, H - 105, W, 105);
+    const flareY = 340 + seg * 75;
+    const fg = ctx.createLinearGradient(0, flareY - 8, 0, flareY + 8);
+    fg.addColorStop(0,'rgba(56,189,248,0)'); fg.addColorStop(0.5,'rgba(56,189,248,0.55)'); fg.addColorStop(1,'rgba(56,189,248,0)');
+    ctx.fillStyle = fg; ctx.fillRect(0, flareY - 12, W, 24);
+    drawScreenProp(seg % 2 === 0 ? PROP_L : PROP_C, seg % 2 === 0 ? W*0.32 : W*0.68, 490, 580, 'rgba(56,189,248,0.48)', (seg - 1.5)*0.06);
+    fitTxt(seg === 0 ? EP.citation : (seg === 1 ? EP.coverLeftTag : (seg === 2 ? EP.abLeftTitle : EP.drop1Cold)), seg % 2 === 0 ? W*0.68 : W*0.32, 490, 740, seg === 0 ? 34 : 96, SERIF, 900, '#e0f2fe', 'center');
+    drawSubThemed(sub, 'dark');
+  } else if (t < 19.156) { // DROP 1!
+    const p2 = t >= 17.340;
+    const lp = p2 ? (t - 17.340)/1.816 : (t - 15.205)/2.135;
+    if (!p2) {
+      drawScreenProp(PROP_L, W/2, H/2, lerp(440, 700, snap(lp*2)), 'rgba(56,189,248,0.65)', 0, 0.72);
+      fitTxt(EP.drop1Cold, W/2, H*0.48, 1650, lerp(110, 175, snap(lp*2.2)), SERIF, 900, '#bae6fd', 'center', '#081830');
+    } else {
+      const g = ctx.createRadialGradient(W/2, H/2, 40, W/2, H/2, 920);
+      g.addColorStop(0,'rgba(245,158,11,0.58)'); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+      drawScreenProp(PROP_C, W/2, H/2, lerp(480, 760, snap(lp*2.5)), 'rgba(251,191,36,0.82)', 0);
+      fitTxt(EP.drop1GoldA, W/2, H*0.24, 1600, 138, SERIF, 900, '#fff7e6', 'center', '#3b1502');
+      fitTxt(EP.drop1GoldB, W/2, H*0.76, 1600, 154, SERIF, 900, '#fbbf24', 'center', '#3b1502');
+    }
+  } else if (t < 33.55) {
+    const seg = Math.floor((t - 19.156) / 2.4);
+    const subs = [EP.scene11, EP.scene12, EP.scene13, EP.scene14, EP.scene15, EP.scene16];
+    const warm = t >= 24.271;
+    // Asymmetric vertical split curtain sweeping across!
+    const splitX = warm ? lerp(W*0.68, W*0.30, snap((t - 24.271)/2.0)) : W*0.64;
+    ctx.fillStyle = warm ? 'rgba(245,158,11,0.16)' : 'rgba(30,64,175,0.16)';
+    ctx.fillRect(splitX, 0, W - splitX, H);
+    ctx.fillStyle = warm ? '#fbbf24' : '#38bdf8'; ctx.fillRect(splitX, 0, 5, H);
+    drawScreenProp(warm ? PROP_R : PROP_L, warm ? W*0.65 : W*0.32, 480, 620, warm ? 'rgba(251,191,36,0.62)' : 'rgba(56,189,248,0.48)', 0.03);
+    fitTxt(warm ? EP.coverRightTag : EP.coverLeftTag, warm ? W*0.25 : W*0.78, 440, 620, 92, SERIF, 900, warm ? '#ffe8a3' : '#93c5fd', 'center');
+    fitTxt(warm ? EP.coverRightSub : EP.coverLeftSub, warm ? W*0.25 : W*0.78, 540, 620, 34, SANS, 700, '#cbd5e1', 'center');
+    drawSubThemed(subs[Math.min(5, seg)], 'dark');
+  } else if (t < 37.349) { // DROP 2 CLIMAX!
+    const p = (t - 33.685) / (37.349 - 33.685);
+    const sun = ctx.createRadialGradient(W/2, H*0.65, 30, W/2, H*0.65, 960);
+    sun.addColorStop(0,'#fffbeb'); sun.addColorStop(0.35,'#f59e0b'); sun.addColorStop(0.7,'rgba(180,83,9,0.35)'); sun.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = sun; ctx.fillRect(0, 0, W, H);
+    drawScreenProp(PROP_C, W/2, H*0.52, lerp(520, 760, snap(p*2)), 'rgba(255,220,110,0.85)', 0, 0.72);
+    fitTxt(EP.drop2A, W/2, H*0.26, 1600, 108, SERIF, 900, '#fffbeb', 'center', '#3b1502');
+    fitTxt(EP.drop2B, W/2, H*0.48, 1700, lerp(130, 185, snap(p*2.2)), SERIF, 900, '#fde047', 'center', '#3b1502');
+  } else if (t < 43.50) {
+    const h2 = t >= 42.458;
+    drawScreenProp(PROP_L, W*0.26, 520, 480, 'rgba(56,189,248,0.45)');
+    fitTxt(EP.abLeftTitle, W*0.26, 200, 680, 78, SERIF, 900, '#93c5fd', 'center');
+    fitTxt(EP.abLeftSub, W*0.26, 275, 680, 32, SANS, 700, '#cbd5e1', 'center');
+    if (h2 || t < 40.635) {
+      drawScreenProp(PROP_R, W*0.74, 520, 520, 'rgba(251,191,36,0.75)');
+      fitTxt(EP.abRightTitle, W*0.74, 200, 680, 78, SERIF, 900, '#ffe8a3', 'center');
+      fitTxt(EP.abRightSub, W*0.74, 275, 680, 32, SANS, 700, '#fbbf24', 'center');
+    }
+    drawSubThemed(`${EP.payoffLeftTop}  →  ${EP.payoffRightTop}`, 'dark');
+  } else {
+    const p = (t - 43.50) / 4.50;
+    const horiz = ctx.createLinearGradient(0, 0, 0, H);
+    horiz.addColorStop(0,'#060d1f'); horiz.addColorStop(0.62,'#1e293b'); horiz.addColorStop(0.84,'#b45309'); horiz.addColorStop(1,'#04070d');
+    ctx.fillStyle = horiz; ctx.fillRect(0, 0, W, H);
+    drawScreenProp(PROP_R, W/2, 740, 440, 'rgba(251,191,36,0.65)', 0, clamp(p*2));
+    fitTxt(EP.epigram1, W/2, 260, 1680, 56, SERIF, 800, '#f8fafc', 'center');
+    if (p > 0.16) fitTxt(EP.epigram2, W/2, 365, 1680, 66, SERIF, 900, '#fde047', 'center');
+  }
+}
+
+// ============================================================================
+// DIRECTOR D2: SWISS IVORY PAPER EDITORIAL MAGAZINE (100% BRIGHT #f4efe6 PAPER!)
+// ============================================================================
+function renderD2(t) {
+  ctx.fillStyle = '#f4efe6'; ctx.fillRect(0, 0, W, H);
+  // Crisp Swiss editorial hairline margins & top running header
+  ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 3; ctx.strokeRect(48, 42, W - 96, H - 84);
+  ctx.fillStyle = '#d9381e'; ctx.fillRect(84, 68, 170, 40);
+  fitTxt(`特刊 NO.${EP.archiveNo}`, 169, 89, 150, 22, SANS, 800, '#fff7ed', 'center');
+  fitTxt(`${EP.lawEn}  ·  HUMANITY EDITORIAL`, W - 88, 89, 700, 22, SANS, 700, '#57534e', 'right');
+  ctx.fillStyle = '#1c1917'; ctx.fillRect(84, 126, W - 168, 3);
+
+  if (t < 3.924) {
+    const p = t / 3.924;
+    // Bold kinetic Swiss magazine headline + red highlighter slash!
+    drawFramedPhoto(t < 2.107 ? RAW_L : RAW_C, 96, 175, 680, 680, 10, '#1c1917');
+    ctx.fillStyle = '#d9381e'; ctx.fillRect(840, 290, lerp(0, 720, snap(p*2.5)), 14);
+    fitTxt(t < 2.107 ? EP.coverLeftTag : EP.drop1Cold, 840, 410, 960, 118, SERIF, 900, '#141210', 'left');
+    fitTxt(t < 2.107 ? EP.coverLeftSub : EP.shortTitle, 840, 545, 960, 46, SANS, 800, '#b91c1c', 'left');
+    drawSubThemed(t < 2.107 ? EP.hookS01 : EP.hookS02, 'light_ivory');
+  } else if (t < 7.558) {
+    const p = (t - 3.924) / (7.558 - 3.924);
+    // Giant Swiss Cover Spread + Red Vermilion Seal Stamp!
+    fitTxt(EP.lawCn, W/2, 420, 1650, lerp(160, 240, snap(p*2)), SERIF, 900, '#141210', 'center');
+    ctx.fillStyle = '#1c1917'; ctx.fillRect(W/2 - 420, 585, 840, 4);
+    fitTxt(EP.lawEn, W/2, 650, 1400, 42, SANS, 800, '#d9381e', 'center');
+    // Stamping red seal on right
+    const st = snap((p - 0.35) * 3.5);
+    if (st > 0.01) {
+      ctx.save(); ctx.translate(W*0.76, 310); ctx.rotate(-0.18); ctx.scale(lerp(2.2, 1.0, st), lerp(2.2, 1.0, st));
+      ctx.strokeStyle = '#d9381e'; ctx.lineWidth = 8; ctx.strokeRect(-140, -56, 280, 112);
+      fitTxt('深度拆解', 0, 2, 240, 44, SERIF, 900, '#d9381e', 'center'); ctx.restore();
+    }
+    fitTxt(EP.shortTitle, W/2, 790, 1500, 46, SERIF, 800, '#44403c', 'center');
+  } else if (t < 15.08) {
+    const seg = Math.floor((t - 7.558) / 1.88);
+    const sub = [EP.scene05, EP.scene06, EP.scene07, EP.scene08][Math.min(3, seg)];
+    // Editorial stacked index cards + crisp data bar meter climbing!
+    for (let k = 0; k <= seg; k++) {
+      ctx.fillStyle = k === seg ? '#ffffff' : '#eae2d4';
+      ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 3;
+      ctx.fillRect(100 + k*24, 180 + k*18, 920, 620); ctx.strokeRect(100 + k*24, 180 + k*18, 920, 620);
+    }
+    fitTxt(`0${seg + 1} / 04`, 160 + seg*24, 245 + seg*18, 300, 34, 'Consolas, monospace', 800, '#d9381e', 'left');
+    fitTxt(seg === 0 ? EP.citation : (seg === 1 ? EP.abLeftTitle : (seg === 2 ? EP.coverLeftTag : EP.drop1Cold)), 160 + seg*24, 415 + seg*18, 820, seg === 0 ? 34 : 96, SERIF, 900, '#141210', 'left');
+    // Live red progress bar
+    ctx.fillStyle = '#e7e0d3'; ctx.fillRect(160 + seg*24, 560 + seg*18, 760, 26);
+    ctx.fillStyle = '#d9381e'; ctx.fillRect(160 + seg*24, 560 + seg*18, 760 * ((seg + 1) / 4), 26);
+    drawFramedPhoto(seg < 2 ? RAW_L : RAW_C, 1140, 200, 660, 640, 10, '#1c1917');
+    drawSubThemed(sub, 'light_ivory');
+  } else if (t < 19.156) { // DROP 1: FULL-BLEED VERMILION RED MAGAZINE IMPACT!
+    const p2 = t >= 17.340;
+    const lp = p2 ? (t - 17.340)/1.816 : (t - 15.205)/2.135;
+    if (!p2) {
+      ctx.fillStyle = '#d9381e'; ctx.fillRect(0, 0, W, H);
+      fitTxt(EP.drop1Cold, W/2, H/2, 1680, lerp(120, 195, snap(lp*2.2)), SERIF, 900, '#fff7ed', 'center');
+    } else {
+      ctx.fillStyle = '#141210'; ctx.fillRect(0, 0, W, H);
+      drawFramedPhoto(RAW_C, W/2 - 260, 260, 520, 520, 12, '#d9381e');
+      fitTxt(EP.drop1GoldA, W/2, 145, 1650, 118, SERIF, 900, '#f4efe6', 'center');
+      fitTxt(EP.drop1GoldB, W/2, 915, 1650, 134, SERIF, 900, '#fbbf24', 'center');
+    }
+  } else if (t < 33.55) {
+    const seg = Math.floor((t - 19.156) / 2.4);
+    const subs = [EP.scene11, EP.scene12, EP.scene13, EP.scene14, EP.scene15, EP.scene16];
+    const flipped = t >= 24.271;
+    // Two-column Swiss book spread flipping!
+    ctx.fillStyle = flipped ? '#1c1917' : '#e7e0d3'; ctx.fillRect(90, 170, 840, 720);
+    ctx.fillStyle = flipped ? '#d9381e' : '#1c1917'; ctx.fillRect(990, 170, 840, 720);
+    drawFramedPhoto(flipped ? RAW_R : RAW_L, 170, 250, 680, 560, 8, flipped ? '#fbbf24' : '#1c1917');
+    fitTxt(flipped ? EP.coverRightTag : EP.abLeftTitle, 1410, 440, 740, 110, SERIF, 900, '#fff7ed', 'center');
+    fitTxt(flipped ? EP.coverRightSub : EP.abLeftSub, 1410, 575, 740, 40, SANS, 700, '#fde68a', 'center');
+    drawSubThemed(subs[Math.min(5, seg)], 'light_ivory');
+  } else if (t < 37.349) { // DROP 2: MONUMENTAL SWISS POSTER CLIMAX!
+    const p = (t - 33.685) / (37.349 - 33.685);
+    ctx.fillStyle = '#141210'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#d9381e'; ctx.fillRect(0, 0, W, 38); ctx.fillRect(0, H - 38, W, 38);
+    drawFramedPhoto(RAW_C, 110, 170, 680, 740, 10, '#fbbf24');
+    fitTxt(EP.drop2A, 1340, 340, 940, 110, SERIF, 900, '#f4efe6', 'center');
+    fitTxt(EP.drop2B, 1340, 560, 980, lerp(115, 162, snap(p*2.2)), SERIF, 900, '#fbbf24', 'center');
+    ctx.fillStyle = '#d9381e'; ctx.fillRect(960, 700, 760 * snap(p*2), 12);
+  } else if (t < 43.50) {
+    const h2 = t >= 42.458;
+    // Clean Swiss Magazine X vs Checkmark Dual Column!
+    ctx.fillStyle = '#e7e0d3'; ctx.fillRect(90, 165, 830, 740);
+    fitTxt(`✕  ${EP.abLeftTitle}`, 505, 240, 760, 68, SERIF, 900, '#57534e', 'center');
+    drawFramedPhoto(RAW_L, 265, 315, 480, 440, 8, '#78716c');
+    fitTxt(EP.abLeftSub, 505, 825, 760, 34, SANS, 700, '#57534e', 'center');
+    if (h2 || t < 40.635) {
+      ctx.fillStyle = '#1c1917'; ctx.fillRect(1000, 165, 830, 740);
+      fitTxt(`✓  ${EP.abRightTitle}`, 1415, 240, 760, 68, SERIF, 900, '#fbbf24', 'center');
+      drawFramedPhoto(RAW_R, 1175, 315, 480, 440, 8, '#d9381e');
+      fitTxt(EP.abRightSub, 1415, 825, 760, 34, SANS, 700, '#f4efe6', 'center');
+    }
+    drawSubThemed(`${EP.payoffLeftTop}  →  ${EP.payoffRightTop}`, 'light_ivory');
+  } else {
+    const p = (t - 43.50) / 4.50;
+    ctx.fillStyle = '#f4efe6'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 4; ctx.strokeRect(72, 72, W - 144, H - 144);
+    ctx.fillStyle = '#d9381e'; ctx.fillRect(W/2 - 90, 260, 180, 8);
+    fitTxt(EP.epigram1, W/2, 430, 1600, 62, SERIF, 900, '#141210', 'center');
+    if (p > 0.16) fitTxt(EP.epigram2, W/2, 560, 1600, 70, SERIF, 900, '#b91c1c', 'center');
+    fitTxt(`—  ${EP.lawCn} · ${EP.shortTitle}  —`, W/2, 760, 1200, 32, SANS, 700, '#57534e', 'center');
+  }
+}
+
+// ============================================================================
+// DIRECTOR D3: EMERALD ARCHITECTURAL CAD BLUEPRINT (#061d22 + Mint #5eead4 + Copper)
+// ============================================================================
+function renderD3(t) {
+  const bg = ctx.createRadialGradient(W/2, H/2, 60, W/2, H/2, W*0.72);
+  bg.addColorStop(0, '#0c353d'); bg.addColorStop(0.6, '#061d22'); bg.addColorStop(1, '#030d10');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // Technical millimeter CAD grid
+  ctx.strokeStyle = 'rgba(94,234,212,0.11)'; ctx.lineWidth = 1.5;
+  for (let x = 0; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 64) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Rotating compass rings helper
+  const drawCompass = (cx, cy, r, ang) => {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+    ctx.strokeStyle = 'rgba(94,234,212,0.52)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.stroke();
+    ctx.setLineDash([12, 12]); ctx.strokeStyle = 'rgba(226,149,88,0.68)';
+    ctx.beginPath(); ctx.arc(0, 0, r + 32, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+  };
+
+  if (t < 3.924) {
+    drawCompass(W/2, H*0.46, 280, t * 0.6);
+    drawScreenProp(t < 2.107 ? PROP_L : PROP_C, W/2, H*0.46, 560, 'rgba(94,234,212,0.50)');
+    fitTxt(`CAD SPEC // ${EP.archiveNo}`, 110, 95, 500, 26, 'Consolas, monospace', 700, '#5eead4', 'left');
+    fitTxt(t < 2.107 ? EP.coverLeftTag : EP.drop1Cold, W - 110, 95, 700, 34, SANS, 800, '#f6bd60', 'right');
+    drawSubThemed(t < 2.107 ? EP.hookS01 : EP.hookS02, 'emerald');
+  } else if (t < 7.558) {
+    const p = (t - 3.924) / (7.558 - 3.924);
+    drawCompass(W/2, H/2, lerp(160, 400, snap(p)), -t * 0.4);
+    ctx.strokeStyle = '#5eead4'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
+    fitTxt(EP.lawCn, W/2, H*0.44, 1400, 178, SERIF, 900, '#f0fdfa', 'center', '#041619');
+    fitTxt(`FIG.${EP.archiveNo}  //  ${EP.lawEn}`, W/2, H*0.62, 1200, 36, 'Consolas, monospace', 700, '#f6bd60', 'center');
+  } else if (t < 15.08) {
+    const seg = Math.floor((t - 7.558) / 1.88);
+    const sub = [EP.scene05, EP.scene06, EP.scene07, EP.scene08][Math.min(3, seg)];
+    // Swinging architectural pendulum & expanding sonar rings
+    const ang = Math.sin(t * 3.1) * 0.45;
+    ctx.save(); ctx.translate(W*0.28, 120);
+    ctx.strokeStyle = '#e29558'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(ang)*520, Math.cos(ang)*520); ctx.stroke();
+    ctx.fillStyle = '#f6bd60'; ctx.beginPath(); ctx.arc(Math.sin(ang)*520, Math.cos(ang)*520, 36, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    drawCompass(W*0.68, 480, 260, t * 0.5);
+    drawScreenProp(seg < 2 ? PROP_L : PROP_C, W*0.68, 480, 520, 'rgba(94,234,212,0.52)');
+    fitTxt(seg === 0 ? EP.citation : EP.coverLeftTag, W*0.28, 760, 740, seg === 0 ? 28 : 68, SERIF, 900, '#5eead4', 'center');
+    drawSubThemed(sub, 'emerald');
+  } else if (t < 19.156) {
+    const p2 = t >= 17.340;
+    const lp = p2 ? (t - 17.340)/1.816 : (t - 15.205)/2.135;
+    for (let r = 1; r <= 6; r++) {
+      ctx.strokeStyle = p2 ? `rgba(246,189,96,${0.6 - r*0.08})` : `rgba(94,234,212,${0.6 - r*0.08})`;
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(W/2, H/2, r * 140 * snap(lp*2), 0, Math.PI*2); ctx.stroke();
+    }
+    if (!p2) {
+      fitTxt(EP.drop1Cold, W/2, H/2, 1650, lerp(115, 180, snap(lp*2)), SERIF, 900, '#5eead4', 'center', '#031518');
+    } else {
+      drawScreenProp(PROP_C, W/2, H/2, 660, 'rgba(246,189,96,0.75)');
+      fitTxt(EP.drop1GoldA, W/2, H*0.22, 1600, 134, SERIF, 900, '#f0fdfa', 'center', '#031518');
+      fitTxt(EP.drop1GoldB, W/2, H*0.78, 1600, 152, SERIF, 900, '#f6bd60', 'center', '#031518');
+    }
+  } else if (t < 33.55) {
+    const seg = Math.floor((t - 19.156) / 2.4);
+    const subs = [EP.scene11, EP.scene12, EP.scene13, EP.scene14, EP.scene15, EP.scene16];
+    const warm = t >= 24.271;
+    // Isometric wireframe bridge constructing across chasm!
+    ctx.strokeStyle = warm ? '#f6bd60' : '#5eead4'; ctx.lineWidth = 4;
+    const bridgeW = warm ? 1200 : lerp(200, 700, clamp((t - 19.15)/5));
+    ctx.strokeRect(W/2 - bridgeW/2, 540, bridgeW, 38);
+    for (let x = W/2 - bridgeW/2; x <= W/2 + bridgeW/2; x += 120) {
+      ctx.beginPath(); ctx.moveTo(x, 578); ctx.lineTo(x, 860); ctx.stroke();
+    }
+    drawScreenProp(warm ? PROP_R : PROP_L, W/2, 340, 480, warm ? 'rgba(246,189,96,0.68)' : 'rgba(94,234,212,0.52)');
+    fitTxt(warm ? EP.coverRightTag : EP.coverLeftTag, W/2, 720, 1200, 92, SERIF, 900, warm ? '#f6bd60' : '#5eead4', 'center');
+    drawSubThemed(subs[Math.min(5, seg)], 'emerald');
+  } else if (t < 37.349) {
+    const p = (t - 33.685) / (37.349 - 33.685);
+    // Wireframe topographic mountain range erupting in copper gold!
+    ctx.strokeStyle = '#f6bd60'; ctx.lineWidth = 3;
+    for (let row = 0; row < 10; row++) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 60) {
+        const y = 620 + row * 42 - Math.sin(x * 0.005 + row) * 90 * snap(p*2);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    drawScreenProp(PROP_C, W/2, 380, 620, 'rgba(246,189,96,0.80)', 0, 0.72);
+    fitTxt(EP.drop2A, W/2, 230, 1600, 108, SERIF, 900, '#f0fdfa', 'center', '#031518');
+    fitTxt(EP.drop2B, W/2, 430, 1700, lerp(128, 182, snap(p*2.2)), SERIF, 900, '#f6bd60', 'center', '#031518');
+  } else if (t < 43.50) {
+    const h2 = t >= 42.458;
+    ctx.strokeStyle = '#5eead4'; ctx.lineWidth = 3; ctx.strokeRect(110, 130, 780, 740);
+    fitTxt(`PLAN A · ${EP.abLeftTitle}`, 500, 200, 720, 56, SERIF, 900, '#5eead4', 'center');
+    drawScreenProp(PROP_L, 500, 500, 440, 'rgba(94,234,212,0.48)');
+    fitTxt(EP.abLeftSub, 500, 800, 720, 32, SANS, 700, '#ccfbf1', 'center');
+    if (h2 || t < 40.635) {
+      ctx.strokeStyle = '#f6bd60'; ctx.lineWidth = 4; ctx.strokeRect(1030, 130, 780, 740);
+      fitTxt(`PLAN B · ${EP.abRightTitle}`, 1420, 200, 720, 56, SERIF, 900, '#f6bd60', 'center');
+      drawScreenProp(PROP_R, 1420, 500, 460, 'rgba(246,189,96,0.75)');
+      fitTxt(EP.abRightSub, 1420, 800, 720, 32, SANS, 700, '#fef3c7', 'center');
+    }
+    drawSubThemed(`${EP.payoffLeftTop}  →  ${EP.payoffRightTop}`, 'emerald');
+  } else {
+    const p = (t - 43.50) / 4.50;
+    drawCompass(W/2, 740, 260, p * 0.8);
+    drawScreenProp(PROP_R, W/2, 740, 360, 'rgba(246,189,96,0.65)', 0, clamp(p*2));
+    fitTxt(EP.epigram1, W/2, 240, 1680, 58, SERIF, 800, '#f0fdfa', 'center');
+    if (p > 0.16) fitTxt(EP.epigram2, W/2, 355, 1680, 68, SERIF, 900, '#f6bd60', 'center');
+  }
+}
+
+// ============================================================================
+// DIRECTOR D4: 35MM SEPIA FILM DARKROOM (Sprocket Rails + Polaroid + Crimson Light Leaks)
+// ============================================================================
+function renderD4(t) {
+  const bg = ctx.createRadialGradient(W/2, H/2, 40, W/2, H/2, W*0.75);
+  bg.addColorStop(0, '#361a14'); bg.addColorStop(0.55, '#1a0c09'); bg.addColorStop(1, '#080302');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // Warm crimson 35mm film light leak
+  const leak = ctx.createRadialGradient(W*0.88, H*0.18, 10, W*0.88, H*0.18, 760);
+  leak.addColorStop(0, 'rgba(225,29,72,0.38)'); leak.addColorStop(0.5, 'rgba(249,115,22,0.16)'); leak.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = leak; ctx.fillRect(0, 0, W, H);
+
+  const drawSprockets = (scrollOffset) => {
+    ctx.fillStyle = '#060202'; ctx.fillRect(0, 0, W, 56); ctx.fillRect(0, H - 56, W, 56);
+    ctx.fillStyle = '#e7d7c1';
+    for (let x = -72 + (scrollOffset % 72); x < W + 72; x += 72) {
+      ctx.beginPath(); ctx.roundRect(x, 14, 38, 26, 4); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(x, H - 40, 38, 26, 4); ctx.fill();
+    }
+  };
+  const drawPolaroid = (img, cx, cy, pw, ph, rot, caption) => {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.shadowColor = 'rgba(0,0,0,0.62)'; ctx.shadowBlur = 40;
+    ctx.fillStyle = '#faf3e8'; ctx.beginPath(); ctx.roundRect(-pw/2, -ph/2, pw, ph, 8); ctx.fill();
+    ctx.shadowBlur = 0;
+    drawFramedPhoto(img, -pw/2 + 24, -ph/2 + 24, pw - 48, ph - 120, 3, null, 'transparent');
+    fitTxt(caption, 0, ph/2 - 48, pw - 50, 26, SERIF, 800, '#292524', 'center');
+    ctx.restore();
+  };
+
+  if (t < 3.924) {
+    drawPolaroid(t < 2.107 ? RAW_L : RAW_C, W*0.34, H*0.50, 560, 620, -0.05, `REEL #${EP.archiveNo}`);
+    fitTxt(t < 2.107 ? EP.coverLeftTag : EP.drop1Cold, W*0.72, H*0.42, 760, 108, SERIF, 900, '#fff7ed', 'center');
+    ctx.fillStyle = '#e11d48'; ctx.fillRect(W*0.56, H*0.52, 420, 9);
+    fitTxt(t < 2.107 ? EP.coverLeftSub : EP.shortTitle, W*0.72, H*0.60, 760, 38, SANS, 700, '#fda4af', 'center');
+    drawSubThemed(t < 2.107 ? EP.hookS01 : EP.hookS02, 'film');
+  } else if (t < 7.558) {
+    const p = (t - 3.924) / (7.558 - 3.924);
+    // Vintage projector film-frame strip advancing across center!
+    for (let i = -1; i <= 1; i++) {
+      const fx = W/2 + i * 680 - lerp(400, 0, snap(p*2.2));
+      drawPolaroid(i === 0 ? RAW_C : (i < 0 ? RAW_L : RAW_R), fx, H*0.50, 520, 560, i * 0.04, i === 0 ? EP.lawCn : `FRAME 0${i+2}`);
+    }
+    fitTxt(EP.lawCn, W/2, 140, 1200, 118, SERIF, 900, '#fde68a', 'center', '#1c0905');
+  } else if (t < 15.08) {
+    const seg = Math.floor((t - 7.558) / 1.88);
+    const sub = [EP.scene05, EP.scene06, EP.scene07, EP.scene08][Math.min(3, seg)];
+    // Red darkroom developing Polaroid with grease-pencil circle!
+    drawPolaroid(seg < 2 ? RAW_L : RAW_C, W*0.50, H*0.47, 600, 640, (seg % 2 === 0 ? -0.04 : 0.04), seg === 0 ? EP.citation.slice(0, 26) : EP.abLeftTitle);
+    ctx.save(); ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.ellipse(W*0.50, H*0.44, 340, 250, -0.1, 0, Math.PI * 1.9); ctx.stroke(); ctx.restore();
+    drawSubThemed(sub, 'film');
+  } else if (t < 19.156) {
+    const p2 = t >= 17.340;
+    const lp = p2 ? (t - 17.340)/1.816 : (t - 15.205)/2.135;
+    if (!p2) {
+      ctx.fillStyle = '#4c0519'; ctx.fillRect(0, 0, W, H);
+      fitTxt(EP.drop1Cold, W/2, H/2, 1680, lerp(115, 185, snap(lp*2)), SERIF, 900, '#ffe4e6', 'center');
+    } else {
+      drawPolaroid(RAW_C, W/2, H*0.50, 560, 600, 0.03, EP.lawCn);
+      fitTxt(EP.drop1GoldA, W/2, 165, 1600, 126, SERIF, 900, '#fff7ed', 'center', '#220804');
+      fitTxt(EP.drop1GoldB, W/2, 905, 1600, 144, SERIF, 900, '#fde047', 'center', '#220804');
+    }
+  } else if (t < 33.55) {
+    const seg = Math.floor((t - 19.156) / 2.4);
+    const subs = [EP.scene11, EP.scene12, EP.scene13, EP.scene14, EP.scene15, EP.scene16];
+    const warm = t >= 24.271;
+    drawPolaroid(warm ? RAW_R : RAW_L, warm ? W*0.66 : W*0.34, H*0.48, 560, 610, warm ? 0.05 : -0.05, warm ? EP.coverRightTag : EP.coverLeftTag);
+    fitTxt(warm ? EP.coverRightTag : EP.coverLeftTag, warm ? W*0.28 : W*0.72, H*0.44, 720, 102, SERIF, 900, warm ? '#fde68a' : '#fda4af', 'center');
+    fitTxt(warm ? EP.coverRightSub : EP.coverLeftSub, warm ? W*0.28 : W*0.72, H*0.56, 720, 38, SANS, 700, '#fed7aa', 'center');
+    drawSubThemed(subs[Math.min(5, seg)], 'film');
+  } else if (t < 37.349) {
+    const p = (t - 33.685) / (37.349 - 33.685);
+    const burn = ctx.createRadialGradient(W/2, H/2, 40, W/2, H/2, 980);
+    burn.addColorStop(0,'#fef3c7'); burn.addColorStop(0.35,'#f97316'); burn.addColorStop(0.7,'rgba(225,29,72,0.45)'); burn.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = burn; ctx.fillRect(0, 0, W, H);
+    drawPolaroid(RAW_C, W/2, H*0.50, 560, 600, lerp(-0.08, 0, snap(p*2)), EP.shortTitle);
+    fitTxt(EP.drop2A, W/2, 165, 1600, 110, SERIF, 900, '#fff7ed', 'center', '#3b0908');
+    fitTxt(EP.drop2B, W/2, 885, 1700, lerp(128, 178, snap(p*2.2)), SERIF, 900, '#fef08a', 'center', '#3b0908');
+  } else if (t < 43.50) {
+    const h2 = t >= 42.458;
+    drawPolaroid(RAW_L, W*0.30, H*0.48, 540, 590, -0.05, `${EP.abLeftTitle} · ${EP.abLeftSub}`);
+    if (h2 || t < 40.635) drawPolaroid(RAW_R, W*0.70, H*0.48, 540, 590, 0.05, `${EP.abRightTitle} · ${EP.abRightSub}`);
+    drawSubThemed(`${EP.payoffLeftTop}  →  ${EP.payoffRightTop}`, 'film');
+  } else {
+    const p = (t - 43.50) / 4.50;
+    // Warm golden vintage bokeh circles blooming!
+    for (let i = 0; i < 18; i++) {
+      ctx.fillStyle = `rgba(251,191,36,${0.08 + (i%4)*0.04})`;
+      ctx.beginPath(); ctx.arc((i * 197) % W, (i * 131 + 120) % H, 45 + (i%5)*22, 0, Math.PI*2); ctx.fill();
+    }
+    fitTxt(EP.epigram1, W/2, 410, 1650, 60, SERIF, 800, '#fff7ed', 'center');
+    if (p > 0.16) fitTxt(EP.epigram2, W/2, 535, 1650, 70, SERIF, 900, '#fde047', 'center');
+    fitTxt(`35MM FINALE · ${EP.lawCn}`, W/2, 740, 1000, 28, 'Consolas, monospace', 700, '#fda4af', 'center');
+  }
+  drawSprockets(t * 48);
+}
+
+// ============================================================================
+// DIRECTOR D5: BRIGHT ALABASTER MUSEUM GALLERY (#eceff4 Stone + Indigo Arch + Gold)
+// ============================================================================
+function renderD5(t) {
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#f4f6fa'); bg.addColorStop(1, '#dce3ee');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  const drawArch = (cx, cy, aw, ah, img, fill = '#13112e', rim = '#d97706') => {
+    ctx.save();
+    ctx.shadowColor = 'rgba(30,27,75,0.22)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 16;
+    ctx.fillStyle = fill;
+    ctx.beginPath(); ctx.arc(cx, cy - ah/2 + aw/2, aw/2, Math.PI, 0);
+    ctx.lineTo(cx + aw/2, cy + ah/2); ctx.lineTo(cx - aw/2, cy + ah/2); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.clip();
+    if (img) {
+      const sc = Math.max(aw / img.width, ah / img.height) * 0.92;
+      ctx.drawImage(img, cx - img.width*sc/2, cy - img.height*sc/2, img.width*sc, img.height*sc);
+    }
+    ctx.restore();
+    ctx.strokeStyle = rim; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(cx, cy - ah/2 + aw/2, aw/2, Math.PI, 0);
+    ctx.lineTo(cx + aw/2, cy + ah/2); ctx.lineTo(cx - aw/2, cy + ah/2); ctx.closePath(); ctx.stroke();
+  };
+
+  if (t < 3.924) {
+    // Long sweeping architectural cast shadow rotating across bright stone gallery!
+    ctx.save(); ctx.fillStyle = 'rgba(30,27,75,0.08)';
+    ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W*0.35 + Math.sin(t)*140, 0); ctx.lineTo(W*0.65 + Math.sin(t)*140, 0); ctx.lineTo(W*0.45, H); ctx.closePath(); ctx.fill(); ctx.restore();
+    drawArch(W*0.72, 480, 480, 620, t < 2.107 ? RAW_L : RAW_C);
+    fitTxt(`EXHIBITION NO.${EP.archiveNo}`, 120, 220, 680, 26, SANS, 700, '#64748b', 'left');
+    fitTxt(t < 2.107 ? EP.coverLeftTag : EP.drop1Cold, 114, 380, 780, 124, SERIF, 900, '#1e1b4b', 'left');
+    ctx.fillStyle = '#d97706'; ctx.fillRect(120, 480, 240, 6);
+    fitTxt(t < 2.107 ? EP.coverLeftSub : EP.shortTitle, 120, 560, 760, 40, SANS, 800, '#b45309', 'left');
+    drawSubThemed(t < 2.107 ? EP.hookS01 : EP.hookS02, 'light_stone');
+  } else if (t < 7.558) {
+    const p = (t - 3.924) / (7.558 - 3.924);
+    drawArch(W/2, 470, lerp(360, 520, snap(p*2)), 640, RAW_C);
+    fitTxt(EP.lawCn, W/2, 110, 1400, 108, SERIF, 900, '#1e1b4b', 'center');
+    fitTxt(EP.lawEn, W/2, 875, 1200, 32, SANS, 800, '#b45309', 'center');
+    fitTxt(EP.shortTitle, W/2, 950, 1400, 40, SERIF, 800, '#334155', 'center');
+  } else if (t < 15.08) {
+    const seg = Math.floor((t - 7.558) / 1.88);
+    const sub = [EP.scene05, EP.scene06, EP.scene07, EP.scene08][Math.min(3, seg)];
+    // Monumental marble pillars rising rhythmically across bright stone floor!
+    for (let i = 0; i < 5; i++) {
+      const ph = 180 + ((i + seg) % 4) * 140;
+      ctx.fillStyle = i === seg ? '#1e1b4b' : '#cbd5e1';
+      ctx.fillRect(140 + i * 165, 860 - ph, 110, ph);
+    }
+    drawArch(W*0.74, 475, 450, 600, seg < 2 ? RAW_L : RAW_C);
+    fitTxt(seg === 0 ? EP.citation : EP.abLeftTitle, 140, 200, 820, seg === 0 ? 30 : 96, SERIF, 900, '#1e1b4b', 'left');
+    drawSubThemed(sub, 'light_stone');
+  } else if (t < 19.156) {
+    const p2 = t >= 17.340;
+    const lp = p2 ? (t - 17.340)/1.816 : (t - 15.205)/2.135;
+    if (!p2) {
+      ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 0, W, H);
+      fitTxt(EP.drop1Cold, W/2, H/2, 1680, lerp(115, 185, snap(lp*2)), SERIF, 900, '#f8fafc', 'center');
+    } else {
+      ctx.fillStyle = '#f4f6fa'; ctx.fillRect(0, 0, W, H);
+      drawArch(W/2, H/2, 520, 620, RAW_C, '#13112e', '#d97706');
+      fitTxt(EP.drop1GoldA, W/2, 120, 1600, 118, SERIF, 900, '#1e1b4b', 'center');
+      fitTxt(EP.drop1GoldB, W/2, 935, 1600, 134, SERIF, 900, '#b45309', 'center');
+    }
+  } else if (t < 33.55) {
+    const seg = Math.floor((t - 19.156) / 2.4);
+    const subs = [EP.scene11, EP.scene12, EP.scene13, EP.scene14, EP.scene15, EP.scene16];
+    const warm = t >= 24.271;
+    // Rotating golden sundial ring on alabaster wall
+    ctx.strokeStyle = warm ? '#d97706' : '#475569'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(W/2, 480, 360, 0, Math.PI*2); ctx.stroke();
+    drawArch(W/2, 480, 440, 580, warm ? RAW_R : RAW_L, warm ? '#271506' : '#13112e', warm ? '#f59e0b' : '#64748b');
+    fitTxt(warm ? EP.coverRightTag : EP.coverLeftTag, 120, 470, 560, 74, SERIF, 900, warm ? '#b45309' : '#1e1b4b', 'left');
+    fitTxt(warm ? EP.coverRightSub : EP.coverLeftSub, W - 120, 470, 560, 34, SANS, 700, '#475569', 'right');
+    drawSubThemed(subs[Math.min(5, seg)], 'light_stone');
+  } else if (t < 37.349) {
+    const p = (t - 33.685) / (37.349 - 33.685);
+    // Radiant golden skylight pouring down through grand gallery!
+    const sky = ctx.createRadialGradient(W/2, 160, 40, W/2, 440, 960);
+    sky.addColorStop(0,'#fef3c7'); sky.addColorStop(0.5,'#f59e0b'); sky.addColorStop(1,'#eceff4');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    drawArch(W/2, 540, 520, 640, RAW_C, '#13112e', '#b45309');
+    fitTxt(EP.drop2A, W/2, 120, 1600, 108, SERIF, 900, '#1e1b4b', 'center');
+    fitTxt(EP.drop2B, W/2, 945, 1700, lerp(128, 176, snap(p*2.2)), SERIF, 900, '#1e1b4b', 'center');
+  } else if (t < 43.50) {
+    const h2 = t >= 42.458;
+    drawArch(W*0.28, 520, 440, 560, RAW_L, '#1e293b', '#64748b');
+    fitTxt(EP.abLeftTitle, W*0.28, 165, 680, 66, SERIF, 900, '#475569', 'center');
+    if (h2 || t < 40.635) {
+      drawArch(W*0.72, 520, 440, 560, RAW_R, '#13112e', '#d97706');
+      fitTxt(EP.abRightTitle, W*0.72, 165, 680, 66, SERIF, 900, '#b45309', 'center');
+    }
+    drawSubThemed(`${EP.payoffLeftTop}  →  ${EP.payoffRightTop}`, 'light_stone');
+  } else {
+    const p = (t - 43.50) / 4.50;
+    ctx.fillStyle = '#f4f6fa'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#d97706'; ctx.fillRect(W/2 - 180, 310, 360, 5);
+    fitTxt(EP.epigram1, W/2, 460, 1640, 60, SERIF, 900, '#1e1b4b', 'center');
+    if (p > 0.16) fitTxt(EP.epigram2, W/2, 585, 1640, 68, SERIF, 900, '#b45309', 'center');
+    fitTxt(`MUSEUM EDITION · ${EP.lawCn}`, W/2, 780, 1000, 28, SANS, 700, '#64748b', 'center');
+  }
+}
+
+window.renderAtFrameV24 = function(frameIdx) {
+  if (!EP) return;
+  const t = frameIdx / FPS;
+
+  // 120ms Dramatic Breath Blackout right before Drop 1 (15.221s) & Climax Drop 2 (33.698s)!
+  if ((t >= 15.08 && t < 15.205) || (t >= 33.55 && t < 33.685)) {
+    ctx.fillStyle = (DIR === 'D2' || DIR === 'D5') ? '#141210' : '#000000';
+    ctx.fillRect(0, 0, W, H); return;
+  }
+
+  const k = getKick(t);
+  ctx.save();
+  ctx.translate(W/2 + k.rx, H/2 + k.ry); ctx.scale(1 + k.zoom, 1 + k.zoom); ctx.translate(-W/2, -H/2);
+
+  if (DIR === 'D1') renderD1(t);
+  else if (DIR === 'D2') renderD2(t);
+  else if (DIR === 'D3') renderD3(t);
+  else if (DIR === 'D4') renderD4(t);
+  else renderD5(t);
+
+  ctx.restore();
+  if (k.flash > 0.01) {
+    ctx.save(); ctx.globalAlpha = k.flash * ((DIR === 'D2' || DIR === 'D5') ? 0.35 : 0.72);
+    ctx.fillStyle = (DIR === 'D2') ? '#d9381e' : '#fff5dc';
+    ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+};
+</script>
+</body>
+</html>

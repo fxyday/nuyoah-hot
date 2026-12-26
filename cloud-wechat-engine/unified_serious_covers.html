@@ -189,6 +189,22 @@ window.renderUnifiedSeriousCover = async function(cfg, mode) {
     const fY = midY + (is3x4 ? 235 : 195);
     drawSilhouette(W/2 - 195, fY, is3x4 ? 220 : 200, '#7dd3fc', 'reach', false);
     drawSilhouette(W/2 + 195, fY, is3x4 ? 225 : 205, '#ffe8a3', 'open_arms', true);
+  } else if (cfg.sceneId === 'ep08_low_cost_love') {
+    // Route A: Cold digital red-packet card left + Warm glowing roasted chestnut bag center + Golden memory locket right!
+    drawFeatheredProp(imgL, is3x4 ? 195 : 235, midY + 45, is3x4 ? 335 : 375, 'rgba(56,189,248,0.45)', -0.05);
+    drawFeatheredProp(imgR, is3x4 ? 885 : 1205, midY + 45, is3x4 ? 340 : 380, 'rgba(255,205,85,0.58)', 0.04);
+    drawFeatheredProp(imgC, W/2, midY - 12, is3x4 ? 460 : 445, 'rgba(255,190,65,0.68)', 0);
+    const fY = midY + (is3x4 ? 235 : 195);
+    drawSilhouette(W/2 - 195, fY, is3x4 ? 220 : 200, '#7dd3fc', 'phone', false);
+    drawSilhouette(W/2 + 195, fY, is3x4 ? 225 : 205, '#ffe8a3', 'open_arms', true);
+  } else if (cfg.sceneId === 'ep09_grievance_ledger') {
+    // Route B: Spilled crystal glass cup left + Glowing cracked obsidian ledger center + Kintsugi gold ceramic heart right!
+    drawFeatheredProp(imgL, is3x4 ? 195 : 235, midY + 45, is3x4 ? 335 : 375, 'rgba(56,189,248,0.45)', -0.05);
+    drawFeatheredProp(imgR, is3x4 ? 885 : 1205, midY + 45, is3x4 ? 340 : 380, 'rgba(255,195,70,0.58)', 0.03);
+    drawFeatheredProp(imgC, W/2, midY - 12, is3x4 ? 465 : 450, 'rgba(255,110,60,0.62)', 0);
+    const fY = midY + (is3x4 ? 235 : 195);
+    drawSilhouette(W/2 - 195, fY, is3x4 ? 220 : 200, '#ff6b57', 'stand', false);
+    drawSilhouette(W/2 + 195, fY, is3x4 ? 225 : 205, '#ffd166', 'reach', true);
   } else {
     // Universal bespoke fallback so ANY future episode always displays its 3 bespoke 8K C4D hero props!
     drawFeatheredProp(imgL, is3x4 ? 195 : 235, midY + 45, is3x4 ? 335 : 375, 'rgba(239,68,68,0.46)', -0.04);

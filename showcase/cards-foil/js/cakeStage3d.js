@@ -51,9 +51,13 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   // Graceful 2D fallback if browser (e.g. Edge with GPU disabled) blocks WebGL context
   if (!renderer) {
     let lit2d = state.initialLit;
+    const getRenderSrc = () => {
+      const m = String(state.cakeId || '').match(/^c(\d{2})/);
+      return `./renders/cake-${m ? m[1] : '01'}.png`;
+    };
     const render2d = () => {
       const cakeObj = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];
-      const imgSrc = `./renders/${cakeObj.id}.png`;
+      const imgSrc = getRenderSrc();
       container.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;">
         <img src="${imgSrc}" alt="${cakeObj.name || '3D蛋糕'}" style="max-width:86%;max-height:86%;object-fit:contain;filter:${lit2d ? 'drop-shadow(0 0 22px rgba(240,185,84,0.45))' : 'none'};" />
       </div>`;
@@ -71,8 +75,7 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       isLit() { return lit2d; },
       setPaused() {},
       snapshotDataUrl() {
-        const cakeObj = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];
-        return `./renders/${cakeObj.id}.png`;
+        return getRenderSrc();
       }
     };
   }
@@ -82,7 +85,7 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = state.isDark ? 1.10 : 1.04;
+  renderer.toneMappingExposure = state.isDark ? 1.10 : 1.09;
 
   container.innerHTML = '';
   container.appendChild(renderer.domElement);
@@ -91,25 +94,32 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   renderer.domElement.style.height = '100%';
   renderer.domElement.style.touchAction = 'pan-y';
 
-  // Softbox studio reflections (glossy glaze/fruit highlights without washing out cream)
+  // Balanced dark & soft-daylight PMREM reflections (keeps cream sculpted, never overexposed!)
+  let darkEnvTex = null;
+  let lightEnvTex = null;
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x231E1A);
-    const sb1 = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.2), new THREE.MeshBasicMaterial({ color: 0xFFF3DD, side: THREE.DoubleSide }));
-    sb1.position.set(-4.6, 5.0, 3.8); sb1.lookAt(0, 0, 0); envScene.add(sb1);
-    const sb2 = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.0), new THREE.MeshBasicMaterial({ color: 0xFFE8C2, side: THREE.DoubleSide }));
-    sb2.position.set(4.8, 3.6, 2.2); sb2.lookAt(0, 0, 0); envScene.add(sb2);
-    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
-    scene.environmentIntensity = 0.50;
+    const makeEnv = (bgHex, boxColors) => {
+      const es = new THREE.Scene();
+      es.background = new THREE.Color(bgHex);
+      const b1 = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.2), new THREE.MeshBasicMaterial({ color: boxColors[0], side: THREE.DoubleSide }));
+      b1.position.set(-4.6, 5.0, 3.8); b1.lookAt(0, 0, 0); es.add(b1);
+      const b2 = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 3.2), new THREE.MeshBasicMaterial({ color: boxColors[1], side: THREE.DoubleSide }));
+      b2.position.set(4.8, 3.6, 2.2); b2.lookAt(0, 0, 0); es.add(b2);
+      return pmrem.fromScene(es, 0.04).texture;
+    };
+    darkEnvTex = makeEnv(0x231E1A, [0xFFF3DD, 0xFFE8C2]);
+    lightEnvTex = makeEnv(0xB8AFA2, [0xFFFBF2, 0xFFF2DC]);
+    scene.environment = state.isDark ? darkEnvTex : lightEnvTex;
+    scene.environmentIntensity = state.isDark ? 0.54 : 0.52;
     pmrem.dispose();
   } catch (_) {}
 
-  const hemi = new THREE.HemisphereLight(0xFFF2DA, 0x2C221A, 0.68);
+  const hemi = new THREE.HemisphereLight(0xFFF6E8, 0x2C221A, 0.72);
   scene.add(hemi);
 
   const keyLight = new THREE.DirectionalLight(0xFFEBD0, 1.60);
-  keyLight.position.set(-3.4, 5.6, 3.6);
+  keyLight.position.set(-3.2, 5.6, 3.8);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.camera.near = 1;
@@ -121,12 +131,21 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   keyLight.shadow.bias = -0.0004;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xF5C980, 0.68);
-  rimLight.position.set(3.8, 3.0, -2.2);
+  const frontFill = new THREE.DirectionalLight(0xFFFBF4, 0.28);
+  frontFill.position.set(0.8, 2.2, 4.6);
+  scene.add(frontFill);
+
+  // Dual symmetric outer-rim lights to cleanly illuminate the cake perimeter/border edge!
+  const rimLight = new THREE.DirectionalLight(0xFFF3DC, 0.72);
+  rimLight.position.set(4.2, 2.6, -2.6);
   scene.add(rimLight);
 
-  const candlePt = new THREE.PointLight(0xFFB85C, 1.80, 4.6, 1.8);
-  candlePt.position.set(0, 1.52, 0.16);
+  const rimLightL = new THREE.DirectionalLight(0xFFF3DC, 0.45);
+  rimLightL.position.set(-4.2, 2.5, -2.4);
+  scene.add(rimLightL);
+
+  const candlePt = new THREE.PointLight(0xFFC46B, 1.85, 5.4, 1.65);
+  candlePt.position.set(0, 1.56, 0.24);
   scene.add(candlePt);
 
   // Pure shadow-only invisible floor -> ZERO pedestal, ZERO plate, ZERO paper card!
@@ -137,17 +156,46 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   shadowFloor.receiveShadow = true;
   scene.add(shadowFloor);
 
+  let litGlowSmooth = state.initialLit ? 1 : 0;
+
   function applyLightingMode(isDark) {
     state.isDark = Boolean(isDark);
-    renderer.toneMappingExposure = state.isDark ? 1.10 : 1.04;
-    hemi.intensity = state.isDark ? 0.64 : 0.86;
-    hemi.groundColor.setHex(state.isDark ? 0x2A2018 : 0xD8CFC2);
-    keyLight.color.setHex(state.isDark ? 0xFFE5B4 : 0xFFF6E6);
-    keyLight.intensity = state.isDark ? 1.66 : 1.46;
-    rimLight.intensity = state.isDark ? 0.72 : 0.42;
-    candlePt.intensity = state.isDark ? 1.85 : 0.72;
+    if (darkEnvTex && lightEnvTex) {
+      scene.environment = state.isDark ? darkEnvTex : lightEnvTex;
+    }
+    hemi.color.setHex(state.isDark ? 0xFFF2DA : 0xFFFDF8);
+    hemi.groundColor.setHex(state.isDark ? 0x2A2018 : 0xDFD7CA);
+    keyLight.color.setHex(state.isDark ? 0xFFE5B4 : 0xFFF8EB);
+    rimLight.color.setHex(state.isDark ? 0xF5C980 : 0xFFFFFF);
+    rimLightL.color.setHex(state.isDark ? 0xF5C980 : 0xFFF8EC);
+    frontFill.color.setHex(state.isDark ? 0xFFEAD0 : 0xFFFDF8);
+    candlePt.color.setHex(state.isDark ? 0xFFBC60 : 0xFFCB75);
     shadowMat.opacity = state.isDark ? 0.44 : 0.0;
-    scene.environmentIntensity = state.isDark ? 0.54 : 0.44;
+    syncLitBrightness(litGlowSmooth, 0);
+  }
+
+  function syncLitBrightness(litAmt, tSec) {
+    const flicker = 0.95 + Math.sin(tSec * 9.5) * 0.05;
+    if (state.isDark) {
+      renderer.toneMappingExposure = 1.09 + litAmt * 0.08;
+      hemi.intensity = 0.64 + litAmt * 0.10;
+      keyLight.intensity = 1.60 + litAmt * 0.18;
+      frontFill.intensity = 0.22 + litAmt * 0.10;
+      rimLight.intensity = 0.72 + litAmt * 0.16;
+      rimLightL.intensity = 0.44 + litAmt * 0.14;
+      scene.environmentIntensity = 0.52 + litAmt * 0.08;
+      candlePt.intensity = 0.08 + litAmt * 1.95 * flicker;
+    } else {
+      // Gently brighter than original (1.09 -> 1.14 when lit) with crisp bright outer-rim edge contour!
+      renderer.toneMappingExposure = 1.09 + litAmt * 0.055;
+      hemi.intensity = 0.91 + litAmt * 0.08;
+      keyLight.intensity = 1.54 + litAmt * 0.14;
+      frontFill.intensity = 0.28 + litAmt * 0.09;
+      rimLight.intensity = 1.18 + litAmt * 0.22;
+      rimLightL.intensity = 1.04 + litAmt * 0.20;
+      scene.environmentIntensity = 0.52 + litAmt * 0.06;
+      candlePt.intensity = 0.08 + litAmt * 1.28 * flicker;
+    }
   }
   applyLightingMode(state.isDark);
 
@@ -278,10 +326,9 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
 
     if (candlesRig) {
       candlesRig.update(dt, elapsed);
-      const lit = candlesRig.isLit();
-      candlePt.intensity = lit
-        ? (state.isDark ? 1.85 : 0.72) * (0.94 + Math.sin(elapsed * 9.5) * 0.06)
-        : 0.08;
+      const targetLit = candlesRig.isLit() ? 1 : 0;
+      litGlowSmooth += (targetLit - litGlowSmooth) * Math.min(1, dt * 6.5);
+      syncLitBrightness(litGlowSmooth, elapsed);
     }
 
     const effDist = camera.aspect < 0.9 ? curDist * (0.95 / Math.max(0.65, camera.aspect)) : curDist;

@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Happy Birthday · 专属 9 页高定生日纪念长卷</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131110' stroke='%23E4BF76' stroke-width='2.5'/%3E%3Cpath d='M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z' fill='%23E4BF76'/%3E%3C/svg%3E" />
   <style>
@@ -405,14 +408,12 @@
     .pol-flip-tip { font-size: 9.5px; color: #8B6A42; font-weight: 600; }
     .pol-back {
       transform: rotateY(180deg); padding: 18px 16px;
-      background:
-        repeating-linear-gradient(180deg, transparent 0 25px, rgba(138, 112, 78, 0.15) 25px 26px),
-        linear-gradient(155deg, #F4ECE0 0%, #E6DAC4 100%);
+      background: linear-gradient(155deg, #F6EFE2 0%, #ECE1CE 100%);
       display: flex; flex-direction: column; justify-content: space-between; text-align: left;
     }
     .pol-back-kicker {
       font-family: "Courier New", Georgia, serif; font-size: 9.5px; letter-spacing: 1.6px;
-      color: #8E693B; border-bottom: 1px dashed rgba(138, 112, 78, 0.35); padding-bottom: 6px;
+      color: #8E693B; padding-bottom: 6px;
     }
     .pol-back-note {
       font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
@@ -764,17 +765,94 @@
       display: none; white-space: nowrap; backdrop-filter: blur(10px);
     }
     .toast.show { display: block; }
+
+    /* In-App Mail / WebView Browser-Escape Overlay */
+    .browser-gate {
+      position: fixed; inset: 0; z-index: 260;
+      background: rgba(14, 12, 10, 0.94); color: #F7EFE2;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px 24px; text-align: center; backdrop-filter: blur(14px);
+    }
+    .browser-gate.show { display: flex; }
+    .browser-gate-arrow {
+      position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 20px;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+      color: #E4BF76; font-size: 12px; letter-spacing: 0.8px;
+      animation: arrowBounce 1.5s ease-in-out infinite;
+    }
+    @keyframes arrowBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .browser-gate-card {
+      width: 100%; max-width: 340px; padding: 26px 22px; border-radius: 20px;
+      background: rgba(34, 29, 25, 0.92); border: 1px solid rgba(228, 191, 118, 0.34);
+    }
+    .browser-gate-card h3 { font-size: 18px; font-weight: 600; color: #F7EFE2; margin-bottom: 10px; letter-spacing: 1px; }
+    .browser-gate-card p { font-size: 13px; color: #C5B9AA; line-height: 1.75; margin-bottom: 18px; }
+    .browser-gate-btn {
+      display: block; width: 100%; padding: 13px 16px; border-radius: 12px; border: none;
+      font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none;
+      margin-bottom: 10px; text-align: center;
+    }
+    .browser-gate-btn.primary { background: #E4BF76; color: #191410; }
+    .browser-gate-btn.secondary { background: rgba(255,248,236,0.09); color: #F4E9D6; border: 1px solid rgba(228,191,118,0.28); }
+    .browser-gate-skip {
+      margin-top: 8px; background: none; border: none; color: #8F8376; font-size: 12px;
+      cursor: pointer; text-decoration: underline;
+    }
+
+    /* Full-Screen Long-Press Poster Save Modal (100% Reliable on iPhone / Android / Mail / WeChat!) */
+    .poster-save-modal {
+      position: fixed; inset: 0; z-index: 250;
+      background: rgba(12, 10, 9, 0.92); backdrop-filter: blur(12px);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 18px calc(22px + env(safe-area-inset-bottom, 0px));
+    }
+    .poster-save-modal.show { display: flex; }
+    .poster-save-img {
+      max-width: min(330px, 84vw); max-height: 68dvh; width: auto; height: auto;
+      border-radius: 10px; border: 1px solid rgba(228,191,118,0.38);
+      -webkit-touch-callout: default; user-select: auto;
+    }
+    .poster-save-tip {
+      margin-top: 14px; font-size: 13px; color: #E4BF76; letter-spacing: 0.8px; text-align: center;
+    }
+    .poster-save-actions {
+      display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; justify-content: center;
+    }
   </style>
 </head>
 <body>
+  <!-- In-App Mail / WebView Escape Gate -->
+  <div class="browser-gate" id="browserJumpOverlay">
+    <div class="browser-gate-arrow">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4BF76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
+      <span>点右上角 ··· 在浏览器打开</span>
+    </div>
+    <div class="browser-gate-card">
+      <h3>🎂 请在系统浏览器中打开</h3>
+      <p>当前处于邮箱或应用内置页面，系统会限制<b>麦克风吹蜡烛</b>与<b>保存高清票根</b>。跳转系统浏览器即可获得完整 3D 仪式感！</p>
+      <a class="browser-gate-btn primary" id="openSysBrowserBtn" href="#">✨ 一键跳转系统浏览器打开</a>
+      <button type="button" class="browser-gate-btn secondary" id="copyBrowserUrlBtn">📋 复制链接（去浏览器粘贴）</button>
+      <button type="button" class="browser-gate-skip" id="dismissBrowserGateBtn">仍在此页面继续浏览</button>
+    </div>
+  </div>
+
+  <!-- Long-Press Save High-Res Ticket Modal -->
+  <div class="poster-save-modal" id="posterSaveModal">
+    <img class="poster-save-img" id="posterSaveImg" alt="专属高清生日纪念票根" />
+    <div class="poster-save-tip">✨ 长按上方高清电影票根，即可直接保存到手机相册</div>
+    <div class="poster-save-actions">
+      <button type="button" class="lux-btn" id="posterDirectDlBtn" style="padding:9px 18px;font-size:12px;">📥 直接下载原图</button>
+      <button type="button" class="lux-btn" id="posterSaveCloseBtn" style="padding:9px 18px;font-size:12px;background:transparent;">关闭返回</button>
+    </div>
+  </div>
   <button type="button" class="music-fab" id="musicFab" title="播放/暂停背景音乐">
     <span class="bars"><i></i><i></i><i></i></span>
     <span id="musicFabLabel">轻点播音乐</span>
   </button>
 
   <div class="scroll-deck" id="scrollDeck">
-    <!-- ==================== PAGE 01: 生日前零点封存倒计时锁页（到点后自动移除） ==================== -->
-    <section class="chapter in-view" id="p1" data-page="1">
+    <!-- ==================== PAGE 01: 生日前零点封存倒计时锁页（默认隐藏防闪屏，仅零点前解封锁时显示） ==================== -->
+    <section class="chapter locked-hide" id="p1" data-page="1">
       <div class="ambient-halo"></div>
       <div class="chapter-inner">
         <div class="chap-kicker reveal" id="p1Kicker">BIRTHDAY COUNTDOWN</div>
@@ -1286,21 +1364,21 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=124';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=124';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=124';
-    import { mountScratchCard } from './js/scratchCard.js?v=124';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=124';
-    import { createBlowDetector } from './js/blowDetector.js?v=124';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=125';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=125';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=125';
+    import { mountScratchCard } from './js/scratchCard.js?v=125';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=125';
+    import { createBlowDetector } from './js/blowDetector.js?v=125';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=124';
+    } from './js/musicBox.js?v=125';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=124';
+    } from './js/cardAuth.js?v=125';
 
     const qs = new URLSearchParams(location.search);
     const isPreviewMode = qs.get('preview') === '1';
@@ -1712,6 +1790,60 @@
       syncMusicBtn();
     }
 
+    // ---- In-App Mail / WebView Detection & System Browser Escape Gate ----
+    function isInAppMailOrWebView() {
+      if (isPreviewMode) return false;
+      const ua = navigator.userAgent || '';
+      const isMailOrSocial = /QQMail|MailMaster|NetEaseMail|163Mail|Coremail|Alimail|Foxmail|Gmail|MicroMessenger|QQ\/|DingTalk|Weibo|XiaoHongShu|BytedanceWebview|Toutiao/i.test(ua);
+      const isAndroidWv = /Android/i.test(ua) && /;\s*wv\)|Version\/[\d.]+.*Chrome\//i.test(ua);
+      const isIosEmbedded = /(iPhone|iPad|iPod)/i.test(ua) && !/Safari\//i.test(ua);
+      return isMailOrSocial || isAndroidWv || isIosEmbedded;
+    }
+
+    (function setupBrowserJumpGate() {
+      if (!isInAppMailOrWebView()) return;
+      const overlay = document.getElementById('browserJumpOverlay');
+      const jumpBtn = document.getElementById('openSysBrowserBtn');
+      const copyBtn = document.getElementById('copyBrowserUrlBtn');
+      const skipBtn = document.getElementById('dismissBrowserGateBtn');
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const curUrl = location.href;
+      const cleanNoProto = curUrl.replace(/^https?:\/\//i, '');
+      const intentUrl = `intent://${cleanNoProto}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
+
+      if (isAndroid) {
+        jumpBtn.href = intentUrl;
+        jumpBtn.style.display = 'block';
+        // Attempt gentle automatic Android system-browser handoff on first open from mail apps
+        if (/QQMail|MailMaster|NetEaseMail|163Mail|Coremail|Alimail|Foxmail|Gmail/i.test(ua)) {
+          setTimeout(() => {
+            try { location.href = intentUrl; } catch (_) {}
+          }, 180);
+        }
+      } else {
+        // iOS cannot force Safari via intent://; guide user cleanly to tap top-right Safari icon or copy URL
+        jumpBtn.style.display = 'none';
+      }
+
+      overlay.classList.add('show');
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(curUrl);
+          showToast('已复制链接，去手机浏览器粘贴打开即可');
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = curUrl;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('已复制链接，去手机浏览器粘贴打开即可');
+        }
+      });
+      skipBtn.addEventListener('click', () => overlay.classList.remove('show'));
+    })();
+
     // ---- Page 3: Ultra-Detailed Retro Camera Click-by-Click Sequential Dispensing + Vintage Film Polaroids ----
     let photoList = [];
     let printedCount = 0;
@@ -1719,6 +1851,26 @@
     let polSlides = [];
     let polDotBtns = [];
     let isShooting = false;
+    const preloadedPhotoCache = new Map();
+
+    function preloadPhotoUrl(src) {
+      if (!src) return Promise.resolve();
+      if (preloadedPhotoCache.has(src)) return preloadedPhotoCache.get(src);
+      const p = new Promise((resolve) => {
+        const im = new Image();
+        im.decoding = 'async';
+        const done = () => resolve();
+        im.onload = () => {
+          if (typeof im.decode === 'function') im.decode().then(done).catch(done);
+          else done();
+        };
+        im.onerror = done;
+        im.src = src;
+        setTimeout(done, 480);
+      });
+      preloadedPhotoCache.set(src, p);
+      return p;
+    }
 
     const camWrap = document.getElementById('retroCamBtn');
     const camChute = document.getElementById('camChute');
@@ -1807,7 +1959,7 @@
       setTimeout(() => slide.classList.remove('landed'), 620);
     }
 
-    function shootNextPolaroid() {
+    async function shootNextPolaroid() {
       if (isShooting || !photoList.length) return;
       if (printedCount >= photoList.length) {
         // Already printed all photos: gently cycle focus or let user tap Reset to shoot again
@@ -1820,6 +1972,11 @@
       const nextIdx = printedCount;
       const item = photoList[nextIdx];
 
+      // 0. Clear previous bitmap immediately & ensure target photo is decoded so Photo 1 NEVER ghosts on Photo 2!
+      ejectImg.style.opacity = '0';
+      ejectImg.removeAttribute('src');
+      await preloadPhotoUrl(item.img);
+
       // 1. Snap mechanical 7-blade iris + flash crimson LED + xenon burst + "咔嚓！滋——" SFX!
       playCameraShutterSfx();
       camWrap.classList.add('snapping');
@@ -1831,6 +1988,7 @@
 
       // 2. Slowly slide photo OUT from inside the camera's bottom slot while chemically developing!
       ejectImg.src = item.img;
+      ejectImg.style.opacity = '1';
       ejectDate.textContent = item.date || `FILM 0${nextIdx + 1}`;
       ejectSheet.classList.remove('sliding', 'developed');
       camChute.classList.add('active');
@@ -1844,6 +2002,8 @@
         appendDispensedPhotoToTray(item, nextIdx);
         camChute.classList.remove('active');
         ejectSheet.classList.remove('sliding', 'developed');
+        ejectImg.style.opacity = '0';
+        ejectImg.removeAttribute('src');
         updateCameraHud();
         isShooting = false;
       }, 1250);
@@ -1851,6 +2011,7 @@
 
     function renderPolaroids() {
       photoList = (state.photos && state.photos.length ? state.photos : DEFAULT_PHOTOS).slice(0, 6);
+      photoList.forEach(p => preloadPhotoUrl(p.img));
       printedCount = 0;
       activePolIdx = -1;
       isShooting = false;
@@ -2061,8 +2222,7 @@
 
     // ---- Real-time 3D Flip-Clock Countdown + Optional Midnight Lock ----
     // ---- Strict Pre-Birthday Midnight Lock Gate + Automatic Dynamic Chapter Renumbering ----
-    const serverNow = isPreviewMode ? Date.now() : await getVerifiedNowMs();
-    const clockOffset = serverNow - Date.now();
+    let clockOffset = 0;
     let prevClock = { d: '', h: '', m: '', s: '' };
     let wasLockedBeforeMidnight = null;
     const chapters = [...document.querySelectorAll('.chapter')];
@@ -2186,6 +2346,15 @@
     hydrateAll();
     updateCountdown();
     setInterval(updateCountdown, 1000);
+    if (!isPreviewMode) {
+      getVerifiedNowMs().then((serverNow) => {
+        clockOffset = serverNow - Date.now();
+        updateCountdown();
+      }).catch(() => {});
+    }
+    window.addEventListener('pageshow', () => {
+      updateCountdown();
+    });
 
     // ---- Strict Full-Page Navigation + IntersectionObserver (NO right-side dots!) ----
 
@@ -2369,13 +2538,46 @@
       document.getElementById('p7ProgressText').textContent = '指尖滑动刮开涂层';
     });
 
+    const posterSaveModal = document.getElementById('posterSaveModal');
+    const posterSaveImg = document.getElementById('posterSaveImg');
+    let latestSavedPoster = null;
+
     document.getElementById('savePosterBtn').addEventListener('click', async () => {
       const res = await refreshPoster();
-      const a = document.createElement('a');
-      a.href = res.dataUrl;
-      a.download = `birthday-ticket-${res.serialNo}.png`;
-      a.click();
-      showToast(`已生成并保存专属高清电影票根 · ${res.serialNo}`);
+      latestSavedPoster = res;
+      posterSaveImg.src = res.dataUrl;
+      const isTouchMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || isInAppMailOrWebView();
+      if (isTouchMobile) {
+        // Mobile / WebView: ALWAYS show long-press high-res image modal so saving NEVER fails!
+        posterSaveModal.classList.add('show');
+      } else {
+        const a = document.createElement('a');
+        a.href = res.dataUrl;
+        a.download = `birthday-ticket-${res.serialNo}.png`;
+        a.click();
+        showToast(`已生成并保存专属高清电影票根 · ${res.serialNo}`);
+      }
+    });
+
+    document.getElementById('posterDirectDlBtn').addEventListener('click', () => {
+      if (!latestSavedPoster) return;
+      try {
+        const a = document.createElement('a');
+        a.href = latestSavedPoster.dataUrl;
+        a.download = `birthday-ticket-${latestSavedPoster.serialNo}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('若未自动下载，请直接长按上方图片保存到相册');
+      } catch (_) {
+        showToast('请直接长按上方高清图片保存到手机相册');
+      }
+    });
+    document.getElementById('posterSaveCloseBtn').addEventListener('click', () => {
+      posterSaveModal.classList.remove('show');
+    });
+    posterSaveModal.addEventListener('click', (e) => {
+      if (e.target === posterSaveModal) posterSaveModal.classList.remove('show');
     });
 
     window.addEventListener('message', (e) => {

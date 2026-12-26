@@ -157,15 +157,15 @@ function buildBirthdayEmailHtml({ toLine, title, subtitle, sendNote, sign, birth
               <table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:0 auto 22px;">
                 <tr>
                   <td align="center" bgcolor="#1F1A16" style="border-radius:999px;border:1px solid #C8A15A;">
-                    <a href="${safeUrl}" target="_blank" style="display:inline-block;padding:13px 32px;font-size:14px;font-weight:600;letter-spacing:1.8px;color:#F6E5BE;text-decoration:none;">
-                      🎂 开启我的生日惊喜 ✨
+                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 32px;font-size:14px;font-weight:600;letter-spacing:1.8px;color:#F6E5BE;text-decoration:none;">
+                      🎂 在浏览器中开启生日惊喜 ✨
                     </a>
                   </td>
                 </tr>
               </table>
-              <div style="font-size:11.5px;color:#8D7E6E;line-height:1.7;">
-                若按钮无法点击，请复制下方专属链接在浏览器中打开：<br/>
-                <a href="${safeUrl}" target="_blank" style="color:#9E7840;word-break:break-all;text-decoration:underline;">${safeUrl}</a>
+              <div style="font-size:11.5px;color:#8D7E6E;line-height:1.75;">
+                💡 为支持吹蜡烛与保存高清纪念票根，请使用系统浏览器打开（或点击右上角「在浏览器中打开」）：<br/>
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:#9E7840;word-break:break-all;text-decoration:underline;">${safeUrl}</a>
               </div>
             </td>
           </tr>
@@ -346,7 +346,7 @@ export async function onRequestGet(context) {
     if (!c) return jsonResp({ ok: false }, 404);
     const raw = await store.get(`card:${c}`);
     if (!raw) return jsonResp({ ok: false }, 404);
-    return jsonResp({ ok: true, payload: JSON.parse(raw) }, 200, { 'Cache-Control': 'public, max-age=30, stale-while-revalidate=120' });
+    return jsonResp({ ok: true, payload: JSON.parse(raw) }, 200, { 'Cache-Control': 'no-store, no-cache, must-revalidate' });
   } catch (e) {
     return jsonResp({ ok: false, error: String(e?.message || 'get_error') }, 500);
   }

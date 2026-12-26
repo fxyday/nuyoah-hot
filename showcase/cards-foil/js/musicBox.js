@@ -61,6 +61,9 @@ let playing = false;
 let stopTimer = null;
 let fadeInterval = null;
 let customAudioEl = null;
+let melodyMasterGain = null;
+let activeMelodyOscs = [];
+let melodySessionId = 0;
 
 function ensureCtx() {
   if (!audioCtx) {
@@ -73,7 +76,7 @@ function ensureCtx() {
   return audioCtx;
 }
 
-function playTone(ctx, freq, startTime, dur, wave = 'sine', gainVal = 0.14) {
+function playTone(ctx, freq, startTime, dur, wave = 'sine', gainVal = 0.14, destNode = null, trackList = null) {
   const osc = ctx.createOscillator();
   const over = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -92,16 +95,18 @@ function playTone(ctx, freq, startTime, dur, wave = 'sine', gainVal = 0.14) {
   osc.connect(gain);
   over.connect(overGain);
   overGain.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(destNode || ctx.destination);
 
   osc.start(startTime);
   over.start(startTime);
   osc.stop(startTime + dur * 1.5);
   over.stop(startTime + dur * 1.5);
+  if (trackList) trackList.push(osc, over);
 }
 
 export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
   stopMelody();
+  const mySession = ++melodySessionId;
   const loop = Boolean(opts.loop);
   const fadeInMs = Number(opts.fadeInMs || 0);
 
@@ -113,6 +118,7 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
       customAudioEl = a;
       playing = true;
       a.addEventListener('ended', () => {
+        if (mySession !== melodySessionId) return;
         if (!loop) {
           playing = false;
           customAudioEl = null;
@@ -120,6 +126,7 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
         }
       });
       a.addEventListener('error', () => {
+        if (mySession !== melodySessionId) return;
         playing = false;
         customAudioEl = null;
         playMelody('birthday', onEnd, '', opts);
@@ -130,13 +137,14 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
         let cur = 0;
         fadeInterval = setInterval(() => {
           cur++;
-          if (!customAudioEl) { clearInterval(fadeInterval); return; }
+          if (mySession !== melodySessionId || !customAudioEl) { clearInterval(fadeInterval); return; }
           customAudioEl.volume = Math.min(0.85, 0.04 + (0.81 * cur) / steps);
           if (cur >= steps) clearInterval(fadeInterval);
         }, Math.max(30, Math.round(fadeInMs / steps)));
       }
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
+          if (mySession !== melodySessionId) return;
           playing = false;
           customAudioEl = null;
           onEnd?.();
@@ -151,35 +159,76 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
   if (!ctx) return;
   const m = MELODIES[key] || MELODIES.birthday;
   playing = true;
-  let t = ctx.currentTime + 0.05;
-  const beat = m.tempo / 1000;
-  m.seq.forEach(([n, b], idx) => {
-    const f = NOTES[n];
-    const fadeFactor = fadeInMs > 0 ? Math.min(1, 0.35 + (idx / 6) * 0.65) : 1;
-    if (f) playTone(ctx, f, t, b * beat, m.wave, 0.13 * fadeFactor);
-    t += b * beat;
-  });
-  const totalMs = (t - ctx.currentTime) * 1000 + 250;
-  stopTimer = setTimeout(() => {
-    if (playing && loop) {
-      playMelody(key, onEnd, '', { loop: true, fadeInMs: 0 });
-    } else {
-      playing = false;
-      onEnd?.();
-    }
-  }, totalMs);
+
+  const scheduleNotes = () => {
+    if (mySession !== melodySessionId || !playing) return;
+    // Create an isolated master gain for THIS session so stopMelody() kills it 100% instantly!
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(1, ctx.currentTime);
+    master.connect(ctx.destination);
+    melodyMasterGain = master;
+    const oscs = [];
+    activeMelodyOscs = oscs;
+
+    let t = ctx.currentTime + 0.05;
+    const beat = m.tempo / 1000;
+    m.seq.forEach(([n, b], idx) => {
+      const f = NOTES[n];
+      const fadeFactor = fadeInMs > 0 ? Math.min(1, 0.35 + (idx / 6) * 0.65) : 1;
+      if (f) playTone(ctx, f, t, b * beat, m.wave, 0.13 * fadeFactor, master, oscs);
+      t += b * beat;
+    });
+    const totalMs = Math.max(400, (t - ctx.currentTime) * 1000 + 280);
+    stopTimer = setTimeout(() => {
+      if (mySession !== melodySessionId) return;
+      if (playing && loop) {
+        playMelody(key, onEnd, '', { loop: true, fadeInMs: 0 });
+      } else {
+        playing = false;
+        onEnd?.();
+      }
+    }, totalMs);
+  };
+
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(scheduleNotes).catch(() => {
+      if (mySession === melodySessionId) {
+        playing = false;
+        onEnd?.();
+      }
+    });
+  } else {
+    scheduleNotes();
+  }
 }
 
 export function stopMelody() {
+  melodySessionId += 1;
   playing = false;
   if (stopTimer) clearTimeout(stopTimer);
   stopTimer = null;
   if (fadeInterval) clearInterval(fadeInterval);
   fadeInterval = null;
+  if (melodyMasterGain) {
+    try {
+      const now = audioCtx ? audioCtx.currentTime : 0;
+      melodyMasterGain.gain.cancelScheduledValues(now);
+      melodyMasterGain.gain.setValueAtTime(0.0001, now);
+      melodyMasterGain.disconnect();
+    } catch (_) {}
+    melodyMasterGain = null;
+  }
+  if (activeMelodyOscs.length) {
+    for (const o of activeMelodyOscs) {
+      try { o.stop(); o.disconnect(); } catch (_) {}
+    }
+    activeMelodyOscs = [];
+  }
   if (customAudioEl) {
     try {
       customAudioEl.pause();
       customAudioEl.currentTime = 0;
+      customAudioEl.src = '';
     } catch (_) {}
     customAudioEl = null;
   }

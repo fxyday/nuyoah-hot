@@ -691,7 +691,14 @@ function expandPayload(p) {
 // ---- Network-verified UTC+8 Solar Birthday 00:00:00 Lock Check ----
 export async function getVerifiedNowMs() {
   try {
-    const res = await fetch(location.pathname + '?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(() => ctrl.abort(), 1400) : null;
+    const res = await fetch(location.pathname + '?t=' + Date.now(), {
+      method: 'HEAD',
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (t) clearTimeout(t);
     const d = res.headers.get('Date');
     if (d) {
       const ms = Date.parse(d);

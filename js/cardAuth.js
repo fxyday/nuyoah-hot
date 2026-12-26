@@ -1,0 +1,741 @@
+// ============================================================
+// CARD AUTH & SHORT-LINK ENGINE · ¥9.9 单品一单一结卡密 + 短链/时间锁底座
+// 1. 专属加密密钥签名校验：CAKE99-XXXXXX-CC（单张 ¥9.9 全功能卡密）
+//    与 ADMIN-XXXXXX-CC（主理人无限测试码）
+// 2. 支持 EdgeOne KV 云端核销（一码一单）+ 离线加密校验双保险
+// 3. 支持短链封存（EdgeOne KV ?c=XXXXXX）+ 纯前端压缩哈希（#c=...）无缝兜底
+// 4. UTC+8 北京时间阳历生日 00:00:00 零点时间锁校验（优先拉取同源网络时间防篡改）
+// ============================================================
+
+const SECRET = 'CAKE99#2026BDSP';
+const STORAGE_UNLOCK_KEY = 'atelier_cake99_session_v1';
+const STORAGE_EDITS_KEY = 'atelier_cake99_edits_v1';
+export const MAX_LOCAL_SEALS = 4; // 1 initial seal + 3 free edits (local-only, zero cloud KV)
+
+export function getCodeEditStatus(code) {
+  const norm = String(code || '').trim().toUpperCase();
+  const check = verifyCodeFormat(norm);
+  if (!check.ok) return { ok: false, used: 0, remaining: 0, unlimited: false };
+  if (check.isAdmin) return { ok: true, used: 0, remaining: 999, unlimited: true };
+  let map = {};
+  try { map = JSON.parse(localStorage.getItem(STORAGE_EDITS_KEY) || '{}') || {}; } catch (_) {}
+  const used = Number(map[norm] || 0);
+  const remaining = Math.max(0, MAX_LOCAL_SEALS - used);
+  return { ok: remaining > 0, used, remaining, unlimited: false };
+}
+
+export function recordCodeEdit(code) {
+  const norm = String(code || '').trim().toUpperCase();
+  const check = verifyCodeFormat(norm);
+  if (!check.ok || check.isAdmin) return getCodeEditStatus(norm);
+  let map = {};
+  try { map = JSON.parse(localStorage.getItem(STORAGE_EDITS_KEY) || '{}') || {}; } catch (_) {}
+  map[norm] = Number(map[norm] || 0) + 1;
+  try { localStorage.setItem(STORAGE_EDITS_KEY, JSON.stringify(map)); } catch (_) {}
+  return getCodeEditStatus(norm);
+}
+
+function isStaticPreviewHost() {
+  const h = (typeof location !== 'undefined' && location.hostname) ? location.hostname.toLowerCase() : '';
+  return !h || h === 'localhost' || h === '127.0.0.1' || h.endsWith('.github.io');
+}
+
+export function signCardCode(prefix, body) {
+  const raw = `${prefix}-${body}-${SECRET}`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const c1 = chars[(h >>> 0) % chars.length];
+  const c2 = chars[((h >>> 8) ^ (h >>> 17)) % chars.length];
+  return c1 + c2;
+}
+
+export function generateCardCode(prefix = 'CAKE99') {
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let body = '';
+  for (let i = 0; i < 6; i++) body += chars[Math.floor(Math.random() * chars.length)];
+  return `${prefix}-${body}-${signCardCode(prefix, body)}`;
+}
+
+export function verifyCodeFormat(input) {
+  const norm = String(input || '').trim().toUpperCase();
+  const m = norm.match(/^(CAKE99|ADMIN)-([A-Z0-9]{6})-([A-Z0-9]{2})$/);
+  if (!m) return { ok: false, reason: '激活码格式不正确（应为 CAKE99-XXXXXX-XX）' };
+  const [, prefix, body, sig] = m;
+  if (signCardCode(prefix, body) !== sig) {
+    return { ok: false, reason: '激活码校验未通过，请核对是否输入完整' };
+  }
+  return { ok: true, prefix, code: norm, isAdmin: prefix === 'ADMIN' };
+}
+
+export function getSavedSession() {
+  try {
+    const raw = localStorage.getItem(STORAGE_UNLOCK_KEY);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (obj && obj.code && verifyCodeFormat(obj.code).ok) return obj;
+  } catch (_) {}
+  return null;
+}
+
+export function clearSavedSession() {
+  try { localStorage.removeItem(STORAGE_UNLOCK_KEY); } catch (_) {}
+}
+
+export async function redeemSingleCode(inputCode) {
+  const check = verifyCodeFormat(inputCode);
+  if (!check.ok) return check;
+
+  // Attempt EdgeOne Pages Function cloud redemption (skip on pure static hosts to avoid 404 console noise)
+  if (!isStaticPreviewHost()) {
+    try {
+      const res = await fetch('/api/card-redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: check.code })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (!data.ok) return { ok: false, reason: data.reason || '该卡密已被使用' };
+      }
+    } catch (_) {
+      // Static host fallback — signature verification already guarantees genuine code
+    }
+  }
+
+  const session = {
+    code: check.code,
+    isAdmin: check.isAdmin,
+    activatedAt: Date.now()
+  };
+  try { localStorage.setItem(STORAGE_UNLOCK_KEY, JSON.stringify(session)); } catch (_) {}
+  return { ok: true, session };
+}
+
+// ---- Xiaohongshu Auto-Delivery 30-Day Direct Order Links (NO Card Codes Needed!) ----
+const ORDER_SECRET = 'XHS#ATELIER#2026';
+
+function signOrderBody(body) {
+  const raw = `${body}-${ORDER_SECRET}`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  return chars[(h >>> 0) % chars.length] + chars[((h >>> 9) ^ (h >>> 18)) % chars.length];
+}
+
+export function generateOrderToken(daysValid = 7) {
+  const expDay = Math.floor(Date.now() / 86400000) + Math.max(1, Number(daysValid) || 7);
+  const exp36 = expDay.toString(36).toUpperCase();
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let rand = '';
+  const arr = typeof crypto !== 'undefined' && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(5)) : null;
+  for (let i = 0; i < 5; i++) {
+    const r = arr ? arr[i] : Math.floor(Math.random() * 1e9);
+    rand += chars[r % chars.length];
+  }
+  const body = `${exp36}-${rand}`;
+  return `ORD-${body}-${signOrderBody(body)}`;
+}
+
+export function verifyOrderToken(token) {
+  const norm = String(token || '').trim().toUpperCase();
+  const m = norm.match(/^ORD-([A-Z0-9]+)-([A-Z0-9]{5})-([A-Z0-9]{2})$/);
+  if (!m) return { ok: false, reason: '制作链接格式无效' };
+  const [, exp36, rand, sig] = m;
+  if (signOrderBody(`${exp36}-${rand}`) !== sig) {
+    return { ok: false, reason: '制作链接校验未通过' };
+  }
+  const expDay = parseInt(exp36, 36);
+  const today = Math.floor(Date.now() / 86400000);
+  const daysLeft = expDay - today;
+  if (daysLeft < 0) {
+    return { ok: false, expired: true, reason: '该订单的 7 天免费修改期已届满（已生成的贺卡链接永久有效）' };
+  }
+  return { ok: true, token: norm, daysLeft };
+}
+
+export function batchGenerateOrderLinks(count = 20, baseUrl = '', daysValid = 7) {
+  const cleanBase = baseUrl || (typeof location !== 'undefined' ? location.origin + location.pathname : 'https://example.com/');
+  const list = [];
+  for (let i = 0; i < Math.min(500, Math.max(1, Number(count) || 20)); i++) {
+    const u = new URL(cleanBase);
+    u.search = `?order=${generateOrderToken(daysValid)}`;
+    u.hash = '';
+    list.push(u.toString());
+  }
+  return list;
+}
+
+export async function loadOrderDraft(orderToken) {
+  const norm = String(orderToken || '').trim().toUpperCase();
+  if (!norm || !norm.startsWith('ORD-')) return null;
+  try {
+    const localId = localStorage.getItem('atelier_order_map_' + norm);
+    if (localId) {
+      const raw = localStorage.getItem(LOCAL_SHORT_PREFIX + localId);
+      if (raw) return { shortId: localId, state: expandPayload(JSON.parse(raw)) };
+    }
+  } catch (_) {}
+
+  const customApi = getShortApiBase();
+  const apiEndpoint = customApi
+    ? `${customApi}/api/card-store?order=${encodeURIComponent(norm)}`
+    : (!isStaticPreviewHost() ? `/api/card-store?order=${encodeURIComponent(norm)}` : '');
+  if (!apiEndpoint) return null;
+  try {
+    const res = await fetch(apiEndpoint);
+    if (res.ok) {
+      const d = await res.json();
+      if (d?.ok && d.exists && d.payload) {
+        return { shortId: d.shortId, emailLocked: Boolean(d.emailLocked), state: expandPayload(d.payload) };
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+export function buildEmailPreviewHtml({ toLine, title, subtitle, sign, birthdayDate, age, cardUrl }) {
+  const esc = (s) => String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  const safeTo = esc(toLine || '致 亲爱的你');
+  const safeTitle = esc(title || 'Happy Birthday');
+  const safeSub = esc(subtitle || '愿今夜所有的风与星光，都缓缓落在你的肩头。');
+  const safeSign = esc(sign || '— 永远偏爱你的好朋友');
+  const safeDate = esc(birthdayDate || '');
+  const safeAge = esc(age || '24');
+  const safeUrl = esc(cardUrl || 'https://wish.yourdomain.com/card.html?c=7K9M2P');
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"></head>
+  <body style="margin:0;padding:18px 12px;background:#F4EFE6;font-family:'PingFang SC','Microsoft YaHei',Georgia,serif;color:#241E18;">
+    <div style="max-width:480px;margin:0 auto;background:#FAF7F1;border:1px solid #D9C49B;border-radius:16px;overflow:hidden;">
+      <div style="padding:24px 24px 14px;text-align:center;border-bottom:1px solid #EAE0CE;">
+        <div style="font-family:Georgia,serif;font-size:10px;letter-spacing:3px;color:#9E7840;">BIRTHDAY EDITION · N°${safeAge}</div>
+        <div style="font-family:Georgia,serif;font-size:28px;letter-spacing:2.5px;color:#241E18;margin:10px 0 6px;">${safeTitle}</div>
+        <div style="font-size:13px;color:#8D6B37;letter-spacing:2px;">${safeTo}</div>
+      </div>
+      <div style="padding:24px 26px 20px;text-align:center;">
+        <div style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;letter-spacing:1.4px;margin-bottom:16px;">
+          ${safeDate ? `🎂 阳历生日 · ${safeDate} 零点准时送达 ✨` : '🎂 专属生日零点惊喜 ✨'}
+        </div>
+        <p style="margin:0 0 14px;font-size:14px;line-height:1.9;color:#332A21;">
+          祝你生日快乐 🎂✨ 有人为你悄悄封存了一份 3D 生日纪念长卷：<br/>
+          里面收好了复古拍立得、手写长信、专属语音、新岁灵签与属于你的 3D 生日烛光 🕯️
+        </p>
+        <p style="margin:0 0 22px;font-size:13px;line-height:1.8;color:#736658;font-style:italic;">“${safeSub}”</p>
+        <a href="${safeUrl}" target="_blank" style="display:inline-block;padding:12px 28px;border-radius:999px;background:#1F1A16;border:1px solid #C8A15A;color:#F6E5BE;font-size:13.5px;font-weight:600;letter-spacing:1.6px;text-decoration:none;">
+          🎂 开启我的生日惊喜 ✨
+        </a>
+        <div style="margin-top:18px;font-size:11px;color:#8D7E6E;line-height:1.65;">
+          专属链接（永久有效）：<br/>
+          <span style="color:#9E7840;word-break:break-all;">${safeUrl}</span>
+        </div>
+      </div>
+      <div style="padding:14px 24px 18px;text-align:center;border-top:1px solid #EAE0CE;background:#F6F1E7;">
+        <div style="font-family:Georgia,'Songti SC',serif;font-size:12.5px;color:#8D6B37;">${safeSign}</div>
+        <div style="font-size:10px;color:#A19484;margin-top:5px;">此纪念长卷永久有效 · 随时可回看保存高清电影票根</div>
+      </div>
+    </div>
+  </body></html>`;
+}
+
+export async function sendTestBirthdayEmail({ email, payload, cardUrl, adminFlag = false }) {
+  const customApi = getShortApiBase();
+  const apiEndpoint = customApi
+    ? `${customApi}/api/send-email`
+    : (!isStaticPreviewHost() ? '/api/send-email' : '');
+  if (!apiEndpoint) {
+    return {
+      ok: false,
+      reason: 'STATIC_HOST',
+      message: '当前为静态预览网址（无发信后端），请部署到 EdgeOne Pages 并配置免费 RESEND_API_KEY 后即可发信。'
+    };
+  }
+  try {
+    const res = await fetch(apiEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, payload, cardUrl, isTest: true, adminFlag: Boolean(adminFlag) })
+    });
+    return await res.json();
+  } catch (_) {
+    return { ok: false, reason: 'NETWORK', message: '网络请求失败，请检查 EdgeOne 函数部署状态' };
+  }
+}
+
+// ---- Encode / Decode compact share payload (supports gzip compression + pure zero-server URL hash!) ----
+function bytesToBase64Url(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlToBytes(b64) {
+  const pad = b64.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function encodePayloadString(jsonStr) {
+  const rawBytes = new TextEncoder().encode(jsonStr);
+  if (typeof CompressionStream !== 'undefined') {
+    try {
+      const cs = new CompressionStream('gzip');
+      const writer = cs.writable.getWriter();
+      writer.write(rawBytes);
+      writer.close();
+      const buf = await new Response(cs.readable).arrayBuffer();
+      const gz = new Uint8Array(buf);
+      if (gz.length < rawBytes.length) return 'z_' + bytesToBase64Url(gz);
+    } catch (_) {}
+  }
+  return bytesToBase64Url(rawBytes);
+}
+
+async function decodePayloadString(encoded) {
+  if (encoded.startsWith('z_') && typeof DecompressionStream !== 'undefined') {
+    const gzBytes = base64UrlToBytes(encoded.slice(2));
+    const ds = new DecompressionStream('gzip');
+    const writer = ds.writable.getWriter();
+    writer.write(gzBytes);
+    writer.close();
+    const buf = await new Response(ds.readable).arrayBuffer();
+    return new TextDecoder().decode(buf);
+  }
+  return new TextDecoder().decode(base64UrlToBytes(encoded));
+}
+
+export const ADMIN_LETTER_SPEED_KEY = 'atelier_admin_letter_speed_ms';
+
+export function getSavedLetterSpeedMs() {
+  try {
+    const v = Number(localStorage.getItem(ADMIN_LETTER_SPEED_KEY));
+    if (Number.isFinite(v) && v >= 25 && v <= 260) return Math.round(v);
+  } catch (_) {}
+  return 85;
+}
+
+export function saveAdminLetterSpeedMs(ms) {
+  const clamped = Math.max(25, Math.min(260, Math.round(Number(ms) || 85)));
+  try { localStorage.setItem(ADMIN_LETTER_SPEED_KEY, String(clamped)); } catch (_) {}
+  return clamped;
+}
+
+export const SHORT_API_STORAGE_KEY = 'atelier_short_api_base_v1';
+const LOCAL_SHORT_PREFIX = 'atelier_local_card_';
+
+export function getShortApiBase() {
+  try { return String(localStorage.getItem(SHORT_API_STORAGE_KEY) || '').trim().replace(/\/+$/, ''); } catch (_) { return ''; }
+}
+export function setShortApiBase(url) {
+  const clean = String(url || '').trim().replace(/\/+$/, '');
+  try {
+    if (clean) localStorage.setItem(SHORT_API_STORAGE_KEY, clean);
+    else localStorage.removeItem(SHORT_API_STORAGE_KEY);
+  } catch (_) {}
+  return clean;
+}
+
+function makeLocalShortId() {
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let out = '';
+  const arr = typeof crypto !== 'undefined' && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(6)) : null;
+  for (let i = 0; i < 6; i++) out += chars[(arr ? arr[i] : Math.floor(Math.random() * 1e9)) % chars.length];
+  return out;
+}
+
+const DRAFT_SESSION_KEY = 'atelier_draft_session_v12';
+const DRAFT_STATE_KEY = 'atelier_draft_state_v12';
+const DEVICE_ID_KEY = 'atelier_device_id_v12';
+const LOCAL_DEVICES_KEY = 'atelier_local_devices_v12';
+const SEVEN_DAYS_MS = 7 * 86400 * 1000;
+
+// Silent Zero-Permission Device Identifier (NO browser permission prompts ever!)
+export function getAnonymousDeviceInfo() {
+  let deviceId = '';
+  try { deviceId = localStorage.getItem(DEVICE_ID_KEY) || ''; } catch (_) {}
+  if (!deviceId) {
+    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    let r = '';
+    const arr = typeof crypto !== 'undefined' && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(6)) : null;
+    for (let i = 0; i < 6; i++) r += chars[(arr ? arr[i] : Math.floor(Math.random() * 1e9)) % chars.length];
+    deviceId = `DEV-${r}`;
+    try { localStorage.setItem(DEVICE_ID_KEY, deviceId); } catch (_) {}
+  }
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+  let os = '桌面端';
+  if (/iPhone/i.test(ua)) os = 'iPhone';
+  else if (/iPad/i.test(ua)) os = 'iPad';
+  else if (/Android/i.test(ua)) os = 'Android';
+  else if (/Macintosh/i.test(ua)) os = 'Mac';
+  else if (/Windows/i.test(ua)) os = 'Windows';
+
+  let app = '浏览器';
+  if (/MicroMessenger/i.test(ua)) app = '微信';
+  else if (/UCBrowser/i.test(ua)) app = 'UC浏览器';
+  else if (/QQ\//i.test(ua)) app = 'QQ';
+  else if (/Quark/i.test(ua)) app = '夸克';
+  else if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) app = 'Safari';
+  else if (/Chrome/i.test(ua)) app = 'Chrome';
+
+  return { deviceId, deviceLabel: `${os} · ${app}` };
+}
+
+export function getLocalDevicesMap() {
+  try { return JSON.parse(localStorage.getItem(LOCAL_DEVICES_KEY) || '{}') || {}; } catch (_) { return {}; }
+}
+
+function recordLocalDeviceLink(shortId, payload, updatedInPlace) {
+  try {
+    const { deviceId, deviceLabel } = getAnonymousDeviceInfo();
+    const map = getLocalDevicesMap();
+    const today = new Date().toISOString().slice(0, 10);
+    const rec = map[deviceId] || { deviceId, label: deviceLabel, firstDate: today, lastDate: today, lastAt: Date.now(), links: [] };
+    rec.label = deviceLabel;
+    rec.lastDate = today;
+    rec.lastAt = Date.now();
+    const found = rec.links.find(l => l.shortId === shortId);
+    if (found) {
+      found.edits = (Number(found.edits) || 0) + (updatedInPlace ? 1 : 0);
+      found.toLine = String(payload.to || '').slice(0, 20);
+      found.deliveryMode = payload.dm || 'manual';
+      found.updatedDate = today;
+    } else {
+      rec.links.unshift({ shortId, toLine: String(payload.to || '').slice(0, 20), deliveryMode: payload.dm || 'manual', edits: 0, createdDate: today, updatedDate: today });
+    }
+    map[deviceId] = rec;
+    localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(map));
+  } catch (_) {}
+}
+
+export function getDraftSession() {
+  try {
+    const raw = localStorage.getItem(DRAFT_SESSION_KEY);
+    if (raw) {
+      const obj = JSON.parse(raw);
+      if (obj && obj.editToken) {
+        // Automatically enforce 7-day free edit window on this device!
+        if (!obj.createdAt || (Date.now() - obj.createdAt) <= SEVEN_DAYS_MS) return obj;
+      }
+    }
+  } catch (_) {}
+  const fresh = {
+    shortId: '',
+    createdAt: Date.now(),
+    editToken: 'et_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10)
+  };
+  try { localStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(fresh)); } catch (_) {}
+  return fresh;
+}
+
+export function setDraftShortId(shortId) {
+  const sess = getDraftSession();
+  sess.shortId = String(shortId || '').trim().toUpperCase();
+  if (!sess.createdAt) sess.createdAt = Date.now();
+  try { localStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(sess)); } catch (_) {}
+  return sess;
+}
+
+export function clearDraftSession() {
+  try {
+    localStorage.removeItem(DRAFT_SESSION_KEY);
+    localStorage.removeItem(DRAFT_STATE_KEY);
+  } catch (_) {}
+  return getDraftSession();
+}
+
+export function saveDraftState(stateObj) {
+  try { localStorage.setItem(DRAFT_STATE_KEY, JSON.stringify(stateObj)); } catch (_) {}
+}
+
+export function loadDraftState() {
+  try {
+    const raw = localStorage.getItem(DRAFT_STATE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) { return null; }
+}
+
+export function buildAssistSendNotes(toLine = '') {
+  const rawName = String(toLine || '').replace(/^致\s*/, '').replace(/^亲爱的/, '').trim();
+  const call = rawName ? `${rawName}，` : '';
+  const sal = rawName ? `致 ${rawName}：\n` : '';
+  return [
+    {
+      key: 'warm',
+      label: '温柔偏爱',
+      note: `${call}生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，记得在安静的时候点开看看～`
+    },
+    {
+      key: 'ritual',
+      label: '仪式惊喜',
+      note: `${sal}为你留了一盏零点的 3D 生日烛光和一封手写信，记得点开许愿吹蜡烛 🕯️🎂`
+    },
+    {
+      key: 'minimal',
+      label: '极简高级',
+      note: `一份专属于你的生日纪念长卷，愿新岁万事胜意，请查收 ✨`
+    }
+  ];
+}
+
+export function buildShortBlessingTemplates(toLine = '', shortUrl = '', customNote = '') {
+  const presets = buildAssistSendNotes(toLine);
+  const list = presets.map(p => ({ key: p.key, label: p.label, text: `${p.note}\n${shortUrl}` }));
+  if (String(customNote || '').trim()) {
+    return [{ key: 'custom', label: '我的话语', text: `${String(customNote).trim()}\n${shortUrl}` }, ...list];
+  }
+  return list;
+}
+
+export async function sealCardPayload(payload, code) {
+  const dtClean = payload.birthdayDate || '';
+  const dtDigits = dtClean.replace(/-/g, '').slice(4, 8) || '1224';
+  const defaultNo = `NO.${new Date().getFullYear()}-${dtDigits}-${String(Date.now()).slice(-4)}`;
+  const cleanPhotos = Array.isArray(payload.photos)
+    ? payload.photos.slice(0, 6).map(p => ({
+        img: p.img || '',
+        dt: String(p.date || '').slice(0, 20),
+        nt: String(p.note || '').slice(0, 90)
+      }))
+    : [];
+
+  const speedMs = Math.max(25, Math.min(260, Math.round(Number(payload.letterSpeedMs) || getSavedLetterSpeedMs())));
+  const deliveryMode = payload.deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual';
+
+  const clean = {
+    v: 12,
+    k: payload.cakeId || 'c01_black_forest',
+    t: payload.title || 'Happy Birthday',
+    ts: payload.titleStyle || 'vogue',
+    to: payload.toLine || '致 亲爱的你',
+    sb: payload.subtitle || '愿今夜所有的风与星光，都缓缓落在你的肩头。',
+    sn: payload.sendNote || '',
+    b: payload.body || '',
+    s: payload.sign || '— 永远偏爱你的好朋友',
+    age: payload.age || '24',
+    cm: payload.candleMode || 'number',
+    dt: dtClean,
+    bd: payload.birthDate || '',
+    zd: payload.zodiacKey || '',
+    dm: deliveryMode,
+    lsp: speedMs,
+    vc: payload.voucherText || '',
+    ml: payload.melody || 'birthday',
+    mu: payload.customMusicUrl || '',
+    va: payload.voiceAudio || '',
+    vd: Number(payload.voiceDuration) || 0,
+    th: payload.cardTheme || 'obsidian',
+    ps: 'ticket',
+    em: payload.notifyEmail || '',
+    phs: cleanPhotos,
+    ph: payload.polaroid || '',
+    no: payload.editionNo || defaultNo
+  };
+
+  // 1) Try EdgeOne Pages KV/Upstash short-link API first -> produces STABLE 6-char URL (?c=7K9M2P)
+  const sess = getDraftSession();
+  const devInfo = getAnonymousDeviceInfo();
+  const customApi = getShortApiBase();
+  const apiEndpoint = customApi ? `${customApi}/api/card-store` : (!isStaticPreviewHost() ? '/api/card-store' : '');
+  let shortId = '';
+  let emailScheduled = false;
+  let emailLocked = false;
+  let updatedInPlace = false;
+  let mode = 'local';
+
+  if (apiEndpoint) {
+    try {
+      const res = await fetch(apiEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: code || 'DIRECT',
+          payload: clean,
+          existingShortId: sess.shortId || '',
+          editToken: sess.editToken || '',
+          deviceId: devInfo.deviceId,
+          deviceLabel: devInfo.deviceLabel
+        })
+      });
+      if (res.ok) {
+        const d = await res.json();
+        if (d?.ok && d.shortId) {
+          shortId = String(d.shortId).toUpperCase();
+          emailScheduled = Boolean(d.emailScheduled);
+          emailLocked = Boolean(d.emailLocked);
+          updatedInPlace = Boolean(d.updatedInPlace);
+          mode = d.storage || 'kv';
+          setDraftShortId(shortId);
+        }
+      }
+    } catch (_) {}
+  }
+
+  // 2) Fallback when cloud API is not bound yet: reuse SAME shortId across session edits!
+  if (!shortId) {
+    const normCode = String(code || '').trim().toUpperCase();
+    if (normCode.startsWith('ORD-')) {
+      try { shortId = localStorage.getItem('atelier_order_map_' + normCode) || ''; } catch (_) {}
+    } else if (sess.shortId) {
+      shortId = sess.shortId;
+      updatedInPlace = true;
+    }
+    if (!shortId) shortId = 'L' + makeLocalShortId().slice(0, 5);
+    setDraftShortId(shortId);
+    try {
+      localStorage.setItem(LOCAL_SHORT_PREFIX + shortId, JSON.stringify(clean));
+      if (normCode.startsWith('ORD-')) localStorage.setItem('atelier_order_map_' + normCode, shortId);
+    } catch (_) {}
+  }
+
+  saveDraftState(payload);
+  recordLocalDeviceLink(shortId, clean, updatedInPlace);
+
+  const base = new URL('./card.html', location.href);
+  base.hash = '';
+  base.search = `?c=${encodeURIComponent(shortId)}`;
+  const cardUrl = base.toString();
+
+  const creatorObj = new URL(cardUrl);
+  creatorObj.search = `?created=1&c=${encodeURIComponent(shortId)}`;
+  const creatorUrl = creatorObj.toString();
+
+  return { url: cardUrl, creatorUrl, shortId, editionNo: clean.no, mode, updatedInPlace, deliveryMode, emailScheduled, emailLocked };
+}
+
+export async function loadSealedCardPayload() {
+  const qs = new URLSearchParams(location.search);
+  const shortId = String(qs.get('c') || '').trim().toUpperCase();
+  if (shortId) {
+    // Check local cache first for L-prefixed local preview or instant hit
+    try {
+      const cached = localStorage.getItem(LOCAL_SHORT_PREFIX + shortId);
+      if (cached) return expandPayload(JSON.parse(cached));
+    } catch (_) {}
+
+    const customApi = getShortApiBase();
+    const apiEndpoint = customApi
+      ? `${customApi}/api/card-store?c=${encodeURIComponent(shortId)}`
+      : (!isStaticPreviewHost() ? `/api/card-store?c=${encodeURIComponent(shortId)}` : '');
+    if (apiEndpoint) {
+      try {
+        const res = await fetch(apiEndpoint);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok && data.payload) return expandPayload(data.payload);
+        }
+      } catch (_) {}
+    }
+  }
+  const hash = location.hash || '';
+  const m = hash.match(/card=([A-Za-z0-9\-_]+)/);
+  if (m) {
+    try {
+      const jsonStr = await decodePayloadString(m[1]);
+      const obj = JSON.parse(jsonStr);
+      return expandPayload(obj);
+    } catch (_) {}
+  }
+  return null;
+}
+
+function expandPayload(p) {
+  const photos = Array.isArray(p.phs) && p.phs.length
+    ? p.phs.map(x => ({ img: x.img || '', date: x.dt || '', note: x.nt || '' }))
+    : (p.ph ? [{ img: p.ph, date: p.dt || '', note: '珍藏的一张合影' }] : []);
+  // Map removed/legacy themes cleanly to the 4 curated V11.2 luxury themes
+  const legacyMap = {
+    cream: 'alabaster', blush: 'oat', mist: 'alabaster', lavender: 'oat',
+    burgundy: 'espresso', emerald: 'obsidian', sage: 'alabaster', rose: 'oat'
+  };
+  const rawTheme = p.th || 'obsidian';
+  const cardTheme = legacyMap[rawTheme] || rawTheme;
+  return {
+    cakeId: p.k || 'c01_black_forest',
+    title: p.t || 'Happy Birthday',
+    titleStyle: (p.ts === 'gallery' || p.ts === 'cinema') ? 'vogue' : (p.ts || 'vogue'),
+    toLine: p.to || '致 亲爱的你',
+    subtitle: p.sb || '愿今夜所有的风与星光，都缓缓落在你的肩头。',
+    sendNote: p.sn || '',
+    body: p.b || '愿你新的一岁，被暖光与偏爱温柔环抱。',
+    sign: p.s || '— 永远偏爱你的好朋友',
+    age: p.age || '24',
+    candleMode: p.cm || 'number',
+    birthdayDate: p.dt || '',
+    birthDate: p.bd || '',
+    zodiacKey: p.zd || '',
+    deliveryMode: p.dm || 'manual',
+    letterSpeedMs: Number(p.lsp) >= 25 && Number(p.lsp) <= 260 ? Number(p.lsp) : getSavedLetterSpeedMs(),
+    voucherText: p.vc || '凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！',
+    melody: p.ml || 'birthday',
+    customMusicUrl: p.mu || '',
+    voiceAudio: p.va || '',
+    voiceDuration: Number(p.vd) || 0,
+    cardTheme,
+    posterStyle: 'ticket',
+    notifyEmail: p.em || '',
+    photos,
+    polaroid: p.ph || '',
+    editionNo: p.no || 'NO.2026-1224-0842'
+  };
+}
+
+// ---- Network-verified UTC+8 Solar Birthday 00:00:00 Lock Check ----
+export async function getVerifiedNowMs() {
+  try {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(() => ctrl.abort(), 1400) : null;
+    const res = await fetch(location.pathname + '?t=' + Date.now(), {
+      method: 'HEAD',
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (t) clearTimeout(t);
+    const d = res.headers.get('Date');
+    if (d) {
+      const ms = Date.parse(d);
+      if (Number.isFinite(ms)) return ms;
+    }
+  } catch (_) {}
+  return Date.now();
+}
+
+export function getSolarMidnightBeijingMs(yyyyMmDd) {
+  if (!yyyyMmDd || !/^\d{4}-\d{2}-\d{2}$/.test(yyyyMmDd)) return 0;
+  // Exact 00:00:00 Asia/Shanghai (UTC+8)
+  return Date.parse(`${yyyyMmDd}T00:00:00+08:00`);
+}
+
+export function buildIcsReminder({ birthdayDate, toLine, cardUrl }) {
+  if (!birthdayDate || !/^\d{4}-\d{2}-\d{2}$/.test(birthdayDate)) return null;
+  const targetMs = getSolarMidnightBeijingMs(birthdayDate) - 5 * 60 * 1000; // 23:55 reminder (5 mins before midnight)
+  const d = new Date(targetMs);
+  const pad = n => String(n).padStart(2, '0');
+  const fmtUtc = (dt) => `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}00Z`;
+  const endD = new Date(targetMs + 10 * 60 * 1000);
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Atelier Paper Cake//Midnight Reminder//CN',
+    'BEGIN:VEVENT',
+    `DTSTART:${fmtUtc(d)}`,
+    `DTEND:${fmtUtc(endD)}`,
+    `SUMMARY:零点发送生日贺卡给 ${toLine || '寿星'}`,
+    `DESCRIPTION:准时把专属 3D 生日蛋糕贺卡链接发给 TA：${cardUrl}`,
+    'BEGIN:VALARM',
+    'TRIGGER:-PT0M',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:还有 5 分钟零点，准备发送生日贺卡！',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+}

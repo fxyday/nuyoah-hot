@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Happy Birthday · 专属 9 页高定生日纪念长卷</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131110' stroke='%23E4BF76' stroke-width='2.5'/%3E%3Cpath d='M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z' fill='%23E4BF76'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-top: #161311;
+      --bg-bottom: #090808;
+      --surface: rgba(255, 248, 236, 0.055);
+      --border: rgba(228, 191, 118, 0.24);
+      --text: #F6F0E6;
+      --muted: #ADA295;
+      --accent: #E4BF76;
+      --accent-soft: rgba(228, 191, 118, 0.22);
+      --cake-glow: rgba(232, 178, 86, 0.30);
+      --btn-bg: rgba(228, 191, 118, 0.16);
+      --btn-text: #F9EBC8;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+      font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+    .serif { font-family: "Didot", "Palatino Linotype", "Songti SC", "STSong", "Noto Serif SC", Georgia, serif; }
+    .nums { font-variant-numeric: tabular-nums; }
+
+    /* STRICT 100% FULL-PAGE SNAP DECK (NEVER STOPS AT 1.5 PAGES!) */
+    .scroll-deck {
+      height: 100dvh;
+      height: 100svh;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-deck::-webkit-scrollbar { display: none; }
+
+    /* Floating minimalist top-right music capsule (iPhone Dynamic Island / Notch Safe!) */
+    .music-fab {
+      position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); z-index: 60;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 13px; border-radius: 999px;
+      background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border); color: var(--accent);
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.6px; cursor: pointer;
+      transition: all 0.28s var(--ease);
+    }
+    .music-fab:hover { border-color: var(--accent); }
+    .music-fab .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+    .music-fab .bars i { width: 2px; height: 4px; background: var(--accent); border-radius: 2px; }
+    .music-fab.playing .bars i:nth-child(1) { animation: eq 0.7s infinite alternate ease-in-out; }
+    .music-fab.playing .bars i:nth-child(2) { animation: eq 0.55s 0.15s infinite alternate ease-in-out; }
+    .music-fab.playing .bars i:nth-child(3) { animation: eq 0.8s 0.3s infinite alternate ease-in-out; }
+    @keyframes eq { from { height: 3px; } to { height: 11px; } }
+
+    /* STRICT FULL-VIEWPORT CHAPTER SHELL */
+    .chapter {
+      position: relative;
+      height: 100dvh;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 100vw;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(48px + env(safe-area-inset-top, 0px)) clamp(14px, 4vw, 22px) calc(40px + env(safe-area-inset-bottom, 0px));
+      overflow: hidden;
+    }
+    .chapter.locked-hide { display: none !important; }
+    .chapter-inner {
+      position: relative; z-index: 4;
+      width: 100%; max-width: min(720px, 94vw);
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .chap-kicker {
+      font-family: Georgia, serif; font-size: 10px; letter-spacing: 3.2px;
+      color: var(--accent); text-transform: uppercase; opacity: 0.88;
+    }
+    .chap-title {
+      font-size: clamp(20px, 5vw, 27px); font-weight: 400; letter-spacing: 2px;
+      margin-top: 6px; color: var(--text);
+    }
+    .chap-sub {
+      font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 6px;
+    }
+    .hairline {
+      width: 44px; height: 1px; background: var(--accent); opacity: 0.45; margin: 16px auto;
+    }
+
+    /* Jakub blur-stagger kinetic scroll entrance */
+    .reveal {
+      opacity: 0; transform: translateY(22px) scale(0.985); filter: blur(8px);
+      transition: opacity 0.85s var(--ease), transform 0.85s var(--ease), filter 0.85s var(--ease);
+    }
+    .chapter.in-view .reveal { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    .chapter.in-view .reveal.d1 { transition-delay: 0.12s; }
+    .chapter.in-view .reveal.d2 { transition-delay: 0.26s; }
+    .chapter.in-view .reveal.d3 { transition-delay: 0.42s; }
+
+    /* ---- PAGE 01: KINETIC 3D SPLIT-FLAP COUNTDOWN (CLEAN ATMOSPHERIC GLOW, ZERO MECHANICAL DOTS!) ---- */
+    .ambient-halo {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      background: radial-gradient(circle at 50% 44%, var(--cake-glow) 0%, transparent 64%);
+      opacity: 0.42;
+    }
+
+    .flip-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 2vw, 18px);
+      width: 100%; max-width: min(490px, 90vw); margin: 24px 0 18px;
+      perspective: 900px;
+    }
+    .flip-card {
+      position: relative; border-radius: 14px; padding: clamp(18px, 3vw, 24px) 6px 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--card-shadow-soft, 0 14px 32px rgba(0, 0, 0, 0.24));
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: border-color 0.35s;
+    }
+    .flip-card::after {
+      content: ""; position: absolute; left: 6px; right: 6px; top: 50%;
+      height: 1px; background: var(--border); opacity: 0.65;
+    }
+    .flip-card.tick {
+      border-color: var(--accent);
+      box-shadow: var(--card-shadow-soft, 0 14px 34px rgba(0, 0, 0, 0.30));
+    }
+    .flip-num {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(28px, 7.5vw, 38px); font-weight: 400; color: var(--text);
+      line-height: 1.05; display: block;
+      transform-origin: center center;
+    }
+    .flip-card.tick .flip-num { animation: flip3D 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes flip3D {
+      0%   { transform: rotateX(-78deg) translateY(-4px); opacity: 0.25; filter: blur(3px); }
+      55%  { transform: rotateX(12deg) translateY(1px); opacity: 1; filter: blur(0); }
+      100% { transform: rotateX(0deg) translateY(0); opacity: 1; filter: blur(0); }
+    }
+    .flip-lbl { font-size: 9px; letter-spacing: 2px; color: var(--muted); margin-top: 8px; }
+    .scroll-cue {
+      position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+      z-index: 5; font-size: 11px; letter-spacing: 2.2px; color: var(--accent);
+      opacity: 0.84; cursor: pointer; background: none; border: none;
+      animation: floatY 2.3s infinite ease-in-out;
+    }
+    @keyframes floatY { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }
+
+    /* ---- PAGE 02: 5 SELECTABLE HAPPY BIRTHDAY STYLES + GOLDEN LIGHT-SWEEP ---- */
+    .hb-hero { width: 100%; margin: 12px 0 6px; position: relative; }
+    .hb-vogue-main, .hb-script-text, .hb-ori-cn, .hb-cin-line, .hb-gal-fg {
+      background: linear-gradient(110deg, var(--text) 32%, var(--accent) 50%, var(--text) 68%);
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldSweep 5.2s infinite ease-in-out;
+    }
+    @keyframes goldSweep {
+      0% { background-position: 110% 0; }
+      50% { background-position: -10% 0; }
+      100% { background-position: 110% 0; }
+    }
+    .hb-vogue-main {
+      font-family: "Didot", "Bodoni MT", "Palatino Linotype", Georgia, serif;
+      font-size: clamp(21px, 6.4vw, 44px); letter-spacing: 0.11em; padding-left: 0.11em;
+      font-weight: 400; line-height: 1.25; max-width: 100%; word-break: keep-all;
+    }
+    .hb-vogue-sub { font-family: Georgia, serif; font-size: 11px; letter-spacing: 4.5px; color: var(--accent); margin-top: 10px; }
+    .hb-script-text {
+      font-family: "Segoe Script", "Snell Roundhand", "Brush Script MT", "Palatino Linotype", Georgia, cursive;
+      font-style: italic; font-size: clamp(36px, 10vw, 56px); font-weight: 400; line-height: 1.22;
+    }
+    .hb-rule { width: 110px; height: 1px; margin: 10px auto 0; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+    .hb-gallery { position: relative; padding: 18px 0 10px; }
+    .hb-gal-bg {
+      display: block; font-family: Georgia, serif;
+      font-size: clamp(42px, 12vw, 68px); letter-spacing: 0.18em;
+      color: transparent; -webkit-text-stroke: 1px var(--accent); opacity: 0.42; line-height: 1;
+    }
+    .hb-gal-fg {
+      display: block; margin-top: -20px; font-family: "Didot", Georgia, serif; font-style: italic;
+      font-size: clamp(24px, 6.8vw, 38px); letter-spacing: 0.10em;
+    }
+    .hb-ori-cn {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: clamp(34px, 9.5vw, 52px); letter-spacing: 0.34em; padding-left: 0.34em; font-weight: 400;
+    }
+    .hb-ori-en { font-family: Georgia, serif; font-size: 11px; letter-spacing: 4px; color: var(--accent); margin-top: 10px; }
+    .hb-cin-line {
+      font-family: "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+      font-weight: 200; font-size: clamp(14px, 4.1vw, 22px);
+      letter-spacing: 0.42em; padding-left: 0.42em; white-space: nowrap;
+    }
+    .hb-cin-sub { font-size: 10px; letter-spacing: 3.4px; color: var(--accent); margin-top: 12px; font-family: Georgia, serif; }
+    .to-line { font-size: clamp(19px, 4.8vw, 24px); letter-spacing: 4px; color: var(--text); margin-top: 8px; font-weight: 500; }
+
+    /* ---- PAGE 03: MUSEUM-GRADE 100%-DETAIL RETRO POLAROID CAMERA + CLICK-BY-CLICK EJECT & VINTAGE FILM ---- */
+    .cam-stage {
+      position: relative; z-index: 30; width: 100%; max-width: 400px;
+      display: flex; flex-direction: column; align-items: center;
+      margin-top: 8px;
+    }
+    .retro-cam-wrap {
+      position: relative; z-index: 32;
+      width: 248px; cursor: pointer; user-select: none;
+      filter: var(--cam-shadow, drop-shadow(0 18px 28px rgba(0, 0, 0, 0.56)));
+      transition: transform 0.22s var(--ease);
+    }
+    .retro-cam-wrap:hover {
+      transform: translateY(-2px);
+      filter: var(--cam-shadow-hover, drop-shadow(0 22px 34px rgba(0, 0, 0, 0.65)));
+    }
+    .retro-cam-wrap:active { transform: scale(0.975); }
+    .retro-cam-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .cam-shutter-pulse { animation: shutterGlow 2.1s infinite ease-in-out; }
+    @keyframes shutterGlow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.38); } }
+    .cam-iris-group {
+      transform-box: fill-box; transform-origin: center;
+      transition: transform 0.12s ease-in, opacity 0.12s;
+      opacity: 0.18; transform: scale(1.22);
+    }
+    .retro-cam-wrap.snapping .cam-iris-group { opacity: 0.96; transform: scale(0.32); }
+    .cam-led-dot { transition: fill 0.12s, filter 0.12s; }
+    .retro-cam-wrap.snapping .cam-led-dot { fill: #FF3B30; filter: drop-shadow(0 0 6px #FF453A); }
+
+    /* Physical Ejection Chute directly beneath camera film lip — ALWAYS IN FRONT (z-index: 40 > tray z-index: 5)! */
+    .cam-chute {
+      position: absolute; z-index: 40;
+      top: 146px; left: 50%; transform: translateX(-50%);
+      width: 184px; height: 214px; overflow: hidden;
+      display: flex; justify-content: center;
+      pointer-events: none;
+    }
+    .eject-sheet {
+      width: 168px; height: 202px; padding: 9px 9px 18px;
+      border-radius: 4px;
+      background: linear-gradient(155deg, #F6F0E3 0%, #EAE1CE 58%, #DED3BC 100%);
+      border: var(--pol-border, 1px solid rgba(255, 250, 238, 0.65));
+      box-shadow: var(--pol-eject-shadow, 0 18px 34px rgba(0, 0, 0, 0.62));
+      transform: translateY(-108%);
+      opacity: 0;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .eject-sheet.sliding {
+      opacity: 1;
+      animation: chuteGlide 1.12s cubic-bezier(0.2, 0.85, 0.28, 1) forwards;
+    }
+    @keyframes chuteGlide {
+      0%   { transform: translateY(-104%); }
+      78%  { transform: translateY(6px); }
+      100% { transform: translateY(4px); }
+    }
+    .eject-sheet-img {
+      width: 100%; height: 144px; border-radius: 2px; overflow: hidden;
+      background: #14110E; box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+    }
+    .eject-sheet-img img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      filter: brightness(0.14) contrast(1.45) sepia(0.88) blur(6px);
+      transition: filter 1.25s ease-out;
+    }
+    .eject-sheet.developed .eject-sheet-img img {
+      filter: contrast(1.07) sepia(0.22) saturate(0.85) brightness(0.95);
+    }
+    .eject-sheet-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: "Courier New", Georgia, serif; font-size: 9.5px; color: #7C5C38;
+      padding: 4px 2px 0;
+    }
+
+    /* Full-Screen Subtle Camera Xenon Flash Overlay */
+    .cam-flash-burst {
+      position: absolute; inset: 0; z-index: 25; pointer-events: none;
+      background: radial-gradient(circle at 50% 20%, rgba(255, 250, 236, 0.92), transparent 68%);
+      opacity: 0;
+    }
+    .cam-flash-burst.firing { animation: flashPop 0.48s ease-out; }
+    @keyframes flashPop { 0% { opacity: 0.94; } 100% { opacity: 0; } }
+
+    .cam-action-row {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 6px;
+    }
+    .cam-hint-pill {
+      padding: 5px 14px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 10.5px; color: var(--accent); letter-spacing: 0.7px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cam-hint-pill:hover { border-color: var(--accent); }
+    .cam-reset-pill {
+      display: none; padding: 5px 11px; border-radius: 999px;
+      background: transparent; border: 1px solid var(--border);
+      font-size: 10.5px; color: var(--muted); cursor: pointer;
+    }
+    .cam-reset-pill.show { display: inline-flex; }
+
+    /* Bottom Vintage Polaroid Gallery Tray — FULL-BLEED VIEWPORT WIDTH so Tablet/Desktop NEVER clips neighbor photos! */
+    .polaroid-viewport {
+      position: relative; z-index: 5;
+      width: 100vw; max-width: 100vw;
+      margin-top: 10px;
+      min-height: 274px; display: flex; align-items: center; justify-content: center;
+    }
+
+    .polaroid-track {
+      display: none; gap: clamp(18px, 3vw, 34px); overflow-x: auto; width: 100%;
+      scroll-snap-type: x mandatory; scroll-behavior: smooth;
+      padding: 12px calc(50vw - 110px) 16px;
+      scrollbar-width: none;
+    }
+    .polaroid-track.has-items { display: flex; }
+    .polaroid-track::-webkit-scrollbar { display: none; }
+
+    /* Authentic Vintage 600-Stock Warm Ivory Polaroid Cards */
+    .pol-slide {
+      flex: 0 0 208px; scroll-snap-align: center;
+      perspective: 1200px; cursor: pointer;
+      transition: transform 0.5s var(--ease), opacity 0.45s var(--ease), filter 0.45s var(--ease);
+    }
+    .pol-slide:nth-child(odd)  { --tilt: -1.6deg; }
+    .pol-slide:nth-child(even) { --tilt:  1.4deg; }
+    .pol-slide:not(.active) {
+      transform: scale(0.86) rotate(calc(var(--tilt) * 1.9)) translateY(8px);
+      opacity: 0.52; filter: blur(0.6px);
+    }
+    .pol-slide.active { transform: scale(1) rotate(var(--tilt)); opacity: 1; filter: blur(0); }
+    .pol-slide.landed { animation: trayLand 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes trayLand {
+      0%   { transform: translateY(-26px) scale(0.92) rotate(0deg); opacity: 0.35; }
+      100% { transform: translateY(0) scale(1) rotate(var(--tilt)); opacity: 1; }
+    }
+    .pol-card-3d {
+      position: relative; width: 208px; height: 256px;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pol-slide.flipped .pol-card-3d { transform: rotateY(180deg); }
+    .pol-face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(0deg, rgba(120,96,64,0.025) 0 1px, transparent 1px 3px),
+        linear-gradient(155deg, #F6EFE1 0%, #ECE2CE 58%, #E1D5BC 100%);
+      border: var(--pol-border, 1px solid rgba(255, 250, 238, 0.65));
+      box-shadow: var(--pol-shadow, 0 18px 38px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28));
+    }
+    .pol-front { padding: 11px 11px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    /* Subtle vintage washi-tape accent at top edge */
+    .pol-front::before {
+      content: ""; position: absolute; top: -7px; left: 50%; transform: translateX(-50%) rotate(-1.5deg);
+      width: 44px; height: 13px; border-radius: 1px;
+      background: rgba(218, 194, 148, 0.56);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    }
+    .pol-img-box {
+      position: relative; width: 100%; height: 188px; border-radius: 2px; overflow: hidden;
+      background: #191512;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+    .pol-img-box img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      /* Authentic Kodak Portra / Fuji vintage instant film color grade */
+      filter: contrast(1.07) sepia(0.22) saturate(0.86) brightness(0.95);
+      transition: filter 1.1s ease-out;
+    }
+    /* Vintage optical vignette + warm amber corner light leak */
+    .pol-img-box::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 14% 12%, rgba(255, 198, 118, 0.16), transparent 52%),
+        radial-gradient(ellipse at center, transparent 48%, rgba(24, 16, 10, 0.42) 118%);
+    }
+    .pol-stamp {
+      position: absolute; right: 7px; bottom: 6px; z-index: 2;
+      font-family: "Courier New", monospace; font-size: 9.5px; font-weight: 700;
+      letter-spacing: 0.8px; color: rgba(255, 174, 82, 0.88);
+      text-shadow: 0 0 6px rgba(255, 124, 30, 0.65);
+    }
+    .pol-foot { display: flex; justify-content: space-between; align-items: center; padding: 8px 2px 0; }
+    .pol-date {
+      font-family: "Courier New", Georgia, serif; font-style: italic;
+      font-size: 11px; color: #5C4934; letter-spacing: 0.6px;
+    }
+    .pol-flip-tip { font-size: 9.5px; color: #8B6A42; font-weight: 600; }
+    .pol-back {
+      transform: rotateY(180deg); padding: 18px 16px;
+      background: linear-gradient(155deg, #F6EFE2 0%, #ECE1CE 100%);
+      display: flex; flex-direction: column; justify-content: space-between; text-align: left;
+    }
+    .pol-back-kicker {
+      font-family: "Courier New", Georgia, serif; font-size: 9.5px; letter-spacing: 1.6px;
+      color: #8E693B; padding-bottom: 6px;
+    }
+    .pol-back-note {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 13.5px; line-height: 1.92; color: #362A1E; white-space: pre-wrap; margin: auto 0;
+    }
+    .pol-nav { display: none; align-items: center; justify-content: center; gap: 12px; margin-top: 2px; }
+    .pol-nav.show { display: flex; }
+    .pol-nav-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface); color: var(--accent);
+      cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pol-dots { display: flex; gap: 6px; }
+    .pol-dot {
+      width: 6px; height: 6px; border-radius: 99px; background: var(--accent); opacity: 0.28;
+      transition: all 0.28s var(--ease); border: none; cursor: pointer; padding: 0;
+    }
+    .pol-dot.active { width: 18px; opacity: 1; }
+
+    /* ---- PAGE 04: DEDICATED LONG-FORM EDITORIAL LETTER (PURE TEXT ONLY — SEPARATED FROM VOICE!) ---- */
+    .letter-shell {
+      width: 100%; max-width: min(600px, 90vw); max-height: 58dvh; overflow-y: auto;
+      text-align: left; margin-top: 14px; padding: clamp(22px, 3.5vw, 32px) clamp(20px, 3.5vw, 30px); border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(12px);
+      overscroll-behavior-y: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .letter-shell::-webkit-scrollbar { display: none; }
+    .letter-salute {
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      font-size: 15.5px; color: var(--accent); letter-spacing: 2px; margin-bottom: 12px;
+    }
+    .letter-paragraphs p {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: clamp(14.5px, 1.9vw, 16px); line-height: 2.1; letter-spacing: 0.65px;
+      color: var(--text); opacity: 0.94; margin-bottom: 14px; text-align: justify;
+    }
+    .letter-paragraphs p:last-child { margin-bottom: 0; }
+    .letter-caret {
+      display: inline-block; width: 2px; height: 15px; margin-left: 3px;
+      background: var(--accent); vertical-align: -2px;
+      animation: caretBlink 0.78s infinite ease-in-out;
+    }
+    @keyframes caretBlink { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.12; } }
+    .letter-sign {
+      text-align: right; margin-top: 16px; padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-family: Georgia, "Songti SC", serif; font-style: italic;
+      font-size: 13.5px; color: var(--accent); letter-spacing: 1px;
+      opacity: 0; transition: opacity 0.8s var(--ease);
+    }
+    .letter-sign.shown { opacity: 1; }
+    .letter-next-cue {
+      margin-top: 14px; background: none; border: none; cursor: pointer;
+      font-size: 11px; letter-spacing: 2px; color: var(--accent); opacity: 0.82;
+    }
+
+    /* ---- PAGE 05: DEDICATED DYNAMIC SILK-WAVEFORM VOICE LETTER PAGE (SEPARATED FROM TEXT!) ---- */
+    .voice-stage-card {
+      width: 100%; max-width: min(480px, 90vw);
+      margin-top: 22px; padding: 26px 22px 24px;
+      border-radius: 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--card-shadow, 0 22px 52px rgba(0, 0, 0, 0.34));
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .voice-wave-box {
+      position: relative; width: 100%; height: 138px;
+      border-radius: 14px; overflow: hidden;
+      background: radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 76%);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    #voiceWaveCanvas { width: 100%; height: 100%; display: block; }
+    .voice-wave-tag {
+      position: absolute; top: 10px; left: 12px;
+      font-family: Georgia, serif; font-size: 9.5px; letter-spacing: 2px;
+      color: var(--accent); opacity: 0.85;
+    }
+    .voice-controls-row {
+      width: 100%; display: flex; align-items: center; gap: 14px;
+    }
+    .voice-play-circle {
+      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid var(--accent); background: var(--btn-bg); color: var(--btn-text);
+      font-size: 16px; cursor: pointer; display: grid; place-items: center;
+      transition: transform 0.2s var(--ease), filter 0.2s;
+    }
+    .voice-play-circle:hover { transform: scale(1.06); filter: brightness(1.1); }
+    .voice-play-circle:active { transform: scale(0.95); }
+    .voice-track-col { flex: 1; min-width: 0; text-align: left; }
+    .voice-sender-line {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; color: var(--text); font-weight: 500; margin-bottom: 9px;
+    }
+    .voice-time-nums {
+      font-family: Georgia, monospace; font-size: 11px; color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .voice-progress-bar {
+      position: relative; width: 100%; height: 6px; border-radius: 99px;
+      background: var(--border); cursor: pointer; overflow: hidden;
+    }
+    .voice-progress-fill {
+      width: 0%; height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), #F7DFAC);
+      transition: width 0.12s linear;
+    }
+    .voice-note-sub {
+      font-size: 11.5px; color: var(--muted); margin-top: 14px; letter-spacing: 0.8px;
+    }
+
+    /* ---- PAGE 06: PALACE-MUSEUM ROSEWOOD & CHASED-GOLD TEMPLE FORTUNE CYLINDER (SINGLE SACRED DRAW!) ---- */
+    #p6 { padding: 48px 22px 38px; }
+    #zenAmbientCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
+    .temple-stage {
+      position: relative; z-index: 4; width: 100%; max-width: min(460px, 92vw);
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .cylinder-zone {
+      position: relative; width: 260px; height: 324px;
+      margin: 14px 0 6px;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease), height 0.55s var(--ease), margin 0.55s var(--ease);
+    }
+    .cylinder-zone.drawn {
+      opacity: 0; pointer-events: none; height: 0; margin: 0; transform: scale(0.84) translateY(-18px); overflow: hidden;
+    }
+    .cylinder-btn {
+      position: relative; width: 214px; height: 304px;
+      border: none; background: transparent; padding: 0; cursor: pointer;
+      filter: var(--cyl-shadow, drop-shadow(0 24px 38px rgba(0, 0, 0, 0.46)));
+      transition: transform 0.25s var(--ease);
+    }
+    .cylinder-btn:hover { transform: translateY(-3px); }
+    .cylinder-btn svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .cylinder-btn.shaking svg {
+      transform-origin: 50% 82%;
+      animation: templeShake 1.02s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    @keyframes templeShake {
+      0%   { transform: rotate(0deg) translateY(0); }
+      12%  { transform: rotate(-11deg) translateY(-6px); }
+      24%  { transform: rotate(10deg) translateY(-10px); }
+      38%  { transform: rotate(-12deg) translateY(-4px); }
+      52%  { transform: rotate(11deg) translateY(-12px); }
+      66%  { transform: rotate(-9deg) translateY(-5px); }
+      80%  { transform: rotate(7deg) translateY(-9px); }
+      92%  { transform: rotate(-3deg) translateY(-2px); }
+      100% { transform: rotate(0deg) translateY(0); }
+    }
+    /* Single Gold-Tipped Flat Bamboo Stick leaping out & landing with triple bounce! */
+    .dropped-stick {
+      position: absolute; left: 50%; top: 44px; z-index: 12;
+      width: 20px; height: 168px; margin-left: -10px;
+      pointer-events: none; opacity: 0;
+    }
+    .dropped-stick.falling {
+      animation: stickLeapDrop 0.72s cubic-bezier(0.24, 0.08, 0.36, 1) forwards;
+    }
+    @keyframes stickLeapDrop {
+      0%   { transform: translate(0, 26px) rotate(0deg); opacity: 0; }
+      18%  { transform: translate(10px, -50px) rotate(15deg); opacity: 1; }
+      62%  { transform: translate(42px, 126px) rotate(84deg); opacity: 1; }
+      78%  { transform: translate(48px, 110px) rotate(78deg); opacity: 1; }
+      90%  { transform: translate(52px, 126px) rotate(88deg); opacity: 1; }
+      100% { transform: translate(54px, 122px) rotate(86deg); opacity: 1; }
+    }
+    .temple-prompt {
+      font-size: 11.5px; letter-spacing: 2px; color: var(--accent); opacity: 0.88;
+      margin-top: 4px; transition: opacity 0.35s;
+    }
+    .temple-prompt.hidden { opacity: 0; height: 0; margin: 0; overflow: hidden; }
+
+    /* Single Sacred Silk Brocade Fortune Scroll (antique corner filigree, ZERO shadow on light!) */
+    .temple-slip-card {
+      width: 100%; max-width: min(360px, 88vw);
+      border-radius: 12px; padding: 30px 26px 26px;
+      margin-top: 16px;
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--accent);
+      box-shadow: var(--card-shadow, 0 24px 56px rgba(0, 0, 0, 0.34));
+      display: none; flex-direction: column; align-items: center; text-align: center;
+      position: relative;
+    }
+    .temple-slip-card::before, .temple-slip-card::after {
+      content: ""; position: absolute; inset: 8px;
+      border: 1px solid var(--border); border-radius: 6px; pointer-events: none;
+    }
+    .temple-slip-card.show {
+      display: flex;
+      animation: slipUnveil 0.72s var(--ease) forwards;
+    }
+    @keyframes slipUnveil {
+      0%   { opacity: 0; transform: translateY(26px) scale(0.95); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .temple-seal {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 4px 13px; border-radius: 3px;
+      border: 1px solid #B83A2F; color: #C9463B;
+      background: rgba(184, 58, 47, 0.09);
+      font-family: "Songti SC", Georgia, serif; font-size: 11px; letter-spacing: 3.5px;
+      margin-bottom: 10px;
+    }
+    .temple-stick-no {
+      font-family: "Songti SC", Georgia, serif; font-size: 12px; letter-spacing: 4px;
+      color: var(--accent); opacity: 0.9; margin-bottom: 10px;
+    }
+    .temple-fortune-title {
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      font-size: 28px; letter-spacing: 8px; padding-left: 8px;
+      color: var(--text); font-weight: 500; margin-bottom: 10px;
+    }
+    .temple-poem {
+      font-family: "Songti SC", Georgia, serif; font-size: 13.5px; letter-spacing: 2.2px;
+      color: var(--accent); padding: 8px 0 12px; margin-bottom: 12px;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      width: 100%;
+    }
+    .temple-blessing {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 13.5px; line-height: 1.95; color: var(--text); opacity: 0.92;
+      margin-bottom: 18px;
+    }
+
+    /* Minimal Top-Left Return-to-Edit Pill (iPhone Notch Safe!) */
+    .creator-back-fab {
+      position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); z-index: 95;
+      display: none; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: 999px;
+      background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border); color: var(--accent);
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.6px; cursor: pointer;
+    }
+    .creator-back-fab.show { display: inline-flex; }
+    .creator-back-fab:hover { border-color: var(--accent); }
+
+    /* ---- PAGE 06: ZERO-PEDESTAL 3D CAKE CEREMONY (NO CAKE NAME!) ---- */
+    .cake-stage-wrap {
+      position: relative; width: 100%; max-width: 400px; height: 330px;
+      margin: 4px auto 10px; display: flex; align-items: center; justify-content: center;
+    }
+    .cake-halo {
+      position: absolute; width: 280px; height: 280px; border-radius: 50%;
+      background: radial-gradient(circle, var(--cake-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    #cake3dHost { position: relative; z-index: 3; width: 100%; height: 100%; }
+    .blow-meter {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 8;
+      background: rgba(16, 14, 12, 0.88); color: #FAF2E6; border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px; font-size: 11.5px; white-space: nowrap;
+      display: none; align-items: center; gap: 10px;
+    }
+    .blow-meter.show { display: flex; }
+    .blow-track { width: 80px; height: 4px; background: rgba(255,255,255,0.18); border-radius: 99px; overflow: hidden; }
+    .blow-fill { width: 0%; height: 100%; background: var(--accent); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; margin-top: 6px; }
+    .lux-btn {
+      padding: 10px 20px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      letter-spacing: 0.8px; cursor: pointer; transition: all 0.25s var(--ease);
+      border: 1px solid var(--accent); background: var(--btn-bg); color: var(--btn-text);
+    }
+    .lux-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .lux-btn.ghost { background: var(--surface); border-color: var(--border); color: var(--text); }
+
+    /* ---- PAGE 08: SUBDUED MATTE DARK-BRONZE SCRATCH CARD (ZERO SHADOW ON LIGHT!) ---- */
+    .scratch-shell {
+      position: relative; width: 100%; max-width: min(440px, 90vw); height: clamp(200px, 26dvh, 246px);
+      border-radius: 16px; overflow: hidden; margin: 20px 0 12px;
+      border: 1px solid var(--border); background: var(--surface);
+      box-shadow: var(--card-shadow, 0 20px 48px rgba(0, 0, 0, 0.34));
+    }
+    .scratch-under {
+      position: absolute; inset: 0; padding: 22px 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      background: radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 82%);
+    }
+    .scratch-serial { font-family: Georgia, monospace; font-size: 10px; letter-spacing: 2px; color: var(--accent); margin-bottom: 8px; }
+    .scratch-msg { font-family: "Songti SC", "STSong", Georgia, serif; font-size: 15.5px; line-height: 1.75; color: var(--text); }
+    #scratchCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; cursor: crosshair; transition: opacity 0.6s var(--ease); }
+    #scratchCanvas.cleared { opacity: 0; pointer-events: none; }
+
+    /* ---- PAGE 09: EXCLUSIVE CINEMA TICKET POSTER (RESPONSIVE + ZERO SHADOW ON LIGHT!) ---- */
+    .poster-preview-wrap {
+      width: min(296px, 74vw, 35dvh); aspect-ratio: 9 / 16;
+      border-radius: 12px; overflow: hidden; margin: 14px 0 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow, 0 24px 56px rgba(0, 0, 0, 0.48));
+      background: var(--surface);
+    }
+    #posterCanvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    @media (min-width: 720px) {
+      .pol-slide { flex: 0 0 236px; }
+      .pol-card-3d { width: 236px; height: 290px; }
+      .pol-img-box { height: 214px; }
+      .polaroid-track { padding: 14px calc(50vw - 118px) 18px; }
+      .cake-stage-wrap { max-width: 480px; height: 390px; }
+      .poster-preview-wrap { width: min(340px, 36dvh); }
+    }
+
+    /* STRICT GLOBAL ZERO-SHADOW & ZERO-HALO GUARD ON ALL LIGHT THEMES */
+    body.is-light .flip-card,
+    body.is-light .flip-card.tick,
+    body.is-light .voice-stage-card,
+    body.is-light .temple-slip-card,
+    body.is-light .scratch-shell,
+    body.is-light .poster-preview-wrap,
+    body.is-light .letter-shell,
+    body.is-light .pol-face,
+    body.is-light .pol-card-3d,
+    body.is-light .eject-sheet,
+    body.is-light .lux-btn,
+    body.is-light .music-fab {
+      box-shadow: none !important;
+      transition: none !important;
+    }
+    body.is-light .retro-cam-wrap,
+    body.is-light .retro-cam-wrap:hover,
+    body.is-light .cylinder-btn {
+      filter: none !important;
+    }
+    body.is-light .ambient-halo,
+    body.is-light .cake-halo {
+      display: none !important;
+    }
+
+    @media (max-height: 690px) {
+      /* Compact vertical scaling for iPhone SE (667px) & short Android screens */
+      .retro-cam-wrap { width: 210px; }
+      .cam-chute { top: 124px; }
+      .pol-card-3d { width: 178px; height: 222px; }
+      .pol-slide { flex: 0 0 178px; }
+      .pol-img-box { height: 158px; }
+      .cylinder-zone { height: 256px; margin: 6px 0 4px; }
+      .cylinder-btn { width: 178px; height: 248px; }
+      .cake-stage-wrap { height: 250px; }
+      .voice-wave-box { height: 104px; margin-bottom: 14px; }
+      .poster-preview-wrap { width: min(230px, 64vw, 33dvh); margin: 8px 0 10px; }
+    }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: rgba(20, 18, 16, 0.92); color: #F7EFE2; border: 1px solid var(--border);
+      padding: 9px 18px; border-radius: 999px; font-size: 12px; z-index: 120;
+      display: none; white-space: nowrap; backdrop-filter: blur(10px);
+    }
+    .toast.show { display: block; }
+
+    /* In-App Mail / WebView Browser-Escape Overlay */
+    .browser-gate {
+      position: fixed; inset: 0; z-index: 260;
+      background: rgba(14, 12, 10, 0.94); color: #F7EFE2;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px 24px; text-align: center; backdrop-filter: blur(14px);
+    }
+    .browser-gate.show { display: flex; }
+    .browser-gate-arrow {
+      position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 20px;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+      color: #E4BF76; font-size: 12px; letter-spacing: 0.8px;
+      animation: arrowBounce 1.5s ease-in-out infinite;
+    }
+    @keyframes arrowBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .browser-gate-card {
+      width: 100%; max-width: 340px; padding: 26px 22px; border-radius: 20px;
+      background: rgba(34, 29, 25, 0.92); border: 1px solid rgba(228, 191, 118, 0.34);
+    }
+    .browser-gate-card h3 { font-size: 18px; font-weight: 600; color: #F7EFE2; margin-bottom: 10px; letter-spacing: 1px; }
+    .browser-gate-card p { font-size: 13px; color: #C5B9AA; line-height: 1.75; margin-bottom: 18px; }
+    .browser-gate-btn {
+      display: block; width: 100%; padding: 13px 16px; border-radius: 12px; border: none;
+      font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none;
+      margin-bottom: 10px; text-align: center;
+    }
+    .browser-gate-btn.primary { background: #E4BF76; color: #191410; }
+    .browser-gate-btn.secondary { background: rgba(255,248,236,0.09); color: #F4E9D6; border: 1px solid rgba(228,191,118,0.28); }
+    .browser-gate-skip {
+      margin-top: 8px; background: none; border: none; color: #8F8376; font-size: 12px;
+      cursor: pointer; text-decoration: underline;
+    }
+
+    /* Full-Screen Long-Press Poster Save Modal (100% Reliable on iPhone / Android / Mail / WeChat!) */
+    .poster-save-modal {
+      position: fixed; inset: 0; z-index: 250;
+      background: rgba(12, 10, 9, 0.92); backdrop-filter: blur(12px);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 18px calc(22px + env(safe-area-inset-bottom, 0px));
+    }
+    .poster-save-modal.show { display: flex; }
+    .poster-save-img {
+      max-width: min(330px, 84vw); max-height: 68dvh; width: auto; height: auto;
+      border-radius: 10px; border: 1px solid rgba(228,191,118,0.38);
+      -webkit-touch-callout: default; user-select: auto;
+    }
+    .poster-save-tip {
+      margin-top: 14px; font-size: 13px; color: #E4BF76; letter-spacing: 0.8px; text-align: center;
+    }
+    .poster-save-actions {
+      display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- In-App Mail / WebView Escape Gate -->
+  <div class="browser-gate" id="browserJumpOverlay">
+    <div class="browser-gate-arrow">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4BF76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
+      <span>点右上角 ··· 在浏览器打开</span>
+    </div>
+    <div class="browser-gate-card">
+      <h3>🎂 请在系统浏览器中打开</h3>
+      <p>当前处于邮箱或应用内置页面，系统会限制<b>麦克风吹蜡烛</b>与<b>保存高清票根</b>。跳转系统浏览器即可获得完整 3D 仪式感！</p>
+      <a class="browser-gate-btn primary" id="openSysBrowserBtn" href="#">✨ 一键跳转系统浏览器打开</a>
+      <button type="button" class="browser-gate-btn secondary" id="copyBrowserUrlBtn">📋 复制链接（去浏览器粘贴）</button>
+      <button type="button" class="browser-gate-skip" id="dismissBrowserGateBtn">仍在此页面继续浏览</button>
+    </div>
+  </div>
+
+  <!-- Long-Press Save High-Res Ticket Modal -->
+  <div class="poster-save-modal" id="posterSaveModal">
+    <img class="poster-save-img" id="posterSaveImg" alt="专属高清生日纪念票根" />
+    <div class="poster-save-tip">✨ 长按上方高清电影票根，即可直接保存到手机相册</div>
+    <div class="poster-save-actions">
+      <button type="button" class="lux-btn" id="posterDirectDlBtn" style="padding:9px 18px;font-size:12px;">📥 直接下载原图</button>
+      <button type="button" class="lux-btn" id="posterSaveCloseBtn" style="padding:9px 18px;font-size:12px;background:transparent;">关闭返回</button>
+    </div>
+  </div>
+  <button type="button" class="music-fab" id="musicFab" title="播放/暂停背景音乐">
+    <span class="bars"><i></i><i></i><i></i></span>
+    <span id="musicFabLabel">轻点播音乐</span>
+  </button>
+
+  <div class="scroll-deck" id="scrollDeck">
+    <!-- ==================== PAGE 01: 生日前零点封存倒计时锁页（默认隐藏防闪屏，仅零点前解封锁时显示） ==================== -->
+    <section class="chapter locked-hide" id="p1" data-page="1">
+      <div class="ambient-halo"></div>
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal" id="p1Kicker">BIRTHDAY COUNTDOWN</div>
+        <h2 class="chap-title serif reveal d1" id="p1Headline">距离你的生日零点</h2>
+        <div class="flip-grid reveal d2" id="flipGrid">
+          <div class="flip-card" id="fcD"><span class="flip-num nums" id="cdDays">00</span><div class="flip-lbl" id="lblD">DAYS</div></div>
+          <div class="flip-card" id="fcH"><span class="flip-num nums" id="cdHours">00</span><div class="flip-lbl" id="lblH">HRS</div></div>
+          <div class="flip-card" id="fcM"><span class="flip-num nums" id="cdMins">00</span><div class="flip-lbl" id="lblM">MIN</div></div>
+          <div class="flip-card" id="fcS"><span class="flip-num nums" id="cdSecs">00</span><div class="flip-lbl" id="lblS">SEC</div></div>
+        </div>
+        <div class="chap-sub reveal d3" id="p1Sub">阳历生日零点自动解封 · 专属惊喜正在等待开启</div>
+      </div>
+      <button type="button" class="scroll-cue" id="p1ScrollCue" style="display:none;">向下滑动 · 预览解封后正文 ↓</button>
+    </section>
+
+    <!-- ==================== PAGE 02: 流金扫光渐现 Happy Birthday + 致 XXX ==================== -->
+    <section class="chapter in-view" id="p2" data-page="2" data-kicker-label="PROLOGUE">
+      <div class="ambient-halo"></div>
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER I · PROLOGUE</div>
+        <div class="reveal d1" id="p2TitleSlot" style="width:100%;"></div>
+        <div class="hairline reveal d2"></div>
+        <div class="to-line serif reveal d2" id="p2ToLine">致 亲爱的林初夏</div>
+        <p class="chap-sub reveal d3" id="p2Subtitle" style="max-width:360px;">愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。</p>
+      </div>
+      <button type="button" class="scroll-cue" data-jump="3">继续下滑 · 拍立得时光机 ↓</button>
+    </section>
+
+    <!-- ==================== PAGE 03: 高定精雕复古拍立得相机（逐张咔嚓出片 + 化学显影 + 复古相片 3D 翻面） ==================== -->
+    <section class="chapter" id="p3" data-page="3" data-kicker-label="INSTANT MEMORIES">
+      <div class="cam-flash-burst" id="camFlash"></div>
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER II · INSTANT MEMORIES</div>
+
+        <div class="cam-stage reveal d1">
+          <!-- 100% Detail-Crafted Luxury Vintage Instant Camera (Layered Metallic + Leatherette + Animated 7-Blade Iris) -->
+          <div class="retro-cam-wrap" id="retroCamBtn" role="button" tabindex="0" title="按下快门咔嚓冲洗下一张复古胶片">
+            <svg class="retro-cam-svg" viewBox="0 0 320 198" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="复古拍立得相机">
+              <defs>
+                <!-- Brushed Champagne Titanium Top Plate -->
+                <linearGradient id="topDeckGrad" x1="20" y1="18" x2="300" y2="68" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3E3730"/>
+                  <stop offset="22%" stop-color="#615446"/>
+                  <stop offset="50%" stop-color="#473E35"/>
+                  <stop offset="78%" stop-color="#756552"/>
+                  <stop offset="100%" stop-color="#342E28"/>
+                </linearGradient>
+                <!-- Rich Espresso Leatherette Body -->
+                <linearGradient id="leatherGrad" x1="24" y1="62" x2="296" y2="180" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#26211E"/>
+                  <stop offset="52%" stop-color="#171412"/>
+                  <stop offset="100%" stop-color="#221D19"/>
+                </linearGradient>
+                <!-- Subtle Leather Pebble Micro-Grain -->
+                <filter id="leatherNoise" x="0%" y="0%" width="100%" height="100%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="3" stitchTiles="stitch" result="n"/>
+                  <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+                  <feComponentTransfer in="g" result="a">
+                    <feFuncA type="linear" slope="0.14"/>
+                  </feComponentTransfer>
+                  <feBlend mode="overlay" in="SourceGraphic" in2="a"/>
+                </filter>
+                <!-- Champagne Gold Hardware Bezel -->
+                <linearGradient id="goldRim" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F7DFAC"/>
+                  <stop offset="38%" stop-color="#C89F58"/>
+                  <stop offset="72%" stop-color="#8A6932"/>
+                  <stop offset="100%" stop-color="#EBD094"/>
+                </linearGradient>
+                <!-- Optical Lens Multi-Coated Deep Glass -->
+                <radialGradient id="lensGlass" cx="38%" cy="34%" r="62%">
+                  <stop offset="0%" stop-color="#4A6B9C" stop-opacity="0.72"/>
+                  <stop offset="32%" stop-color="#1F2D3F" stop-opacity="0.94"/>
+                  <stop offset="68%" stop-color="#0E141C"/>
+                  <stop offset="100%" stop-color="#040507"/>
+                </radialGradient>
+                <radialGradient id="lensInnerCoat" cx="62%" cy="66%" r="55%">
+                  <stop offset="0%" stop-color="#4FA892" stop-opacity="0.46"/>
+                  <stop offset="45%" stop-color="#3E2A5C" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+                </radialGradient>
+                <!-- Fresnel Xenon Flash Reflector -->
+                <linearGradient id="flashFace" x1="226" y1="30" x2="288" y2="62" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF7E2"/>
+                  <stop offset="45%" stop-color="#E8D3A4"/>
+                  <stop offset="100%" stop-color="#AD8D56"/>
+                </linearGradient>
+                <!-- Curved text path for authentic lens barrel engraving -->
+                <path id="lensArcTop" d="M 119,122 A 41,41 0 1,1 201,122" />
+                <path id="lensArcBot" d="M 203,123 A 43,43 0 1,1 117,123" />
+              </defs>
+
+              <!-- Left & Right Brushed Steel Neck-Strap Lugs -->
+              <rect x="8" y="88" width="12" height="24" rx="4" fill="url(#goldRim)" stroke="#231E19" stroke-width="1.2"/>
+              <circle cx="13" cy="100" r="3" fill="#14110F"/>
+              <rect x="300" y="88" width="12" height="24" rx="4" fill="url(#goldRim)" stroke="#231E19" stroke-width="1.2"/>
+              <circle cx="307" cy="100" r="3" fill="#14110F"/>
+
+              <!-- Top Knurled Exposure Dial (Left) -->
+              <rect x="38" y="13" width="32" height="10" rx="3" fill="url(#goldRim)" stroke="#28211A" stroke-width="1"/>
+              <line x1="44" y1="14" x2="44" y2="22" stroke="#534022" stroke-width="1.2"/>
+              <line x1="50" y1="14" x2="50" y2="22" stroke="#534022" stroke-width="1.2"/>
+              <line x1="56" y1="14" x2="56" y2="22" stroke="#534022" stroke-width="1.2"/>
+              <line x1="62" y1="14" x2="62" y2="22" stroke="#534022" stroke-width="1.2"/>
+
+              <!-- Top Center Cold-Shoe Accessory Mount -->
+              <rect x="136" y="15" width="48" height="8" rx="2" fill="#2B2520" stroke="url(#goldRim)" stroke-width="1"/>
+              <rect x="148" y="17" width="24" height="4" rx="1" fill="#14110F"/>
+
+              <!-- Top Right Knurled Brass Shutter Release Button + Crimson Anodized Collar -->
+              <g class="cam-shutter-pulse">
+                <rect x="242" y="15" width="34" height="8" rx="2" fill="#A62A24" stroke="#F0C982" stroke-width="0.9"/>
+                <rect x="246" y="6" width="26" height="10" rx="4" fill="url(#goldRim)" stroke="#3B2B14" stroke-width="1"/>
+                <line x1="252" y1="7" x2="252" y2="15" stroke="#6E5123" stroke-width="1"/>
+                <line x1="259" y1="7" x2="259" y2="15" stroke="#6E5123" stroke-width="1"/>
+                <line x1="266" y1="7" x2="266" y2="15" stroke="#6E5123" stroke-width="1"/>
+              </g>
+
+              <!-- Main Camera Body Shell -->
+              <rect x="18" y="22" width="284" height="162" rx="20" fill="url(#leatherGrad)" stroke="url(#goldRim)" stroke-width="1.6"/>
+
+              <!-- Brushed Metallic Upper Deck Plate -->
+              <path d="M 19 42 C 19 30 28 23 38 23 L 282 23 C 292 23 301 30 301 42 L 301 72 L 19 72 Z" fill="url(#topDeckGrad)"/>
+              <line x1="19" y1="72" x2="301" y2="72" stroke="url(#goldRim)" stroke-width="1.4" opacity="0.82"/>
+              <line x1="22" y1="26" x2="298" y2="26" stroke="#FFF4DC" stroke-width="0.7" opacity="0.28"/>
+
+              <!-- Textured Leatherette Lower Grip Area -->
+              <rect x="20" y="73" width="280" height="109" rx="16" fill="url(#leatherGrad)" filter="url(#leatherNoise)"/>
+
+              <!-- Tactile Leather Stitch / Accent Seams -->
+              <path d="M 26 84 L 26 168" stroke="#E4BF76" stroke-width="0.6" stroke-dasharray="2 3" opacity="0.28"/>
+              <path d="M 294 84 L 294 168" stroke="#E4BF76" stroke-width="0.6" stroke-dasharray="2 3" opacity="0.28"/>
+
+              <!-- Luxury Vintage 5-Band Champagne/Terracotta/Burgundy Optical Accent Stripe -->
+              <g opacity="0.86">
+                <rect x="150" y="73" width="4" height="106" fill="#C94B38"/>
+                <rect x="154" y="73" width="4" height="106" fill="#D9813B"/>
+                <rect x="158" y="73" width="4" height="106" fill="#E6BC63"/>
+                <rect x="162" y="73" width="4" height="106" fill="#5D8768"/>
+                <rect x="166" y="73" width="4" height="106" fill="#466F94"/>
+              </g>
+
+              <!-- 4 Corner Precision Micro-Screws -->
+              <g fill="#B89455" stroke="#1E1915" stroke-width="0.6">
+                <circle cx="30" cy="34" r="2.2"/><circle cx="290" cy="34" r="2.2"/>
+                <circle cx="30" cy="170" r="2.2"/><circle cx="290" cy="170" r="2.2"/>
+              </g>
+
+              <!-- Left: Optical Galilean Prism Viewfinder Window -->
+              <rect x="34" y="34" width="46" height="30" rx="6" fill="#131110" stroke="url(#goldRim)" stroke-width="1.3"/>
+              <rect x="39" y="39" width="36" height="20" rx="3.5" fill="url(#lensGlass)" stroke="#4C4236" stroke-width="0.8"/>
+              <rect x="44" y="43" width="26" height="12" rx="1.5" stroke="#E4BF76" stroke-width="0.55" opacity="0.45"/>
+              <path d="M 42 42 L 54 42 L 45 53 Z" fill="#FFFFFF" opacity="0.24"/>
+
+              <!-- Center-Left: Light Meter Sensor & Red Self-Timer LED -->
+              <circle cx="96" cy="49" r="7.5" fill="#111010" stroke="url(#goldRim)" stroke-width="1"/>
+              <circle cx="96" cy="49" r="4" fill="#2A3442"/>
+              <circle cx="94.5" cy="47.5" r="1.4" fill="#B5D4FF" opacity="0.7"/>
+              <circle id="camLed" class="cam-led-dot" cx="114" cy="49" r="3.4" fill="#6E201C" stroke="#2D1614" stroke-width="0.8"/>
+
+              <!-- Center Engraved Luxury Camera Badge -->
+              <text x="160" y="47" text-anchor="middle" fill="#EBD094" font-family="Georgia, serif" font-size="8.5" letter-spacing="2.4" font-weight="600">ATELIER</text>
+              <text x="160" y="59" text-anchor="middle" fill="#B5A48B" font-family="Georgia, serif" font-size="6.4" letter-spacing="1.8">INSTANT · 600</text>
+
+              <!-- Mechanical Film Counter Tiny Window (live updates 00 -> 01 -> 02!) -->
+              <rect x="196" y="39" width="24" height="18" rx="3.5" fill="#0B0A09" stroke="url(#goldRim)" stroke-width="1"/>
+              <text id="camCounterText" x="208" y="51.5" text-anchor="middle" fill="#F2BE66" font-family="Courier New, monospace" font-size="10.5" font-weight="700">00</text>
+
+              <!-- Right: 12-Rib Fresnel Glass Xenon Flash Assembly -->
+              <rect x="228" y="32" width="58" height="32" rx="6" fill="#181411" stroke="url(#goldRim)" stroke-width="1.3"/>
+              <rect x="232" y="36" width="50" height="24" rx="3.5" fill="url(#flashFace)"/>
+              <g stroke="#7A5F33" stroke-width="0.85" opacity="0.48">
+                <line x1="237" y1="36" x2="237" y2="60"/><line x1="242" y1="36" x2="242" y2="60"/>
+                <line x1="247" y1="36" x2="247" y2="60"/><line x1="252" y1="36" x2="252" y2="60"/>
+                <line x1="257" y1="36" x2="257" y2="60"/><line x1="262" y1="36" x2="262" y2="60"/>
+                <line x1="267" y1="36" x2="267" y2="60"/><line x1="272" y1="36" x2="272" y2="60"/>
+                <line x1="277" y1="36" x2="277" y2="60"/>
+              </g>
+              <rect x="236" y="45" width="42" height="5" rx="2.5" fill="#FFFFFF" opacity="0.58"/>
+
+              <!-- Left Front: Knurled Exposure Wheel & Red Accent Shutter Dot -->
+              <circle cx="58" cy="116" r="14" fill="#1D1916" stroke="url(#goldRim)" stroke-width="1.2"/>
+              <circle cx="58" cy="116" r="8.5" fill="#2A2420" stroke="#7A6238" stroke-width="0.8" stroke-dasharray="2 2"/>
+              <text x="58" y="140" text-anchor="middle" fill="#A99679" font-family="Georgia, serif" font-size="6.2" letter-spacing="1.2">L  ·  D</text>
+
+              <!-- Right Front: Classic Ergonomic Finger Grip + Secondary Red Shutter Button -->
+              <rect x="242" y="92" width="38" height="62" rx="10" fill="#1B1714" stroke="#3B3128" stroke-width="1"/>
+              <circle cx="261" cy="114" r="12" fill="url(#goldRim)" stroke="#231D17" stroke-width="1.2"/>
+              <circle cx="261" cy="114" r="8.2" fill="#B5312A" stroke="#F4D79A" stroke-width="0.8"/>
+              <circle cx="258.5" cy="111.5" r="2.2" fill="#FFABA3" opacity="0.52"/>
+              <text x="261" y="142" text-anchor="middle" fill="#A99679" font-family="Georgia, serif" font-size="6" letter-spacing="1">SHOOT</text>
+
+              <!-- CENTER HERO: 6-LAYER TELESCOPING PRECISION OPTICAL LENS BARREL -->
+              <g>
+                <!-- Outer Drop Shadow & Knurled Focus Grip Ring -->
+                <circle cx="160" cy="122" r="56" fill="#0B0908" stroke="url(#goldRim)" stroke-width="2.2"/>
+                <circle cx="160" cy="122" r="52.5" fill="none" stroke="#6E5A3D" stroke-width="3.2" stroke-dasharray="2.4 3.4" opacity="0.85"/>
+                <!-- Brushed Chamfered Gold Ring -->
+                <circle cx="160" cy="122" r="47.5" fill="#161311" stroke="url(#goldRim)" stroke-width="1.5"/>
+                <!-- Engraved Optical Spec Markings Along Curved Barrel -->
+                <text fill="#D8BD87" font-family="Georgia, serif" font-size="6.1" letter-spacing="1.2" opacity="0.88">
+                  <textPath href="#lensArcTop" startOffset="50%" text-anchor="middle">1:2.8  f=60mm  MULTI-COATED</textPath>
+                </text>
+                <text fill="#9C8A6D" font-family="Courier New, monospace" font-size="5.6" letter-spacing="1.2" opacity="0.82">
+                  <textPath href="#lensArcBot" startOffset="50%" text-anchor="middle">0.6m — ∞  OPTICAL GLASS</textPath>
+                </text>
+                <!-- Inner Matte Baffle Ring -->
+                <circle cx="160" cy="122" r="35.5" fill="#0C0D10" stroke="#4D4235" stroke-width="1.1"/>
+                <circle cx="160" cy="122" r="30.5" fill="url(#lensGlass)" stroke="url(#goldRim)" stroke-width="0.9"/>
+                <circle cx="160" cy="122" r="24" fill="url(#lensInnerCoat)"/>
+                <!-- Deep Optical Aperture Opening -->
+                <circle cx="160" cy="122" r="15.5" fill="#050608" stroke="#2D435C" stroke-width="0.8"/>
+
+                <!-- Animated 7-Blade Mechanical Iris (snaps shut on "咔嚓"!) -->
+                <g class="cam-iris-group">
+                  <polygon points="160,104 176,112 172,130 156,138 144,126 146,110" fill="#1A1715" stroke="#D9B36C" stroke-width="0.9"/>
+                  <line x1="160" y1="104" x2="156" y2="122" stroke="#9B8254" stroke-width="0.7"/>
+                  <line x1="176" y1="112" x2="160" y2="122" stroke="#9B8254" stroke-width="0.7"/>
+                  <line x1="172" y1="130" x2="160" y2="122" stroke="#9B8254" stroke-width="0.7"/>
+                  <line x1="156" y1="138" x2="160" y2="122" stroke="#9B8254" stroke-width="0.7"/>
+                  <line x1="144" y1="126" x2="160" y2="122" stroke="#9B8254" stroke-width="0.7"/>
+                </g>
+
+                <!-- Multi-Layer Optical Glass Specular Reflections -->
+                <ellipse cx="148" cy="110" rx="8.5" ry="4.5" transform="rotate(-34 148 110)" fill="#FFFDF5" opacity="0.68"/>
+                <circle cx="171" cy="133" r="3.4" fill="#7CE0C3" opacity="0.48"/>
+                <circle cx="166" cy="129" r="1.4" fill="#B6CFFF" opacity="0.62"/>
+              </g>
+
+              <!-- Recessed Brushed-Metal Film Ejection Lip & Dark Rubber Frog-Tongue Slot -->
+              <rect x="64" y="180" width="192" height="12" rx="4" fill="#1B1714" stroke="url(#goldRim)" stroke-width="1.2"/>
+              <rect x="74" y="184" width="172" height="5" rx="2.5" fill="#040404"/>
+              <line x1="80" y1="186.5" x2="240" y2="186.5" stroke="#383028" stroke-width="0.8"/>
+            </svg>
+          </div>
+
+          <!-- Physical Ejection Chute: Emerging Polaroid slowly glides out from INSIDE the camera slot! -->
+          <div class="cam-chute" id="camChute">
+            <div class="eject-sheet" id="ejectSheet">
+              <div class="eject-sheet-img"><img id="ejectImg" src="" alt="正在显影" /></div>
+              <div class="eject-sheet-foot">
+                <span id="ejectDate">2026.05.20</span>
+                <span>DEVELOPING…</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cam-action-row">
+            <button type="button" class="cam-reset-pill" id="camResetBtn">↺ 重新装卷</button>
+          </div>
+        </div>
+
+        <!-- Bottom Vintage Polaroid Tray (clean open space, no noisy placeholder box!) -->
+        <div class="polaroid-viewport reveal d2">
+          <div class="polaroid-track" id="polaroidTrack"></div>
+        </div>
+
+        <div class="pol-nav reveal d3" id="polNav">
+          <button type="button" class="pol-nav-btn" id="polPrevBtn" aria-label="上一张">‹</button>
+          <div class="pol-dots" id="polDots"></div>
+          <button type="button" class="pol-nav-btn" id="polNextBtn" aria-label="下一张">›</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 04: 独立高定文字长信阅读页（纯文字，与语音完全分开） ==================== -->
+    <section class="chapter" id="p4" data-page="4" data-kicker-label="A LETTER FOR YOU">
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER III · A LETTER FOR YOU</div>
+        <h2 class="chap-title serif reveal d1" id="p4Heading">写给你的生日长信</h2>
+        <article class="letter-shell reveal d2" id="letterShell">
+          <div class="letter-salute" id="p4Salute">致 亲爱的林初夏：</div>
+          <div class="letter-paragraphs" id="p4Body"></div>
+          <div class="letter-sign" id="p4Sign">— 永远偏爱你的好朋友</div>
+        </article>
+        <button type="button" class="letter-next-cue" id="p4NextCue" data-jump="5">读完长信 · 继续向下聆听 TA 的声音 ↓</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 05: 独立动态声波语音留声页（紧随长信之后，沉浸聆听） ==================== -->
+    <section class="chapter" id="p5" data-page="5" data-kicker-label="VOICE LETTER">
+      <div class="ambient-halo"></div>
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER IV · VOICE LETTER</div>
+        <h2 class="chap-title serif reveal d1">听一听 TA 留给你的声音</h2>
+
+        <div class="voice-stage-card reveal d2">
+          <div class="voice-wave-box">
+            <span class="voice-wave-tag" id="voiceWaveTag">VOICE LETTER</span>
+            <canvas id="voiceWaveCanvas"></canvas>
+          </div>
+
+          <div class="voice-controls-row">
+            <button type="button" class="voice-play-circle" id="voicePlayBtn" aria-label="播放语音祝福">▶</button>
+            <div class="voice-track-col">
+              <div class="voice-sender-line">
+                <span id="voiceSenderTitle">专属语音留声台</span>
+                <span class="voice-time-nums" id="voiceTimeLabel">00:00 / 00:18</span>
+              </div>
+              <div class="voice-progress-bar" id="voiceProgressBar">
+                <div class="voice-progress-fill" id="voiceProgressFill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="letter-next-cue reveal d3" data-jump="6">继续向下 · 诚心求取新岁一签 ↓</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 06: 宫廷紫檀鎏金寺庙求签筒（单签摇筒落签仪式） ==================== -->
+    <section class="chapter" id="p6" data-page="6" data-kicker-label="NEW YEAR FORTUNE">
+      <canvas id="zenAmbientCanvas"></canvas>
+      <div class="temple-stage">
+        <div class="chap-kicker reveal">CHAPTER V · NEW YEAR FORTUNE</div>
+        <h2 class="chap-title serif reveal d1" id="p6FortuneTitle">诚心摇签 · 求取新岁一签</h2>
+
+        <div class="cylinder-zone reveal d2" id="cylinderZone">
+          <button type="button" class="cylinder-btn" id="fortuneCylinderBtn" title="轻点摇动签筒求取新岁一签">
+            <svg viewBox="0 0 220 318" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="宫廷紫檀鎏金签筒">
+              <defs>
+                <!-- Antique Ebony-Rosewood Lacquer Vessel Shading -->
+                <linearGradient id="palaceWood" x1="40" y1="100" x2="180" y2="100" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1A0E0A"/>
+                  <stop offset="18%" stop-color="#3C2117"/>
+                  <stop offset="38%" stop-color="#563224"/>
+                  <stop offset="56%" stop-color="#2E1810"/>
+                  <stop offset="82%" stop-color="#4A2A1D"/>
+                  <stop offset="100%" stop-color="#160B08"/>
+                </linearGradient>
+                <!-- Chased Antique Champagne Gold -->
+                <linearGradient id="palaceGold" x1="36" y1="0" x2="184" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#7B5822"/>
+                  <stop offset="22%" stop-color="#F6E0A6"/>
+                  <stop offset="46%" stop-color="#C49644"/>
+                  <stop offset="72%" stop-color="#FAE8B6"/>
+                  <stop offset="100%" stop-color="#6F4D1B"/>
+                </linearGradient>
+                <!-- Slender Tapered Natural Ivory-Bamboo Sticks -->
+                <linearGradient id="fineBamboo" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#A8844A"/>
+                  <stop offset="42%" stop-color="#F4E2B8"/>
+                  <stop offset="78%" stop-color="#DEC084"/>
+                  <stop offset="100%" stop-color="#8C6A34"/>
+                </linearGradient>
+                <linearGradient id="cinnabarTip" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#B9362B"/>
+                  <stop offset="100%" stop-color="#7E1E17"/>
+                </linearGradient>
+              </defs>
+
+              <!-- 15 Refined Tapered Flat-Blade Bamboo Fortune Sticks (authentic slender silhouette, NOT matchsticks!) -->
+              <g>
+                <path d="M70 112 L61 36 L66 34 L75 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M77 112 L71 28 L76 26 L82 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M71 28 L76 26 L77 38 L72 39 Z" fill="url(#cinnabarTip)"/>
+                <path d="M84 112 L81 22 L86 21 L89 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M92 112 L91 18 L96 18 L97 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M91 18 L96 18 L96.3 30 L91.3 30 Z" fill="url(#cinnabarTip)"/>
+                <path d="M100 112 L100 14 L106 14 L106 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <!-- Central Gold-Leaf & Cinnabar Destiny Stick -->
+                <path d="M107.5 112 L107 10 L113.5 10 L113 112 Z" fill="url(#fineBamboo)" stroke="#5D421A" stroke-width="0.5"/>
+                <path d="M107 10 L113.5 10 L113.4 25 L107.1 25 Z" fill="url(#cinnabarTip)"/>
+                <line x1="107.2" y1="25" x2="113.3" y2="25" stroke="#F6E0A6" stroke-width="1.2"/>
+                <path d="M115 112 L117 16 L122 16 L120 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M123 112 L127 20 L132 21 L128 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M127 20 L132 21 L131 32 L126 31 Z" fill="url(#cinnabarTip)"/>
+                <path d="M131 112 L137 25 L142 27 L136 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M139 112 L147 32 L152 34 L144 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+                <path d="M147 32 L152 34 L150 45 L145 43 Z" fill="url(#cinnabarTip)"/>
+                <path d="M146 112 L156 39 L160 42 L151 112 Z" fill="url(#fineBamboo)" stroke="#4F3818" stroke-width="0.45"/>
+              </g>
+
+              <!-- Sculpted Beveled Vessel Mouth & Deep Shadow Interior -->
+              <ellipse cx="110" cy="100" rx="64" ry="15" fill="#120907" stroke="url(#palaceGold)" stroke-width="2.6"/>
+              <ellipse cx="110" cy="100" rx="57" ry="11" fill="none" stroke="#8C672A" stroke-width="0.8" opacity="0.7"/>
+
+              <!-- Sculpted Palace Vessel Body (subtle graceful concave waist & flared foot!) -->
+              <path d="M 46 100 C 49 148 53 198 51 258 C 51 270 76 279 110 279 C 144 279 169 270 169 258 C 167 198 171 148 174 100 C 174 111 145 120 110 120 C 75 120 46 111 46 100 Z" fill="url(#palaceWood)"/>
+
+              <!-- Stepped Antique Lotus Pedestal Base -->
+              <path d="M 44 264 C 44 277 73 287 110 287 C 147 287 176 277 176 264 L 179 278 C 179 292 148 302 110 302 C 72 302 41 292 41 278 Z" fill="url(#palaceWood)" stroke="url(#palaceGold)" stroke-width="1.3"/>
+              <path d="M 48 258 C 48 269 75 278 110 278 C 145 278 172 269 172 258" stroke="url(#palaceGold)" stroke-width="2.2" fill="none"/>
+
+              <!-- Upper Chased Gold Collar with Delicate Cloud-Fret Motif (回纹) -->
+              <path d="M 46.5 117 C 46.5 128 75 136 110 136 C 145 136 173.5 128 173.5 117 L 173 133 C 173 144 145 152 110 152 C 75 152 47 144 47 133 Z" fill="url(#palaceGold)"/>
+              <path d="M 52 126 C 72 134 148 134 168 126" stroke="#533710" stroke-width="1.4" stroke-dasharray="5 3 2 3" opacity="0.65" fill="none"/>
+              <path d="M 52 135 C 72 143 148 143 168 135" stroke="#FFF4D0" stroke-width="0.7" opacity="0.45" fill="none"/>
+
+              <!-- Lower Chased Gold Collar -->
+              <path d="M 51.5 236 C 51.5 247 77 255 110 255 C 143 255 168.5 247 168.5 236 L 169 249 C 169 260 143 268 110 268 C 77 268 51 260 51 249 Z" fill="url(#palaceGold)"/>
+              <path d="M 56 244 C 76 252 144 252 164 244" stroke="#533710" stroke-width="1.2" stroke-dasharray="5 3 2 3" opacity="0.6" fill="none"/>
+
+              <!-- Recessed Gilded Vertical Cartouche Plaque with Corner Studs: 祈愿灵签 -->
+              <rect x="88" y="156" width="44" height="76" rx="4" fill="#180D09" stroke="url(#palaceGold)" stroke-width="1.6"/>
+              <rect x="92" y="160" width="36" height="68" rx="2" fill="none" stroke="#E8C77C" stroke-width="0.65" opacity="0.6"/>
+              <circle cx="91.5" cy="159.5" r="1.4" fill="#F6E0A6"/><circle cx="128.5" cy="159.5" r="1.4" fill="#F6E0A6"/>
+              <circle cx="91.5" cy="228.5" r="1.4" fill="#F6E0A6"/><circle cx="128.5" cy="228.5" r="1.4" fill="#F6E0A6"/>
+              <text x="110" y="176" text-anchor="middle" fill="#F5DCA0" font-family="Songti SC, Georgia, serif" font-size="13.5" font-weight="600">祈</text>
+              <text x="110" y="192" text-anchor="middle" fill="#F5DCA0" font-family="Songti SC, Georgia, serif" font-size="13.5" font-weight="600">愿</text>
+              <text x="110" y="208" text-anchor="middle" fill="#F5DCA0" font-family="Songti SC, Georgia, serif" font-size="13.5" font-weight="600">灵</text>
+              <text x="110" y="223" text-anchor="middle" fill="#F5DCA0" font-family="Songti SC, Georgia, serif" font-size="13.5" font-weight="600">签</text>
+            </svg>
+          </button>
+
+          <!-- Single Tapered Flat Bamboo Stick that leaps out & lands cleanly! -->
+          <svg class="dropped-stick" id="droppedStick" viewBox="0 0 22 174" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 6 L17 6 L15.5 168 L6.5 168 Z" fill="url(#fineBamboo)" stroke="#5E421B" stroke-width="1"/>
+            <path d="M5 6 L17 6 L16.7 26 L5.3 26 Z" fill="url(#cinnabarTip)"/>
+            <line x1="5.3" y1="26" x2="16.7" y2="26" stroke="#F6E0A6" stroke-width="1.3"/>
+            <text x="11" y="54" text-anchor="middle" fill="#462F0E" font-family="Songti SC, serif" font-size="8.5" font-weight="700">上</text>
+            <text x="11" y="70" text-anchor="middle" fill="#462F0E" font-family="Songti SC, serif" font-size="8.5" font-weight="700">上</text>
+            <text x="11" y="86" text-anchor="middle" fill="#462F0E" font-family="Songti SC, serif" font-size="8.5" font-weight="700">灵</text>
+            <text x="11" y="102" text-anchor="middle" fill="#462F0E" font-family="Songti SC, serif" font-size="8.5" font-weight="700">签</text>
+          </svg>
+        </div>
+
+        <div class="temple-prompt reveal d2" id="templePrompt">轻点摇动签筒 · 求取新岁一签</div>
+
+        <!-- Single Sacred Fortune Scroll revealed after stick drops! -->
+        <div class="temple-slip-card" id="templeSlipCard">
+          <span class="temple-seal" id="templeGrade">上上签</span>
+          <div class="temple-stick-no" id="templeStickNo">第十七签</div>
+          <div class="temple-fortune-title" id="templeTag">眉眼带笑</div>
+          <div class="temple-poem" id="templePoem">愁绪轻如羽，欢喜长相随</div>
+          <p class="temple-blessing" id="templeBlessing"></p>
+          <button type="button" class="lux-btn" data-jump="7" style="padding:8px 20px;font-size:12px;">收下此签 · 前往点亮生日蜡烛 ↓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 07: 先点亮蜡烛许愿 → 再吹灭蜡烛 → 解锁第 8 页刮刮券 ==================== -->
+    <section class="chapter" id="p7" data-page="7" data-kicker-label="LIGHT & WISH">
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER VI · LIGHT &amp; WISH</div>
+        <h2 class="chap-title serif reveal d1" id="p6Heading">点亮属于你的 24 岁烛光</h2>
+
+        <div class="cake-stage-wrap reveal d2">
+          <div class="cake-halo"></div>
+          <div id="cake3dHost"></div>
+          <div class="blow-meter" id="blowMeter">
+            <span id="blowMeterText">对着麦克风轻吹蜡烛</span>
+            <div class="blow-track"><div class="blow-fill" id="blowFill"></div></div>
+          </div>
+        </div>
+
+        <!-- Stage 1: 先点亮蜡烛 -->
+        <div class="btn-row reveal d3" id="p6LightRow">
+          <button type="button" class="lux-btn" id="lightCandleBtn">✦ 点亮生日蜡烛</button>
+        </div>
+
+        <!-- Stage 2: 点亮许愿后再吹灭蜡烛 -->
+        <div class="btn-row reveal d3" id="p6BlowRow" style="display:none;">
+          <button type="button" class="lux-btn" id="micBlowBtn">麦克风吹灭蜡烛</button>
+          <button type="button" class="lux-btn ghost" id="holdBlowBtn">长按吹灭</button>
+        </div>
+
+        <!-- Stage 3: 吹灭完成 → 刮开兑现心愿券 -->
+        <div id="wishDoneBar" style="display:none;margin-top:10px;">
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" class="lux-btn" id="goVoucherBtn">✦ 许愿成功 · 刮开兑现心愿券 ↓</button>
+            <button type="button" class="lux-btn ghost" id="relightBtn">重新点亮</button>
+          </div>
+        </div>
+        <p class="chap-sub reveal d3" id="p6HintText" style="font-size:11.5px;">先点亮烛火许愿，再吹灭蜡烛</p>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 08: 许愿后弹出哑光暗金刮刮券 ==================== -->
+    <section class="chapter" id="p8" data-page="8" data-kicker-label="WISH VOUCHER">
+      <div class="ambient-halo"></div>
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER VII · WISH VOUCHER</div>
+        <h2 class="chap-title serif reveal d1">许愿成功 · 专属心愿刮刮券</h2>
+        <div class="scratch-shell reveal d2">
+          <div class="scratch-under">
+            <div class="scratch-serial" id="p7Serial">NO.2026-1223-0842</div>
+            <div class="scratch-msg" id="p7VoucherMsg">凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！</div>
+          </div>
+          <canvas id="scratchCanvas"></canvas>
+        </div>
+        <div class="chap-sub reveal d3" id="p7ProgressText">指尖滑动刮开涂层</div>
+        <div class="btn-row reveal d3" style="margin-top:10px;">
+          <button type="button" class="lux-btn ghost" id="resetScratchBtn" style="padding:8px 16px;font-size:11.5px;">重新覆膜再刮一次</button>
+          <button type="button" class="lux-btn" id="goPosterBtn" style="padding:8px 18px;font-size:11.5px;">前往领取专属电影票根 ↓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 09: 唯一高定电影票根纪念海报 ==================== -->
+    <section class="chapter" id="p9" data-page="9" data-kicker-label="COLLECTIBLE TICKET">
+      <div class="chapter-inner">
+        <div class="chap-kicker reveal">CHAPTER VIII · COLLECTIBLE TICKET</div>
+        <h2 class="chap-title serif reveal d1">专属纪念电影票根</h2>
+        <div class="chap-sub reveal d1" id="p8SerialBadge" style="color:var(--accent);font-family:Georgia,monospace;letter-spacing:1.8px;">NO.2026-1224-K7M4</div>
+
+        <div class="poster-preview-wrap reveal d2">
+          <canvas id="posterCanvas"></canvas>
+        </div>
+
+        <div class="btn-row reveal d3">
+          <button type="button" class="lux-btn" id="savePosterBtn">保存高清纪念票根</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <button type="button" class="creator-back-fab" id="creatorBackBtn" title="返回编辑修改">← 返回修改</button>
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=127';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=127';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=127';
+    import { mountScratchCard } from './js/scratchCard.js?v=127';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=127';
+    import { createBlowDetector } from './js/blowDetector.js?v=127';
+    import {
+      playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
+      playCameraShutterSfx, playPaperFlipSfx,
+      playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
+    } from './js/musicBox.js?v=127';
+    import {
+      loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
+      getSavedLetterSpeedMs
+    } from './js/cardAuth.js?v=127';
+
+    const qs = new URLSearchParams(location.search);
+    const isPreviewMode = qs.get('preview') === '1';
+    const isCreatedMode = qs.get('created') === '1';
+    const isSealedLink = location.hash.includes('card=') || qs.has('c');
+    const deck = document.getElementById('scrollDeck');
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__t8);
+      window.__t8 = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    const DEFAULT_PHOTOS = [
+      { img: './v2-designs/cake-v2-18.jpg', date: '2026.05.20', note: '那天傍晚的风特别温柔，你笑起来比落日还要明亮。' },
+      { img: './v2-designs/cake-v2-38.jpg', date: '2026.08.14', note: '秋日微甜的一段午后，把所有细碎的小确幸都珍藏在这里。' },
+      { img: './v2-designs/cake-v2-01.jpg', date: '2026.11.02', note: '愿往后的每一个重要日子，我都还能陪你一起慢慢走过。' }
+    ];
+
+    const bjNowInit = new Date(Date.now() + 8 * 3600 * 1000);
+    const pad2 = n => String(n).padStart(2, '0');
+    const defaultBday = `${bjNowInit.getUTCFullYear()}-${pad2(bjNowInit.getUTCMonth() + 1)}-${pad2(bjNowInit.getUTCDate())}`;
+
+    let state = (await loadSealedCardPayload()) || {
+      cakeId: 'c01_black_forest',
+      title: 'Happy Birthday',
+      titleStyle: 'vogue',
+      toLine: '致 亲爱的林初夏',
+      subtitle: '愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。',
+      body: '一直想找一种安静又郑重的方式，把这一年里我们一起走过的晴天、深夜散步和每次忍不住笑出声的瞬间都妥帖收好。\n\n新的一岁不必急着赶路，愿你永远保有一份松弛与明亮，被真诚偏爱，也永远忠于自己热爱的节奏。无论走到哪一站，回头看都有人在为你留一盏温暖的灯。\n\n生日快乐，愿所有温柔与好运都在今夜如期而至。',
+      sign: '— 永远偏爱你的好朋友',
+      age: '24',
+      candleMode: 'number',
+      birthdayDate: defaultBday,
+      birthDate: '',
+      zodiacKey: '',
+      deliveryMode: 'manual',
+      letterSpeedMs: getSavedLetterSpeedMs(),
+      voucherText: '凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！',
+      melody: 'birthday',
+      customMusicUrl: '',
+      voiceAudio: '',
+      voiceDuration: 0,
+      cardTheme: 'obsidian',
+      posterStyle: 'ticket',
+      photos: DEFAULT_PHOTOS,
+      editionNo: 'NO.2026-1224-0842'
+    };
+    if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
+    if (!state.letterSpeedMs) state.letterSpeedMs = getSavedLetterSpeedMs();
+
+    // ---- Apply Theme (STRICT ZERO DROP SHADOWS ON ALL LIGHT THEMES!) ----
+    let currentAccentHex = '#E4BF76';
+    function applyTheme(themeKey) {
+      const t = getScrollTheme(themeKey);
+      currentAccentHex = t.accent;
+      document.body.classList.toggle('is-light', !t.isDark);
+      const r = document.documentElement.style;
+      r.setProperty('--bg-top', t.bgTop);
+      r.setProperty('--bg-bottom', t.bgBottom);
+      r.setProperty('--surface', t.surface);
+      r.setProperty('--border', t.surfaceBorder);
+      r.setProperty('--text', t.text);
+      r.setProperty('--muted', t.muted);
+      r.setProperty('--accent', t.accent);
+      r.setProperty('--accent-soft', t.accentSoft);
+      r.setProperty('--cake-glow', t.cakeGlow);
+      r.setProperty('--btn-bg', t.btnBg);
+      r.setProperty('--btn-text', t.btnText);
+      // STRICT ZERO SHADOWS on all light themes (ticket, polaroids, camera, cylinder, scratch card, flip cards!)
+      r.setProperty('--card-shadow', t.isDark ? '0 24px 56px rgba(0, 0, 0, 0.44)' : 'none');
+      r.setProperty('--card-shadow-soft', t.isDark ? '0 14px 32px rgba(0, 0, 0, 0.28)' : 'none');
+      r.setProperty('--pol-shadow', t.isDark ? '0 18px 38px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28)' : 'none');
+      r.setProperty('--pol-eject-shadow', t.isDark ? '0 18px 34px rgba(0, 0, 0, 0.62)' : 'none');
+      r.setProperty('--pol-border', t.isDark ? '1px solid rgba(255, 250, 238, 0.65)' : '1px solid rgba(162, 134, 94, 0.34)');
+      r.setProperty('--cam-shadow', t.isDark ? 'drop-shadow(0 18px 28px rgba(0, 0, 0, 0.56))' : 'none');
+      r.setProperty('--cam-shadow-hover', t.isDark ? 'drop-shadow(0 22px 34px rgba(0, 0, 0, 0.65))' : 'none');
+      r.setProperty('--cyl-shadow', t.isDark ? 'drop-shadow(0 24px 38px rgba(0, 0, 0, 0.48))' : 'none');
+      return t;
+    }
+
+    const initTheme = applyTheme(state.cardTheme);
+    const zenAmbient = mountZenAmbient(document.getElementById('zenAmbientCanvas'), {
+      theme: initTheme
+    });
+
+    // ---- Page 5: Luxury Temple Bamboo Fortune Cylinder (ONE single sacred draw with rattle & drop SFX!) ----
+    let templeDrawn = false;
+    let templeShaking = false;
+    const cylinderBtn = document.getElementById('fortuneCylinderBtn');
+    const cylinderZone = document.getElementById('cylinderZone');
+    const droppedStick = document.getElementById('droppedStick');
+    const templePrompt = document.getElementById('templePrompt');
+    const templeSlipCard = document.getElementById('templeSlipCard');
+
+    cylinderBtn.addEventListener('click', () => {
+      if (templeShaking || templeDrawn) return;
+      templeShaking = true;
+      templePrompt.textContent = '诚心摇签中……';
+      playBambooShakeSfx();
+      cylinderBtn.classList.remove('shaking');
+      void cylinderBtn.offsetWidth;
+      cylinderBtn.classList.add('shaking');
+
+      // At 0.92s: single destiny bamboo stick leaps out & lands with realistic triple-bounce wooden clack!
+      setTimeout(() => {
+        playStickDropSfx();
+        zenAmbient.pulse();
+        droppedStick.classList.add('falling');
+      }, 920);
+
+      // At 1.62s: unveil the ONE sacred fortune card!
+      setTimeout(() => {
+        const f = pickRandomTempleFortune();
+        document.getElementById('templeGrade').textContent = f.grade;
+        document.getElementById('templeStickNo').textContent = f.no;
+        document.getElementById('templeTag').textContent = f.tag;
+        document.getElementById('templePoem').textContent = f.poem;
+        document.getElementById('templeBlessing').textContent = f.text;
+        document.getElementById('p6FortuneTitle').textContent = '你的新岁灵签已揭晓';
+
+        cylinderZone.classList.add('drawn');
+        templePrompt.classList.add('hidden');
+        templeSlipCard.classList.add('show');
+        templeDrawn = true;
+        templeShaking = false;
+      }, 1640);
+    });
+
+    // ---- Page 5: Dedicated Dynamic Silk-Waveform Voice Letter Player (SEPARATED from Text!) ----
+    const p5Chapter = document.getElementById('p5');
+    const voicePlayBtn = document.getElementById('voicePlayBtn');
+    const voiceTimeLabel = document.getElementById('voiceTimeLabel');
+    const voiceProgressBar = document.getElementById('voiceProgressBar');
+    const voiceProgressFill = document.getElementById('voiceProgressFill');
+    const voiceWaveTag = document.getElementById('voiceWaveTag');
+    const voiceWaveCanvas = document.getElementById('voiceWaveCanvas');
+    const vwCtx = voiceWaveCanvas.getContext('2d');
+
+    let voiceAudioEl = null;
+    let voicePlaying = false;
+    let voiceDemoTimer = 0;
+    let voiceDemoElapsed = 0;
+    let resumeMusicAfterVoice = false;
+    let voiceWavePaused = true;
+
+    function fmtVoiceSec(s) {
+      const n = Math.max(0, Math.floor(Number(s) || 0));
+      const m = Math.floor(n / 60);
+      const sec = n % 60;
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+
+    // Live Flowing Golden-Silk Acoustic Waveform Renderer
+    (function mountVoiceWave() {
+      let W = 360, H = 138, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const resize = () => {
+        const rect = voiceWaveCanvas.parentElement.getBoundingClientRect();
+        W = Math.max(220, rect.width || 360);
+        H = Math.max(100, rect.height || 138);
+        voiceWaveCanvas.width = Math.round(W * dpr);
+        voiceWaveCanvas.height = Math.round(H * dpr);
+      };
+      resize();
+      new ResizeObserver(resize).observe(voiceWaveCanvas.parentElement);
+
+      let t = 0, ampSmooth = 0.18, last = performance.now();
+      function drawWave(now) {
+        requestAnimationFrame(drawWave);
+        if (voiceWavePaused) { last = now; return; }
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        t += dt * (voicePlaying ? 4.6 : 1.4);
+        const targetAmp = voicePlaying ? (0.68 + 0.32 * Math.sin(t * 2.3) * Math.cos(t * 1.4)) : 0.14;
+        ampSmooth += (targetAmp - ampSmooth) * Math.min(1, dt * 7);
+
+        vwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        vwCtx.clearRect(0, 0, W, H);
+        const midY = H * 0.54;
+
+        const bars = 38;
+        const stepX = (W - 36) / bars;
+        vwCtx.fillStyle = currentAccentHex;
+        for (let i = 0; i < bars; i++) {
+          const norm = i / (bars - 1);
+          const env = Math.sin(norm * Math.PI);
+          const wave = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.6 + i * 0.42) * Math.cos(t * 0.9 - i * 0.25));
+          const bh = Math.max(4, env * wave * H * 0.56 * ampSmooth);
+          vwCtx.globalAlpha = voicePlaying ? (0.28 + env * 0.56) : (0.12 + env * 0.20);
+          vwCtx.fillRect(18 + i * stepX, midY - bh / 2, Math.max(2, stepX * 0.42), bh);
+        }
+
+        [
+          { freq: 2.2, ph: 0,    amp: 26, a: 0.85, lw: 1.8 },
+          { freq: 3.1, ph: 1.7,  amp: 18, a: 0.48, lw: 1.2 },
+          { freq: 1.6, ph: 3.1,  amp: 14, a: 0.28, lw: 1.0 }
+        ].forEach(rb => {
+          vwCtx.beginPath();
+          vwCtx.strokeStyle = currentAccentHex;
+          vwCtx.globalAlpha = voicePlaying ? rb.a : rb.a * 0.48;
+          vwCtx.lineWidth = rb.lw;
+          for (let x = 0; x <= W; x += 4) {
+            const nx = x / W;
+            const env = Math.pow(Math.sin(nx * Math.PI), 1.3);
+            const y = midY + Math.sin(nx * Math.PI * 2 * rb.freq + t + rb.ph) * rb.amp * env * ampSmooth;
+            if (x === 0) vwCtx.moveTo(x, y);
+            else vwCtx.lineTo(x, y);
+          }
+          vwCtx.stroke();
+        });
+        vwCtx.globalAlpha = 1;
+      }
+      requestAnimationFrame(drawWave);
+    })();
+
+    function stopVoicePlayback() {
+      voicePlaying = false;
+      clearInterval(voiceDemoTimer);
+      voiceDemoTimer = 0;
+      if (voiceAudioEl) {
+        try { voiceAudioEl.pause(); voiceAudioEl.currentTime = 0; } catch (_) {}
+      }
+      voicePlayBtn.textContent = '▶';
+      voiceProgressFill.style.width = '0%';
+      const tot = state.voiceAudio ? (state.voiceDuration || 15) : 18;
+      voiceTimeLabel.textContent = `00:00 / ${fmtVoiceSec(tot)}`;
+      voiceWaveTag.textContent = state.voiceAudio ? 'VOICE ARCHIVE · READY' : 'VOICE DEMO · READY';
+      if (resumeMusicAfterVoice) {
+        resumeMusicAfterVoice = false;
+        playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 900 });
+        syncMusicBtn();
+      }
+    }
+
+    function syncVoicePageUI() {
+      const hasVoice = Boolean(state.voiceAudio);
+      const hideVoicePage = isSealedLink && !isPreviewMode && !hasVoice;
+      p5Chapter.classList.toggle('locked-hide', hideVoicePage);
+      const p4Cue = document.getElementById('p4NextCue');
+      if (p4Cue) {
+        p4Cue.dataset.jump = hideVoicePage ? '6' : '5';
+        p4Cue.textContent = hideVoicePage ? '读完长信 · 继续向下诚心求签 ↓' : '读完长信 · 继续向下聆听 TA 的声音 ↓';
+      }
+      const tot = hasVoice ? (state.voiceDuration || 15) : 18;
+      voiceTimeLabel.textContent = `00:00 / ${fmtVoiceSec(tot)}`;
+      voiceWaveTag.textContent = 'VOICE LETTER';
+      document.getElementById('voiceSenderTitle').textContent = hasVoice
+        ? 'TA 留给你的专属语音祝福'
+        : '专属语音留声台';
+      if (!hasVoice && voicePlaying) stopVoicePlayback();
+    }
+
+    voicePlayBtn.addEventListener('click', () => {
+      if (voicePlaying) {
+        stopVoicePlayback();
+        return;
+      }
+      if (isMelodyPlaying()) {
+        resumeMusicAfterVoice = true;
+        stopMelody();
+        syncMusicBtn();
+      }
+      if (state.voiceAudio) {
+        if (!voiceAudioEl || voiceAudioEl.src !== state.voiceAudio) {
+          voiceAudioEl = new Audio(state.voiceAudio);
+          voiceAudioEl.addEventListener('timeupdate', () => {
+            const dur = voiceAudioEl.duration || state.voiceDuration || 15;
+            const pct = Math.min(100, (voiceAudioEl.currentTime / Math.max(0.5, dur)) * 100);
+            voiceProgressFill.style.width = `${pct.toFixed(1)}%`;
+            voiceTimeLabel.textContent = `${fmtVoiceSec(voiceAudioEl.currentTime)} / ${fmtVoiceSec(dur)}`;
+          });
+          voiceAudioEl.addEventListener('ended', () => stopVoicePlayback());
+          voiceAudioEl.addEventListener('error', () => { stopVoicePlayback(); showToast('语音加载失败，请重试'); });
+        }
+        voicePlaying = true;
+        voicePlayBtn.textContent = '❚❚';
+        voiceWaveTag.textContent = 'PLAYING';
+        voiceAudioEl.play().catch(() => { stopVoicePlayback(); showToast('请再次轻点播放语音祝福'); });
+      } else {
+        voicePlaying = true;
+        voiceDemoElapsed = 0;
+        voicePlayBtn.textContent = '❚❚';
+        voiceWaveTag.textContent = 'PLAYING';
+        playMelody('piano', null, '', { loop: false, fadeInMs: 400 });
+        voiceDemoTimer = setInterval(() => {
+          voiceDemoElapsed += 0.2;
+          const pct = Math.min(100, (voiceDemoElapsed / 12) * 100);
+          voiceProgressFill.style.width = `${pct.toFixed(1)}%`;
+          voiceTimeLabel.textContent = `${fmtVoiceSec(voiceDemoElapsed)} / 00:12`;
+          if (voiceDemoElapsed >= 12) {
+            stopMelody();
+            stopVoicePlayback();
+          }
+        }, 200);
+      }
+    });
+
+    voiceProgressBar.addEventListener('click', (e) => {
+      if (!voiceAudioEl || !voiceAudioEl.duration) return;
+      const r = voiceProgressBar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      voiceAudioEl.currentTime = ratio * voiceAudioEl.duration;
+    });
+
+    // ---- Creator Minimal Top-Left Return Button (ONLY visible when ?created=1, ZERO floating share box clutter!) ----
+    if (isCreatedMode) {
+      const backBtn = document.getElementById('creatorBackBtn');
+      backBtn.classList.add('show');
+      backBtn.addEventListener('click', () => {
+        if (history.length > 1 && document.referrer && document.referrer.includes(location.origin)) {
+          history.back();
+        } else {
+          location.href = './index.html';
+        }
+      });
+    }
+
+    // ---- Page 6: 3-Stage Cake Ceremony (1. Light Candles -> 2. Make a Wish & Blow Out -> 3. Unlock Page 7 Voucher!) ----
+    let p6Stage = 'unlit'; // 'unlit' | 'lit' | 'blown'
+    function syncP6StageUI() {
+      const heading = document.getElementById('p6Heading');
+      const lightRow = document.getElementById('p6LightRow');
+      const blowRow = document.getElementById('p6BlowRow');
+      const doneBar = document.getElementById('wishDoneBar');
+      const hint = document.getElementById('p6HintText');
+      if (p6Stage === 'unlit') {
+        heading.textContent = `点亮属于你的 ${state.age || '24'} 岁烛光`;
+        lightRow.style.display = 'flex';
+        blowRow.style.display = 'none';
+        doneBar.style.display = 'none';
+        hint.textContent = '先点亮烛火许愿，再吹灭蜡烛';
+      } else if (p6Stage === 'lit') {
+        heading.textContent = '闭上眼，默默许下你的生日愿望';
+        lightRow.style.display = 'none';
+        blowRow.style.display = 'flex';
+        doneBar.style.display = 'none';
+        hint.textContent = '对着屏幕轻吹或长按吹灭蜡烛';
+      } else {
+        heading.textContent = '愿望已随烛烟升空 ✨';
+        lightRow.style.display = 'none';
+        blowRow.style.display = 'none';
+        doneBar.style.display = 'block';
+        hint.textContent = '点击上方按钮刮开兑现心愿券';
+      }
+    }
+
+    const cake3d = mountCakeStage3D(document.getElementById('cake3dHost'), {
+      cakeId: state.cakeId,
+      age: state.age,
+      candleMode: state.candleMode,
+      isDark: initTheme.isDark,
+      initialLit: false
+    }, {
+      onLight() {
+        playMatchLightSfx();
+        p6Stage = 'lit';
+        syncP6StageUI();
+        showToast('✨ 烛火已点亮，闭上眼默默许下愿望吧');
+      },
+      onBlowOut() {
+        playBlowSfx();
+        if (!isMelodyPlaying()) {
+          playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 800 });
+          syncMusicBtn();
+        }
+        p6Stage = 'blown';
+        syncP6StageUI();
+        showToast('愿望已随烛烟升空！请刮开兑现你的专属心愿券');
+        refreshPoster();
+      }
+    });
+    syncP6StageUI();
+
+    const scratch = mountScratchCard(document.getElementById('scratchCanvas'), {
+      theme: initTheme,
+      onProgress(p) {
+        const pct = Math.min(100, Math.round(p * 100));
+        document.getElementById('p7ProgressText').textContent =
+          pct >= 50 ? '✦ 心愿券已完整揭晓' : `已刮开 ${pct}% · 继续滑动`;
+      },
+      onReveal() {
+        document.getElementById('scratchCanvas').classList.add('cleared');
+        cake3d.burstConfetti();
+        showToast('🎉 专属心愿兑换券已完全揭晓！');
+      }
+    });
+
+    // ---- Music Control ----
+    let musicAutoStarted = false;
+    const musicFab = document.getElementById('musicFab');
+    const musicFabLabel = document.getElementById('musicFabLabel');
+    function syncMusicBtn() {
+      const on = isMelodyPlaying();
+      musicFab.classList.toggle('playing', on);
+      musicFabLabel.textContent = on ? '正在播放' : '轻点播音乐';
+    }
+    musicFab.addEventListener('click', () => {
+      musicAutoStarted = true;
+      if (isMelodyPlaying()) stopMelody();
+      else playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1400 });
+      syncMusicBtn();
+    });
+    function tryAutoFadeMusic() {
+      if (isPreviewMode || musicAutoStarted || isMelodyPlaying()) return;
+      musicAutoStarted = true;
+      playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1800 });
+      syncMusicBtn();
+    }
+
+    // ---- In-App Mail / WebView Detection & System Browser Escape Gate ----
+    function isInAppMailOrWebView() {
+      if (isPreviewMode) return false;
+      const ua = navigator.userAgent || '';
+      const isMailOrSocial = /QQMail|MailMaster|NetEaseMail|163Mail|Coremail|Alimail|Foxmail|Gmail|MicroMessenger|QQ\/|DingTalk|Weibo|XiaoHongShu|BytedanceWebview|Toutiao/i.test(ua);
+      const isAndroidWv = /Android/i.test(ua) && /;\s*wv\)|Version\/[\d.]+.*Chrome\//i.test(ua);
+      const isIosEmbedded = /(iPhone|iPad|iPod)/i.test(ua) && !/Safari\//i.test(ua);
+      return isMailOrSocial || isAndroidWv || isIosEmbedded;
+    }
+
+    (function setupBrowserJumpGate() {
+      if (!isInAppMailOrWebView()) return;
+      const overlay = document.getElementById('browserJumpOverlay');
+      const jumpBtn = document.getElementById('openSysBrowserBtn');
+      const copyBtn = document.getElementById('copyBrowserUrlBtn');
+      const skipBtn = document.getElementById('dismissBrowserGateBtn');
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const curUrl = location.href;
+      const cleanNoProto = curUrl.replace(/^https?:\/\//i, '');
+      const intentUrl = `intent://${cleanNoProto}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
+
+      if (isAndroid) {
+        jumpBtn.href = intentUrl;
+        jumpBtn.style.display = 'block';
+        // Attempt gentle automatic Android system-browser handoff on first open from mail apps
+        if (/QQMail|MailMaster|NetEaseMail|163Mail|Coremail|Alimail|Foxmail|Gmail/i.test(ua)) {
+          setTimeout(() => {
+            try { location.href = intentUrl; } catch (_) {}
+          }, 180);
+        }
+      } else {
+        // iOS cannot force Safari via intent://; guide user cleanly to tap top-right Safari icon or copy URL
+        jumpBtn.style.display = 'none';
+      }
+
+      overlay.classList.add('show');
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(curUrl);
+          showToast('已复制链接，去手机浏览器粘贴打开即可');
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = curUrl;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('已复制链接，去手机浏览器粘贴打开即可');
+        }
+      });
+      skipBtn.addEventListener('click', () => overlay.classList.remove('show'));
+    })();
+
+    // ---- Page 3: Ultra-Detailed Retro Camera Click-by-Click Sequential Dispensing + Vintage Film Polaroids ----
+    let photoList = [];
+    let printedCount = 0;
+    let activePolIdx = -1;
+    let polSlides = [];
+    let polDotBtns = [];
+    let isShooting = false;
+    const preloadedPhotoCache = new Map();
+
+    function preloadPhotoUrl(src) {
+      if (!src) return Promise.resolve();
+      if (preloadedPhotoCache.has(src)) return preloadedPhotoCache.get(src);
+      const p = new Promise((resolve) => {
+        const im = new Image();
+        im.decoding = 'async';
+        const done = () => resolve();
+        im.onload = () => {
+          if (typeof im.decode === 'function') im.decode().then(done).catch(done);
+          else done();
+        };
+        im.onerror = done;
+        im.src = src;
+        setTimeout(done, 480);
+      });
+      preloadedPhotoCache.set(src, p);
+      return p;
+    }
+
+    const camWrap = document.getElementById('retroCamBtn');
+    const camChute = document.getElementById('camChute');
+    const ejectSheet = document.getElementById('ejectSheet');
+    const ejectImg = document.getElementById('ejectImg');
+    const ejectDate = document.getElementById('ejectDate');
+    const camCounterText = document.getElementById('camCounterText');
+    const camResetBtn = document.getElementById('camResetBtn');
+    const polTrack = document.getElementById('polaroidTrack');
+    const polDotsEl = document.getElementById('polDots');
+    const polNavEl = document.getElementById('polNav');
+
+    function formatVintageStamp(dateStr, idx) {
+      const m = String(dateStr || '').match(/(\d{2,4})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
+      if (m) return `'${m[1].slice(-2)} ${m[2].padStart(2, '0')} ${m[3].padStart(2, '0')}`;
+      return `'26 0${idx + 1} 24`;
+    }
+
+    function updateCameraHud() {
+      const total = photoList.length;
+      camCounterText.textContent = String(printedCount).padStart(2, '0');
+      camResetBtn.classList.toggle('show', printedCount >= total && total > 0);
+    }
+
+    let polScrollLockUntil = 0;
+    function setActivePolSlide(idx, scrollInto = false) {
+      if (!polSlides.length) return;
+      activePolIdx = Math.max(0, Math.min(polSlides.length - 1, idx));
+      polSlides.forEach((s, i) => s.classList.toggle('active', i === activePolIdx));
+      polDotBtns.forEach((d, i) => d.classList.toggle('active', i === activePolIdx));
+      if (scrollInto && polSlides[activePolIdx]) {
+        polScrollLockUntil = Date.now() + 520;
+        const target = polSlides[activePolIdx];
+        const destLeft = target.offsetLeft - (polTrack.clientWidth - target.offsetWidth) / 2;
+        polTrack.scrollTo({ left: Math.max(0, destLeft), behavior: 'smooth' });
+      }
+    }
+
+    function appendDispensedPhotoToTray(p, idx) {
+      polTrack.classList.add('has-items');
+      polNavEl.classList.add('show');
+
+      const slide = document.createElement('div');
+      slide.className = 'pol-slide active landed';
+      slide.dataset.idx = String(idx);
+      const stamp = formatVintageStamp(p.date, idx);
+      slide.innerHTML = `
+        <div class="pol-card-3d">
+          <div class="pol-face pol-front">
+            <div class="pol-img-box">
+              <img src="${p.img}" alt="复古回忆 ${idx + 1}" />
+              <span class="pol-stamp">${stamp}</span>
+            </div>
+            <div class="pol-foot">
+              <span class="pol-date">${p.date || `FILM 0${idx + 1}`}</span>
+              <span class="pol-flip-tip">↻ 轻点翻面</span>
+            </div>
+          </div>
+          <div class="pol-face pol-back">
+            <div class="pol-back-kicker">FILM NO.0${idx + 1} · ${p.date || ''}</div>
+            <div class="pol-back-note">${(p.note || '把这一刻的欢喜轻轻珍藏在时光里。').replace(/</g, '&lt;')}</div>
+            <div style="font-size:9.5px;color:#8B6A42;text-align:right;font-weight:600;">↻ 再次轻点翻回正面</div>
+          </div>
+        </div>
+      `;
+      slide.addEventListener('click', () => {
+        if (idx !== activePolIdx) {
+          setActivePolSlide(idx, true);
+        } else {
+          playPaperFlipSfx();
+          slide.classList.toggle('flipped');
+        }
+      });
+      polTrack.appendChild(slide);
+
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'pol-dot active';
+      dot.dataset.idx = String(idx);
+      dot.addEventListener('click', () => setActivePolSlide(idx, true));
+      polDotsEl.appendChild(dot);
+
+      polSlides = [...polTrack.querySelectorAll('.pol-slide')];
+      polDotBtns = [...polDotsEl.querySelectorAll('.pol-dot')];
+      setActivePolSlide(idx, true);
+      setTimeout(() => slide.classList.remove('landed'), 620);
+    }
+
+    async function shootNextPolaroid() {
+      if (isShooting || !photoList.length) return;
+      if (printedCount >= photoList.length) {
+        // Already printed all photos: gently cycle focus or let user tap Reset to shoot again
+        setActivePolSlide((activePolIdx + 1) % polSlides.length, true);
+        showToast('全部胶片已在下方托盘就绪，点「重新装卷」可重新拍摄');
+        return;
+      }
+
+      isShooting = true;
+      const nextIdx = printedCount;
+      const item = photoList[nextIdx];
+
+      // 0. Clear previous bitmap immediately & ensure target photo is decoded so Photo 1 NEVER ghosts on Photo 2!
+      ejectImg.style.opacity = '0';
+      ejectImg.removeAttribute('src');
+      await preloadPhotoUrl(item.img);
+
+      // 1. Snap mechanical 7-blade iris + flash crimson LED + xenon burst + "咔嚓！滋——" SFX!
+      playCameraShutterSfx();
+      camWrap.classList.add('snapping');
+      const fl = document.getElementById('camFlash');
+      fl.classList.remove('firing');
+      void fl.offsetWidth;
+      fl.classList.add('firing');
+      setTimeout(() => camWrap.classList.remove('snapping'), 180);
+
+      // 2. Slowly slide photo OUT from inside the camera's bottom slot while chemically developing!
+      ejectImg.src = item.img;
+      ejectImg.style.opacity = '1';
+      ejectDate.textContent = item.date || `FILM 0${nextIdx + 1}`;
+      ejectSheet.classList.remove('sliding', 'developed');
+      camChute.classList.add('active');
+      void ejectSheet.offsetWidth;
+      ejectSheet.classList.add('sliding');
+      setTimeout(() => ejectSheet.classList.add('developed'), 240);
+
+      // 3. After emerging & developing, gracefully place photo into the bottom vintage Polaroid tray!
+      setTimeout(() => {
+        printedCount += 1;
+        appendDispensedPhotoToTray(item, nextIdx);
+        camChute.classList.remove('active');
+        ejectSheet.classList.remove('sliding', 'developed');
+        ejectImg.style.opacity = '0';
+        ejectImg.removeAttribute('src');
+        updateCameraHud();
+        isShooting = false;
+      }, 1250);
+    }
+
+    function renderPolaroids() {
+      photoList = (state.photos && state.photos.length ? state.photos : DEFAULT_PHOTOS).slice(0, 6);
+      photoList.forEach(p => preloadPhotoUrl(p.img));
+      printedCount = 0;
+      activePolIdx = -1;
+      isShooting = false;
+      polSlides = [];
+      polDotBtns = [];
+      polTrack.innerHTML = '';
+      polDotsEl.innerHTML = '';
+      polTrack.classList.remove('has-items');
+      polNavEl.classList.remove('show');
+      camChute.classList.remove('active');
+      updateCameraHud();
+
+      let scrollTimer = null;
+      polTrack.onscroll = () => {
+        if (Date.now() < polScrollLockUntil) return;
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          if (Date.now() < polScrollLockUntil || !polSlides.length) return;
+          const center = polTrack.scrollLeft + polTrack.clientWidth / 2;
+          let best = 0, bestD = Infinity;
+          polSlides.forEach((s, i) => {
+            const d = Math.abs((s.offsetLeft + s.offsetWidth / 2) - center);
+            if (d < bestD) { bestD = d; best = i; }
+          });
+          setActivePolSlide(best, false);
+        }, 80);
+      };
+      document.getElementById('polPrevBtn').onclick = () => setActivePolSlide(activePolIdx - 1, true);
+      document.getElementById('polNextBtn').onclick = () => setActivePolSlide(activePolIdx + 1, true);
+    }
+
+    camWrap.addEventListener('click', shootNextPolaroid);
+    camResetBtn.addEventListener('click', () => {
+      renderPolaroids();
+      showToast('已装入新胶卷 · 轻按快门重新冲洗');
+    });
+
+    // ---- Page 8: Exclusive Cinema Ticket Poster (Unique Per-Person & Per-Generation Barcode!) ----
+    let lastPosterUrl = '';
+    let lastTicketSerial = '';
+    async function refreshPoster() {
+      const cakeSnap = cake3d.snapshotDataUrl();
+      // Every generation / every person gets a strictly unique cryptographic ticket serial & barcode!
+      const ticketIdentity = generateUniqueTicketIdentity(state);
+      const res = await renderCollectiblePoster(document.getElementById('posterCanvas'), {
+        theme: state.cardTheme,
+        title: state.title,
+        toLine: state.toLine,
+        body: state.body,
+        sign: state.sign,
+        age: state.age,
+        birthdayDate: state.birthdayDate,
+        birthDate: state.birthDate || state.birthdayDate,
+        zodiacKey: state.zodiacKey || '',
+        cakeSnapshotUrl: cakeSnap,
+        ticketIdentity
+      });
+      lastPosterUrl = res.dataUrl;
+      lastTicketSerial = res.serialNo;
+      document.getElementById('p8SerialBadge').textContent = res.serialNo;
+      return res;
+    }
+
+    // ---- Page 4: Character-by-Character Slow Reveal (Admin-Tunable Speed) + Strict In-Page Long-Text Scroll Lock ----
+    const letterShell = document.getElementById('letterShell');
+    const p4BodyEl = document.getElementById('p4Body');
+    const p4SignEl = document.getElementById('p4Sign');
+    let letterTimer = null;
+    let letterTypingActive = false;
+    let letterCompleted = false;
+    let userScrolledLetter = false;
+
+    letterShell.addEventListener('pointerdown', () => { userScrolledLetter = true; });
+    letterShell.addEventListener('wheel', (e) => {
+      userScrolledLetter = true;
+      // While letter is typing OR overflows its box, keep wheel scrolling strictly inside Page 4!
+      if (letterTypingActive || letterShell.scrollHeight > letterShell.clientHeight + 2) {
+        e.stopPropagation();
+      }
+    }, { passive: true });
+
+    let letterTouchY = 0;
+    letterShell.addEventListener('touchstart', (e) => {
+      userScrolledLetter = true;
+      letterTouchY = e.touches[0]?.clientY || 0;
+    }, { passive: true });
+    letterShell.addEventListener('touchmove', (e) => {
+      // Strictly keep vertical touch scrolling inside Page 4 while typing OR when content exceeds one screen!
+      if (letterTypingActive || letterShell.scrollHeight > letterShell.clientHeight + 2) {
+        e.stopPropagation();
+        const curY = e.touches[0]?.clientY || 0;
+        const dy = letterTouchY - curY; // >0 means scrolling down
+        const atTop = letterShell.scrollTop <= 0 && dy < 0;
+        const atBot = letterShell.scrollTop + letterShell.clientHeight >= letterShell.scrollHeight - 1 && dy > 0;
+        if (atTop || atBot) e.preventDefault(); // prevent scroll chaining to parent deck!
+      }
+    }, { passive: false });
+
+    function stopLetterTypewriter() {
+      clearTimeout(letterTimer);
+      letterTimer = null;
+      letterTypingActive = false;
+    }
+
+    function renderLetterStaticFull() {
+      stopLetterTypewriter();
+      const paras = String(state.body || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      p4BodyEl.innerHTML = paras.map(p => `<p>${p.replace(/</g, '&lt;')}</p>`).join('');
+      p4SignEl.classList.add('shown');
+      letterCompleted = true;
+    }
+
+    function startLetterTypewriter(forceRestart = false) {
+      if (letterTypingActive && !forceRestart) return;
+      if (letterCompleted && !forceRestart) return;
+      stopLetterTypewriter();
+      letterCompleted = false;
+      letterTypingActive = true;
+      userScrolledLetter = false;
+      p4BodyEl.innerHTML = '';
+      p4SignEl.classList.remove('shown');
+      letterShell.scrollTop = 0;
+
+      const paras = String(state.body || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      if (!paras.length) { p4SignEl.classList.add('shown'); letterTypingActive = false; letterCompleted = true; return; }
+
+      const speedMs = Math.max(25, Math.min(260, Number(state.letterSpeedMs) || getSavedLetterSpeedMs()));
+      const caret = document.createElement('span');
+      caret.className = 'letter-caret';
+
+      let pIdx = 0;
+      let cIdx = 0;
+      let curP = document.createElement('p');
+      p4BodyEl.appendChild(curP);
+      curP.appendChild(caret);
+
+      const step = () => {
+        if (!letterTypingActive) return;
+        const text = paras[pIdx];
+        if (cIdx < text.length) {
+          const ch = text[cIdx++];
+          curP.insertBefore(document.createTextNode(ch), caret);
+          if (!userScrolledLetter && letterShell.scrollHeight > letterShell.clientHeight) {
+            letterShell.scrollTop = letterShell.scrollHeight;
+          }
+          const isPause = /[。！？!?,，；;、…]/.test(ch);
+          letterTimer = setTimeout(step, isPause ? Math.round(speedMs * 2.1) : speedMs);
+        } else {
+          pIdx += 1;
+          cIdx = 0;
+          if (pIdx < paras.length) {
+            curP = document.createElement('p');
+            p4BodyEl.appendChild(curP);
+            curP.appendChild(caret);
+            letterTimer = setTimeout(step, Math.round(speedMs * 3.2));
+          } else {
+            caret.remove();
+            p4SignEl.classList.add('shown');
+            letterTypingActive = false;
+            letterCompleted = true;
+          }
+        }
+      };
+      letterTimer = setTimeout(step, 260);
+    }
+
+    // ---- Hydrate All 8 Pages ----
+    function hydrateAll() {
+      const th = applyTheme(state.cardTheme);
+      document.title = `${state.title} · ${state.toLine}`;
+
+      const shortName = String(state.toLine || '你').replace(/^致\s*/, '').replace(/^亲爱的/, '').trim() || '你';
+      document.getElementById('p1Headline').textContent = `距离${shortName}的生日零点`;
+      if (typeof updateCountdown === 'function') updateCountdown();
+
+      document.getElementById('p2TitleSlot').innerHTML = renderTitleStyleHtml(state.titleStyle, state.title, state.age);
+      document.getElementById('p2ToLine').textContent = state.toLine;
+      document.getElementById('p2Subtitle').textContent = state.subtitle;
+
+      renderPolaroids();
+
+      document.getElementById('p4Heading').textContent = `写给${state.age || '24'}岁的生日长信`;
+      document.getElementById('p4Salute').textContent = `${state.toLine}：`;
+      p4SignEl.textContent = state.sign;
+      if (currentPage === 4) {
+        startLetterTypewriter(true);
+      } else {
+        stopLetterTypewriter();
+        letterCompleted = false;
+        p4BodyEl.innerHTML = '';
+        p4SignEl.classList.remove('shown');
+      }
+
+      zenAmbient.setTheme(th);
+      syncVoicePageUI();
+
+      cake3d.setDarkMode(th.isDark);
+      cake3d.setCake(state.cakeId);
+      cake3d.setCandles({ mode: state.candleMode, age: state.age });
+      syncP6StageUI();
+
+      scratch.setTheme(th);
+      document.getElementById('p7Serial').textContent = state.editionNo;
+      document.getElementById('p7VoucherMsg').textContent = state.voucherText;
+
+      setTimeout(refreshPoster, 180);
+    }
+
+    // ---- Real-time 3D Flip-Clock Countdown + Optional Midnight Lock ----
+    // ---- Strict Pre-Birthday Midnight Lock Gate + Automatic Dynamic Chapter Renumbering ----
+    let clockOffset = 0;
+    let prevClock = { d: '', h: '', m: '', s: '' };
+    let wasLockedBeforeMidnight = null;
+    const chapters = [...document.querySelectorAll('.chapter')];
+    const p1Chapter = document.getElementById('p1');
+    const contentChapters = chapters.filter(c => Number(c.dataset.page) >= 2);
+    const ROMAN_NUMS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+
+    function syncChapterNumbers() {
+      let idx = 0;
+      for (const ch of contentChapters) {
+        if (ch.classList.contains('locked-hide')) continue;
+        const label = ch.dataset.kickerLabel || '';
+        const kicker = ch.querySelector('.chap-kicker');
+        if (kicker && label) {
+          kicker.textContent = `CHAPTER ${ROMAN_NUMS[idx] || (idx + 1)} · ${label}`;
+        }
+        idx += 1;
+      }
+    }
+
+    function setFlipVal(cardId, numId, val, key) {
+      const s = pad2(val);
+      if (prevClock[key] !== s) {
+        prevClock[key] = s;
+        document.getElementById(numId).textContent = s;
+        const card = document.getElementById(cardId);
+        card.classList.remove('tick');
+        void card.offsetWidth;
+        card.classList.add('tick');
+      }
+    }
+
+    function updateCountdown() {
+      const nowMs = Date.now() + clockOffset;
+      const targetMs = getSolarMidnightBeijingMs(state.birthdayDate);
+      const shortName = String(state.toLine || '你').replace(/^致\s*/, '').replace(/^亲爱的/, '').trim() || '你';
+      const isBeforeMidnight = Boolean(targetMs && targetMs > nowMs);
+
+      const kicker = document.getElementById('p1Kicker');
+      const headline = document.getElementById('p1Headline');
+      const sub = document.getElementById('p1Sub');
+      const cue = document.getElementById('p1ScrollCue');
+      const musicFab = document.getElementById('musicFab');
+
+      kicker.textContent = 'BIRTHDAY COUNTDOWN';
+      headline.textContent = `距离${shortName}的生日零点`;
+
+      const isStrictlyLocked = (!isPreviewMode) && isSealedLink && !isCreatedMode && isBeforeMidnight;
+
+      if (isPreviewMode) {
+        // Workshop preview: Page 1 previews pre-midnight lock screen; Pages 2..9 stay unlocked starting at CHAPTER I!
+        p1Chapter.classList.remove('locked-hide');
+        contentChapters.forEach(ch => {
+          if (ch.id === 'p5') return; // managed by syncVoicePageUI
+          ch.classList.remove('locked-hide');
+        });
+        syncVoicePageUI();
+        syncChapterNumbers();
+        cue.style.display = 'block';
+        cue.textContent = '向下滑动 · 预览解封后正文 ↓';
+        musicFab.style.display = '';
+        const diff = isBeforeMidnight ? Math.max(1000, targetMs - nowMs) : 0;
+        const secTotal = Math.floor(diff / 1000);
+        setFlipVal('fcD', 'cdDays', Math.floor(secTotal / 86400), 'd');
+        setFlipVal('fcH', 'cdHours', Math.floor((secTotal % 86400) / 3600), 'h');
+        setFlipVal('fcM', 'cdMins', Math.floor((secTotal % 3600) / 60), 'm');
+        setFlipVal('fcS', 'cdSecs', secTotal % 60, 's');
+        sub.textContent = isBeforeMidnight
+          ? `提前发送预览：阳历 ${state.birthdayDate} 零点前仅显示本封存倒计时，到点自动解封正文`
+          : `已到生日零点：寿星打开时将自动跳过本页，直接从「Happy Birthday」开启`;
+        return;
+      }
+
+      if (isStrictlyLocked) {
+        // Strictly sealed before solar birthday 00:00:00 — ONLY show countdown lock page, hide ALL content pages!
+        p1Chapter.classList.remove('locked-hide');
+        contentChapters.forEach(ch => ch.classList.add('locked-hide'));
+        cue.style.display = 'none';
+        musicFab.style.display = 'none';
+        const diff = Math.max(1000, targetMs - nowMs);
+        const secTotal = Math.floor(diff / 1000);
+        setFlipVal('fcD', 'cdDays', Math.floor(secTotal / 86400), 'd');
+        setFlipVal('fcH', 'cdHours', Math.floor((secTotal % 86400) / 3600), 'h');
+        setFlipVal('fcM', 'cdMins', Math.floor((secTotal % 3600) / 60), 'm');
+        setFlipVal('fcS', 'cdSecs', secTotal % 60, 's');
+        sub.textContent = `✦ 阳历生日 ${state.birthdayDate} 零点自动解封 · 专属惊喜正在等待开启`;
+        if (wasLockedBeforeMidnight !== true) {
+          wasLockedBeforeMidnight = true;
+          currentPage = 1;
+          deck.scrollTop = 0;
+        }
+        return;
+      }
+
+      // Birthday day (00:00+) / Auto-email arrival / Permanent re-read:
+      // COMPLETELY REMOVE Page 1 countdown! Start directly from Page 2 (Happy Birthday) as CHAPTER I!
+      const justUnlockedAtMidnight = wasLockedBeforeMidnight === true;
+      wasLockedBeforeMidnight = false;
+      p1Chapter.classList.add('locked-hide');
+      contentChapters.forEach(ch => {
+        if (ch.id === 'p5') return; // managed by syncVoicePageUI
+        ch.classList.remove('locked-hide');
+      });
+      syncVoicePageUI();
+      syncChapterNumbers();
+      musicFab.style.display = '';
+      if (currentPage === 1) {
+        currentPage = 2;
+        const p2El = document.getElementById('p2');
+        p2El.classList.add('in-view');
+        deck.scrollTop = 0;
+      }
+      if (justUnlockedAtMidnight) {
+        showToast('✨ 生日零点已至 · 专属纪念长卷已为你自动解封');
+        if (typeof jumpToPage === 'function') jumpToPage(2, true);
+      }
+    }
+
+    let currentPage = isPreviewMode ? 2 : 1;
+    if (isPreviewMode) chapters.forEach(ch => ch.classList.add('in-view'));
+    hydrateAll();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+    if (!isPreviewMode) {
+      getVerifiedNowMs().then((serverNow) => {
+        clockOffset = serverNow - Date.now();
+        updateCountdown();
+      }).catch(() => {});
+    }
+    window.addEventListener('pageshow', () => {
+      updateCountdown();
+    });
+
+    // ---- Strict Full-Page Navigation + IntersectionObserver (NO right-side dots!) ----
+
+    let cakeUnpauseTimer = null;
+    function syncActiveCanvasLoops(pageNum) {
+      voiceWavePaused = pageNum !== 5;
+      zenAmbient.setPaused?.(pageNum !== 6);
+      clearTimeout(cakeUnpauseTimer);
+      if (pageNum === 7) {
+        // Delay heavy WebGL loop resume until 420ms page glide finishes so P6 -> P7 is buttery 60fps
+        cakeUnpauseTimer = setTimeout(() => {
+          if (currentPage === 7) cake3d.setPaused?.(false);
+        }, 460);
+      } else {
+        cake3d.setPaused?.(true);
+      }
+    }
+
+    let glideRaf = 0;
+    let isGliding = false;
+    function animateDeckTo(destTop, instant = false) {
+      cancelAnimationFrame(glideRaf);
+      if (instant || isPreviewMode) {
+        isGliding = true;
+        deck.style.scrollSnapType = 'none';
+        deck.style.scrollBehavior = 'auto';
+        deck.scrollTop = destTop;
+        void deck.offsetHeight;
+        requestAnimationFrame(() => {
+          deck.scrollTop = destTop;
+          deck.style.scrollSnapType = 'y mandatory';
+          isGliding = false;
+        });
+        return;
+      }
+      const startTop = deck.scrollTop;
+      const dist = destTop - startTop;
+      if (Math.abs(dist) < 2) { deck.scrollTop = destTop; return; }
+      isGliding = true;
+      deck.style.scrollSnapType = 'none';
+      deck.style.scrollBehavior = 'auto';
+      const dur = 420;
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        // Quartic ease-out: silky luxury glide with zero overshoot
+        const e = 1 - Math.pow(1 - p, 4);
+        deck.scrollTop = startTop + dist * e;
+        if (p < 1) {
+          glideRaf = requestAnimationFrame(step);
+        } else {
+          deck.scrollTop = destTop;
+          deck.style.scrollSnapType = 'y mandatory';
+          isGliding = false;
+        }
+      };
+      glideRaf = requestAnimationFrame(step);
+    }
+
+    function jumpToPage(n, instant = false) {
+      const idx = Math.max(1, Math.min(9, Number(n)));
+      let target = document.getElementById(`p${idx}`);
+      if (target && target.classList.contains('locked-hide')) {
+        target = document.getElementById(`p${idx + 1}`) || document.getElementById(`p${idx - 1}`);
+      }
+      if (target) {
+        const realPage = Number(target.dataset.page);
+        currentPage = realPage;
+        syncActiveCanvasLoops(realPage);
+        target.classList.add('in-view');
+        animateDeckTo(target.offsetTop, instant);
+        if (realPage === 2) tryAutoFadeMusic();
+        if (realPage === 4) startLetterTypewriter(false);
+        if (realPage === 6) zenAmbient.pulse();
+        if (realPage === 9) refreshPoster();
+      }
+    }
+    syncActiveCanvasLoops(currentPage);
+    if (isPreviewMode) {
+      requestAnimationFrame(() => jumpToPage(2, true));
+    }
+
+    // Failsafe full-page snap guard: after manual touch/drag scrolling ends, align cleanly to nearest full chapter
+    let snapGuardTimer = null;
+    deck.addEventListener('scroll', () => {
+      if (isGliding) return;
+      clearTimeout(snapGuardTimer);
+      snapGuardTimer = setTimeout(() => {
+        if (isGliding) return;
+        const visible = chapters.filter(c => !c.classList.contains('locked-hide'));
+        let best = visible[0], bestDist = Infinity;
+        for (const ch of visible) {
+          const d = Math.abs(deck.scrollTop - ch.offsetTop);
+          if (d < bestDist) { bestDist = d; best = ch; }
+        }
+        if (best && bestDist > 4) {
+          animateDeckTo(best.offsetTop, false);
+        }
+      }, 220);
+    }, { passive: true });
+
+    // Crisp single-page wheel stepping on desktop so wheel NEVER lands on 1.5 pages!
+    let wheelLock = false;
+    deck.addEventListener('wheel', (e) => {
+      const inLetter = e.target.closest('.letter-shell');
+      if (inLetter) {
+        // While letter is typing OR overflows its box, NEVER flip to next/prev page while wheeling inside!
+        if (letterTypingActive || letterShell.scrollHeight > letterShell.clientHeight + 2) return;
+      }
+      if (Math.abs(e.deltaY) < 12) return;
+      e.preventDefault();
+      if (wheelLock) return;
+      wheelLock = true;
+      const visible = chapters.filter(c => !c.classList.contains('locked-hide'));
+      const curPos = visible.findIndex(c => Number(c.dataset.page) === currentPage);
+      const nextCh = visible[Math.max(0, Math.min(visible.length - 1, curPos + (e.deltaY > 0 ? 1 : -1)))];
+      if (nextCh) jumpToPage(Number(nextCh.dataset.page));
+      setTimeout(() => { wheelLock = false; }, 520);
+    }, { passive: false });
+
+    document.getElementById('p1ScrollCue').addEventListener('click', () => { tryAutoFadeMusic(); jumpToPage(2); });
+    document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => jumpToPage(Number(b.dataset.jump))));
+    document.getElementById('goVoucherBtn').addEventListener('click', () => jumpToPage(8));
+    document.getElementById('goPosterBtn').addEventListener('click', () => { refreshPoster(); jumpToPage(9); });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add('in-view');
+          const p = Number(en.target.dataset.page);
+          currentPage = p;
+          syncActiveCanvasLoops(p);
+          if (p === 2) tryAutoFadeMusic();
+          if (p === 4) startLetterTypewriter(false);
+          if (p === 6) zenAmbient.pulse();
+          if (p === 9) refreshPoster();
+        }
+      });
+    }, { root: deck, threshold: 0.58 });
+    chapters.forEach(ch => io.observe(ch));
+
+    // ---- Page 6: First Light Candles -> Make a Wish -> Blow Out -> Relight ----
+    document.getElementById('lightCandleBtn').addEventListener('click', () => {
+      cake3d.lightCandles();
+    });
+
+    const blowMeter = document.getElementById('blowMeter');
+    const blowFill = document.getElementById('blowFill');
+    const blowMeterText = document.getElementById('blowMeterText');
+    let micActive = false;
+    const detector = createBlowDetector({
+      onLevel(v) { cake3d.setBlowLevel(v); blowFill.style.width = `${Math.round(v * 100)}%`; },
+      onBlowOut() { micActive = false; blowMeter.classList.remove('show'); cake3d.extinguishCandles(); },
+      onFallback(reason) { micActive = false; blowMeter.classList.remove('show'); showToast(reason); }
+    });
+    document.getElementById('micBlowBtn').addEventListener('click', async () => {
+      if (!cake3d.isLit()) { cake3d.lightCandles(); return; }
+      if (micActive) { detector.stopMic(); micActive = false; blowMeter.classList.remove('show'); return; }
+      blowMeterText.textContent = '对着手机轻吹蜡烛...';
+      blowMeter.classList.add('show');
+      micActive = await detector.startMic();
+    });
+    const holdBtn = document.getElementById('holdBlowBtn');
+    const startHold = (e) => { e.preventDefault(); if (!cake3d.isLit()) return; blowMeterText.textContent = '吹气蓄力中...'; blowMeter.classList.add('show'); detector.startHoldBlow(); };
+    const stopHold = () => { detector.stopHoldBlow(); if (!micActive) blowMeter.classList.remove('show'); };
+    holdBtn.addEventListener('pointerdown', startHold);
+    holdBtn.addEventListener('pointerup', stopHold);
+    holdBtn.addEventListener('pointerleave', stopHold);
+    holdBtn.addEventListener('pointercancel', stopHold);
+    document.getElementById('relightBtn').addEventListener('click', () => {
+      playMatchLightSfx();
+      cake3d.relightCandles();
+      p6Stage = 'lit';
+      syncP6StageUI();
+      showToast('烛火已重新点亮，许完愿再次吹灭即可');
+    });
+
+    document.getElementById('resetScratchBtn').addEventListener('click', () => {
+      document.getElementById('scratchCanvas').classList.remove('cleared');
+      scratch.reset();
+      document.getElementById('p7ProgressText').textContent = '指尖滑动刮开涂层';
+    });
+
+    const posterSaveModal = document.getElementById('posterSaveModal');
+    const posterSaveImg = document.getElementById('posterSaveImg');
+    let latestSavedPoster = null;
+
+    document.getElementById('savePosterBtn').addEventListener('click', async () => {
+      const res = await refreshPoster();
+      latestSavedPoster = res;
+      posterSaveImg.src = res.dataUrl;
+      if (typeof posterSaveImg.decode === 'function') {
+        await posterSaveImg.decode().catch(() => {});
+      }
+      const isTouchMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || isInAppMailOrWebView();
+      if (isTouchMobile) {
+        // Mobile / WebView: ALWAYS show long-press high-res image modal so saving NEVER fails!
+        posterSaveModal.classList.add('show');
+      } else {
+        const a = document.createElement('a');
+        a.href = res.dataUrl;
+        a.download = `birthday-ticket-${res.serialNo}.png`;
+        a.click();
+        showToast(`已生成并保存专属高清电影票根 · ${res.serialNo}`);
+      }
+    });
+
+    document.getElementById('posterDirectDlBtn').addEventListener('click', () => {
+      if (!latestSavedPoster) return;
+      try {
+        const a = document.createElement('a');
+        a.href = latestSavedPoster.dataUrl;
+        a.download = `birthday-ticket-${latestSavedPoster.serialNo}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('若未自动下载，请直接长按上方图片保存到相册');
+      } catch (_) {
+        showToast('请直接长按上方高清图片保存到手机相册');
+      }
+    });
+    document.getElementById('posterSaveCloseBtn').addEventListener('click', () => {
+      posterSaveModal.classList.remove('show');
+    });
+    posterSaveModal.addEventListener('click', (e) => {
+      if (e.target === posterSaveModal) posterSaveModal.classList.remove('show');
+    });
+
+    window.addEventListener('message', (e) => {
+      const msg = e.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'V10_UPDATE' && msg.payload) {
+        const prevBody = state.body;
+        const prevSpeed = state.letterSpeedMs;
+        state = { ...state, ...msg.payload };
+        if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
+        hydrateAll();
+        updateCountdown();
+        if (currentPage === 4 && (prevBody !== state.body || prevSpeed !== state.letterSpeedMs)) {
+          startLetterTypewriter(true);
+        }
+      } else if (msg.type === 'V10_JUMP' && msg.page) {
+        jumpToPage(Number(msg.page), true);
+      } else if (msg.type === 'V10_REPLAY_LETTER') {
+        if (msg.speedMs) state.letterSpeedMs = Number(msg.speedMs);
+        jumpToPage(4, true);
+        startLetterTypewriter(true);
+      }
+    });
+    if (isPreviewMode && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'V10_READY' }, '*');
+    }
+  </script>
+</body>
+</html>

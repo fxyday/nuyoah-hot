@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>主理人数据与反馈后台 · 生日长卷运营看板</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131110' stroke='%23E4BF76' stroke-width='2.5'/%3E%3Cpath d='M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z' fill='%23E4BF76'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --card: #FFFFFF;
+      --soft: #F2EDE4;
+      --ink: #191512;
+      --muted: #776B5E;
+      --gold: #A98046;
+      --gold-l: #E4BF76;
+      --line: rgba(25, 21, 18, 0.09);
+      --line-s: rgba(169, 128, 70, 0.28);
+      --ok: #1E6B4B;
+      --danger: #B23A48;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    body {
+      background: var(--bg); color: var(--ink);
+      font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif;
+      min-height: 100vh; min-height: 100dvh;
+    }
+    .nums { font-variant-numeric: tabular-nums; }
+    .serif { font-family: Georgia, "Songti SC", "STSong", serif; }
+
+    /* Auth Gate */
+    .gate-mask {
+      position: fixed; inset: 0; z-index: 100; background: rgba(18, 15, 13, 0.88);
+      backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .gate-mask.hidden { display: none; }
+    .gate-card {
+      width: min(400px, 100%); background: #FFFDF9; border-radius: 22px; padding: 28px 24px;
+      border: 1px solid var(--line-s); text-align: center;
+    }
+    .gate-card h2 { font-size: 20px; margin: 8px 0 6px; }
+    .gate-card p { font-size: 12px; color: var(--muted); line-height: 1.65; margin-bottom: 18px; }
+    .gate-input {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line-s);
+      font-size: 14px; background: #FFF; margin-bottom: 12px; text-align: center; letter-spacing: 2px;
+    }
+    .btn-black {
+      border: none; background: #171412; color: #FAF6EE; padding: 10px 18px;
+      border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-black:hover { background: #2A241E; }
+    .btn-soft {
+      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 14px 24px; background: rgba(246, 243, 236, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .seal {
+      width: 34px; height: 34px; border-radius: 50%; background: #171412; color: var(--gold-l);
+      border: 1.4px solid var(--gold); display: grid; place-items: center; font-size: 14px;
+    }
+    .brand h1 { font-size: 16px; }
+    .brand p { font-size: 11.5px; color: var(--muted); }
+    .top-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 20px 60px; display: flex; flex-direction: column; gap: 18px; }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .range-pills { display: flex; gap: 7px; flex-wrap: wrap; }
+    .r-pill {
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--muted);
+    }
+    .r-pill.active { background: #171412; color: #FAF6EE; border-color: #171412; }
+    .date-pickers { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .date-pickers input {
+      padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line-s); font-size: 12px; background: #FFF;
+    }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; min-width: 0;
+    }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .kpi-val { font-family: Georgia, serif; font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+    .kpi-sub { font-size: 11px; color: var(--gold); margin-top: 6px; }
+
+    /* Charts Grid */
+    .charts-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+    @media (max-width: 920px) { .charts-grid { grid-template-columns: minmax(0, 1fr); } }
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px;
+      display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 100%; overflow: hidden;
+    }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .panel-title { font-size: 14.5px; font-weight: 700; }
+    .legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); align-items: center; }
+    .leg-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 4px; vertical-align: -1px; }
+
+    .chart-box { position: relative; width: 100%; height: 270px; }
+    #trendCanvas, #donutCanvas { width: 100%; height: 100%; display: block; }
+    .chart-tip {
+      position: absolute; pointer-events: none; z-index: 10; display: none;
+      background: rgba(23, 20, 18, 0.94); color: #FAF6EE; border: 1px solid rgba(228,191,118,0.4);
+      padding: 8px 12px; border-radius: 10px; font-size: 11.5px; line-height: 1.6; white-space: nowrap;
+    }
+
+    /* Two-column bottom: Feedback + Cakes / Recent */
+    .bottom-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+    @media (max-width: 920px) { .bottom-grid { grid-template-columns: minmax(0, 1fr); } }
+
+    .fb-list { display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; }
+    .fb-item {
+      border: 1px solid var(--line); background: #FCFBF8; border-radius: 13px; padding: 12px 14px;
+    }
+    .fb-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 11px; color: var(--muted); }
+    .fb-tag { background: var(--soft); color: var(--gold); font-weight: 700; padding: 2px 8px; border-radius: 99px; font-size: 10.5px; }
+    .fb-content { font-size: 13px; line-height: 1.65; color: var(--ink); }
+    .fb-del { border: none; background: none; color: var(--danger); font-size: 11px; cursor: pointer; }
+
+    .rank-list { display: flex; flex-direction: column; gap: 9px; max-height: 220px; overflow-y: auto; }
+    .rank-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+    .rank-bar-bg { flex: 1; height: 8px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+    .rank-bar-fill { height: 100%; background: linear-gradient(90deg, #171412, #A98046); border-radius: 99px; }
+
+    .recent-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .recent-table th, .recent-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+    .recent-table th { color: var(--muted); font-weight: 600; font-size: 11px; }
+    .badge-mail { background: rgba(169,128,70,0.16); color: #855E2A; padding: 2px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 700; }
+    .badge-manual { background: rgba(25,21,18,0.08); color: #3D352E; padding: 2px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 600; }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: #171412; color: #FAF6EE; padding: 9px 18px; border-radius: 999px;
+      font-size: 12px; z-index: 150; display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <!-- Admin Passcode Gate -->
+  <div class="gate-mask" id="gateMask">
+    <div class="gate-card">
+      <div class="seal" style="margin:0 auto;">✦</div>
+      <h2 class="serif">主理人运营数据后台</h2>
+      <p>请输入管理员口令查看实时云端数据、趋势图表与用户反馈</p>
+      <input type="password" class="gate-input" id="passInput" placeholder="输入管理员口令" />
+      <button type="button" class="btn-black" id="unlockBtn" style="width:100%;">进入数据后台</button>
+      <div id="gateErr" style="color:var(--danger);font-size:12px;margin-top:10px;min-height:16px;"></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal">✦</div>
+      <div>
+        <h1 class="serif">生日纪念长卷 · 主理人运营数据后台</h1>
+        <p id="sourceHint">连接云端 Upstash 实时统计中…</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <button type="button" class="btn-soft" id="refreshBtn">↻ 刷新数据</button>
+      <a class="btn-soft" href="./index.html?admin=1">返回定制工坊</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Time Range Filter -->
+    <section class="filter-bar">
+      <div class="range-pills" id="rangePills">
+        <button type="button" class="r-pill" data-days="1">今日</button>
+        <button type="button" class="r-pill active" data-days="7">近 7 天</button>
+        <button type="button" class="r-pill" data-days="30">近 30 天</button>
+        <button type="button" class="r-pill" data-days="0">全部累计</button>
+      </div>
+      <div class="date-pickers">
+        <span>自定义区间：</span>
+        <input type="date" id="startDate" class="nums" />
+        <span>至</span>
+        <input type="date" id="endDate" class="nums" />
+        <button type="button" class="btn-black" id="applyCustomRange" style="padding:6px 14px;font-size:11.5px;">筛选</button>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-lbl"><span>生成链接人数</span><span>🔗</span></div>
+        <div class="kpi-val nums" id="kpiCards">0</div>
+        <div class="kpi-sub" id="kpiEditsSub">区间内返回微调 0 次</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl"><span>零点自动发邮箱</span><span>✉</span></div>
+        <div class="kpi-val nums" id="kpiEmails">0</div>
+        <div class="kpi-sub" id="kpiEmailPct">占总生成 0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl"><span>手动发送链接</span><span>💬</span></div>
+        <div class="kpi-val nums" id="kpiManual">0</div>
+        <div class="kpi-sub">复制话术与短链发送</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl"><span>用户反馈与建议</span><span>📝</span></div>
+        <div class="kpi-val nums" id="kpiFeedbacks">0</div>
+        <div class="kpi-sub">实时同步所有买家建议</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl"><span>蛋糕累计喜欢</span><span>♥</span></div>
+        <div class="kpi-val nums" id="kpiLikes">0</div>
+        <div class="kpi-sub" id="kpiTopCake">最受欢迎：—</div>
+      </div>
+    </section>
+
+    <!-- Visual Charts -->
+    <section class="charts-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">按日期趋势图（生成链接人数 vs 自动发邮箱人数）</div>
+          <div class="legend">
+            <span><i class="leg-dot" style="background:#171412;"></i>生成链接</span>
+            <span><i class="leg-dot" style="background:#C29248;"></i>发邮箱人数</span>
+            <span><i class="leg-dot" style="background:#7A9A8B;"></i>返回微调</span>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="trendCanvas"></canvas>
+          <div class="chart-tip" id="chartTip"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">发送方式占比分布</div>
+        </div>
+        <div class="chart-box" style="height:220px;">
+          <canvas id="donutCanvas"></canvas>
+        </div>
+        <div id="donutStats" style="display:flex;justify-content:space-around;font-size:12px;color:var(--muted);"></div>
+      </div>
+    </section>
+
+    <!-- Bottom: Feedback Inbox + Cake Likes & Recent Cards -->
+    <section class="bottom-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">用户反馈与新品许愿（全端云同步）</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select id="fbCatFilter" style="padding:5px 9px;border-radius:8px;border:1px solid var(--line-s);font-size:11.5px;background:#FFF;">
+              <option value="all">全部分类</option>
+              <option value="想新增蛋糕款">想新增蛋糕款</option>
+              <option value="想要新背景配色">想要新背景配色</option>
+              <option value="交互与音乐建议">交互与音乐建议</option>
+              <option value="1v1私人定制">1v1私人定制</option>
+            </select>
+            <button type="button" class="btn-soft" id="exportFbCsv" style="padding:5px 11px;font-size:11px;">导出 CSV</button>
+          </div>
+        </div>
+        <div class="fb-list" id="fbList"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">爆款蛋糕喜欢榜 Top 8</div>
+          </div>
+          <div class="rank-list" id="cakeRankList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">最近生成的短链记录</div>
+          </div>
+          <div style="max-height:210px;overflow-y:auto;">
+            <table class="recent-table">
+              <thead><tr><th>日期</th><th>短链</th><th>发送方式</th><th>状态</th></tr></thead>
+              <tbody id="recentTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zero-Permission Per-Device Short-Link Tracker -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">单设备 / 单用户生成与修改短链追踪（免授权自动记录）</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">无需用户开启任何系统权限，自动按设备归集每台设备生成和修改过的所有 6 位短链。</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="devSearch" placeholder="搜索设备号或短链码..." style="padding:6px 11px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;" />
+          <span id="devCountBadge" class="nums" style="font-size:11.5px;color:var(--gold);font-weight:700;">0 台设备</span>
+        </div>
+      </div>
+      <div style="max-height:300px;overflow-y:auto;">
+        <table class="recent-table">
+          <thead>
+            <tr>
+              <th style="width:170px;">设备标识 / 环境</th>
+              <th style="width:82px;">短链数</th>
+              <th>该设备生成与修改的全部短链</th>
+              <th style="width:96px;">最近活跃</th>
+            </tr>
+          </thead>
+          <tbody id="deviceTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=127';
+    import { getLocalDevicesMap } from './js/cardAuth.js?v=127';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=127';
+
+    const PASS_KEY = 'bday_admin_pass_v12';
+    let adminPass = sessionStorage.getItem(PASS_KEY) || '';
+    let cloudData = { daily: {}, feedbacks: [], likes: {}, recent: [], today: '' };
+    let activeDays = 7;
+    let customStart = '';
+    let customEnd = '';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__at);
+      window.__at = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function fmtDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDateSeries() {
+      const allKeys = Object.keys(cloudData.daily || {}).sort();
+      const todayStr = cloudData.today || fmtDate(new Date());
+      if (customStart && customEnd && customStart <= customEnd) {
+        const res = [];
+        let cur = new Date(customStart + 'T00:00:00');
+        const end = new Date(customEnd + 'T00:00:00');
+        while (cur <= end && res.length < 90) {
+          res.push(fmtDate(cur));
+          cur.setDate(cur.getDate() + 1);
+        }
+        return res;
+      }
+      if (activeDays === 0) {
+        if (!allKeys.length) return [todayStr];
+        const first = allKeys[0];
+        const res = [];
+        let cur = new Date(first + 'T00:00:00');
+        const end = new Date(todayStr + 'T00:00:00');
+        while (cur <= end && res.length < 90) {
+          res.push(fmtDate(cur));
+          cur.setDate(cur.getDate() + 1);
+        }
+        return res.length ? res : [todayStr];
+      }
+      const res = [];
+      const base = new Date(todayStr + 'T00:00:00');
+      for (let i = activeDays - 1; i >= 0; i--) {
+        const d = new Date(base);
+        d.setDate(d.getDate() - i);
+        res.push(fmtDate(d));
+      }
+      return res;
+    }
+
+    // Build realistic local demo data ONLY if running on pure static localhost/GitHub Pages without EdgeOne backend
+    function buildLocalFallbackData() {
+      const today = new Date();
+      const daily = {};
+      const localSugs = getSuggestions();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        const k = fmtDate(d);
+        daily[k] = { cards: 0, emails: 0, manual: 0, edits: 0, feedbacks: 0 };
+      }
+      const likes = {};
+      getLikeRankings(CAKES_50).forEach(r => { if (r.likes > 0) likes[r.id] = r.likes; });
+      const normDate = (s) => {
+        const m = String(s || '').match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : fmtDate(today);
+      };
+      const feedbacks = localSugs.map(s => ({
+        id: s.id,
+        date: normDate(s.createdAt),
+        category: s.category,
+        content: s.content,
+        contact: s.contact || '',
+        cakeName: s.cakeName || ''
+      }));
+      return { today: fmtDate(today), daily, feedbacks, likes, recent: [], devices: getLocalDevicesMap(), storage: 'local_preview' };
+    }
+
+    async function fetchCloudAnalytics(pass) {
+      const h = location.hostname.toLowerCase();
+      const isStatic = !h || h === 'localhost' || h === '127.0.0.1' || h.endsWith('.github.io');
+      if (isStatic) {
+        if (pass !== 'fangyu2026') return { ok: false, message: '口令不正确' };
+        cloudData = buildLocalFallbackData();
+        document.getElementById('sourceHint').textContent = '本地预览模式（部署 EdgeOne 后自动读取云端实时全网数据）';
+        return { ok: true };
+      }
+      const res = await fetch('/api/analytics', {
+        headers: { 'X-Admin-Pass': pass }
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        return { ok: false, message: data.message || '管理员口令不正确' };
+      }
+      cloudData = data;
+      document.getElementById('sourceHint').textContent = `已连接云端数据库（${data.storage || 'upstash_redis'}） · 今日 ${data.today}`;
+      return { ok: true };
+    }
+
+    function renderAll() {
+      const dates = getDateSeries();
+      const dateSet = new Set(dates);
+      let sumCards = 0, sumEmails = 0, sumManual = 0, sumEdits = 0;
+
+      const series = dates.map(d => {
+        const row = cloudData.daily?.[d] || {};
+        const cards = Number(row.cards) || 0;
+        const emails = Number(row.emails) || 0;
+        const manual = Number(row.manual) || 0;
+        const edits = Number(row.edits) || 0;
+        sumCards += cards;
+        sumEmails += emails;
+        sumManual += manual;
+        sumEdits += edits;
+        return { date: d, cards, emails, manual, edits };
+      });
+
+      const filteredFbs = (cloudData.feedbacks || []).filter(f => !f.date || dateSet.has(f.date) || activeDays === 0);
+      const likesMap = cloudData.likes || {};
+      const totalLikes = Object.values(likesMap).reduce((a, b) => a + (Number(b) || 0), 0);
+
+      const cakeRanks = CAKES_50
+        .map(c => ({ ...c, likes: Number(likesMap[c.id]) || 0 }))
+        .sort((a, b) => b.likes - a.likes);
+
+      document.getElementById('kpiCards').textContent = String(sumCards);
+      document.getElementById('kpiEditsSub').textContent = `区间内返回微调 ${sumEdits} 次`;
+      document.getElementById('kpiEmails').textContent = String(sumEmails);
+      const pct = sumCards ? Math.round((sumEmails / sumCards) * 100) : 0;
+      document.getElementById('kpiEmailPct').textContent = `占总生成 ${pct}%`;
+      document.getElementById('kpiManual').textContent = String(sumManual);
+      document.getElementById('kpiFeedbacks').textContent = String(filteredFbs.length);
+      document.getElementById('kpiLikes').textContent = String(totalLikes);
+      document.getElementById('kpiTopCake').textContent = cakeRanks[0]?.likes > 0
+        ? `最受欢迎：No.${cakeRanks[0].no} ${cakeRanks[0].name}`
+        : '最受欢迎：暂无点赞';
+
+      drawTrendChart(series);
+      drawDonutChart(sumManual, sumEmails);
+      renderFeedbackList(filteredFbs);
+      renderCakeRanks(cakeRanks.slice(0, 8));
+      renderRecentTable((cloudData.recent || []).filter(r => !r.date || dateSet.has(r.date) || activeDays === 0));
+      renderDevicesTable(cloudData.devices || {});
+    }
+
+    let lastBars = [];
+    function drawTrendChart(series) {
+      const canvas = document.getElementById('trendCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = Math.max(300, rect.width);
+      const H = Math.max(220, rect.height);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 38, padR = 16, padT = 18, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxVal = Math.max(4, ...series.map(s => Math.max(s.cards, s.emails, s.edits)));
+      const yStep = Math.ceil(maxVal / 4);
+      const yMax = yStep * 4;
+
+      // Grid lines
+      ctx.font = '11px Georgia, sans-serif';
+      ctx.fillStyle = '#8C7F70';
+      ctx.strokeStyle = 'rgba(25,21,18,0.07)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const v = i * yStep;
+        const y = padT + plotH - (v / yMax) * plotH;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.textAlign = 'right';
+        ctx.fillText(String(v), padL - 8, y + 4);
+      }
+
+      const n = Math.max(1, series.length);
+      const slotW = plotW / n;
+      const barW = Math.max(4, Math.min(18, slotW * 0.28));
+      lastBars = [];
+
+      // Bars: Cards (obsidian black) + Emails (warm gold)
+      series.forEach((s, idx) => {
+        const cx = padL + slotW * (idx + 0.5);
+        const hCards = (s.cards / yMax) * plotH;
+        const hEmails = (s.emails / yMax) * plotH;
+
+        ctx.fillStyle = '#171412';
+        ctx.fillRect(cx - barW - 1.5, padT + plotH - hCards, barW, hCards);
+
+        ctx.fillStyle = '#C29248';
+        ctx.fillRect(cx + 1.5, padT + plotH - hEmails, barW, hEmails);
+
+        lastBars.push({ x0: padL + slotW * idx, x1: padL + slotW * (idx + 1), cx, ...s });
+
+        // X-axis date label (thin out if > 12 points)
+        const stride = n > 14 ? Math.ceil(n / 7) : 1;
+        if (idx % stride === 0 || idx === n - 1) {
+          ctx.fillStyle = '#8C7F70';
+          ctx.textAlign = 'center';
+          ctx.fillText(s.date.slice(5), cx, H - 10);
+        }
+      });
+
+      // Trend line for Edits (sage green)
+      if (series.length > 1) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#7A9A8B';
+        ctx.lineWidth = 2;
+        series.forEach((s, idx) => {
+          const cx = padL + slotW * (idx + 0.5);
+          const y = padT + plotH - (s.edits / yMax) * plotH;
+          if (idx === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
+        });
+        ctx.stroke();
+      }
+    }
+
+    const trendCanvas = document.getElementById('trendCanvas');
+    const chartTip = document.getElementById('chartTip');
+    trendCanvas.addEventListener('mousemove', (e) => {
+      const r = trendCanvas.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const hit = lastBars.find(b => x >= b.x0 && x <= b.x1);
+      if (!hit) { chartTip.style.display = 'none'; return; }
+      chartTip.innerHTML = `<strong>${hit.date}</strong><br/>生成链接：${hit.cards} 人<br/>自动发邮箱：${hit.emails} 人<br/>手动发送：${hit.manual} 人<br/>返回微调：${hit.edits} 次`;
+      chartTip.style.display = 'block';
+      chartTip.style.left = Math.min(r.width - 145, Math.max(8, hit.cx - 60)) + 'px';
+      chartTip.style.top = '10px';
+    });
+    trendCanvas.addEventListener('mouseleave', () => { chartTip.style.display = 'none'; });
+
+    function drawDonutChart(manual, emails) {
+      const canvas = document.getElementById('donutCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = Math.max(200, rect.width);
+      const H = Math.max(180, rect.height);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cx = W / 2, cy = H / 2, rad = Math.min(W, H) * 0.36;
+      const total = manual + emails;
+
+      ctx.lineWidth = 22;
+      if (total <= 0) {
+        ctx.strokeStyle = '#EDE7DC';
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        const aMail = (emails / total) * Math.PI * 2;
+        ctx.strokeStyle = '#171412';
+        ctx.beginPath(); ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 - aMail); ctx.stroke();
+        ctx.strokeStyle = '#C29248';
+        ctx.beginPath(); ctx.arc(cx, cy, rad, -Math.PI / 2 + Math.PI * 2 - aMail, -Math.PI / 2 + Math.PI * 2); ctx.stroke();
+      }
+
+      ctx.fillStyle = '#191512';
+      ctx.font = '700 22px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(total), cx, cy + 4);
+      ctx.fillStyle = '#8C7F70';
+      ctx.font = '11px "PingFang SC", sans-serif';
+      ctx.fillText('总生成数', cx, cy + 22);
+
+      const mPct = total ? Math.round((manual / total) * 100) : 0;
+      const ePct = total ? (100 - mPct) : 0;
+      document.getElementById('donutStats').innerHTML = `
+        <div><i class="leg-dot" style="background:#171412;"></i>手动发送 <strong>${manual}</strong> (${mPct}%)</div>
+        <div><i class="leg-dot" style="background:#C29248;"></i>零点邮箱 <strong>${emails}</strong> (${ePct}%)</div>
+      `;
+    }
+
+    let currentFbList = [];
+    function renderFeedbackList(list) {
+      currentFbList = list;
+      const cat = document.getElementById('fbCatFilter').value;
+      const shown = cat === 'all' ? list : list.filter(x => x.category === cat);
+      const box = document.getElementById('fbList');
+      if (!shown.length) {
+        box.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:30px 0;">所选时间段暂无用户建议与反馈</div>';
+        return;
+      }
+      box.innerHTML = shown.map(f => `
+        <div class="fb-item">
+          <div class="fb-meta">
+            <div><span class="fb-tag">${(f.category || '建议').replace(/</g, '&lt;')}</span> <span style="margin-left:6px;">${f.date || ''}</span></div>
+            <button type="button" class="fb-del" data-del-id="${f.id}">删除</button>
+          </div>
+          <div class="fb-content">${String(f.content || '').replace(/</g, '&lt;')}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px;">
+            ${f.cakeName ? `关联款式：${String(f.cakeName).replace(/</g, '&lt;')}　` : ''}
+            ${f.contact ? `联系方式：${String(f.contact).replace(/</g, '&lt;')}` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      box.querySelectorAll('[data-del-id]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.delId;
+          try {
+            await fetch('/api/analytics', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+              body: JSON.stringify({ action: 'delete_feedback', id })
+            });
+          } catch {}
+          cloudData.feedbacks = (cloudData.feedbacks || []).filter(x => x.id !== id);
+          renderAll();
+          showToast('已删除该条建议');
+        });
+      });
+    }
+
+    function renderCakeRanks(topList) {
+      const box = document.getElementById('cakeRankList');
+      const maxL = Math.max(1, topList[0]?.likes || 1);
+      const hasAny = topList.some(x => x.likes > 0);
+      if (!hasAny) {
+        box.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px 0;">暂无蛋糕点赞记录</div>';
+        return;
+      }
+      box.innerHTML = topList.filter(x => x.likes > 0).map((c, i) => `
+        <div class="rank-row">
+          <strong style="width:24px;color:var(--gold);">#${i + 1}</strong>
+          <span style="width:128px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">No.${c.no} ${c.name}</span>
+          <div class="rank-bar-bg"><div class="rank-bar-fill" style="width:${Math.round((c.likes / maxL) * 100)}%;"></div></div>
+          <strong class="nums" style="color:#B23A48;width:38px;text-align:right;">♥ ${c.likes}</strong>
+        </div>
+      `).join('');
+    }
+
+    function renderRecentTable(list) {
+      const tb = document.getElementById('recentTbody');
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:18px 0;">暂无生成记录</td></tr>';
+        return;
+      }
+      tb.innerHTML = list.slice(0, 25).map(r => `
+        <tr>
+          <td class="nums">${r.date || ''}</td>
+          <td><a href="./card.html?c=${encodeURIComponent(r.shortId)}" target="_blank" style="color:var(--gold);font-family:monospace;font-weight:700;">${r.shortId}</a></td>
+          <td>${r.deliveryMode === 'midnight_email' ? '<span class="badge-mail">零点邮箱</span>' : '<span class="badge-manual">手动发送</span>'}</td>
+          <td style="color:var(--muted);">${r.edited ? '已微调同步' : '首次生成'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Filter events
+    document.querySelectorAll('#rangePills .r-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeDays = Number(btn.dataset.days);
+        customStart = ''; customEnd = '';
+        document.querySelectorAll('#rangePills .r-pill').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+    });
+    document.getElementById('applyCustomRange').addEventListener('click', () => {
+      const s = document.getElementById('startDate').value;
+      const e = document.getElementById('endDate').value;
+      if (!s || !e || s > e) { showToast('请选择有效的起止日期'); return; }
+      customStart = s; customEnd = e;
+      document.querySelectorAll('#rangePills .r-pill').forEach(b => b.classList.remove('active'));
+      renderAll();
+    });
+    document.getElementById('fbCatFilter').addEventListener('change', () => renderFeedbackList(currentFbList));
+
+    document.getElementById('exportFbCsv').addEventListener('click', () => {
+      const rows = [['日期', '分类', '建议内容', '关联蛋糕', '联系方式']];
+      currentFbList.forEach(f => rows.push([f.date || '', f.category || '', f.content || '', f.cakeName || '', f.contact || '']));
+      const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = `birthday-feedbacks-${fmtDate(new Date())}.csv`;
+      a.click();
+      showToast('已导出用户建议 CSV');
+    });
+
+    function renderDevicesTable(devMap) {
+      const kw = (document.getElementById('devSearch')?.value || '').trim().toLowerCase();
+      const list = Object.values(devMap || {})
+        .sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0))
+        .filter(d => {
+          if (!kw) return true;
+          const hay = `${d.deviceId} ${d.label} ${(d.links || []).map(l => l.shortId + ' ' + l.toLine).join(' ')}`.toLowerCase();
+          return hay.includes(kw);
+        });
+      document.getElementById('devCountBadge').textContent = `${list.length} 台设备`;
+      const tb = document.getElementById('deviceTbody');
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px 0;">暂无设备生成记录</td></tr>';
+        return;
+      }
+      tb.innerHTML = list.map(d => {
+        const linksHtml = (d.links || []).map(l => {
+          const modeTag = l.deliveryMode === 'midnight_email' ? '邮箱' : '手动';
+          const edTxt = l.edits > 0 ? ` · 改${l.edits}次` : '';
+          return `<a href="./card.html?c=${encodeURIComponent(l.shortId)}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;padding:3px 9px;border-radius:99px;background:#FAF6EE;border:1px solid #D9C49B;color:#241E18;text-decoration:none;font-size:11px;"><strong style="color:#9E7840;font-family:monospace;">${l.shortId}</strong><span>${modeTag}${edTxt}</span></a>`;
+        }).join('');
+        return `
+          <tr>
+            <td><div style="font-family:monospace;font-weight:700;font-size:11.5px;">${String(d.deviceId).replace(/</g, '&lt;')}</div><div style="font-size:10.5px;color:var(--muted);">${String(d.label || '').replace(/</g, '&lt;')}</div></td>
+            <td class="nums"><strong>${(d.links || []).length}</strong> 条</td>
+            <td>${linksHtml || '—'}</td>
+            <td class="nums" style="color:var(--muted);">${d.lastDate || d.firstDate || ''}</td>
+          </tr>`;
+      }).join('');
+    }
+    document.getElementById('devSearch').addEventListener('input', () => renderDevicesTable(cloudData.devices || {}));
+
+    // Unlock flow
+    async function tryLogin(pass) {
+      const errEl = document.getElementById('gateErr');
+      errEl.textContent = '';
+      const res = await fetchCloudAnalytics(pass);
+      if (!res.ok) {
+        errEl.textContent = res.message || '口令错误';
+        return false;
+      }
+      adminPass = pass;
+      sessionStorage.setItem(PASS_KEY, pass);
+      document.getElementById('gateMask').classList.add('hidden');
+      renderAll();
+      return true;
+    }
+
+    document.getElementById('unlockBtn').addEventListener('click', () => tryLogin(document.getElementById('passInput').value.trim()));
+    document.getElementById('passInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('unlockBtn').click(); });
+    document.getElementById('refreshBtn').addEventListener('click', async () => {
+      if (await tryLogin(adminPass)) showToast('已同步最新云端数据');
+    });
+    window.addEventListener('resize', () => { if (document.getElementById('gateMask').classList.contains('hidden')) renderAll(); });
+
+    const qsPass = new URLSearchParams(location.search).get('pass');
+    if (qsPass) tryLogin(qsPass);
+    else if (adminPass) tryLogin(adminPass);
+  </script>
+</body>
+</html>

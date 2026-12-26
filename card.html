@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '129';
+      var VER = '130';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -1384,21 +1384,21 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=129';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=129';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=129';
-    import { mountScratchCard } from './js/scratchCard.js?v=129';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=129';
-    import { createBlowDetector } from './js/blowDetector.js?v=129';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=130';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=130';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=130';
+    import { mountScratchCard } from './js/scratchCard.js?v=130';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=130';
+    import { createBlowDetector } from './js/blowDetector.js?v=130';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=129';
+    } from './js/musicBox.js?v=130';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=129';
+    } from './js/cardAuth.js?v=130';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
@@ -1617,18 +1617,31 @@
       requestAnimationFrame(drawWave);
     })();
 
+    function getVoiceTotalSec() {
+      if (state.voiceAudio) {
+        if (Number(state.voiceDuration) > 0) return Math.round(Number(state.voiceDuration));
+        if (voiceAudioEl && Number.isFinite(voiceAudioEl.duration) && voiceAudioEl.duration > 0) {
+          return Math.round(voiceAudioEl.duration);
+        }
+        return 12;
+      }
+      return 12;
+    }
+
     function stopVoicePlayback() {
+      const wasPlayingDemo = voicePlaying && !state.voiceAudio;
       voicePlaying = false;
       clearInterval(voiceDemoTimer);
       voiceDemoTimer = 0;
+      if (wasPlayingDemo) stopMelody();
       if (voiceAudioEl) {
         try { voiceAudioEl.pause(); voiceAudioEl.currentTime = 0; } catch (_) {}
       }
       voicePlayBtn.textContent = '▶';
       voiceProgressFill.style.width = '0%';
-      const tot = state.voiceAudio ? (state.voiceDuration || 15) : 18;
+      const tot = getVoiceTotalSec();
       voiceTimeLabel.textContent = `00:00 / ${fmtVoiceSec(tot)}`;
-      voiceWaveTag.textContent = state.voiceAudio ? 'VOICE ARCHIVE · READY' : 'VOICE DEMO · READY';
+      voiceWaveTag.textContent = 'VOICE LETTER';
       if (resumeMusicAfterVoice) {
         resumeMusicAfterVoice = false;
         playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 900 });
@@ -1645,9 +1658,11 @@
         p4Cue.dataset.jump = hideVoicePage ? '6' : '5';
         p4Cue.textContent = hideVoicePage ? '读完长信 · 继续向下诚心求签 ↓' : '读完长信 · 继续向下聆听 TA 的声音 ↓';
       }
-      const tot = hasVoice ? (state.voiceDuration || 15) : 18;
-      voiceTimeLabel.textContent = `00:00 / ${fmtVoiceSec(tot)}`;
-      voiceWaveTag.textContent = 'VOICE LETTER';
+      const tot = getVoiceTotalSec();
+      if (!voicePlaying) {
+        voiceTimeLabel.textContent = `00:00 / ${fmtVoiceSec(tot)}`;
+        voiceWaveTag.textContent = 'VOICE LETTER';
+      }
       document.getElementById('voiceSenderTitle').textContent = hasVoice
         ? 'TA 留给你的专属语音祝福'
         : '专属语音留声台';
@@ -1668,10 +1683,12 @@
         if (!voiceAudioEl || voiceAudioEl.src !== state.voiceAudio) {
           voiceAudioEl = new Audio(state.voiceAudio);
           voiceAudioEl.addEventListener('timeupdate', () => {
-            const dur = voiceAudioEl.duration || state.voiceDuration || 15;
-            const pct = Math.min(100, (voiceAudioEl.currentTime / Math.max(0.5, dur)) * 100);
+            if (!voicePlaying) return;
+            const dur = getVoiceTotalSec();
+            const cur = Math.min(dur, Math.max(0, voiceAudioEl.currentTime || 0));
+            const pct = Math.min(100, (cur / Math.max(0.5, dur)) * 100);
             voiceProgressFill.style.width = `${pct.toFixed(1)}%`;
-            voiceTimeLabel.textContent = `${fmtVoiceSec(voiceAudioEl.currentTime)} / ${fmtVoiceSec(dur)}`;
+            voiceTimeLabel.textContent = `${fmtVoiceSec(cur)} / ${fmtVoiceSec(dur)}`;
           });
           voiceAudioEl.addEventListener('ended', () => stopVoicePlayback());
           voiceAudioEl.addEventListener('error', () => { stopVoicePlayback(); showToast('语音加载失败，请重试'); });
@@ -1679,20 +1696,23 @@
         voicePlaying = true;
         voicePlayBtn.textContent = '❚❚';
         voiceWaveTag.textContent = 'PLAYING';
+        const tot = getVoiceTotalSec();
+        voiceTimeLabel.textContent = `00:00 / ${fmtVoiceSec(tot)}`;
         voiceAudioEl.play().catch(() => { stopVoicePlayback(); showToast('请再次轻点播放语音祝福'); });
       } else {
         voicePlaying = true;
         voiceDemoElapsed = 0;
         voicePlayBtn.textContent = '❚❚';
         voiceWaveTag.textContent = 'PLAYING';
+        voiceTimeLabel.textContent = '00:00 / 00:12';
         playMelody('piano', null, '', { loop: false, fadeInMs: 400 });
         voiceDemoTimer = setInterval(() => {
-          voiceDemoElapsed += 0.2;
+          if (!voicePlaying) return;
+          voiceDemoElapsed = Math.min(12, voiceDemoElapsed + 0.2);
           const pct = Math.min(100, (voiceDemoElapsed / 12) * 100);
           voiceProgressFill.style.width = `${pct.toFixed(1)}%`;
           voiceTimeLabel.textContent = `${fmtVoiceSec(voiceDemoElapsed)} / 00:12`;
           if (voiceDemoElapsed >= 12) {
-            stopMelody();
             stopVoicePlayback();
           }
         }, 200);
@@ -1700,10 +1720,12 @@
     });
 
     voiceProgressBar.addEventListener('click', (e) => {
-      if (!voiceAudioEl || !voiceAudioEl.duration) return;
+      if (!voiceAudioEl) return;
+      const dur = getVoiceTotalSec();
+      if (!dur) return;
       const r = voiceProgressBar.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-      voiceAudioEl.currentTime = ratio * voiceAudioEl.duration;
+      try { voiceAudioEl.currentTime = ratio * dur; } catch (_) {}
     });
 
     // ---- Creator Minimal Top-Left Return Button (ONLY visible when ?created=1, ZERO floating share box clutter!) ----
@@ -2376,12 +2398,18 @@
     window.addEventListener('pageshow', () => {
       updateCountdown();
     });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && voicePlaying) stopVoicePlayback();
+    });
 
     // ---- Strict Full-Page Navigation + IntersectionObserver (NO right-side dots!) ----
 
     let cakeUnpauseTimer = null;
     function syncActiveCanvasLoops(pageNum) {
       voiceWavePaused = pageNum !== 5;
+      if (pageNum !== 5 && voicePlaying) {
+        stopVoicePlayback();
+      }
       zenAmbient.setPaused?.(pageNum !== 6);
       clearTimeout(cakeUnpauseTimer);
       if (pageNum === 7) {

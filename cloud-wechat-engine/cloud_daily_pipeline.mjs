@@ -193,7 +193,10 @@ async function main() {
   for (const item of plannedSlots) {
     const { i, slotNo, directorId, vidId, runDir, ep, plan, stage2Audit } = item;
     const mainMp4 = path.join(outDir, `${vidId}.mp4`);
-    const browser = await chromium.launch(launchOpts);
+    let browser = await chromium.launch(launchOpts);
+    const closeBrowserSafely = async () => {
+      if (browser) { const b = browser; browser = null; try { await b.close(); } catch {} }
+    };
 
     try {
       // STAGE 3: Bespoke Cinema4D 3D Props + Director-Exclusive Dual Covers + Pixel QA (>= 9.0/10!)
@@ -220,6 +223,7 @@ async function main() {
         directorId,
         stage3Audit,
         browser,
+        onBrowserDone: closeBrowserSafely,
         port,
         framesDir,
         outMp4: mainMp4,
@@ -319,7 +323,7 @@ async function main() {
 
       if (!usedDoc.usedIds.includes(ep.id)) usedDoc.usedIds.push(ep.id);
     } finally {
-      await browser.close();
+      await closeBrowserSafely();
     }
   }
 

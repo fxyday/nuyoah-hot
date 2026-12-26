@@ -30,21 +30,30 @@ function encodeFramesWithAudioToMp4(ffmpegBin, framePattern, wavPath, outMp4) {
       '-y', '-framerate', String(FPS), '-i', framePattern, ...audioArgs,
       '-c:v', 'libx264', '-preset', 'fast', '-crf', '22', '-maxrate', '2800k', '-bufsize', '5600k',
       '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outMp4
-    ], { stdio: 'ignore' });
+    ], { stdio: 'ignore', timeout: 180000 });
     return;
   }
+  // Windows: try libx264 first (rock-solid zero GPU deadlock), fallback to h264_nvenc / h264_mf
+  try {
+    execFileSync(ffmpegBin, [
+      '-y', '-framerate', String(FPS), '-i', framePattern, ...audioArgs,
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-maxrate', '2800k', '-bufsize', '5600k',
+      '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outMp4
+    ], { stdio: 'ignore', timeout: 180000 });
+    return;
+  } catch {}
   try {
     execFileSync(ffmpegBin, [
       '-y', '-framerate', String(FPS), '-i', framePattern, ...audioArgs,
       '-c:v', 'h264_nvenc', '-preset', 'p5', '-rc', 'vbr', '-cq', '22', '-b:v', '2800k', '-maxrate', '4000k',
       '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outMp4
-    ], { stdio: 'ignore' });
+    ], { stdio: 'ignore', timeout: 120000 });
   } catch {
     execFileSync(ffmpegBin, [
       '-y', '-framerate', String(FPS), '-i', framePattern, ...audioArgs,
       '-c:v', 'h264_mf', '-b:v', '2800k', '-pix_fmt', 'nv12',
       '-movflags', '+faststart', outMp4
-    ], { stdio: 'ignore' });
+    ], { stdio: 'ignore', timeout: 120000 });
   }
 }
 
@@ -97,7 +106,7 @@ function verifyBeatSyncOnMp4(ffmpegBin, mp4Path) {
   return { matched, total: AUDIT_KICKS.length, hitRatePct, hits };
 }
 
-export async function runStage4VideoAndBeats({ plan, directorId, stage3Audit, browser, port, framesDir, outMp4, runDir, ffmpegBin, slotLabel }) {
+export async function runStage4VideoAndBeats({ plan, directorId, stage3Audit, browser, onBrowserDone, port, framesDir, outMp4, runDir, ffmpegBin, slotLabel }) {
   fs.mkdirSync(framesDir, { recursive: true });
   // 1. Synthesize 100% Original Copyright-Free Beat-Synced Stereo Audio for this Director!
   const wavPath = path.join(framesDir, `audio_${directorId}.wav`);
@@ -113,14 +122,17 @@ export async function runStage4VideoAndBeats({ plan, directorId, stage3Audit, br
 
   const t0 = Date.now();
   for (let f = 0; f < TOTAL_FRAMES; f++) {
-    await vPage.evaluate(idx => window.renderAtFrameV24(idx), f);
-    const dataUrl = await vPage.evaluate(() => document.getElementById('c').toDataURL('image/jpeg', 0.91));
+    const dataUrl = await vPage.evaluate(idx => {
+      window.renderAtFrameV24(idx);
+      return document.getElementById('c').toDataURL('image/jpeg', 0.90);
+    }, f);
     fs.writeFileSync(path.join(framesDir, `f_${String(f + 1).padStart(4, '0')}.jpg`), Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'));
     if (f % 360 === 0 || f === TOTAL_FRAMES - 1) {
       console.log(`    [Stage 4 ${slotLabel} ${directorId} ${plan.lawCn}] Frame ${f + 1}/${TOTAL_FRAMES} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
     }
   }
   await vPage.close();
+  if (onBrowserDone) await onBrowserDone();
 
   // 3. Encode MP4 WITH Built-in 192kbps Stereo AAC Beat-Synced Audio!
   encodeFramesWithAudioToMp4(ffmpegBin, path.join(framesDir, 'f_%04d.jpg'), wavPath, outMp4);

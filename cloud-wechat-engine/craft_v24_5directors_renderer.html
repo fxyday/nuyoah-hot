@@ -230,18 +230,53 @@ function renderD1(t) {
       fitTxt(EP.drop1GoldB, W/2, H*0.76, 1600, 154, SERIF, 900, '#fbbf24', 'center', '#3b1502');
     }
   } else if (t < 33.55) {
-    const seg = Math.floor((t - 19.156) / 2.4);
+    const seg = Math.min(5, Math.floor((t - 19.156) / 2.4));
     const subs = [EP.scene11, EP.scene12, EP.scene13, EP.scene14, EP.scene15, EP.scene16];
-    const warm = t >= 24.271;
-    // Asymmetric vertical split curtain sweeping across!
-    const splitX = warm ? lerp(W*0.68, W*0.30, snap((t - 24.271)/2.0)) : W*0.64;
-    ctx.fillStyle = warm ? 'rgba(245,158,11,0.16)' : 'rgba(30,64,175,0.16)';
-    ctx.fillRect(splitX, 0, W - splitX, H);
-    ctx.fillStyle = warm ? '#fbbf24' : '#38bdf8'; ctx.fillRect(splitX, 0, 5, H);
-    drawScreenProp(warm ? PROP_R : PROP_L, warm ? W*0.65 : W*0.32, 480, 620, warm ? 'rgba(251,191,36,0.62)' : 'rgba(56,189,248,0.48)', 0.03);
-    fitTxt(warm ? EP.coverRightTag : EP.coverLeftTag, warm ? W*0.25 : W*0.78, 440, 620, 92, SERIF, 900, warm ? '#ffe8a3' : '#93c5fd', 'center');
-    fitTxt(warm ? EP.coverRightSub : EP.coverLeftSub, warm ? W*0.25 : W*0.78, 540, 620, 34, SANS, 700, '#cbd5e1', 'center');
-    drawSubThemed(subs[Math.min(5, seg)], 'dark');
+    const lp = ((t - 19.156) % 2.4) / 2.4;
+    // 6 COMPLETELY DISTINCT mid-act compositions for D1 (ZERO static repetition!)
+    if (seg === 0) {
+      ctx.fillStyle = 'rgba(30,64,175,0.18)'; ctx.fillRect(W*0.5, 0, W*0.5, H);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(W*0.5, 0, 4, H);
+      drawScreenProp(PROP_L, W*0.26, 490, 560, 'rgba(56,189,248,0.52)');
+      fitTxt(EP.coverLeftTag, W*0.75, 440, 740, 108, SERIF, 900, '#93c5fd', 'center');
+      fitTxt(EP.coverLeftSub, W*0.75, 550, 740, 36, SANS, 700, '#cbd5e1', 'center');
+    } else if (seg === 1) {
+      // Dramatic full-frame kinetic typography cascade
+      for (let r = 0; r < 5; r++) fitTxt(EP.abLeftTitle, W/2 + (r%2===0?-80:80), 180 + r*165, 1600, 118, SERIF, 900, r===2 ? '#38bdf8' : 'rgba(147,197,253,0.14)', 'center');
+      drawScreenProp(PROP_L, W/2, 500, lerp(340, 520, snap(lp*2)), 'rgba(56,189,248,0.65)', lp*0.1);
+    } else if (seg === 2) {
+      // Diagonal warm golden beam slashing across dark room!
+      ctx.save(); ctx.fillStyle = 'rgba(245,158,11,0.22)';
+      ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W*0.35, 0); ctx.lineTo(W*0.85, 0); ctx.lineTo(W*0.55, H); ctx.closePath(); ctx.fill(); ctx.restore();
+      drawScreenProp(PROP_C, W/2, 470, lerp(500, 720, snap(lp*2.2)), 'rgba(251,191,36,0.78)');
+      fitTxt(EP.lawCn, W/2, 220, 1400, 134, SERIF, 900, '#ffe8a3', 'center', '#291202');
+    } else if (seg === 3) {
+      // Intimate macro left prop + warm amber right column
+      ctx.fillStyle = 'rgba(245,158,11,0.16)'; ctx.fillRect(0, 0, W*0.42, H);
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(W*0.42, 0, 5, H);
+      fitTxt(EP.coverRightTag, W*0.21, 450, 620, 102, SERIF, 900, '#ffe8a3', 'center');
+      fitTxt(EP.coverRightSub, W*0.21, 560, 620, 34, SANS, 700, '#fcd34d', 'center');
+      drawScreenProp(PROP_R, W*0.72, 480, 640, 'rgba(251,191,36,0.68)', 0.04);
+    } else if (seg === 4) {
+      // Overhead concentric golden water ripples expanding
+      for (let k = 1; k <= 5; k++) {
+        ctx.strokeStyle = `rgba(251,191,36,${0.65 - k*0.11})`; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(W/2, 540, k*210*snap(lp*1.6), k*95*snap(lp*1.6), 0, 0, Math.PI*2); ctx.stroke();
+      }
+      drawScreenProp(PROP_R, W/2, 460, 580, 'rgba(251,191,36,0.72)');
+      fitTxt(EP.abRightTitle, W/2, 210, 1400, 118, SERIF, 900, '#fffbeb', 'center');
+    } else {
+      // Converging golden light rays accelerating into 130ms blackout!
+      ctx.save(); ctx.translate(W/2, H/2);
+      for (let i = 0; i < 16; i++) {
+        ctx.rotate(Math.PI / 8);
+        ctx.fillStyle = `rgba(251,191,36,${0.18 + lp*0.35})`;
+        ctx.fillRect(-6, -900, 12, 900 * lp);
+      }
+      ctx.restore();
+      fitTxt(EP.coverRightTag, W/2, H/2, 1600, lerp(110, 175, snap(lp*2)), SERIF, 900, '#fde047', 'center', '#291202');
+    }
+    drawSubThemed(subs[seg], 'dark');
   } else if (t < 37.349) { // DROP 2 CLIMAX!
     const p = (t - 33.685) / (37.349 - 33.685);
     const sun = ctx.createRadialGradient(W/2, H*0.65, 30, W/2, H*0.65, 960);

@@ -1,0 +1,382 @@
+// ============================================================
+// AI动态精美壁纸 · 全平台售卖调研 + 每日国内外 10 款不同风格爆款壁纸数据源
+// 云端定时任务（GitHub Actions）每日自动抓取国内外 10 种风格爆款链接并同步更新
+// ============================================================
+
+window.AI_WALLPAPERS_DATA = {
+  updatedAt: "2026-12-26 13:10",
+  title: "AI动态精美壁纸",
+  scoringRule: {
+    aiMax: 50,
+    userMax: 50,
+    totalMax: 100,
+    formula: "最终排产总分 = AI 初始评分 (0-50) + 主理人喜好打分 (0-50)"
+  },
+  craftFirstEdition: {
+    id: "craft-v1-twilight-glasshouse",
+    title: "暮色琉璃花房与星海灯塔 · C.R.A.F.T. 第一版 3D 光影动态壁纸",
+    subtitle: "深度学习你的「设计灵感 X」42 条审美档案与七大光影油画色板，先出概念准星图再 1:1 精雕复刻",
+    score: 95,
+    cover: "./concept-twilight-glasshouse-v1.jpg",
+    mockupCover: "./cover-ai-wallpapers.jpg",
+    url: "./wallpaper-v1.html",
+    devices: ["手机 9:19.5 (锁屏留白防挡时间)", "平板 iPad 4:3", "电脑 16:9 (4K直出)", "带鱼屏 21:9"],
+    palettes: ["02 · 暮色橘紫樱雪", "04 · 破晓鎏金", "06 · 秘境青碧", "07 · 深海琉璃蓝"],
+    highlights: [
+      "偏置 Fresnel 竖纹压花琉璃花房 + 古铜雕花屋脊（学自 @gavinmn & @sdothaney）",
+      "礁石海岸青碧色荧光水波焦散与三道灯火鎏金倒影（学自 @Andersonmancini）",
+      "纯片元着色器天穹斐波那契星尘 + 4×4 矩阵抖动消断层（学自 @shuding_）",
+      "岸边黄铜流体火焰小提灯 + 静坐望海的圆润雕塑发光白猫，支持一键导出 4K PNG 与 60fps 循环动态视频"
+    ]
+  },
+  marketPlatforms: [
+    {
+      region: "海外美金标杆",
+      platform: "Gumroad / 独立站 · Oliur (UltraLinx)",
+      url: "https://oliur.com/category/wallpapers/",
+      devices: "iPhone + iPad + Mac 6K",
+      format: "6K 静态套装（浅色/暗黑双色阶 PNG）",
+      priceBand: "单套 $12–$14 · 全集 $89+",
+      monetization: "靠极简压花玻璃、丙烯肌理与真实木桌三端设备样机实拍图直卖高客单美金包，累计营收数十万美金。"
+    },
+    {
+      region: "海外美金标杆",
+      platform: "Canoopsy Media 独立设计店",
+      url: "https://canoopsy.media/collections/wallpapers",
+      devices: "手机 OLED + iPad + Mac/带鱼屏 6K",
+      format: "5K/6K 高对比光影流体套装",
+      priceBand: "单套 $8.99–$13.99 · 合集 $29.99",
+      monetization: "主打深邃暗影托举炽橘/极光流体的 OLED 电影光感（Afterglow / Neovista），桌搭博主高频自发带货。"
+    },
+    {
+      region: "海外动态霸主",
+      platform: "Steam Wallpaper Engine 创意工坊",
+      url: "https://steamcommunity.com/app/431960/workshop/",
+      devices: "PC 4K/带鱼屏 + 手机无线配对同步",
+      format: "60fps 循环视频 / WebGL 可交互网页场景壁纸",
+      priceBand: "软件买断 ¥22 + 创作者 Patreon 订阅 ($5–$15/月)",
+      monetization: "全球数千万用户，最高收藏常年为『带鼠标视差、昼夜切换与轻白噪的 Cozy 微缩花房/雨夜窗景/海岸灯塔』。"
+    },
+    {
+      region: "海外平板爆单",
+      platform: "Etsy 数字壁纸与 iPad 桌搭店群",
+      url: "https://www.etsy.com/market/ipad_wallpaper_pack",
+      devices: "iPad 横竖双尺寸 + iPhone + Frame TV",
+      format: "4K 插画壁纸 + 配套桌面小组件/图标包",
+      priceBand: "单套 $2.99–$9.99 · 全店通行证 $24.99",
+      monetization: "精准击中海外女生与学生党 iPad 美化刚需，水彩植物花房、温馨书桌与四季微缩插画复购极高。"
+    },
+    {
+      region: "海外 Mac 原生",
+      platform: "Backdrop (by Cindori) Mac 动态桌面",
+      url: "https://cindori.com/backdrop",
+      devices: "macOS 多显示器 4K 硬件加速",
+      format: "无缝循环 4K 视频 + 鼠标/音乐响应场景",
+      priceBand: "Pro 会员订阅制",
+      monetization: "填补 macOS 原生第三方交互动态桌面的空白，偏好低功耗、静奢光影建筑与自然微缩循环场景。"
+    },
+    {
+      region: "海外口碑标杆",
+      platform: "Basic Apple Guy 三端精裁工坊",
+      url: "https://basicappleguy.com/",
+      devices: "Mac 6K + iPad + iPhone 独立构图",
+      format: "严格预留锁屏时钟区的三端独立裁剪 PNG",
+      priceBand: "免费引流 + 打赏罐 (Tip Jar) + 品牌赞助",
+      monetization: "行业级构图教科书：手机版顶部 30% 严守纯净留白绝不撞锁屏时间，粉丝黏性与打赏转化极高。"
+    },
+    {
+      region: "国内高溢价",
+      platform: "小红书虚拟店 · LivePhoto 实况与三端桌搭",
+      url: "https://www.xiaohongshu.com/search_result?keyword=%E5%AE%9E%E5%86%B5%E5%8A%A8%E6%80%81%E5%A3%81%E7%BA%B8",
+      devices: "iPhone 实况锁屏 + iPad + Mac 全套",
+      format: "Live Photo (.mov+.heic) + 4K 静态原图网盘包",
+      priceBand: "单套 ¥3.9–¥9.9 · 年度更新馆 ¥19.9–¥39.9",
+      monetization: "『木桌三件套实拍 + 手指长按锁屏亮灯动起来 3 秒视频』点击率最高，拍下自动发网盘链接零边际成本。"
+    },
+    {
+      region: "国内大流量",
+      platform: "抖音 / B站 4K 动态壁纸与取图口令号",
+      url: "https://search.bilibili.com/all?keyword=Wallpaper+Engine+4K+%E5%8A%A8%E6%80%81%E5%A3%81%E7%BA%B8",
+      devices: "手机 9:19.5 60fps 锁屏 + PC 4K 桌面",
+      format: "60fps MP4 循环视频 + WE 工坊直达包",
+      priceBand: "15s 激励广告分成 (CPM ¥15–¥45) + 会员买断",
+      monetization: "短视频前 2 秒展示熄屏点亮与丝滑动态反差，挂载壁纸小程序赚广告分成，同时私域沉淀高客单合集。"
+    },
+    {
+      region: "国内成交场",
+      platform: "闲鱼自动发货 + 夸克/UC 网盘转存双收益",
+      url: "https://www.goofish.com/",
+      devices: "手机 + 平板 + 电脑超清分类总库",
+      format: "按情绪色系与终端分好文件夹的网盘自动发货包",
+      priceBand: "引流款 ¥1.99 · 全年持续更新 VIP ¥19.8–¥29.9",
+      monetization: "配合自动发卡秒发网盘链接，叠加网盘新用户转存拉新奖励（¥3–¥7/单），一单吃两份被动收益。"
+    },
+    {
+      region: "国内客户端榜",
+      platform: "元气桌面 & 网易千千壁纸 4K 动态热榜",
+      url: "https://bizhi.cheetahfun.com/ranking",
+      devices: "Windows / Mac 4K 动态桌面 + 手机动态锁屏",
+      format: "4K MP4/WebM 视频壁纸 + 粒子互动特效壁纸",
+      priceBand: "平台会员分成 + 创作者激励签约",
+      monetization: "国内大众桌面真实下载风向标：微缩治愈庭院、猫与窗景、荧光海浪、锦鲤国风与极光雪屋常年霸榜。"
+    }
+  ],
+  batches: [
+    {
+      date: "2026-12-26",
+      theme: "首期国内外 10 大风格爆款壁纸全网巡检（海外 5 款 + 国内 5 款 · 覆盖手机/平板/电脑三端）",
+      items: [
+        {
+          id: "wp-2026-12-26-01",
+          date: "2026-12-26",
+          region: "海外爆款",
+          styleTag: "风格01 · 3D微缩海岸与植物花房",
+          sourcePlatform: "Steam Wallpaper Engine 全球热榜",
+          url: "https://steamcommunity.com/app/431960/workshop/",
+          previewImage: "./concept-twilight-glasshouse-v1.jpg",
+          devices: "电脑 4K / 带鱼屏 + 手机无线同步",
+          motionType: "WebGL 实时交互动态壁纸 (60fps)",
+          viralMetric: "Cozy 微缩海岸与温室类目常年 98% 好评霸榜",
+          paletteName: "02 · 暮色橘紫樱雪",
+          shaderType: "twilight-depth",
+          swatches: ["#181C3A", "#FF7A1A", "#FFE57F", "#3EF0D0"],
+          title: "暮色琉璃温室与海岸微缩灯塔 · 荧光礁石焦散交互壁纸",
+          initialScore: 49,
+          initialBreakdown: { visualImpact: 10, multiDeviceFit: 10, motionLoop: 10, tasteMatch: 10, commercialValue: 9 },
+          craft: {
+            C: "海外 Wallpaper Engine 与 Reddit r/desksetup 最吸金的长青赛道：不刺眼、不抢桌面图标焦点，既有深邃静谧海洋暗部，又有温暖治愈的花房灯火陪伴感。",
+            R: "100% 契合你钦定的『02 暮色橘紫』叠加『06 秘境青碧』礁石焦散，用竖纹压花厚玻璃折射与手作微缩砖瓦彻底拉开与平面 AI 图的差距。",
+            A: "剥离一切赛博霓虹光污染与死板几何拼块，用有机礁石海岸、弯曲木栏与呼吸白猫建立真实微缩模型收藏质感。",
+            F: "已在本站按 C.R.A.F.T. 标准率先锻造出 V1 可交互成品（顶部一键直达），支持三端独立机位 4K 导出与 6s 循环视频录制。",
+            T: "商业化可直接一鱼三吃：小红书卖 ¥9.9 三端实况+4K套装、Gumroad 卖 $12 桌面包、Steam 工坊引流私域。"
+          }
+        },
+        {
+          id: "wp-2026-12-26-02",
+          date: "2026-12-26",
+          region: "海外爆款",
+          styleTag: "风格02 · 高对比 OLED 流体熔金光影",
+          sourcePlatform: "Canoopsy Media 独立站销冠系",
+          url: "https://canoopsy.media/collections/wallpapers",
+          previewImage: null,
+          devices: "手机 OLED 锁屏 + iPad + Mac 6K",
+          motionType: "6K 静态套装 + 慢速呼吸流体动态版",
+          viralMetric: "海外 YouTube 百万科技桌搭圈标配 · 单套售价 $13.99",
+          paletteName: "05 · 余晖炽橘水洼",
+          shaderType: "afterglow-embers",
+          swatches: ["#261E1B", "#E94E1B", "#FFB91E", "#5C9CE6"],
+          title: "Afterglow 流光余晖 · 丝绒暗影与炽橘琉璃冷暖撞色 6K 套装",
+          initialScore: 48,
+          initialBreakdown: { visualImpact: 10, multiDeviceFit: 10, motionLoop: 9, tasteMatch: 9, commercialValue: 10 },
+          craft: {
+            C: "采灵自海外桌搭顶流 Canoopsy 卖爆全球的 Afterglow 系列：利用 OLED 屏幕纯正深色暗底托举一抹滚烫的余晖橘金与冷蓝折射，上机高级感极强。",
+            R: "精准对应你的『05 喜欢余晖 · 炽橘水洼』色板，叠加 Stephen Haney 的 4×4 矩阵抖动与胶片微颗粒，彻底杜绝大屏暗部色带断层。",
+            A: "零杂乱具象干扰，把复杂性藏在丝滑各向异性光晕与有机曲线边界中，手机锁屏时钟与电脑桌面文件夹清晰度满分。",
+            F: "可用 WebGL 多重 FBM 有机流场着色器实时生成无限不重复的 6K 帧与 12 秒无缝呼吸循环 MP4。",
+            T: "极简高定流体是海外 Gumroad 与国内 Mac 用户付费率最高的常青款，非常适合做成『七大情绪色板 6K 全家桶』。"
+          }
+        },
+        {
+          id: "wp-2026-12-26-03",
+          date: "2026-12-26",
+          region: "海外爆款",
+          styleTag: "风格03 · 压花长虹玻璃与丙烯笔触肌理",
+          sourcePlatform: "Oliur (UltraLinx) 高客单壁纸店",
+          url: "https://oliur.com/category/wallpapers/",
+          previewImage: null,
+          devices: "iPhone + iPad + Mac Studio Display 6K",
+          motionType: "6K 静态肌理套装 + 折射缓移微动版",
+          viralMetric: "独立设计圈现象级单品 · 单包 $14 高复购",
+          paletteName: "04 · 破晓鎏金",
+          shaderType: "dawn-beams",
+          swatches: ["#1D1812", "#FFD93D", "#E69F24", "#FFF7D6"],
+          title: "Fluted Glass & Acrylic · 晨光长虹压花玻璃折射油画笔触壁纸",
+          initialScore: 47,
+          initialBreakdown: { visualImpact: 9, multiDeviceFit: 10, motionLoop: 9, tasteMatch: 10, commercialValue: 9 },
+          craft: {
+            C: "拆解 Oliur 畅销包 Glass Elements 与 Acrylic Paint：把厚涂油画笔触藏在半透明竖纹长虹玻璃后方，既有艺术馆油画温度又有现代工业克制感。",
+            R: "直接呼应你在『设计灵感 X』收藏的 Paper Shaders (@sdothaney) 竖纹玻璃折光 + Maxime Heckel 保边水粉笔触技法。",
+            A: "拒绝廉价高斯模糊毛玻璃！每一道竖向棱柱都有真实的紫外/暖金微小色散偏移与冷压纸底纹。",
+            F: "支持手指/鼠标滑过时玻璃棱柱折射角随之微移，静态直出 6016×3384 苹果 6K 原生分辨率。",
+            T: "天然适合包装成『设计师静奢办公桌面套装』，在小红书与 Gumroad 双端同步售卖。"
+          }
+        },
+        {
+          id: "wp-2026-12-26-04",
+          date: "2026-12-26",
+          region: "海外爆款",
+          styleTag: "风格04 · 深空星云精密科学艺术三端精裁",
+          sourcePlatform: "Basic Apple Guy 最新热门壁纸发布",
+          url: "https://basicappleguy.com/basicappleblog/roman-space-wallpapers",
+          previewImage: null,
+          devices: "Mac 6K + iPad 横竖屏 + iPhone 独立精裁",
+          motionType: "6K 超清三端精裁静态 + 星尘呼吸动态",
+          viralMetric: "Apple 极客圈刷屏级口碑 · 三端严苛锁屏留白",
+          paletteName: "01 · 金墨烟火",
+          shaderType: "gold-firework",
+          swatches: ["#0F1116", "#FFE94A", "#5F8BFF", "#FF88B4"],
+          title: "Roman Space Carina Nebula · 金墨星云与深空光尘三端精裁壁纸",
+          initialScore: 47,
+          initialBreakdown: { visualImpact: 10, multiDeviceFit: 10, motionLoop: 8, tasteMatch: 9, commercialValue: 10 },
+          craft: {
+            C: "源自 Basic Apple Guy 最新发布的罗曼深空望远镜船底座星云重制版：将冷峻天文星云调校出绒黑墨褐托举熔金与钴蓝星尘的艺术馆质感。",
+            R: "色彩结构与你的『01 安于生活 · 金墨烟火』如出一辙，且其 iPhone 竖版专门将壮丽星云压在下半屏、上半屏留给深邃星墨承托锁屏时钟。",
+            A: "彻底告别五颜六色俗气太空贴图，只保留克制的金墨冷暖对撞与真实星芒衍射细节。",
+            F: "结合 Shu Ding (@shuding_) 5KB 斐波那契球面着色器即可将其升级为零功耗星尘微流动的实况锁屏版。",
+            T: "为我们所有手机端壁纸确立了铁打的交付标准：每款必带『锁屏顶部 32% 时钟呼吸留白安全检视』。"
+          }
+        },
+        {
+          id: "wp-2026-12-26-05",
+          date: "2026-12-26",
+          region: "海外爆款",
+          styleTag: "风格05 · 手绘水彩治愈植物与 iPad 手账美学",
+          sourcePlatform: "Basic Apple Guy · Atlas Apple Park 艺术画册系",
+          url: "https://basicappleguy.com/basicappleblog/atlas-apple-park",
+          previewImage: null,
+          devices: "iPad 4:3 主力 + iPhone + Mac 全套",
+          motionType: "纸本手绘纹理静态 + 树影微风摇曳动态",
+          viralMetric: "海外 iPad 生产力与手账圈高收藏标杆",
+          paletteName: "06 · 秘境青碧 × 暖棉纸",
+          shaderType: "roaming-flow",
+          swatches: ["#FAF6EE", "#2D7A6E", "#FFD166", "#5D8F49"],
+          title: "Atlas Park Botanical · 暖棉纸等轴测手绘园林与微风树影三端壁纸",
+          initialScore: 46,
+          initialBreakdown: { visualImpact: 9, multiDeviceFit: 10, motionLoop: 9, tasteMatch: 10, commercialValue: 8 },
+          craft: {
+            C: "紧扣海外 Etsy 与 Apple 社区极受欢迎的『温暖纸本建筑园林图谱』风潮，在亮色模式下温润护眼、久看不腻。",
+            R: "融合 Lucas (@lucasmarkes__) 的精密等轴测细线与你的 350gsm 暖象牙棉纸底纹 DNA，树冠投下柔和午后斜长影。",
+            A: "零刺眼纯白荧光底、零粗黑卡通描边，全部采用低饱和森林绿、赭石金与冷压纸纤维质感。",
+            F: "非常适合给昼夜双模壁纸包充当『日间亮色棉纸模式（Day Mode）』，夜晚自动切入『暮色琉璃暗色模式』。",
+            T: "在小红书 iPad 学习/手账圈与海外 Etsy 卖『日夜自动切换双壁纸包（Day & Night Auto-Switch Pack）』溢价翻倍！"
+          }
+        },
+        {
+          id: "wp-2026-12-26-06",
+          date: "2026-12-26",
+          region: "国内爆款",
+          styleTag: "风格06 · 冬日雪屋萌宠陪伴治愈动态风",
+          sourcePlatform: "元气桌面 4K 动态壁纸热榜 Top 2",
+          url: "https://bizhi.cheetahfun.com/dn/pd798390.html",
+          previewImage: null,
+          devices: "电脑 4K 动态桌面 + 手机实况锁屏",
+          motionType: "4K 循环动态壁纸（飘雪 + 猫咪呼吸微动）",
+          viralMetric: "国内客户端冬季飙升榜前列 · 女生与上班族高留存",
+          paletteName: "03 · 冬雪冰青 × 暖窗琥珀",
+          shaderType: "winter-glacier",
+          swatches: ["#0E131D", "#56CCF2", "#FFE29A", "#F0F7FF"],
+          title: "冬日观雪双猫窗景 · 暖屋琥珀木窗与静谧冰青飘雪动态壁纸",
+          initialScore: 48,
+          initialBreakdown: { visualImpact: 9, multiDeviceFit: 9, motionLoop: 10, tasteMatch: 10, commercialValue: 10 },
+          craft: {
+            C: "国内冬季最稳的情绪价值爆款母题：窗外是静谧冰蓝漫天飞雪，窗内是暖黄台灯与并排看雪的圆润小猫，一眼卸下打工人的疲惫。",
+            R: "运用『03 冬雪冰青』窗外冷调碰撞室内『04 破晓鎏金』暖光，形成极具电影故事感的冷暖双空间叙事（Henry Heffernan 微缩书桌视角）。",
+            A: "摒弃僵硬贴片雪花，改用远中近三层景深柔焦雪絮 + 玻璃窗微弱哈气凝水折射。",
+            F: "可复用我们的低多边形微缩木屋窗框与有机雕塑双猫模块，做成手机长按锁屏猫咪轻轻贴靠尾巴的 Live Photo 爆款。",
+            T: "小红书『冬日治愈实况锁屏』第一梯队引流选题，单篇九宫格样机笔记极易跑出千赞高收藏。"
+          }
+        },
+        {
+          id: "wp-2026-12-26-07",
+          date: "2026-12-26",
+          region: "国内爆款",
+          styleTag: "风格07 · 青苔古砖微距繁花呼吸自然风",
+          sourcePlatform: "元气桌面 4K 动态壁纸热榜 Top 1",
+          url: "https://bizhi.cheetahfun.com/dn/pd798356.html",
+          previewImage: null,
+          devices: "电脑 4K 宽屏 + 平板 iPad 横屏",
+          motionType: "4K 微距景深动态壁纸（花瓣随微风轻颤 + 丁达尔光斑）",
+          viralMetric: "元气动态排行榜榜首 · 极高桌面图标可读性",
+          paletteName: "04 · 破晓鎏金 × 森林苔绿",
+          shaderType: "dawn-beams",
+          swatches: ["#1F3327", "#5D8F49", "#FFD93D", "#FFF7D6"],
+          title: "青苔砖墙晨光小花 · 丁达尔斜射暖阳与微距植物呼吸 4K 壁纸",
+          initialScore: 47,
+          initialBreakdown: { visualImpact: 9, multiDeviceFit: 9, motionLoop: 10, tasteMatch: 10, commercialValue: 9 },
+          craft: {
+            C: "国内电脑桌面下载榜冠军验证了一条黄金铁律：真正被长期设成电脑桌面的壁纸，必须有大面积柔和深绿/暗褐焦外背景来衬托桌面密密麻麻的办公文件图标！",
+            R: "与你的《纸上花园》红砖青苔肌理高度契合：粗糙古砖缝隙钻出几朵透光奶油小花，一束破晓鎏金斜阳穿过枝叶投下缓慢摇曳的光斑。",
+            A: "零杂乱全景堆砌，聚焦左偏黄金三分点一隅微距生命力，右侧留出温润焦外暗绿呼吸区。",
+            F: "在 Three.js 中用程序化倒角砖墙 + 顶点微风正弦摆动花茎 + 柔和体积光束即可输出丝滑 60fps 零接缝循环。",
+            T: "针对打工人『护眼不乱桌面办公壁纸包』定位，在小红书与闲鱼打包售卖转化极稳。"
+          }
+        },
+        {
+          id: "wp-2026-12-26-08",
+          date: "2026-12-26",
+          region: "国内爆款",
+          styleTag: "风格08 · 东方水镜山涧游鱼国风疗愈系",
+          sourcePlatform: "元气桌面 4K 国风动态热榜",
+          url: "https://bizhi.cheetahfun.com/dn/pd783108.html",
+          previewImage: null,
+          devices: "手机 9:19.5 锦鲤好运锁屏 + 电脑 4K",
+          motionType: "流体水波焦散 + 游鱼摆尾无缝动态壁纸",
+          viralMetric: "跨年元旦『好运锦鲤』搜索暴涨款 · 全年龄通吃",
+          paletteName: "06 · 秘境青碧 × 朱砂鎏金",
+          shaderType: "roaming-flow",
+          swatches: ["#061824", "#3EF0D0", "#E94E1B", "#FFD166"],
+          title: "山间青碧琉璃潭与流光锦鲤 · 跨年祈愿水波焦散动态锁屏",
+          initialScore: 47,
+          initialBreakdown: { visualImpact: 10, multiDeviceFit: 9, motionLoop: 10, tasteMatch: 9, commercialValue: 9 },
+          craft: {
+            C: "元旦与春节前夕国内抖音、小红书搜索量爆发第一名的题材：不落俗套的清透山涧碧水配两尾朱橘鎏金游鱼，既有新年好彩头又毫无土味喜庆感。",
+            R: "直接调用『06 秘境青碧』深林幽渊底色搭配『05 余晖炽橘』鱼身流光，并用 Anderson Mancini 的水下焦散光网投射在鹅卵石潭底。",
+            A: "严禁土味大红灯笼金元宝贴图！只用清冽水纹折射、青苔圆石、两尾灵动贝塞尔曲面锦鲤与水面飘落的一叶金杏制造东方高级禅意。",
+            F: "手机端点击锁屏或电脑鼠标划过水面即荡开圈圈涟漪、锦鲤轻盈聚拢，情绪互动拉满。",
+            T: "12月底至春节黄金档期最具裂变力的引流爆款，抖音壁纸号与小红书实况壁纸必上选题。"
+          }
+        },
+        {
+          id: "wp-2026-12-26-09",
+          date: "2026-12-26",
+          region: "国内爆款",
+          styleTag: "风格09 · 极光雪村木屋童话微缩夜色",
+          sourcePlatform: "元气桌面冬季庆典热榜",
+          url: "https://bizhi.cheetahfun.com/dn/pd783202.html",
+          previewImage: null,
+          devices: "电脑 4K / 带鱼屏 + iPad + 手机全套",
+          motionType: "天幕极光流淌 + 烟囱轻烟 + 暖窗闪烁动态",
+          viralMetric: "跨年冬夜氛围感高收藏款 · 情侣与女生偏爱",
+          paletteName: "07 · 深海琉璃 × 极光薄荷",
+          shaderType: "reflection-ripples",
+          swatches: ["#07142E", "#3EF0D0", "#A5F3FC", "#FFE29A"],
+          title: "极光雪村童话木屋 · 深蓝夜空丝带极光与暖黄积雪小屋动态壁纸",
+          initialScore: 46,
+          initialBreakdown: { visualImpact: 10, multiDeviceFit: 9, motionLoop: 9, tasteMatch: 9, commercialValue: 9 },
+          craft: {
+            C: "冬季跨年氛围刚需：深蓝夜空下缓缓舞动的青碧丝带极光，映照着厚厚奶油积雪覆盖的尖顶小木屋与袅袅炊烟。",
+            R: "直接衔接你工作区已有的《纸上雪屋》风格化低多边形积雪坡顶资产，用 GLSL 丝带噪波着色器绘出流动极光，屋内透出琥珀暖窗。",
+            A: "淘汰尖刺三角锥冷杉与生硬折线烟雾，全部采用圆润多层积雪松冠与 `createSoftSteamColumn` 绵柔翻滚云团炊烟。",
+            F: "支持三端构图一键导出：手机版抬头仰望漫天极光留足锁屏时间区，带鱼屏横向铺开整座静谧雪谷村落。",
+            T: "可与我们的 3D 圣诞/跨年贺卡联动售卖：『买 3D 贺卡附赠同款三端 4K 极光雪屋动态壁纸』，大幅提升客单转化。"
+          }
+        },
+        {
+          id: "wp-2026-12-26-10",
+          date: "2026-12-26",
+          region: "国内爆款",
+          styleTag: "风格10 · 静谧青湖水镜极简留白意境风",
+          sourcePlatform: "元气桌面 & 哲风 Mac 壁纸精选榜",
+          url: "https://bizhi.cheetahfun.com/dn/pd798216.html",
+          previewImage: null,
+          devices: "MacBook / Windows 4K + iPad + 手机极简锁屏",
+          motionType: "薄雾掠过水面 + 远山倒影微澜极简动态",
+          viralMetric: "极简主义与程序员/文字工作者长青首选",
+          paletteName: "07 · 喜欢倒影 · 深海琉璃蓝",
+          shaderType: "reflection-ripples",
+          swatches: ["#07142E", "#0EA5E9", "#A5F3FC", "#1E40AF"],
+          title: "静谧青湖水镜孤舟 · 晨雾层峦与琉璃波光极简留白三端壁纸",
+          initialScore: 45,
+          initialBreakdown: { visualImpact: 8, multiDeviceFit: 10, motionLoop: 9, tasteMatch: 9, commercialValue: 9 },
+          craft: {
+            C: "针对极简控、Mac 用户与长时间面对屏幕的办公人群：画面 75% 为如镜面般微漾的青蓝湖水与层叠远山薄雾，仅在水镜一隅停泊一叶微光木舟。",
+            R: "完美诠释你的『07 喜欢倒影 · 深海琉璃蓝』色板——上下对称水镜倒影 + 极克制的一粒暖灯锚点，深得 Kinfolk 与东方留白精髓。",
+            A: "零多余装饰物、零高饱和刺眼色块，用细腻水纹法线与柔和晨雾层叠营造深远空间呼吸感。",
+            F: "超低 GPU 占用率，作为电脑全天候常驻动态壁纸完全不转风扇、不耗笔记本电量。",
+            T: "补齐每日 10 款壁纸光谱中的『极致克制静奢办公线』，精准覆盖男性科技用户与极简设计师客群。"
+          }
+        }
+      ]
+    }
+  ]
+};

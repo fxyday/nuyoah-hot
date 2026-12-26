@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI动态精美壁纸 · 全平台调研 + C.R.A.F.T. 首版工坊 + 每日国内外10款爆款云同步</title>
+  <style>
+    :root {
+      --bg-paper: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --ink: #1E1A16;
+      --ink-soft: #5C5248;
+      --ink-muted: #8C8074;
+      --gold: #A67C42;
+      --gold-soft: rgba(166, 124, 66, 0.12);
+      --sage: #2D7A6E;
+      --sage-soft: rgba(45, 122, 110, 0.10);
+      --cerulean: #2C6E91;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+      background:
+        radial-gradient(85% 42% at 10% 0%, rgba(250, 244, 232, 0.92), transparent 60%),
+        radial-gradient(75% 38% at 92% 8%, rgba(240, 245, 252, 0.78), transparent 58%),
+        var(--bg-paper);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.62;
+      padding-bottom: 112px;
+    }
+    .serif { font-family: Georgia, "Songti SC", "Noto Serif SC", serif; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* 顶部纯白棉纸导航栏 */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 1px 0 rgba(30, 26, 22, 0.07), 0 8px 24px rgba(30, 26, 22, 0.035);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .back-link {
+      color: var(--ink-soft); text-decoration: none; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: color 0.2s var(--ease);
+    }
+    .back-link:hover { color: var(--gold); }
+    .top-right { display: flex; align-items: center; gap: 10px; }
+    .sync-pill {
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: #F5F2EB; color: var(--ink-soft); cursor: pointer; border: none;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.08);
+      transition: background 0.2s var(--ease);
+    }
+    .sync-pill.synced { background: var(--sage-soft); color: var(--sage); box-shadow: inset 0 0 0 1px rgba(45, 122, 110, 0.28); }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 14px 28px; }
+
+    /* 云同步 Token 折叠面板 */
+    .token-drawer {
+      display: none; margin-bottom: 16px; padding: 14px 16px; border-radius: 14px;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(166, 124, 66, 0.25), 0 8px 24px rgba(30, 26, 22, 0.05);
+    }
+    .token-drawer.open { display: block; }
+    .token-drawer p { font-size: 12px; color: var(--ink-soft); margin-bottom: 8px; }
+    .token-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .token-input {
+      flex: 1; min-width: 210px; padding: 8px 12px; border-radius: 10px; border: none;
+      background: #F7F5F0; font-size: 12.5px; color: var(--ink); outline: none;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.1);
+    }
+    .sm-btn {
+      border: none; border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 600;
+      cursor: pointer; background: var(--ink); color: #FFF; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.16s var(--ease);
+    }
+    .sm-btn.ghost { background: #F3EFE8; color: var(--ink-soft); }
+    .sm-btn.gold { background: linear-gradient(135deg, #B98B48 0%, #8E6429 100%); color: #FFF; }
+    .sm-btn:active { transform: scale(0.97); }
+
+    /* 卷首标题 */
+    .hero { padding: 6px 4px 18px; box-shadow: inset 0 -1px 0 rgba(30, 26, 22, 0.08); margin-bottom: 18px; }
+    .hero-eyebrow {
+      font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 2.4px;
+      color: var(--gold); text-transform: uppercase; margin-bottom: 6px; font-weight: 700;
+    }
+    .hero h1 {
+      font-size: 27px; font-weight: 700; letter-spacing: 0.4px;
+      color: var(--ink); text-wrap: balance; line-height: 1.3;
+    }
+    .hero p {
+      margin-top: 8px; font-size: 13.2px; color: var(--ink-soft);
+      max-width: 820px; text-wrap: pretty;
+    }
+
+    /* 首版 C.R.A.F.T. 3D 动态壁纸旗舰卡片（三层透明微影 + 同心嵌套圆角） */
+    .flagship-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1.08fr 1.2fr;
+      gap: 18px;
+      box-shadow:
+        0 0 0 1.5px rgba(166, 124, 66, 0.38),
+        0 10px 28px rgba(166, 124, 66, 0.10),
+        0 18px 40px rgba(30, 26, 22, 0.06);
+    }
+    @media (max-width: 820px) { .flagship-card { grid-template-columns: 1fr; } }
+    .flagship-media {
+      position: relative;
+      border-radius: 14px; /* Concentric: 20 - 6 */
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      background: #121629;
+      display: block;
+    }
+    .flagship-media img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.45s var(--ease);
+    }
+    .flagship-card:hover .flagship-media img { transform: scale(1.03); }
+    .flagship-pill-l {
+      position: absolute; top: 10px; left: 12px;
+      font-family: Georgia, serif; font-size: 10px; letter-spacing: 1.4px;
+      background: rgba(255, 255, 255, 0.94); color: #6B5230;
+      padding: 3px 10px; border-radius: 999px; font-weight: 700;
+    }
+    .flagship-pill-r {
+      position: absolute; top: 10px; right: 12px;
+      font-family: Georgia, serif; font-size: 11px;
+      background: rgba(24, 20, 16, 0.86); color: #F5D38E;
+      padding: 3px 11px; border-radius: 999px; font-weight: 700;
+    }
+    .flagship-info { display: flex; flex-direction: column; gap: 9px; justify-content: center; }
+    .flagship-kicker {
+      font-size: 11.5px; font-weight: 700; color: var(--sage); letter-spacing: 0.4px;
+    }
+    .flagship-info h2 { font-size: 19.5px; line-height: 1.36; text-wrap: balance; }
+    .flagship-info p { font-size: 12.6px; color: var(--ink-soft); text-wrap: pretty; }
+    .flagship-bullets {
+      list-style: none; display: flex; flex-direction: column; gap: 4px;
+      font-size: 12px; color: var(--ink-soft);
+      background: #FAF7F0; padding: 10px 12px; border-radius: 12px;
+      box-shadow: inset 0 0 0 1px rgba(166, 124, 66, 0.18);
+    }
+    .flagship-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+    /* 全平台商业售卖调研折叠画册 */
+    .research-fold {
+      background: #FFFFFF; border-radius: 18px; margin-bottom: 18px; overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(30, 26, 22, 0.065),
+        0 4px 14px rgba(30, 26, 22, 0.04);
+    }
+    .research-summary {
+      list-style: none; cursor: pointer; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 14px; font-weight: 700; color: var(--ink);
+    }
+    .research-summary::-webkit-details-marker { display: none; }
+    .research-summary small { font-weight: 500; font-size: 12px; color: var(--gold); }
+    .research-body {
+      padding: 4px 18px 18px;
+      box-shadow: inset 0 1px 0 rgba(30, 26, 22, 0.06);
+    }
+    .plat-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px;
+    }
+    @media (max-width: 740px) { .plat-grid { grid-template-columns: 1fr; } }
+    .plat-card {
+      background: #FAF8F3; border-radius: 12px; padding: 12px 14px;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.07);
+      font-size: 12.2px; color: var(--ink-soft);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .plat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .plat-head strong { color: var(--ink); font-size: 13.5px; }
+    .plat-head a {
+      color: var(--cerulean); text-decoration: none; font-size: 11.5px; font-weight: 600;
+      border-bottom: 1px dashed rgba(44, 110, 145, 0.45); white-space: nowrap;
+    }
+    .plat-meta { font-size: 11.5px; color: var(--gold); font-weight: 600; }
+
+    /* KPI 统计条 */
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px;
+    }
+    @media (max-width: 680px) { .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-box {
+      background: var(--bg-card); border-radius: 16px; padding: 13px 15px;
+      box-shadow:
+        0 0 0 1px rgba(30, 26, 22, 0.06),
+        0 3px 9px -2px rgba(30, 26, 22, 0.04),
+        0 12px 28px rgba(30, 26, 22, 0.045);
+    }
+    .kpi-box span { display: block; font-size: 11.5px; color: var(--ink-muted); }
+    .kpi-box strong { display: block; font-size: 21px; margin-top: 2px; color: var(--ink); }
+    .kpi-box small { font-size: 11px; color: var(--gold); font-weight: 600; }
+
+    /* 筛选与批次栏 */
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 18px; padding-bottom: 10px;
+      box-shadow: inset 0 -1px 0 rgba(30, 26, 22, 0.08);
+    }
+    .filter-tabs { display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; }
+    .filter-tabs::-webkit-scrollbar { display: none; }
+    .f-tab {
+      background: none; border: none; color: var(--ink-muted);
+      font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+      padding: 4px 2px 8px; position: relative; transition: color 0.2s var(--ease);
+    }
+    .f-tab.active { color: var(--ink); }
+    .f-tab.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ink);
+    }
+    .select-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .date-select {
+      border: none; border-radius: 10px; padding: 6px 11px; font-size: 12.2px; font-weight: 600;
+      background: #FFFFFF; color: var(--ink); outline: none; cursor: pointer;
+      box-shadow: 0 0 0 1px rgba(30, 26, 22, 0.1), 0 2px 6px rgba(30, 26, 22, 0.04);
+    }
+
+    /* 每日 10 款爆款壁纸双栏网格 */
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-card); border-radius: 18px; overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow:
+        0 0 0 1px rgba(30, 26, 22, 0.065),
+        0 3px 10px -2px rgba(30, 26, 22, 0.045),
+        0 14px 32px rgba(30, 26, 22, 0.055);
+      transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease), opacity 0.24s var(--ease);
+    }
+    .card.is-priority {
+      box-shadow:
+        0 0 0 1.5px rgba(166, 124, 66, 0.62),
+        0 10px 28px rgba(166, 124, 66, 0.13),
+        0 16px 36px rgba(30, 26, 22, 0.07);
+    }
+    .card.is-dropped { opacity: 0.48; filter: saturate(0.45); }
+
+    .visual-box {
+      position: relative; width: 100%; height: 176px; overflow: hidden; background: #141624;
+    }
+    .visual-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .visual-box canvas { width: 100%; height: 100%; display: block; }
+    .v-badge-l {
+      position: absolute; top: 10px; left: 12px;
+      font-family: Georgia, serif; font-size: 10px; letter-spacing: 1.1px;
+      color: #6B5230; background: rgba(255, 255, 255, 0.92); padding: 3px 10px; border-radius: 999px;
+      font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .v-badge-r {
+      position: absolute; top: 10px; right: 12px;
+      font-size: 10.5px; color: #1E1A16; background: rgba(255, 255, 255, 0.92);
+      padding: 3px 10px; border-radius: 999px; font-weight: 700;
+    }
+    .v-style-tag {
+      position: absolute; bottom: 10px; left: 12px;
+      font-size: 11px; color: #FFFDF8; background: rgba(18, 16, 14, 0.72);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      padding: 3px 10px; border-radius: 999px; font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
+    }
+    .v-total-orb {
+      position: absolute; bottom: 10px; right: 12px;
+      font-family: Georgia, serif; font-size: 12px; font-weight: 700;
+      color: #1E1A16; background: rgba(255, 249, 235, 0.95);
+      padding: 3px 11px; border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.22), inset 0 0 0 1px rgba(166, 124, 66, 0.45);
+    }
+
+    .swatch-ribbon { height: 4px; width: 100%; display: flex; }
+    .swatch-ribbon i { flex: 1; display: block; }
+
+    .body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .source-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 11.5px; color: var(--sage); font-weight: 600;
+    }
+    .source-row a {
+      color: var(--cerulean); text-decoration: none; font-weight: 700;
+      border-bottom: 1px dashed rgba(44, 110, 145, 0.48);
+    }
+    .card h2 {
+      font-size: 16.8px; font-weight: 700; color: var(--ink);
+      line-height: 1.38; text-wrap: balance;
+    }
+    .spec-strip {
+      display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.2px; color: var(--ink-soft);
+    }
+    .spec-pill {
+      background: #F5F2EB; padding: 3px 9px; border-radius: 7px;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.06);
+    }
+
+    /* 双分叠加排产仪（Concentric Radius: 18 - 6 = 12px） */
+    .score-engine {
+      background: #FAF7F0; border-radius: 12px; padding: 11px 13px;
+      box-shadow: inset 0 0 0 1px rgba(166, 124, 66, 0.22);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .score-equation {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    }
+    .eq-part { display: flex; flex-direction: column; }
+    .eq-part small { font-size: 10.5px; color: var(--ink-muted); font-weight: 600; }
+    .eq-part strong { font-size: 17px; color: var(--ink); }
+    .eq-part.final strong { font-size: 21px; color: var(--gold); }
+    .eq-op { font-family: Georgia, serif; font-size: 16px; color: var(--ink-muted); font-weight: 700; }
+
+    .slider-row { display: flex; align-items: center; gap: 8px; }
+    .score-slider { flex: 1; accent-color: #1E1A16; height: 5px; cursor: pointer; }
+    .step-btn {
+      width: 26px; height: 26px; border-radius: 8px; border: none;
+      background: #FFFFFF; color: var(--ink); font-weight: 700; font-size: 14px; cursor: pointer;
+      box-shadow: 0 0 0 1px rgba(30, 26, 22, 0.12);
+    }
+    .quick-presets { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: space-between; }
+    .preset-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .p-chip {
+      border: none; border-radius: 8px; padding: 4px 8px; font-size: 11.2px; font-weight: 600;
+      background: #FFFFFF; color: var(--ink-soft); cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.10);
+      transition: all 0.16s var(--ease);
+    }
+    .p-chip.active { background: var(--ink); color: #FFFFFF; box-shadow: none; }
+
+    /* C.R.A.F.T. 五步拆解框 */
+    .craft-box {
+      background: #FDFCFA; border-radius: 12px; padding: 10px 12px;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.07);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .craft-row { font-size: 12px; color: var(--ink-soft); line-height: 1.6; text-wrap: pretty; }
+    .craft-letter {
+      display: inline-block; width: 17px; height: 17px; line-height: 17px; text-align: center;
+      border-radius: 5px; background: #F2ECE1; color: #7A5828;
+      font-family: Georgia, serif; font-size: 10.5px; font-weight: 700; margin-right: 5px;
+    }
+
+    .action-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; }
+    .link-btn {
+      flex: 1; min-width: 130px; border: none; border-radius: 10px; padding: 8px 11px;
+      font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center;
+      background: #1E1A16; color: #FFFFFF;
+      transition: transform 0.16s var(--ease);
+    }
+    .link-btn.secondary {
+      background: #FFFFFF; color: var(--ink);
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.15);
+    }
+    .link-btn:active { transform: scale(0.97); }
+
+    .memo-input {
+      width: 100%; border: none; border-radius: 10px;
+      background: #F8F6F1; color: var(--ink);
+      padding: 8px 11px; font-size: 12px; outline: none;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.08);
+    }
+    .memo-input:focus { background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(166, 124, 66, 0.55); }
+
+    /* 底部排产导出悬浮栏 */
+    .dock {
+      position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 50;
+      max-width: 800px; margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-radius: 16px; padding: 10px 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 0 0 1px rgba(30, 26, 22, 0.08), 0 14px 36px rgba(30, 26, 22, 0.12);
+    }
+    .dock-stat { font-size: 12px; color: var(--ink-soft); line-height: 1.4; }
+    .dock-stat strong { color: var(--ink); }
+    .dock-btn {
+      border: none; border-radius: 11px; padding: 9px 14px;
+      background: var(--ink); color: #FFFFFF; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; transition: transform 0.16s var(--ease);
+    }
+    .dock-btn:active { transform: scale(0.97); }
+
+    .toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      background: #1E1A16; color: #FAF9F6; padding: 8px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; z-index: 95; display: none;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.2);
+    }
+    .toast.show { display: block; }
+
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(15, 14, 12, 0.72); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-mask.show { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 18px; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    }
+    .modal-card h3 { font-size: 17px; color: var(--ink); margin-bottom: 5px; }
+    .modal-card p { font-size: 12px; color: var(--ink-soft); margin-bottom: 10px; }
+    .modal-card textarea {
+      width: 100%; height: 250px; border-radius: 12px; border: none; padding: 12px;
+      background: #F7F5F0; color: var(--ink); font-size: 12px; line-height: 1.62;
+      box-shadow: inset 0 0 0 1px rgba(30, 26, 22, 0.09); resize: none;
+    }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-link" href="../../?tab=design">← 返回设计灵感展厅</a>
+    <div class="top-right">
+      <button type="button" class="sync-pill" id="syncStatusBtn">云端同步设置</button>
+      <span style="font-family:Georgia,serif;font-size:11px;color:var(--gold);font-weight:700;" id="updatedMeta">SYNC · 2026-12-26</span>
+    </div>
+  </header>
+
+  <div class="toast" id="toast"></div>
+
+  <main class="wrap">
+    <div class="token-drawer" id="tokenDrawer">
+      <p>手机与电脑双向实时云同步：自动共享你在主站保存的 GitHub Token；粘贴一次 Token 即可把你对每款壁纸的喜好评分实时写回 GitHub 仓库 <code>ai-wallpapers-reviews.json</code>，驱动后续 V2/V3 动态壁纸自动进化。</p>
+      <div class="token-row">
+        <input type="password" class="token-input" id="ghTokenInput" placeholder="粘贴 GitHub Token (ghp_... 或 github_pat_...)" />
+        <button type="button" class="sm-btn" id="saveTokenBtn">保存并立即云同步</button>
+        <button type="button" class="sm-btn ghost" id="pullCloudBtn">拉取云端最新评分</button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div class="hero-eyebrow">GLOBAL &amp; DOMESTIC LIVE WALLPAPER RADAR · C.R.A.F.T. STUDIO</div>
+      <h1 class="serif">AI动态精美壁纸</h1>
+      <p>全网调研海内外十大售卖平台（Gumroad / Oliur / Canoopsy / Etsy / Steam Wallpaper Engine / 小红书实况 / 抖音口令 / 元气桌面），学习你在「设计灵感 X」沉淀的低多边形微缩与七大光影油画色板，按 C.R.A.F.T. 五步法锻造首版三端动态壁纸；云端定时任务（GitHub Actions）每日 06:45 自动寻猎国内外 10 款不同风格爆款链接同步至此。</p>
+    </section>
+
+    <!-- 首版 C.R.A.F.T. 原创动态壁纸旗舰展卡 -->
+    <section class="flagship-card" id="flagshipCard"></section>
+
+    <!-- 各大平台售卖与变现深度调研全景折叠面板 -->
+    <details class="research-fold" open>
+      <summary class="research-summary">
+        <span class="serif">海内外 10 大 AI 手机 · 平板 · 电脑 动/静态壁纸售卖平台深度调研总表</span>
+        <small>点击收起 / 展开调研详情 ▾</small>
+      </summary>
+      <div class="research-body">
+        <div class="plat-grid" id="platGrid"></div>
+      </div>
+    </details>
+
+    <section class="kpi-strip" id="kpiStrip"></section>
+
+    <div class="toolbar">
+      <nav class="filter-tabs" id="filterTabs">
+        <button type="button" class="f-tab active" data-filter="all">每日国内外 10 款爆款</button>
+        <button type="button" class="f-tab" data-filter="overseas">海外爆款</button>
+        <button type="button" class="f-tab" data-filter="domestic">国内爆款</button>
+        <button type="button" class="f-tab" data-filter="high">高分优先复刻 (≥85分)</button>
+        <button type="button" class="f-tab" data-filter="unrated">待我打分</button>
+      </nav>
+      <div class="select-group">
+        <select class="date-select" id="deviceSelect">
+          <option value="ALL">全部终端（手机/平板/电脑）</option>
+          <option value="手机">适配手机锁屏</option>
+          <option value="iPad">适配平板 iPad</option>
+          <option value="电脑">适配电脑 / Mac 4K</option>
+        </select>
+        <select class="date-select" id="dateSelect"></select>
+      </div>
+    </div>
+
+    <section class="grid" id="wpGrid"></section>
+  </main>
+
+  <div class="dock">
+    <div class="dock-stat num" id="dockStat">正在加载壁纸灵感库...</div>
+    <button type="button" class="dock-btn" id="exportBtn">导出喜欢的壁纸排产单发给 AI</button>
+  </div>
+
+  <div class="modal-mask" id="exportModal">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 class="serif">AI动态精美壁纸 · 喜好反馈与下一版 CRAFT 排产单</h3>
+      <p>已按「AI 初始分 + 我的喜好分 = 最终总分」排序，复制发给 AI 即可按你的最新喜好制作第二版、第三版三端动态壁纸。</p>
+      <textarea id="exportArea" readonly></textarea>
+      <div class="modal-foot">
+        <button type="button" class="sm-btn ghost" id="closeModalBtn">关闭</button>
+        <button type="button" class="sm-btn" id="copyModalBtn">复制全部排产单</button>
+      </div>
+    </div>
+  </div>
+
+  <script>document.write('<script src="./ai-wallpapers-data.js?v=' + Date.now() + '"><\/script>');</script>
+  <script>
+    (function () {
+      const STORE_KEY = 'nuyoah_ai_wallpapers_reviews_v1';
+      const GH_REPO_API = 'https://api.github.com/repos/fxyday/nuyoah-hot/contents/ai-wallpapers-reviews.json';
+      const DATA = window.AI_WALLPAPERS_DATA || { updatedAt: '', batches: [], marketPlatforms: [], craftFirstEdition: null };
+
+      if (DATA.updatedAt) {
+        document.getElementById('updatedMeta').textContent = 'SYNC · ' + DATA.updatedAt;
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      // 1. 渲染首版 C.R.A.F.T. 3D 动态壁纸旗舰入口
+      if (DATA.craftFirstEdition) {
+        const f = DATA.craftFirstEdition;
+        document.getElementById('flagshipCard').innerHTML = `
+          <a class="flagship-media" href="${escapeHtml(f.url)}">
+            <img src="${escapeHtml(f.cover)}" alt="${escapeHtml(f.title)}" />
+            <span class="flagship-pill-l">C.R.A.F.T. FIRST EDITION · 3D WEBGL LIVE</span>
+            <span class="flagship-pill-r num">主创严苛自评 ${f.score} / 100</span>
+          </a>
+          <div class="flagship-info">
+            <div class="flagship-kicker">第一版我喜欢的动态壁纸（已按设计灵感 X + C.R.A.F.T. 五步法精雕上线）</div>
+            <h2 class="serif">${escapeHtml(f.title)}</h2>
+            <p>${escapeHtml(f.subtitle)}</p>
+            <ul class="flagship-bullets">
+              ${(f.highlights || []).map(h => `<li>· ${escapeHtml(h)}</li>`).join('')}
+            </ul>
+            <div class="flagship-actions">
+              <a class="sm-btn gold" href="${escapeHtml(f.url)}?ratio=desktop">打开电脑 4K 动态版 →</a>
+              <a class="sm-btn" href="${escapeHtml(f.url)}?ratio=mobile">手机 9:19.5 锁屏版</a>
+              <a class="sm-btn ghost" href="${escapeHtml(f.url)}?ratio=tablet">平板 iPad 4:3 版</a>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. 渲染海内外十大平台调研网格
+      document.getElementById('platGrid').innerHTML = (DATA.marketPlatforms || []).map(p => `
+        <div class="plat-card">
+          <div class="plat-head">
+            <strong>[${escapeHtml(p.region)}] ${escapeHtml(p.platform)}</strong>
+            <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">直达平台 ↗</a>
+          </div>
+          <div class="plat-meta num">${escapeHtml(p.devices)} ｜ ${escapeHtml(p.priceBand)}</div>
+          <div><strong>交付规格：</strong>${escapeHtml(p.format)}</div>
+          <div><strong>变现拆解：</strong>${escapeHtml(p.monetization)}</div>
+        </div>
+      `).join('');
+
+      // 3. 展平每日批次数据
+      const allItems = [];
+      const dates = [];
+      (DATA.batches || []).forEach(b => {
+        if (b && b.date && !dates.includes(b.date)) dates.push(b.date);
+        (b.items || []).forEach(it => allItems.push(it));
+      });
+
+      const dateSelect = document.getElementById('dateSelect');
+      dateSelect.innerHTML = '<option value="ALL">全部日期 (' + allItems.length + '款)</option>' +
+        dates.map(d => '<option value="' + d + '">' + d + ' 每日10款</option>').join('');
+
+      let activeDate = dates[0] || 'ALL';
+      if (dates.length) dateSelect.value = dates[0];
+      let activeFilter = 'all';
+      let activeDevice = 'ALL';
+
+      function getSavedGhToken() {
+        try {
+          return (localStorage.getItem('TOUTIAO_GH_SYNC_TOKEN_V1') || localStorage.getItem('ks_drama_gh_token_v1') || '').trim();
+        } catch { return ''; }
+      }
+      function saveGhToken(tok) {
+        try {
+          const c = (tok || '').trim();
+          localStorage.setItem('TOUTIAO_GH_SYNC_TOKEN_V1', c);
+          localStorage.setItem('ks_drama_gh_token_v1', c);
+        } catch {}
+      }
+      function loadReviews() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; }
+      }
+      function saveReviews(map) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(map)); } catch {}
+      }
+
+      let reviews = loadReviews();
+      let syncTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window.__wpToast);
+        window.__wpToast = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      function utf8ToBase64(str) { return btoa(unescape(encodeURIComponent(str))); }
+      function base64ToUtf8(b64) { return decodeURIComponent(escape(atob(b64))); }
+
+      function updateSyncBadge(txt, ok) {
+        const b = document.getElementById('syncStatusBtn');
+        b.textContent = txt;
+        b.classList.toggle('synced', Boolean(ok));
+      }
+
+      async function pullFromCloud(silent) {
+        const tok = getSavedGhToken();
+        try {
+          const headers = { 'Accept': 'application/vnd.github+json' };
+          if (tok) headers['Authorization'] = 'Bearer ' + tok;
+          const resp = await fetch(GH_REPO_API + '?ref=main&t=' + Date.now(), { headers, cache: 'no-store' });
+          if (!resp.ok) return;
+          const meta = await resp.json();
+          if (meta && meta.content) {
+            const parsed = JSON.parse(base64ToUtf8(String(meta.content).replace(/\s+/g, '')));
+            const remoteMap = (parsed && parsed.reviews) || {};
+            Object.keys(remoteMap).forEach(id => {
+              const r = remoteMap[id];
+              const l = reviews[id];
+              if (!l || (r.updatedAt && (!l.updatedAt || r.updatedAt > l.updatedAt))) {
+                reviews[id] = r;
+              }
+            });
+            saveReviews(reviews);
+            renderAll();
+            updateSyncBadge(tok ? '云端双向已连接' : '云端只读（点此配Token）', Boolean(tok));
+            if (!silent) showToast('已从 GitHub 同步最新壁纸评分');
+          }
+        } catch (e) {
+          if (!silent) showToast('云端拉取失败：' + e.message);
+        }
+      }
+
+      async function pushToCloud() {
+        const tok = getSavedGhToken();
+        if (!tok) {
+          updateSyncBadge('本机已存（配Token可云同步）', false);
+          return;
+        }
+        updateSyncBadge('同步云端中...', false);
+        try {
+          const headers = {
+            'Authorization': 'Bearer ' + tok,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          };
+          const getResp = await fetch(GH_REPO_API + '?ref=main&t=' + Date.now(), { headers, cache: 'no-store' });
+          let sha = undefined;
+          let remoteReviews = {};
+          if (getResp.ok) {
+            const meta = await getResp.json();
+            sha = meta.sha;
+            if (meta.content) {
+              try { remoteReviews = (JSON.parse(base64ToUtf8(String(meta.content).replace(/\s+/g, ''))) || {}).reviews || {}; } catch {}
+            }
+          }
+          const combined = Object.assign({}, remoteReviews);
+          Object.keys(reviews).forEach(id => {
+            const it = allItems.find(x => x.id === id);
+            const r = reviews[id];
+            const hasUser = typeof r.userScore === 'number';
+            combined[id] = {
+              title: it ? it.title : '',
+              url: it ? it.url : '',
+              styleTag: it ? it.styleTag : '',
+              initialScore: it ? it.initialScore : 0,
+              userScore: hasUser ? r.userScore : null,
+              finalScore: it ? (it.initialScore + (hasUser ? r.userScore : 0)) : 0,
+              memo: r.memo || '',
+              updatedAt: r.updatedAt || new Date().toISOString()
+            };
+          });
+          const body = {
+            message: 'chore(ai-wallpapers): sync owner wallpaper taste scores',
+            content: utf8ToBase64(JSON.stringify({
+              updatedAt: new Date().toISOString(),
+              reviews: combined
+            }, null, 2)),
+            branch: 'main'
+          };
+          if (sha) body.sha = sha;
+          const putResp = await fetch(GH_REPO_API, { method: 'PUT', headers, body: JSON.stringify(body) });
+          if (putResp.ok) updateSyncBadge('云端已同步 · ' + new Date().toTimeString().slice(0, 8), true);
+          else updateSyncBadge('Token权限不足', false);
+        } catch {
+          updateSyncBadge('本机已存(待重试)', false);
+        }
+      }
+
+      function scheduleSync() {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(pushToCloud, 1100);
+      }
+
+      // 印象派油画笔触与七大色板程序画布（零呆板方块与纯正圆，展示每款壁纸情绪光感）
+      function paintWallpaperCanvas(canvas, type, seedStr) {
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width = 540;
+        const h = canvas.height = 200;
+        let seed = 3197;
+        const key = (type || '') + '|' + (seedStr || '');
+        for (let i = 0; i < key.length; i++) seed = (seed * 33 + key.charCodeAt(i)) % 99991;
+        const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+        const palettes = {
+          'gold-firework':      { bg1: '#0F1116', bg2: '#241D14', glows: ['#FFE94A', '#FFB84D', '#5F8BFF', '#FF88B4'] },
+          'twilight-depth':     { bg1: '#0D1020', bg2: '#232752', glows: ['#FF7A1A', '#FFE57F', '#F6B7C6', '#3EF0D0'] },
+          'winter-glacier':     { bg1: '#0E131D', bg2: '#1E293B', glows: ['#56CCF2', '#FFE29A', '#F0F7FF', '#38BDF8'] },
+          'dawn-beams':         { bg1: '#1A1610', bg2: '#3B2D18', glows: ['#FFD93D', '#E69F24', '#FFF7D6', '#5D8F49'] },
+          'afterglow-embers':   { bg1: '#231917', bg2: '#3E261E', glows: ['#E94E1B', '#FFB91E', '#5C9CE6', '#FFF2D6'] },
+          'roaming-flow':       { bg1: '#051622', bg2: '#0C3244', glows: ['#3EF0D0', '#0BC5EA', '#FFD166', '#EF476F'] },
+          'reflection-ripples': { bg1: '#06122B', bg2: '#0F2B5E', glows: ['#0EA5E9', '#A5F3FC', '#3EF0D0', '#FFE29A'] }
+        };
+        const cfg = palettes[type] || palettes['twilight-depth'];
+
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, cfg.bg1);
+        bg.addColorStop(1, cfg.bg2);
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // 印象派有机弧线刮刀肌理
+        for (let i = 0; i < 165; i++) {
+          const col = cfg.glows[Math.floor(rand() * cfg.glows.length)];
+          const x = rand() * w, y = rand() * h;
+          const len = 38 + rand() * 115;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate((rand() - 0.5) * 0.55);
+          ctx.globalAlpha = 0.06 + rand() * 0.16;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 3 + rand() * 13;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.5, 0);
+          ctx.quadraticCurveTo(0, (rand() - 0.5) * 24, len * 0.5, (rand() - 0.5) * 10);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 主光晕与水镜波纹流线
+        const gx = w * (0.35 + rand() * 0.3), gy = h * 0.52;
+        const g = ctx.createRadialGradient(gx, gy, 8, gx, gy, 185);
+        g.addColorStop(0, cfg.glows[0]);
+        g.addColorStop(0.45, cfg.glows[1] + '55');
+        g.addColorStop(1, 'transparent');
+        ctx.globalAlpha = 0.62;
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalAlpha = 1;
+
+        // 远山与水镜有机起伏脊线
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 250, 240, 0.36)';
+        ctx.lineWidth = 1.4;
+        for (let k = 0; k < 3; k++) {
+          ctx.beginPath();
+          const baseY = h * (0.64 + k * 0.09);
+          for (let x = 0; x <= w; x += 24) {
+            const dy = Math.sin(x * 0.02 + k * 1.7 + seed) * (6 - k * 1.5);
+            if (x === 0) ctx.moveTo(x, baseY + dy); else ctx.lineTo(x, baseY + dy);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 菱形星芒微尘
+        for (let i = 0; i < 52; i++) {
+          ctx.fillStyle = cfg.glows[Math.floor(rand() * cfg.glows.length)];
+          ctx.globalAlpha = 0.25 + rand() * 0.58;
+          const px = rand() * w, py = rand() * h, s = 1.1 + rand() * 2.1;
+          ctx.beginPath();
+          ctx.moveTo(px, py - s * 1.4);
+          ctx.lineTo(px + s, py);
+          ctx.lineTo(px, py + s * 1.4);
+          ctx.lineTo(px - s, py);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function computeScore(it) {
+        const r = reviews[it.id] || {};
+        const hasUser = typeof r.userScore === 'number';
+        const u = hasUser ? r.userScore : 0;
+        return {
+          hasUser,
+          userScore: u,
+          finalScore: (it.initialScore || 45) + u,
+          memo: r.memo || ''
+        };
+      }
+
+      function renderKpis(scoped) {
+        let overseasCnt = 0, domesticCnt = 0, ratedCnt = 0, highCnt = 0;
+        const styles = new Set();
+        scoped.forEach(it => {
+          if (String(it.region).includes('海外')) overseasCnt++;
+          else domesticCnt++;
+          if (it.styleTag) styles.add(it.styleTag);
+          const st = computeScore(it);
+          if (st.hasUser) {
+            ratedCnt++;
+            if (st.finalScore >= 85) highCnt++;
+          }
+        });
+        document.getElementById('kpiStrip').innerHTML = `
+          <div class="kpi-box num">
+            <span>本批次爆款壁纸数</span>
+            <strong>${scoped.length} 款</strong>
+            <small>海外 ${overseasCnt} 款 + 国内 ${domesticCnt} 款</small>
+          </div>
+          <div class="kpi-box num">
+            <span>差异化美学风格覆盖</span>
+            <strong>${styles.size} 种风格</strong>
+            <small>每日严选零重复爆款母题</small>
+          </div>
+          <div class="kpi-box num">
+            <span>主理人已打分校准</span>
+            <strong>${ratedCnt} / ${scoped.length}</strong>
+            <small>优先复刻 (≥85分) ${highCnt} 款</small>
+          </div>
+          <div class="kpi-box num">
+            <span>云端自动巡检状态</span>
+            <strong>每日 06:45</strong>
+            <small>GitHub Actions 关机自动同步</small>
+          </div>
+        `;
+        document.getElementById('dockStat').innerHTML =
+          `当前展示 <strong>${scoped.length}</strong> 款 · 已打分 <strong>${ratedCnt}</strong> 款 · 高分待复刻(≥85分) <strong>${highCnt}</strong> 款 · 每日云端自动新增 10 款`;
+      }
+
+      function renderAll() {
+        const dateScoped = allItems.filter(it => activeDate === 'ALL' || it.date === activeDate);
+        renderKpis(dateScoped);
+
+        let list = dateScoped.filter(it => {
+          const st = computeScore(it);
+          if (activeFilter === 'overseas' && !String(it.region).includes('海外')) return false;
+          if (activeFilter === 'domestic' && !String(it.region).includes('国内')) return false;
+          if (activeFilter === 'high' && !(st.hasUser && st.finalScore >= 85)) return false;
+          if (activeFilter === 'unrated' && st.hasUser) return false;
+          if (activeDevice !== 'ALL' && !String(it.devices || '').includes(activeDevice)) return false;
+          return true;
+        });
+
+        list.sort((a, b) => {
+          const sa = computeScore(a), sb = computeScore(b);
+          const ga = !sa.hasUser ? 1 : (sa.userScore === 0 ? 0 : 2);
+          const gb = !sb.hasUser ? 1 : (sb.userScore === 0 ? 0 : 2);
+          if (ga !== gb) return gb - ga;
+          if (sb.finalScore !== sa.finalScore) return sb.finalScore - sa.finalScore;
+          return (b.initialScore || 0) - (a.initialScore || 0);
+        });
+
+        const grid = document.getElementById('wpGrid');
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:52px 16px;color:var(--ink-muted);font-size:13.5px;">当前筛选下暂无条目，可切回「每日国内外 10 款爆款」查看全部。</div>';
+          return;
+        }
+
+        const presets = [
+          { label: '淘汰 0', val: 0 },
+          { label: '一般 +25', val: 25 },
+          { label: '喜欢 +40', val: 40 },
+          { label: '超爱必做 +50', val: 50 }
+        ];
+
+        grid.innerHTML = list.map((it, idx) => {
+          const st = computeScore(it);
+          const cardCls = st.hasUser ? (st.userScore === 0 ? 'is-dropped' : (st.finalScore >= 85 ? 'is-priority' : '')) : '';
+          const ribbon = (it.swatches || []).map(c => `<i style="background:${c}"></i>`).join('');
+          const orbText = st.hasUser ? `最终总分 ${st.finalScore} / 100` : `AI 初始 ${it.initialScore} / 50`;
+
+          return `
+            <article class="card ${cardCls}" data-id="${escapeHtml(it.id)}">
+              <div class="visual-box">
+                ${it.previewImage
+                  ? `<img src="${escapeHtml(it.previewImage)}" alt="${escapeHtml(it.title)}" loading="lazy" />`
+                  : `<canvas id="cv-${escapeHtml(it.id)}" data-shader="${escapeHtml(it.shaderType)}" data-seed="${escapeHtml(it.id)}"></canvas>`}
+                <span class="v-badge-l">NO.${String(idx + 1).padStart(2, '0')} · ${escapeHtml(it.region)}</span>
+                <span class="v-badge-r">${escapeHtml(it.paletteName)}</span>
+                <span class="v-style-tag">${escapeHtml(it.styleTag)}</span>
+                <span class="v-total-orb num" id="orb-${escapeHtml(it.id)}">${orbText}</span>
+              </div>
+              <div class="swatch-ribbon">${ribbon}</div>
+
+              <div class="body">
+                <div class="source-row">
+                  <span>${escapeHtml(it.sourcePlatform)}</span>
+                  <a href="${escapeHtml(it.url)}" target="_blank" rel="noopener">直达爆火原链接 ↗</a>
+                </div>
+                <h2 class="serif">${escapeHtml(it.title)}</h2>
+                <div class="spec-strip">
+                  <span class="spec-pill">终端：${escapeHtml(it.devices)}</span>
+                  <span class="spec-pill">形态：${escapeHtml(it.motionType)}</span>
+                  <span class="spec-pill">热度：${escapeHtml(it.viralMetric)}</span>
+                </div>
+
+                <div class="score-engine num">
+                  <div class="score-equation">
+                    <div class="eq-part">
+                      <small>AI 初始分 (满分50)</small>
+                      <strong>${it.initialScore} 分</strong>
+                    </div>
+                    <span class="eq-op">+</span>
+                    <div class="eq-part">
+                      <small>我的喜好分 (0-50)</small>
+                      <strong id="uTxt-${escapeHtml(it.id)}">${st.hasUser ? (st.userScore + ' 分') : '待打分'}</strong>
+                    </div>
+                    <span class="eq-op">=</span>
+                    <div class="eq-part final">
+                      <small>复刻优先级 (100)</small>
+                      <strong id="fTxt-${escapeHtml(it.id)}">${st.hasUser ? (st.finalScore + ' 分') : (it.initialScore + ' (待加)')}</strong>
+                    </div>
+                  </div>
+                  <div class="slider-row">
+                    <button type="button" class="step-btn" data-step="-1" data-id="${escapeHtml(it.id)}">-</button>
+                    <input type="range" min="0" max="50" step="1" class="score-slider" data-slider="${escapeHtml(it.id)}" value="${st.hasUser ? st.userScore : 40}" />
+                    <button type="button" class="step-btn" data-step="1" data-id="${escapeHtml(it.id)}">+</button>
+                  </div>
+                  <div class="quick-presets">
+                    <div class="preset-group">
+                      ${presets.map(p => `<button type="button" class="p-chip ${st.hasUser && st.userScore === p.val ? 'active' : ''}" data-preset="${p.val}" data-id="${escapeHtml(it.id)}">${p.label}</button>`).join('')}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="craft-box">
+                  <div class="craft-row"><span class="craft-letter">C</span><strong>爆款基因：</strong>${escapeHtml(it.craft.C)}</div>
+                  <div class="craft-row"><span class="craft-letter">R</span><strong>色板与技法：</strong>${escapeHtml(it.craft.R)}</div>
+                  <div class="craft-row"><span class="craft-letter">A</span><strong>去AI味红线：</strong>${escapeHtml(it.craft.A)}</div>
+                  <div class="craft-row"><span class="craft-letter">F</span><strong>三端锻造：</strong>${escapeHtml(it.craft.F)}</div>
+                  <div class="craft-row"><span class="craft-letter">T</span><strong>变现路径：</strong>${escapeHtml(it.craft.T)}</div>
+                </div>
+
+                <div class="action-bar">
+                  <a class="link-btn" href="${escapeHtml(it.url)}" target="_blank" rel="noopener">查看爆火原站链接 ↗</a>
+                  <button type="button" class="link-btn secondary" data-copy-link="${escapeHtml(it.id)}">复制链接与CRAFT方案</button>
+                </div>
+
+                <input type="text" class="memo-input" data-memo="${escapeHtml(it.id)}" value="${escapeHtml(st.memo)}" placeholder="写下你的喜好批注（如：第二版动态壁纸就按这个极光雪村+猫咪做！）" />
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('canvas[data-shader]').forEach(cv => {
+          paintWallpaperCanvas(cv, cv.dataset.shader, cv.dataset.seed);
+        });
+      }
+
+      function setScore(id, val, rerender) {
+        const clamped = Math.max(0, Math.min(50, Math.round(Number(val) || 0)));
+        const cur = reviews[id] || {};
+        cur.userScore = clamped;
+        cur.updatedAt = new Date().toISOString();
+        reviews[id] = cur;
+        saveReviews(reviews);
+
+        const it = allItems.find(x => x.id === id);
+        if (it && !rerender) {
+          const fin = (it.initialScore || 45) + clamped;
+          const uEl = document.getElementById('uTxt-' + id);
+          const fEl = document.getElementById('fTxt-' + id);
+          const oEl = document.getElementById('orb-' + id);
+          if (uEl) uEl.textContent = clamped + ' 分';
+          if (fEl) fEl.textContent = fin + ' 分';
+          if (oEl) oEl.textContent = `最终总分 ${fin} / 100`;
+          renderKpis(allItems.filter(x => activeDate === 'ALL' || x.date === activeDate));
+        } else {
+          renderAll();
+        }
+        scheduleSync();
+      }
+
+      document.getElementById('wpGrid').addEventListener('input', e => {
+        const sl = e.target.closest('input[data-slider]');
+        if (sl) { setScore(sl.dataset.slider, sl.value, false); return; }
+        const memo = e.target.closest('input[data-memo]');
+        if (memo) {
+          const id = memo.dataset.memo;
+          const cur = reviews[id] || {};
+          cur.memo = memo.value;
+          cur.updatedAt = new Date().toISOString();
+          reviews[id] = cur;
+          saveReviews(reviews);
+          scheduleSync();
+        }
+      });
+
+      document.getElementById('wpGrid').addEventListener('change', e => {
+        if (e.target.closest('input[data-slider]')) renderAll();
+      });
+
+      document.getElementById('wpGrid').addEventListener('click', async e => {
+        const preset = e.target.closest('button[data-preset]');
+        if (preset) { setScore(preset.dataset.id, preset.dataset.preset, true); return; }
+        const step = e.target.closest('button[data-step]');
+        if (step) {
+          const id = step.dataset.id;
+          const cur = reviews[id] || {};
+          const base = typeof cur.userScore === 'number' ? cur.userScore : 40;
+          setScore(id, base + Number(step.dataset.step), true);
+          return;
+        }
+        const cp = e.target.closest('button[data-copy-link]');
+        if (cp) {
+          const it = allItems.find(x => x.id === cp.dataset.copyLink);
+          if (it) {
+            const text = `【${it.title}】\n来源：${it.sourcePlatform} (${it.region})\n原链接：${it.url}\n适配终端：${it.devices}\n钦定色板：${it.paletteName}\nCRAFT锻造方案：${it.craft.F}`;
+            try { await navigator.clipboard.writeText(text); showToast('已复制该爆款壁纸原链接与 CRAFT 复刻方案'); } catch {}
+          }
+        }
+      });
+
+      document.getElementById('filterTabs').addEventListener('click', e => {
+        const btn = e.target.closest('.f-tab');
+        if (!btn) return;
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.f-tab').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+
+      dateSelect.addEventListener('change', () => { activeDate = dateSelect.value; renderAll(); });
+      document.getElementById('deviceSelect').addEventListener('change', e => { activeDevice = e.target.value; renderAll(); });
+
+      document.getElementById('syncStatusBtn').addEventListener('click', () => {
+        document.getElementById('tokenDrawer').classList.toggle('open');
+        document.getElementById('ghTokenInput').value = getSavedGhToken();
+      });
+      document.getElementById('saveTokenBtn').addEventListener('click', () => {
+        saveGhToken(document.getElementById('ghTokenInput').value);
+        showToast('Token 已保存，正在同步至 GitHub 云端...');
+        pushToCloud();
+      });
+      document.getElementById('pullCloudBtn').addEventListener('click', () => pullFromCloud(false));
+
+      document.getElementById('exportBtn').addEventListener('click', async () => {
+        const liked = allItems
+          .map(it => ({ it, st: computeScore(it) }))
+          .filter(x => x.st.hasUser && x.st.userScore > 0)
+          .sort((a, b) => b.st.finalScore - a.st.finalScore);
+        const lines = [
+          `【AI动态精美壁纸 · 主理人喜好打分与下一版排产单 (${new Date().toISOString().slice(0, 10)})】`,
+          ''
+        ];
+        if (!liked.length) {
+          lines.push('（请先在卡片上点击「喜欢 +40」或「超爱必做 +50」打分后再导出）');
+        } else {
+          liked.forEach((x, i) => {
+            lines.push(`${i + 1}. 【总分 ${x.st.finalScore}/100】${x.it.title}（${x.it.styleTag}）`);
+            lines.push(`   原链接：${x.it.url}`);
+            lines.push(`   色板：${x.it.paletteName} ｜ 终端：${x.it.devices}`);
+            if (x.st.memo) lines.push(`   主理人批注：${x.st.memo}`);
+            lines.push('');
+          });
+        }
+        const txt = lines.join('\n');
+        document.getElementById('exportArea').value = txt;
+        document.getElementById('exportModal').classList.add('show');
+        try { await navigator.clipboard.writeText(txt); showToast('排产单已自动复制到剪贴板'); } catch {}
+      });
+
+      document.getElementById('copyModalBtn').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(document.getElementById('exportArea').value); showToast('已复制全部排产单'); } catch {}
+      });
+      document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('exportModal').classList.remove('show'));
+      document.getElementById('exportModal').addEventListener('click', () => document.getElementById('exportModal').classList.remove('show'));
+
+      renderAll();
+      pullFromCloud(true);
+    })();
+  </script>
+</body>
+</html>

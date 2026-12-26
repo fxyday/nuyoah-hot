@@ -1,0 +1,78 @@
+name: Daily AI Dynamic Wallpapers Cloud Harvester (10 Styles Domestic & Global)
+
+on:
+  schedule:
+    # 23:30 UTC = 北京时间每天早上 07:30（纯云端定时运行，电脑关机也自动寻猎并同步 GitHub Pages）
+    - cron: '30 23 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Optional YYYY-MM-DD override (defaults to Beijing today)'
+        required: false
+        default: ''
+      force:
+        description: 'Force refresh today batch even if already harvested (true/false)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-ai-wallpapers-cloud
+  cancel-in-progress: false
+
+jobs:
+  harvest-10-styles-and-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Harvest 10 Distinct-Style Viral Wallpapers (Overseas + Domestic)
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            ARGS="$ARGS --date=${{ github.event.inputs.date }}"
+          fi
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            ARGS="$ARGS --force"
+          fi
+          node cloud-wallpaper-engine/harvest-daily-wallpapers.mjs $ARGS
+
+      - name: Commit & Push Updated AI Dynamic Wallpapers to GitHub Pages
+        run: |
+          git config user.name "AI Wallpaper Cloud Curator"
+          git config user.email "actions@users.noreply.github.com"
+
+          git add showcase/ai-wallpapers/ai-wallpapers-data.js index.html cloud-wallpaper-engine/used-wallpaper-ledger.json 2>/dev/null || true
+
+          if git diff --cached --quiet; then
+            echo "No new wallpaper changes to commit."
+            exit 0
+          fi
+
+          TODAY_CST=$(TZ='Asia/Shanghai' date +%Y-%m-%d)
+          git commit -m "chore(ai-wallpapers): daily 10 domestic & global viral wallpapers sync (${TODAY_CST})"
+
+          for i in 1 2 3 4; do
+            git pull --rebase --autostash origin main || true
+            if git push origin main; then
+              echo "Synced daily 10 viral wallpapers to GitHub Pages on attempt $i!"
+              exit 0
+            fi
+            echo "Push conflict on attempt $i, retrying in 6s..."
+            sleep 6
+          done
+          echo "Failed to push after 4 attempts"
+          exit 1

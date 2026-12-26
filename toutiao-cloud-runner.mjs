@@ -108,6 +108,9 @@ function cloudSmartMergeAndPush(phase, snapshot) {
     'daily-positive-feedback-report.md',
     'daily-selfcheck-reports.json',
     'toutiao-admin-state.json',
+    'showcase/ai-wallpapers/ai-wallpapers-data.js',
+    'cloud-wallpaper-engine/used-wallpaper-ledger.json',
+    'index.html',
   ];
 
   git(['config', 'user.name', 'toutiao-cloud-bot']);
@@ -158,6 +161,16 @@ function cloudSmartMergeAndPush(phase, snapshot) {
       if (snapshot.positiveFeedbackHistory) remoteAdmin.positiveFeedbackHistory = snapshot.positiveFeedbackHistory;
       if (snapshot.latestSelfCheck) remoteAdmin.latestSelfCheck = snapshot.latestSelfCheck;
       writeJsonSafe(ADMIN_STATE_PATH, remoteAdmin);
+
+      // 4b. Daily AI Dynamic Wallpapers Cloud Harvest (10 distinct styles, domestic + global, idempotent once per Beijing day)
+      try {
+        const wpScript = path.join(__dirname, 'cloud-wallpaper-engine', 'harvest-daily-wallpapers.mjs');
+        if (fs.existsSync(wpScript)) {
+          execFileSync(process.execPath, [wpScript], { cwd: __dirname, stdio: 'inherit', timeout: 75000 });
+        }
+      } catch (wpErr) {
+        console.warn(`[AI-Wallpapers] non-fatal cloud harvest warning: ${String(wpErr && wpErr.message || wpErr).slice(0, 180)}`);
+      }
 
       // 5. Stage explicit whitelist + cloud-generated images
       const toAdd = stageFiles.filter(f => fs.existsSync(path.join(__dirname, f)));

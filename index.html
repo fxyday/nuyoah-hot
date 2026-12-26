@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '140';
+      var VER = '141';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -560,7 +560,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=140" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=141" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -992,22 +992,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=140';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=140';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=140';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=141';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=141';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=141';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass
-    } from './js/cardAuth.js?v=140';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=140';
+    } from './js/cardAuth.js?v=141';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=141';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=140';
+    } from './js/feedbackStore.js?v=141';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1749,10 +1749,8 @@
         // Left Live Preview + Right Live Editor (ZERO black short-link box!)
         let modalKicker = 'EMAIL PREVIEW · 左侧实时预览 · 右侧修改同步更新';
         if (afterGenerate) {
-          if (lastGeneratedRes?.emailMode === 'already_scheduled_combo') {
-            modalKicker = '✓ 长卷修改已保存 · 该「邮箱+生日+姓名」已预约过 1 次定时邮件（不再重复发信）';
-          } else if (lastGeneratedRes?.emailMode === 'already_scheduled_once') {
-            modalKicker = '✓ 长卷修改已保存 · 本长卷已预约过 1 次定时邮件（不再重复发信）';
+          if (lastGeneratedRes?.emailMode === 'already_scheduled_combo' || lastGeneratedRes?.emailMode === 'already_scheduled_once') {
+            modalKicker = '已预约/发送过 1 次定时邮件';
           } else if (lastGeneratedRes?.adminBypass && lastGeneratedRes?.emailScheduled) {
             modalKicker = '✓ 主理人测试已放行发信（不限次）· 右侧修改左侧实时同步';
           } else {
@@ -1984,10 +1982,10 @@
           document.getElementById('inDeliveryMode').disabled = false;
           hintEl.textContent = '✓ 主理人测试模式：本次定时/即时发信已放行，可继续多次测试（不占用普通用户 1 次额度）';
           hintEl.style.color = '#1E4435';
-        } else if (res.emailMode === 'already_scheduled_combo') {
-          hintEl.textContent = '该「收件人邮箱 + 生日日期 + 寿星姓名」已预约/发送过 1 次定时邮件（限发 1 次）；本次长卷修改已正常保存！';
+        } else if (res.emailMode === 'already_scheduled_combo' || res.emailMode === 'already_scheduled_once') {
+          hintEl.textContent = '已预约/发送过 1 次定时邮件';
           hintEl.style.color = '#A53B46';
-          showToast('该「邮箱 + 生日日期 + 姓名」已发过 1 次定时邮件；本次长卷内容修改已正常保存！');
+          showToast('已预约/发送过 1 次定时邮件');
         } else if (res.emailLocked) {
           document.getElementById('inEmail').disabled = true;
           document.getElementById('inDeliveryMode').disabled = true;

@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '140';
+      var VER = '141';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -346,9 +346,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=140';
-    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=140';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=140';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=141';
+    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=141';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=141';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -436,7 +436,7 @@
       const h = location.hostname.toLowerCase();
       const isStatic = !h || h === 'localhost' || h === '127.0.0.1' || h.endsWith('.github.io');
       if (isStatic) {
-        if (pass !== 'fangyu2026') return { ok: false, message: '口令不正确' };
+        if (pass !== 'fxyadmin') return { ok: false, message: '口令不正确' };
         cloudData = buildLocalFallbackData();
         document.getElementById('sourceHint').textContent = '本地预览模式（部署 EdgeOne 后自动读取云端实时全网数据）';
         return { ok: true };

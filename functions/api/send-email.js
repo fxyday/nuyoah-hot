@@ -184,7 +184,7 @@ export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
     const { email, payload, cardUrl, isTest = true, adminFlag = false, adminPass = '' } = body || {};
-    const expectedAdminPass = cleanEnv(context.env?.ADMIN_PASS) || 'fangyu2026';
+    const expectedAdminPass = cleanEnv(context.env?.ADMIN_PASS) || 'fxyadmin';
     const passOk = Boolean(adminPass && String(adminPass).trim() === expectedAdminPass);
     if (!adminFlag && !passOk) {
       return jsonResp({ ok: false, reason: 'ADMIN_ONLY', message: '测试发信仅限主理人后台 (?admin=1) 使用' }, 403);

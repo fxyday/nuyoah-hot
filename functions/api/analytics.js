@@ -73,7 +73,7 @@ function getBeijingDateStr(offsetDays = 0) {
 }
 
 function verifyAdminPass(request, env, url) {
-  const expected = cleanEnv(env?.ADMIN_PASS) || 'fangyu2026';
+  const expected = cleanEnv(env?.ADMIN_PASS) || 'fxyadmin';
   const provided = cleanEnv(request.headers.get('X-Admin-Pass') || url.searchParams.get('pass') || '');
   return provided === expected;
 }

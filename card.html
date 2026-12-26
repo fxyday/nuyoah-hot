@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '140';
+      var VER = '141';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -1417,20 +1417,20 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=140';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=140';
-    import { mountScratchCard } from './js/scratchCard.js?v=140';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=140';
-    import { createBlowDetector } from './js/blowDetector.js?v=140';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=141';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=141';
+    import { mountScratchCard } from './js/scratchCard.js?v=141';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=141';
+    import { createBlowDetector } from './js/blowDetector.js?v=141';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=140';
+    } from './js/musicBox.js?v=141';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=140';
+    } from './js/cardAuth.js?v=141';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
@@ -1899,7 +1899,7 @@
       ensure3DLoaded() {
         if (cake3dLoadStarted || realCake3d) return;
         cake3dLoadStarted = true;
-        import('./js/cakeStage3d.js?v=140').then(({ mountCakeStage3D }) => {
+        import('./js/cakeStage3d.js?v=141').then(({ mountCakeStage3D }) => {
           realCake3d = mountCakeStage3D(cakeHostEl, {
             cakeId: state.cakeId,
             age: state.age,

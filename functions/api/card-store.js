@@ -366,7 +366,7 @@ export async function onRequestPost(context) {
     } = body || {};
     if (!payload || typeof payload !== 'object') return jsonResp({ ok: false, reason: '内容为空' }, 400);
 
-    const expectedAdminPass = cleanEnv(context.env?.ADMIN_PASS) || 'fangyu2026';
+    const expectedAdminPass = cleanEnv(context.env?.ADMIN_PASS) || 'fxyadmin';
     const isVerifiedAdmin = Boolean(adminPass && String(adminPass).trim() === expectedAdminPass);
 
     const check = parseOrderToken(code);

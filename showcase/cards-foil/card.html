@@ -1364,21 +1364,21 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=126';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=126';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=126';
-    import { mountScratchCard } from './js/scratchCard.js?v=126';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=126';
-    import { createBlowDetector } from './js/blowDetector.js?v=126';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=127';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=127';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=127';
+    import { mountScratchCard } from './js/scratchCard.js?v=127';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=127';
+    import { createBlowDetector } from './js/blowDetector.js?v=127';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=126';
+    } from './js/musicBox.js?v=127';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=126';
+    } from './js/cardAuth.js?v=127';
 
     const qs = new URLSearchParams(location.search);
     const isPreviewMode = qs.get('preview') === '1';
@@ -2604,6 +2604,9 @@
         startLetterTypewriter(true);
       }
     });
+    if (isPreviewMode && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'V10_READY' }, '*');
+    }
   </script>
 </body>
 </html>

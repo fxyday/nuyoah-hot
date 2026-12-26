@@ -1610,7 +1610,15 @@ async function main() {
         if (pr && pr !== '全国') hotBoardKeywords.add(pr);
       }
 
-      // 1b. Fast Multi-Province Personal-Account Weather Discovery (6 rotating queries across 3 tabs = ~6s!)
+      // 1b. Positive-Feedback Adaptive Weather Discovery:
+      // Prepend evolved dynamicSearchQueries from our 3 weather accounts' latest positive-feedback review so EVERY review immediately rotates what we search!
+      const fbLearnEarly = readJsonSafe(LEARNING_PROFILES_PATH, { profiles: {} });
+      const fbWeatherQueries = [];
+      for (const acc of activeAccounts) {
+        if (!Array.isArray(acc.verticals) || !acc.verticals.includes('weather')) continue;
+        const dqs = fbLearnEarly?.profiles?.[acc.id]?.feedbackDirectives?.dynamicSearchQueries || [];
+        for (const q of dqs) if (q && !fbWeatherQueries.includes(q)) fbWeatherQueries.push(q);
+      }
       const allWeatherQueriesFull = [
         '今天 天气预报 降温', '暴雪 大雪 天气预报', '寒潮 冷空气 雨雪', '明天 未来三天 天气 气温',
         '江苏 浙江 上海 天气 降温', '安徽 湖北 湖南 河南 降雪 降温', '广东 广西 福建 冷空气 降温',
@@ -1618,7 +1626,8 @@ async function main() {
         '南方 湿冷 降雨 降温 天气', '北方 零下 严寒 天气'
       ];
       const rotOff = (new Date().getHours() * 2) % allWeatherQueriesFull.length;
-      const allWeatherQueries = Array.from({ length: 6 }, (_, k) => allWeatherQueriesFull[(rotOff + k) % allWeatherQueriesFull.length]);
+      const rotWeatherBase = Array.from({ length: 6 }, (_, k) => allWeatherQueriesFull[(rotOff + k) % allWeatherQueriesFull.length]);
+      const allWeatherQueries = [...new Set([...fbWeatherQueries.slice(0, 4), ...rotWeatherBase])].slice(0, 6);
       const weatherArticleUrls = new Set();
       const weatherSearchToks = new Set();
       {
@@ -2108,6 +2117,16 @@ async function main() {
           const alreadyInVert = (accVertCounts.get(acc.id)?.get(cVert)) || 0;
           if (!isSingleLocked && alreadyInVert >= maxPerVert) bonus -= 90000000;
           else if (!isSingleLocked && alreadyInVert === 0) bonus += 15000000;
+          // Positive-Feedback Dynamic Topic Steering: boost winning sub-topics & penalize sub-topics that just flopped on THIS account!
+          const fbDirFit = (accProfile && accProfile.feedbackDirectives) || null;
+          if (fbDirFit) {
+            for (const depKw of (fbDirFit.deprioritizedKeywords || [])) {
+              if (depKw && (c.title || '').includes(depKw)) { bonus -= 35000000; break; }
+            }
+            if (Number(fbDirFit.minSourceReadFloor || 0) >= 20000 && Number(c.readCount || 0) >= 20000) {
+              bonus += 22000000;
+            }
+          }
           // Title gene fit from single-account learning profile
           bonus += scoreTitleForAccountLearning(c.title || '', accProfile) * 250000;
           return c.viralScore + bonus;
@@ -2182,14 +2201,21 @@ async function main() {
         if (allowSportsFallback && deficitAfterTier1 > 0) {
           const existingFreshSportsCnt = [...sportsById.values()].filter(x => x.readCount >= minSportsFallbackReads && !usedOriginIds.has(x.id) && !usedOriginUrls.has(x.url)).length;
           if (existingFreshSportsCnt < 8) {
-            const sportsQueries = [
-              'NBA 常规赛 战报', 'CBA 常规赛 战报', '国乒 孙颖莎 王楚钦', '英超 欧冠 战报',
-              '西甲 皇马 巴萨', '羽毛球 公开赛', '网球 郑钦文', '斯诺克 丁俊晖',
+            const fbSportsQueries = [];
+            for (const { acc } of perAccQuotas) {
+              if (!Array.isArray(acc.verticals) || !acc.verticals.includes('sports')) continue;
+              const dqs = learningProfiles[acc.id]?.feedbackDirectives?.dynamicSearchQueries || [];
+              for (const q of dqs) if (q && !fbSportsQueries.includes(q)) fbSportsQueries.push(q);
+            }
+            const baseSportsQueries = [
+              '斯诺克 大师赛 赵心童 丁俊晖', 'NBA 常规赛 战报', 'CBA 常规赛 战报', '国乒 孙颖莎 王楚钦',
+              '英超 欧冠 战报', '西甲 皇马 巴萨', '羽毛球 公开赛', '网球 郑钦文',
               '女排 排超 比赛', 'NBA 湖人 勇士 火箭'
             ];
+            const sportsQueries = [...new Set([...fbSportsQueries, ...baseSportsQueries])];
             const spArtUrls = new Set();
-            // Run rotating 6 sports search queries when seed bank is already populated, or all 10 when small
-            const qRun = sportsTokenMap.size >= 160 ? sportsQueries.slice(0, 5) : sportsQueries;
+            // Always prioritize positive-feedback evolved sports queries first!
+            const qRun = sportsTokenMap.size >= 160 ? sportsQueries.slice(0, 6) : sportsQueries.slice(0, 10);
             for (const sq of qRun) {
               try {
                 const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(sq)}&pd=information&action_type=search_subtab_switch&page_num=0`;
@@ -2369,6 +2395,8 @@ async function main() {
           if (curExtraCnt < Math.max(30, deficitAfterSports + 16)) {
             const learnedQueries = [];
             for (const { acc } of perAccQuotas) {
+              const fbDqs = learningProfiles[acc.id]?.feedbackDirectives?.dynamicSearchQueries || [];
+              for (const q of fbDqs) if (q && !learnedQueries.includes(q)) learnedQueries.push(q);
               const rqs = learningProfiles[acc.id]?.searchStrategy?.recommendedQueries || [];
               for (const q of rqs) if (q && !learnedQueries.includes(q)) learnedQueries.push(q);
             }

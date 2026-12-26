@@ -2,14 +2,14 @@ name: Toutiao Cloud Harvest & Positive Feedback (Zero-Risk)
 
 on:
   schedule:
-    # 06:45 Beijing Time (22:45 UTC prev day) - Morning anonymous harvest + V8 dedup + positive feedback
+    # 06:45 Beijing Time (22:45 UTC prev day) - Pre-boot Morning Harvest + V8 Dedup + Anti-Similarity (ready before 08:00 PC boot!)
     - cron: '45 22 * * *'
-    # 11:30 Beijing Time (03:30 UTC) - Midday harvest refill + anti-similarity check + review
-    - cron: '30 3 * * *'
-    # 16:45 Beijing Time (08:45 UTC) - Evening pre-harvest + V8 dedup
+    # 11:45 Beijing Time (03:45 UTC) - Midday Adaptive Harvest (reads PC 10:30 stats/feedback -> swaps search topics!)
+    - cron: '45 3 * * *'
+    # 16:45 Beijing Time (08:45 UTC) - Evening Adaptive Harvest (reads PC 14:30 positive feedback -> swaps search topics for 17:40~21:10!)
     - cron: '45 8 * * *'
-    # 23:10 Beijing Time (15:10 UTC) - Nightly Expected-vs-Actual Positive-Feedback Report
-    - cron: '10 15 * * *'
+    # 23:15 Beijing Time (15:15 UTC) - Overnight Positive-Feedback Digest & Next-Morning Query Evolution (after PC 22:35 stats push & 23:00 shutdown!)
+    - cron: '15 15 * * *'
   workflow_dispatch:
     inputs:
       phase:

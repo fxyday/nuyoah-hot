@@ -319,23 +319,107 @@ function runPositiveFeedback(targetDateArg = '') {
     }
 
     // Build concrete closed-loop auto-improvement directives written straight into account-learning-profiles.json!
+    // DYNAMIC TOPIC & SEARCH-QUERY EVOLUTION ("复盘后及时更换查找的内容"):
+    // Inspects winning sub-topics vs flopped sub-topics and immediately swaps next harvest's search queries!
+    const lockedVert = (accCfg.verticals && accCfg.verticals[0]) || 'weather';
+    const SUBTOPIC_BANKS = {
+      weather: [
+        { key: '暴雪降雪', re: /暴雪|大雪|降雪|积雪|飘雪/, q: (provs) => `${provs} 暴雪 降雪 积雪 天气` },
+        { key: '极寒零下', re: /零下|-\d+|极寒|探底|冰冻/, q: (provs) => `${provs} 零下 降温 寒潮 天气预报` },
+        { key: '冻雨暗冰', re: /冻雨|结冰|暗冰|雨夹雪/, q: (provs) => `${provs} 冻雨 结冰 雨夹雪 出行` },
+        { key: '大风温差', re: /大风|阵风|温差|回暖|反转/, q: (provs) => `${provs} 冷空气 大风 温差 未来三天 天气` },
+        { key: '湿冷阴雨', re: /湿冷|阴雨|暴雨|降雨|连阴/, q: (provs) => `${provs} 湿冷 降雨 降温 天气变化` },
+      ],
+      sports: [
+        { key: '斯诺克台球', re: /斯诺克|丁俊晖|赵心童|吴宜泽|肖国栋|奥沙利文|大师赛/, q: () => '斯诺克 大师赛 赵心童 丁俊晖 战报' },
+        { key: '国乒乒乓', re: /国乒|孙颖莎|王楚钦|樊振东|陈梦|林诗栋|WTT|乒乓/, q: () => '国乒 孙颖莎 王楚钦 樊振东 比赛' },
+        { key: 'NBA焦点', re: /NBA|湖人|火箭|掘金|勇士|快船|詹姆斯|库里|约基奇|东契奇/i, q: () => 'NBA 湖人 火箭 掘金 常规赛 战报' },
+        { key: 'CBA男篮', re: /CBA|男篮|广东|辽宁|杨瀚森|周琦|郭艾伦/i, q: () => 'CBA 常规赛 男篮 焦点战 战报' },
+        { key: '欧冠英超', re: /英超|欧冠|西甲|皇马|巴萨|梅西|C罗|足球/i, q: () => '英超 欧冠 西甲 皇马 巴萨 战报' },
+        { key: '羽网女排', re: /羽毛球|国羽|网球|郑钦文|女排|排超|全红婵/, q: () => '羽毛球 郑钦文 女排 公开赛 战报' },
+      ],
+      auto: [
+        { key: '燃油vs电车', re: /燃油车|油车|电车|混动|油混|增程/, q: () => '油车 电车 混动 燃油车 对比 实话' },
+        { key: '日系德系对比', re: /日系|丰田|本田|日产|大众|奔驰|宝马|奥迪/, q: () => '日系车 丰田 本田 大众 对比 实测' },
+        { key: '新能源电池', re: /比亚迪|特斯拉|固态电池|续航|充电|小米汽车|问界|理想/, q: () => '比亚迪 特斯拉 问界 小米汽车 续航 实测' },
+        { key: '油价养车', re: /油价|油耗|轮胎|保养|保险|养车|买车/, q: () => '油价 最新调整 养车 买车 避坑 对比' },
+        { key: '高速自驾智驾', re: /高速|自驾|智驾|自动驾驶|长途|春运/, q: () => '高速 自驾 智驾 长途 实测 体验' },
+      ],
+      tech: [
+        { key: 'AI大模型', re: /AI|人工智能|大模型|JEPA|机器人|宇树/i, q: () => '人工智能 AI 大模型 机器人 新突破' },
+        { key: '国产手机', re: /华为|小米|鸿蒙|苹果|iPhone|国产手机|芯片/i, q: () => '华为 小米 苹果 鸿蒙 手机 实测 对比' },
+        { key: '航天科技', re: /航天|空间站|卫星|火箭|算力|半导体/, q: () => '航天 空间站 芯片 半导体 科技 突破' },
+      ],
+    };
+
+    const zoneProvsStr = (accCfg.preferredProvinces || ['全国']).slice(0, 3).join(' ');
+    const bank = SUBTOPIC_BANKS[lockedVert] || SUBTOPIC_BANKS.weather;
+    const subStats = bank.map(st => ({ ...st, winScore: 0, missCount: 0, hitCount: 0 }));
+    for (const e of evaluated) {
+      for (const st of subStats) {
+        if (st.re.test(e.title || '')) {
+          if (e.verdict === 'EXCEEDED' || e.verdict === 'MET' || e.actual.ctr >= 5.0) {
+            st.hitCount++;
+            st.winScore += e.actual.reads + e.actual.ctr * 10;
+          } else if (e.verdict === 'MISSED') {
+            st.missCount++;
+          }
+        }
+      }
+    }
+    const winningSubs = subStats.filter(s => s.hitCount > 0).sort((a, b) => b.winScore - a.winScore);
+    const floppedSubs = subStats.filter(s => s.hitCount === 0 && s.missCount >= 2);
+    const freshUntestedSubs = subStats.filter(s => s.hitCount === 0 && s.missCount === 0);
+    // Rotate fresh untested sub-topics by day-of-month + hour so EVERY review swaps in fresh discovery queries!
+    const rotIdx = (parseInt(targetDate.slice(-2), 10) + parseInt(now.hm.slice(0, 2), 10)) % Math.max(1, bank.length);
+    const rotatedBank = [...bank.slice(rotIdx), ...bank.slice(0, rotIdx)];
+    const orderedSubs = [
+      ...winningSubs,
+      ...freshUntestedSubs,
+      ...rotatedBank.filter(x => !floppedSubs.some(f => f.key === x.key)),
+    ];
+    const seenQ = new Set();
+    const dynamicSearchQueries = [];
+    for (const s of orderedSubs) {
+      const qStr = s.q(zoneProvsStr);
+      if (qStr && !seenQ.has(qStr)) {
+        seenQ.add(qStr);
+        dynamicSearchQueries.push(qStr);
+      }
+      if (dynamicSearchQueries.length >= 5) break;
+    }
+    const deprioritizedSubTopics = floppedSubs.map(f => f.key);
+    const deprioritizedKeywords = floppedSubs.flatMap(f => {
+      const m = f.re.source.split('|').filter(w => w.length >= 2 && !/[\\()\[\]+*?]/.test(w));
+      return m.slice(0, 4);
+    });
+
     const topCauseEntry = Object.entries(causeCounts).sort((a, b) => b[1] - a[1])[0];
     const topCause = (topCauseEntry && topCauseEntry[1] > 0) ? topCauseEntry[0] : 'NONE';
     const nextDirectives = {
       updatedAt: now.fullStr,
       targetDate,
-      lockedVertical: (accCfg.verticals && accCfg.verticals[0]) || 'weather',
+      lockedVertical: lockedVert,
       primaryBottleneck: topCause,
       minSourceReadFloor: causeCounts.POOL_OR_HEAT_ISSUE >= 2 ? 20000 : 10000,
       minCoverSaturation: causeCounts.IMAGE_ISSUE >= 1 ? 24 : 18,
       forceTripleCover: causeCounts.IMAGE_ISSUE >= 1,
       avoidWhiteTableCover: true,
       needEngagementCloser: causeCounts.BODY_ENGAGEMENT_ISSUE >= 1 || (actReads >= 50 && actLikes === 0),
+      winningSubTopics: winningSubs.map(w => w.key),
+      deprioritizedSubTopics,
+      deprioritizedKeywords,
+      dynamicSearchQueries,
       nextArticleExpectedReads: Math.max(expectedPerArticle.reads, Math.round((total > 0 ? actReads / total : 0) * 1.25)),
       nextArticleExpectedCtr: Math.max(4.5, round1(Math.max(actCtr + 0.5, 4.5))),
       nextArticleExpectedLikes: Math.max(1, Math.ceil((total > 0 ? actLikes / total : 0) * 1.3)),
       actionSummary: [],
     };
+    if (winningSubs.length || floppedSubs.length) {
+      nextDirectives.actionSummary.push(
+        `🔄 搜题自动换仓：${winningSubs.length ? `加码胜出子方向【${winningSubs.map(w => w.key).join('、')}】` : '轮换新子方向'}${floppedSubs.length ? `，暂缓低效【${floppedSubs.map(f => f.key).join('、')}】` : ''} → 下轮搜词：${dynamicSearchQueries.slice(0, 2).join(' / ')}`
+      );
+    }
 
     if (causeCounts.IMAGE_ISSUE > 0) {
       nextDirectives.actionSummary.push(`🖼️ 图片整改(${causeCounts.IMAGE_ISSUE}篇)：封杀白底文字/灰暗截图封面，下篇自动要求3张高清横版图且封面饱和度 ≥${nextDirectives.minCoverSaturation}`);

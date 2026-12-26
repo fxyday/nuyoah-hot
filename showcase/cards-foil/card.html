@@ -157,6 +157,41 @@
       100% { transform: rotateX(0deg) translateY(0); opacity: 1; filter: blur(0); }
     }
     .flip-lbl { font-size: 9px; letter-spacing: 2px; color: var(--muted); margin-top: 8px; }
+    .flip-grid.is-bday-today .flip-card {
+      border-color: var(--accent);
+      background: linear-gradient(160deg, rgba(228,191,118,0.16), var(--surface) 62%, rgba(228,191,118,0.10));
+    }
+    .flip-grid.is-bday-today .flip-card::after { opacity: 0.25; }
+    .flip-grid.is-bday-today .flip-num {
+      font-family: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+      font-size: clamp(26px, 7vw, 36px); font-weight: 600;
+      background: linear-gradient(120deg, var(--text) 18%, var(--accent) 52%, var(--text) 86%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: goldSweep 4.6s ease-in-out infinite;
+    }
+    .flip-grid.is-bday-today .flip-lbl { color: var(--accent); font-weight: 600; letter-spacing: 1.8px; }
+    .today-badge {
+      display: none; align-items: center; justify-content: center; gap: 6px;
+      margin: 2px auto 12px; padding: 7px 16px; border-radius: 999px;
+      border: 1px solid var(--accent); background: rgba(228,191,118,0.12);
+      color: var(--accent); font-size: 12px; letter-spacing: 1.2px;
+      max-width: 92vw;
+    }
+    .today-badge.show { display: inline-flex; animation: todayPulse 2.8s ease-in-out infinite; }
+    @keyframes todayPulse {
+      0%, 100% { transform: scale(1); opacity: 0.94; }
+      50% { transform: scale(1.025); opacity: 1; }
+    }
+    body.is-light .flip-grid.is-bday-today .flip-card {
+      background: #FAF5EA !important;
+      border-color: #C9A461 !important;
+    }
+    body.is-light .today-badge {
+      background: #FAF5EA !important;
+      border-color: #C9A461 !important;
+      color: #8C6624 !important;
+    }
     .scroll-cue {
       position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
       z-index: 5; font-size: 11px; letter-spacing: 2.2px; color: var(--accent);
@@ -720,6 +755,7 @@
     /* STRICT GLOBAL ZERO-SHADOW & ZERO-HALO GUARD ON ALL LIGHT THEMES */
     body.is-light .flip-card,
     body.is-light .flip-card.tick,
+    body.is-light .today-badge,
     body.is-light .voice-stage-card,
     body.is-light .temple-slip-card,
     body.is-light .scratch-shell,
@@ -777,14 +813,15 @@
     <section class="chapter in-view" id="p1" data-page="1">
       <div class="ambient-halo"></div>
       <div class="chapter-inner">
-        <div class="chap-kicker reveal">CHAPTER I · BIRTHDAY COUNTDOWN</div>
+        <div class="chap-kicker reveal" id="p1Kicker">CHAPTER I · BIRTHDAY COUNTDOWN</div>
         <h2 class="chap-title serif reveal d1" id="p1Headline">距离你的生日零点</h2>
-        <div class="flip-grid reveal d2">
-          <div class="flip-card" id="fcD"><span class="flip-num nums" id="cdDays">00</span><div class="flip-lbl">DAYS</div></div>
-          <div class="flip-card" id="fcH"><span class="flip-num nums" id="cdHours">00</span><div class="flip-lbl">HRS</div></div>
-          <div class="flip-card" id="fcM"><span class="flip-num nums" id="cdMins">00</span><div class="flip-lbl">MIN</div></div>
-          <div class="flip-card" id="fcS"><span class="flip-num nums" id="cdSecs">00</span><div class="flip-lbl">SEC</div></div>
+        <div class="flip-grid reveal d2" id="flipGrid">
+          <div class="flip-card" id="fcD"><span class="flip-num nums" id="cdDays">00</span><div class="flip-lbl" id="lblD">DAYS</div></div>
+          <div class="flip-card" id="fcH"><span class="flip-num nums" id="cdHours">00</span><div class="flip-lbl" id="lblH">HRS</div></div>
+          <div class="flip-card" id="fcM"><span class="flip-num nums" id="cdMins">00</span><div class="flip-lbl" id="lblM">MIN</div></div>
+          <div class="flip-card" id="fcS"><span class="flip-num nums" id="cdSecs">00</span><div class="flip-lbl" id="lblS">SEC</div></div>
         </div>
+        <div class="today-badge reveal d2" id="p1TodayBadge"></div>
         <div class="chap-sub reveal d3" id="p1Sub">阳历生日实时精准倒计时 · 每一秒都在靠近属于你的时刻</div>
       </div>
       <button type="button" class="scroll-cue" id="p1ScrollCue">向下滑动 · 开启长卷 ↓</button>
@@ -1286,21 +1323,21 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=121';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=121';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=121';
-    import { mountScratchCard } from './js/scratchCard.js?v=121';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=121';
-    import { createBlowDetector } from './js/blowDetector.js?v=121';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=123';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=123';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=123';
+    import { mountScratchCard } from './js/scratchCard.js?v=123';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=123';
+    import { createBlowDetector } from './js/blowDetector.js?v=123';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=121';
+    } from './js/musicBox.js?v=123';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=121';
+    } from './js/cardAuth.js?v=123';
 
     const qs = new URLSearchParams(location.search);
     const isPreviewMode = qs.get('preview') === '1';
@@ -1337,6 +1374,7 @@
       age: '24',
       candleMode: 'number',
       birthdayDate: defaultBday,
+      birthDate: '',
       deliveryMode: 'manual',
       letterSpeedMs: getSavedLetterSpeedMs(),
       voucherText: '凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！',
@@ -1901,6 +1939,7 @@
         sign: state.sign,
         age: state.age,
         birthdayDate: state.birthdayDate,
+        birthDate: state.birthDate || state.birthdayDate,
         cakeSnapshotUrl: cakeSnap,
         ticketIdentity
       });
@@ -2020,6 +2059,7 @@
 
       const shortName = String(state.toLine || '你').replace(/^致\s*/, '').replace(/^亲爱的/, '').trim() || '你';
       document.getElementById('p1Headline').textContent = `距离${shortName}的生日零点`;
+      if (typeof updateCountdown === 'function') updateCountdown();
 
       document.getElementById('p2TitleSlot').innerHTML = renderTitleStyleHtml(state.titleStyle, state.title, state.age);
       document.getElementById('p2ToLine').textContent = state.toLine;
@@ -2058,10 +2098,28 @@
     const serverNow = isPreviewMode ? Date.now() : await getVerifiedNowMs();
     const clockOffset = serverNow - Date.now();
     let prevClock = { d: '', h: '', m: '', s: '' };
+    let prevCountdownMode = '';
     const chapters = [...document.querySelectorAll('.chapter')];
 
-    function setFlipVal(cardId, numId, val, key) {
-      const s = pad2(val);
+    function parseYmd(str) {
+      const mt = String(str || '').trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+      if (!mt) return null;
+      return { y: Number(mt[1]), m: Number(mt[2]), d: Number(mt[3]) };
+    }
+
+    function getBeijingYmd(ms) {
+      const bj = new Date(ms + 8 * 3600 * 1000);
+      return { y: bj.getUTCFullYear(), m: bj.getUTCMonth() + 1, d: bj.getUTCDate() };
+    }
+
+    function getSolarMidnightForYear(year, month, day) {
+      const isLeap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+      const safeDay = (month === 2 && day === 29 && !isLeap) ? 28 : day;
+      return Date.parse(`${year}-${pad2(month)}-${pad2(safeDay)}T00:00:00+08:00`);
+    }
+
+    function setFlipVal(cardId, numId, val, key, rawText = false) {
+      const s = rawText ? String(val) : pad2(val);
       if (prevClock[key] !== s) {
         prevClock[key] = s;
         document.getElementById(numId).textContent = s;
@@ -2073,21 +2131,89 @@
     }
 
     function updateCountdown() {
-      const targetMs = getSolarMidnightBeijingMs(state.birthdayDate);
       const nowMs = Date.now() + clockOffset;
-      const diff = targetMs ? Math.max(0, targetMs - nowMs) : 0;
+      const nowBj = getBeijingYmd(nowMs);
+      const parsed = parseYmd(state.birthdayDate);
+      const shortName = String(state.toLine || '你').replace(/^致\s*/, '').replace(/^亲爱的/, '').trim() || '你';
+
+      const grid = document.getElementById('flipGrid');
+      const kicker = document.getElementById('p1Kicker');
+      const headline = document.getElementById('p1Headline');
+      const badge = document.getElementById('p1TodayBadge');
+      const sub = document.getElementById('p1Sub');
+      const cue = document.getElementById('p1ScrollCue');
+      cue.style.display = 'block';
+
+      const isTodayBirthday = Boolean(parsed && nowBj.m === parsed.m && nowBj.d === parsed.d);
+
+      if (isTodayBirthday) {
+        if (prevCountdownMode !== 'today') {
+          prevCountdownMode = 'today';
+          prevClock = { d: '', h: '', m: '', s: '' };
+          grid.classList.add('is-bday-today');
+          document.getElementById('lblD').textContent = 'HAPPY';
+          document.getElementById('lblH').textContent = 'BIRTH';
+          document.getElementById('lblM').textContent = 'DAY';
+          document.getElementById('lblS').textContent = 'TODAY';
+          setFlipVal('fcD', 'cdDays', '生', 'd', true);
+          setFlipVal('fcH', 'cdHours', '日', 'h', true);
+          setFlipVal('fcM', 'cdMins', '快', 'm', true);
+          setFlipVal('fcS', 'cdSecs', '乐', 's', true);
+        }
+        kicker.textContent = 'CHAPTER I · TODAY IS YOUR DAY';
+        headline.textContent = `今天，就是属于${shortName}的生日`;
+        badge.textContent = `🎂 主角时刻生效中 · 阳历 ${parsed.m}月${parsed.d}日 生日快乐 ✨`;
+        badge.classList.add('show');
+        sub.textContent = '今天你最大 · 全世界的温柔与偏爱，都在此刻为你亮起';
+        cue.textContent = '向下滑动 · 拆开今天的专属惊喜 ↓';
+        return;
+      }
+
+      // Not birthday day: compute exact future target (never 00:00:00:00, never "time elapsed"!)
+      let targetMs = getSolarMidnightBeijingMs(state.birthdayDate);
+      let isNextYearCycle = false;
+      if (!targetMs || targetMs <= nowMs) {
+        if (parsed) {
+          let nextMs = getSolarMidnightForYear(nowBj.y, parsed.m, parsed.d);
+          if (nextMs <= nowMs) {
+            nextMs = getSolarMidnightForYear(nowBj.y + 1, parsed.m, parsed.d);
+            isNextYearCycle = true;
+          }
+          targetMs = nextMs;
+        } else {
+          targetMs = nowMs + 86400000;
+        }
+      }
+
+      if (prevCountdownMode !== 'countdown') {
+        prevCountdownMode = 'countdown';
+        prevClock = { d: '', h: '', m: '', s: '' };
+        grid.classList.remove('is-bday-today');
+        document.getElementById('lblD').textContent = 'DAYS';
+        document.getElementById('lblH').textContent = 'HRS';
+        document.getElementById('lblM').textContent = 'MIN';
+        document.getElementById('lblS').textContent = 'SEC';
+        badge.classList.remove('show');
+      }
+
+      const diff = Math.max(1000, targetMs - nowMs);
       const secTotal = Math.floor(diff / 1000);
       setFlipVal('fcD', 'cdDays', Math.floor(secTotal / 86400), 'd');
       setFlipVal('fcH', 'cdHours', Math.floor((secTotal % 86400) / 3600), 'h');
       setFlipVal('fcM', 'cdMins', Math.floor((secTotal % 3600) / 60), 'm');
       setFlipVal('fcS', 'cdSecs', secTotal % 60, 's');
 
-      const cue = document.getElementById('p1ScrollCue');
-      const sub = document.getElementById('p1Sub');
-      cue.style.display = 'block';
-      sub.textContent = diff > 0
-        ? `阳历生日 ${state.birthdayDate} · 每一秒都在靠近属于你的时刻`
-        : `✦ 阳历生日时刻已至 · 向下滑开启你的专属纪念长卷`;
+      if (isNextYearCycle && parsed) {
+        kicker.textContent = 'CHAPTER I · NEXT CHAPTER';
+        headline.textContent = `距离${shortName}下一岁生日零点`;
+        sub.textContent = `阳历 ${parsed.m}月${parsed.d}日 · 愿新一岁的每一天，都像生日一样闪耀`;
+        cue.textContent = '向下滑动 · 重温专属纪念长卷 ↓';
+      } else {
+        kicker.textContent = 'CHAPTER I · BIRTHDAY COUNTDOWN';
+        headline.textContent = `距离${shortName}的生日零点`;
+        sub.textContent = `阳历生日 ${state.birthdayDate} · 每一秒都在靠近属于你的时刻`;
+        cue.textContent = '向下滑动 · 开启长卷 ↓';
+      }
     }
 
     let currentPage = 1;

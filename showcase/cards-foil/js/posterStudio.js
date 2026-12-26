@@ -183,7 +183,7 @@ export async function renderCollectiblePoster(canvas, data = {}) {
   const ctx = canvas.getContext('2d');
 
   const theme = getScrollTheme(data.theme || 'obsidian');
-  const zodiac = getZodiacFromDate(data.birthdayDate);
+  const zodiac = getZodiacFromDate(data.birthDate || data.birthdayDate);
   const ticketId = data.ticketIdentity || generateUniqueTicketIdentity(data);
   const serialNo = ticketId.serialNo;
   const verifyCode = ticketId.verifyCode;

@@ -537,7 +537,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=121" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=123" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -672,28 +672,29 @@
 
         <div class="row-2">
           <div class="field">
-            <label>寿星阳历生日（自动同步倒计时）</label>
+            <label>本次庆生日期（阳历 · 倒计时与零点邮件）</label>
             <input type="date" id="inDate" class="nums" />
           </div>
+          <div class="field">
+            <label>出生当天阳历生日（精准计算星座）</label>
+            <input type="date" id="inBirthDate" class="nums" />
+          </div>
+        </div>
+        <div id="zodiacLiveHint" style="font-size:11.5px;color:#8A6830;background:#FBF7EE;border:1px solid #E9DEC8;border-radius:10px;padding:7px 11px;margin:-2px 0 10px;line-height:1.5;">✦ 正在按出生当天阳历计算星座…</div>
+        <div class="row-2">
           <div class="field">
             <label>寿星年龄（3D 数字蜡烛）</label>
             <input type="number" id="inAge" value="24" min="1" max="99" class="nums" />
           </div>
-        </div>
-        <div class="row-2">
           <div class="field">
             <label>收礼人称呼</label>
             <input type="text" id="inTo" value="致 亲爱的林初夏" maxlength="24" />
           </div>
-          <div class="field">
-            <label>主标题文字</label>
-            <input type="text" id="inTitle" value="Happy Birthday" maxlength="26" />
-          </div>
         </div>
         <div class="row-2">
           <div class="field">
-            <label>开篇寄语</label>
-            <input type="text" id="inSubtitle" value="愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。" maxlength="48" />
+            <label>主标题文字</label>
+            <input type="text" id="inTitle" value="Happy Birthday" maxlength="26" />
           </div>
           <div class="field">
             <label>蜡烛样式</label>
@@ -702,6 +703,10 @@
               <option value="classic">法式 5 支细长生日蜡烛</option>
             </select>
           </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>开篇寄语</label>
+          <input type="text" id="inSubtitle" value="愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。" maxlength="48" />
         </div>
 
         <div class="field" style="margin-top:6px;">
@@ -960,22 +965,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=121';
-    import { SCROLL_THEMES, TITLE_STYLES } from './js/scrollThemes.js?v=121';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=121';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=123';
+    import { SCROLL_THEMES, TITLE_STYLES, getZodiacFromDate } from './js/scrollThemes.js?v=123';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=123';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail
-    } from './js/cardAuth.js?v=121';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=121';
+    } from './js/cardAuth.js?v=123';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=123';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=121';
+    } from './js/feedbackStore.js?v=123';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -989,6 +994,7 @@
     const pad2 = n => String(n).padStart(2, '0');
     const defaultBday = `${tomorrow.getFullYear()}-${pad2(tomorrow.getMonth() + 1)}-${pad2(tomorrow.getDate())}`;
     document.getElementById('inDate').value = defaultBday;
+    document.getElementById('inBirthDate').value = '';
 
     const state = {
       cakeId: 'c01_black_forest',
@@ -1003,6 +1009,7 @@
       age: '24',
       candleMode: 'number',
       birthdayDate: defaultBday,
+      birthDate: '',
       deliveryMode: 'manual',
       letterSpeedMs: getSavedLetterSpeedMs(),
       voucherText: document.getElementById('inVoucher').value,
@@ -1388,6 +1395,18 @@
     });
     renderPhotoEditors();
 
+    function updateZodiacHint() {
+      const el = document.getElementById('zodiacLiveHint');
+      if (!el) return;
+      const effDate = state.birthDate || state.birthdayDate;
+      const z = getZodiacFromDate(effDate);
+      if (state.birthDate) {
+        el.textContent = `✦ 已按出生当天阳历（${state.birthDate}）精准识别：${z.cn} · ${z.latin}（阳历 ${z.range}）`;
+      } else {
+        el.textContent = `✦ 当前按庆生阳历（${effDate || '--'}）识别：${z.cn} · ${z.latin}（阳历 ${z.range}）· 若按农历过生日，请在右侧填写「出生当天阳历生日」`;
+      }
+    }
+
     // ---- Text / Date / Voucher / Poster Bindings ----
     const bindVal = (id, key, jumpPage) => {
       document.getElementById(id).addEventListener('input', (e) => {
@@ -1396,6 +1415,10 @@
         if (key === 'birthdayDate') {
           const digits = state.birthdayDate.replace(/-/g, '').slice(4, 8) || '1223';
           state.editionNo = `NO.${new Date().getFullYear()}-${digits}-${String(Date.now()).slice(-4)}`;
+          updateZodiacHint();
+        }
+        if (key === 'birthDate') {
+          updateZodiacHint();
         }
         pushPreview();
       });
@@ -1407,6 +1430,8 @@
       }
     };
     bindVal('inDate', 'birthdayDate', 1);
+    bindVal('inBirthDate', 'birthDate', 9);
+    updateZodiacHint();
     bindVal('inAge', 'age', 7);
     bindVal('inTo', 'toLine', 2);
     bindVal('inTitle', 'title', 2);
@@ -1787,6 +1812,8 @@
     function hydrateFormFromState(loadedState, shortId, emailLocked = false) {
       Object.assign(state, loadedState);
       document.getElementById('inDate').value = state.birthdayDate || defaultBday;
+      document.getElementById('inBirthDate').value = state.birthDate || '';
+      updateZodiacHint();
       document.getElementById('inAge').value = state.age || '24';
       document.getElementById('inTo').value = state.toLine || '';
       document.getElementById('inTitle').value = state.title || 'Happy Birthday';

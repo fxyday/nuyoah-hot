@@ -32,18 +32,55 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(31, W / H, 0.1, 30);
 
-  const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: true,
-    premultipliedAlpha: false,
-    preserveDrawingBuffer: true,
-    powerPreference: 'high-performance'
-  });
+  let renderer = null;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      premultipliedAlpha: false,
+      preserveDrawingBuffer: true
+    });
+  } catch (_) {
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true });
+    } catch (__) {
+      renderer = null;
+    }
+  }
+
+  // Graceful 2D fallback if browser (e.g. Edge with GPU disabled) blocks WebGL context
+  if (!renderer) {
+    let lit2d = state.initialLit;
+    const render2d = () => {
+      const cakeObj = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];
+      const imgSrc = `./renders/${cakeObj.id}.png`;
+      container.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;">
+        <img src="${imgSrc}" alt="${cakeObj.name || '3D蛋糕'}" style="max-width:86%;max-height:86%;object-fit:contain;filter:${lit2d ? 'drop-shadow(0 0 22px rgba(240,185,84,0.45))' : 'none'};" />
+      </div>`;
+    };
+    render2d();
+    return {
+      setDarkMode(d) { state.isDark = Boolean(d); },
+      setCake(id) { state.cakeId = id || 'c01_black_forest'; render2d(); },
+      setCandles(opts = {}) { if (opts.age) state.age = String(opts.age); if (opts.mode) state.candleMode = opts.mode; },
+      lightCandles() { lit2d = true; render2d(); callbacks.onLight?.(); },
+      relightCandles() { lit2d = true; render2d(); },
+      extinguishCandles() { lit2d = false; render2d(); callbacks.onBlowOut?.(); },
+      setBlowLevel() {},
+      burstConfetti() {},
+      isLit() { return lit2d; },
+      setPaused() {},
+      snapshotDataUrl() {
+        const cakeObj = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];
+        return `./renders/${cakeObj.id}.png`;
+      }
+    };
+  }
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.25));
   renderer.setSize(W, H);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = state.isDark ? 1.10 : 1.04;
 

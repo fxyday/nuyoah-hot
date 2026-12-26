@@ -6,6 +6,23 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
+  <script>
+    (function () {
+      var VER = '129';
+      window.__APP_VER__ = VER;
+      if (location.protocol === 'file:') return;
+      fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.v || String(d.v) === VER) return;
+          var k = '__bday_card_reloaded_' + d.v;
+          try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (_) {}
+          var u = new URL(location.href);
+          u.searchParams.set('_v', d.v);
+          location.replace(u.toString());
+        }).catch(function () {});
+    })();
+  </script>
   <title>Happy Birthday · 专属 9 页高定生日纪念长卷</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131110' stroke='%23E4BF76' stroke-width='2.5'/%3E%3Cpath d='M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z' fill='%23E4BF76'/%3E%3C/svg%3E" />
   <style>
@@ -1367,21 +1384,21 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=128';
-    import { mountCakeStage3D } from './js/cakeStage3d.js?v=128';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=128';
-    import { mountScratchCard } from './js/scratchCard.js?v=128';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=128';
-    import { createBlowDetector } from './js/blowDetector.js?v=128';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=129';
+    import { mountCakeStage3D } from './js/cakeStage3d.js?v=129';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=129';
+    import { mountScratchCard } from './js/scratchCard.js?v=129';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=129';
+    import { createBlowDetector } from './js/blowDetector.js?v=129';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=128';
+    } from './js/musicBox.js?v=129';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=128';
+    } from './js/cardAuth.js?v=129';
 
     (async () => {
     const qs = new URLSearchParams(location.search);

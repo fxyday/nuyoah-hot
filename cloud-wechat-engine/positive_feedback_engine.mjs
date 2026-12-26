@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 /**
- * CRAFT v22.5 Automated Positive-Feedback & Root-Cause Attribution Engine
- * Runs 100% in GitHub Actions Cloud (or locally) BEFORE daily 5-video generation.
+ * CRAFT V25 Per-Video Conversion Positive-Feedback & Winning-Gene Extraction Engine
+ * Strictly evaluates EVERY SINGLE VIDEO's own conversion funnel:
+ *   Plays -> Like-Rate (播赞转化率) / Share-Rate (播转转化率) / Recommend-Rate (播推转化率)
+ *         -> Comment-Rate (播评转化率) / Full-Play-Rate (完播率) / Avg-Watch-Sec
  *
- * Compares Actual vs Expected Plays / Like-Rate / Completion-Rate / Comments / Shares,
- * diagnoses whether shortfall is COPY/EMPATHY vs VISUAL/COVER/HOOK vs PACING,
- * automatically evolves track & visual weights for today's 5 videos,
- * and publishes a clear Daily Positive-Feedback Report to:
- *   - wechat-reviews.json (live workbench card)
- *   - wechat-learning-log.json (timeline log)
- *   - reviews/YYYY-MM-DD_daily_review.md (full Markdown report)
- *   - cloud-wechat-engine/strategy_state.json (machine-readable feedback loop!)
+ * Extracts the creator's OWN proven high-play, high-like-conversion, high-comment, and high-share genes
+ * AND flags low-conversion pitfalls (e.g. literary slow openings that drop viewers before 15s Drop 1),
+ * outputting directly to:
+ *   - reviews/YYYY-MM-DD_daily_review.md
+ *   - wechat-reviews.json
+ *   - wechat-learning-log.json
+ *   - cloud-wechat-engine/strategy_state.json
  */
 import fs from 'fs';
 import path from 'path';
@@ -19,7 +20,6 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const FEEDBACK_PATH = path.join(ROOT, 'wechat-feedback.json');
-const CHANNELS_PATH = path.join(ROOT, 'wechat-channels.json');
 const REVIEWS_PATH = path.join(ROOT, 'wechat-reviews.json');
 const LEARNING_PATH = path.join(ROOT, 'wechat-learning-log.json');
 const STATE_PATH = path.join(__dirname, 'strategy_state.json');
@@ -34,13 +34,12 @@ function getChinaDateTimeStr(d = new Date()) {
   return cst.toISOString().replace('T', ' ').slice(0, 19);
 }
 
-// Classify any post into one of our 4 core tracks by semantic keywords
 function classifyTrack(text = '') {
   const s = String(text);
-  if (/伴侣|情侣|吵架|冷战|爱一个人|婚姻|亲密|对象|旧账|恋爱|原谅|撒娇|委屈吐槽|热恋|安全感|异地|前任|结婚|老公|老婆/.test(s)) {
+  if (/伴侣|情侣|吵架|冷战|爱一个人|婚姻|亲密|对象|旧账|恋爱|原谅|撒娇|委屈吐槽|热恋|安全感|异地|前任|结婚|晚霞|敷衍/.test(s)) {
     return 'couple_deep';
   }
-  if (/失眠|凌晨|焦虑|职场|老板|加班|汇报|工位|内耗|压力|休息日|精力|拖延|KPI|裁员|崩|熬夜|情绪电量/.test(s)) {
+  if (/失眠|凌晨|焦虑|职场|老板|加班|汇报|工位|内耗|压力|休息日|精力|拖延|KPI|熬夜|情绪电量/.test(s)) {
     return 'work_anxiety';
   }
   if (/INFJ|INFP|MBTI|高敏|讨好|边界|独处|自耗|完美|原生家庭|课题分离|自我和解|孤独|敏感/.test(s)) {
@@ -50,34 +49,45 @@ function classifyTrack(text = '') {
 }
 
 const TRACK_LABELS = {
-  couple_deep: '情侣亲密深层痛点',
-  work_anxiety: '职场压力与焦虑反杀',
-  self_inner_peace: '高敏人格与自我和解',
-  social_judo: '社交博弈与人性破局',
+  couple_deep: '情侣亲密真实台词痛点',
+  work_anxiety: '高压失眠与反常识自救',
+  self_inner_peace: '高敏人格与深度自我解剖',
+  social_judo: '反直觉人性博弈/利益钩子',
 };
 
-// Stage-calibrated KPI expectations (scales automatically as fan count grows!)
+function detectContentGenes(desc = '') {
+  const s = String(desc);
+  const genes = [];
+  if (/「[^」]{2,18}」/.test(s)) genes.push('真实原话台词刺入');
+  if (/\d+%|两倍|三百字|凌晨三点|十倍|六秒|三秒|八次|一瞬间|五分钟/.test(s)) genes.push('具象数字/场景锚点');
+  if (/到底该|还是|为什么|你会怎么|哪一个/.test(s)) genes.push('两难选择/互动提问');
+  if (/实验|定律|效应|教授|博士|哈佛|麻省理工|林肯|弗洛姆|戈特曼|卡尼曼|阿德勒|弗兰克尔/.test(s)) genes.push('权威实验/大师背书');
+  if (/反过来|其实|解药|狠招|破局|废选项|抽屉热信/.test(s)) genes.push('反常识破局神招');
+  if (/晚霞|温柔|岁月|平淡|风吹/.test(s) && !/吵架|失眠|两倍|废选项|死刑/.test(s)) genes.push('偏文艺慢热风险');
+  return genes;
+}
+
 function getExpectedKPIs(fansCount) {
   if (fansCount < 300) {
     return {
       tier: '冷启动冲500粉期',
       expectedPlays: 800,
-      breakoutPlays: 1500,
-      expectedLikeRate: 4.5,   // %
-      expectedFullPlay: 18.0,  // %
-      expectedShareRecRate: 2.2, // %
-      expectedComments: 3,
+      breakoutPlays: 1400,
+      expectedLikeRate: 4.5,
+      expectedShareRate: 1.5,
+      expectedCommentRate: 0.25,
+      expectedFullPlay: 18.0,
     };
   }
   if (fansCount < 1000) {
     return {
       tier: '爬坡冲千粉期',
       expectedPlays: 1800,
-      breakoutPlays: 5000,
+      breakoutPlays: 4500,
       expectedLikeRate: 5.0,
+      expectedShareRate: 1.8,
+      expectedCommentRate: 0.35,
       expectedFullPlay: 22.0,
-      expectedShareRecRate: 2.8,
-      expectedComments: 8,
     };
   }
   return {
@@ -85,92 +95,90 @@ function getExpectedKPIs(fansCount) {
     expectedPlays: 5000,
     breakoutPlays: 15000,
     expectedLikeRate: 5.5,
+    expectedShareRate: 2.0,
+    expectedCommentRate: 0.40,
     expectedFullPlay: 25.0,
-    expectedShareRecRate: 3.2,
-    expectedComments: 20,
   };
 }
 
-// Root-cause classifier: distinguishes COPY/EMPATHY vs COVER/VISUAL/HOOK vs PACING!
-function diagnosePost(post, exp) {
+function analyzeSinglePost(post, exp) {
   const plays = Number(post.plays || 0);
   const likes = Number(post.likes || 0);
   const shares = Number(post.shares || 0);
   const recs = Number(post.recommends || 0);
   const comments = Number(post.comments || 0);
-  const likeRate = plays > 0 ? (likes * 100) / plays : 0;
-  const shareRecRate = plays > 0 ? ((shares + recs) * 100) / plays : 0;
-  const fullPlayPct = (Number(post.fullPlayRate || 0) <= 1 ? Number(post.fullPlayRate || 0) * 100 : Number(post.fullPlayRate || 0));
+  const durationSec = Number(post.durationSec || 0);
   const avgSec = Number(post.avgPlayTimeSec || 0);
+  const fullPlayPct = Number((Number(post.fullPlayRate || 0) <= 1 ? Number(post.fullPlayRate || 0) * 100 : Number(post.fullPlayRate || 0)).toFixed(1));
 
-  const playsRatio = plays / exp.expectedPlays;
-  const likeOk = likeRate >= exp.expectedLikeRate;
-  const fpOk = fullPlayPct >= exp.expectedFullPlay;
+  const likeRate = plays > 0 ? Number(((likes * 100) / plays).toFixed(2)) : 0;
+  const shareRate = plays > 0 ? Number(((shares * 100) / plays).toFixed(2)) : 0;
+  const recRate = plays > 0 ? Number(((recs * 100) / plays).toFixed(2)) : 0;
+  const commentRate = plays > 0 ? Number(((comments * 100) / plays).toFixed(2)) : 0;
+  const engageRate = Number((likeRate + shareRate + recRate + commentRate).toFixed(2));
+  const genes = detectContentGenes(post.desc || post.title || '');
 
-  let verdict = 'NORMAL';
-  let rootCauseType = 'balanced'; // 'win' | 'visual_cover' | 'copy_empathy' | 'pacing' | 'both'
-  let rootCauseLabel = '平稳达标';
-  let diagnosis = '';
-  let improvement = '';
+  // Per-video conversion grade & exact cause
+  let grade = 'B · 平稳';
+  let rootCauseType = 'balanced';
+  let causeSummary = '';
+  let learningTakeaway = '';
 
-  if (plays >= exp.expectedPlays && likeRate >= exp.expectedLikeRate) {
-    verdict = plays >= exp.breakoutPlays ? 'SUPER_WIN' : 'WIN';
+  if (plays >= exp.breakoutPlays && (likeRate >= 3.0 || fullPlayPct >= 25)) {
+    grade = 'S · 破圈高播标杆';
     rootCauseType = 'win';
-    rootCauseLabel = verdict === 'SUPER_WIN' ? '🔥 超级爆款（双超预期）' : '✅ 达标胜出';
-    diagnosis = `播放(${plays}/${exp.expectedPlays})与点赞率(${likeRate.toFixed(2)}%/${exp.expectedLikeRate}%)双双超标，转发推荐率${shareRecRate.toFixed(2)}%，情绪共鸣与视觉留存协同发力。`;
-    improvement = '锁定该赛道与钩子结构为正反馈样板，明日自动加权放大同类深层痛点！';
-  } else if (plays >= exp.breakoutPlays && likeRate >= exp.expectedLikeRate * 0.72) {
-    verdict = 'WIN';
+    causeSummary = `单条播放 ${plays}（预期 ${(plays / exp.expectedPlays).toFixed(1)}×），完播 ${fullPlayPct}%（均看 ${avgSec.toFixed(1)}s），赞转比 ${likeRate}%赞 / ${shareRate}%转。核心胜因：前 3 秒零门槛强冲突直击痛点或反直觉利益钩子。`;
+    learningTakeaway = `复用其开场强冲突结构（${genes.join(' + ') || '直白强钩子'}），并在 Drop 1/Drop 2 叠加更扎心原话拉高点赞转化！`;
+  } else if (likeRate >= exp.expectedLikeRate && (shareRate >= exp.expectedShareRate || comments >= 4)) {
+    grade = 'S · 高赞高互动转化王';
     rootCauseType = 'win';
-    rootCauseLabel = '🔥 破圈大爆款（播量远超预期）';
-    diagnosis = `播放量冲到 ${plays}（达预期 ${(plays / exp.expectedPlays).toFixed(1)} 倍！完播 ${fullPlayPct.toFixed(1)}% · 转发 ${shares} 次），仅点赞率(${likeRate.toFixed(2)}%)略低于 ${exp.expectedLikeRate}%，属于破圈流量盘。`;
-    improvement = '保留该类高破圈痛点与前3秒视觉张力，同时把尾幕 9.5 秒收尾金句写得更扎心，拉高破圈后的点赞转化！';
-  } else if (plays < exp.expectedPlays && likeRate >= exp.expectedLikeRate * 0.88) {
-    verdict = 'MISS_VISUAL';
+    causeSummary = `播赞转化率高达 ${likeRate}%（${likes}赞/${plays}播），转发率 ${shareRate}%（${shares}转）、推荐 ${recs}、评论 ${comments}（${commentRate}%）。核心胜因：精准还原真实对话原话/两难情绪痛点，触发“转发给对象/评论自曝”冲动！`;
+    learningTakeaway = `将其「${genes.join(' + ')}」高赞高评基因嫁接到 V25 48秒毫秒强卡点视觉上，把播放量冲破 3000+！`;
+  } else if (likeRate >= exp.expectedLikeRate && plays < exp.expectedPlays) {
+    grade = 'A · 高赞转化但曝光受阻';
     rootCauseType = 'visual_cover';
-    rootCauseLabel = '🎨 封面/画面/前3秒钩子偏弱（内容好但流量卡住）';
-    diagnosis = `点赞率高达 ${likeRate.toFixed(2)}%（已达标！说明看完的人非常共情），但播放量仅 ${plays}（低于预期 ${exp.expectedPlays}），完播 ${fullPlayPct.toFixed(1)}%。根因不在文案深度，而在封面冲击力、短标题点击率或前 3 秒视觉强张力不够抓人。`;
-    improvement = '次日自动拉高封面冷暖反差与主字号、强化 S01–S02 10×巨物压迫开场，并用更扎心的人情味短标题提 CTR！';
-  } else if (plays >= exp.expectedPlays * 0.75 && likeRate < exp.expectedLikeRate) {
-    verdict = 'MISS_COPY';
+    causeSummary = `播赞率高达 ${likeRate}%（看完的人极度认可），但单条播放仅 ${plays}，完播 ${fullPlayPct}%。根因：封面冲击力或前 3 秒第一画面不够抓眼球，卡在初级流量池。`;
+    learningTakeaway = `保留该高共鸣内核，把前 3 秒改成巨物/数字强反差开场 + 严肃高对比双封面抢点击！`;
+  } else if (plays >= exp.expectedPlays && likeRate < exp.expectedLikeRate) {
+    grade = 'B+ · 有播放但赞评转化偏低';
     rootCauseType = 'copy_empathy';
-    rootCauseLabel = '✍️ 文案内核/共情反转偏浅（有曝光但赞评低）';
-    diagnosis = `系统给了 ${plays} 次曝光，但点赞率仅 ${likeRate.toFixed(2)}%（预期 ${exp.expectedLikeRate}%）、评论 ${comments} 条、推荐 ${recs} 次。说明封面/前3秒把人吸引进来了，但中后段文案流于表面科普、缺少“天呐太绝了”的心理反转或收尾仓促，没激起点赞和评论欲。`;
-    improvement = '次日强制深挖亲密/职场真实窒息痛点，强化 Drop 1 颠覆真相 + 心理柔道狠招 + 9.5 秒对称收尾与自曝评论钩子！';
-  } else if (!fpOk && fullPlayPct > 0 && fullPlayPct < 12.5) {
-    verdict = 'MISS_PACING';
+    causeSummary = `拿到 ${plays} 次播放（完播 ${fullPlayPct}%、均看 ${avgSec.toFixed(1)}s），但播赞转化仅 ${likeRate}%（低于 ${exp.expectedLikeRate}% 线），评论 ${comments} 条。根因：中后段偏理性分析，缺少让人“破防想点赞/想转给对象”的一击必杀原话或两难讨论钩子。`;
+    learningTakeaway = `保持此高完播视觉与节奏，给中段加 1 句全网血压飙升的真实台词 + 尾幕加 1 句无对错情感两难讨论！`;
+  } else if (avgSec > 0 && avgSec < 13.0 && durationSec >= 35) {
+    grade = 'C · 前15秒过早流失（未撑到Drop 1）';
     rootCauseType = 'pacing';
-    rootCauseLabel = '⚡ 画面节奏与卡点留存不足（中途划走）';
-    diagnosis = `完播率仅 ${fullPlayPct.toFixed(1)}%（平均仅看 ${avgSec.toFixed(1)}s），未撑到 33.7s 最高核爆峰就划走，拖累了系统二次推流。`;
-    improvement = '加强 0–15s 提琴铺垫期每 1.8s 镜头巨变与 15.22s Drop 1 120ms 极黑断拍冲击，锁死中段留存！';
+    causeSummary = `单条仅 ${plays} 播、${likes} 赞（播赞率 ${likeRate}%），平均观看仅 ${avgSec.toFixed(1)}s / ${durationSec}s（完播 ${fullPlayPct}%）——观众根本没撑到 14.98s 第一波重鼓爆发就划走了！根因：开头场景偏文艺/温和（如晚霞/平淡铺垫），前 5 秒缺乏“立刻被戳穿或立刻受损失”的强危机感。`;
+    learningTakeaway = `严禁文艺慢热开场！前 3 秒必须用「扎心真实原话 / 具象数字反差 / 两难吵架现场」一秒锁住手指！`;
   } else {
-    verdict = 'MISS_BOTH';
+    grade = 'C · 播放与转化双弱';
     rootCauseType = 'both';
-    rootCauseLabel = '⚠️ 选题共鸣与画面冲击双低（需换赛道+换视觉）';
-    diagnosis = `播放(${plays}/${exp.expectedPlays})、点赞率(${likeRate.toFixed(2)}%/${exp.expectedLikeRate}%)与完播(${fullPlayPct.toFixed(1)}%)均未达预期，属于“冷门泛科普”或视觉张力平淡双短板。`;
-    improvement = '自动调低该类泛题材权重，改用已验证高共鸣的「情侣亲密/职场焦虑」深层选题 + 高对比暗黑电影视觉！';
+    causeSummary = `播放 ${plays}、点赞 ${likes}（${likeRate}%）、完播 ${fullPlayPct}% 均偏低，题材痛点不够尖锐或画面节奏偏平。`;
+    learningTakeaway = `淘汰泛科普/温和说教题材，全面向已验证的高赞高评亲密冲突与反常识博弈靠拢。`;
   }
 
   return {
-    title: (post.desc || post.title || '未命名作品').replace(/\s+/g, ' ').slice(0, 42),
+    objectId: post.objectId || '',
+    title: (post.desc || post.title || '未命名作品').replace(/\s+/g, ' ').slice(0, 44),
     createTimeStr: post.createTimeStr || '',
     track: classifyTrack(post.desc || post.title || ''),
+    durationSec,
     plays,
-    expectedPlays: exp.expectedPlays,
-    playsGapPct: Math.round((playsRatio - 1) * 100),
     likes,
-    likeRate: Number(likeRate.toFixed(2)),
-    expectedLikeRate: exp.expectedLikeRate,
+    likeRate,
     shares,
+    shareRate,
     recommends: recs,
+    recRate,
     comments,
-    fullPlayPct: Number(fullPlayPct.toFixed(1)),
+    commentRate,
+    engageRate,
+    fullPlayPct,
     avgPlayTimeSec: Number(avgSec.toFixed(1)),
-    verdict,
+    genes,
+    grade,
     rootCauseType,
-    rootCauseLabel,
-    diagnosis,
-    improvement,
+    causeSummary,
+    learningTakeaway,
   };
 }
 
@@ -180,244 +188,182 @@ export function runPositiveFeedbackReview(dateArg) {
   fs.mkdirSync(REVIEWS_DIR, { recursive: true });
 
   const fb = fs.existsSync(FEEDBACK_PATH) ? JSON.parse(fs.readFileSync(FEEDBACK_PATH, 'utf-8')) : {};
-  const overview = fb.accountOverview || {
-    nickname: '阿禾成长录.',
-    fansCount: 166,
-    totalPosts: 0,
-    totalPlays: 0,
-    totalLikes: 0,
-    totalRecommends: 0,
-    totalShares: 0,
-    totalComments: 0,
-  };
-  const exp = getExpectedKPIs(overview.fansCount || 166);
+  const overview = fb.accountOverview || { nickname: '阿禾成长录.', fansCount: 177, totalPosts: 0, totalPlays: 0, totalLikes: 0 };
+  const exp = getExpectedKPIs(overview.fansCount || 177);
 
-  // Merge allLivePosts + any manually updated metrics in fb.metrics
   const livePosts = Array.isArray(fb.allLivePosts) ? fb.allLivePosts : [];
-  // Focus attribution on recent 14 published posts (recent 2 weeks reflect current account trajectory)
-  const recentRaw = livePosts.slice(0, 14);
-  const analyzed = recentRaw.map(p => diagnosePost(p, exp));
+  // Analyze ALL recent 18 published posts individually!
+  const recent18 = livePosts.slice(0, 18).map((p) => analyzeSinglePost(p, exp));
 
-  // Aggregate by track to compute scientific positive-feedback weights!
-  const trackStats = {};
-  for (const k of Object.keys(TRACK_LABELS)) {
-    trackStats[k] = { count: 0, plays: 0, likes: 0, shares: 0, recs: 0, comments: 0, fpSum: 0 };
-  }
-  for (const a of analyzed) {
-    const st = trackStats[a.track];
-    st.count++;
-    st.plays += a.plays;
-    st.likes += a.likes;
-    st.shares += Number(a.shares || 0);
-    st.recs += Number(a.recommends || 0);
-    st.comments += Number(a.comments || 0);
-    st.fpSum += a.fullPlayPct;
-  }
+  // Build individual-video champion rankings (NOT blurry totals!)
+  const topByPlays = [...recent18].sort((a, b) => b.plays - a.plays).slice(0, 5);
+  const topByLikeRate = [...recent18].filter((p) => p.plays >= 300).sort((a, b) => b.likeRate - a.likeRate).slice(0, 5);
+  const topByShareRate = [...recent18].filter((p) => p.plays >= 300).sort((a, b) => b.shareRate - a.shareRate).slice(0, 5);
+  const topByComments = [...recent18].sort((a, b) => b.comments - a.comments || b.commentRate - a.commentRate).slice(0, 5);
+  const topByFullPlay = [...recent18].filter((p) => p.plays >= 300).sort((a, b) => b.fullPlayPct - a.fullPlayPct).slice(0, 5);
+  const lowConversion = [...recent18].filter((p) => p.likeRate < 2.0 || (p.durationSec >= 35 && p.avgPlayTimeSec < 13)).slice(0, 5);
 
-  // Count root-cause frequencies across recent posts
   const causeCounts = { win: 0, visual_cover: 0, copy_empathy: 0, pacing: 0, both: 0 };
-  for (const a of analyzed) causeCounts[a.rootCauseType] = (causeCounts[a.rootCauseType] || 0) + 1;
+  for (const p of recent18) causeCounts[p.rootCauseType] = (causeCounts[p.rootCauseType] || 0) + 1;
 
-  // Compute evolved positive-feedback track scores & daily 5-video slot allocation!
-  // Base prior favors proven couple_deep + work_anxiety while keeping 1 slot for high-potential exploration
-  const trackPerf = Object.entries(trackStats).map(([track, st]) => {
-    const avgPlays = st.count ? st.plays / st.count : 650;
-    const avgLikeRate = st.plays ? (st.likes * 100) / st.plays : 4.0;
-    const avgShareRec = st.plays ? ((st.shares + st.recs) * 100) / st.plays : 1.5;
-    const avgFp = st.count ? st.fpSum / st.count : 14.0;
-    // Composite performance index (normalized around 100)
-    const score = Number((
-      (avgPlays / exp.expectedPlays) * 40 +
-      (avgLikeRate / exp.expectedLikeRate) * 35 +
-      (avgShareRec / exp.expectedShareRecRate) * 15 +
-      (avgFp / exp.expectedFullPlay) * 10
-    ).toFixed(1));
-    return {
-      track,
-      label: TRACK_LABELS[track],
-      count: st.count,
-      avgPlays: Math.round(avgPlays),
-      avgLikeRate: Number(avgLikeRate.toFixed(2)),
-      avgShareRec: Number(avgShareRec.toFixed(2)),
-      avgFullPlay: Number(avgFp.toFixed(1)),
-      score,
-    };
-  }).sort((a, b) => b.score - a.score);
-
-  // Allocate 5 daily slots dynamically based on positive feedback!
-  // Top 1 track gets 2 slots, Top 2 gets 2 slots (or if couple_deep & work_anxiety lead -> 2+2+1), ensuring diversity + exploitation!
-  const dailySlots = [
-    trackPerf[0].track,
-    trackPerf[0].track,
-    trackPerf[1].track,
-    trackPerf[1].track,
-    trackPerf[2].count === 0 || trackPerf[2].score >= trackPerf[3].score ? trackPerf[2].track : trackPerf[3].track,
+  // Distill actionable creator-owned winning formulas directly from these per-video champions!
+  const winningGenes = [
+    `【高完播 + 高播放基因（学习《${topByFullPlay[0]?.title.slice(0, 18) || '诱饵逼选'}》完播 ${topByFullPlay[0]?.fullPlayPct || 0}% / ${topByFullPlay[0]?.plays || 0}播 & 《${topByPlays[0]?.title.slice(0, 18) || '爱的艺术'}》${topByPlays[0]?.plays || 0}播）】前 3 秒必须丢出「零门槛利益/数字冲突 或 终极安全感灵魂之问」，绝不能用“看晚霞”这种文艺温和画面开场，必须把观众死死留过 14.98s Drop 1！`,
+    `【高播赞转化基因（学习《${topByLikeRate[0]?.title.slice(0, 18) || 'INFJ'}》播赞率 ${topByLikeRate[0]?.likeRate || 0}% & 《${topByLikeRate[1]?.title.slice(0, 18) || '爱的八次约会'}》播赞率 ${topByLikeRate[1]?.likeRate || 0}%）】直接把生活里最让人憋屈/血压飙升的「真实对话原话」甩上屏（如“行行行全是我的错”“我早就说过你肯定忘”），一秒替观众说出藏在心底的委屈！`,
+    `【高转发转化基因（学习《${topByShareRate[0]?.title.slice(0, 18) || '爱的八次约会'}》转发率 ${topByShareRate[0]?.shareRate || 0}% / ${topByShareRate[0]?.shares || 0}转）】一定要拍“另一半经常犯的盲区 + 一句立刻好使的反杀化解金句”，让看完的人产生「马上转给对象看，让他长长记性」的社交转发冲动！`,
+    `【高评论转化基因（学习《${topByComments[0]?.title.slice(0, 18) || '林肯抽屉热信法'}》${topByComments[0]?.comments || 0}条评论 / 评论率 ${topByComments[0]?.commentRate || 0}%）】核心冲突做成「亲密/人际真实两难选择」（如吵架时该当场说清还是闭嘴冷静 / 付出多的一方该不该主动提需求）+ 历史/心理学大师反常识解药，尾幕和置顶评论自然勾出观众站队自曝！`,
+    `【低转化红牌预警（反思《${lowConversion[0]?.title.slice(0, 18) || '情绪接球'}》仅 ${lowConversion[0]?.plays || 0}播 / 播赞 ${lowConversion[0]?.likeRate || 0}% / 均看 ${lowConversion[0]?.avgPlayTimeSec || 0}s）】48 秒长视频如果前 3 秒不够狠、前 11 秒还没抛出血压飙升的冲突或悬念，观众会在 Drop 1 前直接划走，必须从第 0.05s 就把强冲突数字/扎心原话打满屏幕！`,
   ];
 
-  // Auto-tune engine directives based on dominant shortfall root-cause
-  const visualBoost = causeCounts.visual_cover >= 2 || causeCounts.pacing >= 2;
-  const copyBoost = causeCounts.copy_empathy >= 2 || causeCounts.both >= 2;
-
-  const winners = analyzed.filter(a => a.rootCauseType === 'win').sort((a, b) => b.plays - a.plays);
-  const visualShortfalls = analyzed.filter(a => a.rootCauseType === 'visual_cover');
-  const copyShortfalls = analyzed.filter(a => a.rootCauseType === 'copy_empathy' || a.rootCauseType === 'both');
-
-  const actionItems = [];
-  actionItems.push(
-    `【赛道正反馈加权】近 14 条实测「${trackPerf[0].label}」(均播 ${trackPerf[0].avgPlays} · 赞率 ${trackPerf[0].avgLikeRate}%) 与「${trackPerf[1].label}」(均播 ${trackPerf[1].avgPlays} · 赞率 ${trackPerf[1].avgLikeRate}%) 综合得分领先，今日 5 条云端产能自动按「2条${trackPerf[0].label} + 2条${trackPerf[1].label} + 1条${TRACK_LABELS[dailySlots[4]]}」精准配比！`
-  );
-  if (visualShortfalls.length > 0) {
-    actionItems.push(
-      `【画面/封面归因优化】检测到 ${visualShortfalls.length} 条“高赞低播”作品（如《${visualShortfalls[0].title.slice(0, 18)}…》赞率 ${visualShortfalls[0].likeRate}% 但仅 ${visualShortfalls[0].plays} 播），证明内容过硬但封面/前3秒卡点未抢到点击 → 今日引擎已自动开启「高反差封面强化 + S01 10×巨物压迫放大」！`
-    );
+  // Track ranking based on per-video conversion power
+  const trackMap = {};
+  for (const k of Object.keys(TRACK_LABELS)) trackMap[k] = { count: 0, plays: 0, likes: 0, shares: 0, recs: 0, comments: 0, fpSum: 0 };
+  for (const p of recent18) {
+    const t = trackMap[p.track];
+    t.count++; t.plays += p.plays; t.likes += p.likes; t.shares += p.shares; t.recs += p.recommends; t.comments += p.comments; t.fpSum += p.fullPlayPct;
   }
-  if (copyShortfalls.length > 0) {
-    actionItems.push(
-      `【文案深度归因优化】检测到 ${copyShortfalls.length} 条“有播低赞”作品（如《${copyShortfalls[0].title.slice(0, 18)}…》${copyShortfalls[0].plays} 播但赞率仅 ${copyShortfalls[0].likeRate}%），根因是文案偏表面科普 → 今日 5 条全量启用 5 步心理柔道反转 + 9.5 秒完整对称收尾 + 零“为什么”人情味短标题！`
-    );
-  }
-  actionItems.push(
-    `【5 宇宙零雷同保障】今日 5 条视频强制分配 5 套完全独立的视觉宇宙（A巨钟高管 / B窗格卷帘地铁 / C天平雷云剧场 / D雾山镜墙日出 / E聊天金库铁笼），跨片重复率 <10%，全部锁死 Chaikovsky #2 (33.0s+) 48.00s 实测毫秒重鼓！`
-  );
+  const trackPerf = Object.entries(trackMap).map(([track, st]) => {
+    const avgPlays = st.count ? Math.round(st.plays / st.count) : 0;
+    const avgLikeRate = st.plays ? Number(((st.likes * 100) / st.plays).toFixed(2)) : 0;
+    const avgShareRec = st.plays ? Number((((st.shares + st.recs) * 100) / st.plays).toFixed(2)) : 0;
+    const avgCommentRate = st.plays ? Number(((st.comments * 100) / st.plays).toFixed(2)) : 0;
+    const avgFullPlay = st.count ? Number((st.fpSum / st.count).toFixed(1)) : 0;
+    const score = Number((
+      (avgPlays / exp.expectedPlays) * 30 +
+      (avgLikeRate / exp.expectedLikeRate) * 35 +
+      (avgShareRec / 2.2) * 15 +
+      (avgCommentRate / exp.expectedCommentRate) * 10 +
+      (avgFullPlay / exp.expectedFullPlay) * 10
+    ).toFixed(1));
+    return { track, label: TRACK_LABELS[track], count: st.count, avgPlays, avgLikeRate, avgShareRec, avgCommentRate, avgFullPlay, score };
+  }).sort((a, b) => b.score - a.score);
+
+  const dailySlots = [trackPerf[0].track, trackPerf[0].track, trackPerf[1].track, trackPerf[1].track, trackPerf[2].track];
 
   const strategyState = {
     updatedAt: nowStr,
     date: today,
+    reviewMode: 'PER_VIDEO_CONVERSION_V25',
     accountOverview: overview,
     expectedKPIs: exp,
     dailySlots,
     trackPerformance: trackPerf,
     causeCounts,
-    engineDirectives: {
-      visualContrastBoost: visualBoost ? 1.18 : 1.05,
-      openingScaleShockBoost: visualBoost ? 1.15 : 1.0,
-      copyEmpathyStrict5Step: true,
-      banMechanicalWhyInTitle: true,
-      enforceComplete95sFinale: true,
-      prioritizeCoupleAndAnxiety: copyBoost || true,
+    champions: {
+      topByPlays: topByPlays.slice(0, 3),
+      topByLikeRate: topByLikeRate.slice(0, 3),
+      topByShareRate: topByShareRate.slice(0, 3),
+      topByComments: topByComments.slice(0, 3),
+      topByFullPlay: topByFullPlay.slice(0, 3),
+      lowConversion: lowConversion.slice(0, 3),
     },
-    actionItems,
+    winningGenes,
+    engineDirectives: {
+      mandatoryFirst3SecShockQuoteOrNumber: true,
+      banSlowLiteraryOpening: true,
+      injectRealCoupleDialogueQuote: true,
+      injectTwoSidedDilemmaForComments: true,
+      strictV25_63Beat10msSync: true,
+    },
+    actionItems: winningGenes,
   };
   fs.writeFileSync(STATE_PATH, JSON.stringify(strategyState, null, 2), 'utf-8');
 
-  // Build crisp Expected-vs-Actual summary text & full Markdown Daily Positive-Feedback Report
-  const avgRecentPlays = analyzed.length ? Math.round(analyzed.reduce((s, x) => s + x.plays, 0) / analyzed.length) : 0;
-  const avgRecentLikeRate = analyzed.length
-    ? Number(((analyzed.reduce((s, x) => s + x.likes, 0) * 100) / Math.max(1, analyzed.reduce((s, x) => s + x.plays, 0))).toFixed(2))
-    : 0;
-  const avgRecentFp = analyzed.length
-    ? Number((analyzed.reduce((s, x) => s + x.fullPlayPct, 0) / analyzed.length).toFixed(1))
-    : 0;
-
   const summaryText =
-    `【${today} 云端正反馈自动复盘 · ${exp.tier}】账号粉丝 ${overview.fansCount}/1000（累计播放 ${overview.totalPlays} · 总赞 ${overview.totalLikes} · 总评论 ${overview.totalComments}）。\n` +
-    `近 14 条实测 vs 预期：均播 ${avgRecentPlays}（预期 ${exp.expectedPlays}）｜平均点赞率 ${avgRecentLikeRate}%（预期 ${exp.expectedLikeRate}%）｜平均完播 ${avgRecentFp}%（预期 ${exp.expectedFullPlay}%）。\n` +
-    `根因分布：🔥双超爆款 ${causeCounts.win} 条 ｜ 🎨封面/画面问题 ${causeCounts.visual_cover} 条 ｜ ✍️文案深度/共情问题 ${causeCounts.copy_empathy} 条 ｜ ⚡节奏完播 ${causeCounts.pacing} 条 ｜ ⚠️双低 ${causeCounts.both} 条。\n` +
-    `正反馈执行：今日 5 条已按数据自动加权产出「2条${trackPerf[0].label} + 2条${trackPerf[1].label} + 1条${TRACK_LABELS[dailySlots[4]]}」，并自动注入画面高对比与 5 步反杀文案基因！`;
+    `【${today} 逐条视频转化率深度复盘 · 粉丝 ${overview.fansCount}】不再看模糊大盘，直接按每条视频的「播放 → 点赞/转发/评论/完播转化率」拆解自有爆款基因：\n` +
+    `🏆 播赞转化王：《${topByLikeRate[0]?.title.slice(0, 16)}…》${topByLikeRate[0]?.likeRate}%（${topByLikeRate[0]?.likes}赞/${topByLikeRate[0]?.plays}播）｜《${topByLikeRate[1]?.title.slice(0, 16)}…》${topByLikeRate[1]?.likeRate}%（${topByLikeRate[1]?.likes}赞/${topByLikeRate[1]?.plays}播）\n` +
+    `💬 评论转化王：《${topByComments[0]?.title.slice(0, 16)}…》${topByComments[0]?.comments}评（评论率 ${topByComments[0]?.commentRate}% · 播赞 ${topByComments[0]?.likeRate}%）\n` +
+    `🚀 完播/播放王：《${topByFullPlay[0]?.title.slice(0, 16)}…》完播 ${topByFullPlay[0]?.fullPlayPct}%（${topByFullPlay[0]?.plays}播）｜《${topByPlays[0]?.title.slice(0, 16)}…》${topByPlays[0]?.plays}播（${topByPlays[0]?.likes}赞 · ${topByPlays[0]?.shares}转）\n` +
+    `⚠️ 必改避坑：《${lowConversion[0]?.title.slice(0, 16)}…》仅 ${lowConversion[0]?.plays}播 / 播赞 ${lowConversion[0]?.likeRate}% / 均看 ${lowConversion[0]?.avgPlayTimeSec}s（前11秒没撑到Drop 1就划走，严禁文艺慢热开场！）`;
 
-  // Write human-readable Markdown report into reviews/YYYY-MM-DD_daily_review.md
   const mdLines = [
-    `# 📊 微信视频号每日云端正反馈复盘报告（${today}）`,
+    `# 🎯 微信视频号「逐条视频转化率」深度复盘报告（${today}）`,
     '',
-    `> 生成时间：${nowStr}（北京时间）｜账号：**${overview.nickname}**｜当前阶段：**${exp.tier}**（粉丝 \`${overview.fansCount} / 1000\`）`,
+    `> 更新时间：${nowStr}（北京时间）｜账号：**${overview.nickname}**｜粉丝：**\`${overview.fansCount}\`**｜总作品：\`${overview.totalPosts}\` 条`,
+    '> **复盘铁律**：不看糊涂整体总数，**逐条解剖每条视频的「播放量 → 点赞率 / 转发率 / 推荐率 / 评论率 / 完播率」**，直接学习自己账号里跑出来的高播、高赞、高评基因并强制注入下一批新视频！',
     '',
-    '## 一、预期目标 vs 实际表现总对照',
+    '## 一、近 18 条视频「单条播放 × 播赞/播转/播评/完播」全明细表',
     '',
-    '| 核心指标 | 当前阶段预期线 | 近 14 条实际均值 | 达成状态 | 归因方向 |',
-    '| :--- | :---: | :---: | :---: | :--- |',
-    `| **单条播放量** | \`${exp.expectedPlays}\`（爆款 \`${exp.breakoutPlays}\`） | **\`${avgRecentPlays}\`** | ${avgRecentPlays >= exp.expectedPlays ? '✅ 达标' : '🔺 待突破'} | ${avgRecentPlays >= exp.expectedPlays ? '推荐池正常放大' : '重点拉升封面 CTR 与前 3 秒视觉冲击'} |`,
-    `| **点赞率** | \`${exp.expectedLikeRate}%\` | **\`${avgRecentLikeRate}%\`** | ${avgRecentLikeRate >= exp.expectedLikeRate ? '✅ 达标' : '🔺 偏弱'} | ${avgRecentLikeRate >= exp.expectedLikeRate ? '情绪共鸣强' : '加深 5 步心理柔道反转与痛点深度'} |`,
-    `| **完播率** | \`${exp.expectedFullPlay}%\` | **\`${avgRecentFp}%\`** | ${avgRecentFp >= exp.expectedFullPlay ? '✅ 达标' : '🔺 偏弱'} | ${avgRecentFp >= exp.expectedFullPlay ? '节奏顺畅' : '强化 15.22s Drop1 与 33.70s 最高核爆峰卡点'} |`,
-    '',
-    '## 二、四大赛道正反馈得分榜（自动决定今日 5 条配比）',
-    '',
-    '| 排名 | 赛道 | 样本数 | 均播 | 平均点赞率 | 转发+推荐率 | 综合正反馈分 | 今日自动分配 |',
-    '| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |',
-    ...trackPerf.map((tp, idx) => {
-      const alloc = dailySlots.filter(s => s === tp.track).length;
-      return `| #${idx + 1} | **${tp.label}** | ${tp.count} | ${tp.avgPlays} | ${tp.avgLikeRate}% | ${tp.avgShareRec}% | **${tp.score}** | **${alloc} 条** |`;
-    }),
-    '',
-    '## 三、近期单条作品「预期 vs 实际」根因诊断表（区分文案问题 vs 画面/封面问题）',
-    '',
-    '| 发布时间 | 作品摘要 | 实际/预期播放 | 实际/预期赞率 | 完播 | 根因判定 | 自动改进对策 |',
-    '| :---: | :--- | :---: | :---: | :---: | :--- | :--- |',
-    ...analyzed.slice(0, 10).map(a =>
-      `| ${a.createTimeStr.slice(5, 16)} | ${a.title.slice(0, 22)}… | ${a.plays} / ${a.expectedPlays} | ${a.likeRate}% / ${a.expectedLikeRate}% | ${a.fullPlayPct}% | **${a.rootCauseLabel}** | ${a.improvement.slice(0, 34)}… |`
+    '| 发布时间 | 作品核心开头 | 播放 | 点赞 (播赞率) | 转发 (播转率) | 推荐 (播推率) | 评论 (播评率) | 完播 (均看/总长) | 单条评级 |',
+    '| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |',
+    ...recent18.map((p) =>
+      `| ${p.createTimeStr.slice(5, 16)} | ${p.title.slice(0, 22)}… | **${p.plays}** | ${p.likes} (**${p.likeRate}%**) | ${p.shares} (${p.shareRate}%) | ${p.recommends} (${p.recRate}%) | ${p.comments} (${p.commentRate}%) | ${p.fullPlayPct}% (${p.avgPlayTimeSec}s/${p.durationSec}s) | ${p.grade} |`
     ),
     '',
-    '## 四、今日 5 条云端自动进化执行策略',
+    '## 二、四维单条冠军拆解（为什么这些视频能高播、高赞、高评论？）',
     '',
-    ...actionItems.map((it, i) => `${i + 1}. ${it}`),
+    '### 1. 🔥 播赞转化率 Top 5（谁最戳心、看完最想点赞）',
+    ...topByLikeRate.map((p, i) => `${i + 1}. **《${p.title.slice(0, 26)}…》** — **播赞率 ${p.likeRate}%**（${p.likes}赞 / ${p.plays}播 · 转发 ${p.shares} · 评论 ${p.comments}）｜基因：\`${p.genes.join(' + ') || '情绪直击'}\``),
+    '',
+    '### 2. 💬 评论转化率 Top 5（谁最能勾起观众讨论与自曝）',
+    ...topByComments.map((p, i) => `${i + 1}. **《${p.title.slice(0, 26)}…》** — **${p.comments} 条评论（评论率 ${p.commentRate}%）**｜${p.plays}播 / ${p.likes}赞(${p.likeRate}%)｜基因：\`${p.genes.join(' + ') || '两难共鸣'}\``),
+    '',
+    '### 3. 🚀 播放量 & 完播率 Top 5（谁最能冲破冷启动流量池）',
+    ...topByPlays.map((p, i) => `${i + 1}. **《${p.title.slice(0, 26)}…》** — **${p.plays} 播放**｜完播 ${p.fullPlayPct}%（均看 ${p.avgPlayTimeSec}s/${p.durationSec}s）｜${p.likes}赞(${p.likeRate}%) / ${p.shares}转`),
+    '',
+    '### 4. ⚠️ 低转化红牌剖析（必须立刻止损的避坑样本）',
+    ...lowConversion.map((p, i) => `${i + 1}. **《${p.title.slice(0, 26)}…》** — 仅 ${p.plays}播 / ${p.likes}赞(**${p.likeRate}%**) / 完播 ${p.fullPlayPct}%（均看 ${p.avgPlayTimeSec}s/${p.durationSec}s）\n   - **病灶**：${p.causeSummary}\n   - **整改**：${p.learningTakeaway}`),
+    '',
+    '## 三、从你自有爆款提炼出的 5 条「下批新视频强制植入基因」',
+    '',
+    ...winningGenes.map((g, i) => `${i + 1}. ${g}`),
     '',
   ];
-  const mdPath = path.join(REVIEWS_DIR, `${today}_daily_review.md`);
-  fs.writeFileSync(mdPath, mdLines.join('\n'), 'utf-8');
+  fs.writeFileSync(path.join(REVIEWS_DIR, `${today}_daily_review.md`), mdLines.join('\n'), 'utf-8');
 
-  // Update wechat-reviews.json so frontend displays rich Expected-vs-Actual + Root-Cause Diagnosis!
   const revDoc = fs.existsSync(REVIEWS_PATH) ? JSON.parse(fs.readFileSync(REVIEWS_PATH, 'utf-8')) : { reviews: [] };
   revDoc.updatedAt = nowStr;
   revDoc.nextDayStrategy = {
     updatedAt: nowStr,
+    reviewMode: 'PER_VIDEO_CONVERSION_V25',
     summary: summaryText,
-    actionItems,
+    actionItems: winningGenes,
     expectedKPIs: exp,
-    actualKPIs: { avgPlays: avgRecentPlays, avgLikeRate: avgRecentLikeRate, avgFullPlay: avgRecentFp },
     causeCounts,
     trackPerformance: trackPerf,
-    dailySlots: dailySlots.map(s => TRACK_LABELS[s]),
-    postDiagnostics: analyzed.slice(0, 10),
+    champions: strategyState.champions,
+    dailySlots: dailySlots.map((s) => TRACK_LABELS[s]),
+    postDiagnostics: recent18,
     reportFile: `reviews/${today}_daily_review.md`,
   };
-  const todayRevEntry = {
+  const todayEntry = {
     date: today,
     reviewedAt: nowStr,
-    publishedCount: analyzed.length,
-    recordedCount: analyzed.length,
+    publishedCount: recent18.length,
+    recordedCount: recent18.length,
     totalPlays: overview.totalPlays || 0,
-    avgPlays: avgRecentPlays,
     totalLikes: overview.totalLikes || 0,
     totalShares: overview.totalShares || 0,
     totalComments: overview.totalComments || 0,
-    anomalies: [
-      ...visualShortfalls.slice(0, 2).map(v => `🎨 封面/前3秒卡点待强化：《${v.title.slice(0, 16)}…》赞率${v.likeRate}%但仅${v.plays}播`),
-      ...copyShortfalls.slice(0, 2).map(v => `✍️ 文案共情深度待加深：《${v.title.slice(0, 16)}…》${v.plays}播但赞率仅${v.likeRate}%`),
-    ],
     summary: summaryText,
-    postDiagnostics: analyzed.slice(0, 8),
+    winningGenes,
+    postDiagnostics: recent18,
   };
-  revDoc.reviews = [todayRevEntry, ...(revDoc.reviews || []).filter(r => r.date !== today)].slice(0, 30);
+  revDoc.reviews = [todayEntry, ...(revDoc.reviews || []).filter((r) => r.date !== today)].slice(0, 30);
   fs.writeFileSync(REVIEWS_PATH, JSON.stringify(revDoc, null, 2), 'utf-8');
 
-  // Append clean entry to wechat-learning-log.json
   const learnDoc = fs.existsSync(LEARNING_PATH) ? JSON.parse(fs.readFileSync(LEARNING_PATH, 'utf-8')) : { entries: [] };
   learnDoc.updatedAt = nowStr;
-  const learnId = `cloud_positive_feedback_${today.replace(/-/g, '')}`;
+  const learnId = `per_video_conversion_review_${today.replace(/-/g, '')}`;
   const learnEntry = {
     id: learnId,
     date: today,
     time: nowStr.slice(11, 16),
     type: 'metrics',
-    tag: `云端正反馈复盘 · 粉丝 ${overview.fansCount}`,
-    title: `${today} 预期vs实际归因：均播 ${avgRecentPlays}/${exp.expectedPlays} · 赞率 ${avgRecentLikeRate}%/${exp.expectedLikeRate}% · 爆款${causeCounts.win} / 画面${causeCounts.visual_cover} / 文案${causeCounts.copy_empathy}`,
+    tag: `逐条转化率深度复盘 · 粉丝 ${overview.fansCount}`,
+    title: `${today} 逐条播赞/评/完播拆解：播赞王 ${topByLikeRate[0]?.likeRate}% · 评论王 ${topByComments[0]?.comments}评 · 完播王 ${topByFullPlay[0]?.fullPlayPct}%`,
     sourceUrl: `reviews/${today}_daily_review.md`,
     summary: summaryText,
-    craftPoints: actionItems,
+    craftPoints: winningGenes,
     appliedVideos: [],
   };
-  learnDoc.entries = [learnEntry, ...(learnDoc.entries || []).filter(e => e.id !== learnId)].slice(0, 60);
+  learnDoc.entries = [learnEntry, ...(learnDoc.entries || []).filter((e) => e.id !== learnId)].slice(0, 60);
   fs.writeFileSync(LEARNING_PATH, JSON.stringify(learnDoc, null, 2), 'utf-8');
 
-  // If running in GitHub Actions, also write report to Step Summary!
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, mdLines.join('\n') + '\n', 'utf-8');
-  }
-
-  console.log(`POSITIVE_FEEDBACK_OK (${today}): slots=[${dailySlots.join(', ')}] | win=${causeCounts.win} visual=${causeCounts.visual_cover} copy=${causeCounts.copy_empathy}`);
+  console.log(`PER_VIDEO_FEEDBACK_OK (${today}): analyzed=${recent18.length} | topLike=${topByLikeRate[0]?.likeRate}% | topComments=${topByComments[0]?.comments} | topFullPlay=${topByFullPlay[0]?.fullPlayPct}%`);
   return strategyState;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
-  const dateArg = process.argv[2];
-  runPositiveFeedbackReview(dateArg);
+  runPositiveFeedbackReview(process.argv[2]);
 }

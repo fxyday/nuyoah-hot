@@ -82,7 +82,7 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = state.isDark ? 1.12 : 1.24;
+  renderer.toneMappingExposure = state.isDark ? 1.10 : 1.09;
 
   container.innerHTML = '';
   container.appendChild(renderer.domElement);
@@ -91,7 +91,7 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   renderer.domElement.style.height = '100%';
   renderer.domElement.style.touchAction = 'pan-y';
 
-  // Dedicated dark & bright-daylight PMREM softbox reflections so light themes stay creamy & luminous!
+  // Balanced dark & soft-daylight PMREM reflections (keeps cream sculpted, never overexposed!)
   let darkEnvTex = null;
   let lightEnvTex = null;
   try {
@@ -99,26 +99,24 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
     const makeEnv = (bgHex, boxColors) => {
       const es = new THREE.Scene();
       es.background = new THREE.Color(bgHex);
-      const b1 = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ color: boxColors[0], side: THREE.DoubleSide }));
-      b1.position.set(-4.4, 5.2, 3.8); b1.lookAt(0, 0, 0); es.add(b1);
-      const b2 = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.6), new THREE.MeshBasicMaterial({ color: boxColors[1], side: THREE.DoubleSide }));
-      b2.position.set(4.6, 3.8, 2.6); b2.lookAt(0, 0, 0); es.add(b2);
-      const b3 = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 3.4), new THREE.MeshBasicMaterial({ color: boxColors[2], side: THREE.DoubleSide }));
-      b3.position.set(0, 4.6, 4.8); b3.lookAt(0, 0, 0); es.add(b3);
+      const b1 = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.2), new THREE.MeshBasicMaterial({ color: boxColors[0], side: THREE.DoubleSide }));
+      b1.position.set(-4.6, 5.0, 3.8); b1.lookAt(0, 0, 0); es.add(b1);
+      const b2 = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 3.2), new THREE.MeshBasicMaterial({ color: boxColors[1], side: THREE.DoubleSide }));
+      b2.position.set(4.8, 3.6, 2.2); b2.lookAt(0, 0, 0); es.add(b2);
       return pmrem.fromScene(es, 0.04).texture;
     };
-    darkEnvTex = makeEnv(0x231E1A, [0xFFF3DD, 0xFFE8C2, 0xFFF0D6]);
-    lightEnvTex = makeEnv(0xF6F2EA, [0xFFFFFF, 0xFFFBF2, 0xFFFFFF]);
+    darkEnvTex = makeEnv(0x231E1A, [0xFFF3DD, 0xFFE8C2]);
+    lightEnvTex = makeEnv(0xB8AFA2, [0xFFFBF2, 0xFFF2DC]);
     scene.environment = state.isDark ? darkEnvTex : lightEnvTex;
-    scene.environmentIntensity = state.isDark ? 0.54 : 0.78;
+    scene.environmentIntensity = state.isDark ? 0.54 : 0.52;
     pmrem.dispose();
   } catch (_) {}
 
   const hemi = new THREE.HemisphereLight(0xFFF6E8, 0x2C221A, 0.72);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xFFEBD0, 1.66);
-  keyLight.position.set(-3.2, 5.8, 3.8);
+  const keyLight = new THREE.DirectionalLight(0xFFEBD0, 1.60);
+  keyLight.position.set(-3.2, 5.6, 3.8);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.camera.near = 1;
@@ -130,16 +128,21 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   keyLight.shadow.bias = -0.0004;
   scene.add(keyLight);
 
-  const frontFill = new THREE.DirectionalLight(0xFFFBF4, 0.42);
-  frontFill.position.set(0.8, 2.3, 4.6);
+  const frontFill = new THREE.DirectionalLight(0xFFFBF4, 0.28);
+  frontFill.position.set(0.8, 2.2, 4.6);
   scene.add(frontFill);
 
-  const rimLight = new THREE.DirectionalLight(0xF5C980, 0.70);
-  rimLight.position.set(3.8, 3.2, -2.2);
+  // Dual symmetric outer-rim lights to cleanly illuminate the cake perimeter/border edge!
+  const rimLight = new THREE.DirectionalLight(0xFFF3DC, 0.72);
+  rimLight.position.set(4.2, 2.6, -2.6);
   scene.add(rimLight);
 
-  const candlePt = new THREE.PointLight(0xFFC973, 1.95, 6.2, 1.45);
-  candlePt.position.set(0, 1.62, 0.34);
+  const rimLightL = new THREE.DirectionalLight(0xFFF3DC, 0.45);
+  rimLightL.position.set(-4.2, 2.5, -2.4);
+  scene.add(rimLightL);
+
+  const candlePt = new THREE.PointLight(0xFFC46B, 1.85, 5.4, 1.65);
+  candlePt.position.set(0, 1.56, 0.24);
   scene.add(candlePt);
 
   // Pure shadow-only invisible floor -> ZERO pedestal, ZERO plate, ZERO paper card!
@@ -157,12 +160,13 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
     if (darkEnvTex && lightEnvTex) {
       scene.environment = state.isDark ? darkEnvTex : lightEnvTex;
     }
-    hemi.color.setHex(state.isDark ? 0xFFF2DA : 0xFFFFFF);
-    hemi.groundColor.setHex(state.isDark ? 0x2A2018 : 0xF5EFE6);
-    keyLight.color.setHex(state.isDark ? 0xFFE5B4 : 0xFFFDF8);
-    rimLight.color.setHex(state.isDark ? 0xF5C980 : 0xFFF4E0);
-    frontFill.color.setHex(state.isDark ? 0xFFEAD0 : 0xFFFFFF);
-    candlePt.color.setHex(state.isDark ? 0xFFBC60 : 0xFFD484);
+    hemi.color.setHex(state.isDark ? 0xFFF2DA : 0xFFFDF8);
+    hemi.groundColor.setHex(state.isDark ? 0x2A2018 : 0xDFD7CA);
+    keyLight.color.setHex(state.isDark ? 0xFFE5B4 : 0xFFF8EB);
+    rimLight.color.setHex(state.isDark ? 0xF5C980 : 0xFFFFFF);
+    rimLightL.color.setHex(state.isDark ? 0xF5C980 : 0xFFF8EC);
+    frontFill.color.setHex(state.isDark ? 0xFFEAD0 : 0xFFFDF8);
+    candlePt.color.setHex(state.isDark ? 0xFFBC60 : 0xFFCB75);
     shadowMat.opacity = state.isDark ? 0.44 : 0.0;
     syncLitBrightness(litGlowSmooth, 0);
   }
@@ -170,22 +174,24 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   function syncLitBrightness(litAmt, tSec) {
     const flicker = 0.95 + Math.sin(tSec * 9.5) * 0.05;
     if (state.isDark) {
-      renderer.toneMappingExposure = 1.10 + litAmt * 0.11;
-      hemi.intensity = 0.64 + litAmt * 0.14;
-      keyLight.intensity = 1.62 + litAmt * 0.24;
-      frontFill.intensity = 0.28 + litAmt * 0.16;
-      rimLight.intensity = 0.70 + litAmt * 0.12;
-      scene.environmentIntensity = 0.52 + litAmt * 0.10;
-      candlePt.intensity = 0.08 + litAmt * 2.15 * flicker;
+      renderer.toneMappingExposure = 1.09 + litAmt * 0.08;
+      hemi.intensity = 0.64 + litAmt * 0.10;
+      keyLight.intensity = 1.60 + litAmt * 0.18;
+      frontFill.intensity = 0.22 + litAmt * 0.10;
+      rimLight.intensity = 0.72 + litAmt * 0.16;
+      rimLightL.intensity = 0.44 + litAmt * 0.14;
+      scene.environmentIntensity = 0.52 + litAmt * 0.08;
+      candlePt.intensity = 0.08 + litAmt * 1.95 * flicker;
     } else {
-      // Bright airy daylight patisserie base + radiant warm lift when candles are lit!
-      renderer.toneMappingExposure = 1.24 + litAmt * 0.14;
-      hemi.intensity = 1.18 + litAmt * 0.20;
-      keyLight.intensity = 1.96 + litAmt * 0.28;
-      frontFill.intensity = 0.72 + litAmt * 0.22;
-      rimLight.intensity = 0.84 + litAmt * 0.18;
-      scene.environmentIntensity = 0.78 + litAmt * 0.16;
-      candlePt.intensity = 0.12 + litAmt * 2.45 * flicker;
+      // Gently brighter than original (1.09 -> 1.14 when lit) with crisp bright outer-rim edge contour!
+      renderer.toneMappingExposure = 1.09 + litAmt * 0.055;
+      hemi.intensity = 0.91 + litAmt * 0.08;
+      keyLight.intensity = 1.54 + litAmt * 0.14;
+      frontFill.intensity = 0.28 + litAmt * 0.09;
+      rimLight.intensity = 1.18 + litAmt * 0.22;
+      rimLightL.intensity = 1.04 + litAmt * 0.20;
+      scene.environmentIntensity = 0.52 + litAmt * 0.06;
+      candlePt.intensity = 0.08 + litAmt * 1.28 * flicker;
     }
   }
   applyLightingMode(state.isDark);

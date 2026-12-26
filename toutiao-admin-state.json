@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26 10:28:33",
+  "updatedAt": "2026-12-26 10:35:00",
   "today": "2026-12-26",
   "statsUpdatedAt": "2026-12-25 23:15:47",
   "healthUpdatedAt": "2026-12-21 23:13:42",
@@ -55278,8 +55278,8 @@
   ],
   "latestSelfCheck": {
     "date": "2026-12-26",
-    "checkedAt": "2026-12-26 10:10:46",
-    "phase": "boot_audit",
+    "checkedAt": "2026-12-26 10:35:00",
+    "phase": "cloud_morning",
     "score": 88,
     "overallStatus": "HEALTHY",
     "headline": "全链路 6 环运行健康（88分）· 今日已发 0 篇 · 0首发/0新违规 · 🟡 冷启动破冰爬坡中",
@@ -55299,25 +55299,25 @@
         "id": "harvest_supply",
         "title": "② 抓稿供给与源爆文热度",
         "status": "WARN",
-        "harvestRunsToday": 0,
-        "totalDraftsToday": 0,
-        "avgSourceReads": 0,
-        "ge10kPct": 0,
+        "harvestRunsToday": 1,
+        "totalDraftsToday": 2,
+        "avgSourceReads": 12270,
+        "ge10kPct": 50,
         "ge20kPct": 0,
         "needRefillAccounts": [
           {
             "accountId": "acc_4",
             "accountName": "周远聊天气",
             "publishedToday": 0,
-            "readyDraftsToday": 0,
-            "shortage": 10
+            "readyDraftsToday": 1,
+            "shortage": 9
           },
           {
             "accountId": "acc_3",
             "accountName": "悠小星随记",
             "publishedToday": 0,
-            "readyDraftsToday": 0,
-            "shortage": 10
+            "readyDraftsToday": 1,
+            "shortage": 9
           },
           {
             "accountId": "acc_5",
@@ -55347,18 +55347,18 @@
             "accountName": "周远聊天气",
             "targetDaily": 10,
             "publishedToday": 0,
-            "readyDraftsToday": 0,
-            "totalAvailable": 0,
-            "shortage": 10
+            "readyDraftsToday": 1,
+            "totalAvailable": 1,
+            "shortage": 9
           },
           {
             "accountId": "acc_3",
             "accountName": "悠小星随记",
             "targetDaily": 10,
             "publishedToday": 0,
-            "readyDraftsToday": 0,
-            "totalAvailable": 0,
-            "shortage": 10
+            "readyDraftsToday": 1,
+            "totalAvailable": 1,
+            "shortage": 9
           },
           {
             "accountId": "acc_5",
@@ -55557,7 +55557,7 @@
         "id": "vertical_learning",
         "title": "⑤ 账号赛道适配与闭环学习",
         "status": "OK",
-        "learningUpdatedAt": "2026-12-26 09:57:41",
+        "learningUpdatedAt": "2026-12-26 10:33:04",
         "accountPositioning": [
           {
             "accountId": "acc_4",
@@ -55664,7 +55664,7 @@
       {
         "id": "compliance_guard",
         "title": "⑥ 零违规与跨号防雷同",
-        "status": "OK",
+        "status": "FIXED",
         "zeroFirstPublishOk": true,
         "firstPubViolations": 0,
         "adMissingAccounts": [],
@@ -55673,8 +55673,33 @@
         "crossPublishedCollisionCount": 0,
         "crossPublishedCollisions": [],
         "crossDraftQuarantinedCount": 0,
-        "quarantinedCount": 0,
-        "quarantinedSamples": [],
+        "quarantinedCount": 4,
+        "quarantinedSamples": [
+          {
+            "id": "art_202612261031_acc_3_s3_c1_614336",
+            "accountId": "acc_3",
+            "title": "苦等66天首胜，15连败终结，本土悍将末节5记三分",
+            "reason": "跨赛道拦截：「悠小星随记」仅限[sports]，该稿实为[other/sports]"
+          },
+          {
+            "id": "art_202612261031_acc_3_s4_c1_678824",
+            "accountId": "acc_3",
+            "title": "布伦森32+7+5，文班41+13成赛后讨论焦点",
+            "reason": "跨赛道拦截：「悠小星随记」仅限[sports]，该稿实为[other/sports]"
+          },
+          {
+            "id": "art_202612261031_acc_3_s5_c1_559050",
+            "accountId": "acc_3",
+            "title": "葡体11分、阿森纳11分、维拉10分",
+            "reason": "跨赛道拦截：「悠小星随记」仅限[sports]，该稿实为[other/sports]"
+          },
+          {
+            "id": "art_202612261031_acc_3_s6_c1_332522",
+            "accountId": "acc_3",
+            "title": "中国篮协官宣新主帅，郭艾伦澄清当年被交易详情",
+            "reason": "命中敏感/红线词"
+          }
+        ],
         "complianceAccounts": [
           {
             "accountId": "acc_4",
@@ -55724,10 +55749,12 @@
         "link": 2,
         "severity": "MEDIUM",
         "account": "周远聊天气、悠小星随记、林小晴记天、弈思录、晴雨观象记",
-        "detail": "今日总供给不足 10 篇/号（缺口：周远聊天气缺10，悠小星随记缺10，林小晴记天缺10，弈思录缺10，晴雨观象记缺10），已标记自动补抓"
+        "detail": "今日总供给不足 10 篇/号（缺口：周远聊天气缺9，悠小星随记缺9，林小晴记天缺10，弈思录缺10，晴雨观象记缺10），已标记自动补抓"
       }
     ],
-    "autoFixesApplied": [],
+    "autoFixesApplied": [
+      "已自动隔离淘汰 4 篇违规/跨赛道/跨号雷同草稿（其中跨号雷同拦截 0 篇）"
+    ],
     "nextOptimizationActions": [
       "立即补抓缺口账号（周远聊天气、悠小星随记、林小晴记天、弈思录、晴雨观象记），优先锁定 ≥2万读个人号爆文"
     ]
@@ -58920,7 +58947,7 @@
   ],
   "latestPositiveFeedback": {
     "date": "2026-12-25",
-    "generatedAt": "2026-12-26 09:57:41",
+    "generatedAt": "2026-12-26 10:31:31",
     "matrixSummary": {
       "totalArticles": 33,
       "actualImpressions": 12832,
@@ -58993,7 +59020,7 @@
         },
         "topBottleneck": "POOL_OR_HEAT_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2026-12-26 09:57:41",
+          "updatedAt": "2026-12-26 10:31:31",
           "targetDate": "2026-12-25",
           "lockedVertical": "weather",
           "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -59056,17 +59083,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 105.99,
-              "meanSat": 35.9,
-              "whiteFrac": 0,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.48,
-              "w": 1020,
-              "h": 690,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 48244
           },
           {
@@ -59104,17 +59121,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 87.11,
-              "meanSat": 27.6,
-              "whiteFrac": 0.012,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.39,
-              "w": 548,
-              "h": 395,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 26614
           },
           {
@@ -59152,17 +59159,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 107.91,
-              "meanSat": 38.4,
-              "whiteFrac": 0.022,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.65,
-              "w": 1131,
-              "h": 685,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 35683
           },
           {
@@ -59200,17 +59197,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 120,
-              "meanSat": 108.2,
-              "whiteFrac": 0.035,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.83,
-              "w": 698,
-              "h": 381,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 50699
           }
         ]
@@ -59261,7 +59248,7 @@
         },
         "topBottleneck": "POOL_OR_HEAT_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2026-12-26 09:57:41",
+          "updatedAt": "2026-12-26 10:31:31",
           "targetDate": "2026-12-25",
           "lockedVertical": "sports",
           "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -59318,7 +59305,7 @@
             "verdictLabel": "🏆 超预期",
             "primaryCause": "NONE",
             "causeLabel": "🏆 爆款标杆（复制其基因）",
-            "causeDetail": "阅读 494（预期30）、CTR 10.68%（预期7.2%）、点赞 3（预期1）；优势：含强反差/悬念/冲突钩子 · 封面分96.74/饱和度26.8",
+            "causeDetail": "阅读 494（预期30）、CTR 10.68%（预期7.2%）、点赞 3（预期1）；优势：含强反差/悬念/冲突钩子",
             "nextFix": "下篇直接复用同结构标题（含强反差/悬念/冲突钩子）与同等级高饱和度封面",
             "copyAudit": {
               "issues": [
@@ -59330,17 +59317,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 96.74,
-              "meanSat": 26.8,
-              "whiteFrac": 0.003,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.72,
-              "w": 737,
-              "h": 429,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 6589
           },
           {
@@ -59366,7 +59343,7 @@
             "verdictLabel": "✅ 达标",
             "primaryCause": "NONE",
             "causeLabel": "✅ 达到预期目标",
-            "causeDetail": "阅读 38（预期30）、CTR 5.52%（预期7.2%）、点赞 1（预期1）；优势：黄金双行字数(23字) · 封面分116.82/饱和度51.7",
+            "causeDetail": "阅读 38（预期30）、CTR 5.52%（预期7.2%）、点赞 1（预期1）；优势：黄金双行字数(23字)",
             "nextFix": "下篇直接复用同结构标题（黄金双行字数(23字)）与同等级高饱和度封面",
             "copyAudit": {
               "issues": [
@@ -59379,17 +59356,7 @@
               ],
               "copyScore": 25
             },
-            "coverMeta": {
-              "score": 116.82,
-              "meanSat": 51.7,
-              "whiteFrac": 0.006,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.65,
-              "w": 1208,
-              "h": 731,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 6073
           },
           {
@@ -59427,17 +59394,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 94.8,
-              "meanSat": 28.2,
-              "whiteFrac": 0.019,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.56,
-              "w": 1066,
-              "h": 685,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 30642
           }
         ],
@@ -59477,17 +59434,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 94.8,
-              "meanSat": 28.2,
-              "whiteFrac": 0.019,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.56,
-              "w": 1066,
-              "h": 685,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 30642
           },
           {
@@ -59525,17 +59472,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 105.53,
-              "meanSat": 40,
-              "whiteFrac": 0.001,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.58,
-              "w": 1020,
-              "h": 646,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 5949
           },
           {
@@ -59573,17 +59510,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 120,
-              "meanSat": 67.5,
-              "whiteFrac": 0.035,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.66,
-              "w": 1184,
-              "h": 713,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 13324
           },
           {
@@ -59621,17 +59548,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 120,
-              "meanSat": 96.4,
-              "whiteFrac": 0,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.79,
-              "w": 871,
-              "h": 486,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 9401
           }
         ]
@@ -59682,7 +59599,7 @@
         },
         "topBottleneck": "COPY_TITLE_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2026-12-26 09:57:41",
+          "updatedAt": "2026-12-26 10:31:31",
           "targetDate": "2026-12-25",
           "lockedVertical": "weather",
           "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -59738,7 +59655,7 @@
             "verdictLabel": "🏆 超预期",
             "primaryCause": "NONE",
             "causeLabel": "🏆 爆款标杆（复制其基因）",
-            "causeDetail": "阅读 101（预期59）、CTR 7.34%（预期4.5%）、点赞 0（预期1）；优势：黄金双行字数(24字)+含具体数字锚点+含强反差/悬念/冲突钩子 · 封面分120/饱和度129.4",
+            "causeDetail": "阅读 101（预期59）、CTR 7.34%（预期4.5%）、点赞 0（预期1）；优势：黄金双行字数(24字)+含具体数字锚点+含强反差/悬念/冲突钩子",
             "nextFix": "下篇直接复用同结构标题（黄金双行字数(24字)+含具体数字锚点）与同等级高饱和度封面",
             "copyAudit": {
               "issues": [],
@@ -59749,17 +59666,7 @@
               ],
               "copyScore": 100
             },
-            "coverMeta": {
-              "score": 120,
-              "meanSat": 129.4,
-              "whiteFrac": 0.081,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.62,
-              "w": 1005,
-              "h": 621,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 6961
           },
           {
@@ -59785,7 +59692,7 @@
             "verdictLabel": "✅ 达标",
             "primaryCause": "NONE",
             "causeLabel": "✅ 达到预期目标",
-            "causeDetail": "阅读 68（预期59）、CTR 2.1%（预期4.5%）、点赞 1（预期1）；优势：黄金双行字数(21字)+含具体数字锚点+含强反差/悬念/冲突钩子 · 封面分68/饱和度144.2",
+            "causeDetail": "阅读 68（预期59）、CTR 2.1%（预期4.5%）、点赞 1（预期1）；优势：黄金双行字数(21字)+含具体数字锚点+含强反差/悬念/冲突钩子",
             "nextFix": "下篇直接复用同结构标题（黄金双行字数(21字)+含具体数字锚点）与同等级高饱和度封面",
             "copyAudit": {
               "issues": [],
@@ -59796,17 +59703,7 @@
               ],
               "copyScore": 100
             },
-            "coverMeta": {
-              "score": 68,
-              "meanSat": 144.2,
-              "whiteFrac": 0.041,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.09,
-              "w": 364,
-              "h": 333,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 5044
           },
           {
@@ -59843,17 +59740,7 @@
               ],
               "copyScore": 100
             },
-            "coverMeta": {
-              "score": 120,
-              "meanSat": 115.1,
-              "whiteFrac": 0,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.68,
-              "w": 721,
-              "h": 428,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 26059
           }
         ],
@@ -59892,17 +59779,7 @@
               ],
               "copyScore": 100
             },
-            "coverMeta": {
-              "score": 120,
-              "meanSat": 115.1,
-              "whiteFrac": 0,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.68,
-              "w": 721,
-              "h": 428,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 26059
           },
           {
@@ -59940,17 +59817,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 118.74,
-              "meanSat": 67.7,
-              "whiteFrac": 0.101,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.53,
-              "w": 680,
-              "h": 443,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 33301
           },
           {
@@ -59988,17 +59855,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 120,
-              "meanSat": 47,
-              "whiteFrac": 0.15,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.64,
-              "w": 858,
-              "h": 523,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 18352
           },
           {
@@ -60036,17 +59893,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 117.26,
-              "meanSat": 47.2,
-              "whiteFrac": 0.426,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.86,
-              "w": 1173,
-              "h": 629,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 9036
           }
         ]
@@ -60097,7 +59944,7 @@
         },
         "topBottleneck": "POOL_OR_HEAT_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2026-12-26 09:57:41",
+          "updatedAt": "2026-12-26 10:31:31",
           "targetDate": "2026-12-25",
           "lockedVertical": "auto",
           "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -60160,17 +60007,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 11.02,
-              "meanSat": 8.8,
-              "whiteFrac": 0.818,
-              "isWhiteTable": true,
-              "isPortrait": false,
-              "ratio": 1.5,
-              "w": 1055,
-              "h": 701,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 5543
           }
         ],
@@ -60210,17 +60047,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 11.02,
-              "meanSat": 8.8,
-              "whiteFrac": 0.818,
-              "isWhiteTable": true,
-              "isPortrait": false,
-              "ratio": 1.5,
-              "w": 1055,
-              "h": 701,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 5543
           },
           {
@@ -60258,17 +60085,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 104.09,
-              "meanSat": 33.2,
-              "whiteFrac": 0.414,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.76,
-              "w": 1207,
-              "h": 687,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 20444
           },
           {
@@ -60306,17 +60123,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 120,
-              "meanSat": 54.7,
-              "whiteFrac": 0.001,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.47,
-              "w": 1260,
-              "h": 858,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 54073
           },
           {
@@ -60354,17 +60161,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 101.9,
-              "meanSat": 31.1,
-              "whiteFrac": 0.027,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.55,
-              "w": 883,
-              "h": 571,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 408464
           }
         ]
@@ -60415,7 +60212,7 @@
         },
         "topBottleneck": "COPY_TITLE_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2026-12-26 09:57:41",
+          "updatedAt": "2026-12-26 10:31:31",
           "targetDate": "2026-12-25",
           "lockedVertical": "weather",
           "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -60478,17 +60275,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 120,
-              "meanSat": 144,
-              "whiteFrac": 0.03,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.47,
-              "w": 1132,
-              "h": 771,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 56784
           },
           {
@@ -60525,17 +60312,7 @@
               ],
               "copyScore": 100
             },
-            "coverMeta": {
-              "score": 105.1,
-              "meanSat": 35.7,
-              "whiteFrac": 0.035,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.46,
-              "w": 979,
-              "h": 669,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 38933
           }
         ],
@@ -60575,17 +60352,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 120,
-              "meanSat": 144,
-              "whiteFrac": 0.03,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.47,
-              "w": 1132,
-              "h": 771,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 56784
           },
           {
@@ -60622,17 +60389,7 @@
               ],
               "copyScore": 100
             },
-            "coverMeta": {
-              "score": 105.1,
-              "meanSat": 35.7,
-              "whiteFrac": 0.035,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.46,
-              "w": 979,
-              "h": 669,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 38933
           },
           {
@@ -60670,17 +60427,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 59.17,
-              "meanSat": 23.2,
-              "whiteFrac": 0,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 2.1,
-              "w": 1209,
-              "h": 576,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 13615
           }
         ]
@@ -60690,7 +60437,7 @@
   "positiveFeedbackHistory": [
     {
       "date": "2026-12-25",
-      "generatedAt": "2026-12-26 09:57:41",
+      "generatedAt": "2026-12-26 10:31:31",
       "matrixSummary": {
         "totalArticles": 33,
         "actualImpressions": 12832,
@@ -60763,7 +60510,7 @@
           },
           "topBottleneck": "POOL_OR_HEAT_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2026-12-26 09:57:41",
+            "updatedAt": "2026-12-26 10:31:31",
             "targetDate": "2026-12-25",
             "lockedVertical": "weather",
             "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -60826,17 +60573,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 105.99,
-                "meanSat": 35.9,
-                "whiteFrac": 0,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.48,
-                "w": 1020,
-                "h": 690,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 48244
             },
             {
@@ -60874,17 +60611,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 87.11,
-                "meanSat": 27.6,
-                "whiteFrac": 0.012,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.39,
-                "w": 548,
-                "h": 395,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 26614
             },
             {
@@ -60922,17 +60649,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 107.91,
-                "meanSat": 38.4,
-                "whiteFrac": 0.022,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.65,
-                "w": 1131,
-                "h": 685,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 35683
             },
             {
@@ -60970,17 +60687,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 120,
-                "meanSat": 108.2,
-                "whiteFrac": 0.035,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.83,
-                "w": 698,
-                "h": 381,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 50699
             }
           ]
@@ -61031,7 +60738,7 @@
           },
           "topBottleneck": "POOL_OR_HEAT_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2026-12-26 09:57:41",
+            "updatedAt": "2026-12-26 10:31:31",
             "targetDate": "2026-12-25",
             "lockedVertical": "sports",
             "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -61088,7 +60795,7 @@
               "verdictLabel": "🏆 超预期",
               "primaryCause": "NONE",
               "causeLabel": "🏆 爆款标杆（复制其基因）",
-              "causeDetail": "阅读 494（预期30）、CTR 10.68%（预期7.2%）、点赞 3（预期1）；优势：含强反差/悬念/冲突钩子 · 封面分96.74/饱和度26.8",
+              "causeDetail": "阅读 494（预期30）、CTR 10.68%（预期7.2%）、点赞 3（预期1）；优势：含强反差/悬念/冲突钩子",
               "nextFix": "下篇直接复用同结构标题（含强反差/悬念/冲突钩子）与同等级高饱和度封面",
               "copyAudit": {
                 "issues": [
@@ -61100,17 +60807,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 96.74,
-                "meanSat": 26.8,
-                "whiteFrac": 0.003,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.72,
-                "w": 737,
-                "h": 429,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 6589
             },
             {
@@ -61136,7 +60833,7 @@
               "verdictLabel": "✅ 达标",
               "primaryCause": "NONE",
               "causeLabel": "✅ 达到预期目标",
-              "causeDetail": "阅读 38（预期30）、CTR 5.52%（预期7.2%）、点赞 1（预期1）；优势：黄金双行字数(23字) · 封面分116.82/饱和度51.7",
+              "causeDetail": "阅读 38（预期30）、CTR 5.52%（预期7.2%）、点赞 1（预期1）；优势：黄金双行字数(23字)",
               "nextFix": "下篇直接复用同结构标题（黄金双行字数(23字)）与同等级高饱和度封面",
               "copyAudit": {
                 "issues": [
@@ -61149,17 +60846,7 @@
                 ],
                 "copyScore": 25
               },
-              "coverMeta": {
-                "score": 116.82,
-                "meanSat": 51.7,
-                "whiteFrac": 0.006,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.65,
-                "w": 1208,
-                "h": 731,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 6073
             },
             {
@@ -61197,17 +60884,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 94.8,
-                "meanSat": 28.2,
-                "whiteFrac": 0.019,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.56,
-                "w": 1066,
-                "h": 685,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 30642
             }
           ],
@@ -61247,17 +60924,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 94.8,
-                "meanSat": 28.2,
-                "whiteFrac": 0.019,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.56,
-                "w": 1066,
-                "h": 685,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 30642
             },
             {
@@ -61295,17 +60962,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 105.53,
-                "meanSat": 40,
-                "whiteFrac": 0.001,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.58,
-                "w": 1020,
-                "h": 646,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 5949
             },
             {
@@ -61343,17 +61000,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 120,
-                "meanSat": 67.5,
-                "whiteFrac": 0.035,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.66,
-                "w": 1184,
-                "h": 713,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 13324
             },
             {
@@ -61391,17 +61038,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 120,
-                "meanSat": 96.4,
-                "whiteFrac": 0,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.79,
-                "w": 871,
-                "h": 486,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 9401
             }
           ]
@@ -61452,7 +61089,7 @@
           },
           "topBottleneck": "COPY_TITLE_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2026-12-26 09:57:41",
+            "updatedAt": "2026-12-26 10:31:31",
             "targetDate": "2026-12-25",
             "lockedVertical": "weather",
             "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -61508,7 +61145,7 @@
               "verdictLabel": "🏆 超预期",
               "primaryCause": "NONE",
               "causeLabel": "🏆 爆款标杆（复制其基因）",
-              "causeDetail": "阅读 101（预期59）、CTR 7.34%（预期4.5%）、点赞 0（预期1）；优势：黄金双行字数(24字)+含具体数字锚点+含强反差/悬念/冲突钩子 · 封面分120/饱和度129.4",
+              "causeDetail": "阅读 101（预期59）、CTR 7.34%（预期4.5%）、点赞 0（预期1）；优势：黄金双行字数(24字)+含具体数字锚点+含强反差/悬念/冲突钩子",
               "nextFix": "下篇直接复用同结构标题（黄金双行字数(24字)+含具体数字锚点）与同等级高饱和度封面",
               "copyAudit": {
                 "issues": [],
@@ -61519,17 +61156,7 @@
                 ],
                 "copyScore": 100
               },
-              "coverMeta": {
-                "score": 120,
-                "meanSat": 129.4,
-                "whiteFrac": 0.081,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.62,
-                "w": 1005,
-                "h": 621,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 6961
             },
             {
@@ -61555,7 +61182,7 @@
               "verdictLabel": "✅ 达标",
               "primaryCause": "NONE",
               "causeLabel": "✅ 达到预期目标",
-              "causeDetail": "阅读 68（预期59）、CTR 2.1%（预期4.5%）、点赞 1（预期1）；优势：黄金双行字数(21字)+含具体数字锚点+含强反差/悬念/冲突钩子 · 封面分68/饱和度144.2",
+              "causeDetail": "阅读 68（预期59）、CTR 2.1%（预期4.5%）、点赞 1（预期1）；优势：黄金双行字数(21字)+含具体数字锚点+含强反差/悬念/冲突钩子",
               "nextFix": "下篇直接复用同结构标题（黄金双行字数(21字)+含具体数字锚点）与同等级高饱和度封面",
               "copyAudit": {
                 "issues": [],
@@ -61566,17 +61193,7 @@
                 ],
                 "copyScore": 100
               },
-              "coverMeta": {
-                "score": 68,
-                "meanSat": 144.2,
-                "whiteFrac": 0.041,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.09,
-                "w": 364,
-                "h": 333,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 5044
             },
             {
@@ -61613,17 +61230,7 @@
                 ],
                 "copyScore": 100
               },
-              "coverMeta": {
-                "score": 120,
-                "meanSat": 115.1,
-                "whiteFrac": 0,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.68,
-                "w": 721,
-                "h": 428,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 26059
             }
           ],
@@ -61662,17 +61269,7 @@
                 ],
                 "copyScore": 100
               },
-              "coverMeta": {
-                "score": 120,
-                "meanSat": 115.1,
-                "whiteFrac": 0,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.68,
-                "w": 721,
-                "h": 428,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 26059
             },
             {
@@ -61710,17 +61307,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 118.74,
-                "meanSat": 67.7,
-                "whiteFrac": 0.101,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.53,
-                "w": 680,
-                "h": 443,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 33301
             },
             {
@@ -61758,17 +61345,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 120,
-                "meanSat": 47,
-                "whiteFrac": 0.15,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.64,
-                "w": 858,
-                "h": 523,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 18352
             },
             {
@@ -61806,17 +61383,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 117.26,
-                "meanSat": 47.2,
-                "whiteFrac": 0.426,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.86,
-                "w": 1173,
-                "h": 629,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 9036
             }
           ]
@@ -61867,7 +61434,7 @@
           },
           "topBottleneck": "POOL_OR_HEAT_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2026-12-26 09:57:41",
+            "updatedAt": "2026-12-26 10:31:31",
             "targetDate": "2026-12-25",
             "lockedVertical": "auto",
             "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -61930,17 +61497,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 11.02,
-                "meanSat": 8.8,
-                "whiteFrac": 0.818,
-                "isWhiteTable": true,
-                "isPortrait": false,
-                "ratio": 1.5,
-                "w": 1055,
-                "h": 701,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 5543
             }
           ],
@@ -61980,17 +61537,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 11.02,
-                "meanSat": 8.8,
-                "whiteFrac": 0.818,
-                "isWhiteTable": true,
-                "isPortrait": false,
-                "ratio": 1.5,
-                "w": 1055,
-                "h": 701,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 5543
             },
             {
@@ -62028,17 +61575,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 104.09,
-                "meanSat": 33.2,
-                "whiteFrac": 0.414,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.76,
-                "w": 1207,
-                "h": 687,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 20444
             },
             {
@@ -62076,17 +61613,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 120,
-                "meanSat": 54.7,
-                "whiteFrac": 0.001,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.47,
-                "w": 1260,
-                "h": 858,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 54073
             },
             {
@@ -62124,17 +61651,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 101.9,
-                "meanSat": 31.1,
-                "whiteFrac": 0.027,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.55,
-                "w": 883,
-                "h": 571,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 408464
             }
           ]
@@ -62185,7 +61702,7 @@
           },
           "topBottleneck": "COPY_TITLE_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2026-12-26 09:57:41",
+            "updatedAt": "2026-12-26 10:31:31",
             "targetDate": "2026-12-25",
             "lockedVertical": "weather",
             "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -62248,17 +61765,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 120,
-                "meanSat": 144,
-                "whiteFrac": 0.03,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.47,
-                "w": 1132,
-                "h": 771,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 56784
             },
             {
@@ -62295,17 +61802,7 @@
                 ],
                 "copyScore": 100
               },
-              "coverMeta": {
-                "score": 105.1,
-                "meanSat": 35.7,
-                "whiteFrac": 0.035,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.46,
-                "w": 979,
-                "h": 669,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 38933
             }
           ],
@@ -62345,17 +61842,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 120,
-                "meanSat": 144,
-                "whiteFrac": 0.03,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.47,
-                "w": 1132,
-                "h": 771,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 56784
             },
             {
@@ -62392,17 +61879,7 @@
                 ],
                 "copyScore": 100
               },
-              "coverMeta": {
-                "score": 105.1,
-                "meanSat": 35.7,
-                "whiteFrac": 0.035,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.46,
-                "w": 979,
-                "h": 669,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 38933
             },
             {
@@ -62440,17 +61917,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 59.17,
-                "meanSat": 23.2,
-                "whiteFrac": 0,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 2.1,
-                "w": 1209,
-                "h": 576,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 13615
             }
           ]
@@ -62497,5 +61964,8 @@
     "[晴雨观象记] 【闭环控量·🟡 60分稳发回分(10篇/天)】信用分 60 分，按 10 篇/天（每批≤3篇）零违规稳发 + 错峰养号稳步回分并测试适配赛道",
     "[晴雨观象记] 【赛道轮测】🎯 精准单赛道锁定：【天气实况】（严禁跨赛道混发，100%垂直冲万读）：每日 10 篇全部锁定「天气实况」≥1万~10万读高CTR个人爆文，养号先屏蔽全部非本赛道内容再深度完播本赛道",
     "[晴雨观象记] 次日继续将 70% 名额锁死在历史高展现省份，避开连续两天阅读 <100 的冷门省；同时次日早间再复核今日傍晚稿的二次发酵数据。"
-  ]
+  ],
+  "cloudLastRunAt": "2026-12-26 10:35:00",
+  "cloudLastPhase": "morning",
+  "cloudMode": "HARVEST_AND_REVIEW_ONLY"
 }

@@ -6,7 +6,7 @@
 //   - 极简星座排版（无生硬星图连线、无无意义英文废话、无行首孤标点）
 // ============================================================
 
-import { getScrollTheme, getZodiacByKey, getZodiacFromDate } from './scrollThemes.js?v=135';
+import { getScrollTheme, getZodiacByKey, getZodiacFromDate } from './scrollThemes.js?v=136';
 
 export const POSTER_STYLES = [
   { key: 'ticket', name: '专属电影票根' }
@@ -275,15 +275,7 @@ export async function renderCollectiblePoster(canvas, data = {}) {
   ctx.font = '500 34px "Songti SC", "PingFang SC", serif';
   ctx.fillText(`${data.toLine || '致 亲爱的你'} · ${data.age || '24'} 岁纪念`, W / 2, 448);
 
-  // 6. Soft 2D candlelit silk aura right behind the front-facing 3D cake (ZERO WebGL halo pixelation!)
-  const candleHalo = ctx.createRadialGradient(W * 0.5, 680, 12, W * 0.5, 680, 210);
-  candleHalo.addColorStop(0, theme.isDark ? 'rgba(255, 206, 112, 0.28)' : 'rgba(235, 178, 84, 0.16)');
-  candleHalo.addColorStop(0.5, theme.isDark ? 'rgba(240, 158, 66, 0.09)' : 'rgba(235, 178, 84, 0.05)');
-  candleHalo.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = candleHalo;
-  ctx.fillRect(W / 2 - 260, 460, 520, 440);
-
-  // Crisp 960x960 dead-center front-facing 3D cake portrait
+  // 6. Crisp 960x960 dead-center front-facing 3D cake portrait (clean backdrop, ZERO shadow/halo above candles!)
   if (cakeImg) {
     ctx.drawImage(cakeImg, W / 2 - 340, 476, 680, 680);
   }

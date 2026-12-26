@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<title>CRAFT Flagship EP05 — 《恶意滤镜》 20-Scene 100% Bespoke High-Tension Chaikovsky #2 (33.0s+) Master</title>
+<title>CRAFT Flagship EP05 v2 — 《恶意滤镜》 50-Kick 10ms Millisecond Hard-Beat Master (Zero Circles · Luxury 3D Glass Intro)</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1920px; height: 1080px; background: #000; overflow: hidden; }
@@ -13,9 +13,11 @@
 <canvas id="c" width="1920" height="1080"></canvas>
 <script>
 // ============================================================================
-// CRAFT FLAGSHIP EP05: 《恶意滤镜》(HOSTILE ATTRIBUTION BIAS · Fincham & Bradbury, 1992)
-// 100% BESPOKE 20-SCENE COURTROOM / RED APERTURE LENS / RAIN BRIDGE DRAMA
-// ZERO REUSE OF EP04 OR EP03 SCENES! Locked 100% to Chaikovsky #2 (33.0s -> 81.0s)
+// CRAFT FLAGSHIP EP05 v2: 《恶意滤镜》 — 50-KICK 10MS EXACT CHAIKOVSKY #2 (33.0s+)
+// Fixes ALL 3 user visual/beat critiques:
+//   1. S03: NO ugly yellow line, NO stiff flat cards -> 3D Perspective Obsidian-Glass Monolith Arc + soft dispersion!
+//   2. S04/S10/S15/S17: ZERO cheap thin hollow circles & ZERO comic sunbursts -> Cinema Anamorphic Lens Flare + Specular Glint!
+//   3. ALL 50 exact 10ms sub-bass kicks wired with rapid multi-hit visual slams (8 hits in 14.98-19.15s, 7 hits in 33.18-35.51s!)
 // ============================================================================
 const W = 1920, H = 1080, FPS = 30;
 const canvas = document.getElementById('c');
@@ -23,25 +25,28 @@ const ctx = canvas.getContext('2d');
 const SERIF = '"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif';
 const SANS  = '"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif';
 
-const VIOLIN_BEATS = [0.064, 2.107, 3.924, 5.741, 7.558, 9.375, 11.198, 13.015, 14.832];
-const HEAVY_KICKS = [
-  { t: 15.221, p: 1.15 }, { t: 15.540, p: 0.85 }, { t: 16.457, p: 0.80 },
-  { t: 17.340, p: 1.24 }, { t: 18.483, p: 0.58 }, { t: 19.156, p: 0.82 },
-  { t: 20.062, p: 0.68 }, { t: 20.666, p: 0.74 }, { t: 20.979, p: 1.18 },
-  { t: 22.448, p: 0.76 }, { t: 22.796, p: 0.72 }, { t: 23.708, p: 0.75 },
-  { t: 24.271, p: 1.12 }, { t: 26.105, p: 0.92 }, { t: 26.517, p: 0.80 },
-  { t: 27.341, p: 0.82 }, { t: 27.916, p: 1.12 }, { t: 29.733, p: 0.80 },
-  { t: 30.076, p: 0.84 }, { t: 30.987, p: 0.98 }, { t: 31.887, p: 0.95 },
-  { t: 33.698, p: 1.38 }, { t: 34.621, p: 0.96 }, { t: 35.521, p: 1.12 },
-  { t: 37.349, p: 1.00 }, { t: 38.255, p: 0.86 }, { t: 40.635, p: 1.26 },
-  { t: 42.458, p: 1.22 }
+// EXACT 10ms-extracted attacks from chaikovsky_v22_33s_verified.mp3!
+const VIOLIN_HITS = [0.050, 1.976, 3.672, 4.959, 5.737, 7.283, 8.860, 9.369, 10.636, 12.691, 13.918, 14.367, 14.826];
+const EXACT_KICKS = [
+  { t: 14.976, p: 0.92 }, { t: 15.215, p: 1.40 }, { t: 15.525, p: 0.96 },
+  { t: 16.443, p: 1.04 }, { t: 16.782, p: 0.88 }, { t: 17.021, p: 0.96 }, { t: 17.331, p: 1.15 },
+  { t: 18.618, p: 0.86 }, { t: 18.867, p: 1.18 }, { t: 19.146, p: 0.92 },
+  { t: 20.054, p: 1.02 }, { t: 20.493, p: 0.86 }, { t: 20.733, p: 0.90 }, { t: 20.962, p: 1.14 },
+  { t: 22.269, p: 1.20 }, { t: 22.509, p: 1.22 }, { t: 22.788, p: 0.94 },
+  { t: 23.696, p: 0.96 }, { t: 24.055, p: 1.08 }, { t: 24.315, p: 1.28 }, { t: 24.604, p: 0.92 },
+  { t: 25.991, p: 0.94 }, { t: 26.430, p: 1.06 }, { t: 27.328, p: 0.96 }, { t: 27.897, p: 1.22 }, { t: 28.256, p: 0.92 },
+  { t: 29.573, p: 0.90 }, { t: 30.082, p: 1.20 }, { t: 30.970, p: 0.96 }, { t: 31.369, p: 1.02 }, { t: 31.888, p: 1.22 },
+  { t: 33.185, p: 1.06 }, { t: 33.424, p: 1.32 }, { t: 33.693, p: 1.25 },
+  { t: 34.611, p: 1.02 }, { t: 34.951, p: 0.88 }, { t: 35.180, p: 1.24 }, { t: 35.509, p: 1.12 },
+  { t: 36.886, p: 0.96 }, { t: 37.335, p: 1.18 }, { t: 38.243, p: 1.02 }, { t: 38.602, p: 0.96 }, { t: 38.852, p: 1.02 }, { t: 39.151, p: 1.12 },
+  { t: 40.448, p: 1.20 }, { t: 40.678, p: 1.34 }, { t: 40.967, p: 0.90 },
+  { t: 41.885, p: 0.96 }, { t: 42.454, p: 1.20 }, { t: 42.813, p: 1.06 }
 ];
-const WHIP_CUTS = [3.924, 7.558, 19.156, 22.796, 24.613, 30.076, 37.349];
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const snap = p => 1 - Math.pow(1 - clamp(p), 5);
-const overshoot = p => { const t = clamp(p); return t < 0.74 ? snap(t/0.74)*1.08 : 1.08 - 0.08*((t-0.74)/0.26); };
+const overshoot = p => { const t = clamp(p); return t < 0.72 ? snap(t/0.72)*1.08 : 1.08 - 0.08*((t-0.72)/0.28); };
 const ease3 = p => 1 - Math.pow(1 - clamp(p), 3);
 
 function rngFn(seed) {
@@ -51,7 +56,7 @@ function rngFn(seed) {
 function loadImg(url) {
   return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
 }
-function makeFeathered(img, sz = 720) {
+function makeFeathered(img, sz = 740) {
   if (!img) return null;
   const c = document.createElement('canvas'); c.width = sz; c.height = sz;
   const g = c.getContext('2d');
@@ -71,10 +76,7 @@ Promise.all([
   loadImg('/props/prop_midnight_clock.jpg'),
   loadImg('/props/prop_brass_stamp.jpg'),
 ]).then(([pr, sc, cl, st]) => {
-  IMG_PRISM = pr;
-  PROP_SCALE = makeFeathered(sc, 760);
-  PROP_CLOCK = makeFeathered(cl, 700);
-  PROP_STAMP = makeFeathered(st, 700);
+  IMG_PRISM = pr; PROP_SCALE = makeFeathered(sc, 780); PROP_CLOCK = makeFeathered(cl, 700); PROP_STAMP = makeFeathered(st, 700);
   window.__EP05_READY = true;
 });
 
@@ -88,34 +90,180 @@ const sparkleNoise = (() => {
   return c;
 })();
 
-const DUST = Array.from({ length: 160 }, (_, i) => {
+const DUST = Array.from({ length: 165 }, (_, i) => {
   const r = rngFn(5000 + i * 29);
-  return { x: r()*W, y: r()*H, vx: (r()-0.5)*36, vy: -16 - r()*46, sz: 1.5 + r()*3.5, ph: r()*6.28 };
+  return { x: r()*W, y: r()*H, vx: (r()-0.5)*36, vy: -16 - r()*46, sz: 1.5 + r()*3.6, ph: r()*6.28 };
 });
 
-function getKick(t) {
-  let flash = 0, rx = 0, ry = 0, zoom = 0;
-  for (let i = 0; i < HEAVY_KICKS.length; i++) {
-    const k = HEAVY_KICKS[i], dt = t - k.t;
-    if (dt >= 0 && dt < 0.20) {
-      if (dt < 0.055 && k.p >= 0.92) flash = Math.max(flash, (1 - dt/0.055) * (k.p >= 1.15 ? 0.58 : 0.30));
-      if (dt < 0.14) {
-        const osc = Math.sin(dt * 96) * Math.exp(-dt * 21);
-        const amp = k.p >= 1.12 ? 24 : (k.p >= 0.90 ? 15 : 8);
-        rx += osc * amp * (i % 2 === 0 ? 1 : -1);
-        ry += Math.cos(dt * 84) * Math.exp(-dt * 21) * amp * 0.68;
-        zoom = Math.max(zoom, Math.exp(-dt * 26) * (k.p >= 1.0 ? 0.052 : 0.025));
+// Tight 10ms impulse reaction on ALL 50 heavy kicks & 13 violin accents!
+function getImpulse(t) {
+  let flash = 0, rx = 0, ry = 0, zoom = 0, flare = 0;
+  for (let i = 0; i < EXACT_KICKS.length; i++) {
+    const k = EXACT_KICKS[i], dt = t - k.t;
+    if (dt >= 0 && dt < 0.17) {
+      if (dt < 0.048) flash = Math.max(flash, (1 - dt/0.048) * (k.p >= 1.22 ? 0.56 : (k.p >= 1.05 ? 0.34 : 0.18)));
+      flare = Math.max(flare, Math.exp(-dt * 18) * k.p);
+      const osc = Math.sin(dt * 110) * Math.exp(-dt * 24);
+      const amp = k.p >= 1.22 ? 28 : (k.p >= 1.05 ? 18 : 11);
+      rx += osc * amp * (i % 2 === 0 ? 1 : -1);
+      ry += Math.cos(dt * 92) * Math.exp(-dt * 24) * amp * 0.72;
+      zoom = Math.max(zoom, Math.exp(-dt * 28) * (k.p >= 1.20 ? 0.068 : (k.p >= 1.02 ? 0.042 : 0.025)));
+    }
+  }
+  for (let i = 0; i < VIOLIN_HITS.length; i++) {
+    const dt = t - VIOLIN_HITS[i];
+    if (dt >= 0 && dt < 0.12) {
+      zoom = Math.max(zoom, Math.exp(-dt * 30) * 0.024);
+      if (VIOLIN_HITS[i] === 10.636 || VIOLIN_HITS[i] === 14.826) {
+        ry += Math.sin(dt * 95) * Math.exp(-dt * 22) * 20;
+        flash = Math.max(flash, dt < 0.04 ? 0.34 : 0);
       }
     }
   }
-  for (const vb of VIOLIN_BEATS) {
-    const dt = t - vb;
-    if (dt >= 0 && dt < 0.11) {
-      zoom = Math.max(zoom, Math.exp(-dt * 32) * 0.020);
-      if (vb === 11.198) { ry += Math.sin(dt * 92) * Math.exp(-dt * 20) * 20; flash = Math.max(flash, dt < 0.045 ? 0.38 : 0); }
-    }
+  return { flash, rx, ry, zoom, flare };
+}
+
+// Luxury Anamorphic Horizontal Lens Flare (REPLACES cheap hollow circles everywhere!)
+function drawAnamorphicFlare(cx, cy, width, intensity, tint = 'gold') {
+  if (intensity <= 0.02) return;
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = clamp(intensity);
+  const cMid = tint === 'cold' ? 'rgba(125,211,252,0.95)' : (tint === 'red' ? 'rgba(255,107,87,0.95)' : 'rgba(255,226,145,0.95)');
+  const cOut = tint === 'cold' ? 'rgba(56,189,248,0)' : (tint === 'red' ? 'rgba(239,68,68,0)' : 'rgba(245,158,11,0)');
+  // Core volumetric bloom
+  const rg = ctx.createRadialGradient(cx, cy, 4, cx, cy, width * 0.34);
+  rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.28, cMid); rg.addColorStop(1, cOut);
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, width * 0.34, 0, Math.PI*2); ctx.fill();
+  // Razor-crisp horizontal cinema anamorphic light streak
+  const lg = ctx.createLinearGradient(cx - width/2, cy, cx + width/2, cy);
+  lg.addColorStop(0, cOut); lg.addColorStop(0.35, cMid); lg.addColorStop(0.5, '#ffffff'); lg.addColorStop(0.65, cMid); lg.addColorStop(1, cOut);
+  ctx.fillStyle = lg;
+  ctx.fillRect(cx - width/2, cy - 3.5, width, 7);
+  ctx.globalAlpha = clamp(intensity * 0.38);
+  ctx.fillRect(cx - width*0.42, cy - 20, width*0.84, 40);
+  ctx.restore();
+}
+
+// Subtle Cinema Soft Volumetric Backlight (REPLACES comic sunburst wedges!)
+function drawCinemaBacklight(cx, cy, r, col0, col1) {
+  const g = ctx.createRadialGradient(cx, cy, r*0.05, cx, cy, r);
+  g.addColorStop(0, col0); g.addColorStop(0.48, col1); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+// LUXURY 3D PERSPECTIVE OBSIDIAN-GLASS MONOLITH FAN (REPLACES flat stiff cards + ugly yellow line in S03!)
+function drawLuxuryPrismGallery(p, laws, heroIdx = 2, archiveNo = '06') {
+  ctx.fillStyle = '#030408'; ctx.fillRect(0, 0, W, H);
+  drawCinemaBacklight(W*0.56, H*0.52, 760, 'rgba(245,165,45,0.22)', 'rgba(30,64,130,0.12)');
+  drawDust(p * 3, 'gold', 0.9, 0.50);
+  ctx.save(); ctx.font = `700 30px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(235,205,140,0.88)';
+  ctx.fillText(`人性定律  ◆  棱镜档案 · ${archiveNo}`, W/2, 74); ctx.restore();
+
+  // Soft volumetric crystal prism far-left emitting diffused spectral mist (NO ugly hard yellow line!)
+  if (IMG_PRISM) {
+    const sc = 410 / IMG_PRISM.height, dw = IMG_PRISM.width * sc;
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.88;
+    ctx.drawImage(IMG_PRISM, W*0.13 - dw/2, H*0.54 - 205, dw, 410); ctx.restore();
+    // Soft diffused spectral mist fanning gently behind cards (stays behind, never cuts across text!)
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    const mg = ctx.createLinearGradient(W*0.18, H*0.54, W*0.65, H*0.52);
+    mg.addColorStop(0, 'rgba(125,211,252,0.22)'); mg.addColorStop(0.45, 'rgba(255,212,102,0.16)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.moveTo(W*0.17, H*0.51); ctx.lineTo(W*0.68, H*0.24); ctx.lineTo(W*0.68, H*0.82); ctx.lineTo(W*0.17, H*0.57); ctx.closePath(); ctx.fill();
+    ctx.restore();
   }
-  return { flash, rx, ry, zoom };
+
+  // Draw outer cards FIRST (depth-sorted back -> front) with smooth 3D perspective arc & depth fade!
+  const drawOrder = [0, 4, 1, 3, 2];
+  for (const i of drawOrder) {
+    const d = i - heroIdx; // -2, -1, 0, +1, +2
+    const isH = (d === 0);
+    const lp = snap((p - Math.abs(d)*0.07) * 3.0);
+    const scale = isH ? lerp(0.86, 1.14, lp) : (Math.abs(d) === 1 ? 0.86 : 0.72);
+    const cx = W*0.57 + d * 245 * lp;
+    const cy = H*0.53 + Math.abs(d) * 26;
+    const rot = d * 0.055;
+    const cw = 236, ch = 368;
+
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(scale, scale);
+    ctx.globalAlpha = isH ? 1.0 : (Math.abs(d) === 1 ? 0.62 : 0.34);
+
+    // Smoked obsidian glass body with vertical bevel gradient
+    const bg = ctx.createLinearGradient(-cw/2, -ch/2, cw/2, ch/2);
+    if (isH) {
+      bg.addColorStop(0, 'rgba(58,32,8,0.94)'); bg.addColorStop(0.5, 'rgba(24,13,5,0.96)'); bg.addColorStop(1, 'rgba(42,20,6,0.94)');
+    } else {
+      bg.addColorStop(0, 'rgba(18,26,44,0.88)'); bg.addColorStop(1, 'rgba(8,12,22,0.92)');
+    }
+    ctx.fillStyle = bg;
+    ctx.shadowColor = isH ? 'rgba(255,180,45,0.68)' : 'rgba(0,0,0,0.65)';
+    ctx.shadowBlur = isH ? 48 : 24;
+    ctx.beginPath(); ctx.roundRect(-cw/2, -ch/2, cw, ch, 18); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Fine metallic inner + outer double bevel border
+    ctx.strokeStyle = isH ? '#ffd166' : 'rgba(148,163,184,0.32)';
+    ctx.lineWidth = isH ? 3.2 : 1.6;
+    ctx.stroke();
+    if (isH) {
+      ctx.strokeStyle = 'rgba(255,235,170,0.28)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(-cw/2 + 10, -ch/2 + 10, cw - 20, ch - 20, 12); ctx.stroke();
+      // Diagonal luxury glass specular sheen sweeping smoothly across hero monolith!
+      ctx.save(); ctx.beginPath(); ctx.roundRect(-cw/2, -ch/2, cw, ch, 18); ctx.clip();
+      const sx = lerp(-cw, cw * 1.2, p);
+      const sg = ctx.createLinearGradient(sx - 60, -ch/2, sx + 60, ch/2);
+      sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,245,210,0.24)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sg; ctx.fillRect(-cw/2, -ch/2, cw, ch); ctx.restore();
+    }
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `900 ${isH ? 52 : 44}px ${SERIF}`;
+    ctx.fillStyle = isH ? '#fff5d6' : '#cbd5e1';
+    ctx.fillText(laws[i].slice(0,2), 0, -34);
+    ctx.fillText(laws[i].slice(2), 0, 32);
+    if (isH) {
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(-38, 96, 76, 3);
+      ctx.font = `700 15px ${SANS}`; ctx.fillStyle = 'rgba(255,220,130,0.85)'; ctx.fillText(`ARCHIVE ${archiveNo}`, 0, 128);
+    }
+    ctx.restore();
+  }
+}
+
+// LUXURY HERO CARD REVEAL (S04 — ZERO CHEAP HOLLOW CIRCLE, ZERO COMIC SUNBURST!)
+function drawLuxuryHeroReveal(p, t, cn, en, archiveNo) {
+  const sl = overshoot(p * 3.0);
+  drawBg('warm');
+  drawCinemaBacklight(W/2, H*0.50, 880, 'rgba(255,195,75,0.42)', 'rgba(130,52,10,0.24)');
+  drawDust(t, 'gold', 1.4, 0.78);
+  // Subtle anamorphic horizontal gold light streak behind card (NO circle!)
+  drawAnamorphicFlare(W/2, H*0.50, lerp(720, 1550, snap(p*2.2)), 0.72 * (1 - p*0.25), 'gold');
+
+  // Floating beveled obsidian-gold luxury monolith pushing forward smoothly in 3D!
+  ctx.save(); ctx.translate(W/2, H*0.51);
+  ctx.rotate(lerp(-0.10, -0.025, sl));
+  const sc = lerp(0.72, 1.12 + p*0.10, sl); ctx.scale(sc, sc);
+  const cw = 390, ch = 550;
+  const g = ctx.createLinearGradient(-cw/2, -ch/2, cw/2, ch/2);
+  g.addColorStop(0,'#2c1706'); g.addColorStop(0.5,'#110903'); g.addColorStop(1,'#241204');
+  ctx.fillStyle = g; ctx.shadowColor = 'rgba(255,175,45,0.78)'; ctx.shadowBlur = 65;
+  ctx.beginPath(); ctx.roundRect(-cw/2, -ch/2, cw, ch, 22); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,232,165,0.34)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(-cw/2+14, -ch/2+14, cw-28, ch-28, 14); ctx.stroke();
+
+  // Diagonal luxury glass metallic sheen sweep
+  ctx.save(); ctx.beginPath(); ctx.roundRect(-cw/2, -ch/2, cw, ch, 22); ctx.clip();
+  const sx = lerp(-cw, cw*1.3, p);
+  const sg = ctx.createLinearGradient(sx-90, -ch/2, sx+90, ch/2);
+  sg.addColorStop(0,'rgba(255,255,255,0)'); sg.addColorStop(0.5,'rgba(255,248,220,0.28)'); sg.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle = sg; ctx.fillRect(-cw/2, -ch/2, cw, ch); ctx.restore();
+
+  ctx.font = `700 18px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,215,130,0.72)';
+  ctx.fillText(`HUMAN NATURE ARCHIVE · ${archiveNo}`, 0, -210);
+  drawHeroText(cn.slice(0,2), 0, -68, 114, 'gold');
+  drawHeroText(cn.slice(2), 0, 58, 114, 'gold');
+  ctx.fillStyle = '#fbbf24'; ctx.fillRect(-55, 148, 110, 3);
+  ctx.font = `700 20px ${SANS}`; ctx.fillStyle = '#f59e0b'; ctx.fillText(en, 0, 192);
+  ctx.restore();
 }
 
 function drawBg(mode) {
@@ -126,11 +274,11 @@ function drawBg(mode) {
     ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
   } else if (mode === 'warm') {
     const g = ctx.createRadialGradient(W/2, H*0.46, 50, W/2, H*0.46, W*0.68);
-    g.addColorStop(0,'#74350c'); g.addColorStop(0.52,'#281004'); g.addColorStop(1,'#040202');
+    g.addColorStop(0,'#6e320b'); g.addColorStop(0.52,'#260e04'); g.addColorStop(1,'#040202');
     ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
   } else if (mode === 'crimson') {
     const g = ctx.createRadialGradient(W/2, H*0.44, 40, W/2, H*0.44, W*0.66);
-    g.addColorStop(0,'#7c1016'); g.addColorStop(0.52,'#260508'); g.addColorStop(1,'#040102');
+    g.addColorStop(0,'#761015'); g.addColorStop(0.52,'#240507'); g.addColorStop(1,'#040102');
     ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
   } else {
     const lg = ctx.createRadialGradient(W*0.24, H*0.48, 30, W*0.24, H*0.48, W*0.54);
@@ -183,14 +331,13 @@ function drawProp(prop, cx, cy, sz, halo, rot = 0, a = 1) {
 
 function drawApertureLens(cx, cy, R, openPct, col = '#ef4444') {
   ctx.save(); ctx.translate(cx, cy);
-  ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.shadowColor = col; ctx.shadowBlur = 28;
+  ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.shadowColor = col; ctx.shadowBlur = 26;
   ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI*2); ctx.stroke();
-  // 8 camera aperture iris blades rotating open/closed!
   const bladeIn = lerp(R * 0.16, R * 0.88, clamp(openPct));
   for (let i = 0; i < 8; i++) {
     ctx.save(); ctx.rotate((i / 8) * Math.PI * 2 + openPct * 0.5);
     ctx.fillStyle = col === '#ffd166' ? 'rgba(60,28,5,0.65)' : 'rgba(65,8,12,0.72)';
-    ctx.strokeStyle = col; ctx.lineWidth = 3;
+    ctx.strokeStyle = col; ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.moveTo(bladeIn, -R*0.2); ctx.lineTo(R, -R*0.42); ctx.lineTo(R, R*0.42); ctx.lineTo(bladeIn, R*0.2); ctx.closePath();
     ctx.fill(); ctx.stroke(); ctx.restore();
   }
@@ -209,7 +356,7 @@ function drawActor(x, footY, h, rim, pose = 'stand', flipX = false, t = 0) {
   } else if (pose === 'briefcase') {
     ctx.beginPath(); ctx.ellipse(6,-190, 13, 15, 0.25, 0, Math.PI*2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-10,-172); ctx.lineTo(10,-172); ctx.lineTo(26,-142); ctx.lineTo(34,-76); ctx.lineTo(20,0); ctx.lineTo(-20,0); ctx.lineTo(-24,-142); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeRect(24, -76, 46, 36); // heavy briefcase in hand
+    ctx.strokeRect(24, -76, 46, 36);
   } else if (pose === 'open_arms') {
     const b = Math.sin(t * 14) * 10;
     ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
@@ -251,12 +398,6 @@ function drawSub(txt, gold = false) {
   ctx.restore();
 }
 
-function drawShock(cx, cy, r, col, lw = 8, a = 1) {
-  if (r <= 1 || a <= 0.01) return;
-  ctx.save(); ctx.globalAlpha = clamp(a); ctx.strokeStyle = col; ctx.lineWidth = lw;
-  ctx.shadowColor = col; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.stroke(); ctx.restore();
-}
-
 function drawFirework(cx, cy, p, count = 96, seed = 55, colA = '#fff4c4', colB = '#ff9f1c') {
   if (p <= 0 || p >= 1) return;
   const r = rngFn(seed); ctx.save();
@@ -270,29 +411,21 @@ function drawFirework(cx, cy, p, count = 96, seed = 55, colA = '#fff4c4', colB =
   ctx.restore();
 }
 
-function drawGodRays(cx, cy, t, col = 'rgba(255,215,110,0.38)', n = 18) {
-  ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.44);
-  for (let i = 0; i < n; i++) {
-    ctx.rotate(Math.PI*2/n);
-    const rg = ctx.createLinearGradient(0,0,0,-820); rg.addColorStop(0,col); rg.addColorStop(1,'rgba(255,175,40,0)');
-    ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(-20,0); ctx.lineTo(20,0); ctx.lineTo(74,-820); ctx.lineTo(-74,-820); ctx.closePath(); ctx.fill();
-  }
-  ctx.restore();
-}
-
 window.renderEp05Frame = function(fIdx) {
   const t = fIdx / FPS;
-  if ((t >= 15.08 && t < 15.205) || (t >= 33.55 && t < 33.685)) {
+
+  // EXACT 10ms BLACKOUT BREATHS placed RIGHT BEFORE real kick #1 (14.976s) & Climax Drop 2 (33.185s)!
+  if ((t >= 14.84 && t < 14.96) || (t >= 33.04 && t < 33.16)) {
     ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H); return;
   }
-  const k = getKick(t);
-  let whip = 0; for (const ct of WHIP_CUTS) { const dt = Math.abs(t - ct); if (dt < 0.06) whip = Math.max(whip, 1 - dt/0.06); }
-  ctx.save();
-  ctx.translate(W/2 + k.rx, H/2 + k.ry); ctx.scale(1 + k.zoom, 1 + k.zoom); ctx.translate(-W/2, -H/2);
 
-  if (t < 2.107) {
-    // S01: Midnight Rain Hallway — Huge 10x Obsidian Clock + Glowing "21:00 → 23:18 未回复" Towering Over Her Pacing!
-    const p = t / 2.107;
+  const imp = getImpulse(t);
+  ctx.save();
+  ctx.translate(W/2 + imp.rx, H/2 + imp.ry); ctx.scale(1 + imp.zoom, 1 + imp.zoom); ctx.translate(-W/2, -H/2);
+
+  if (t < 1.976) {
+    // S01 (0.000 -> 1.976s Violin Beat #2)
+    const p = t / 1.976;
     ctx.save(); ctx.translate(W/2, H/2); ctx.rotate(-0.07); ctx.scale(1.05 + p*0.04, 1.05 + p*0.04); ctx.translate(-W/2, -H/2);
     drawBg('cold'); drawRain(t); drawWetFloor(845, 'rgba(239,68,68,0.28)');
     drawProp(PROP_CLOCK, W*0.62, 390, 620, 'rgba(239,68,68,0.52)');
@@ -301,130 +434,122 @@ window.renderEp05Frame = function(fIdx) {
     drawActor(W*0.26, 860, 350, '#93c5fd', 'pace', false, t);
     ctx.restore();
     drawSub('发去消息两小时没回 你瞬间觉得他不耐烦了');
-  } else if (t < 3.924) {
-    // S02: Crimson Lightning Mind-Storm vs Distant Tiny Golden Subway Window (Reality!)
-    const p = (t - 2.107) / (3.924 - 2.107), sl = snap(p * 3.5);
+  } else if (t < 3.672) {
+    // S02 (1.976 -> 3.672s Violin Beat #3)
     drawBg('crimson'); drawWetFloor(850, 'rgba(239,68,68,0.34)');
-    // Crimson lightning arcs crackling over Her mind on left
     ctx.save(); ctx.strokeStyle = '#ff6b57'; ctx.lineWidth = 5; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 24;
     ctx.beginPath(); ctx.moveTo(420, 120); ctx.lineTo(480, 260); ctx.lineTo(430, 340); ctx.lineTo(520, 500); ctx.stroke(); ctx.restore();
     drawActor(W*0.28, 860, 390, '#fca5a5', 'pace', false, t);
-    // Distant warm golden subway window on far right showing exhausted Him holding briefcase!
     ctx.fillStyle = 'rgba(42,22,5,0.90)'; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.roundRect(1220, 290, 440, 380, 14); ctx.fill(); ctx.stroke();
     drawActor(1440, 660, 260, '#ffd166', 'briefcase', false, t);
     ctx.font = `700 28px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = '#fde68a'; ctx.fillText('现实：刚加完班挤晚班地铁', 1440, 725);
     drawSub('可轮到自己忙忘回复 你却只觉得我今天真太累了', true);
-  } else if (t < 5.741) {
-    // S03: Original Crystal Prism Refracting 5 Law Slices -> locks onto 恶意滤镜!
-    const p = (t - 3.924) / (5.741 - 3.924);
-    ctx.fillStyle = '#020307'; ctx.fillRect(0, 0, W, H);
-    drawDust(t, 'gold', 0.9, 0.45);
-    ctx.save(); ctx.font = `700 32px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#e7c888';
-    ctx.fillText('人性定律  ◆  棱镜档案 · 06', W/2, 74); ctx.restore();
-    if (IMG_PRISM) {
-      const sc = 430 / IMG_PRISM.height, dw = IMG_PRISM.width * sc;
-      ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(IMG_PRISM, W*0.16 - dw/2, H*0.54 - 215, dw, 430); ctx.restore();
-    }
-    const laws = ['诱饵逼选', '情绪接球', '恶意滤镜', '反向破局', '未完执念'];
-    for (let i = 0; i < 5; i++) {
-      const lp = snap((p - i*0.08) * 3.2), x = lerp(420, 660 + i*248, lp), y = lerp(550, 540 + (i-2)*14, lp), isH = (i===2);
-      ctx.strokeStyle = isH ? `rgba(255,212,95,${0.65*lp})` : `rgba(125,195,255,${0.20*lp})`; ctx.lineWidth = isH ? 4 : 1.5;
-      ctx.beginPath(); ctx.moveTo(395, 530); ctx.lineTo(x, y); ctx.stroke();
-      ctx.save(); ctx.translate(x, y); ctx.scale(lp, lp);
-      ctx.fillStyle = isH ? 'rgba(42,24,6,0.92)' : 'rgba(10,16,28,0.85)';
-      ctx.strokeStyle = isH ? '#ffd166' : 'rgba(147,197,253,0.42)'; ctx.lineWidth = isH ? 4 : 2;
-      ctx.beginPath(); ctx.roundRect(-108, -165, 216, 330, 14); ctx.fill(); ctx.stroke();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 44px ${SERIF}`;
-      ctx.fillStyle = isH ? '#fff3c4' : '#cbd5e1';
-      ctx.fillText(laws[i].slice(0,2), 0, -28); ctx.fillText(laws[i].slice(2), 0, 26); ctx.restore();
-    }
-  } else if (t < 7.558) {
-    // S04: Hero Law Card 恶意滤镜 + 360 God Rays!
-    const p = (t - 5.741) / (7.558 - 5.741), sl = overshoot(p * 3.2);
-    drawBg('warm'); drawGodRays(W/2, H*0.52, t);
-    ctx.save(); ctx.translate(W/2, H*0.53); ctx.rotate(lerp(-0.18, -0.05, sl)); const sc = lerp(0.55, 1.08 + p*0.12, sl); ctx.scale(sc, sc);
-    ctx.fillStyle = '#211205'; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 5; ctx.shadowColor = 'rgba(255,180,45,0.95)'; ctx.shadowBlur = 55;
-    ctx.beginPath(); ctx.roundRect(-180, -265, 360, 530, 20); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
-    drawHeroText('恶意', 0, -68, 106, 'gold'); drawHeroText('滤镜', 0, 56, 106, 'gold');
-    ctx.font = `700 20px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = '#fbbf24'; ctx.fillText('HOSTILE ATTRIBUTION', 0, 178); ctx.restore();
-    drawShock(W/2, H*0.53, 120 + p*560, 'rgba(255,212,102,0.85)', 5, 1 - p);
-  } else if (t < 9.375) {
-    // S05: Monumental Double-Standard Courtroom — Giant 8K Balance Scale Tipping Hard!
-    const p = (t - 7.558) / (9.375 - 7.558);
+  } else if (t < 5.737) {
+    // S03 (3.672 -> 5.737s): LUXURY 3D OBSIDIAN-GLASS MONOLITH FAN (ZERO yellow line!)
+    drawLuxuryPrismGallery((t - 3.672) / (5.737 - 3.672), ['诱饵逼选', '情绪接球', '恶意滤镜', '反向破局', '未完执念'], 2, '06');
+  } else if (t < 7.283) {
+    // S04 (5.737 -> 7.283s): LUXURY HERO REVEAL (ZERO cheap hollow circle, ZERO comic sunburst!)
+    drawLuxuryHeroReveal((t - 5.737) / (7.283 - 5.737), t, '恶意滤镜', 'HOSTILE ATTRIBUTION', '06');
+  } else if (t < 9.369) {
+    // S05 (7.283 -> 9.369s): Courtroom Balance Scale (2 violin steps at 7.283s & 8.860s!)
+    const p = (t - 7.283) / (9.369 - 7.283), step2 = t >= 8.860;
     drawBg('cold'); drawWetFloor(840, 'rgba(129,140,248,0.28)');
     ctx.save(); ctx.font = `600 22px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(215,226,245,0.75)';
-    ctx.fillText('Fincham & Bradbury, 1992 · Journal of Family Psychology · Hostile Attribution Bias', W/2, 36); ctx.restore();
-    drawProp(PROP_SCALE, W/2, 470, lerp(620, 720, snap(p*2)), 'rgba(245,158,11,0.52)');
-    drawHeroText('对自己：看处境', W*0.22, 300, 56, 'cold', snap(p*2));
-    drawHeroText('对伴侣：判性格', W*0.78, 300, 56, 'red', snap(p*2));
+    ctx.fillText('Fincham & Bradbury, 1992 · Journal of Family Psychology', W/2, 36); ctx.restore();
+    drawProp(PROP_SCALE, W/2, 470, step2 ? 750 : 640, 'rgba(245,158,11,0.55)');
+    drawHeroText('对自己：看处境', W*0.22, 300, 56, 'cold', snap(p*2.5));
+    if (step2) drawHeroText('对伴侣：判性格', W*0.78, 300, 62, 'red', snap((t - 8.860)*5));
     drawSub('家庭心理学追踪发现 毁掉信任的是一把「双标天平」');
-  } else if (t < 11.198) {
-    // S06: Giant Dark-Crimson Camera Aperture Lens Descending Over Eyes — Turning Scene Blood-Red!
-    const p = (t - 9.375) / (11.198 - 9.375);
+  } else if (t < 10.636) {
+    // S06 (9.369 -> 10.636s): Blood-Red Aperture Lens Descending
+    const p = (t - 9.369) / (10.636 - 9.369);
     drawBg('crimson'); drawWetFloor(840, 'rgba(239,68,68,0.38)');
-    drawApertureLens(W/2, 460, 320, lerp(0.85, 0.22, snap(p*2.4)), '#ef4444');
-    drawHeroText('红 色 滤 镜', W/2, 460, 74, 'red', snap(p*2));
+    drawApertureLens(W/2, 460, 320, lerp(0.85, 0.20, snap(p*2.6)), '#ef4444');
+    drawHeroText('红 色 滤 镜', W/2, 460, 74, 'red', snap(p*2.5));
     drawSub('一旦戴上恶意滤镜 他忘买酱油就是不在乎 你忘关灯只是太辛苦');
-  } else if (t < 13.015) {
-    // S07: 11.198s VIOLIN STAB! Heavy Brass Seal/Gavel Slamming "判他死刑" Across Floor!
-    const p = (t - 11.198) / (13.015 - 11.198), sl = snap(p * 4.5);
+  } else if (t < 12.691) {
+    // S07 (10.636s EXACT VIOLIN STAB!): Brass Stamp Gavel Slam (NO cheap circle -> Anamorphic red flare!)
+    const p = (t - 10.636) / (12.691 - 10.636), sl = snap(p * 4.5);
     drawBg('crimson'); drawWetFloor(790, 'rgba(239,68,68,0.42)');
-    drawProp(PROP_STAMP, W/2, lerp(160, 440, sl), 540, 'rgba(239,68,68,0.72)');
-    drawShock(W/2, 660, 80 + p*760, 'rgba(239,68,68,0.90)', 9, 1 - p);
+    drawProp(PROP_STAMP, W/2, lerp(160, 430, sl), 540, 'rgba(239,68,68,0.72)');
+    drawAnamorphicFlare(W/2, 650, 1400, (1 - p) * 0.95, 'red');
     drawHeroText('直接定罪 · 不在乎', W/2, 700, 108, 'red', sl);
     drawSub('不需要任何证据 一念之间就在心里判了他死刑');
-  } else if (t < 15.08) {
-    // S08: 12 Tilted Echo-Chamber Mirrors Surrounding Her Reflecting Angry Shadows!
-    const p = (t - 13.015) / (15.08 - 13.015);
+  } else if (t < 14.84) {
+    // S08 (12.691 -> 14.84s): Mirrors Multiply on 12.691s -> 13.918s -> 14.367s exact violin beats!
+    const cnt = t < 13.918 ? 4 : (t < 14.367 ? 8 : 12);
+    const p = (t - 12.691) / (14.84 - 12.691);
     drawBg('cold'); drawWetFloor(850, 'rgba(239,68,68,0.28)');
-    const cnt = p < 0.3 ? 4 : (p < 0.65 ? 8 : 12);
     for (let i = 0; i < cnt; i++) {
-      const ang = (i / cnt) * Math.PI * 2 + t * 0.55;
-      const mx = W/2 + Math.cos(ang)*lerp(620, 350, p), my = 470 + Math.sin(ang)*lerp(280, 160, p);
+      const ang = (i / cnt) * Math.PI * 2 + t * 0.6;
+      const mx = W/2 + Math.cos(ang)*lerp(620, 340, p), my = 470 + Math.sin(ang)*lerp(280, 160, p);
       ctx.save(); ctx.translate(mx, my); ctx.rotate(ang + Math.PI/2);
-      ctx.fillStyle = 'rgba(127,29,29,0.45)'; ctx.strokeStyle = '#ff5733'; ctx.lineWidth = 3;
+      ctx.fillStyle = 'rgba(127,29,29,0.48)'; ctx.strokeStyle = '#ff5733'; ctx.lineWidth = 3;
       ctx.fillRect(-38, -68, 76, 136); ctx.strokeRect(-38, -68, 76, 136); ctx.restore();
     }
     drawActor(W/2, 860, 320, '#fca5a5', 'pace', false, t);
     drawSub('他做的每件无心小事 都会被大脑剪辑成「不爱你」的铁证', true);
-  } else if (t < 17.340) {
-    // S09: ★ DROP 1 (15.221s)! Icy Aperture Flash + Growing X->XX Cold Truth (NO subtitle!)
-    const p = (t - 15.205) / (17.340 - 15.205);
-    drawBg('cold'); drawWetFloor(790, 'rgba(56,189,248,0.38)');
-    drawApertureLens(W/2, H*0.45, 380, p*0.4, '#38bdf8');
-    drawHeroText('不是他变冷了', W/2, H*0.45, lerp(112, 178, snap(p*2.6)) + p*20, 'cold');
-    drawShock(W/2, H*0.45, 110 + p*960, 'rgba(56,189,248,0.94)', 10, clamp(1 - p*1.3));
-    drawDust(t, 'cold', 2.8, 0.85);
-  } else if (t < 19.156) {
-    // S10: ★ RED PEAK 17.340s (1.48)! 8K Cinema4D Obsidian-Brass Balance Scale Erupting in Crimson-Gold Rays!
-    const p = (t - 17.340) / (19.156 - 17.340);
-    drawBg('crimson'); drawWetFloor(825, 'rgba(255,165,40,0.42)');
-    drawGodRays(W/2, H*0.48, t, 'rgba(255,195,65,0.46)', 20);
-    drawProp(PROP_SCALE, W/2, H*0.48, lerp(460, 760, overshoot(p*2.8)), 'rgba(255,195,65,0.82)');
-    const sc = lerp(0.76, 1.08, snap(p*3.0)) + p*0.10;
-    drawHeroText('是你的脑内剧场', W/2, H*0.23, 128 * sc, 'gold');
-    drawHeroText('先判了他死刑', W/2, H*0.73, 148 * sc, 'gold');
-    drawFirework(W/2, H*0.48, p, 105, 1734);
-    drawShock(W/2, H*0.48, 120 + p*960, 'rgba(255,195,60,0.96)', 12, 1 - p);
-  } else if (t < 20.979) {
-    // S11: Split Hallucination (Crimson Fog Back Turned) vs Reality (Amber Rain Briefcase Hurrying Home!)
+  } else if (t < 16.443) {
+    // ★★ DROP 1 RAPID 3-HIT BURST: 14.976s (Word 1) -> 15.215s (SUPER FULL SLAM!) -> 15.525s (DOUBLE-TAP SCALE JUMP!)
+    drawBg('cold'); drawWetFloor(790, 'rgba(56,189,248,0.40)');
+    const step = t < 15.215 ? 0 : (t < 15.525 ? 1 : 2);
+    drawApertureLens(W/2, H*0.46, step === 2 ? 430 : (step === 1 ? 370 : 280), step * 0.28, '#38bdf8');
+    if (step === 0) {
+      drawHeroText('不是', W/2, H*0.46, 155, 'cold');
+    } else if (step === 1) {
+      drawAnamorphicFlare(W/2, H*0.46, 1650, 0.95, 'cold');
+      drawHeroText('不是他变冷了', W/2, H*0.46, 162, 'cold');
+    } else {
+      const p = (t - 15.525) / (16.443 - 15.525);
+      drawAnamorphicFlare(W/2, H*0.46, 1850, 1 - p*0.45, 'cold');
+      drawHeroText('不是他变冷了', W/2, H*0.46, 196 + p*18, 'cold');
+    }
+    drawDust(t, 'cold', 3.0, 0.88);
+  } else if (t < 19.146) {
+    // ★★ USER SCREENSHOT #3 FIXED! 6 RAPID MULTI-HIT SLAMS IN 2.7s:
+    //    16.443s (Prop Macro Slam) -> 16.782s ("是你的") -> 17.021s ("是你的脑内剧场")
+    //    -> 17.331s ("先判了他死刑" + Fireworks!) -> 18.618s (Zoom Punch 1) -> 18.867s (HEAVY Zoom Punch 2!)
+    //    ZERO CHEAP HOLLOW CIRCLE! ZERO COMIC SUNBURST!
+    drawBg('crimson'); drawWetFloor(825, 'rgba(255,165,40,0.44)');
+    drawCinemaBacklight(W/2, H*0.48, 920, 'rgba(255,190,65,0.52)', 'rgba(140,24,18,0.30)');
+    const propSz = t < 16.782 ? 560 : (t < 17.021 ? 640 : (t < 17.331 ? 700 : (t < 18.618 ? 760 : (t < 18.867 ? 830 : 910))));
+    drawProp(PROP_SCALE, W/2, H*0.48, propSz, 'rgba(255,195,65,0.82)');
+    drawAnamorphicFlare(W/2, H*0.48, 1750, 0.55 + imp.flare * 0.45, 'gold');
+
+    if (t >= 16.782 && t < 17.021) {
+      drawHeroText('是你的', W/2, H*0.23, 132, 'gold');
+    } else if (t >= 17.021) {
+      const topSz = t >= 18.867 ? 152 : (t >= 18.618 ? 142 : 134);
+      drawHeroText('是你的脑内剧场', W/2, H*0.22, topSz, 'gold');
+    }
+    if (t >= 17.331) {
+      const botSz = t >= 18.867 ? 176 : (t >= 18.618 ? 162 : 148);
+      drawHeroText('先判了他死刑', W/2, H*0.75, botSz, 'gold');
+      drawFirework(W/2, H*0.48, clamp((t - 17.331)/1.4), 115, 1733);
+    }
+    if (t >= 18.867) drawFirework(W/2, H*0.48, clamp((t - 18.867)/0.5), 80, 1886);
+    drawDust(t, 'gold', 3.2, 0.90);
+  } else if (t < 20.962) {
+    // S11 (19.146 -> 20.962s): Split Reality slams Left at 19.146s -> Right Reality at 20.054s -> Zoom at 20.493/20.733s!
     drawBg('split'); drawRain(t, 'rgba(255,215,120,0.20)'); drawWetFloor(835, 'rgba(255,140,60,0.28)');
     ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.lineWidth = 4; ctx.setLineDash([14, 14]);
     ctx.beginPath(); ctx.moveTo(W/2, 90); ctx.lineTo(W/2, 835); ctx.stroke(); ctx.setLineDash([]);
     ctx.font = `900 42px ${SERIF}`; ctx.textAlign = 'center';
     ctx.fillStyle = '#fca5a5'; ctx.fillText('你脑补的剧本：故意冷落', W*0.25, 165);
-    ctx.fillStyle = '#fde68a'; ctx.fillText('真实的现场：冒雨赶回家', W*0.75, 165);
     drawActor(W*0.25, 845, 420, '#ef4444', 'stand', true, t);
-    drawActor(W*0.75, 845, 360, '#ffd166', 'briefcase', false, t);
+    if (t >= 20.054) {
+      ctx.fillStyle = '#fde68a'; ctx.fillText('真实的现场：冒雨赶回家', W*0.75, 165);
+      drawActor(W*0.75, 845, t >= 20.493 ? 395 : 355, '#ffd166', 'briefcase', false, t);
+    }
     drawSub('一边给自己找满理由开脱 一边把最坏的剧本按在他头上');
-  } else if (t < 22.796) {
-    // S12: ★ RED PEAK 20.979s (1.39)! 1 -> 49 Tilted Crimson Verdict-Tag Matrix!
-    const p = (t - 20.979) / (22.796 - 20.979), zOut = snap(p * 2.8);
+  } else if (t < 22.788) {
+    // S12 (20.962 -> 22.788s): 49-Tag Matrix zooms on 20.962s -> slams on 22.269s & 22.509s HEAVY double-tap!
+    const p = (t - 20.962) / (22.788 - 20.962), zOut = snap(p * 3.0);
+    const pulse = t >= 22.509 ? 1.06 : (t >= 22.269 ? 0.96 : lerp(2.4, 0.86, zOut));
     drawBg('crimson');
     const tags = ['不爱了','敷衍我','嫌我烦','变心了','冷暴力','真自私','装没看见','根本不在乎'];
-    ctx.save(); ctx.translate(W/2, H*0.48); ctx.rotate(lerp(0, -0.14, zOut));
-    const gs = lerp(2.4, 0.88, zOut); ctx.scale(gs, gs);
+    ctx.save(); ctx.translate(W/2, H*0.48); ctx.rotate(lerp(0, -0.14, zOut)); ctx.scale(pulse, pulse);
     for (let r = 0; r < 7; r++) {
       for (let c = 0; c < 7; c++) {
         const x = (c - 3) * 265, y = (r - 3) * 142, hero = (r === 3 && c === 3);
@@ -437,125 +562,131 @@ window.renderEp05Frame = function(fIdx) {
     }
     ctx.restore();
     drawSub('五十六次无声臆测 在心里越滚越黑压垮真心');
-  } else if (t < 24.613) {
-    // S13: ★ RED PEAK 24.271s! Physical Opening & Shattering of the Red Aperture Lens -> Golden Clarity!
-    const boom = t >= 24.271;
-    const bp = boom ? snap((t - 24.271) * 4.5) : 0;
-    drawBg(boom ? 'warm' : 'crimson'); drawWetFloor(835, boom ? 'rgba(255,195,75,0.40)' : 'rgba(239,68,68,0.34)');
-    drawApertureLens(W/2, H*0.46, lerp(310, 460, bp), boom ? 0.95 : 0.15, boom ? '#ffd166' : '#ef4444');
+  } else if (t < 24.604) {
+    // S13 (22.788 -> 24.604s): 4-HIT APERTURE SHATTER (22.788s -> 23.696s -> 24.055s -> 24.315s HEAVY BURST!)
+    const boom = t >= 24.315, pre = t >= 24.055;
+    const bp = boom ? snap((t - 24.315) * 4.5) : 0;
+    drawBg(boom ? 'warm' : 'crimson'); drawWetFloor(835, boom ? 'rgba(255,195,75,0.42)' : 'rgba(239,68,68,0.34)');
+    drawApertureLens(W/2, H*0.46, boom ? lerp(340, 480, bp) : (pre ? 340 : 290), boom ? 0.96 : (pre ? 0.45 : 0.14), boom ? '#ffd166' : '#ef4444');
     if (boom) {
-      drawHeroText('善意假设三秒', W/2, H*0.46, lerp(108, 150, bp), 'gold');
-      drawFirework(W/2, H*0.46, (t - 24.271)/0.35, 88, 2427);
+      drawAnamorphicFlare(W/2, H*0.46, 1800, 0.95, 'gold');
+      drawHeroText('善意假设三秒', W/2, H*0.46, lerp(112, 156, bp), 'gold');
+      drawFirework(W/2, H*0.46, (t - 24.315)/0.35, 95, 2431);
     } else {
-      drawHeroText('审讯模式', W/2, H*0.46, 98, 'red');
+      drawHeroText(t >= 23.696 ? '摘下审讯滤镜' : '审讯模式', W/2, H*0.46, 98, 'red');
     }
     drawSub('破局狠招「善意假设三秒」：开口前先摘下有色滤镜');
-  } else if (t < 27.916) {
-    // S14: LOCKED-CAMERA BALANCE SCALE LEVELING (26.105s SNAP!) — Tilted -7° -> 0° Golden Equilibrium!
-    const rev = t >= 26.105, rp = rev ? (t - 26.105)/(27.916 - 26.105) : 0;
+  } else if (t < 27.897) {
+    // S14 (24.604 -> 27.897s): 3-HIT SCALE LEVELING (24.604s tilted -> 25.991s gold snap -> 26.430s full bloom -> 27.328s punch!)
+    const rev = t >= 25.991, rp = rev ? (t - 25.991)/(27.897 - 25.991) : 0;
     ctx.save();
-    ctx.translate(W/2, H/2); ctx.rotate(rev ? lerp(-0.08, 0, snap(rp*4.5)) : -0.08); ctx.translate(-W/2, -H/2);
+    ctx.translate(W/2, H/2); ctx.rotate(rev ? lerp(-0.08, 0, snap(rp*5)) : -0.08); ctx.translate(-W/2, -H/2);
     drawBg(rev ? 'warm' : 'cold'); drawWetFloor(840, rev ? 'rgba(255,195,75,0.42)' : 'rgba(239,68,68,0.28)');
-    drawProp(PROP_SCALE, W/2, 460, rev ? 680 : 600, rev ? 'rgba(255,205,85,0.78)' : 'rgba(239,68,68,0.45)', rev ? 0 : -0.06);
-    drawHeroText(rev ? '「今天是不是忙炸了？」' : '「你根本不在乎我！」', W/2, 185, 76, rev ? 'gold' : 'red');
+    drawProp(PROP_SCALE, W/2, 470, t >= 26.430 ? 720 : (rev ? 650 : 590), rev ? 'rgba(255,205,85,0.78)' : 'rgba(239,68,68,0.45)', rev ? 0 : -0.06);
+    drawHeroText(rev ? '「今天是不是忙炸了？」' : '「你根本不在乎我！」', W/2, 180, t >= 26.430 ? 84 : 74, rev ? 'gold' : 'red');
     ctx.restore();
-    if (rev) { drawShock(W/2, H*0.48, 80 + rp*840, 'rgba(255,215,100,0.92)', 10, 1 - rp); drawDust(t, 'gold', 2.4, 0.85); }
+    if (rev) { drawAnamorphicFlare(W/2, 470, 1550, Math.max(0.25, 1 - rp), 'gold'); drawDust(t, 'gold', 2.4, 0.85); }
     drawSub('把「你根本不在乎我」 换成「今天是不是忙炸了？」', true);
-  } else if (t < 30.076) {
-    // S15: ★ RED PEAK 27.916s! Defensive Spiky Armor Dissolving -> Stepping Forward Into Warm Embrace!
-    const rp = (t - 27.916) / (30.076 - 27.916);
-    drawBg('warm'); drawWetFloor(835, 'rgba(255,205,90,0.42)');
-    drawActor(lerp(W*0.30, W*0.45, ease3(rp)), 850, 380, '#fff3c4', 'hug_left', false, t);
-    drawActor(lerp(W*0.70, W*0.55, ease3(rp)), 850, 380, '#ffd166', 'hug_left', true, t);
-    drawShock(W/2, 540, 80 + rp*860, 'rgba(255,220,110,0.94)', 9, 1 - rp);
-    drawFirework(W/2, 540, rp, 80, 2791);
-    drawDust(t, 'gold', 2.5, 0.86);
+  } else if (t < 30.082) {
+    // S15 (27.897s HEAVY -> 28.256s -> 29.573s): Embrace Surge (ZERO cheap circle!)
+    const rp = (t - 27.897) / (30.082 - 27.897);
+    drawBg('warm'); drawCinemaBacklight(W/2, 540, 780, 'rgba(255,215,105,0.46)', 'rgba(140,65,12,0.18)');
+    drawWetFloor(835, 'rgba(255,205,90,0.42)');
+    drawActor(lerp(W*0.28, W*0.45, ease3(rp)), 850, 385, '#fff3c4', 'hug_left', false, t);
+    drawActor(lerp(W*0.72, W*0.55, ease3(rp)), 850, 385, '#ffd166', 'hug_left', true, t);
+    drawAnamorphicFlare(W/2, 540, 1650, Math.max(0.2, 1 - rp*0.7), 'gold');
+    drawFirework(W/2, 540, rp, 90, 2789);
+    drawDust(t, 'gold', 2.5, 0.88);
     drawSub('对方防备瞬间卸下 反而第一时间冲过来抱紧你', true);
-  } else if (t < 33.55) {
-    // S16: 3-Beat Rapid-Fire Clarity Surge -> 130ms #000000 Blackout!
-    const ph = t < 30.987 ? 0 : (t < 31.887 ? 1 : 2);
-    if (ph === 0) {
+  } else if (t < 33.04) {
+    // S16 (30.082 -> 33.04s): 4-HIT RAPID ESCALATION (30.082s -> 30.970s -> 31.369s -> 31.888s!)
+    if (t < 30.970) {
       drawBg('warm'); drawWetFloor(840, 'rgba(255,190,75,0.38)');
-      drawProp(PROP_STAMP, W/2, 460, 560, 'rgba(255,205,85,0.72)');
-    } else if (ph === 1) {
+      drawProp(PROP_STAMP, W/2, 460, 580, 'rgba(255,205,85,0.72)');
+    } else if (t < 31.888) {
       drawBg('warm');
-      drawHeroText('三秒善意', W/2, H*0.46, 156, 'gold');
-      drawShock(W/2, H*0.46, 80 + (t - 30.987)*740, 'rgba(255,225,130,0.94)', 10, 1 - (t - 30.987));
+      const sz = t >= 31.369 ? 182 : 146;
+      drawAnamorphicFlare(W/2, H*0.46, 1700, 0.85, 'gold');
+      drawHeroText('三秒善意', W/2, H*0.46, sz, 'gold');
     } else {
-      const p = (t - 31.887) / (33.55 - 31.887);
+      const p = (t - 31.888) / (33.04 - 31.888);
       ctx.fillStyle = '#050408'; ctx.fillRect(0, 0, W, H);
-      drawApertureLens(W/2, H/2, lerp(260, 720, ease3(p)), p, '#ffd166');
+      drawApertureLens(W/2, H/2, lerp(260, 740, ease3(p)), p, '#ffd166');
+      drawAnamorphicFlare(W/2, H/2, lerp(400, 1900, p), p, 'gold');
     }
     drawSub('在开口定罪前的三秒钟 留一道光给他解释：');
-  } else if (t < 37.349) {
-    // S17: ★★ CLIMAX DROP 2 (33.698s HIGHEST PEAK 1.64!) — Radiant Sunrise Breakthrough + X->XX->XXX!
-    const tier2 = t >= 35.521;
-    const p = tier2 ? (t - 35.521)/(37.349 - 35.521) : (t - 33.685)/(35.521 - 33.685);
+  } else if (t < 36.886) {
+    // ★★ CLIMAX DROP 2 — 7-HIT EXPLOSIVE ESCALATION (33.185 / 33.424 / 33.693 / 34.611 / 34.951 / 35.180 / 35.509s!)
     drawBg('warm');
-    const sun = ctx.createRadialGradient(W/2, H*0.58, 30, W/2, H*0.58, (tier2 ? 560 : 440) * 1.68);
-    sun.addColorStop(0,'#fffdf2'); sun.addColorStop(0.35,'#ffd466'); sun.addColorStop(0.7,'rgba(245,130,20,0.48)'); sun.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle = sun; ctx.fillRect(0,0,W,H); drawWetFloor(835, 'rgba(255,205,95,0.48)');
-    drawGodRays(W/2, H*0.58, t, 'rgba(255,220,120,0.36)', 20);
-    drawActor(W*0.44, 855, 360, '#fff7d6', 'open_arms', false, t);
-    drawActor(W*0.56, 855, 360, '#ffd166', 'open_arms', true, t);
-    if (!tier2) {
-      drawHeroText('摘下滤镜', W/2, H*0.32, lerp(96, 148, snap(p*2.6)) + p*20, 'gold');
-      drawFirework(W/2, H*0.32, p, 105, 3370);
+    drawCinemaBacklight(W/2, H*0.56, 1080, '#fffdf2', 'rgba(245,140,25,0.55)');
+    drawWetFloor(835, 'rgba(255,205,95,0.50)');
+    drawAnamorphicFlare(W/2, H*0.50, 1920, 0.65 + imp.flare * 0.35, 'gold');
+    drawActor(W*0.44, 855, 365, '#fff7d6', 'open_arms', false, t);
+    drawActor(W*0.56, 855, 365, '#ffd166', 'open_arms', true, t);
+
+    if (t < 33.424) {
+      drawHeroText('摘下', W/2, H*0.33, 138, 'gold');
+    } else if (t < 34.611) {
+      const sz = t >= 33.693 ? 168 : 148;
+      drawHeroText('摘下滤镜', W/2, H*0.33, sz, 'gold');
+      drawFirework(W/2, H*0.33, clamp((t - 33.424)/1.1), 110, 3342);
     } else {
-      drawHeroText('摘下滤镜', W/2, H*0.21, 92, 'gold', 0.58);
-      drawHeroText('别冤枉爱你的人', W/2, H*0.42, lerp(136, 184, snap(p*2.8)) + p*22, 'gold');
-      drawFirework(W/2, H*0.42, p, 135, 3552);
+      const botSz = t >= 35.509 ? 198 : (t >= 35.180 ? 180 : (t >= 34.951 ? 162 : 144));
+      drawHeroText('摘下滤镜', W/2, H*0.20, 92, 'gold', 0.62);
+      drawHeroText('别冤枉爱你的人', W/2, H*0.42, botSz, 'gold');
+      drawFirework(W/2, H*0.42, clamp((t - 35.180)/1.4), 135, 3518);
     }
-    drawDust(t, 'gold', 3.6, 0.94);
-  } else if (t < 40.635) {
-    // S18: Complete Ending Act 1 — Real-Life Dual Payoff Split!
+    drawDust(t, 'gold', 3.8, 0.95);
+  } else if (t < 40.448) {
+    // S18 (36.886 -> 40.448s): Dual Payoff (Left slams 36.886s -> Right slams 37.335s HEAVY -> 38.243/39.151s warmth!)
     drawBg('warm');
     ctx.strokeStyle = 'rgba(255,215,110,0.48)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W/2, 90); ctx.lineTo(W/2, 850); ctx.stroke();
     ctx.textAlign = 'center';
     ctx.font = `900 44px ${SERIF}`; ctx.fillStyle = '#fca5a5'; ctx.fillText('先判他不在乎', W*0.25, 185);
     ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#cbd5e1'; ctx.fillText('一句话把委屈炸成冷战', W*0.25, 245);
     drawActor(W*0.25, 810, 320, '#ef4444', 'pace', false, t);
-    ctx.font = `900 44px ${SERIF}`; ctx.fillStyle = '#ffe8a3'; ctx.fillText('先问一句是不是累了', W*0.75, 185);
-    ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#fbbf24'; ctx.fillText('他瞬间卸甲把真心掏出来', W*0.75, 245);
-    drawActor(W*0.70, 810, 335, '#fff3c4', 'hug_left', false, t);
-    drawActor(W*0.80, 810, 335, '#ffd166', 'hug_left', true, t);
+    if (t >= 37.335) {
+      ctx.font = `900 44px ${SERIF}`; ctx.fillStyle = '#ffe8a3'; ctx.fillText('先问一句是不是累了', W*0.75, 185);
+      ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#fbbf24'; ctx.fillText('他瞬间卸甲把真心掏出来', W*0.75, 245);
+      drawActor(W*0.70, 810, 340, '#fff3c4', 'hug_left', false, t);
+      drawActor(W*0.80, 810, 340, '#ffd166', 'hug_left', true, t);
+    }
     drawDust(t, 'gold', 1.8, 0.74);
     drawSub('恶意脑补 vs 善意确认', true);
-  } else if (t < 43.50) {
-    // S19: Complete Ending Act 2 — 40.64s / 42.46s Final Double Hammer A vs B Showdown!
-    const h2 = t >= 42.458, p1 = clamp((t - 40.635)/(42.458 - 40.635)), p2 = clamp((t - 42.458)/(43.50 - 42.458));
+  } else if (t < 43.25) {
+    // S19 (40.448 -> 43.25s): TRIPLE LEFT HAMMER (40.448/40.678/40.967s) + TRIPLE RIGHT HAMMER (41.885/42.454/42.813s)!
+    const rightOn = t >= 41.885;
+    const ls = t >= 40.678 ? 1.08 : 0.94;
+    const rs = t >= 42.813 ? 1.12 : (t >= 42.454 ? 1.04 : 0.92);
     drawBg('split'); drawWetFloor(825, 'rgba(255,195,85,0.24)');
-    ctx.save(); const s1 = overshoot(p1*4.5); ctx.translate(W*0.26, 480); ctx.scale(s1, s1); ctx.translate(-W*0.26, -480);
+    ctx.save(); ctx.translate(W*0.26, 480); ctx.scale(ls, ls); ctx.translate(-W*0.26, -480);
     drawProp(PROP_CLOCK, W*0.26, 520, 450, 'rgba(239,68,68,0.52)', -0.05);
     ctx.font = `900 56px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#fca5a5'; ctx.fillText('恶意脑补', W*0.26, 155);
     ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#cbd5e1'; ctx.fillText('用最坏剧本审问爱人', W*0.26, 215); ctx.restore();
-    if (h2) {
-      ctx.save(); const s2 = overshoot(p2*4.8); ctx.translate(W*0.74, 480); ctx.scale(s2, s2); ctx.translate(-W*0.74, -480);
+    if (rightOn) {
+      ctx.save(); ctx.translate(W*0.74, 480); ctx.scale(rs, rs); ctx.translate(-W*0.74, -480);
       drawProp(PROP_SCALE, W*0.74, 520, 520, 'rgba(255,205,80,0.82)', 0);
       ctx.font = `900 56px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe8a3'; ctx.fillText('善意确认', W*0.74, 155);
       ctx.font = `700 30px ${SANS}`; ctx.fillStyle = '#fbbf24'; ctx.fillText('把猜忌变成双向心疼', W*0.74, 215); ctx.restore();
-      drawFirework(W*0.74, 480, p2, 86, 4245);
+      drawFirework(W*0.74, 480, clamp((t - 42.454)/0.8), 90, 4245);
     }
-    drawSub(h2 ? '恶意脑补 · 善意确认' : '用最坏剧本审问爱人', h2);
+    drawSub(rightOn ? '恶意脑补 · 善意确认' : '用最坏剧本审问爱人', rightOn);
   } else {
-    // S20: Complete Ending Act 3 — 4.5s Drumless Violin Slow-Zoom Rain-Cleared Night Bridge Streetlights!
-    const p = (t - 43.50) / 4.50;
+    // S20 (43.25 -> 48.00s EXACT DRUMLESS VIOLIN OUTRO!): Rain-Cleared Night Bridge Panorama!
+    const p = (t - 43.25) / 4.75;
     ctx.save();
     const zm = lerp(1.42, 1.0, ease3(p));
     ctx.translate(W/2, H/2); ctx.scale(zm, zm); ctx.translate(-W/2, -H/2);
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0,'#080d1d'); sky.addColorStop(0.56,'#172038'); sky.addColorStop(0.74,'#6e3b17'); sky.addColorStop(1,'#060912');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    // Arch bridge & warm glowing golden streetlamps reflecting on calm water!
-    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(0, 720); ctx.lineTo(W, 720); ctx.stroke();
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 720); ctx.lineTo(W, 720); ctx.stroke();
     for (let i = 0; i < 7; i++) {
       const lx = 180 + i * 260;
       ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(lx, 720); ctx.lineTo(lx, 560); ctx.stroke();
       const lg = ctx.createRadialGradient(lx, 555, 4, lx, 555, 70);
       lg.addColorStop(0,'#fffbeb'); lg.addColorStop(0.4,'rgba(255,209,102,0.75)'); lg.addColorStop(1,'rgba(245,158,11,0)');
       ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, 555, 70, 0, Math.PI*2); ctx.fill();
-      // Shimmering reflection on calm river water below bridge
       ctx.fillStyle = 'rgba(255,209,102,0.22)'; ctx.fillRect(lx - 14, 740, 28, 280);
     }
     drawActor(W*0.46, 725, 220, '#fff3c4', 'stand', false, t);
@@ -571,12 +702,7 @@ window.renderEp05Frame = function(fIdx) {
   }
 
   ctx.restore();
-  if (whip > 0.01) {
-    ctx.save(); ctx.globalAlpha = whip * 0.44;
-    for (let i = 0; i < 16; i++) { ctx.fillStyle = 'rgba(255,230,170,0.68)'; ctx.fillRect(0, (i/16)*H, W, 14); }
-    ctx.restore();
-  }
-  if (k.flash > 0.01) { ctx.save(); ctx.globalAlpha = k.flash; ctx.fillStyle = '#fff5dc'; ctx.fillRect(0,0,W,H); ctx.restore(); }
+  if (imp.flash > 0.01) { ctx.save(); ctx.globalAlpha = imp.flash; ctx.fillStyle = '#fff5dc'; ctx.fillRect(0,0,W,H); ctx.restore(); }
   const vig = ctx.createRadialGradient(W/2, H/2, W*0.36, W/2, H/2, W*0.64);
   vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(0,0,0,0.48)');
   ctx.fillStyle = vig; ctx.fillRect(0,0,W,H);

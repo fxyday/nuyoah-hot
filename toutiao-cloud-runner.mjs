@@ -218,8 +218,16 @@ function mirrorDedupToReview(articleId) {
  */
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const phase = args.phase || 'morning';
+  const rawPhase = args.phase || 'morning';
   const now = getBeijingNow();
+  const bjHour = parseInt(now.hm.slice(0, 2), 10);
+  // Guard against GitHub Actions cron jitter: if a daytime harvest cron (06:45/11:45/16:45) is delayed by 1~2h into an unhandled UTC hour and YAML falls into 'nightly',
+  // NEVER skip harvesting during 05:00~21:59 Beijing time! Only skip harvest on explicit 'review_only' or genuine late-night (>=22:00 / <05:00) 'nightly'!
+  let phase = rawPhase;
+  if (rawPhase === 'nightly' && bjHour >= 5 && bjHour < 22) {
+    phase = bjHour < 11 ? 'morning' : (bjHour < 15 ? 'midday' : 'evening');
+    console.log(`[CloudPhaseGuard] Detected delayed daytime cron at Beijing ${now.hm} (raw=${rawPhase}) -> auto-recovered to harvest phase=${phase}`);
+  }
   let { createdTempConfig } = hydrateAccountsConfigOnly();
 
   const summary = {

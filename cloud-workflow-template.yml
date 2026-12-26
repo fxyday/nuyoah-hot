@@ -65,11 +65,11 @@ jobs:
             echo "phase=${{ inputs.phase }}" >> $GITHUB_OUTPUT
           else
             HOUR_UTC=$(date -u +%H)
-            if [ "$HOUR_UTC" = "22" ] || [ "$HOUR_UTC" = "23" ]; then
+            if [ "$HOUR_UTC" = "22" ] || [ "$HOUR_UTC" = "23" ] || [ "$HOUR_UTC" = "00" ] || [ "$HOUR_UTC" = "01" ]; then
               echo "phase=morning" >> $GITHUB_OUTPUT
-            elif [ "$HOUR_UTC" = "03" ] || [ "$HOUR_UTC" = "04" ]; then
+            elif [ "$HOUR_UTC" = "03" ] || [ "$HOUR_UTC" = "04" ] || [ "$HOUR_UTC" = "05" ] || [ "$HOUR_UTC" = "06" ]; then
               echo "phase=midday" >> $GITHUB_OUTPUT
-            elif [ "$HOUR_UTC" = "08" ] || [ "$HOUR_UTC" = "09" ]; then
+            elif [ "$HOUR_UTC" = "08" ] || [ "$HOUR_UTC" = "09" ] || [ "$HOUR_UTC" = "10" ] || [ "$HOUR_UTC" = "11" ] || [ "$HOUR_UTC" = "12" ]; then
               echo "phase=evening" >> $GITHUB_OUTPUT
             else
               echo "phase=nightly" >> $GITHUB_OUTPUT

@@ -90,6 +90,6 @@ jobs:
           git add articles.json harvest-ledger.json nightly-reviews.json account-learning-profiles.json daily-positive-feedback.json daily-positive-feedback-report.md daily-selfcheck-reports.json toutiao-admin-state.json images/ images_review/ 2>/dev/null || true
           if [ -n "$(git status --porcelain)" ]; then
             git commit -m "chore(cloud-${{ steps.pick.outputs.phase }}): zero-risk harvest, dedup images & positive-feedback report"
-            git pull --rebase --autostash origin main
+            git pull --rebase -X theirs --autostash origin main || (git rebase --abort && git pull --no-rebase -X ours origin main)
             git push origin main
           fi

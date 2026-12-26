@@ -47,14 +47,131 @@ function writeJsonSafe(p, obj) {
 function hydrateAccountsConfigOnly() {
   let createdTempConfig = false;
   if (process.env.TOUTIAO_ACCOUNTS_CONFIG_B64) {
+    const alreadyExisted = fs.existsSync(ACCOUNTS_CFG_PATH);
     const rawBuf = Buffer.from(process.env.TOUTIAO_ACCOUNTS_CONFIG_B64.trim(), 'base64');
     let text = '';
     try { text = zlib.gunzipSync(rawBuf).toString('utf8'); } catch { text = rawBuf.toString('utf8'); }
     JSON.parse(text);
     fs.writeFileSync(ACCOUNTS_CFG_PATH, text, 'utf8');
-    createdTempConfig = true;
+    createdTempConfig = !alreadyExisted;
   }
   return { createdTempConfig };
+}
+
+function mergeHarvestLedgers(remoteLedger, cloudLedger) {
+  const base = (remoteLedger && typeof remoteLedger === 'object') ? { ...remoteLedger } : {};
+  const src = (cloudLedger && typeof cloudLedger === 'object') ? cloudLedger : {};
+  if (Array.isArray(base.entries) || Array.isArray(src.entries)) {
+    const seen = new Set();
+    const merged = [];
+    for (const item of [...(src.entries || []), ...(base.entries || [])]) {
+      const k = item && (item.id || item.originId || item.articleId || JSON.stringify(item));
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      merged.push(item);
+    }
+    base.entries = merged.slice(0, 1500);
+  }
+  if (Array.isArray(base.seenOriginIds) || Array.isArray(src.seenOriginIds)) {
+    base.seenOriginIds = [...new Set([...(src.seenOriginIds || []), ...(base.seenOriginIds || [])])].slice(0, 4000);
+  }
+  for (const [k, v] of Object.entries(src)) {
+    if (k === 'entries' || k === 'seenOriginIds') continue;
+    if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) {
+      base[k] = { ...base[k], ...v };
+    } else if (v !== undefined) {
+      base[k] = v;
+    }
+  }
+  return base;
+}
+
+function cloudSmartMergeAndPush(phase, snapshot) {
+  const git = (args) => execFileSync('git', args, { cwd: __dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const stageFiles = [
+    'articles.json',
+    'harvest-ledger.json',
+    'nightly-reviews.json',
+    'account-learning-profiles.json',
+    'daily-positive-feedback.json',
+    'daily-positive-feedback-report.md',
+    'daily-selfcheck-reports.json',
+    'toutiao-admin-state.json',
+  ];
+
+  git(['config', 'user.name', 'toutiao-cloud-bot']);
+  git(['config', 'user.email', 'toutiao-cloud-bot@users.noreply.github.com']);
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      git(['fetch', 'origin', 'main']);
+      git(['reset', '--hard', 'origin/main']);
+
+      // 1. Smart-merge articles.json (preserve all PC review/publish state, prepend new cloud drafts)
+      const remoteArts = readJsonSafe(ARTICLES_PATH, { updatedAt: '', articles: [] });
+      const existingIds = new Set((remoteArts.articles || []).map(a => a && a.id).filter(Boolean));
+      const freshNew = (snapshot.newArticles || []).filter(a => a && a.id && !existingIds.has(a.id));
+      const mergedArticles = [...freshNew, ...(remoteArts.articles || [])];
+      if (snapshot.quarantinedIds && snapshot.quarantinedIds.size > 0) {
+        for (const a of mergedArticles) {
+          if (a && snapshot.quarantinedIds.has(a.id) && a.reviewStatus !== 'published') {
+            a.reviewStatus = 'rejected';
+            if (snapshot.quarantineReasons[a.id]) a.rejectReason = snapshot.quarantineReasons[a.id];
+          }
+        }
+      }
+      remoteArts.articles = mergedArticles;
+      remoteArts.updatedAt = getBeijingNow().fullStr.slice(0, 16);
+      writeJsonSafe(ARTICLES_PATH, remoteArts);
+
+      // 2. Smart-merge harvest-ledger.json
+      if (snapshot.harvestLedger) {
+        const remoteLedger = readJsonSafe(path.join(__dirname, 'harvest-ledger.json'), {});
+        writeJsonSafe(path.join(__dirname, 'harvest-ledger.json'), mergeHarvestLedgers(remoteLedger, snapshot.harvestLedger));
+      }
+
+      // 3. Write cloud-computed review / learning / feedback / selfcheck outputs
+      if (snapshot.nightlyReviewsText) fs.writeFileSync(path.join(__dirname, 'nightly-reviews.json'), snapshot.nightlyReviewsText, 'utf8');
+      if (snapshot.learningProfilesText) fs.writeFileSync(path.join(__dirname, 'account-learning-profiles.json'), snapshot.learningProfilesText, 'utf8');
+      if (snapshot.positiveFeedbackText) fs.writeFileSync(path.join(__dirname, 'daily-positive-feedback.json'), snapshot.positiveFeedbackText, 'utf8');
+      if (snapshot.positiveFeedbackMdText) fs.writeFileSync(path.join(__dirname, 'daily-positive-feedback-report.md'), snapshot.positiveFeedbackMdText, 'utf8');
+      if (snapshot.selfCheckText) fs.writeFileSync(path.join(__dirname, 'daily-selfcheck-reports.json'), snapshot.selfCheckText, 'utf8');
+
+      // 4. Smart-overlay toutiao-admin-state.json (preserve PC live stats/cookies; overlay cloud metadata & feedback)
+      const remoteAdmin = readJsonSafe(ADMIN_STATE_PATH, {});
+      remoteAdmin.updatedAt = getBeijingNow().fullStr;
+      remoteAdmin.cloudLastRunAt = snapshot.cloudLastRunAt;
+      remoteAdmin.cloudLastPhase = phase;
+      remoteAdmin.cloudMode = 'HARVEST_AND_REVIEW_ONLY';
+      if (snapshot.latestPositiveFeedback) remoteAdmin.latestPositiveFeedback = snapshot.latestPositiveFeedback;
+      if (snapshot.positiveFeedbackHistory) remoteAdmin.positiveFeedbackHistory = snapshot.positiveFeedbackHistory;
+      if (snapshot.latestSelfCheck) remoteAdmin.latestSelfCheck = snapshot.latestSelfCheck;
+      writeJsonSafe(ADMIN_STATE_PATH, remoteAdmin);
+
+      // 5. Stage explicit whitelist + cloud-generated images
+      const toAdd = stageFiles.filter(f => fs.existsSync(path.join(__dirname, f)));
+      if (fs.existsSync(path.join(__dirname, 'images'))) toAdd.push('images/');
+      if (fs.existsSync(path.join(__dirname, 'images_review'))) toAdd.push('images_review/');
+      git(['add', '--', ...toAdd]);
+
+      const status = git(['status', '--porcelain']);
+      if (!status) {
+        return { pushed: true, attempt, note: 'no_changes' };
+      }
+
+      git(['commit', '-m', `chore(cloud-${phase}): zero-risk harvest, dedup images & positive-feedback report`]);
+      git(['push', 'origin', 'main']);
+      return { pushed: true, attempt, note: 'pushed_cleanly' };
+    } catch (err) {
+      const msg = String(err && (err.stderr || err.message) || err).slice(0, 260);
+      console.warn(`[CloudSmartPush] attempt ${attempt}/3 failed: ${msg}`);
+      if (attempt === 3) {
+        return { pushed: false, attempt, error: msg };
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2500);
+    }
+  }
+  return { pushed: false, attempt: 3, error: 'exhausted_retries' };
 }
 
 function mirrorDedupToReview(articleId) {
@@ -79,7 +196,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const phase = args.phase || 'morning';
   const now = getBeijingNow();
-  const { createdTempConfig } = hydrateAccountsConfigOnly();
+  let { createdTempConfig } = hydrateAccountsConfigOnly();
 
   const summary = {
     mode: 'ZERO_RISK_HARVEST_AND_REVIEW_ONLY',
@@ -189,14 +306,57 @@ async function main() {
     const adminState = readJsonSafe(ADMIN_STATE_PATH, {});
     const fbDoc = readJsonSafe(path.join(__dirname, 'daily-positive-feedback.json'), {});
     const scDoc = readJsonSafe(path.join(__dirname, 'daily-selfcheck-reports.json'), {});
-    adminState.updatedAt = getBeijingNow().fullStr;
-    adminState.cloudLastRunAt = getBeijingNow().fullStr;
+    const runFinishedAt = getBeijingNow().fullStr;
+    adminState.updatedAt = runFinishedAt;
+    adminState.cloudLastRunAt = runFinishedAt;
     adminState.cloudLastPhase = phase;
     adminState.cloudMode = 'HARVEST_AND_REVIEW_ONLY';
     if (fbDoc.latest) adminState.latestPositiveFeedback = fbDoc.latest;
     if (Array.isArray(fbDoc.history)) adminState.positiveFeedbackHistory = fbDoc.history.slice(0, 7);
     if (scDoc.latest) adminState.latestSelfCheck = scDoc.latest;
     writeJsonSafe(ADMIN_STATE_PATH, adminState);
+
+    // 6. Conflict-proof smart-merge & push on GitHub Actions (eliminates JSON rebase conflicts with concurrent PC 15m live stats pushes!)
+    if (process.env.GITHUB_ACTIONS === 'true') {
+      if (createdTempConfig) {
+        try { fs.unlinkSync(ACCOUNTS_CFG_PATH); } catch {}
+        createdTempConfig = false;
+      }
+      const postArtsDoc = readJsonSafe(ARTICLES_PATH, { articles: [] });
+      const createdIdSet = new Set(createdIds);
+      const newArticles = (postArtsDoc.articles || []).filter(a => a && createdIdSet.has(a.id));
+      const quarantinedIds = new Set();
+      const quarantineReasons = {};
+      for (const a of (postArtsDoc.articles || [])) {
+        if (a && a.reviewStatus === 'rejected' && String(a.rejectReason || '').includes('自检')) {
+          quarantinedIds.add(a.id);
+          quarantineReasons[a.id] = a.rejectReason;
+        }
+      }
+      const readRawIfExists = (name) => {
+        const fp = path.join(__dirname, name);
+        return fs.existsSync(fp) ? fs.readFileSync(fp, 'utf8') : null;
+      };
+      const pushRes = cloudSmartMergeAndPush(phase, {
+        newArticles,
+        quarantinedIds,
+        quarantineReasons,
+        harvestLedger: readJsonSafe(path.join(__dirname, 'harvest-ledger.json'), null),
+        nightlyReviewsText: readRawIfExists('nightly-reviews.json'),
+        learningProfilesText: readRawIfExists('account-learning-profiles.json'),
+        positiveFeedbackText: readRawIfExists('daily-positive-feedback.json'),
+        positiveFeedbackMdText: readRawIfExists('daily-positive-feedback-report.md'),
+        selfCheckText: readRawIfExists('daily-selfcheck-reports.json'),
+        cloudLastRunAt: runFinishedAt,
+        latestPositiveFeedback: fbDoc.latest || null,
+        positiveFeedbackHistory: Array.isArray(fbDoc.history) ? fbDoc.history.slice(0, 7) : null,
+        latestSelfCheck: scDoc.latest || null,
+      });
+      summary.cloudSmartPush = pushRes;
+      if (!pushRes.pushed) {
+        throw new Error(`CloudSmartPush failed after retries: ${pushRes.error}`);
+      }
+    }
 
     if (process.env.GITHUB_STEP_SUMMARY && fs.existsSync(path.join(__dirname, 'daily-positive-feedback-report.md'))) {
       const md = fs.readFileSync(path.join(__dirname, 'daily-positive-feedback-report.md'), 'utf8');

@@ -242,7 +242,28 @@ export function buildEmailPreviewHtml({ toLine, title, subtitle, sign, birthdayD
   </body></html>`;
 }
 
-export async function sendTestBirthdayEmail({ email, payload, cardUrl, adminFlag = false }) {
+export const ADMIN_PASS_STORAGE_KEY = 'wish_admin_pass_v1';
+
+export function getSavedAdminPass() {
+  try {
+    const fromLs = String(localStorage.getItem(ADMIN_PASS_STORAGE_KEY) || '').trim();
+    if (fromLs) return fromLs;
+    const fromSs = String(sessionStorage.getItem('bday_admin_pass_v12') || '').trim();
+    if (fromSs) return fromSs;
+  } catch (_) {}
+  return '';
+}
+
+export function saveAdminPass(pass) {
+  const clean = String(pass || '').trim();
+  try {
+    if (clean) localStorage.setItem(ADMIN_PASS_STORAGE_KEY, clean);
+    else localStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
+  } catch (_) {}
+  return clean;
+}
+
+export async function sendTestBirthdayEmail({ email, payload, cardUrl, adminFlag = false, adminPass = '' }) {
   const customApi = getShortApiBase();
   const apiEndpoint = customApi
     ? `${customApi}/api/send-email`
@@ -255,10 +276,11 @@ export async function sendTestBirthdayEmail({ email, payload, cardUrl, adminFlag
     };
   }
   try {
+    const passToSend = String(adminPass || getSavedAdminPass() || '').trim();
     const res = await fetch(apiEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, payload, cardUrl, isTest: true, adminFlag: Boolean(adminFlag) })
+      body: JSON.stringify({ email, payload, cardUrl, isTest: true, adminFlag: Boolean(adminFlag), adminPass: passToSend })
     });
     return await res.json();
   } catch (_) {
@@ -495,7 +517,7 @@ export function buildShortBlessingTemplates(toLine = '', shortUrl = '', customNo
   return list;
 }
 
-export async function sealCardPayload(payload, code) {
+export async function sealCardPayload(payload, code, opts = {}) {
   const dtClean = payload.birthdayDate || '';
   const dtDigits = dtClean.replace(/-/g, '').slice(4, 8) || '1224';
   const defaultNo = `NO.${new Date().getFullYear()}-${dtDigits}-${String(Date.now()).slice(-4)}`;
@@ -548,11 +570,15 @@ export async function sealCardPayload(payload, code) {
   let shortId = '';
   let emailScheduled = false;
   let emailLocked = false;
+  let emailMode = '';
+  let emailBlockedByCombo = false;
+  let adminBypass = false;
   let updatedInPlace = false;
   let mode = 'local';
 
   if (apiEndpoint) {
     try {
+      const adminPassToSend = String(opts?.adminPass || '').trim();
       const res = await fetch(apiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -562,7 +588,8 @@ export async function sealCardPayload(payload, code) {
           existingShortId: sess.shortId || '',
           editToken: sess.editToken || '',
           deviceId: devInfo.deviceId,
-          deviceLabel: devInfo.deviceLabel
+          deviceLabel: devInfo.deviceLabel,
+          adminPass: adminPassToSend
         })
       });
       if (res.ok) {
@@ -571,6 +598,9 @@ export async function sealCardPayload(payload, code) {
           shortId = String(d.shortId).toUpperCase();
           emailScheduled = Boolean(d.emailScheduled);
           emailLocked = Boolean(d.emailLocked);
+          emailMode = String(d.emailMode || '');
+          emailBlockedByCombo = Boolean(d.emailBlockedByCombo);
+          adminBypass = Boolean(d.adminBypass);
           updatedInPlace = Boolean(d.updatedInPlace);
           mode = d.storage || 'kv';
           setDraftShortId(shortId);
@@ -608,7 +638,20 @@ export async function sealCardPayload(payload, code) {
   creatorObj.search = `?created=1&c=${encodeURIComponent(shortId)}`;
   const creatorUrl = creatorObj.toString();
 
-  return { url: cardUrl, creatorUrl, shortId, editionNo: clean.no, mode, updatedInPlace, deliveryMode, emailScheduled, emailLocked };
+  return {
+    url: cardUrl,
+    creatorUrl,
+    shortId,
+    editionNo: clean.no,
+    mode,
+    updatedInPlace,
+    deliveryMode,
+    emailScheduled,
+    emailLocked,
+    emailMode,
+    emailBlockedByCombo,
+    adminBypass
+  };
 }
 
 export async function loadSealedCardPayload() {

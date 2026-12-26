@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '139';
+      var VER = '140';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -560,7 +560,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=139" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=140" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -584,6 +584,12 @@
           <button type="button" class="admin-tab-btn" data-apane="speed">逐字调速</button>
           <button type="button" class="admin-tab-btn" data-apane="likes">爆款喜欢 (<span id="adminTotalLikes">0</span>)</button>
           <button type="button" class="admin-tab-btn" data-apane="suggests">用户建议 (<span id="adminTotalSugs">0</span>)</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 9px;background:#FAF6EE;border:1px solid var(--line-s);border-radius:9px;">
+          <span style="font-size:11px;font-weight:700;color:var(--gold-d);white-space:nowrap;">🔑 管理员测试发信口令</span>
+          <input type="password" id="adminPassInput" autocomplete="off" placeholder="输入主理人口令开启多次测试发信" style="flex:1;min-width:140px;padding:4px 8px;border:1px solid var(--line-s);border-radius:7px;font-size:11.5px;background:#FFF;" />
+          <button type="button" class="btn-dark" id="saveAdminPassBtn" style="padding:4px 10px;font-size:11px;">保存</button>
+          <span id="adminBypassStatus" style="font-size:11px;color:var(--muted);white-space:nowrap;"></span>
         </div>
         <div class="admin-pane show" id="apane_design">
           <div class="admin-design-row">
@@ -986,22 +992,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=139';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=139';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=139';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=140';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=140';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=140';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
-      sendTestBirthdayEmail
-    } from './js/cardAuth.js?v=139';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=139';
+      sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass
+    } from './js/cardAuth.js?v=140';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=140';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=139';
+    } from './js/feedbackStore.js?v=140';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1140,6 +1146,32 @@
       });
     }
     if (isAdminMode) {
+      const adminPassInput = document.getElementById('adminPassInput');
+      const adminBypassStatus = document.getElementById('adminBypassStatus');
+      const syncAdminPassUI = () => {
+        const cur = getSavedAdminPass();
+        if (adminPassInput && adminPassInput.value !== cur) adminPassInput.value = cur;
+        if (adminBypassStatus) {
+          adminBypassStatus.textContent = cur ? '✓ 已填口令 · 定时发信可多次测试' : '未填口令（按普通用户限发 1 次）';
+          adminBypassStatus.style.color = cur ? '#1E4435' : 'var(--muted)';
+        }
+      };
+      syncAdminPassUI();
+      document.getElementById('saveAdminPassBtn')?.addEventListener('click', () => {
+        const val = saveAdminPass(adminPassInput.value);
+        syncAdminPassUI();
+        if (val) {
+          document.getElementById('inEmail').disabled = false;
+          document.getElementById('inDeliveryMode').disabled = false;
+          showToast('✓ 已保存管理员口令，定时发信测试不再限次');
+        } else {
+          showToast('已清除管理员口令');
+        }
+      });
+      adminPassInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('saveAdminPassBtn')?.click(); }
+      });
+
       document.getElementById('adminWebhookInput').value = getWebhookUrl();
       document.getElementById('saveWebhookBtn').addEventListener('click', () => {
         setWebhookUrl(document.getElementById('adminWebhookInput').value);
@@ -1715,9 +1747,19 @@
         });
       } else {
         // Left Live Preview + Right Live Editor (ZERO black short-link box!)
-        document.getElementById('peModalKicker').textContent = afterGenerate
-          ? '✓ 已生成并预约零点邮箱 · 右侧修改左侧实时同步'
-          : 'EMAIL PREVIEW · 左侧实时预览 · 右侧修改同步更新';
+        let modalKicker = 'EMAIL PREVIEW · 左侧实时预览 · 右侧修改同步更新';
+        if (afterGenerate) {
+          if (lastGeneratedRes?.emailMode === 'already_scheduled_combo') {
+            modalKicker = '✓ 长卷修改已保存 · 该「邮箱+生日+姓名」已预约过 1 次定时邮件（不再重复发信）';
+          } else if (lastGeneratedRes?.emailMode === 'already_scheduled_once') {
+            modalKicker = '✓ 长卷修改已保存 · 本长卷已预约过 1 次定时邮件（不再重复发信）';
+          } else if (lastGeneratedRes?.adminBypass && lastGeneratedRes?.emailScheduled) {
+            modalKicker = '✓ 主理人测试已放行发信（不限次）· 右侧修改左侧实时同步';
+          } else {
+            modalKicker = '✓ 已生成并预约零点邮箱（该邮箱+生日+姓名限发 1 次）· 右侧修改左侧实时同步';
+          }
+        }
+        document.getElementById('peModalKicker').textContent = modalKicker;
         document.getElementById('peBadgeLine').textContent = `BIRTHDAY EDITION · N°${state.age || '24'}`;
         document.getElementById('peTitle').value = state.title || 'Happy Birthday';
         document.getElementById('peTo').value = state.toLine || '';
@@ -1793,7 +1835,8 @@
         const btn = document.getElementById('peSaveEditsBtn');
         btn.disabled = true; btn.textContent = '正在同步至原短链…';
         try {
-          lastGeneratedRes = await sealCardPayload(state, orderParam || 'DIRECT');
+          const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
+          lastGeneratedRes = await sealCardPayload(state, orderParam || 'DIRECT', { adminPass: activeAdminPass });
           document.getElementById('peLinkUrl').textContent = lastGeneratedRes.url;
           showToast(`✓ 已保存修改并同步至原短链 (?c=${lastGeneratedRes.shortId})`);
         } catch (_) {
@@ -1824,7 +1867,8 @@
       btn.disabled = true;
       btn.textContent = '正在发送测试邮件…';
       const sampleUrl = getCurrentShortUrlForPreview();
-      const res = await sendTestBirthdayEmail({ email: em, payload: state, cardUrl: sampleUrl, adminFlag: isAdminMode });
+      const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
+      const res = await sendTestBirthdayEmail({ email: em, payload: state, cardUrl: sampleUrl, adminFlag: isAdminMode, adminPass: activeAdminPass });
       btn.disabled = false;
       btn.textContent = '✉ 主理人测试发信';
       hint.textContent = res.message || (res.ok ? `已发送至 ${em}` : '发送未成功');
@@ -1924,7 +1968,9 @@
       btn.disabled = true;
       btn.textContent = '正在封存并同步专属短链…';
       try {
-        const res = await sealCardPayload(state, orderParam || 'DIRECT');
+        const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
+        if (activeAdminPass) saveAdminPass(activeAdminPass);
+        const res = await sealCardPayload(state, orderParam || 'DIRECT', { adminPass: activeAdminPass });
         lastGeneratedRes = res;
         btn.disabled = false;
         btn.textContent = '✦ 保存修改并同步至原专属短链（链接不变）';
@@ -1932,9 +1978,21 @@
         noteEl.style.display = 'block';
         noteEl.textContent = `已绑定固定短链 (?c=${res.shortId}) · 返回微调再保存依然更新此链接，绝不重复生成`;
         if (!orderParam) document.getElementById('newDraftRow').style.display = 'block';
-        if (res.emailLocked) {
+        const hintEl = document.getElementById('emailTestHint');
+        if (res.adminBypass && state.deliveryMode === 'midnight_email') {
+          document.getElementById('inEmail').disabled = false;
+          document.getElementById('inDeliveryMode').disabled = false;
+          hintEl.textContent = '✓ 主理人测试模式：本次定时/即时发信已放行，可继续多次测试（不占用普通用户 1 次额度）';
+          hintEl.style.color = '#1E4435';
+        } else if (res.emailMode === 'already_scheduled_combo') {
+          hintEl.textContent = '该「收件人邮箱 + 生日日期 + 寿星姓名」已预约/发送过 1 次定时邮件（限发 1 次）；本次长卷修改已正常保存！';
+          hintEl.style.color = '#A53B46';
+          showToast('该「邮箱 + 生日日期 + 姓名」已发过 1 次定时邮件；本次长卷内容修改已正常保存！');
+        } else if (res.emailLocked) {
           document.getElementById('inEmail').disabled = true;
           document.getElementById('inDeliveryMode').disabled = true;
+          hintEl.textContent = '该「收件人邮箱 + 生日日期 + 寿星姓名」已锁定 1 次零点定时发信；7 天内仍可自由修改长卷内容并实时同步。';
+          hintEl.style.color = '#1E4435';
         }
         openEditableSendModal({ afterGenerate: true });
       } catch (_) {

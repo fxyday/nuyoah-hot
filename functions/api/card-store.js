@@ -355,8 +355,19 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
-    const { code, payload, existingShortId = '', editToken = '', deviceId = '', deviceLabel = '' } = body || {};
+    const {
+      code,
+      payload,
+      existingShortId = '',
+      editToken = '',
+      deviceId = '',
+      deviceLabel = '',
+      adminPass = ''
+    } = body || {};
     if (!payload || typeof payload !== 'object') return jsonResp({ ok: false, reason: '内容为空' }, 400);
+
+    const expectedAdminPass = cleanEnv(context.env?.ADMIN_PASS) || 'fangyu2026';
+    const isVerifiedAdmin = Boolean(adminPass && String(adminPass).trim() === expectedAdminPass);
 
     const check = parseOrderToken(code);
     if (!check.ok) return jsonResp({ ok: false, reason: check.reason }, 403);
@@ -412,15 +423,35 @@ export async function onRequestPost(context) {
       await store.put(`edit:${shortId}`, cleanEditTok);
     }
 
-    // Strictly 1 scheduled email per order/card while allowing 7-day edits of all card contents!
+    // Strictly 1 scheduled email per (收件人邮箱 + 生日日期 + 对应姓名) while allowing 7-day edits of all card contents!
+    // Verified admin (ADMIN_PASS) can bypass the lock for unlimited test sends without locking out the combo.
+    const buildEmailComboKey = (email, dt, toLine) => {
+      const normEmail = String(email || '').trim().toLowerCase();
+      const normDt = String(dt || '').trim();
+      const stripped = String(toLine || '')
+        .replace(/^致\s*/, '')
+        .replace(/^亲爱的\s*/, '')
+        .replace(/^给\s*/, '')
+        .replace(/[\s·•\-—_，,。.！!：:]+/g, '')
+        .trim()
+        .toLowerCase();
+      const normName = stripped || '_default';
+      return `mailsent_combo:${encodeURIComponent(normEmail)}|${normDt}|${encodeURIComponent(normName).slice(0, 80)}`;
+    };
+
     let emailScheduled = false;
     let emailMode = '';
     let emailTriggeredNow = false;
+    let emailBlockedByCombo = false;
+    let comboKey = '';
     if (payload.dm === 'midnight_email' && payload.em && payload.dt) {
-      const alreadySent = await store.get(`mailsent:${shortId}`);
-      if (alreadySent) {
+      comboKey = buildEmailComboKey(payload.em, payload.dt, payload.to);
+      const alreadySentShort = await store.get(`mailsent:${shortId}`);
+      const alreadySentCombo = await store.get(comboKey);
+      if (!isVerifiedAdmin && (alreadySentShort || alreadySentCombo)) {
         emailScheduled = true;
-        emailMode = 'already_scheduled_once';
+        emailBlockedByCombo = Boolean(alreadySentCombo);
+        emailMode = alreadySentCombo ? 'already_scheduled_combo' : 'already_scheduled_once';
       } else {
         const origin = new URL(context.request.url).origin;
         const cardUrl = `${origin}/card.html?c=${shortId}`;
@@ -438,13 +469,27 @@ export async function onRequestPost(context) {
         });
         const subject = `🎂 生日快乐！${payload.to || ''}的专属零点惊喜已送达 ✨`;
 
+        const markSentLocks = async (modeName) => {
+          if (isVerifiedAdmin) return;
+          const metaStr = JSON.stringify({
+            to: payload.em,
+            dt: payload.dt,
+            toLine: payload.to || '',
+            shortId,
+            at: Date.now(),
+            mode: modeName
+          });
+          await store.put(`mailsent:${shortId}`, metaStr);
+          await store.put(comboKey, metaStr);
+        };
+
         if (diffMs <= 60 * 1000) {
           const res = await sendResendEmail(context.env, { to: payload.em, subject, html });
           emailScheduled = res.ok;
-          emailMode = res.ok ? 'sent_now' : res.reason;
+          emailMode = res.ok ? (isVerifiedAdmin ? 'admin_sent_now' : 'sent_now') : res.reason;
           if (res.ok) {
             emailTriggeredNow = true;
-            await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'sent_now' }));
+            await markSentLocks('sent_now');
           }
         } else if (diffMs <= 70 * 3600 * 1000) {
           const res = await sendResendEmail(context.env, {
@@ -454,10 +499,10 @@ export async function onRequestPost(context) {
             scheduledAt: `${payload.dt}T00:00:00+08:00`
           });
           emailScheduled = res.ok;
-          emailMode = res.ok ? 'resend_scheduled' : res.reason;
+          emailMode = res.ok ? (isVerifiedAdmin ? 'admin_resend_scheduled' : 'resend_scheduled') : res.reason;
           if (res.ok) {
             emailTriggeredNow = true;
-            await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'resend_scheduled', dt: payload.dt }));
+            await markSentLocks('resend_scheduled');
           }
         } else {
           const qKey = `mailq:${payload.dt}`;
@@ -480,10 +525,10 @@ export async function onRequestPost(context) {
             cardUrl
           });
           await store.put(qKey, JSON.stringify(list));
-          await store.put(`mailsent:${shortId}`, JSON.stringify({ to: payload.em, at: Date.now(), mode: 'kv_queued', dt: payload.dt }));
+          await markSentLocks('kv_queued');
           emailScheduled = true;
           emailTriggeredNow = true;
-          emailMode = 'kv_queued';
+          emailMode = isVerifiedAdmin ? 'admin_kv_queued' : 'kv_queued';
         }
       }
     }
@@ -499,7 +544,9 @@ export async function onRequestPost(context) {
       deviceLabel
     });
 
-    const emailLocked = Boolean(await store.get(`mailsent:${shortId}`));
+    const emailLocked = !isVerifiedAdmin && Boolean(
+      (await store.get(`mailsent:${shortId}`)) || (comboKey && await store.get(comboKey))
+    );
     return jsonResp({
       ok: true,
       shortId,
@@ -507,7 +554,9 @@ export async function onRequestPost(context) {
       updatedInPlace,
       emailScheduled,
       emailLocked,
-      emailMode
+      emailMode,
+      emailBlockedByCombo,
+      adminBypass: isVerifiedAdmin
     });
   } catch (e) {
     return jsonResp({ ok: false, reason: String(e?.message || '封存失败') }, 500);

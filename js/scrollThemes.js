@@ -1,6 +1,6 @@
 // ============================================================
-// V11.2 SCROLL THEMES · 4 大精选高定背景配色（暗调 2 色 + 极简浅调 2 色）
-// + 3 款高定 Happy Birthday 标题排版样式 + 12 星座库
+// V135 SCROLL THEMES · 9 大精选高定背景配色（暗调 2 色 + 清透浅调 7 色）
+// + 同色系联动复古相机 & 拍立得相框配方 + 3 款标题样式 + 12 星座库
 // ============================================================
 
 export const SCROLL_THEMES = {
@@ -26,7 +26,21 @@ export const SCROLL_THEMES = {
     scratchB: '#3D3226',
     btnBg: 'rgba(228, 191, 118, 0.16)',
     btnText: '#F9EBC8',
-    posterBg: '#12100E'
+    posterBg: '#12100E',
+    camera: {
+      top: ['#3E3730', '#615446', '#473E35', '#756552', '#342E28'],
+      body: ['#26211E', '#171412', '#221D19'],
+      rim: ['#F7DFAC', '#C89F58', '#8A6932', '#EBD094'],
+      flash: ['#FFF7E2', '#E8D3A4', '#AD8D56'],
+      brand: '#EBD094', sub: '#B5A48B', label: '#A99679'
+    },
+    polaroid: {
+      paperA: '#F6EFE1', paperB: '#E4D8C1',
+      backA: '#F6EFE2', backB: '#ECE1CE',
+      tape: 'rgba(218, 194, 148, 0.56)',
+      ink: '#5C4934', tip: '#8B6A42',
+      filter: 'contrast(1.07) sepia(0.22) saturate(0.86) brightness(0.95)'
+    }
   },
   espresso: {
     key: 'espresso',
@@ -50,7 +64,21 @@ export const SCROLL_THEMES = {
     scratchB: '#463125',
     btnBg: 'rgba(229, 190, 130, 0.18)',
     btnText: '#FCF1DE',
-    posterBg: '#1B120E'
+    posterBg: '#1B120E',
+    camera: {
+      top: ['#4A3528', '#6F523E', '#533C2E', '#7E5E47', '#3D2A20'],
+      body: ['#33231A', '#221610', '#2E1E16'],
+      rim: ['#F8E2B4', '#CF9F5B', '#8E6730', '#EED198'],
+      flash: ['#FFF7E4', '#EBD4A8', '#B59056'],
+      brand: '#F2D8A2', sub: '#C7B096', label: '#BCA489'
+    },
+    polaroid: {
+      paperA: '#F7EFE2', paperB: '#E7D8C2',
+      backA: '#F7EFE3', backB: '#ECE0CE',
+      tape: 'rgba(218, 184, 136, 0.56)',
+      ink: '#5E4632', tip: '#8E6841',
+      filter: 'contrast(1.06) sepia(0.24) saturate(0.88) brightness(0.96)'
+    }
   },
   alabaster: {
     key: 'alabaster',
@@ -74,7 +102,59 @@ export const SCROLL_THEMES = {
     scratchB: '#C9BCA7',
     btnBg: '#26201A',
     btnText: '#FAF7F1',
-    posterBg: '#F6F2E9'
+    posterBg: '#F6F2E9',
+    camera: {
+      top: ['#F7F2E9', '#FFFFFF', '#ECE4D6', '#FFFFFF', '#E2D8C8'],
+      body: ['#E5DACA', '#D6C7B2', '#DFD3C1'],
+      rim: ['#F6E6C4', '#C6A368', '#8F713F', '#E7CE9B'],
+      flash: ['#FFFDF6', '#EFE4CC', '#C7B38B'],
+      brand: '#3A3026', sub: '#8F7143', label: '#6D5B45'
+    },
+    polaroid: {
+      paperA: '#FFFDF9', paperB: '#F3ECE0',
+      backA: '#FFFDF9', backB: '#F3ECE0',
+      tape: 'rgba(204, 178, 134, 0.44)',
+      ink: '#5E4E3B', tip: '#8F7043',
+      filter: 'contrast(1.03) sepia(0.08) saturate(0.95) brightness(1.02)'
+    }
+  },
+  sakura: {
+    key: 'sakura',
+    group: 'light',
+    name: '樱雪粉雾',
+    en: 'SAKURA SILK',
+    isDark: false,
+    swatch: '#FCEEF3',
+    bgTop: '#FFF8FA',
+    bgBottom: '#FCEBF1',
+    surface: 'rgba(255, 255, 255, 0.78)',
+    surfaceBorder: 'rgba(184, 107, 130, 0.22)',
+    text: '#352028',
+    muted: '#866873',
+    accent: '#B86B82',
+    accentSoft: 'rgba(184, 107, 130, 0.13)',
+    cakeGlow: 'rgba(235, 186, 202, 0.0)',
+    nebulaA: '#D9A7B8',
+    nebulaB: '#C28598',
+    scratchA: '#F2DCE4',
+    scratchB: '#E4C6D1',
+    btnBg: '#3A232B',
+    btnText: '#FFF8FA',
+    posterBg: '#FDF2F6',
+    camera: {
+      top: ['#F9EEF2', '#FFFFFF', '#F2DCE4', '#FFFFFF', '#E6CCD5'],
+      body: ['#E8C2CE', '#D9A7B7', '#E3B7C5'],
+      rim: ['#F8E1E6', '#CFA1AE', '#9E6E7C', '#F2D0D9'],
+      flash: ['#FFF9FB', '#F3DDE5', '#CFA7B5'],
+      brand: '#3D242C', sub: '#9E5E72', label: '#784A58'
+    },
+    polaroid: {
+      paperA: '#FFF9FB', paperB: '#F8E9EE',
+      backA: '#FFF9FB', backB: '#F8E9EE',
+      tape: 'rgba(218, 152, 172, 0.44)',
+      ink: '#7D4E5D', tip: '#A86278',
+      filter: 'contrast(1.03) saturate(0.95) brightness(1.03) hue-rotate(-3deg)'
+    }
   },
   glacier: {
     key: 'glacier',
@@ -98,7 +178,173 @@ export const SCROLL_THEMES = {
     scratchB: '#C7DCEA',
     btnBg: '#1A2733',
     btnText: '#F7FBFE',
-    posterBg: '#F1F7FB'
+    posterBg: '#F1F7FB',
+    camera: {
+      top: ['#EDF4FA', '#FFFFFF', '#DCE9F4', '#FFFFFF', '#CDDDE9'],
+      body: ['#B8CFE0', '#9BB8CE', '#ABC5D9'],
+      rim: ['#EEF6FC', '#A5BFCF', '#6F8FA6', '#DCEBF5'],
+      flash: ['#F7FBFF', '#DCEAF4', '#A2BDCE'],
+      brand: '#1E2D3B', sub: '#487496', label: '#3D5F7C'
+    },
+    polaroid: {
+      paperA: '#F9FCFF', paperB: '#EAF2F8',
+      backA: '#F9FCFF', backB: '#EAF2F8',
+      tape: 'rgba(128, 170, 204, 0.42)',
+      ink: '#426480', tip: '#4B7FA8',
+      filter: 'contrast(1.04) saturate(0.91) brightness(1.02) hue-rotate(3deg)'
+    }
+  },
+  matcha: {
+    key: 'matcha',
+    group: 'light',
+    name: '抹茶青岚',
+    en: 'MATCHA MIST',
+    isDark: false,
+    swatch: '#EBF5EE',
+    bgTop: '#F6FBF7',
+    bgBottom: '#E6F2E9',
+    surface: 'rgba(255, 255, 255, 0.78)',
+    surfaceBorder: 'rgba(86, 133, 103, 0.22)',
+    text: '#1E2E24',
+    muted: '#5D7566',
+    accent: '#568567',
+    accentSoft: 'rgba(86, 133, 103, 0.13)',
+    cakeGlow: 'rgba(176, 214, 188, 0.0)',
+    nebulaA: '#9BBFA7',
+    nebulaB: '#7BA589',
+    scratchA: '#DCECE1',
+    scratchB: '#C7DEC9',
+    btnBg: '#1E2E24',
+    btnText: '#F6FBF7',
+    posterBg: '#EFF7F1',
+    camera: {
+      top: ['#EEF6F0', '#FFFFFF', '#DCECE0', '#FFFFFF', '#CCE0D2'],
+      body: ['#B5CEBD', '#99B8A3', '#A8C5B1'],
+      rim: ['#F2E8D2', '#C5B48C', '#8C7E5C', '#E4D8BC'],
+      flash: ['#F8FCF9', '#DCECE1', '#A4C0AC'],
+      brand: '#213328', sub: '#4E7A5D', label: '#3E634B'
+    },
+    polaroid: {
+      paperA: '#F9FCF9', paperB: '#EAF3EC',
+      backA: '#F9FCF9', backB: '#EAF3EC',
+      tape: 'rgba(132, 178, 146, 0.42)',
+      ink: '#42664F', tip: '#568567',
+      filter: 'contrast(1.03) saturate(0.93) brightness(1.02)'
+    }
+  },
+  seafoam: {
+    key: 'seafoam',
+    group: 'light',
+    name: '碧波海盐',
+    en: 'SEAFOAM JADE',
+    isDark: false,
+    swatch: '#E4F5F1',
+    bgTop: '#F3FBF9',
+    bgBottom: '#DFF3EE',
+    surface: 'rgba(255, 255, 255, 0.78)',
+    surfaceBorder: 'rgba(63, 142, 132, 0.22)',
+    text: '#182E2B',
+    muted: '#567874',
+    accent: '#3F8E84',
+    accentSoft: 'rgba(63, 142, 132, 0.13)',
+    cakeGlow: 'rgba(162, 220, 210, 0.0)',
+    nebulaA: '#8EC6BD',
+    nebulaB: '#6BAFA5',
+    scratchA: '#D5EEE8',
+    scratchB: '#BEE1D9',
+    btnBg: '#182E2B',
+    btnText: '#F3FBF9',
+    posterBg: '#ECF8F5',
+    camera: {
+      top: ['#E9F7F4', '#FFFFFF', '#D5ECE7', '#FFFFFF', '#C4E2DC'],
+      body: ['#A6D2CA', '#88BEB4', '#98C9C0'],
+      rim: ['#EAF8F5', '#9BC5BE', '#62938B', '#D6EEE9'],
+      flash: ['#F5FCFA', '#D6EFEA', '#97C4BC'],
+      brand: '#1A3330', sub: '#3B7E75', label: '#336962'
+    },
+    polaroid: {
+      paperA: '#F7FCFB', paperB: '#E6F5F1',
+      backA: '#F7FCFB', backB: '#E6F5F1',
+      tape: 'rgba(104, 182, 170, 0.40)',
+      ink: '#366E66', tip: '#3F8E84',
+      filter: 'contrast(1.04) saturate(0.92) brightness(1.03)'
+    }
+  },
+  lilac: {
+    key: 'lilac',
+    group: 'light',
+    name: '丁香雾紫',
+    en: 'LILAC HAZE',
+    isDark: false,
+    swatch: '#F2EEF9',
+    bgTop: '#FAF8FD',
+    bgBottom: '#EEE9F8',
+    surface: 'rgba(255, 255, 255, 0.78)',
+    surfaceBorder: 'rgba(126, 107, 168, 0.22)',
+    text: '#292136',
+    muted: '#6E6385',
+    accent: '#7E6BA8',
+    accentSoft: 'rgba(126, 107, 168, 0.13)',
+    cakeGlow: 'rgba(196, 182, 228, 0.0)',
+    nebulaA: '#B5A5D6',
+    nebulaB: '#9A87C2',
+    scratchA: '#E5DFF3',
+    scratchB: '#D4CBE8',
+    btnBg: '#292136',
+    btnText: '#FAF8FD',
+    posterBg: '#F4F1FA',
+    camera: {
+      top: ['#F4F0FA', '#FFFFFF', '#E6DFF2', '#FFFFFF', '#D9D0EA'],
+      body: ['#C8BCDD', '#B0A0CC', '#BDB0D5'],
+      rim: ['#F2EEFA', '#B7AACF', '#83759E', '#E3DCF2'],
+      flash: ['#FAF8FE', '#E7E0F4', '#B7A9D1'],
+      brand: '#2E253D', sub: '#6F5D96', label: '#5B4C7D'
+    },
+    polaroid: {
+      paperA: '#FCFAFF', paperB: '#F1ECF9',
+      backA: '#FCFAFF', backB: '#F1ECF9',
+      tape: 'rgba(164, 146, 204, 0.40)',
+      ink: '#5F4E82', tip: '#7E6BA8',
+      filter: 'contrast(1.03) saturate(0.93) brightness(1.03)'
+    }
+  },
+  peach: {
+    key: 'peach',
+    group: 'light',
+    name: '白桃乌龙',
+    en: 'WHITE PEACH',
+    isDark: false,
+    swatch: '#FDF0E7',
+    bgTop: '#FFF9F5',
+    bgBottom: '#FCECE2',
+    surface: 'rgba(255, 255, 255, 0.78)',
+    surfaceBorder: 'rgba(196, 123, 91, 0.22)',
+    text: '#36231C',
+    muted: '#85695E',
+    accent: '#C47B5B',
+    accentSoft: 'rgba(196, 123, 91, 0.13)',
+    cakeGlow: 'rgba(238, 192, 168, 0.0)',
+    nebulaA: '#DFB099',
+    nebulaB: '#CB9277',
+    scratchA: '#F4E1D6',
+    scratchB: '#E7CCC0',
+    btnBg: '#36231C',
+    btnText: '#FFF9F5',
+    posterBg: '#FDF3EC',
+    camera: {
+      top: ['#FCF1EA', '#FFFFFF', '#F5E2D6', '#FFFFFF', '#EBD3C4'],
+      body: ['#EBC4B0', '#DDAD95', '#E5B9A3'],
+      rim: ['#FAECE0', '#D4A88B', '#9E7358', '#F2DAC9'],
+      flash: ['#FFF9F5', '#F5E2D5', '#D4B09A'],
+      brand: '#3B261E', sub: '#A8674A', label: '#82523D'
+    },
+    polaroid: {
+      paperA: '#FFFBF8', paperB: '#F9ECE3',
+      backA: '#FFFBF8', backB: '#F9ECE3',
+      tape: 'rgba(222, 162, 132, 0.42)',
+      ink: '#8C5840', tip: '#B86E4E',
+      filter: 'contrast(1.04) sepia(0.08) saturate(0.96) brightness(1.03)'
+    }
   }
 };
 

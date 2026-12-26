@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '137';
+      var VER = '138';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -346,9 +346,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=137';
-    import { getLocalDevicesMap } from './js/cardAuth.js?v=137';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=137';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=138';
+    import { getLocalDevicesMap } from './js/cardAuth.js?v=138';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=138';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';

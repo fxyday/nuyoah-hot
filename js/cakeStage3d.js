@@ -51,9 +51,13 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   // Graceful 2D fallback if browser (e.g. Edge with GPU disabled) blocks WebGL context
   if (!renderer) {
     let lit2d = state.initialLit;
+    const getRenderSrc = () => {
+      const m = String(state.cakeId || '').match(/^c(\d{2})/);
+      return `./renders/cake-${m ? m[1] : '01'}.png`;
+    };
     const render2d = () => {
       const cakeObj = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];
-      const imgSrc = `./renders/${cakeObj.id}.png`;
+      const imgSrc = getRenderSrc();
       container.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;">
         <img src="${imgSrc}" alt="${cakeObj.name || '3D蛋糕'}" style="max-width:86%;max-height:86%;object-fit:contain;filter:${lit2d ? 'drop-shadow(0 0 22px rgba(240,185,84,0.45))' : 'none'};" />
       </div>`;
@@ -71,8 +75,7 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       isLit() { return lit2d; },
       setPaused() {},
       snapshotDataUrl() {
-        const cakeObj = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];
-        return `./renders/${cakeObj.id}.png`;
+        return getRenderSrc();
       }
     };
   }

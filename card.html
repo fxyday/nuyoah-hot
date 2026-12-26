@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '137';
+      var VER = '138';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -1413,20 +1413,20 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=137';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=137';
-    import { mountScratchCard } from './js/scratchCard.js?v=137';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=137';
-    import { createBlowDetector } from './js/blowDetector.js?v=137';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=138';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=138';
+    import { mountScratchCard } from './js/scratchCard.js?v=138';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=138';
+    import { createBlowDetector } from './js/blowDetector.js?v=138';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=137';
+    } from './js/musicBox.js?v=138';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=137';
+    } from './js/cardAuth.js?v=138';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
@@ -1878,11 +1878,15 @@
       }
     };
 
+    function getCakeRenderPath(cid) {
+      const m = String(cid || '').match(/^c(\d{2})/);
+      return `./renders/cake-${m ? m[1] : '01'}.png`;
+    }
     function renderFallback2DCake() {
       if (realCake3d) return;
-      const cid = state.cakeId || 'c01_black_forest';
+      const imgSrc = getCakeRenderPath(state.cakeId);
       cakeHostEl.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
-        <img src="./renders/${cid}.png" alt="3D生日蛋糕" style="max-width:86%;max-height:86%;object-fit:contain;" />
+        <img src="${imgSrc}" alt="3D生日蛋糕" style="max-width:86%;max-height:86%;object-fit:contain;" />
       </div>`;
     }
     renderFallback2DCake();
@@ -1891,7 +1895,7 @@
       ensure3DLoaded() {
         if (cake3dLoadStarted || realCake3d) return;
         cake3dLoadStarted = true;
-        import('./js/cakeStage3d.js?v=137').then(({ mountCakeStage3D }) => {
+        import('./js/cakeStage3d.js?v=138').then(({ mountCakeStage3D }) => {
           realCake3d = mountCakeStage3D(cakeHostEl, {
             cakeId: state.cakeId,
             age: state.age,
@@ -1931,7 +1935,7 @@
       setPaused(p) { pendingPaused = Boolean(p); realCake3d?.setPaused?.(p); },
       snapshotDataUrl() {
         if (realCake3d) return realCake3d.snapshotDataUrl();
-        return `./renders/${state.cakeId || 'c01_black_forest'}.png`;
+        return getCakeRenderPath(state.cakeId);
       }
     };
     syncP6StageUI();

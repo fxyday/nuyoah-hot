@@ -8279,14 +8279,25 @@
         try { renderDramaPositiveFeedbackBoard(dramaData.positiveFeedbackReport || null, dramaData.cloudStatus || null, acc); } catch (e) { console.warn('positiveFeedback render warn:', e); }
         if (!window._ksCloudFbFetchedOnce) {
           window._ksCloudFbFetchedOnce = true;
-          fetch('./daily-drama-feedback.json?t=' + Date.now(), { cache: 'no-store' })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (cf) {
-              if (cf && cf.updatedAt && (!dramaData.positiveFeedbackReport || String(cf.updatedAt) > String(dramaData.positiveFeedbackReport.updatedAt || ''))) {
-                dramaData.positiveFeedbackReport = cf;
-                try { renderDramaPositiveFeedbackBoard(cf, dramaData.cloudStatus || null, acc); } catch (e) {}
-              }
-            }).catch(function () {});
+          Promise.all([
+            fetch('./daily-drama-feedback.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+            fetch('./cloud-kuaishou-engine/cloud_run_status.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+          ]).then(function (pair) {
+            var cf = pair[0];
+            var cs = pair[1];
+            var changed = false;
+            if (cf && cf.updatedAt && (!dramaData.positiveFeedbackReport || String(cf.updatedAt) > String(dramaData.positiveFeedbackReport.updatedAt || ''))) {
+              dramaData.positiveFeedbackReport = cf;
+              changed = true;
+            }
+            if (cs && cs.lastRunAt && (!dramaData.cloudStatus || String(cs.lastRunAt) > String(dramaData.cloudStatus.lastRunAt || ''))) {
+              dramaData.cloudStatus = cs;
+              changed = true;
+            }
+            if (changed) {
+              try { renderDramaPositiveFeedbackBoard(dramaData.positiveFeedbackReport || null, dramaData.cloudStatus || null, acc); } catch (e) {}
+            }
+          }).catch(function () {});
         }
         try { renderDramaNightlyHideBoard(dramaData.nightlyHidePlan || null); } catch (e) { console.warn('nightlyHide render warn:', e); }
         renderDramaBenchmarkPanel(dramaData.benchmarks || [], bundle.sprintDiagnosis || null, acc);

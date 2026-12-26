@@ -322,7 +322,12 @@ async function syncAccountWorksInCloud(browser, accBundle, sessionEntry) {
     blockedVerify = await page.evaluate(() => /安全验证|拖动滑块|人机验证|验证码/.test((document.body && document.body.innerText) || ''));
     if (!blockedVerify) {
       await page.mouse.wheel(0, 1600);
-      await page.waitForTimeout(1200);
+      await page.waitForTimeout(1600);
+      if (capturedFeeds.length === 0) {
+        await page.waitForTimeout(2200);
+        await page.mouse.wheel(0, 1800);
+        await page.waitForTimeout(1400);
+      }
     }
   } finally {
     await page.close().catch(() => {});
@@ -1170,10 +1175,16 @@ async function main() {
 
   if (hasCookies) {
     const { chromium } = require('playwright-core');
-    const browser = await chromium.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-blink-features=AutomationControlled'],
-    });
+    const launchArgs = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-blink-features=AutomationControlled'];
+    let browser = null;
+    try {
+      browser = await chromium.launch({ headless: true, args: launchArgs });
+    } catch (launchErr) {
+      browser = await chromium.launch({ headless: true, channel: 'chrome', args: launchArgs }).catch(() =>
+        chromium.launch({ headless: true, channel: 'msedge', args: launchArgs })
+      );
+      if (!browser) throw launchErr;
+    }
     try {
       // 1) Sync all 4 accounts live stats & works
       for (const b of snapshot.accounts) {
@@ -1217,7 +1228,11 @@ async function main() {
     anyCircuitBreakerTripped: Boolean(finalFeedback.anyCircuitBreakerTripped),
   };
 
-  writeJsonSafe(DRAMA_JSON_PATH, snapshot);
+  // IMPORTANT: Do NOT mutate kuaishou-drama.json here!
+  // Local PC owns kuaishou-drama.json (5-min velocity sync). Cloud writes ONLY its 6 conflict-free files:
+  //   daily-drama-feedback.json, daily-drama-feedback-report.md,
+  //   cloud-kuaishou-engine/{cloud-candidates-inbox.json, dynamic_hunt_strategy.json, cloud_feedback_state.json, cloud_run_status.json}
+  // Keeping kuaishou-drama.json clean prevents `git pull --rebase --autostash` merge conflicts in GitHub Actions!
   writeJsonSafe(CLOUD_STATUS_PATH, snapshot.cloudStatus);
   console.log('[Kuaishou Cloud Runner] DONE:', JSON.stringify(snapshot.cloudStatus, null, 2));
 }

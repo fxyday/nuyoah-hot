@@ -465,7 +465,8 @@ export async function onRequestPost(context) {
       editToken = '',
       deviceId = '',
       deviceLabel = '',
-      adminPass = ''
+      adminPass = '',
+      skipEmailSend = false
     } = body || {};
     if (!payload || typeof payload !== 'object') return jsonResp({ ok: false, reason: '内容为空' }, 400);
 
@@ -550,8 +551,14 @@ export async function onRequestPost(context) {
     if (payload.dm === 'midnight_email' && payload.em && payload.dt) {
       comboKey = buildEmailComboKey(payload.em, payload.dt, payload.to);
       const alreadySentShort = await store.get(`mailsent:${shortId}`);
+      const alreadySentAdminShort = isVerifiedAdmin ? await store.get(`admin_mailsent:${shortId}`) : null;
       const alreadySentCombo = await store.get(comboKey);
-      if (!isVerifiedAdmin && (alreadySentShort || alreadySentCombo)) {
+
+      if (skipEmailSend || (updatedInPlace && (alreadySentShort || alreadySentAdminShort))) {
+        // In-place edit on an ALREADY-SENT short link: NEVER fire a duplicate email (even for admin)!
+        emailScheduled = true;
+        emailMode = 'updated_content_only';
+      } else if (!isVerifiedAdmin && (alreadySentShort || alreadySentCombo)) {
         emailScheduled = true;
         emailBlockedByCombo = Boolean(alreadySentCombo);
         emailMode = alreadySentCombo ? 'already_scheduled_combo' : 'already_scheduled_once';
@@ -573,7 +580,6 @@ export async function onRequestPost(context) {
         const subject = `🎂 生日快乐！${payload.to || ''}的专属零点惊喜已送达 ✨`;
 
         const markSentLocks = async (modeName) => {
-          if (isVerifiedAdmin) return;
           const metaStr = JSON.stringify({
             to: payload.em,
             dt: payload.dt,
@@ -582,6 +588,11 @@ export async function onRequestPost(context) {
             at: Date.now(),
             mode: modeName
           });
+          if (isVerifiedAdmin) {
+            // Only lock THIS shortId against accidental duplicate sends on "保存修改" — NEVER lock comboKey so admin can still test new links freely!
+            await store.put(`admin_mailsent:${shortId}`, metaStr);
+            return;
+          }
           await store.put(`mailsent:${shortId}`, metaStr);
           await store.put(comboKey, metaStr);
         };

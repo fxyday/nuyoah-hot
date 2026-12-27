@@ -698,7 +698,8 @@ export async function sealCardPayload(payload, code, opts = {}) {
           editToken: sess.editToken || '',
           deviceId: devInfo.deviceId,
           deviceLabel: devInfo.deviceLabel,
-          adminPass: adminPassToSend
+          adminPass: adminPassToSend,
+          skipEmailSend: Boolean(opts?.skipEmailSend)
         })
       });
       if (res.ok) {

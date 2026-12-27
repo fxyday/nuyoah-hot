@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '144';
+      var VER = '145';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -791,7 +791,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=144" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=145" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1320,22 +1320,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=144';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=144';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=144';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=145';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=145';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=145';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile
-    } from './js/cardAuth.js?v=144';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=144';
+    } from './js/cardAuth.js?v=145';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=145';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=144';
+    } from './js/feedbackStore.js?v=145';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2247,7 +2247,9 @@
         // Left Live Preview + Right Live Editor (ZERO black short-link box!)
         let modalKicker = 'EMAIL PREVIEW · 左侧实时预览 · 右侧修改同步更新';
         if (afterGenerate) {
-          if (lastGeneratedRes?.emailMode === 'already_scheduled_combo' || lastGeneratedRes?.emailMode === 'already_scheduled_once') {
+          if (lastGeneratedRes?.emailMode === 'updated_content_only') {
+            modalKicker = '✓ 修改已同步至原短链（未重复发送邮件）';
+          } else if (lastGeneratedRes?.emailMode === 'already_scheduled_combo' || lastGeneratedRes?.emailMode === 'already_scheduled_once') {
             modalKicker = '已预约/发送过 1 次定时邮件';
           } else if (lastGeneratedRes?.adminBypass && lastGeneratedRes?.emailScheduled) {
             modalKicker = '✓ 主理人测试已放行发信（不限次）· 右侧修改左侧实时同步';
@@ -2333,9 +2335,9 @@
         btn.disabled = true; btn.textContent = '正在同步至原短链…';
         try {
           const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
-          lastGeneratedRes = await sealCardPayload(state, orderParam || 'DIRECT', { adminPass: activeAdminPass });
+          lastGeneratedRes = await sealCardPayload(state, orderParam || 'DIRECT', { adminPass: activeAdminPass, skipEmailSend: true });
           document.getElementById('peLinkUrl').textContent = lastGeneratedRes.url;
-          showToast(`✓ 已保存修改并同步至原短链 (?c=${lastGeneratedRes.shortId})`);
+          showToast(`✓ 已保存修改并同步至原短链 (?c=${lastGeneratedRes.shortId})，未重复发信`);
         } catch (_) {
           showToast('已保存到表单，点击「立即生成」即可同步云端');
         }
@@ -2500,10 +2502,14 @@
         noteEl.textContent = `已绑定固定短链 (?c=${res.shortId}) · 返回微调再保存依然更新此链接，绝不重复生成`;
         if (!orderParam) document.getElementById('newDraftRow').style.display = 'block';
         const hintEl = document.getElementById('emailTestHint');
-        if (res.adminBypass && state.deliveryMode === 'midnight_email') {
+        if (res.emailMode === 'updated_content_only') {
+          hintEl.textContent = '✓ 已将修改同步至原专属短链（不会重复发送邮件）';
+          hintEl.style.color = '#1E4435';
+          showToast('✓ 修改已同步至原短链（未重复发邮件）');
+        } else if (res.adminBypass && state.deliveryMode === 'midnight_email') {
           document.getElementById('inEmail').disabled = false;
           document.getElementById('inDeliveryMode').disabled = false;
-          hintEl.textContent = '✓ 主理人测试模式：本次定时/即时发信已放行，可继续多次测试（不占用普通用户 1 次额度）';
+          hintEl.textContent = '✓ 主理人测试模式：本次发信已放行；后续在同短链保存修改不会重复发信（另起新作品或点测试发信可再测）';
           hintEl.style.color = '#1E4435';
         } else if (res.emailMode === 'already_scheduled_combo' || res.emailMode === 'already_scheduled_once') {
           hintEl.textContent = '已预约/发送过 1 次定时邮件';

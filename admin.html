@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '153';
+      var VER = '154';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -319,8 +319,8 @@
     <section class="panel">
       <div class="panel-head">
         <div>
-          <div class="panel-title">小红书订单号核销与防假单管理（按单 7 天锁定 · 复购自动独立新单）</div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">实时查看每个订单号的生成日期、7 天剩余改期、绑定短链与设备网络；发现假单可一键作废（立即禁止编辑与访问）。</div>
+          <div class="panel-title">小红书订单号核销与防假单管理（一单 · 一短链 · 一邮箱）</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">实时查看每个订单号的生成日期、累计修改次数、绑定短链与邮箱；可帮买家更正邮箱或一键作废假单。</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <input type="text" id="orderSearch" placeholder="搜索订单号 / 短链 / 称呼..." style="padding:6px 11px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;" />
@@ -344,7 +344,7 @@
             <tr>
               <th style="width:185px;">小红书订单号 / 寿星</th>
               <th style="width:100px;">创建 / 更新</th>
-              <th style="width:102px;">7 天改期状态</th>
+              <th style="width:102px;">订单状态</th>
               <th style="width:165px;">短链 / 修改次数 / 内容</th>
               <th style="width:170px;">绑定邮箱 / 发信</th>
               <th>设备 / 网络</th>
@@ -408,9 +408,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=153';
-    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=153';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=153';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=154';
+    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=154';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=154';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -903,7 +903,7 @@
         const isRev = Boolean(revMap[o.orderId]);
         const statusHtml = isRev
           ? '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#FCEBEE;color:#B23A48;font-size:10px;font-weight:700;">已作废</span>'
-          : fmtSevenDayBadge(o.createdAt, o.createdDate);
+          : '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#E8F4EE;color:#1E6B4B;font-size:10px;font-weight:700;">正常生效</span>';
         const displayEmail = o.email || o.emailMasked || '';
         const chgTag = o.emailChangedCount > 0 ? `<span style="font-size:10px;color:#9A6520;margin-left:4px;">(改过${o.emailChangedCount}次)</span>` : '';
         const mailTxt = o.deliveryMode === 'midnight_email'

@@ -612,8 +612,6 @@ export async function onRequestGet(context) {
         return jsonResp({ ok: true, exists: false, orderId: access.orderId, editExpired: false, emailLocked: false }, 200, { 'Cache-Control': 'no-store' });
       }
       const createdAt = Number(meta.createdAt || Date.now());
-      const editDeadline = createdAt + SEVEN_DAYS_MS;
-      const editExpired = (Date.now() - createdAt) > SEVEN_DAYS_MS;
       const emailLocked = Boolean(
         meta.emailSent
         || (await store.get(`mailsent_order:${access.orderId}`))
@@ -625,8 +623,7 @@ export async function onRequestGet(context) {
         orderId: access.orderId,
         shortId: meta.shortId,
         createdAt,
-        editDeadline,
-        editExpired,
+        editExpired: false,
         emailLocked,
         payload: JSON.parse(rawCard)
       }, 200, { 'Cache-Control': 'no-store' });
@@ -788,19 +785,7 @@ export async function onRequestPost(context) {
       }
     }
 
-    // Hard server-side 7-day lock: once createdAt + 7 days passes, NO further edits allowed (generated card stays permanently viewable!)
-    if (updatedInPlace && cardCreatedAt > 0 && (serverNow - cardCreatedAt) > SEVEN_DAYS_MS) {
-      return jsonResp({
-        ok: false,
-        expired: true,
-        orderId: activeOrderId,
-        shortId,
-        createdAt: cardCreatedAt,
-        editDeadline: cardCreatedAt + SEVEN_DAYS_MS,
-        reason: '该订单已满 7 天免费修改期（已自动定稿，成品链接永久有效，不可再修改）'
-      }, 403);
-    }
-
+    // Unlimited content edits on the same order's bound short-link (1 Order = 1 Link = 1 Scheduled Email!)
     if (!shortId) {
       shortId = makeShortId();
       cardCreatedAt = serverNow;

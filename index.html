@@ -8,11 +8,19 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '153';
+      var VER = '154';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
       }
+      // Zero-flash synchronous gate BEFORE body renders: NEVER flash main page before order login!
+      try {
+        var qsStr = location.search || '';
+        if (qsStr.indexOf('admin=1') === -1 && qsStr.indexOf('order=') === -1) {
+          var savedOrdSync = String(localStorage.getItem('wish_active_xhs_order_v1') || '').trim();
+          document.documentElement.classList.add(savedOrdSync ? 'checking-order' : 'need-order-gate');
+        }
+      } catch (_) {}
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -702,11 +710,24 @@
     }
     .toast.show { display: block; }
 
+    /* Zero-flash Order Gate: hide workspace completely until order login succeeds! */
+    html.need-order-gate .topbar,
+    html.need-order-gate .mobile-mode-bar,
+    html.need-order-gate .workspace,
+    html.checking-order .topbar,
+    html.checking-order .mobile-mode-bar,
+    html.checking-order .workspace {
+      visibility: hidden !important;
+      opacity: 0 !important;
+    }
+    html.need-order-gate #orderLoginMask {
+      display: flex !important;
+    }
+
     /* Minimalist Buyer Order-Number Login Gate */
     .order-gate-mask {
       position: fixed; inset: 0; z-index: 115;
-      background: rgba(244, 239, 230, 0.94);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: #F4EFE6;
       display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .order-gate-mask.show { display: flex; }
@@ -865,7 +886,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=153" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=154" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1222,7 +1243,7 @@
             <label>寿星接收邮箱（阳历生日 00:00 准时投递 · 每单限发 1 次）</label>
             <input type="email" id="inEmail" placeholder="请输入收礼人 QQ 邮箱或常用邮箱，如 123456@qq.com" />
             <div id="emailTestHint" style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;">
-              支持 QQ 邮箱 / 163 / Gmail / 苹果邮箱；7 天内可随时修改贺卡文字照片，原短链同步更新。
+              支持 QQ 邮箱 / 163 / Gmail / 苹果邮箱；邮箱设定后每单仅发 1 次，长卷内容可随时修改同步。
             </div>
           </div>
 
@@ -1391,7 +1412,7 @@
     </div>
   </div>
 
-  <!-- 极简小红书订单号登录门（普通买家只看到“请输入订单号”，复购支持随时切换新订单） -->
+  <!-- 极简小红书订单号登录门（零闪烁直达，不显示多余文案） -->
   <div class="order-gate-mask" id="orderLoginMask">
     <div class="order-gate-card">
       <div class="order-gate-kicker">ORDER ACCESS</div>
@@ -1399,7 +1420,6 @@
       <input type="text" class="order-gate-input" id="orderLoginInput" autocomplete="off" placeholder="请输入小红书订单号（以 P 开头）" maxlength="36" />
       <button type="button" class="order-gate-btn" id="orderLoginBtn">立即进入</button>
       <div class="order-gate-err" id="orderLoginErr"></div>
-      <div class="order-gate-foot">每个订单号享 7 天免费修改期（满 7 天自动定稿，成品链接永久有效）<br/>再次下单购买，直接输入新订单号即可开启新作品</div>
       <button type="button" class="order-gate-cancel" id="orderLoginCancelBtn">返回当前订单</button>
     </div>
   </div>
@@ -1407,23 +1427,23 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=153';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=153';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=153';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=154';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=154';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=154';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
-      formatEditWindowLeft, getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=153';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=153';
+      getSavedOrderId, clearActiveOrderId, loginBuyerOrder
+    } from './js/cardAuth.js?v=154';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=154';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=153';
+    } from './js/feedbackStore.js?v=154';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2334,8 +2354,8 @@
 
       if (showManualOnly) {
         // Warm Champagne-Beige Manual Send Card (ZERO black block!)
-        document.getElementById('peModalKicker').textContent = '✓ 已生成专属祝福话语与短链 · 请及时保存链接（7 天内可修改）';
-        document.getElementById('emailPreviewSubject').textContent = '请及时复制保存专属链接；7 天内可随时修改同步，满 7 天自动定稿（成品永久有效）';
+        document.getElementById('peModalKicker').textContent = '✓ 已生成专属祝福话语与短链 · 请及时保存链接';
+        document.getElementById('emailPreviewSubject').textContent = '请及时复制保存专属链接；后续可随时回来修改内容，原短链实时同步';
         const templates = buildShortBlessingTemplates(state.toLine, shortUrl, state.sendNote);
         const chipsWrap = document.getElementById('peBeigeChips');
         chipsWrap.innerHTML = templates.map((t, i) => `<button type="button" class="pe-chip ${i === 0 ? 'active' : ''}" data-t="${t.text.replace(/"/g, '&quot;')}">${t.label}</button>`).join('');
@@ -2519,7 +2539,7 @@
         document.getElementById('inEmail').disabled = true;
         document.getElementById('inDeliveryMode').disabled = true;
         const hintEl = document.getElementById('emailTestHint');
-        hintEl.textContent = '本订单定时邮件已设定（每单限发 1 次）；7 天内仍可自由修改文字、照片、语音与蛋糕内容，原短链实时同步。';
+        hintEl.textContent = '已预约/发送过 1 次定时邮件（如需更正邮箱请联系客服）；长卷内容可随时修改同步。';
         hintEl.style.color = '#1E4435';
       }
       applyStudioTheme(state.cardTheme);
@@ -2530,22 +2550,13 @@
       syncVoiceEditorUI();
       selectCake(state.cakeId);
       if (shortId) {
-        const sessNow = getDraftSession();
-        const win = formatEditWindowLeft(sessNow?.editDeadline);
         const sealBtnEl = document.getElementById('sealBtn');
         const noteEl = document.getElementById('codeQuotaNote');
         noteEl.style.display = 'block';
-        if (win.expired) {
-          sealBtnEl.disabled = true;
-          sealBtnEl.textContent = '🔒 该订单已满 7 天修改期（已定稿，成品链接永久有效）';
-          noteEl.style.color = '#A53B46';
-          noteEl.textContent = `原短链 (?c=${shortId}) 已满 7 天修改期，不可再修改；成品链接永久有效。`;
-        } else {
-          sealBtnEl.disabled = false;
-          sealBtnEl.textContent = '✦ 保存修改并同步至原专属短链（链接不变）';
-          noteEl.style.color = 'var(--muted)';
-          noteEl.textContent = `已绑定固定短链 (?c=${shortId}) · ${win.text}`;
-        }
+        sealBtnEl.disabled = false;
+        sealBtnEl.textContent = '✦ 保存修改并同步至原专属短链（链接不变）';
+        noteEl.style.color = 'var(--muted)';
+        noteEl.textContent = `已绑定固定短链 (?c=${shortId}) · 修改后原链接同步刷新，请及时保存链接`;
         if (isAdminMode) document.getElementById('newDraftRow').style.display = 'block';
       }
     }
@@ -2561,7 +2572,12 @@
     let orderValid = true;
     let activeBuyerOrderId = '';
 
-    function updateTopOrderPill(orderId, editDeadline = 0, exists = false) {
+    function revealWorkspaceCleanly() {
+      document.documentElement.classList.remove('need-order-gate', 'checking-order');
+      orderLoginMask.classList.remove('show');
+    }
+
+    function updateTopOrderPill(orderId, exists = false) {
       if (!orderId) {
         orderPillEl.style.display = 'none';
         switchOrderBtn.style.display = 'none';
@@ -2570,14 +2586,7 @@
       const tail = orderId.length > 6 ? `…${orderId.slice(-6)}` : orderId;
       orderPillEl.style.display = 'inline-flex';
       switchOrderBtn.style.display = 'inline-block';
-      if (!exists || !editDeadline) {
-        orderPillEl.textContent = `订单 ${tail} · 新建作品`;
-        return;
-      }
-      const win = formatEditWindowLeft(editDeadline);
-      orderPillEl.textContent = win.expired
-        ? `订单 ${tail} · 满7天已定稿`
-        : `订单 ${tail} · 改期剩 ${win.days} 天 ${win.hours} 时`;
+      orderPillEl.textContent = exists ? `订单 ${tail} · 已绑定短链` : `订单 ${tail}`;
     }
 
     function resetWorkspaceForNewOrder() {
@@ -2588,7 +2597,7 @@
       sb.textContent = '✦ 立即生成专属生日长卷';
       document.getElementById('inEmail').disabled = false;
       document.getElementById('inDeliveryMode').disabled = false;
-      document.getElementById('emailTestHint').textContent = '支持 QQ 邮箱 / 163 / Gmail / 苹果邮箱；7 天内可随时修改贺卡文字照片，原短链同步更新。';
+      document.getElementById('emailTestHint').textContent = '支持 QQ 邮箱 / 163 / Gmail / 苹果邮箱；邮箱设定后每单仅发 1 次，长卷内容可随时修改同步。';
       document.getElementById('emailTestHint').style.color = 'var(--muted)';
       document.getElementById('codeQuotaNote').style.display = 'none';
       document.getElementById('newDraftRow').style.display = 'none';
@@ -2598,6 +2607,10 @@
       orderLoginErr.textContent = presetErr || '';
       orderLoginInput.value = '';
       orderLoginCancelBtn.style.display = allowCancel ? 'inline-block' : 'none';
+      if (!allowCancel) {
+        document.documentElement.classList.remove('checking-order');
+        document.documentElement.classList.add('need-order-gate');
+      }
       orderLoginMask.classList.add('show');
       setTimeout(() => orderLoginInput.focus(), 80);
     }
@@ -2605,7 +2618,7 @@
     async function handleOrderLoginSubmit(rawInput, { silent = false } = {}) {
       orderLoginErr.textContent = '';
       orderLoginBtn.disabled = true;
-      orderLoginBtn.textContent = '正在校验订单号…';
+      orderLoginBtn.textContent = '正在校验…';
       const res = await loginBuyerOrder(rawInput);
       orderLoginBtn.disabled = false;
       orderLoginBtn.textContent = '立即进入';
@@ -2613,7 +2626,7 @@
       if (!res.ok) {
         if (silent) {
           clearActiveOrderId();
-          openOrderLoginModal(false, res.revoked ? res.reason : '');
+          openOrderLoginModal(false, '');
         } else {
           orderLoginErr.textContent = res.reason || '输入错误';
         }
@@ -2621,37 +2634,38 @@
       }
 
       activeBuyerOrderId = res.orderId;
-      orderValid = !res.editExpired;
-      orderLoginMask.classList.remove('show');
-      updateTopOrderPill(res.orderId, res.editDeadline, res.exists);
+      orderValid = true;
+      revealWorkspaceCleanly();
+      updateTopOrderPill(res.orderId, res.exists);
 
       if (res.exists && res.state) {
         hydrateFormFromState(res.state, res.shortId, res.emailLocked);
-        if (!silent) showToast(res.editExpired ? '已载入该订单作品（已满 7 天定稿，成品链接永久有效）' : '已自动载入该订单的作品，7 天内可继续修改！');
+        if (!silent) showToast('已自动载入该订单的作品，修改后原链接实时同步');
       } else {
         resetWorkspaceForNewOrder();
-        if (!silent) showToast('验证成功，开始定制您的专属生日长卷！');
+        if (!silent) showToast('登录成功，开始定制您的专属生日长卷');
       }
       return true;
     }
 
     orderLoginBtn.addEventListener('click', () => handleOrderLoginSubmit(orderLoginInput.value));
     orderLoginInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleOrderLoginSubmit(orderLoginInput.value); });
-    orderLoginCancelBtn.addEventListener('click', () => orderLoginMask.classList.remove('show'));
+    orderLoginCancelBtn.addEventListener('click', () => revealWorkspaceCleanly());
     switchOrderBtn.addEventListener('click', () => openOrderLoginModal(Boolean(activeBuyerOrderId)));
 
     if (isAdminMode) {
-      // Admin (?admin=1): zero login friction, load local draft if present
+      revealWorkspaceCleanly();
       const prevDraft = loadDraftState();
       const prevSess = getDraftSession();
       if (prevDraft && prevSess?.shortId) {
         hydrateFormFromState(prevDraft, prevSess.shortId, false);
       }
     } else if (orderParam) {
+      revealWorkspaceCleanly();
       const check = verifyOrderToken(orderParam);
       orderPillEl.style.display = 'inline-flex';
       if (check.ok) {
-        orderPillEl.textContent = `7天免费修改中 · 剩 ${check.daysLeft} 天`;
+        orderPillEl.textContent = '已绑定专属订单';
         loadOrderDraft(orderParam).then((draft) => {
           if (!draft?.state) return;
           hydrateFormFromState(draft.state, draft.shortId, draft.emailLocked);
@@ -2659,8 +2673,7 @@
         });
       } else {
         orderValid = false;
-        orderPillEl.textContent = '7天修改期已满';
-        showToast(check.reason || '该订单 7 天免费修改期已届满（成品链接永久有效）');
+        orderPillEl.textContent = '订单已失效';
       }
     } else {
       const savedOrder = getSavedOrderId();
@@ -2714,12 +2727,11 @@
         lastGeneratedRes = res;
         btn.disabled = false;
         btn.textContent = '✦ 保存修改并同步至原专属短链（链接不变）';
-        if (activeBuyerOrderId) updateTopOrderPill(activeBuyerOrderId, res.editDeadline, true);
+        if (activeBuyerOrderId) updateTopOrderPill(activeBuyerOrderId, true);
         const noteEl = document.getElementById('codeQuotaNote');
-        const win = formatEditWindowLeft(res.editDeadline);
         noteEl.style.display = 'block';
         noteEl.style.color = 'var(--muted)';
-        noteEl.textContent = `已绑定固定短链 (?c=${res.shortId}) · ${win.text}`;
+        noteEl.textContent = `已绑定固定短链 (?c=${res.shortId}) · 后续可随时回来修改内容，原链接实时同步，请及时保存链接`;
         if (isAdminMode) document.getElementById('newDraftRow').style.display = 'block';
         const hintEl = document.getElementById('emailTestHint');
         if (res.emailMode === 'updated_content_only') {

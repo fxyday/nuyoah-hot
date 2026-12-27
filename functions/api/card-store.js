@@ -771,38 +771,10 @@ export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
 
-    // Chunked custom background music upload (each chunk <= 400KB raw / ~540KB base64, safely inside Upstash 1MB request cap!)
+    // Cloud audio chunk uploading is disabled: custom audio is stored strictly on the user's own device (IndexedDB, <= 50MB, 1 file)
+    // -> Zero risk of database storage flooding!
     if (body?.action === 'audio_chunk') {
-      const store = createCloudStore(context.env);
-      if (!store) return jsonResp({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, 200);
-      const audioId = String(body.audioId || '').trim().toUpperCase();
-      const chunkIndex = Number(body.chunkIndex);
-      const totalChunks = Number(body.totalChunks);
-      const chunkBase64 = String(body.chunkBase64 || '');
-      const rawMime = String(body.mimeType || 'audio/mpeg').trim().toLowerCase();
-      const mimeType = /^audio\/[a-z0-9.+-]+$/.test(rawMime) ? rawMime : 'audio/mpeg';
-
-      if (!/^A[A-Z0-9]{5,18}$/.test(audioId)) return jsonResp({ ok: false, reason: 'INVALID_AUDIO_ID' }, 400);
-      if (!Number.isInteger(chunkIndex) || !Number.isInteger(totalChunks) || totalChunks < 1 || totalChunks > 14 || chunkIndex < 0 || chunkIndex >= totalChunks) {
-        return jsonResp({ ok: false, reason: 'INVALID_CHUNK_INDEX' }, 400);
-      }
-      if (!chunkBase64 || chunkBase64.length > 740 * 1024) {
-        return jsonResp({ ok: false, reason: 'CHUNK_TOO_LARGE' }, 413);
-      }
-      await store.put(`audio:${audioId}:${chunkIndex}`, chunkBase64);
-      if (chunkIndex === totalChunks - 1) {
-        const totalBytes = Number(body.totalBytes || 0);
-        const chunkSize = Number(body.chunkSize || 0);
-        await store.put(`audio:${audioId}:meta`, JSON.stringify({ mimeType, totalChunks, totalBytes, chunkSize, at: Date.now() }));
-      }
-      const origin = new URL(context.request.url).origin;
-      return jsonResp({
-        ok: true,
-        audioId,
-        chunkIndex,
-        totalChunks,
-        audioUrl: `${origin}/api/card-store?audio=${audioId}`
-      });
+      return jsonResp({ ok: false, reason: 'AUDIO_LOCAL_ONLY' }, 410);
     }
 
     const {
@@ -952,17 +924,20 @@ export async function onRequestPost(context) {
       }
     }
 
-    // When sendMetaOnly is true, securely patch ONLY send-card text fields (t/to/sn/sb/s/sdb) on the existing saved card!
+    // When sendMetaOnly is true, securely patch ONLY standalone paste-email-card object (ec) — ZERO coupling to 9-page birthday scroll!
     let finalCardToStore = serialized;
     if (isSendMetaPatch && prevCardObj) {
+      const incomingEc = (payload.ec && typeof payload.ec === 'object') ? payload.ec : {};
       const patched = {
         ...prevCardObj,
-        t: payload.t || prevCardObj.t || 'Happy Birthday',
-        to: payload.to || prevCardObj.to || '致 亲爱的你',
-        sn: payload.sn !== undefined ? payload.sn : (prevCardObj.sn || ''),
-        sb: payload.sb !== undefined ? payload.sb : (prevCardObj.sb || ''),
-        s: payload.s !== undefined ? payload.s : (prevCardObj.s || ''),
-        sdb: payload.sdb !== undefined ? payload.sdb : (prevCardObj.sdb || '')
+        ec: {
+          title: String(incomingEc.title || '').slice(0, 40),
+          toLine: String(incomingEc.toLine || '').slice(0, 40),
+          dateBadge: String(incomingEc.dateBadge || '').slice(0, 60),
+          sendNote: String(incomingEc.sendNote || '').slice(0, 240),
+          subtitle: String(incomingEc.subtitle || '').slice(0, 80),
+          sign: String(incomingEc.sign || '').slice(0, 40)
+        }
       };
       finalCardToStore = JSON.stringify(patched);
     }

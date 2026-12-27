@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '167';
+      var VER = '168';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -939,7 +939,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=167" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=168" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1067,16 +1067,15 @@
             </div>
           </div>
           <div class="custom-music-panel" id="customMusicPanel">
-            <div class="field" style="margin-bottom:8px;">
+            <div class="field" style="margin-bottom:0;">
               <label>
-                <span>方式 A：上传本地音频（MP3 / M4A / WAV）</span>
-                <span id="customMusicName" style="color:var(--forest);font-size:11px;"></span>
+                <span>上传本地背景音乐（限 1 首 · 50MB 以内 · 本地保存）</span>
+                <span style="display:inline-flex;align-items:center;gap:8px;">
+                  <span id="customMusicName" style="color:var(--forest);font-size:11px;"></span>
+                  <button type="button" id="clearCustomMusicBtn" class="btn-soft" style="display:none;padding:2px 8px;font-size:10.5px;">清除</button>
+                </span>
               </label>
               <input type="file" id="inMusicFile" accept="audio/*" style="font-size:12px;" />
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label>方式 B：粘贴在线音频直链</label>
-              <input type="url" id="inCustomMusicUrl" placeholder="https://.../happy-birthday.mp3" />
             </div>
           </div>
         </div>
@@ -1416,7 +1415,7 @@
         <!-- 右侧：实时编辑邮件内容（左侧同步） + 微信/手机纯文字话术复制 -->
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div class="pe-editor-col">
-            <div style="font-size:12.5px;font-weight:700;color:var(--ink);">在此修改发送邮件的内容（左侧实时同步）</div>
+            <div style="font-size:12.5px;font-weight:700;color:var(--ink);">在此修改发送卡片内容（独立保存，与 9 页长卷互不影响）</div>
             <div>
               <label>邮件主标题</label>
               <input type="text" class="pe-edit-input" id="peTitle" maxlength="26" />
@@ -1479,9 +1478,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=167';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=167';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=167';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=168';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=168';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=168';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1491,13 +1490,13 @@
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=167';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=167';
+    } from './js/cardAuth.js?v=168';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=168';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=167';
+    } from './js/feedbackStore.js?v=168';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1546,6 +1545,7 @@
       subtitle: '愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。',
       sendNote: document.getElementById('inSendNote').value,
       sendDateBadge: '',
+      emailCard: null,
       body: document.getElementById('inBody').value,
       sign: '— 永远偏爱你的好朋友',
       age: '24',
@@ -1954,41 +1954,44 @@
     renderTitleStyles();
 
     const customMusicPanel = document.getElementById('customMusicPanel');
-    let pendingMusicUploadPromise = null;
+    const clearCustomMusicBtn = document.getElementById('clearCustomMusicBtn');
+    const MAX_LOCAL_AUDIO_BYTES = 50 * 1024 * 1024; // 50MB local-only cap, strictly 1 file!
     let pendingLocalMusicFile = null;
 
-    async function ensurePendingLocalAudioUploaded() {
-      if (pendingMusicUploadPromise) await pendingMusicUploadPromise;
-      if (state.melody === 'custom' && pendingLocalMusicFile && !String(state.customMusicUrl || '').trim()) {
-        const fileToUp = pendingLocalMusicFile;
-        const upTask = uploadCustomAudioFile(fileToUp).then((res) => {
-          state.customMusicUrl = res.audioUrl;
-          pendingLocalMusicFile = null;
-          flushOrderDraftNow();
-          return res;
-        }).finally(() => {
-          if (pendingMusicUploadPromise === upTask) pendingMusicUploadPromise = null;
-        });
-        pendingMusicUploadPromise = upTask;
-        await upTask;
+    function syncCustomMusicLabelUI() {
+      const nameEl = document.getElementById('customMusicName');
+      const hasLocal = Boolean(state.localMusicUrl || state.customMusicName);
+      if (hasLocal) {
+        nameEl.style.color = 'var(--forest)';
+        nameEl.textContent = state.customMusicName ? `✓ ${state.customMusicName}` : '✓ 已选本地音乐';
+        if (clearCustomMusicBtn) clearCustomMusicBtn.style.display = 'inline-block';
+      } else {
+        nameEl.textContent = '';
+        if (clearCustomMusicBtn) clearCustomMusicBtn.style.display = 'none';
       }
     }
 
     async function restoreLocalAudioFromDevice(draftKey) {
-      if (!draftKey || state.melody !== 'custom') return;
-      if (String(state.customMusicUrl || '').trim()) return;
+      if (!draftKey) return;
       try {
-        const rec = await loadLocalOrderAudio(draftKey, 'music');
-        if (rec && rec.blob) {
-          pendingLocalMusicFile = rec.blob;
-          if (state.localMusicUrl) URL.revokeObjectURL(state.localMusicUrl);
-          state.localMusicUrl = URL.createObjectURL(rec.blob);
-          const nm = String(rec.name || state.customMusicName || '本地音频').slice(0, 22);
-          state.customMusicName = nm;
-          const nameEl = document.getElementById('customMusicName');
-          nameEl.style.color = 'var(--forest)';
-          nameEl.textContent = `✓ ${nm}`;
-          pushPreview(true);
+        if (state.melody === 'custom') {
+          const rec = await loadLocalOrderAudio(draftKey, 'music');
+          if (rec && rec.blob) {
+            pendingLocalMusicFile = rec.blob;
+            if (state.localMusicUrl) URL.revokeObjectURL(state.localMusicUrl);
+            state.localMusicUrl = URL.createObjectURL(rec.blob);
+            state.customMusicName = String(rec.name || state.customMusicName || '本地音频').slice(0, 22);
+            syncCustomMusicLabelUI();
+            pushPreview(true);
+          }
+        }
+        if (!state.voiceAudio) {
+          const vRec = await loadLocalOrderAudio(draftKey, 'voice');
+          if (vRec && vRec.blob) {
+            state.voiceAudio = URL.createObjectURL(vRec.blob);
+            syncVoiceEditorUI();
+            pushPreview(true);
+          }
         }
       } catch (_) {}
     }
@@ -2002,39 +2005,46 @@
       }
       pushPreview();
     });
+    clearCustomMusicBtn?.addEventListener('click', async () => {
+      if (isMelodyPlaying()) {
+        stopMelody();
+        document.getElementById('testMusicBtn').textContent = '♫ 试听 / 暂停背景旋律';
+      }
+      if (state.localMusicUrl) { URL.revokeObjectURL(state.localMusicUrl); state.localMusicUrl = ''; }
+      pendingLocalMusicFile = null;
+      state.customMusicUrl = '';
+      state.customMusicName = '';
+      document.getElementById('inMusicFile').value = '';
+      const dk = getActiveDraftKey();
+      if (dk) await clearLocalOrderAudio(dk, 'music');
+      syncCustomMusicLabelUI();
+      flushOrderDraftNow();
+      pushPreview(true);
+      showToast('已清除本地背景音乐');
+    });
     document.getElementById('inMusicFile').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      if (file.size > MAX_LOCAL_AUDIO_BYTES) {
+        showToast('音频文件不能超过 50MB');
+        e.target.value = '';
+        return;
+      }
       if (state.localMusicUrl) URL.revokeObjectURL(state.localMusicUrl);
-      // Save audio strictly on buyer's own device (IndexedDB) while editing — ZERO cloud space wasted on trial songs!
+      // 100% local IndexedDB storage (strictly 1 file <= 50MB, NEVER uploaded to cloud!)
       pendingLocalMusicFile = file;
       state.localMusicUrl = URL.createObjectURL(file);
       state.customMusicUrl = '';
       state.melody = 'custom';
       document.getElementById('inMelody').value = 'custom';
       customMusicPanel.classList.add('show');
-      document.getElementById('inCustomMusicUrl').value = '';
-      const nameEl = document.getElementById('customMusicName');
-      const shortName = file.name.slice(0, 22);
-      state.customMusicName = shortName;
-      nameEl.style.color = 'var(--forest)';
-      nameEl.textContent = `✓ ${shortName}`;
+      state.customMusicName = file.name.slice(0, 22);
+      syncCustomMusicLabelUI();
       const dk = getActiveDraftKey();
-      if (dk) await saveLocalOrderAudio(dk, 'music', file, shortName);
+      if (dk) await saveLocalOrderAudio(dk, 'music', file, state.customMusicName);
       flushOrderDraftNow();
       pushPreview(true);
-    });
-    document.getElementById('inCustomMusicUrl').addEventListener('input', (e) => {
-      state.customMusicUrl = e.target.value.trim();
-      if (state.customMusicUrl) {
-        pendingLocalMusicFile = null;
-        if (state.localMusicUrl) { URL.revokeObjectURL(state.localMusicUrl); state.localMusicUrl = ''; }
-        state.melody = 'custom';
-        state.customMusicName = '';
-        document.getElementById('inMelody').value = 'custom';
-        document.getElementById('customMusicName').textContent = '';
-      }
-      pushPreview();
+      e.target.value = '';
     });
     document.getElementById('testMusicBtn').addEventListener('click', () => {
       const btn = document.getElementById('testMusicBtn');
@@ -2374,11 +2384,13 @@
       }
     });
 
-    clearVoiceBtn.addEventListener('click', () => {
+    clearVoiceBtn.addEventListener('click', async () => {
       if (previewVoiceEl) { try { previewVoiceEl.pause(); } catch (_) {} previewVoiceEl = null; }
       state.voiceAudio = '';
       state.voiceDuration = 0;
       recVoiceBtn.textContent = '🎙 开始录制语音';
+      const dk = getActiveDraftKey();
+      if (dk) await clearLocalOrderAudio(dk, 'voice');
       syncVoiceEditorUI();
       pushPreview(true);
     });
@@ -2386,30 +2398,23 @@
     document.getElementById('inVoiceFile').addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
+      if (f.size > MAX_LOCAL_AUDIO_BYTES) {
+        showToast('语音文件不能超过 50MB');
+        e.target.value = '';
+        return;
+      }
       try {
         const res = await readUploadedVoiceFile(f);
         if (previewVoiceEl) { try { previewVoiceEl.pause(); } catch (_) {} previewVoiceEl = null; }
         if (res.needsCloudUpload) {
-          const localUrl = URL.createObjectURL(f);
-          state.voiceAudio = localUrl;
+          // Local-only IndexedDB storage for large uploaded voice files (zero cloud audio upload!)
+          const dk = getActiveDraftKey();
+          if (dk) await saveLocalOrderAudio(dk, 'voice', f, f.name);
+          state.voiceAudio = URL.createObjectURL(f);
           state.voiceDuration = res.durationSec;
           syncVoiceEditorUI();
+          flushOrderDraftNow();
           pushPreview(true);
-          const vTask = uploadCustomAudioFile(f).then((up) => {
-            if (up?.audioUrl) {
-              state.voiceAudio = up.audioUrl;
-              saveDraftState(state);
-              pushPreview(true);
-            }
-            return up;
-          }).catch(() => {
-            state.voiceAudio = '';
-            state.voiceDuration = 0;
-            syncVoiceEditorUI();
-            pushPreview(true);
-            return null;
-          });
-          pendingMusicUploadPromise = pendingMusicUploadPromise ? pendingMusicUploadPromise.then(() => vTask) : vTask;
         } else {
           state.voiceAudio = res.dataUrl;
           state.voiceDuration = res.durationSec;
@@ -2543,15 +2548,16 @@
       document.getElementById('peModalKicker').textContent = afterGenerate
         ? '✓ 已生成专属短链 · 左侧实时预览高定邮件卡片 · 右侧自由修改内容'
         : 'EMAIL CARD PREVIEW · 左侧实时预览 · 右侧可直接修改发送内容';
+      const ec = (state.emailCard && typeof state.emailCard === 'object') ? state.emailCard : null;
       document.getElementById('peBadgeLine').textContent = `BIRTHDAY EDITION · N°${state.age || '24'}`;
-      document.getElementById('peTitle').value = state.title || 'Happy Birthday';
-      document.getElementById('peTo').value = state.toLine || '';
-      const resolvedBadge = state.sendDateBadge || getDefaultDateBadgeText();
+      document.getElementById('peTitle').value = (ec && ec.title) ? ec.title : (state.title || 'Happy Birthday');
+      document.getElementById('peTo').value = (ec && ec.toLine) ? ec.toLine : (state.toLine || '');
+      const resolvedBadge = (ec && ec.dateBadge) ? ec.dateBadge : (state.sendDateBadge || getDefaultDateBadgeText());
       document.getElementById('peDateBadgeInput').value = resolvedBadge;
       document.getElementById('peDateBadge').textContent = resolvedBadge;
-      document.getElementById('peNote').value = state.sendNote || '';
-      document.getElementById('peSub').value = state.subtitle || '';
-      document.getElementById('peSign').value = state.sign || '';
+      document.getElementById('peNote').value = (ec && ec.sendNote !== undefined) ? ec.sendNote : (state.sendNote || '');
+      document.getElementById('peSub').value = (ec && ec.subtitle !== undefined) ? ec.subtitle : (state.subtitle || '');
+      document.getElementById('peSign').value = (ec && ec.sign !== undefined) ? ec.sign : (state.sign || '');
       document.getElementById('peLinkUrl').textContent = shortUrl;
 
       const presets = buildAssistSendNotes(state.toLine);
@@ -2596,7 +2602,6 @@
         return getCurrentShortUrlForPreview();
       }
       try {
-        await ensurePendingLocalAudioUploaded();
         state.deliveryMode = 'manual';
         state.notifyEmail = '';
         const res = await sealCardPayload(state, orderParam || 'DIRECT', {
@@ -2694,26 +2699,22 @@
       }
     });
 
+    // Standalone Send-Card Save: saves ONLY independent emailCard paste info — ZERO coupling to 9-page birthday scroll & ZERO edit quota used!
     document.getElementById('peSaveEditsBtn').addEventListener('click', async () => {
-      state.title = document.getElementById('peTitle').value.trim() || 'Happy Birthday';
-      state.toLine = document.getElementById('peTo').value.trim() || '致 亲爱的你';
-      state.sendDateBadge = document.getElementById('peDateBadgeInput').value.trim();
-      state.sendNote = document.getElementById('peNote').value.trim();
-      state.subtitle = document.getElementById('peSub').value.trim();
-      state.sign = document.getElementById('peSign').value.trim();
-
-      document.getElementById('inTitle').value = state.title;
-      document.getElementById('inTo').value = state.toLine;
-      document.getElementById('inSendNote').value = state.sendNote;
-      document.getElementById('inSubtitle').value = state.subtitle;
-      document.getElementById('inSign').value = state.sign;
-      saveDraftState(state);
-      pushPreview(true);
+      state.emailCard = {
+        title: document.getElementById('peTitle').value.trim() || 'Happy Birthday',
+        toLine: document.getElementById('peTo').value.trim() || '致 亲爱的你',
+        dateBadge: document.getElementById('peDateBadgeInput').value.trim() || getDefaultDateBadgeText(),
+        sendNote: document.getElementById('peNote').value.trim(),
+        subtitle: document.getElementById('peSub').value.trim(),
+        sign: document.getElementById('peSign').value.trim()
+      };
+      flushOrderDraftNow();
 
       const sid = lastGeneratedRes?.shortId || getDraftSession()?.shortId;
       if (sid && orderValid) {
         const btn = document.getElementById('peSaveEditsBtn');
-        btn.disabled = true; btn.textContent = '正在保存发送信息…';
+        btn.disabled = true; btn.textContent = '正在保存发送卡片…';
         try {
           const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
           lastGeneratedRes = await sealCardPayload(state, orderParam || 'DIRECT', {
@@ -2723,10 +2724,10 @@
             sendMetaOnly: true
           });
           currentEditCount = Number(lastGeneratedRes.editCount ?? currentEditCount);
-          syncEditQuotaUI(lastGeneratedRes.shortId, currentEditCount);
+          syncEditQuotaUI(lastGeneratedRes.shortId, currentEditCount, currentMaxEdits);
           flushOrderDraftNow();
           document.getElementById('peLinkUrl').textContent = lastGeneratedRes.url;
-          showToast('✓ 已保存发送信息修改（不占用修改次数）');
+          showToast('✓ 已保存发送信息修改（独立保存，不占次数）');
         } catch (err) {
           if (err?.orderExpired || err?.revoked || err?.needOrder) {
             clearActiveOrderId();
@@ -2734,13 +2735,12 @@
             emailPreviewModal.classList.remove('show');
             openOrderLoginModal(false, err.message || '该订单号已失效');
           } else {
-            showToast('✓ 已保存发送信息到本地表单');
+            showToast('✓ 已保存发送信息到本地');
           }
         }
         btn.disabled = false; btn.textContent = '💾 保存发送信息修改（不占次数）';
       } else {
-        flushOrderDraftNow();
-        showToast('✓ 已保存发送信息修改到当前表单！');
+        showToast('✓ 已保存发送信息到本地（不占次数）');
       }
     });
 
@@ -2806,16 +2806,7 @@
       document.getElementById('inCandleMode').value = state.candleMode || 'number';
       document.getElementById('inMelody').value = (state.melody === 'custom') ? 'custom' : 'birthday';
       customMusicPanel.classList.toggle('show', state.melody === 'custom');
-      const muStr = String(state.customMusicUrl || '').trim();
-      if (muStr && (muStr.includes('/api/card-store?audio=') || muStr.startsWith('data:audio/'))) {
-        document.getElementById('inCustomMusicUrl').value = '';
-        const nameEl = document.getElementById('customMusicName');
-        nameEl.style.color = 'var(--forest)';
-        nameEl.textContent = state.customMusicName ? `✓ ${state.customMusicName}` : '✓ 已选自定义音乐';
-      } else {
-        document.getElementById('inCustomMusicUrl').value = muStr;
-        document.getElementById('customMusicName').textContent = '';
-      }
+      syncCustomMusicLabelUI();
       state.deliveryMode = 'manual';
       state.notifyEmail = '';
       applyStudioTheme(state.cardTheme);
@@ -3026,20 +3017,6 @@
       const prevText = btn.textContent;
       btn.disabled = true;
       btn.textContent = '正在封存并同步专属短链…';
-      try {
-        await ensurePendingLocalAudioUploaded();
-      } catch (_) {
-        btn.disabled = false;
-        btn.textContent = prevText;
-        showToast('音频处理失败，请重试或换一首音频');
-        return;
-      }
-      if (state.melody === 'custom' && !String(state.customMusicUrl || '').trim()) {
-        btn.disabled = false;
-        btn.textContent = prevText;
-        showToast('已选自定义音乐，请先上传音频或粘贴直链（或切回经典生日歌）');
-        return;
-      }
       try {
         const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
         if (activeAdminPass) saveAdminPass(activeAdminPass);

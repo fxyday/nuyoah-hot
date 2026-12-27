@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '147';
+      var VER = '148';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -791,7 +791,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=147" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=148" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1320,22 +1320,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=147';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=147';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=147';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=148';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=148';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=148';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile
-    } from './js/cardAuth.js?v=147';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=147';
+    } from './js/cardAuth.js?v=148';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=148';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=147';
+    } from './js/feedbackStore.js?v=148';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1799,14 +1799,18 @@
       pushPreview();
     });
     document.getElementById('testMusicBtn').addEventListener('click', () => {
+      const btn = document.getElementById('testMusicBtn');
+      const syncTestBtn = () => {
+        btn.textContent = isMelodyPlaying() ? '❚❚ 暂停试听' : '♫ 试听 / 暂停背景旋律';
+      };
       if (isMelodyPlaying()) {
         stopMelody();
-        document.getElementById('testMusicBtn').textContent = '♫ 试听 / 暂停背景旋律';
+        syncTestBtn();
       } else {
-        playMelody(state.melody, () => {
-          document.getElementById('testMusicBtn').textContent = '♫ 试听 / 暂停背景旋律';
-        }, state.localMusicUrl || state.customMusicUrl, { fadeInMs: 600 });
-        document.getElementById('testMusicBtn').textContent = '❚❚ 暂停试听';
+        playMelody(state.melody, syncTestBtn, state.localMusicUrl || state.customMusicUrl, {
+          fadeInMs: 600,
+          onStateChange: syncTestBtn
+        });
       }
     });
 
@@ -2148,13 +2152,40 @@
       try {
         const res = await readUploadedVoiceFile(f);
         if (previewVoiceEl) { try { previewVoiceEl.pause(); } catch (_) {} previewVoiceEl = null; }
-        state.voiceAudio = res.dataUrl;
-        state.voiceDuration = res.durationSec;
-        syncVoiceEditorUI();
-        pushPreview(true);
+        if (res.needsCloudUpload) {
+          const localUrl = URL.createObjectURL(f);
+          state.voiceAudio = localUrl;
+          state.voiceDuration = res.durationSec;
+          syncVoiceEditorUI();
+          pushPreview(true);
+          const vTask = uploadCustomAudioFile(f).then((up) => {
+            if (up?.audioUrl) {
+              state.voiceAudio = up.audioUrl;
+              saveDraftState(state);
+              pushPreview(true);
+            }
+            return up;
+          }).catch(() => {
+            state.voiceAudio = '';
+            state.voiceDuration = 0;
+            syncVoiceEditorUI();
+            pushPreview(true);
+            return null;
+          });
+          pendingMusicUploadPromise = pendingMusicUploadPromise ? pendingMusicUploadPromise.then(() => vTask) : vTask;
+        } else {
+          state.voiceAudio = res.dataUrl;
+          state.voiceDuration = res.durationSec;
+          syncVoiceEditorUI();
+          pushPreview(true);
+        }
         frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 5 }, '*');
         jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '5'));
-      } catch (_) {}
+      } catch (err) {
+        if (err?.message && err.message.includes('2 分钟')) {
+          showToast('语音时长请控制在 2 分钟以内');
+        }
+      }
       e.target.value = '';
     });
 

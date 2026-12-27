@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '147';
+      var VER = '148';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -1417,20 +1417,20 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=147';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=147';
-    import { mountScratchCard } from './js/scratchCard.js?v=147';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=147';
-    import { createBlowDetector } from './js/blowDetector.js?v=147';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=148';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=148';
+    import { mountScratchCard } from './js/scratchCard.js?v=148';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=148';
+    import { createBlowDetector } from './js/blowDetector.js?v=148';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=147';
+    } from './js/musicBox.js?v=148';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=147';
+    } from './js/cardAuth.js?v=148';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
@@ -1901,7 +1901,7 @@
       ensure3DLoaded() {
         if (cake3dLoadStarted || realCake3d) return;
         cake3dLoadStarted = true;
-        import('./js/cakeStage3d.js?v=147').then(({ mountCakeStage3D }) => {
+        import('./js/cakeStage3d.js?v=148').then(({ mountCakeStage3D }) => {
           realCake3d = mountCakeStage3D(cakeHostEl, {
             cakeId: state.cakeId,
             age: state.age,
@@ -1979,19 +1979,31 @@
       disarmFirstGestureMusic();
       if (isPreviewMode || userPausedMusic || isMelodyPlaying() || voicePlaying) return;
       musicAutoStarted = true;
-      playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1200 });
-      syncMusicBtn();
+      playMelody(state.melody, syncMusicBtn, state.customMusicUrl, {
+        loop: true,
+        fadeInMs: 900,
+        onStateChange: syncMusicBtn,
+        onAutoplayBlocked() {
+          musicAutoStarted = false;
+          syncMusicBtn();
+          armFirstGestureMusic();
+        }
+      });
     }
     function armFirstGestureMusic() {
       if (firstGestureArmed || isPreviewMode || userPausedMusic) return;
       firstGestureArmed = true;
+      document.addEventListener('touchstart', onFirstGestureUnlock, { capture: true, passive: true });
       document.addEventListener('pointerdown', onFirstGestureUnlock, { capture: true, passive: true });
+      document.addEventListener('click', onFirstGestureUnlock, { capture: true, passive: true });
       document.addEventListener('keydown', onFirstGestureUnlock, { capture: true, passive: true });
     }
     function disarmFirstGestureMusic() {
       if (!firstGestureArmed) return;
       firstGestureArmed = false;
+      document.removeEventListener('touchstart', onFirstGestureUnlock, { capture: true });
       document.removeEventListener('pointerdown', onFirstGestureUnlock, { capture: true });
+      document.removeEventListener('click', onFirstGestureUnlock, { capture: true });
       document.removeEventListener('keydown', onFirstGestureUnlock, { capture: true });
     }
     musicFab.addEventListener('click', () => {
@@ -2000,27 +2012,38 @@
       if (isMelodyPlaying()) {
         userPausedMusic = true;
         stopMelody();
+        syncMusicBtn();
       } else {
         userPausedMusic = false;
-        playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1200 });
+        playMelody(state.melody, syncMusicBtn, state.customMusicUrl, {
+          loop: true,
+          fadeInMs: 900,
+          onStateChange: syncMusicBtn
+        });
       }
-      syncMusicBtn();
     });
     function tryAutoFadeMusic() {
       if (isPreviewMode || musicAutoStarted || userPausedMusic || isMelodyPlaying() || voicePlaying) return;
       musicAutoStarted = true;
       playMelody(state.melody, syncMusicBtn, state.customMusicUrl, {
         loop: true,
-        fadeInMs: 1400,
+        fadeInMs: 1100,
+        onStateChange: syncMusicBtn,
         onAutoplayBlocked() {
-          // Browser blocked unmuted autoplay before first gesture -> sync button & arm clean single-shot unlock!
+          // Browser blocked unmuted autoplay before first gesture -> keep button honest ("轻点播音乐") & auto-start on very first touch/click anywhere!
           musicAutoStarted = false;
           syncMusicBtn();
           armFirstGestureMusic();
         }
       });
-      syncMusicBtn();
     }
+    // WeChat built-in browser natively supports instant autoplay inside WeixinJSBridgeReady!
+    document.addEventListener('WeixinJSBridgeReady', () => {
+      if (!isPreviewMode && !userPausedMusic && !isMelodyPlaying() && currentPage >= 2) {
+        musicAutoStarted = false;
+        tryAutoFadeMusic();
+      }
+    }, false);
 
     // ---- In-App Mail / WebView Detection & System Browser Guide (ONLY shown AFTER midnight unlock, NEVER over countdown!) ----
     function isInAppMailOrWebView() {
@@ -2574,6 +2597,10 @@
     if (isPreviewMode) chapters.forEach(ch => ch.classList.add('in-view'));
     hydrateAll();
     updateCountdown();
+    // Immediately attempt auto-playing music as soon as card boots unlocked (works instantly in Desktop Chrome/WeChat; arms instant first-touch on strict mobile Safari!)
+    if (!isPreviewMode && currentPage >= 2) {
+      tryAutoFadeMusic();
+    }
     // Reveal hydrated card smoothly (zero flash of default dark HTML!)
     (function revealBootedCard() {
       const mask = document.getElementById('cardBootMask');

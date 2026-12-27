@@ -78,7 +78,7 @@ export function createVoiceRecorder({ onTick, onFinish, onError } = {}) {
         const blob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
         cleanupStream();
         if (blob.size > MAX_VOICE_BYTES) {
-          onError?.(`录音体积超出限制（${Math.round(blob.size / 1024)}KB），请控制在 2 分钟以内重试`);
+          onError?.('语音时长请控制在 2 分钟以内');
           return;
         }
         try {
@@ -131,20 +131,35 @@ export function createVoiceRecorder({ onTick, onFinish, onError } = {}) {
 
 export async function readUploadedVoiceFile(file) {
   if (!file) throw new Error('未选择音频文件');
-  if (file.size > MAX_VOICE_BYTES) {
-    throw new Error(`为保证贺卡秒开不限速，语音文件请控制在 ${Math.round(MAX_VOICE_BYTES / 1024)}KB / 2 分钟以内（当前 ${Math.round(file.size / 1024)}KB）`);
-  }
-  const dataUrl = await blobToDataUrl(file);
-  // Probe audio duration gracefully
-  const durationSec = await new Promise((resolve) => {
+  const objUrl = URL.createObjectURL(file);
+  const rawDuration = await new Promise((resolve) => {
     const a = new Audio();
-    a.onloadedmetadata = () => resolve(Math.max(1, Math.min(MAX_VOICE_SECONDS, Math.round(a.duration || 15))));
-    a.onerror = () => resolve(15);
-    a.src = dataUrl;
+    a.preload = 'metadata';
+    a.onloadedmetadata = () => resolve(Number(a.duration) || 0);
+    a.onerror = () => resolve(0);
+    a.src = objUrl;
   });
+  URL.revokeObjectURL(objUrl);
+
+  if (rawDuration > MAX_VOICE_SECONDS + 2) {
+    throw new Error('语音时长请控制在 2 分钟以内');
+  }
+  const durationSec = Math.max(1, Math.min(MAX_VOICE_SECONDS, Math.round(rawDuration || 15)));
+
+  // Small voice clips (<= 450KB) embed directly as DataURL; larger <= 2min clips return needsCloudUpload so index.html uploads cleanly!
+  if (file.size <= MAX_VOICE_BYTES) {
+    const dataUrl = await blobToDataUrl(file);
+    return {
+      dataUrl,
+      durationSec,
+      sizeKb: Math.max(1, Math.round(file.size / 1024)),
+      needsCloudUpload: false
+    };
+  }
   return {
-    dataUrl,
+    dataUrl: '',
     durationSec,
-    sizeKb: Math.max(1, Math.round(file.size / 1024))
+    sizeKb: Math.max(1, Math.round(file.size / 1024)),
+    needsCloudUpload: true
   };
 }

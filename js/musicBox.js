@@ -207,6 +207,9 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
   const loop = Boolean(opts.loop);
   const fadeInMs = Number(opts.fadeInMs || 0);
   const onAutoplayBlocked = typeof opts.onAutoplayBlocked === 'function' ? opts.onAutoplayBlocked : null;
+  const onStateChange = typeof opts.onStateChange === 'function' ? opts.onStateChange : null;
+  const notifyStart = () => { try { onStateChange?.(true); } catch (_) {} };
+  const notifyStop = () => { try { onStateChange?.(false); onEnd?.(); } catch (_) {} };
   const cleanUrl = String(customUrl || '').trim();
 
   if (key === 'custom' && cleanUrl) {
@@ -214,31 +217,34 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
       const a = new Audio();
       a.preload = 'auto';
       a.loop = loop;
+      a.setAttribute('playsinline', '');
+      a.setAttribute('webkit-playsinline', '');
       a.volume = fadeInMs > 0 ? 0.04 : 0.85;
       a.src = cleanUrl;
       const reg = getGlobalRegistry();
       reg.audios.add(a);
       customAudioEl = a;
-      playing = true;
+      // Do NOT set playing=true until a.play() actually resolves (so UI NEVER falsely shows "正在播放" while muted/blocked!)
+      playing = false;
 
       a.onended = () => {
         if (mySession !== melodySessionId) return;
         if (!loop) {
           playing = false;
           killAllAudioElements();
-          onEnd?.();
+          notifyStop();
         }
       };
       a.onerror = () => {
-        if (mySession !== melodySessionId || !playing) return;
+        if (mySession !== melodySessionId) return;
         // True media load failure (NOT stopMelody clearing src) -> fallback cleanly to built-in birthday melody
         killAllAudioElements();
         playing = false;
-        playMelody('birthday', onEnd, '', { loop, fadeInMs, onAutoplayBlocked });
+        playMelody('birthday', onEnd, '', { loop, fadeInMs, onAutoplayBlocked, onStateChange });
       };
 
-      const p = a.play();
-      if (fadeInMs > 0) {
+      const startFade = () => {
+        if (fadeInMs <= 0) { a.volume = 0.85; return; }
         const steps = 20;
         let cur = 0;
         fadeInterval = setInterval(() => {
@@ -247,21 +253,31 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
           customAudioEl.volume = Math.min(0.85, 0.04 + (0.81 * cur) / steps);
           if (cur >= steps) clearInterval(fadeInterval);
         }, Math.max(30, Math.round(fadeInMs / steps)));
-      }
-      if (p && typeof p.catch === 'function') {
-        p.catch((err) => {
+      };
+
+      const p = a.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (mySession !== melodySessionId) { killAllAudioElements(); return; }
+          playing = !a.paused;
+          if (playing) { startFade(); notifyStart(); }
+          else notifyStop();
+        }).catch((err) => {
           if (mySession !== melodySessionId) return;
           const isBlocked = err && (err.name === 'NotAllowedError' || err.name === 'AbortError');
           killAllAudioElements();
           playing = false;
           if (isBlocked) {
-            // Autoplay blocked by browser: NEVER fall back to birthday song — keep user's custom music waiting for first tap!
             onAutoplayBlocked?.();
-            onEnd?.();
+            notifyStop();
           } else {
-            playMelody('birthday', onEnd, '', { loop, fadeInMs, onAutoplayBlocked });
+            playMelody('birthday', onEnd, '', { loop, fadeInMs, onAutoplayBlocked, onStateChange });
           }
         });
+      } else {
+        playing = !a.paused;
+        if (playing) { startFade(); notifyStart(); }
+        else notifyStop();
       }
       return;
     } catch (_) {
@@ -272,20 +288,21 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
   const ctx = ensureCtx();
   if (!ctx) return;
   const m = MELODIES[key] || MELODIES.birthday;
-  playing = true;
+  // Do NOT mark playing=true until AudioContext is confirmed 'running'!
+  playing = false;
 
   const scheduleNotes = () => {
-    if (mySession !== melodySessionId || !playing) return;
+    if (mySession !== melodySessionId) return;
     if (ctx.state !== 'running') {
-      // Still suspended -> abort cleanly so NO ghost oscillators can ever stack later!
       melodySessionId += 1;
       playing = false;
       onAutoplayBlocked?.();
-      onEnd?.();
+      notifyStop();
       return;
     }
-    // Guarantee ZERO surviving synth nodes before scheduling a fresh phrase!
     killAllSynthNodes();
+    playing = true;
+    notifyStart();
 
     const master = ctx.createGain();
     master.gain.setValueAtTime(1, ctx.currentTime);
@@ -306,7 +323,6 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
     });
     const endAudioTime = t + 0.22;
 
-    // WebAudio-clock-synchronized end check (immune to tab-sleep setTimeout drift that caused loop overlap!)
     const pollEnd = () => {
       if (mySession !== melodySessionId || !playing) return;
       const remainingSec = endAudioTime - ctx.currentTime;
@@ -315,11 +331,11 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
         return;
       }
       if (playing && loop) {
-        playMelody(key, onEnd, '', { loop: true, fadeInMs: 0, onAutoplayBlocked });
+        playMelody(key, onEnd, '', { loop: true, fadeInMs: 0, onAutoplayBlocked, onStateChange });
       } else {
         killAllSynthNodes();
         playing = false;
-        onEnd?.();
+        notifyStop();
       }
     };
     const initialMs = Math.max(400, Math.round((endAudioTime - ctx.currentTime) * 1000));
@@ -335,7 +351,7 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
         melodySessionId += 1;
         playing = false;
         onAutoplayBlocked?.();
-        onEnd?.();
+        notifyStop();
       }
     }, 180);
     ctx.resume().then(() => {
@@ -349,7 +365,7 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
       settled = true;
       playing = false;
       onAutoplayBlocked?.();
-      onEnd?.();
+      notifyStop();
     });
   } else {
     scheduleNotes();

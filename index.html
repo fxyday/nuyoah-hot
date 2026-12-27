@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '143';
+      var VER = '144';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -791,7 +791,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=143" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=144" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1252,8 +1252,8 @@
             <div id="peDateBadge" style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;margin-bottom:16px;">🎂 阳历生日 · 零点准时送达 ✨</div>
             <p id="pvNote" style="font-size:14.5px;line-height:1.95;color:#332A21;margin:0 0 16px;white-space:pre-line;"></p>
             <p id="pvSub" style="font-size:12.5px;line-height:1.8;color:#736658;font-style:italic;margin:0 0 20px;"></p>
-            <div style="display:inline-block;padding:11px 28px;border-radius:999px;background:#171412;border:1px solid #C8A15A;color:#F6E5BE;font-size:13px;font-weight:600;letter-spacing:1.5px;">
-              🎂 开启我的生日惊喜 ✨
+            <div style="display:inline-block;padding:11px 28px;border-radius:999px;background:#F3E8D5;border:1px solid #CFAF78;color:#5B4220;font-size:13px;font-weight:600;letter-spacing:1.5px;">
+              🎂 在浏览器中开启生日惊喜 ✨
             </div>
             <div style="font-size:11px;color:#8D7E6E;margin-top:14px;word-break:break-all;">
               专属收礼短链（返回修改链接不变）：<br/>
@@ -1320,22 +1320,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=143';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=143';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=143';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=144';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=144';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=144';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile
-    } from './js/cardAuth.js?v=143';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=143';
+    } from './js/cardAuth.js?v=144';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=144';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=143';
+    } from './js/feedbackStore.js?v=144';
 
     function showToast(msg) {
       const el = document.getElementById('toast');

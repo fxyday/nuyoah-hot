@@ -122,8 +122,8 @@ function buildBirthdayEmailHtml({ toLine, title, subtitle, sendNote, sign, birth
               </p>
               <table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:0 auto 22px;">
                 <tr>
-                  <td align="center" bgcolor="#1F1A16" style="border-radius:999px;border:1px solid #C8A15A;">
-                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 32px;font-size:14px;font-weight:600;letter-spacing:1.8px;color:#F6E5BE;text-decoration:none;">
+                  <td align="center" bgcolor="#F3E8D5" style="border-radius:999px;border:1px solid #CFAF78;background-color:#F3E8D5;">
+                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 32px;font-size:14px;font-weight:600;letter-spacing:1.8px;color:#5B4220;text-decoration:none;">
                       🎂 在浏览器中开启生日惊喜 ✨
                     </a>
                   </td>

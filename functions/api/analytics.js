@@ -462,6 +462,12 @@ export async function onRequestPost(context) {
           emailMode = 'kv_queued';
         }
 
+        const sentNowMs = Date.now();
+        const schedMs = /^\d{4}-\d{2}-\d{2}$/.test(String(cardPayload.dt || ''))
+          ? Date.parse(`${cardPayload.dt}T00:00:00+08:00`) : 0;
+        const effectiveSendAt = schedMs > 0 ? Math.max(sentNowMs, schedMs) : sentNowMs;
+        const newExpireAt = effectiveSendAt + 24 * 3600 * 1000;
+
         if (emailScheduled) {
           const metaStr = JSON.stringify({
             orderId,
@@ -469,7 +475,8 @@ export async function onRequestPost(context) {
             dt: cardPayload.dt,
             toLine: cardPayload.to || '',
             shortId,
-            at: Date.now(),
+            at: sentNowMs,
+            expireAt: newExpireAt,
             mode: `admin_rebind_${emailMode}`
           });
           await store.put(`mailsent:${shortId}`, metaStr);
@@ -477,14 +484,23 @@ export async function onRequestPost(context) {
         }
       }
 
-      // Sync updated email to xhs_order & orders:index
+      // Sync updated email + 24h post-email expiry to xhs_order & orders:index
       if (orderId) {
+        const sentNowMs2 = Date.now();
+        const schedMs2 = /^\d{4}-\d{2}-\d{2}$/.test(String(cardPayload.dt || ''))
+          ? Date.parse(`${cardPayload.dt}T00:00:00+08:00`) : 0;
+        const exp2 = (schedMs2 > 0 ? Math.max(sentNowMs2, schedMs2) : sentNowMs2) + 24 * 3600 * 1000;
         try {
           const rawO = await store.get(`xhs_order:${orderId}`);
           if (rawO) {
             const om = JSON.parse(rawO);
             om.emailSent = Boolean(om.emailSent || emailScheduled);
-            om.updatedAt = Date.now();
+            om.birthdayDate = cardPayload.dt || om.birthdayDate || '';
+            if (emailScheduled) {
+              om.emailSentAt = sentNowMs2;
+              om.emailExpireAt = exp2;
+            }
+            om.updatedAt = sentNowMs2;
             await store.put(`xhs_order:${orderId}`, JSON.stringify(om));
           }
         } catch {}
@@ -499,9 +515,13 @@ export async function onRequestPost(context) {
             item.emailMasked = maskEmailAddr(newEmail);
             item.deliveryMode = 'midnight_email';
             item.emailSent = Boolean(item.emailSent || emailScheduled);
+            if (emailScheduled) {
+              item.emailSentAt = sentNowMs2;
+              item.emailExpireAt = exp2;
+            }
             item.emailChangedCount = (Number(item.emailChangedCount) || 0) + 1;
             item.updatedDate = today;
-            item.updatedAt = Date.now();
+            item.updatedAt = sentNowMs2;
             await store.put('orders:index', JSON.stringify(list));
           }
         } catch {}

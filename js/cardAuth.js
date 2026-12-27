@@ -784,6 +784,7 @@ export async function loginBuyerOrder(rawOrderId) {
       return {
         ok: false,
         revoked: Boolean(d?.revoked),
+        orderExpired: Boolean(d?.orderExpired),
         reason: d?.reason || '输入错误'
       };
     }
@@ -895,6 +896,7 @@ export async function sealCardPayload(payload, code, opts = {}) {
       if (!res.ok && d) {
         const err = new Error(d.reason || '保存失败，请核对订单状态');
         err.expired = Boolean(d.expired);
+        err.orderExpired = Boolean(d.orderExpired);
         err.revoked = Boolean(d.revoked);
         err.needOrder = Boolean(d.needOrder);
         err.shortId = d.shortId || sess.shortId || '';

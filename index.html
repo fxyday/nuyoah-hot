@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '156';
+      var VER = '157';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -928,7 +928,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=156" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=157" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1475,9 +1475,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=156';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=156';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=156';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=157';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=157';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=157';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1486,13 +1486,13 @@
       saveOrderLocalDraft, loadOrderLocalDraft, clearOrderLocalDraft,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=156';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=156';
+    } from './js/cardAuth.js?v=157';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=157';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=156';
+    } from './js/feedbackStore.js?v=157';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2613,7 +2613,12 @@
           document.getElementById('peLinkUrl').textContent = lastGeneratedRes.url;
           showToast(`✓ 已保存修改并同步至原短链 (?c=${lastGeneratedRes.shortId})`);
         } catch (err) {
-          if (err?.expired || err?.revoked) {
+          if (err?.orderExpired || err?.revoked || err?.needOrder) {
+            clearActiveOrderId();
+            activeBuyerOrderId = '';
+            emailPreviewModal.classList.remove('show');
+            openOrderLoginModal(false, err.message || '该订单号已失效');
+          } else if (err?.expired) {
             showToast(err.message || '订单状态异常，请重新验证');
           } else {
             showToast('已保存到表单，点击「立即生成」即可同步');
@@ -2788,7 +2793,7 @@
       if (!res.ok) {
         if (silent) {
           clearActiveOrderId();
-          openOrderLoginModal(false, '');
+          openOrderLoginModal(false, res.orderExpired ? (res.reason || '该订单号已失效') : '');
         } else {
           orderLoginErr.textContent = res.reason || '输入错误';
         }

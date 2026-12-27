@@ -216,6 +216,55 @@ async function sendResendEmail(env, { to, subject, html, scheduledAt = '' }) {
 }
 
 const SEVEN_DAYS_MS = 7 * 86400 * 1000;
+const POST_EMAIL_EXPIRE_MS = 24 * 3600 * 1000;
+
+function computePostEmailExpiry({ emailSent = false, emailSentAt = 0, emailExpireAt = 0, birthdayDate = '' }) {
+  const fixedExp = Number(emailExpireAt) || 0;
+  if (fixedExp > 0) {
+    return {
+      emailSentAt: Number(emailSentAt) || 0,
+      emailExpireAt: fixedExp,
+      expired: Date.now() >= fixedExp
+    };
+  }
+  if (!emailSent && !(Number(emailSentAt) > 0)) {
+    return { emailSentAt: 0, emailExpireAt: 0, expired: false };
+  }
+  const sentAt = Number(emailSentAt) || 0;
+  const dtStr = String(birthdayDate || '').trim();
+  const schedMs = /^\d{4}-\d{2}-\d{2}$/.test(dtStr) ? Date.parse(`${dtStr}T00:00:00+08:00`) : 0;
+  const effectiveSendAt = (sentAt > 0 && schedMs > 0)
+    ? Math.max(sentAt, schedMs)
+    : (sentAt > 0 ? sentAt : schedMs);
+  const expAt = effectiveSendAt > 0 ? (effectiveSendAt + POST_EMAIL_EXPIRE_MS) : 0;
+  return {
+    emailSentAt: sentAt,
+    emailExpireAt: expAt,
+    expired: Boolean(expAt > 0 && Date.now() >= expAt)
+  };
+}
+
+async function resolveOrderEmailExpiry(store, orderId, orderMeta = null, cardObj = null) {
+  const shortId = String(orderMeta?.shortId || '').trim().toUpperCase();
+  const [msOrderRaw, msShortRaw] = await Promise.all([
+    orderId ? store.get(`mailsent_order:${orderId}`) : Promise.resolve(null),
+    shortId ? store.get(`mailsent:${shortId}`) : Promise.resolve(null)
+  ]);
+  let mailMeta = null;
+  try { if (msOrderRaw) mailMeta = JSON.parse(msOrderRaw); } catch {}
+  if (!mailMeta) { try { if (msShortRaw) mailMeta = JSON.parse(msShortRaw); } catch {} }
+
+  const emailLocked = Boolean(orderMeta?.emailSent || mailMeta);
+  const emailSentAt = Number(orderMeta?.emailSentAt || mailMeta?.at || 0);
+  const birthdayDate = String(mailMeta?.dt || orderMeta?.birthdayDate || cardObj?.dt || '').trim();
+  const calc = computePostEmailExpiry({
+    emailSent: emailLocked,
+    emailSentAt,
+    emailExpireAt: Number(orderMeta?.emailExpireAt || 0),
+    birthdayDate
+  });
+  return { emailLocked, ...calc };
+}
 
 function hashShortToken(raw, prefix = '') {
   const s = String(raw || '').trim();
@@ -329,6 +378,8 @@ async function upsertOrderIndex(store, entry) {
       hasCustomMusic: Boolean(entry.hasCustomMusic),
       deliveryMode: entry.deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual',
       emailSent: Boolean(prev?.emailSent || entry.emailSent),
+      emailSentAt: Number(entry.emailSentAt) || Number(prev?.emailSentAt) || 0,
+      emailExpireAt: Number(entry.emailExpireAt) || Number(prev?.emailExpireAt) || 0,
       email: entry.email || prev?.email || '',
       emailMasked: entry.emailMasked || prev?.emailMasked || '',
       emailChangedCount: Number(prev?.emailChangedCount) || 0,
@@ -613,11 +664,17 @@ export async function onRequestGet(context) {
       }
       const createdAt = Number(meta.createdAt || Date.now());
       const updatedAt = Number(meta.updatedAt || createdAt);
-      const emailLocked = Boolean(
-        meta.emailSent
-        || (await store.get(`mailsent_order:${access.orderId}`))
-        || (await store.get(`mailsent:${meta.shortId}`))
-      );
+      const parsedCard = JSON.parse(rawCard);
+      const exp = await resolveOrderEmailExpiry(store, access.orderId, meta, parsedCard);
+      if (exp.expired) {
+        return jsonResp({
+          ok: false,
+          orderExpired: true,
+          orderId: access.orderId,
+          emailExpireAt: exp.emailExpireAt,
+          reason: '该订单号已失效'
+        }, 403, { 'Cache-Control': 'no-store' });
+      }
       return jsonResp({
         ok: true,
         exists: true,
@@ -626,8 +683,10 @@ export async function onRequestGet(context) {
         createdAt,
         updatedAt,
         editExpired: false,
-        emailLocked,
-        payload: JSON.parse(rawCard)
+        emailLocked: exp.emailLocked,
+        emailSentAt: exp.emailSentAt,
+        emailExpireAt: exp.emailExpireAt,
+        payload: parsedCard
       }, 200, { 'Cache-Control': 'no-store' });
     }
 
@@ -749,6 +808,18 @@ export async function onRequestPost(context) {
       if (boundRaw) {
         try {
           const parsed = JSON.parse(boundRaw);
+          if (!isVerifiedAdmin) {
+            const expCheck = await resolveOrderEmailExpiry(store, activeOrderId, parsed, payload);
+            if (expCheck.expired) {
+              return jsonResp({
+                ok: false,
+                orderExpired: true,
+                needOrder: true,
+                orderId: activeOrderId,
+                reason: '该订单号已失效'
+              }, 403);
+            }
+          }
           if (parsed?.shortId) {
             shortId = parsed.shortId;
             updatedInPlace = true;
@@ -799,17 +870,22 @@ export async function onRequestPost(context) {
     }
 
     await store.put(`card:${shortId}`, serialized);
+    let savedOrderMeta = null;
     if (activeOrderId) {
       const prevOrderRaw = await store.get(`xhs_order:${activeOrderId}`);
-      let prevEmailSent = false;
-      try { if (prevOrderRaw) prevEmailSent = Boolean(JSON.parse(prevOrderRaw)?.emailSent); } catch {}
-      await store.put(`xhs_order:${activeOrderId}`, JSON.stringify({
+      let prevMeta = null;
+      try { if (prevOrderRaw) prevMeta = JSON.parse(prevOrderRaw); } catch {}
+      savedOrderMeta = {
         orderId: activeOrderId,
         shortId,
         createdAt: cardCreatedAt,
         updatedAt: serverNow,
-        emailSent: prevEmailSent
-      }));
+        birthdayDate: payload.dt || prevMeta?.birthdayDate || '',
+        emailSent: Boolean(prevMeta?.emailSent),
+        emailSentAt: Number(prevMeta?.emailSentAt || 0),
+        emailExpireAt: Number(prevMeta?.emailExpireAt || 0)
+      };
+      await store.put(`xhs_order:${activeOrderId}`, JSON.stringify(savedOrderMeta));
     } else if (check.isOrder) {
       await store.put(`order:${check.norm}`, JSON.stringify({ shortId, createdAt: cardCreatedAt, updatedAt: serverNow }));
     } else if (cleanEditTok) {
@@ -850,25 +926,36 @@ export async function onRequestPost(context) {
         const subject = `🎂 生日快乐！${payload.to || ''}的专属零点惊喜已送达 ✨`;
 
         const markSentLocks = async (modeName) => {
+          const sentNowMs = Date.now();
+          const expCalc = computePostEmailExpiry({
+            emailSent: true,
+            emailSentAt: sentNowMs,
+            birthdayDate: payload.dt || ''
+          });
           const metaStr = JSON.stringify({
             orderId: activeOrderId,
             to: payload.em,
             dt: payload.dt,
             toLine: payload.to || '',
             shortId,
-            at: Date.now(),
+            at: sentNowMs,
+            expireAt: expCalc.emailExpireAt,
             mode: modeName
           });
           await store.put(`mailsent:${shortId}`, metaStr);
           if (activeOrderId) {
             await store.put(`mailsent_order:${activeOrderId}`, metaStr);
-            await store.put(`xhs_order:${activeOrderId}`, JSON.stringify({
+            savedOrderMeta = {
               orderId: activeOrderId,
               shortId,
               createdAt: cardCreatedAt,
               updatedAt: serverNow,
-              emailSent: true
-            }));
+              birthdayDate: payload.dt || '',
+              emailSent: true,
+              emailSentAt: sentNowMs,
+              emailExpireAt: expCalc.emailExpireAt
+            };
+            await store.put(`xhs_order:${activeOrderId}`, JSON.stringify(savedOrderMeta));
           }
         };
 
@@ -937,10 +1024,10 @@ export async function onRequestPost(context) {
       createdAt: cardCreatedAt
     });
 
-    const emailLocked = Boolean(
-      (await store.get(`mailsent:${shortId}`))
-      || (activeOrderId && await store.get(`mailsent_order:${activeOrderId}`))
-    );
+    const finalExp = activeOrderId
+      ? await resolveOrderEmailExpiry(store, activeOrderId, savedOrderMeta || { shortId, birthdayDate: payload.dt || '' }, payload)
+      : { emailLocked: Boolean(await store.get(`mailsent:${shortId}`)), emailSentAt: 0, emailExpireAt: 0 };
+    const emailLocked = finalExp.emailLocked;
     if (activeOrderId) {
       await upsertOrderIndex(store, {
         orderId: activeOrderId,
@@ -959,6 +1046,8 @@ export async function onRequestPost(context) {
         hasCustomMusic: payload.ml === 'custom' && Boolean(payload.mu),
         deliveryMode: payload.dm,
         emailSent: emailLocked,
+        emailSentAt: finalExp.emailSentAt,
+        emailExpireAt: finalExp.emailExpireAt,
         email: payload.em ? String(payload.em).trim() : '',
         emailMasked: payload.em ? maskEmail(payload.em) : '',
         deviceId,

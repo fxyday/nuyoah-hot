@@ -51,8 +51,26 @@ function hydrateAccountsConfigOnly() {
     const rawBuf = Buffer.from(process.env.TOUTIAO_ACCOUNTS_CONFIG_B64.trim(), 'base64');
     let text = '';
     try { text = zlib.gunzipSync(rawBuf).toString('utf8'); } catch { text = rawBuf.toString('utf8'); }
-    JSON.parse(text);
-    fs.writeFileSync(ACCOUNTS_CFG_PATH, text, 'utf8');
+    const cfg = JSON.parse(text);
+    // Overlay tracked non-secret account-verticals.json so Cloud ALWAYS uses latest verticals even if Secret wasn't re-pasted yet!
+    const vertMapPath = path.join(__dirname, 'account-verticals.json');
+    if (fs.existsSync(vertMapPath)) {
+      try {
+        const vm = JSON.parse(fs.readFileSync(vertMapPath, 'utf8'));
+        const byAcc = vm && vm.verticalsByAccount;
+        if (byAcc && Array.isArray(cfg.accounts)) {
+          cfg.globalRules = cfg.globalRules || {};
+          cfg.globalRules.weatherOnlyMode = false;
+          for (const a of cfg.accounts) {
+            if (Array.isArray(byAcc[a.id]) && byAcc[a.id].length) {
+              a.verticals = byAcc[a.id];
+              if (byAcc[a.id].includes('weather')) a.preferredProvinces = [];
+            }
+          }
+        }
+      } catch {}
+    }
+    fs.writeFileSync(ACCOUNTS_CFG_PATH, JSON.stringify(cfg, null, 2), 'utf8');
     createdTempConfig = !alreadyExisted;
   }
   return { createdTempConfig };

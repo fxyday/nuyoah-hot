@@ -215,9 +215,56 @@ async function sendResendEmail(env, { to, subject, html, scheduledAt = '' }) {
   return { ok: true, id: data?.id || '' };
 }
 
-async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggeredNow, shortId, cakeId, toLine, deviceId, deviceLabel }) {
+const SEVEN_DAYS_MS = 7 * 86400 * 1000;
+
+function hashShortToken(raw, prefix = '') {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  let h1 = 2166136261;
+  let h2 = 5381;
+  const salted = `WISH2026#${s}#ATELIER`;
+  for (let i = 0; i < salted.length; i++) {
+    const ch = salted.charCodeAt(i);
+    h1 ^= ch; h1 = Math.imul(h1, 16777619);
+    h2 = ((h2 << 5) + h2) ^ ch;
+  }
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let out = '';
+  let v1 = h1 >>> 0;
+  let v2 = h2 >>> 0;
+  for (let i = 0; i < 6; i++) {
+    out += chars[((i % 2 === 0 ? v1 : v2) >>> (i * 4)) % chars.length];
+  }
+  return prefix + out;
+}
+
+function extractClientIpHash(request) {
+  const raw = request.headers.get('EO-Connecting-IP')
+    || request.headers.get('CF-Connecting-IP')
+    || request.headers.get('X-Real-IP')
+    || (request.headers.get('X-Forwarded-For') || '').split(',')[0]
+    || '';
+  const clean = String(raw).trim();
+  if (!clean) return '';
+  return hashShortToken(clean, 'IP-');
+}
+
+function parseEditMeta(raw) {
+  if (!raw) return null;
+  if (raw.startsWith('{')) {
+    try {
+      const obj = JSON.parse(raw);
+      if (obj && obj.token) return { token: String(obj.token), createdAt: Number(obj.createdAt) || 0 };
+    } catch {}
+  }
+  return { token: String(raw), createdAt: 0 };
+}
+
+async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggeredNow, shortId, cakeId, toLine, deviceId, deviceLabel, fpHash, gpuLabel, ipHash, createdAt }) {
   try {
     const today = getBeijingToday();
+    const nowTs = Date.now();
+    const linkCreatedAt = Number(createdAt) || nowTs;
     let daily = {};
     try { const raw = await store.get('stats:daily'); if (raw) daily = JSON.parse(raw) || {}; } catch {}
     if (!daily[today]) daily[today] = { cards: 0, emails: 0, manual: 0, edits: 0, feedbacks: 0 };
@@ -240,21 +287,25 @@ async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggered
     // Update recent summary log (max 80 entries, privacy-safe)
     let recent = [];
     try { const raw = await store.get('recent:cards'); if (raw) recent = JSON.parse(raw) || []; } catch {}
+    const prevRec = recent.find(r => r.shortId === shortId);
     recent = recent.filter(r => r.shortId !== shortId);
     recent.unshift({
       shortId,
-      date: today,
-      at: Date.now(),
+      date: prevRec?.date || today,
+      createdAt: Number(prevRec?.createdAt) || linkCreatedAt,
+      at: nowTs,
       cakeId: String(cakeId || ''),
       toLine: String(toLine || '').slice(0, 20),
       deliveryMode: deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual',
       edited: !isNewCard,
-      deviceId: String(deviceId || '').slice(0, 24)
+      deviceId: String(deviceId || '').slice(0, 24),
+      fpHash: String(fpHash || '').slice(0, 16),
+      ipHash: String(ipHash || '').slice(0, 16)
     });
     if (recent.length > 80) recent = recent.slice(0, 80);
     await store.put('recent:cards', JSON.stringify(recent));
 
-    // Zero-Permission Per-Device Short-Link Map (lets admin see all short links created/edited per device!)
+    // Zero-Permission Per-Device Short-Link Map + Hardware Fingerprint + Anonymized IP Grouping
     const cleanDev = String(deviceId || '').trim().slice(0, 24);
     if (cleanDev) {
       let devMap = {};
@@ -262,12 +313,18 @@ async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggered
       const rec = devMap[cleanDev] || {
         deviceId: cleanDev,
         label: String(deviceLabel || '未知设备').slice(0, 32),
+        fpHash: String(fpHash || '').slice(0, 16),
+        gpuLabel: String(gpuLabel || '').slice(0, 36),
+        ipHash: String(ipHash || '').slice(0, 16),
         firstDate: today,
-        lastAt: Date.now(),
+        lastAt: nowTs,
         links: []
       };
       if (deviceLabel) rec.label = String(deviceLabel).slice(0, 32);
-      rec.lastAt = Date.now();
+      if (fpHash) rec.fpHash = String(fpHash).slice(0, 16);
+      if (gpuLabel) rec.gpuLabel = String(gpuLabel).slice(0, 36);
+      if (ipHash) rec.ipHash = String(ipHash).slice(0, 16);
+      rec.lastAt = nowTs;
       rec.lastDate = today;
       const existingLink = rec.links.find(l => l.shortId === shortId);
       if (existingLink) {
@@ -275,7 +332,8 @@ async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggered
         existingLink.toLine = String(toLine || '').slice(0, 20);
         existingLink.deliveryMode = deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual';
         existingLink.updatedDate = today;
-        existingLink.updatedAt = Date.now();
+        existingLink.updatedAt = nowTs;
+        if (!existingLink.createdAt) existingLink.createdAt = linkCreatedAt;
       } else {
         rec.links.unshift({
           shortId,
@@ -283,8 +341,9 @@ async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggered
           deliveryMode: deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual',
           edits: 0,
           createdDate: today,
+          createdAt: linkCreatedAt,
           updatedDate: today,
-          updatedAt: Date.now()
+          updatedAt: nowTs
         });
         if (rec.links.length > 30) rec.links = rec.links.slice(0, 30);
       }
@@ -517,10 +576,15 @@ export async function onRequestPost(context) {
       editToken = '',
       deviceId = '',
       deviceLabel = '',
+      fpHash = '',
+      gpuLabel = '',
       adminPass = '',
       skipEmailSend = false
     } = body || {};
     if (!payload || typeof payload !== 'object') return jsonResp({ ok: false, reason: '内容为空' }, 400);
+
+    const ipHash = extractClientIpHash(context.request);
+    const serverNow = Date.now();
 
     const expectedAdminPass = cleanEnv(context.env?.ADMIN_PASS) || 'fxyadmin';
     const isVerifiedAdmin = Boolean(adminPass && String(adminPass).trim() === expectedAdminPass);
@@ -536,11 +600,12 @@ export async function onRequestPost(context) {
       return jsonResp({ ok: false, reason: '照片与语音总体积过大，请适当精简' }, 413);
     }
 
-    // STABLE SHORT LINK RESOLUTION:
+    // STABLE SHORT LINK RESOLUTION + SERVER-SIDE HARD 7-DAY EDIT WINDOW:
     // 1) Order token bound shortId (7-day same-link edits)
-    // 2) Session editToken verified existingShortId (prevents creating duplicate links when returning to edit!)
+    // 2) Session editToken verified existingShortId (server checks immutable createdAt <= 7 days!)
     let shortId = '';
     let updatedInPlace = false;
+    let cardCreatedAt = serverNow;
     const cleanEditTok = String(editToken || '').trim().slice(0, 48);
 
     if (check.isOrder) {
@@ -551,20 +616,36 @@ export async function onRequestPost(context) {
           if (parsed?.shortId) {
             shortId = parsed.shortId;
             updatedInPlace = true;
+            if (Number(parsed.createdAt) > 0) cardCreatedAt = Number(parsed.createdAt);
           }
         } catch {}
       }
     } else if (existingShortId && cleanEditTok) {
       const normId = String(existingShortId).trim().toUpperCase();
-      const savedTok = await store.get(`edit:${normId}`);
-      if (savedTok && savedTok === cleanEditTok) {
+      const rawEdit = await store.get(`edit:${normId}`);
+      const editMeta = parseEditMeta(rawEdit);
+      if (editMeta && editMeta.token === cleanEditTok) {
         shortId = normId;
         updatedInPlace = true;
+        if (editMeta.createdAt > 0) cardCreatedAt = editMeta.createdAt;
       }
+    }
+
+    // Hard server-side 7-day lock: once createdAt + 7 days passes, NO further edits allowed (generated card stays permanently viewable!)
+    if (updatedInPlace && cardCreatedAt > 0 && (serverNow - cardCreatedAt) > SEVEN_DAYS_MS) {
+      return jsonResp({
+        ok: false,
+        expired: true,
+        shortId,
+        createdAt: cardCreatedAt,
+        editDeadline: cardCreatedAt + SEVEN_DAYS_MS,
+        reason: '该链接已满 7 天免费修改期（已自动定稿，成品链接永久有效，不可再修改）'
+      }, 403);
     }
 
     if (!shortId) {
       shortId = makeShortId();
+      cardCreatedAt = serverNow;
       for (let i = 0; i < 4; i++) {
         const exists = await store.get(`card:${shortId}`);
         if (!exists) break;
@@ -574,9 +655,9 @@ export async function onRequestPost(context) {
 
     await store.put(`card:${shortId}`, serialized);
     if (check.isOrder) {
-      await store.put(`order:${check.norm}`, JSON.stringify({ shortId, updatedAt: Date.now() }));
+      await store.put(`order:${check.norm}`, JSON.stringify({ shortId, createdAt: cardCreatedAt, updatedAt: serverNow }));
     } else if (cleanEditTok) {
-      await store.put(`edit:${shortId}`, cleanEditTok);
+      await store.put(`edit:${shortId}`, JSON.stringify({ token: cleanEditTok, createdAt: cardCreatedAt }));
     }
 
     // Strictly 1 scheduled email per (收件人邮箱 + 生日日期 + 对应姓名) AND never re-send when saving edits to the same link!
@@ -701,17 +782,26 @@ export async function onRequestPost(context) {
       cakeId: payload.k,
       toLine: payload.to,
       deviceId,
-      deviceLabel
+      deviceLabel,
+      fpHash,
+      gpuLabel,
+      ipHash,
+      createdAt: cardCreatedAt
     });
 
     const emailLocked = Boolean(
       (await store.get(`mailsent:${shortId}`)) || (comboKey && await store.get(comboKey))
     );
+    const editDeadline = cardCreatedAt + SEVEN_DAYS_MS;
+    const editRemainingMs = Math.max(0, editDeadline - Date.now());
     return jsonResp({
       ok: true,
       shortId,
       storage: store.backend,
       updatedInPlace,
+      createdAt: cardCreatedAt,
+      editDeadline,
+      editRemainingMs,
       emailScheduled,
       emailLocked,
       emailMode,

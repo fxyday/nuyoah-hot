@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '150';
+      var VER = '151';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -315,26 +315,26 @@
       </div>
     </section>
 
-    <!-- Zero-Permission Per-Device Short-Link Tracker -->
+    <!-- Zero-Permission Per-Device Short-Link Tracker + Hardware Fingerprint & IP Correlation -->
     <section class="panel">
       <div class="panel-head">
         <div>
-          <div class="panel-title">单设备 / 单用户生成与修改短链追踪（免授权自动记录）</div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">无需用户开启任何系统权限，自动按设备归集每台设备生成和修改过的所有 6 位短链。</div>
+          <div class="panel-title">单设备 / 疑似同人多开短链追踪（设备码 + 硬件指纹 + 脱敏网络归集）</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">免授权自动记录每台设备的 GPU/屏幕指纹、脱敏出口网络与每条短链的 7 天修改期状态；若同网或同硬件换浏览器多开，自动标出关联预警。</div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input type="text" id="devSearch" placeholder="搜索设备号或短链码..." style="padding:6px 11px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;" />
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="devSearch" placeholder="搜索设备号 / 指纹 / 网络码 / 短链..." style="padding:6px 11px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;" />
           <span id="devCountBadge" class="nums" style="font-size:11.5px;color:var(--gold);font-weight:700;">0 台设备</span>
         </div>
       </div>
-      <div style="max-height:300px;overflow-y:auto;">
+      <div style="max-height:360px;overflow-y:auto;">
         <table class="recent-table">
           <thead>
             <tr>
-              <th style="width:170px;">设备标识 / 环境</th>
-              <th style="width:82px;">短链数</th>
-              <th>该设备生成与修改的全部短链</th>
-              <th style="width:96px;">最近活跃</th>
+              <th style="width:230px;">设备标识 / 硬件指纹 / 关联预警</th>
+              <th style="width:74px;">短链数</th>
+              <th>该设备生成与修改的全部短链（含 7 天修改期状态）</th>
+              <th style="width:92px;">最近活跃</th>
             </tr>
           </thead>
           <tbody id="deviceTbody"></tbody>
@@ -346,9 +346,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=150';
-    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=150';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=150';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=151';
+    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=151';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=151';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -690,6 +690,23 @@
       `).join('');
     }
 
+    function fmtSevenDayBadge(createdAt, fallbackDateStr) {
+      const SEVEN = 7 * 86400 * 1000;
+      let ts = Number(createdAt) || 0;
+      if (!ts && fallbackDateStr) {
+        const parsed = Date.parse(`${fallbackDateStr}T00:00:00+08:00`);
+        if (Number.isFinite(parsed)) ts = parsed;
+      }
+      if (!ts) return '<span style="color:var(--muted);font-size:10.5px;">7天改期</span>';
+      const rem = (ts + SEVEN) - Date.now();
+      if (rem <= 0) {
+        return '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#ECE7DF;color:#7A7065;font-size:10px;font-weight:700;">满7天锁定</span>';
+      }
+      const d = Math.floor(rem / 86400000);
+      const h = Math.floor((rem % 86400000) / 3600000);
+      return `<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#E8F4EE;color:#1E6B4B;font-size:10px;font-weight:700;">改期剩${d}天${h}时</span>`;
+    }
+
     function renderRecentTable(list) {
       const tb = document.getElementById('recentTbody');
       if (!list.length) {
@@ -701,7 +718,7 @@
           <td class="nums">${r.date || ''}</td>
           <td><a href="./card.html?c=${encodeURIComponent(r.shortId)}" target="_blank" style="color:var(--gold);font-family:monospace;font-weight:700;">${r.shortId}</a></td>
           <td>${r.deliveryMode === 'midnight_email' ? '<span class="badge-mail">零点邮箱</span>' : '<span class="badge-manual">手动发送</span>'}</td>
-          <td style="color:var(--muted);">${r.edited ? '已微调同步' : '首次生成'}</td>
+          <td>${fmtSevenDayBadge(r.createdAt || r.at, r.date)}</td>
         </tr>
       `).join('');
     }
@@ -738,11 +755,20 @@
 
     function renderDevicesTable(devMap) {
       const kw = (document.getElementById('devSearch')?.value || '').trim().toLowerCase();
-      const list = Object.values(devMap || {})
+      const allDevs = Object.values(devMap || {});
+
+      // Count how many distinct DEV-* IDs share the same anonymized ipHash or same hardware fpHash
+      const ipCount = {}, fpCount = {};
+      for (const d of allDevs) {
+        if (d.ipHash) ipCount[d.ipHash] = (ipCount[d.ipHash] || 0) + 1;
+        if (d.fpHash) fpCount[d.fpHash] = (fpCount[d.fpHash] || 0) + 1;
+      }
+
+      const list = allDevs
         .sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0))
         .filter(d => {
           if (!kw) return true;
-          const hay = `${d.deviceId} ${d.label} ${(d.links || []).map(l => l.shortId + ' ' + l.toLine).join(' ')}`.toLowerCase();
+          const hay = `${d.deviceId} ${d.label} ${d.fpHash || ''} ${d.gpuLabel || ''} ${d.ipHash || ''} ${(d.links || []).map(l => l.shortId + ' ' + l.toLine).join(' ')}`.toLowerCase();
           return hay.includes(kw);
         });
       document.getElementById('devCountBadge').textContent = `${list.length} 台设备`;
@@ -752,14 +778,31 @@
         return;
       }
       tb.innerHTML = list.map(d => {
+        const sameIp = d.ipHash && ipCount[d.ipHash] > 1 ? ipCount[d.ipHash] : 0;
+        const sameFp = d.fpHash && fpCount[d.fpHash] > 1 ? fpCount[d.fpHash] : 0;
+        let relTag = '';
+        if (sameIp && sameFp) {
+          relTag = `<span style="display:inline-block;margin-top:3px;padding:1px 7px;border-radius:99px;background:#FCEBEE;color:#A53B46;font-size:10px;font-weight:700;">🔗 疑似同机换浏览器（同网${sameIp}·同硬件${sameFp}）</span>`;
+        } else if (sameIp) {
+          relTag = `<span style="display:inline-block;margin-top:3px;padding:1px 7px;border-radius:99px;background:#FFF4E0;color:#9A6520;font-size:10px;font-weight:700;">🌐 同网络多设备（${sameIp}台 · ${d.ipHash}）</span>`;
+        } else if (sameFp) {
+          relTag = `<span style="display:inline-block;margin-top:3px;padding:1px 7px;border-radius:99px;background:#EFEBF9;color:#5B468A;font-size:10px;font-weight:700;">📱 同硬件特征（${sameFp}台 · ${d.fpHash}）</span>`;
+        }
+        const metaParts = [d.label, d.gpuLabel, d.fpHash, d.ipHash].filter(Boolean).map(x => String(x).replace(/</g, '&lt;')).join(' · ');
+
         const linksHtml = (d.links || []).map(l => {
           const modeTag = l.deliveryMode === 'midnight_email' ? '邮箱' : '手动';
           const edTxt = l.edits > 0 ? ` · 改${l.edits}次` : '';
-          return `<a href="./card.html?c=${encodeURIComponent(l.shortId)}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;padding:3px 9px;border-radius:99px;background:#FAF6EE;border:1px solid #D9C49B;color:#241E18;text-decoration:none;font-size:11px;"><strong style="color:#9E7840;font-family:monospace;">${l.shortId}</strong><span>${modeTag}${edTxt}</span></a>`;
+          const winBadge = fmtSevenDayBadge(l.createdAt, l.createdDate);
+          return `<a href="./card.html?c=${encodeURIComponent(l.shortId)}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;padding:3px 9px;border-radius:99px;background:#FAF6EE;border:1px solid #D9C49B;color:#241E18;text-decoration:none;font-size:11px;"><strong style="color:#9E7840;font-family:monospace;">${l.shortId}</strong><span>${modeTag}${edTxt}</span>${winBadge}</a>`;
         }).join('');
         return `
           <tr>
-            <td><div style="font-family:monospace;font-weight:700;font-size:11.5px;">${String(d.deviceId).replace(/</g, '&lt;')}</div><div style="font-size:10.5px;color:var(--muted);">${String(d.label || '').replace(/</g, '&lt;')}</div></td>
+            <td>
+              <div style="font-family:monospace;font-weight:700;font-size:11.5px;">${String(d.deviceId).replace(/</g, '&lt;')}</div>
+              <div style="font-size:10.5px;color:var(--muted);line-height:1.45;">${metaParts}</div>
+              ${relTag}
+            </td>
             <td class="nums"><strong>${(d.links || []).length}</strong> 条</td>
             <td>${linksHtml || '—'}</td>
             <td class="nums" style="color:var(--muted);">${d.lastDate || d.firstDate || ''}</td>

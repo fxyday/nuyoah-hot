@@ -491,6 +491,36 @@ const DEVICE_ID_KEY = 'atelier_device_id_v12';
 const LOCAL_DEVICES_KEY = 'atelier_local_devices_v12';
 const SEVEN_DAYS_MS = 7 * 86400 * 1000;
 
+// Silent Zero-Permission Hardware Fingerprint (WebGL GPU + Screen/DPR + CPU Cores + TZ -> links cross-browser same-device!)
+export function getHardwareFingerprint() {
+  let gpuLabel = '';
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (gl) {
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const rawGpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      gpuLabel = String(rawGpu || '').replace(/^ANGLE\s*\(/i, '').replace(/\)$/g, '').replace(/Direct3D.*$/i, '').trim().slice(0, 34);
+    }
+  } catch (_) {}
+  const scr = (typeof screen !== 'undefined') ? `${screen.width}x${screen.height}@${Math.round((window.devicePixelRatio || 1) * 10)}` : '';
+  const cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) ? String(navigator.hardwareConcurrency) : '';
+  const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; } })();
+  const rawSig = `${gpuLabel}|${scr}|${cores}|${tz}`;
+  let h1 = 2166136261, h2 = 5381;
+  for (let i = 0; i < rawSig.length; i++) {
+    const ch = rawSig.charCodeAt(i);
+    h1 ^= ch; h1 = Math.imul(h1, 16777619);
+    h2 = ((h2 << 5) + h2) ^ ch;
+  }
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let fp = '';
+  for (let i = 0; i < 6; i++) {
+    fp += chars[(((i % 2 === 0 ? h1 : h2) >>> 0) >>> (i * 4)) % chars.length];
+  }
+  return { fpHash: `FP-${fp}`, gpuLabel: gpuLabel || scr || '标准显示核心' };
+}
+
 // Silent Zero-Permission Device Identifier (NO browser permission prompts ever!)
 export function getAnonymousDeviceInfo() {
   let deviceId = '';
@@ -519,7 +549,8 @@ export function getAnonymousDeviceInfo() {
   else if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) app = 'Safari';
   else if (/Chrome/i.test(ua)) app = 'Chrome';
 
-  return { deviceId, deviceLabel: `${os} · ${app}` };
+  const hw = getHardwareFingerprint();
+  return { deviceId, deviceLabel: `${os} · ${app}`, fpHash: hw.fpHash, gpuLabel: hw.gpuLabel };
 }
 
 export function getLocalDevicesMap() {
@@ -554,27 +585,42 @@ export function getDraftSession() {
     const raw = localStorage.getItem(DRAFT_SESSION_KEY);
     if (raw) {
       const obj = JSON.parse(raw);
-      if (obj && obj.editToken) {
-        // Automatically enforce 7-day free edit window on this device!
-        if (!obj.createdAt || (Date.now() - obj.createdAt) <= SEVEN_DAYS_MS) return obj;
-      }
+      if (obj && obj.editToken) return obj;
     }
   } catch (_) {}
   const fresh = {
     shortId: '',
-    createdAt: Date.now(),
+    createdAt: 0,
+    editDeadline: 0,
     editToken: 'et_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10)
   };
   try { localStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(fresh)); } catch (_) {}
   return fresh;
 }
 
-export function setDraftShortId(shortId) {
+export function setDraftShortId(shortId, createdAt = 0, editDeadline = 0) {
   const sess = getDraftSession();
   sess.shortId = String(shortId || '').trim().toUpperCase();
-  if (!sess.createdAt) sess.createdAt = Date.now();
+  if (createdAt > 0) sess.createdAt = Number(createdAt);
+  else if (!sess.createdAt) sess.createdAt = Date.now();
+  sess.editDeadline = editDeadline > 0 ? Number(editDeadline) : (sess.createdAt + SEVEN_DAYS_MS);
   try { localStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(sess)); } catch (_) {}
   return sess;
+}
+
+export function formatEditWindowLeft(editDeadline) {
+  const dl = Number(editDeadline) || 0;
+  if (!dl) return { expired: false, text: '7 天内可无限次修改（请及时保存专属链接）' };
+  const rem = dl - Date.now();
+  if (rem <= 0) return { expired: true, text: '该链接已满 7 天修改期（已自动定稿，成品链接永久有效）' };
+  const days = Math.floor(rem / 86400000);
+  const hours = Math.floor((rem % 86400000) / 3600000);
+  return {
+    expired: false,
+    days,
+    hours,
+    text: `7 天修改期剩余 ${days} 天 ${hours} 小时 · 请及时保存专属链接（满 7 天自动定稿，成品永久有效）`
+  };
 }
 
 export function clearDraftSession() {
@@ -679,6 +725,8 @@ export async function sealCardPayload(payload, code, opts = {}) {
   const customApi = getShortApiBase();
   const apiEndpoint = customApi ? `${customApi}/api/card-store` : (!isStaticPreviewHost() ? '/api/card-store' : '');
   let shortId = '';
+  let createdAt = 0;
+  let editDeadline = 0;
   let emailScheduled = false;
   let emailLocked = false;
   let emailMode = '';
@@ -700,25 +748,37 @@ export async function sealCardPayload(payload, code, opts = {}) {
           editToken: sess.editToken || '',
           deviceId: devInfo.deviceId,
           deviceLabel: devInfo.deviceLabel,
+          fpHash: devInfo.fpHash || '',
+          gpuLabel: devInfo.gpuLabel || '',
           adminPass: adminPassToSend,
           skipEmailSend: Boolean(opts?.skipEmailSend)
         })
       });
-      if (res.ok) {
-        const d = await res.json();
-        if (d?.ok && d.shortId) {
-          shortId = String(d.shortId).toUpperCase();
-          emailScheduled = Boolean(d.emailScheduled);
-          emailLocked = Boolean(d.emailLocked);
-          emailMode = String(d.emailMode || '');
-          emailBlockedByCombo = Boolean(d.emailBlockedByCombo);
-          adminBypass = Boolean(d.adminBypass);
-          updatedInPlace = Boolean(d.updatedInPlace);
-          mode = d.storage || 'kv';
-          setDraftShortId(shortId);
-        }
+      const d = await res.json().catch(() => null);
+      if (res.status === 403 && d?.expired) {
+        const err = new Error(d.reason || '该链接已满 7 天免费修改期（已自动定稿，成品链接永久有效）');
+        err.expired = true;
+        err.shortId = d.shortId || sess.shortId || '';
+        err.editDeadline = Number(d.editDeadline || 0);
+        if (err.shortId) setDraftShortId(err.shortId, Number(d.createdAt || 0), err.editDeadline);
+        throw err;
       }
-    } catch (_) {}
+      if (res.ok && d?.ok && d.shortId) {
+        shortId = String(d.shortId).toUpperCase();
+        createdAt = Number(d.createdAt || Date.now());
+        editDeadline = Number(d.editDeadline || (createdAt + SEVEN_DAYS_MS));
+        emailScheduled = Boolean(d.emailScheduled);
+        emailLocked = Boolean(d.emailLocked);
+        emailMode = String(d.emailMode || '');
+        emailBlockedByCombo = Boolean(d.emailBlockedByCombo);
+        adminBypass = Boolean(d.adminBypass);
+        updatedInPlace = Boolean(d.updatedInPlace);
+        mode = d.storage || 'kv';
+        setDraftShortId(shortId, createdAt, editDeadline);
+      }
+    } catch (e) {
+      if (e?.expired) throw e;
+    }
   }
 
   // 2) Fallback when cloud API is not bound yet: reuse SAME shortId across session edits!
@@ -754,6 +814,8 @@ export async function sealCardPayload(payload, code, opts = {}) {
     url: cardUrl,
     creatorUrl,
     shortId,
+    createdAt: createdAt || Date.now(),
+    editDeadline: editDeadline || (Date.now() + SEVEN_DAYS_MS),
     editionNo: clean.no,
     mode,
     updatedInPlace,

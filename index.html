@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '150';
+      var VER = '151';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -819,7 +819,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=150" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=151" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1348,22 +1348,23 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=150';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=150';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=150';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=151';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=151';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=151';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
-      sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile
-    } from './js/cardAuth.js?v=150';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=150';
+      sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
+      formatEditWindowLeft
+    } from './js/cardAuth.js?v=151';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=151';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=150';
+    } from './js/feedbackStore.js?v=151';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2274,8 +2275,8 @@
 
       if (showManualOnly) {
         // Warm Champagne-Beige Manual Send Card (ZERO black block!)
-        document.getElementById('peModalKicker').textContent = '✓ 已生成专属祝福话语与短链';
-        document.getElementById('emailPreviewSubject').textContent = '直接复制发给 TA，或点击下方预览 9 页成品';
+        document.getElementById('peModalKicker').textContent = '✓ 已生成专属祝福话语与短链 · 请及时保存链接（7 天内可修改）';
+        document.getElementById('emailPreviewSubject').textContent = '请及时复制保存专属链接；7 天内可随时修改同步，满 7 天自动定稿（成品永久有效）';
         const templates = buildShortBlessingTemplates(state.toLine, shortUrl, state.sendNote);
         const chipsWrap = document.getElementById('peBeigeChips');
         chipsWrap.innerHTML = templates.map((t, i) => `<button type="button" class="pe-chip ${i === 0 ? 'active' : ''}" data-t="${t.text.replace(/"/g, '&quot;')}">${t.label}</button>`).join('');
@@ -2381,8 +2382,12 @@
           lastGeneratedRes = await sealCardPayload(state, orderParam || 'DIRECT', { adminPass: activeAdminPass, skipEmailSend: true });
           document.getElementById('peLinkUrl').textContent = lastGeneratedRes.url;
           showToast(`✓ 已保存修改并同步至原短链 (?c=${lastGeneratedRes.shortId})，未重复发信`);
-        } catch (_) {
-          showToast('已保存到表单，点击「立即生成」即可同步云端');
+        } catch (err) {
+          if (err?.expired) {
+            showToast(err.message || '该链接已满 7 天免费修改期（成品链接永久有效）');
+          } else {
+            showToast('已保存到表单，点击「立即生成」即可同步');
+          }
         }
         btn.disabled = false; btn.textContent = '💾 保存预览中的修改';
       } else {
@@ -2466,10 +2471,22 @@
       syncVoiceEditorUI();
       selectCake(state.cakeId);
       if (shortId) {
-        document.getElementById('sealBtn').textContent = '✦ 保存修改并同步至原专属短链（链接不变）';
+        const sessNow = getDraftSession();
+        const win = formatEditWindowLeft(sessNow?.editDeadline);
+        const sealBtnEl = document.getElementById('sealBtn');
         const noteEl = document.getElementById('codeQuotaNote');
         noteEl.style.display = 'block';
-        noteEl.textContent = `当前作品已绑定固定短链 (?c=${shortId}) · 修改后原链接同步刷新、不产生重复链接`;
+        if (win.expired) {
+          sealBtnEl.disabled = true;
+          sealBtnEl.textContent = '🔒 该链接已满 7 天修改期（已定稿，成品链接永久有效）';
+          noteEl.style.color = '#A53B46';
+          noteEl.textContent = `原短链 (?c=${shortId}) 已满 7 天修改期，不可再修改；成品链接永久有效。`;
+        } else {
+          sealBtnEl.disabled = false;
+          sealBtnEl.textContent = '✦ 保存修改并同步至原专属短链（链接不变）';
+          noteEl.style.color = 'var(--muted)';
+          noteEl.textContent = `已绑定固定短链 (?c=${shortId}) · ${win.text}`;
+        }
         if (!orderParam) document.getElementById('newDraftRow').style.display = 'block';
       }
     }
@@ -2503,7 +2520,11 @@
     document.getElementById('resetNewDraftBtn').addEventListener('click', () => {
       clearDraftSession();
       lastGeneratedRes = null;
-      document.getElementById('sealBtn').textContent = '✦ 立即生成专属生日长卷';
+      const sb = document.getElementById('sealBtn');
+      sb.disabled = false;
+      sb.textContent = '✦ 立即生成专属生日长卷';
+      document.getElementById('inEmail').disabled = false;
+      document.getElementById('inDeliveryMode').disabled = false;
       document.getElementById('codeQuotaNote').style.display = 'none';
       document.getElementById('newDraftRow').style.display = 'none';
       showToast('已开启全新作品会话，下次点击生成将创建新短链');
@@ -2541,8 +2562,10 @@
         btn.disabled = false;
         btn.textContent = '✦ 保存修改并同步至原专属短链（链接不变）';
         const noteEl = document.getElementById('codeQuotaNote');
+        const win = formatEditWindowLeft(res.editDeadline);
         noteEl.style.display = 'block';
-        noteEl.textContent = `已绑定固定短链 (?c=${res.shortId}) · 返回微调再保存依然更新此链接，绝不重复生成`;
+        noteEl.style.color = 'var(--muted)';
+        noteEl.textContent = `已绑定固定短链 (?c=${res.shortId}) · ${win.text}`;
         if (!orderParam) document.getElementById('newDraftRow').style.display = 'block';
         const hintEl = document.getElementById('emailTestHint');
         if (res.emailMode === 'updated_content_only') {
@@ -2564,10 +2587,21 @@
           hintEl.style.color = '#1E4435';
         }
         openEditableSendModal({ afterGenerate: true });
-      } catch (_) {
-        btn.disabled = false;
-        btn.textContent = prevText;
-        showToast('生成失败，请检查照片体积后重试');
+      } catch (err) {
+        if (err?.expired) {
+          btn.disabled = true;
+          btn.textContent = '🔒 该链接已满 7 天修改期（已定稿，成品链接永久有效）';
+          const noteEl = document.getElementById('codeQuotaNote');
+          noteEl.style.display = 'block';
+          noteEl.style.color = '#A53B46';
+          noteEl.textContent = err.message || '该链接已满 7 天免费修改期（已自动定稿，成品链接永久有效，不可再修改）';
+          if (!orderParam) document.getElementById('newDraftRow').style.display = 'block';
+          showToast('该链接已满 7 天修改期（不可再改，成品链接永久有效）');
+        } else {
+          btn.disabled = false;
+          btn.textContent = prevText;
+          showToast('生成失败，请检查照片体积后重试');
+        }
       }
     });
 

@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '161';
+      var VER = '162';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -939,7 +939,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=161" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=162" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1092,7 +1092,7 @@
           </div>
           <div class="row-2">
             <div class="field">
-              <label>寿星阳历生日（决定倒计时与零点定时邮件）</label>
+              <label>寿星阳历生日（决定倒计时锁页与电影票根日期）</label>
               <input type="date" id="inDate" class="nums" />
             </div>
             <div class="field">
@@ -1266,52 +1266,29 @@
         </div>
       </div>
 
-      <!-- TAB SEND: 封存、定时发信与一键生成 -->
+      <!-- TAB SEND: 封存与手动复制发送 -->
       <div class="studio-page-pane" id="pane_send">
         <div class="ctrl-card order-box">
           <div class="price-head">
             <div>
-              <div class="ctrl-kicker" style="margin-bottom:2px;">FINAL STEP · SEAL &amp; DELIVERY</div>
-              <div class="ctrl-title" style="margin:0;">发送祝福话语、零点邮箱与一键生成</div>
+              <div class="ctrl-kicker" style="margin-bottom:2px;">FINAL STEP · SEAL &amp; SEND</div>
+              <div class="ctrl-title" style="margin:0;">祝福话语、生成短链与高定卡片发送</div>
             </div>
-          </div>
-
-          <div class="auto-send-toggle-row">
-            <div class="auto-send-toggle-meta">
-              <div class="auto-send-toggle-title">🎂 生日当天 00:00 自动发送邮箱</div>
-              <div class="auto-send-toggle-sub" id="autoSendToggleSub">仅支持明天及之后的阳历生日开启零点投递（每单限发 1 次）；也可随时点下方手动复制发送</div>
-            </div>
-            <label class="atelier-switch" title="开启或关闭零点自动发送邮箱">
-              <input type="checkbox" id="inAutoEmailSwitch" />
-              <span class="atelier-slider"></span>
-            </label>
           </div>
 
           <div class="field">
             <label>
-              <span>发送祝福话语（随短链或零点邮件一起发给 TA）</span>
+              <span>发送祝福话语（同步至文字话术与高定邮件卡片）</span>
             </label>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;" id="assistNoteChips"></div>
-            <textarea id="inSendNote" rows="2" maxlength="160" placeholder="写一句发给 TA 的开场祝福，或点击上方快捷辅助文案…">林初夏，生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，记得在安静的时候点开看看～</textarea>
-          </div>
-
-          <div class="field" id="emailFieldWrap" style="display:none;">
-            <label>寿星接收邮箱（阳历生日 00:00 准时投递 · 每单限发 1 次）</label>
-            <input type="email" id="inEmail" placeholder="请输入收礼人 QQ 邮箱或常用邮箱，如 123456@qq.com" />
-            <div id="emailTestHint" style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;">
-              支持 QQ 邮箱 / 163 / Gmail / 苹果邮箱；邮箱设定后每单仅发 1 次，长卷内容可随时修改同步。
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-              <button type="button" class="btn-soft" id="previewEmailBtn" style="flex:1;border-radius:10px;padding:9px 12px;font-size:12px;">👁 预览并编辑自动邮件画面</button>
-              <button type="button" class="btn-dark" id="sendTestEmailBtn" style="display:none;border-radius:10px;padding:9px 12px;font-size:12px;">✉ 主理人测试发信</button>
-            </div>
+            <textarea id="inSendNote" rows="3" maxlength="160" placeholder="写一句发给 TA 的开场祝福，或点击上方快捷辅助文案…">林初夏，生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，记得在安静的时候点开看看～</textarea>
           </div>
 
           <button type="button" class="btn-black-main" id="sealBtn">
             ✦ 立即生成专属生日长卷
           </button>
           <button type="button" class="manual-send-outer-btn" id="openManualSendBtn">
-            📋 选择手动复制发送（编辑话术与短链）
+            📋 复制话术 / 高定邮件卡片发送
           </button>
           <div id="codeQuotaNote" style="display:none;font-size:11px;color:var(--muted);margin-top:8px;text-align:center;"></div>
           <div id="newDraftRow" style="display:none;margin-top:6px;text-align:center;">
@@ -1504,9 +1481,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=161';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=161';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=161';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=162';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=162';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=162';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1516,13 +1493,13 @@
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=161';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=161';
+    } from './js/cardAuth.js?v=162';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=162';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=161';
+    } from './js/feedbackStore.js?v=162';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1548,7 +1525,6 @@
       const bjToday = getBeijingTodayStr();
       const dateEl = document.getElementById('inDate');
       if (dateEl && dateEl.min !== bjToday) dateEl.min = bjToday;
-      if (typeof syncAutoEmailUI === 'function') syncAutoEmailUI();
     }
 
     const defaultBday = `${tomorrow.getFullYear()}-${pad2(tomorrow.getMonth() + 1)}-${pad2(tomorrow.getDate())}`;
@@ -1785,7 +1761,6 @@
     const isAdminMode = urlParams.get('admin') === '1';
     if (isAdminMode) {
       document.getElementById('adminRefStrip').classList.add('show');
-      document.getElementById('sendTestEmailBtn').style.display = 'inline-block';
     }
 
     const adminTabBtns = [...document.querySelectorAll('.admin-tab-btn')];
@@ -1841,7 +1816,7 @@
         const cur = getSavedAdminPass();
         if (adminPassInput && adminPassInput.value !== cur) adminPassInput.value = cur;
         if (adminBypassStatus) {
-          adminBypassStatus.textContent = cur ? '✓ 已填口令 · 可随时点「主理人测试发信」' : '未填口令';
+          adminBypassStatus.textContent = cur ? '✓ 已保存管理员口令' : '未填口令';
           adminBypassStatus.style.color = cur ? '#1E4435' : 'var(--muted)';
         }
       };
@@ -1850,7 +1825,7 @@
         const val = saveAdminPass(adminPassInput.value);
         syncAdminPassUI();
         if (val) {
-          showToast('✓ 已保存管理员口令，可随时点「主理人测试发信」');
+          showToast('✓ 已保存管理员口令');
         } else {
           showToast('已清除管理员口令');
         }
@@ -2231,11 +2206,6 @@
             state.zodiacKey = autoZ;
             inZodiacEl.value = autoZ;
           }
-          if (typeof autoEmailSwitchEl !== 'undefined' && !autoEmailSwitchEl.disabled && state.deliveryMode === 'midnight_email' && !isFutureBirthdayDate(state.birthdayDate)) {
-            state.deliveryMode = 'manual';
-            showToast('该生日日期的零点已过，已自动关闭零点发信，请使用手动复制发送');
-          }
-          if (typeof syncAutoEmailUI === 'function') syncAutoEmailUI();
         }
         pushPreview();
       });
@@ -2262,46 +2232,7 @@
     bindVal('inSign', 'sign', 4);
     bindVal('inVoucher', 'voucherText', 8);
     bindVal('inSendNote', 'sendNote');
-    bindVal('inEmail', 'notifyEmail');
-
     document.getElementById('inCandleMode').addEventListener('change', (e) => { state.candleMode = e.target.value; pushPreview(true); });
-    const autoEmailSwitchEl = document.getElementById('inAutoEmailSwitch');
-    const autoSendToggleSubEl = document.getElementById('autoSendToggleSub');
-    function syncAutoEmailUI() {
-      const futureOk = isFutureBirthdayDate(state.birthdayDate);
-      const locked = Boolean(autoEmailSwitchEl && autoEmailSwitchEl.disabled);
-      if (!locked && !futureOk && state.deliveryMode === 'midnight_email') {
-        state.deliveryMode = 'manual';
-      }
-      const on = state.deliveryMode === 'midnight_email';
-      if (autoEmailSwitchEl) autoEmailSwitchEl.checked = on;
-      document.getElementById('emailFieldWrap').style.display = on ? 'flex' : 'none';
-      if (autoSendToggleSubEl) {
-        if (locked) {
-          autoSendToggleSubEl.textContent = '已预约零点发信（每单限发 1 次）；也可随时点下方手动复制发送';
-          autoSendToggleSubEl.style.color = '';
-        } else if (!futureOk) {
-          autoSendToggleSubEl.textContent = `所选日期（${state.birthdayDate || '未选'}）零点已过，仅支持下方手动复制发送；选明天及之后日期可开启零点发信`;
-          autoSendToggleSubEl.style.color = '#A53B46';
-        } else {
-          autoSendToggleSubEl.textContent = `开启后将在 ${state.birthdayDate} 00:00 自动投递给寿星（每单限发 1 次）；也可随时点下方手动复制发送`;
-          autoSendToggleSubEl.style.color = '';
-        }
-      }
-    }
-    autoEmailSwitchEl.addEventListener('change', (e) => {
-      if (e.target.checked && !isFutureBirthdayDate(state.birthdayDate)) {
-        e.target.checked = false;
-        state.deliveryMode = 'manual';
-        syncAutoEmailUI();
-        showToast('该生日日期的零点已过，仅支持明天及之后的日期开启零点自动发送，当前请使用手动复制发送');
-        return;
-      }
-      state.deliveryMode = e.target.checked ? 'midnight_email' : 'manual';
-      syncAutoEmailUI();
-      pushPreview(true);
-    });
-    syncAutoEmailUI();
 
     // ---- STEP 03B: Dedicated 30s Dynamic-Wave Voice Blessing Recorder & Playback Bar (Page 5) ----
     const recVoiceBtn = document.getElementById('recVoiceBtn');
@@ -2680,8 +2611,7 @@
       emailPreviewModal.classList.add('show');
     }
 
-    document.getElementById('previewEmailBtn').addEventListener('click', () => openEditableSendModal({ afterGenerate: false, forceMode: 'email' }));
-    document.getElementById('peSwitchToManualBtn').addEventListener('click', () => openEditableSendModal({ afterGenerate: false, forceMode: 'manual' }));
+    document.getElementById('peSwitchToManualBtn')?.addEventListener('click', () => openEditableSendModal({ afterGenerate: false, forceMode: 'manual' }));
     document.getElementById('openManualSendBtn').addEventListener('click', async () => {
       if (!isAdminMode && !orderParam && !activeBuyerOrderId) {
         openOrderLoginModal(false, '请先输入您的小红书订单号');
@@ -2858,26 +2788,6 @@
       }
     });
 
-    document.getElementById('sendTestEmailBtn').addEventListener('click', async () => {
-      const em = document.getElementById('inEmail').value.trim();
-      if (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
-        showToast('请先输入一个有效的接收邮箱（如 QQ 邮箱）');
-        return;
-      }
-      const btn = document.getElementById('sendTestEmailBtn');
-      const hint = document.getElementById('emailTestHint');
-      btn.disabled = true;
-      btn.textContent = '正在发送测试邮件…';
-      const sampleUrl = getCurrentShortUrlForPreview();
-      const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
-      const res = await sendTestBirthdayEmail({ email: em, payload: state, cardUrl: sampleUrl, adminFlag: isAdminMode, adminPass: activeAdminPass });
-      btn.disabled = false;
-      btn.textContent = '✉ 主理人测试发信';
-      hint.textContent = res.message || (res.ok ? `已发送至 ${em}` : '发送未成功');
-      hint.style.color = res.ok ? '#1E4435' : '#A53B46';
-      showToast(res.ok ? `测试邮件已发至 ${em}！` : (res.message || '请先配置 EdgeOne 邮件密钥'));
-    });
-
     function syncEditQuotaUI(shortId, editCount = 0) {
       const sealBtnEl = document.getElementById('sealBtn');
       const peSaveBtn = document.getElementById('peSaveEditsBtn');
@@ -2943,22 +2853,8 @@
         document.getElementById('inCustomMusicUrl').value = muStr;
         document.getElementById('customMusicName').textContent = '';
       }
-      state.deliveryMode = state.deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual';
-      if (emailLocked) {
-        document.getElementById('inEmail').disabled = true;
-        autoEmailSwitchEl.disabled = true;
-        const hintEl = document.getElementById('emailTestHint');
-        hintEl.textContent = '已预约/发送过 1 次定时邮件（如需更正邮箱请联系客服）；长卷内容可随时修改同步。';
-        hintEl.style.color = '#1E4435';
-      } else {
-        document.getElementById('inEmail').disabled = false;
-        autoEmailSwitchEl.disabled = false;
-        if (state.deliveryMode === 'midnight_email' && !isFutureBirthdayDate(state.birthdayDate)) {
-          state.deliveryMode = 'manual';
-        }
-      }
-      syncAutoEmailUI();
-      document.getElementById('inEmail').value = state.notifyEmail || '';
+      state.deliveryMode = 'manual';
+      state.notifyEmail = '';
       applyStudioTheme(state.cardTheme);
       renderAssistNoteChips();
       renderThemeSwatches();
@@ -3011,10 +2907,6 @@
       pendingLocalMusicFile = null;
       currentEditCount = 0;
       syncEditQuotaUI('', 0);
-      document.getElementById('inEmail').disabled = false;
-      autoEmailSwitchEl.disabled = false;
-      document.getElementById('emailTestHint').textContent = '支持 QQ 邮箱 / 163 / Gmail / 苹果邮箱；邮箱设定后每单仅发 1 次，长卷内容最多可保存修改 5 次。';
-      document.getElementById('emailTestHint').style.color = 'var(--muted)';
       document.getElementById('newDraftRow').style.display = 'none';
       if (resetToDefault) {
         userPickedZodiac = false;
@@ -3158,16 +3050,8 @@
         showToast(`已达 ${MAX_ORDER_EDITS} 次修改上限，内容已定稿（成品链接永久可看）`);
         return;
       }
-      if (state.deliveryMode === 'midnight_email' && !autoEmailSwitchEl.disabled && !isFutureBirthdayDate(state.birthdayDate)) {
-        state.deliveryMode = 'manual';
-        syncAutoEmailUI();
-        showToast('该生日日期的零点已过，仅支持明天及之后日期零点自动发送，当前请使用手动复制发送');
-        return;
-      }
-      if (state.deliveryMode === 'midnight_email' && !state.notifyEmail.trim()) {
-        showToast('已开启自动发邮箱，请先填写寿星接收邮箱（或关闭自动发送开关）');
-        return;
-      }
+      state.deliveryMode = 'manual';
+      state.notifyEmail = '';
       const btn = document.getElementById('sealBtn');
       const prevText = btn.textContent;
       btn.disabled = true;
@@ -3191,7 +3075,8 @@
         if (activeAdminPass) saveAdminPass(activeAdminPass);
         const res = await sealCardPayload(state, orderParam || 'DIRECT', {
           adminPass: activeAdminPass,
-          orderId: activeBuyerOrderId
+          orderId: activeBuyerOrderId,
+          skipEmailSend: true
         });
         lastGeneratedRes = res;
         currentEditCount = Number(res.editCount || 0);
@@ -3199,38 +3084,8 @@
         if (activeBuyerOrderId) updateTopOrderPill(activeBuyerOrderId, true);
         flushOrderDraftNow();
         if (isAdminMode) document.getElementById('newDraftRow').style.display = 'block';
-        const hintEl = document.getElementById('emailTestHint');
-        if (res.emailMode === 'past_date_manual_only') {
-          state.deliveryMode = 'manual';
-          syncAutoEmailUI();
-          showToast('该生日日期的零点已过，已转为手动复制发送');
-          openEditableSendModal({ afterGenerate: true, forceMode: 'manual' });
-          return;
-        }
-        if (res.emailMode === 'updated_content_only') {
-          if (res.emailLocked) {
-            document.getElementById('inEmail').disabled = true;
-            autoEmailSwitchEl.disabled = true;
-            syncAutoEmailUI();
-          }
-          hintEl.textContent = '✓ 已将修改同步至原专属短链';
-          hintEl.style.color = '#1E4435';
-          showToast('✓ 修改已同步至原短链');
-        } else if (res.emailMode === 'already_scheduled_combo' || res.emailMode === 'already_scheduled_once') {
-          document.getElementById('inEmail').disabled = true;
-          autoEmailSwitchEl.disabled = true;
-          syncAutoEmailUI();
-          hintEl.textContent = '已预约/发送过 1 次定时邮件';
-          hintEl.style.color = '#A53B46';
-          showToast('已预约/发送过 1 次定时邮件');
-        } else if (res.emailLocked) {
-          document.getElementById('inEmail').disabled = true;
-          autoEmailSwitchEl.disabled = true;
-          syncAutoEmailUI();
-          hintEl.textContent = '已预约/发送过 1 次定时邮件';
-          hintEl.style.color = '#1E4435';
-        }
-        openEditableSendModal({ afterGenerate: true });
+        showToast(res.updatedInPlace ? `✓ 修改已同步至原短链 (?c=${res.shortId})` : `✓ 已生成专属短链 (?c=${res.shortId})`);
+        openEditableSendModal({ afterGenerate: true, forceMode: 'manual' });
       } catch (err) {
         if (err?.editLimitReached) {
           currentEditCount = MAX_ORDER_EDITS;

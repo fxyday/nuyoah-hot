@@ -350,6 +350,8 @@ export async function uploadCustomAudioFile(file, { onProgress } = {}) {
         audioId,
         chunkIndex: i,
         totalChunks,
+        totalBytes: bytes.length,
+        chunkSize: AUDIO_CHUNK_RAW_BYTES,
         mimeType,
         chunkBase64
       })

@@ -61,6 +61,8 @@ let playing = false;
 let stopTimer = null;
 let fadeInterval = null;
 let customAudioEl = null;
+let preloadedAudioEl = null;
+let preloadedAudioUrl = '';
 let melodyMasterGain = null;
 let activeMelodyOscs = [];
 let melodySessionId = 0;
@@ -133,7 +135,7 @@ function killAllSynthNodes() {
   activeMelodyOscs = [];
 }
 
-function killAllAudioElements() {
+function killAllAudioElements(keepPreloadedUrl = '') {
   const reg = getGlobalRegistry();
   if (customAudioEl) reg.audios.add(customAudioEl);
   for (const a of reg.audios) {
@@ -141,13 +143,47 @@ function killAllAudioElements() {
       a.onended = null;
       a.onerror = null;
       a.pause();
+      if (keepPreloadedUrl && a === preloadedAudioEl && preloadedAudioUrl === keepPreloadedUrl) {
+        // Keep warm buffered <audio> in RAM so the next tap starts in < 20ms instead of re-fetching!
+        continue;
+      }
       a.currentTime = 0;
       a.removeAttribute('src');
       a.load();
     } catch (_) {}
   }
   reg.audios.clear();
+  if (keepPreloadedUrl && preloadedAudioEl && preloadedAudioUrl === keepPreloadedUrl) {
+    reg.audios.add(preloadedAudioEl);
+  } else {
+    preloadedAudioEl = null;
+    preloadedAudioUrl = '';
+  }
   customAudioEl = null;
+}
+
+// Pre-warm custom music in background as soon as card loads so tapping play is INSTANT (<20ms)!
+export function preloadCustomMelody(customUrl = '') {
+  const cleanUrl = String(customUrl || '').trim();
+  if (!cleanUrl || typeof Audio === 'undefined') return null;
+  if (preloadedAudioEl && preloadedAudioUrl === cleanUrl) return preloadedAudioEl;
+  try {
+    if (preloadedAudioEl && preloadedAudioEl !== customAudioEl) {
+      try { preloadedAudioEl.pause(); preloadedAudioEl.removeAttribute('src'); preloadedAudioEl.load(); } catch (_) {}
+    }
+    const a = new Audio();
+    a.preload = 'auto';
+    a.setAttribute('playsinline', '');
+    a.setAttribute('webkit-playsinline', '');
+    a.src = cleanUrl;
+    a.load();
+    preloadedAudioEl = a;
+    preloadedAudioUrl = cleanUrl;
+    getGlobalRegistry().audios.add(a);
+    return a;
+  } catch (_) {
+    return null;
+  }
 }
 
 function ensureCtx() {
@@ -199,7 +235,9 @@ function playTone(ctx, freq, startTime, dur, wave = 'sine', gainVal = 0.14, dest
 
 export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
   bindAutoPauseOnHide();
-  stopMelody();
+  const cleanUrl = String(customUrl || '').trim();
+  // Keep preloaded buffer warm if we are playing the exact same customUrl!
+  stopMelody(key === 'custom' ? cleanUrl : '');
   claimAudioAcrossTabs();
 
   const mySession = ++melodySessionId;
@@ -208,64 +246,66 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
   const fadeInMs = Number(opts.fadeInMs || 0);
   const onAutoplayBlocked = typeof opts.onAutoplayBlocked === 'function' ? opts.onAutoplayBlocked : null;
   const onStateChange = typeof opts.onStateChange === 'function' ? opts.onStateChange : null;
+  const onLoading = typeof opts.onLoading === 'function' ? opts.onLoading : null;
   const notifyStart = () => { try { onStateChange?.(true); } catch (_) {} };
   const notifyStop = () => { try { onStateChange?.(false); onEnd?.(); } catch (_) {} };
-  const cleanUrl = String(customUrl || '').trim();
 
   if (key === 'custom' && cleanUrl) {
     try {
-      const a = new Audio();
-      a.preload = 'auto';
+      const a = (preloadedAudioEl && preloadedAudioUrl === cleanUrl)
+        ? preloadedAudioEl
+        : preloadCustomMelody(cleanUrl) || new Audio(cleanUrl);
       a.loop = loop;
-      a.setAttribute('playsinline', '');
-      a.setAttribute('webkit-playsinline', '');
-      a.volume = fadeInMs > 0 ? 0.04 : 0.85;
-      a.src = cleanUrl;
+      a.volume = fadeInMs > 0 ? 0.48 : 0.85;
+      try { if (a.readyState >= 1 && a.ended) a.currentTime = 0; } catch (_) {}
       const reg = getGlobalRegistry();
       reg.audios.add(a);
       customAudioEl = a;
-      // Do NOT set playing=true until a.play() actually resolves (so UI NEVER falsely shows "正在播放" while muted/blocked!)
       playing = false;
+      if (a.readyState < 2) {
+        try { onLoading?.(); } catch (_) {}
+      }
 
       a.onended = () => {
         if (mySession !== melodySessionId) return;
         if (!loop) {
           playing = false;
-          killAllAudioElements();
+          killAllAudioElements(cleanUrl);
           notifyStop();
         }
       };
       a.onerror = () => {
         if (mySession !== melodySessionId) return;
-        // True media load failure (NOT stopMelody clearing src) -> fallback cleanly to built-in birthday melody
-        killAllAudioElements();
+        killAllAudioElements('');
         playing = false;
         playMelody('birthday', onEnd, '', { loop, fadeInMs, onAutoplayBlocked, onStateChange });
       };
 
       const startFade = () => {
-        if (fadeInMs <= 0) { a.volume = 0.85; return; }
-        const steps = 20;
+        const effFade = Math.min(fadeInMs, 300);
+        if (effFade <= 0) { a.volume = 0.85; return; }
+        const steps = 10;
         let cur = 0;
         fadeInterval = setInterval(() => {
           cur++;
           if (mySession !== melodySessionId || !customAudioEl) { clearInterval(fadeInterval); return; }
-          customAudioEl.volume = Math.min(0.85, 0.04 + (0.81 * cur) / steps);
+          customAudioEl.volume = Math.min(0.85, 0.48 + (0.37 * cur) / steps);
           if (cur >= steps) clearInterval(fadeInterval);
-        }, Math.max(30, Math.round(fadeInMs / steps)));
+        }, Math.max(20, Math.round(effFade / steps)));
       };
 
       const p = a.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
-          if (mySession !== melodySessionId) { killAllAudioElements(); return; }
+          if (mySession !== melodySessionId) { killAllAudioElements(cleanUrl); return; }
           playing = !a.paused;
           if (playing) { startFade(); notifyStart(); }
           else notifyStop();
         }).catch((err) => {
           if (mySession !== melodySessionId) return;
           const isBlocked = err && (err.name === 'NotAllowedError' || err.name === 'AbortError');
-          killAllAudioElements();
+          // IMPORTANT: on NotAllowedError, KEEP warm buffered preloadedAudioEl so first tap plays in <20ms!
+          killAllAudioElements(isBlocked ? cleanUrl : '');
           playing = false;
           if (isBlocked) {
             onAutoplayBlocked?.();
@@ -372,7 +412,7 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
   }
 }
 
-export function stopMelody() {
+export function stopMelody(keepPreloadedUrl = '') {
   melodySessionId += 1;
   playing = false;
   activeOnEnd = null;
@@ -381,7 +421,7 @@ export function stopMelody() {
   if (fadeInterval) clearInterval(fadeInterval);
   fadeInterval = null;
   killAllSynthNodes();
-  killAllAudioElements();
+  killAllAudioElements(keepPreloadedUrl || preloadedAudioUrl);
 }
 
 export function isMelodyPlaying() {

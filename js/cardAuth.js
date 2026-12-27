@@ -263,8 +263,8 @@ export function saveAdminPass(pass) {
   return clean;
 }
 
-// ---- Chunked Cloud Custom Background Music Upload (Optimal 3.0MB Sweet-Spot -> ~3 min full song, fits 3,500+ songs in FREE 10GB R2!) ----
-export const MAX_CUSTOM_MUSIC_BYTES = 3.0 * 1024 * 1024;
+// ---- Chunked Cloud Custom Background Music Upload (1.0MB Sweet-Spot -> ~60s chorus highlight, fits 8,500+ full orders in FREE 10GB R2!) ----
+export const MAX_CUSTOM_MUSIC_BYTES = 1.0 * 1024 * 1024;
 const AUDIO_CHUNK_RAW_BYTES = 360 * 1024; // ~480KB base64 per chunk -> always well under Upstash 1MB limit!
 
 function uint8ToBase64(bytes) {
@@ -319,11 +319,11 @@ export async function prepareCustomAudioFile(file) {
     : (isMp3 ? 'audio/mpeg' : (nameLower.endsWith('.m4a') ? 'audio/mp4' : (nameLower.endsWith('.wav') ? 'audio/wav' : (nameLower.endsWith('.ogg') ? 'audio/ogg' : 'audio/mpeg'))));
 
   if (!isMp3 && file.size > MAX_CUSTOM_MUSIC_BYTES) {
-    throw new Error(`音频文件超过 3MB（当前 ${(file.size / 1024 / 1024).toFixed(1)}MB），请重新压缩后再上传`);
+    throw new Error(`音频文件超过 1MB（当前 ${(file.size / 1024 / 1024).toFixed(2)}MB），请重新压缩后再上传`);
   }
   // Even for MP3, an ID3 cover rarely exceeds ~8MB; fast-reject huge files to avoid wasting memory
   if (file.size > 15 * 1024 * 1024) {
-    throw new Error(`音频文件超过 3MB（当前 ${(file.size / 1024 / 1024).toFixed(1)}MB），请重新压缩后再上传`);
+    throw new Error(`音频文件超过 1MB（当前 ${(file.size / 1024 / 1024).toFixed(2)}MB），请重新压缩后再上传`);
   }
 
   const rawBuf = await file.arrayBuffer();
@@ -337,7 +337,7 @@ export async function prepareCustomAudioFile(file) {
   }
 
   if (bytes.length > MAX_CUSTOM_MUSIC_BYTES) {
-    throw new Error(`音频文件超过 3MB（当前 ${(bytes.length / 1024 / 1024).toFixed(1)}MB），请重新压缩后再上传`);
+    throw new Error(`音频文件超过 1MB（当前 ${(bytes.length / 1024 / 1024).toFixed(2)}MB），请重新压缩后再上传`);
   }
 
   const cleanFile = strippedHeader
@@ -355,10 +355,10 @@ export async function uploadCustomAudioFile(file, { onProgress, orderId = '', ad
   const customApi = getShortApiBase();
   const apiEndpoint = customApi ? `${customApi}/api/card-store` : (!isStaticPreviewHost() ? '/api/card-store' : '');
 
-  // Pure static localhost preview fallback (embed as DataURL when <= 1.2MB)
+  // Pure static localhost preview fallback (embed as DataURL when <= 1.0MB)
   if (!apiEndpoint) {
-    if (bytes.length > 1.2 * 1024 * 1024) {
-      throw new Error('本地静态预览模式仅支持 1.2MB 内音频；线上环境支持 3MB 以内音频');
+    if (bytes.length > MAX_CUSTOM_MUSIC_BYTES) {
+      throw new Error('音频文件超过 1MB，请重新压缩后再上传');
     }
     onProgress?.(100);
     return {

@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '172';
+      var VER = '173';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -939,7 +939,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=172" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=173" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1069,7 +1069,7 @@
           <div class="custom-music-panel" id="customMusicPanel">
             <div class="field" style="margin-bottom:0;">
               <label>
-                <span>上传背景音乐（限 1 首 · ≤ 3MB · MP3 / M4A · 异地好友均可听）</span>
+                <span>上传背景音乐（限 1 首 · 建议 1 分钟副歌 · ≤ 1MB · MP3 / M4A）</span>
                 <span style="display:inline-flex;align-items:center;gap:8px;">
                   <span id="customMusicName" style="color:var(--forest);font-size:11px;"></span>
                   <button type="button" id="clearCustomMusicBtn" class="btn-soft" style="display:none;padding:2px 8px;font-size:10.5px;">清除</button>
@@ -1478,9 +1478,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=172';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=172';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=172';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=173';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=173';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=173';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1490,13 +1490,13 @@
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile, prepareCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=172';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=172';
+    } from './js/cardAuth.js?v=173';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=173';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=172';
+    } from './js/feedbackStore.js?v=173';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2048,7 +2048,7 @@
         const prep = await prepareCustomAudioFile(file);
         cleanFile = prep.file;
       } catch (err) {
-        showToast(err?.message || '音频文件超过 3MB，请重新压缩后再上传');
+        showToast(err?.message || '音频文件超过 1MB，请重新压缩后再上传');
         e.target.value = '';
         return;
       }

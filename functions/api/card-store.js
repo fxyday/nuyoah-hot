@@ -341,6 +341,38 @@ function extractAudioIdFromUrl(u) {
   return m ? m[1].toUpperCase() : '';
 }
 
+function extractImgKeyFromUrl(u) {
+  const s = String(u || '').trim();
+  const m = s.match(/[?&]img=([A-Za-z0-9_-]{4,48}\.(?:webp|jpg|jpeg|png|gif))/i);
+  return m ? m[1] : '';
+}
+
+function decodeInlineDataUrl(dataUrl, expectedPrefix) {
+  const m = String(dataUrl || '').match(/^data:([a-z0-9.+-]+\/[a-z0-9.+-]+)(?:;[^,]*)?;base64,([A-Za-z0-9+/=\s]+)$/i);
+  if (!m) return null;
+  const mime = m[1].toLowerCase();
+  if (!mime.startsWith(expectedPrefix)) return null;
+  const cleanB64 = m[2].replace(/\s+/g, '');
+  const bin = atob(cleanB64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return { mime, bytes };
+}
+
+function extFromMime(mime, fallback = 'bin') {
+  const m = String(mime || '').toLowerCase();
+  if (m.includes('webp')) return 'webp';
+  if (m.includes('jpeg') || m.includes('jpg')) return 'jpg';
+  if (m.includes('png')) return 'png';
+  if (m.includes('gif')) return 'gif';
+  if (m.includes('webm')) return 'webm';
+  if (m.includes('mp4') || m.includes('m4a')) return 'm4a';
+  if (m.includes('ogg')) return 'ogg';
+  if (m.includes('wav')) return 'wav';
+  if (m.includes('mpeg') || m.includes('mp3')) return 'mp3';
+  return fallback;
+}
+
 async function deleteCloudAudioById(store, audioId, r2 = null) {
   const clean = String(audioId || '').trim().toUpperCase();
   if (!clean || !/^[A-Z0-9_-]{6,24}$/.test(clean)) return;
@@ -700,6 +732,38 @@ export async function onRequestGet(context) {
 
     if (!store) return jsonResp({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, 404);
 
+    // Stream offloaded Polaroid photos from R2 / COS with 1-year edge cache (0 Redis space used!)
+    const imgKey = String(url.searchParams.get('img') || '').trim();
+    if (imgKey) {
+      if (!/^[A-Za-z0-9_-]{4,48}\.(webp|jpg|jpeg|png|gif)$/i.test(imgKey)) {
+        return new Response('Invalid image key', { status: 400 });
+      }
+      const r2Img = createR2Store(context.env);
+      if (!r2Img) return new Response('Object storage not configured', { status: 404 });
+      if (r2Img.publicBaseUrl) {
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: `${r2Img.publicBaseUrl}/img/${imgKey}`,
+            'Cache-Control': 'public, max-age=31536000, immutable',
+            'Access-Control-Allow-Origin': '*'
+          }
+        });
+      }
+      const upImg = await r2Img.getObject(`img/${imgKey}`);
+      if (!upImg.ok) return new Response('Image not found', { status: 404 });
+      const extLow = imgKey.split('.').pop().toLowerCase();
+      const imgMime = extLow === 'webp' ? 'image/webp' : (extLow === 'png' ? 'image/png' : (extLow === 'gif' ? 'image/gif' : 'image/jpeg'));
+      return new Response(upImg.body, {
+        status: 200,
+        headers: {
+          'Content-Type': upImg.headers.get('Content-Type') || imgMime,
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'Access-Control-Allow-Origin': '*'
+        }
+      });
+    }
+
     // Stream uploaded custom music with full HTTP 206 Range support (required for iOS Safari <audio>!)
     const audioId = String(url.searchParams.get('audio') || '').trim().toUpperCase();
     if (audioId) {
@@ -945,10 +1009,10 @@ export async function onRequestPost(context) {
       const mimeType = /^audio\/[a-z0-9.+-]+$/.test(rawMime) ? rawMime : 'audio/mpeg';
 
       if (!/^A[A-Z0-9]{5,18}$/.test(audioId)) return jsonResp({ ok: false, reason: 'INVALID_AUDIO_ID' }, 400);
-      if (Number(body.totalBytes || 0) > 3.15 * 1024 * 1024) {
-        return jsonResp({ ok: false, reason: '音频文件超过 3MB，请重新压缩后再上传' }, 413);
+      if (Number(body.totalBytes || 0) > 1.05 * 1024 * 1024) {
+        return jsonResp({ ok: false, reason: '音频文件超过 1MB，请重新压缩后再上传' }, 413);
       }
-      if (!Number.isInteger(chunkIndex) || !Number.isInteger(totalChunks) || totalChunks < 1 || totalChunks > 12 || chunkIndex < 0 || chunkIndex >= totalChunks) {
+      if (!Number.isInteger(chunkIndex) || !Number.isInteger(totalChunks) || totalChunks < 1 || totalChunks > 4 || chunkIndex < 0 || chunkIndex >= totalChunks) {
         return jsonResp({ ok: false, reason: 'INVALID_CHUNK_INDEX' }, 400);
       }
       if (!chunkBase64 || chunkBase64.length > 740 * 1024) {
@@ -1162,8 +1226,57 @@ export async function onRequestPost(context) {
       }
     }
 
+    // When R2 / COS object storage is configured, offload ALL inline Polaroid photos & voice audio to R2/COS
+    // so Upstash Redis ONLY holds ~3KB pure text JSON per order (256MB free Redis -> 70,000+ orders!)
+    const r2Media = !isSendMetaPatch ? createR2Store(context.env) : null;
+    if (r2Media) {
+      const originMedia = new URL(context.request.url).origin;
+      if (Array.isArray(payload.phs) && payload.phs.length) {
+        await Promise.all(payload.phs.slice(0, 6).map(async (item, idx) => {
+          if (!item || typeof item.img !== 'string' || !item.img.startsWith('data:image/')) return;
+          try {
+            const dec = decodeInlineDataUrl(item.img, 'image/');
+            if (!dec || !dec.bytes.length) return;
+            const ext = extFromMime(dec.mime, 'webp');
+            const imgFile = `${shortId}_${idx}_${makeShortId()}.${ext}`;
+            await r2Media.putObject(`img/${imgFile}`, dec.bytes, dec.mime);
+            item.img = `${originMedia}/api/card-store?img=${imgFile}`;
+          } catch {}
+        }));
+      }
+      if (typeof payload.va === 'string' && payload.va.startsWith('data:audio/')) {
+        try {
+          const decV = decodeInlineDataUrl(payload.va, 'audio/');
+          if (decV && decV.bytes.length > 0 && decV.bytes.length <= 1.05 * 1024 * 1024) {
+            const extV = extFromMime(decV.mime, 'webm');
+            const vid = 'AV' + makeShortId() + makeShortId().slice(0, 2);
+            const objKeyV = `audio/${vid}.${extV}`;
+            const pubV = await r2Media.putObject(objKeyV, decV.bytes, decV.mime);
+            await store.put(`audio:${vid}:meta`, JSON.stringify({
+              storage: 'r2',
+              objectKey: objKeyV,
+              publicUrl: pubV || '',
+              mimeType: decV.mime,
+              totalBytes: decV.bytes.length,
+              orderId: activeOrderId || '',
+              at: serverNow
+            }));
+            payload.va = `${originMedia}/api/card-store?audio=${vid}`;
+          }
+        } catch {}
+      }
+      // Clean up any replaced/removed R2 Polaroid photos from previous version of this card
+      if (prevCardObj && Array.isArray(prevCardObj.phs)) {
+        const keepImgKeys = new Set((Array.isArray(payload.phs) ? payload.phs : []).map(x => extractImgKeyFromUrl(x?.img)).filter(Boolean));
+        const oldImgKeys = prevCardObj.phs.map(x => extractImgKeyFromUrl(x?.img)).filter(k => k && !keepImgKeys.has(k));
+        if (oldImgKeys.length) {
+          await Promise.all(oldImgKeys.map(k => r2Media.delObject(`img/${k}`)));
+        }
+      }
+    }
+
     // When sendMetaOnly is true, securely patch ONLY standalone paste-email-card object (ec) — ZERO coupling to 9-page birthday scroll!
-    let finalCardToStore = serialized;
+    let finalCardToStore = r2Media ? JSON.stringify(payload) : serialized;
     if (isSendMetaPatch && prevCardObj) {
       const incomingEc = (payload.ec && typeof payload.ec === 'object') ? payload.ec : {};
       const patched = {

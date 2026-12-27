@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '160';
+      var VER = '161';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -660,7 +660,18 @@
       background: #171412;
       color: #FAF6EE;
     }
-    .pe-modal-box.is-manual-only { max-width: min(520px, 94vw); }
+    .pe-modal-box.is-manual-only { max-width: min(640px, 95vw); }
+    .pe-rich-preview-wrap {
+      margin: 10px 0 12px; border-radius: 14px; overflow: hidden;
+      border: 1px solid #E2D2B4; background: #F4EFE6;
+      max-height: 290px; overflow-y: auto;
+    }
+    .pe-guide-steps {
+      margin-top: 11px; padding: 10px 12px; border-radius: 11px;
+      background: #FFFFFF; border: 1px dashed #D9C49B;
+      font-size: 11.5px; color: #5C4E3E; line-height: 1.75;
+    }
+    .pe-guide-steps strong { color: #241E18; }
     .pe-split-grid {
       display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start;
     }
@@ -928,7 +939,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=160" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=161" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1439,19 +1450,37 @@
         </div>
       </div>
 
-      <!-- Mode B: 温润米色香槟手动发送卡片（彻底告别黑色块，高级和谐！） -->
+      <!-- Mode B: 温润米色香槟手动发送卡片（方式 1 纯文字话术 + 方式 2 高定富文本邮件卡片复制） -->
       <div id="peManualSection" style="display:none;">
         <div class="pe-beige-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:12.5px;font-weight:700;color:#85602B;">✦ 专属祝福话语 + 短链（一键复制发给 TA）</span>
+            <span style="font-size:12.5px;font-weight:700;color:#85602B;">方式一 · 复制祝福话语 + 短链（适合微信 / 手机直接发给 TA）</span>
             <div style="display:flex;gap:5px;flex-wrap:wrap;" id="peBeigeChips"></div>
           </div>
-          <textarea id="peManualCopyArea" rows="4"></textarea>
+          <textarea id="peManualCopyArea" rows="3"></textarea>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" id="peCopyAllBtn" class="btn-black-main" style="flex:1;padding:10px 14px;font-size:12.5px;border-radius:999px;">✦ 复制祝福话语 + 短链</button>
             <button type="button" id="peCopyLinkBtn" class="btn-soft" style="padding:10px 14px;font-size:12px;background:#FFFFFF;">仅复制短链</button>
           </div>
         </div>
+
+        <div class="pe-beige-card" style="background:#FFFDF9;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12.5px;font-weight:700;color:#85602B;">方式二 · 复制高定邮件卡片（粘贴到 QQ / 163 / Gmail 邮箱自己设定时发）</span>
+          </div>
+          <div class="pe-rich-preview-wrap" id="peRichCardPreview"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="peCopyRichCardBtn" class="btn-black-main" style="flex:1;padding:10px 14px;font-size:12.5px;border-radius:999px;">✨ 复制高定邮件卡片（正文 Ctrl+V 粘贴）</button>
+            <button type="button" id="peCopySubjectBtn" class="btn-soft" style="padding:10px 14px;font-size:12px;background:#FFFFFF;">复制邮件主题</button>
+          </div>
+          <div class="pe-guide-steps">
+            <div><strong>📬 3 步用自己邮箱定时发送（推荐电脑网页版 QQ 邮箱 / 网易 163 / Gmail）：</strong></div>
+            <div>1. 打开邮箱点「写信」，填好收件人邮箱，点上方<strong>「复制邮件主题」</strong>粘贴到主题栏；</div>
+            <div>2. 点一下邮件正文空白处，按 <strong>Ctrl + V</strong>（苹果电脑按 <strong>⌘ + V</strong>）即可完整贴出上方精致卡片；</div>
+            <div>3. 勾选写信页底部的<strong>「定时发送」</strong>，选生日当天 <strong>00:00</strong> 点击发送即可（支持 QQ / 163 / Gmail / 苹果邮件）。</div>
+          </div>
+        </div>
+
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
           <button type="button" class="btn-soft" id="peManualOpenShowcaseBtn" style="flex:1;padding:10px 14px;font-size:12.5px;border-radius:12px;">👁 查看 9 页纯净成品长卷</button>
           <button type="button" class="btn-soft" id="peManualCloseBtn" style="padding:10px 16px;font-size:12.5px;border-radius:12px;">继续返回微调</button>
@@ -1475,9 +1504,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=160';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=160';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=160';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=161';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=161';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=161';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1487,13 +1516,13 @@
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=160';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=160';
+    } from './js/cardAuth.js?v=161';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=161';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=160';
+    } from './js/feedbackStore.js?v=161';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2510,6 +2539,74 @@
       document.getElementById(id).addEventListener('input', syncLeftEmailPreviewLive);
     });
 
+    function buildPasteableEmailCardHtml(shortUrl, customNoteOverride = '') {
+      const escHtml = (s) => String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+      const safeTo = escHtml(state.toLine || '致 亲爱的你');
+      const safeTitle = escHtml(state.title || 'Happy Birthday');
+      const safeSub = escHtml(state.subtitle || '');
+      const rawNote = String(customNoteOverride || state.sendNote || '祝你生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，记得在安静的时候点开看看～').trim();
+      const safeNote = escHtml(rawNote).replace(/\n/g, '<br/>');
+      const safeSign = escHtml(state.sign || '— 永远偏爱你的好朋友');
+      const safeDate = escHtml(state.birthdayDate || '');
+      const safeAge = escHtml(state.age || '24');
+      const safeUrl = escHtml(shortUrl);
+      const datePill = safeDate ? `🎂 阳历生日 · ${safeDate} 零点准时送达 ✨` : '🎂 专属生日零点惊喜 ✨';
+      // 100% pure inline-styled table fragment (NO <html>/<body> tags) so QQ Mail, 163 Mail, Gmail & Apple Mail preserve exact styling on Ctrl+V!
+      return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#F4EFE6" style="width:100%;background-color:#F4EFE6;padding:24px 12px;font-family:'PingFang SC','Microsoft YaHei',Georgia,serif;color:#241E18;border-collapse:collapse;">
+  <tr>
+    <td align="center" style="padding:0;">
+      <table role="presentation" width="500" cellspacing="0" cellpadding="0" border="0" bgcolor="#FAF7F1" style="width:100%;max-width:500px;background-color:#FAF7F1;border:1px solid #D9C49B;border-radius:16px;border-collapse:separate;overflow:hidden;">
+        <tr>
+          <td align="center" style="padding:24px 24px 14px;text-align:center;border-bottom:1px solid #EAE0CE;background-color:#FAF7F1;">
+            <div style="font-family:Georgia,serif;font-size:10px;letter-spacing:3px;color:#9E7840;text-transform:uppercase;margin:0;">BIRTHDAY EDITION · N°${safeAge}</div>
+            <div style="font-family:Georgia,'Times New Roman',serif;font-size:28px;letter-spacing:2.5px;color:#241E18;margin:10px 0 6px;font-weight:400;">${safeTitle}</div>
+            <div style="font-size:13px;color:#8D6B37;letter-spacing:2px;margin:0;">${safeTo}</div>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:24px 26px 20px;text-align:center;background-color:#FAF7F1;">
+            <div style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;letter-spacing:1.4px;margin-bottom:16px;background-color:#FFFDF9;">${datePill}</div>
+            <p style="margin:0 0 16px;font-size:14.5px;line-height:1.95;color:#332A21;">${safeNote}</p>
+            ${safeSub ? `<p style="margin:0 0 22px;font-size:13px;line-height:1.85;color:#736658;font-style:italic;">“${safeSub}”</p>` : ''}
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto 18px;border-collapse:separate;">
+              <tr>
+                <td align="center" bgcolor="#F3E8D5" style="border-radius:999px;border:1px solid #CFAF78;background-color:#F3E8D5;">
+                  <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 30px;font-size:13.5px;font-weight:600;letter-spacing:1.6px;color:#5B4220;text-decoration:none;">🎂 在浏览器中开启生日惊喜 ✨</a>
+                </td>
+              </tr>
+            </table>
+            <div style="font-size:11.5px;color:#8D7E6E;line-height:1.7;word-break:break-all;">
+              💡 若在邮箱内直接打开，建议点右上角「在浏览器中打开」体验吹蜡烛与保存票根：<br/>
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:#9E7840;text-decoration:underline;">${safeUrl}</a>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" bgcolor="#F6F1E7" style="padding:14px 24px 18px;text-align:center;border-top:1px solid #EAE0CE;background-color:#F6F1E7;">
+            <div style="font-family:Georgia,'Songti SC',serif;font-size:12.5px;color:#8D6B37;letter-spacing:1px;">${safeSign}</div>
+            <div style="font-size:10px;color:#A19484;margin-top:5px;letter-spacing:0.8px;">此纪念长卷永久有效 · 随时可回看保存高清电影票根</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>`;
+    }
+
+    function extractNoteFromManualArea(shortUrl) {
+      const raw = String(document.getElementById('peManualCopyArea')?.value || '').trim();
+      if (!raw) return state.sendNote || '';
+      return raw.split(shortUrl).join('').trim() || state.sendNote || '';
+    }
+
+    function refreshManualRichCardPreview() {
+      const box = document.getElementById('peRichCardPreview');
+      if (!box) return;
+      const shortUrl = getCurrentShortUrlForPreview();
+      const noteOnly = extractNoteFromManualArea(shortUrl);
+      box.innerHTML = buildPasteableEmailCardHtml(shortUrl, noteOnly);
+    }
+
     function openEditableSendModal({ afterGenerate = false, forceMode = '' } = {}) {
       const shortUrl = getCurrentShortUrlForPreview();
       const isEmailMode = state.deliveryMode === 'midnight_email';
@@ -2525,17 +2622,19 @@
       manualSec.style.display = showManualOnly ? 'block' : 'none';
 
       if (showManualOnly) {
-        // Warm Champagne-Beige Manual Send Card (ZERO black block!)
-        document.getElementById('peModalKicker').textContent = 'MANUAL SEND · 手动编辑祝福话语并一键复制发送';
-        document.getElementById('emailPreviewSubject').textContent = '可自由切换模板或直接修改下方祝福内容，复制后发给 TA（后续修改原短链同步更新）';
+        // Warm Champagne-Beige Manual Send Card + Rich Pasteable Email Card
+        document.getElementById('peModalKicker').textContent = 'MANUAL SEND · 手动复制文字或高定邮件卡片';
+        document.getElementById('emailPreviewSubject').textContent = '上方修改文字会实时同步到下方高定邮件卡片；可发微信或粘贴到 QQ / 163 邮箱定时发送';
         const templates = buildShortBlessingTemplates(state.toLine, shortUrl, state.sendNote);
         const chipsWrap = document.getElementById('peBeigeChips');
         chipsWrap.innerHTML = templates.map((t, i) => `<button type="button" class="pe-chip ${i === 0 ? 'active' : ''}" data-t="${t.text.replace(/"/g, '&quot;')}">${t.label}</button>`).join('');
         document.getElementById('peManualCopyArea').value = templates[0]?.text || `${state.sendNote}\n${shortUrl}`;
+        refreshManualRichCardPreview();
         chipsWrap.querySelectorAll('.pe-chip').forEach(ch => {
           ch.addEventListener('click', () => {
             chipsWrap.querySelectorAll('.pe-chip').forEach(x => x.classList.toggle('active', x === ch));
             document.getElementById('peManualCopyArea').value = ch.dataset.t;
+            refreshManualRichCardPreview();
           });
         });
       } else {
@@ -2647,11 +2746,56 @@
         area.select(); document.execCommand?.('copy'); showToast(msg);
       }
     };
+    document.getElementById('peManualCopyArea').addEventListener('input', refreshManualRichCardPreview);
     document.getElementById('peCopyAllBtn').addEventListener('click', () => {
       copySafe(document.getElementById('peManualCopyArea').value.trim(), '✓ 已复制祝福话语与专属短链！');
     });
     document.getElementById('peCopyLinkBtn').addEventListener('click', () => {
       copySafe(getCurrentShortUrlForPreview(), '✓ 已复制专属短链！');
+    });
+    document.getElementById('peCopySubjectBtn').addEventListener('click', () => {
+      const subj = `🎂 生日快乐！${state.toLine || '亲爱的你'}的专属零点惊喜已送达 ✨`;
+      copySafe(subj, '✓ 已复制邮件主题！去邮箱粘贴到主题栏即可');
+    });
+    document.getElementById('peCopyRichCardBtn').addEventListener('click', async () => {
+      const shortUrl = getCurrentShortUrlForPreview();
+      const noteOnly = extractNoteFromManualArea(shortUrl);
+      const htmlFrag = buildPasteableEmailCardHtml(shortUrl, noteOnly);
+      const plainFallback = document.getElementById('peManualCopyArea').value.trim() || `${noteOnly}\n${shortUrl}`;
+      let copied = false;
+      if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'text/html': new Blob([htmlFrag], { type: 'text/html' }),
+              'text/plain': new Blob([plainFallback], { type: 'text/plain' })
+            })
+          ]);
+          copied = true;
+        } catch (_) {}
+      }
+      if (!copied) {
+        try {
+          const holder = document.createElement('div');
+          holder.contentEditable = 'true';
+          holder.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0.01;pointer-events:none;';
+          holder.innerHTML = htmlFrag;
+          document.body.appendChild(holder);
+          const range = document.createRange();
+          range.selectNodeContents(holder);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          copied = document.execCommand('copy');
+          sel.removeAllRanges();
+          holder.remove();
+        } catch (_) {}
+      }
+      if (copied) {
+        showToast('✓ 已复制高定邮件卡片！打开 QQ/163 邮箱正文按 Ctrl+V 粘贴即可');
+      } else {
+        copySafe(plainFallback, '当前浏览器不支持富文本复制，已改为复制文字话语 + 短链');
+      }
     });
 
     document.getElementById('peSaveEditsBtn').addEventListener('click', async () => {

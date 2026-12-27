@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '148';
+      var VER = '149';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -624,6 +624,34 @@
       background: #FFFDF9; border-radius: 22px; padding: 20px; text-align: left;
       border: 1px solid var(--line-s);
     }
+    /* Isolate light-paper modals from dark-theme --ink/--muted so text is ALWAYS crisp & high-contrast! */
+    .pe-modal-box, .modal-box {
+      --ink: #241E18;
+      --muted: #6C5F51;
+      --gold: #9A7338;
+      --gold-d: #7E5B29;
+      --soft: #F7F2E8;
+      --line: rgba(34, 28, 23, 0.11);
+      --line-s: rgba(169, 128, 70, 0.34);
+      color: #241E18;
+    }
+    body.studio-dark .pe-modal-box .btn-soft,
+    body.studio-dark .pe-modal-box .pe-chip,
+    body.studio-dark .modal-box .btn-soft {
+      background: #FFFFFF;
+      border-color: #D9C49B;
+      color: #2C241C;
+    }
+    body.studio-dark .pe-modal-box .pe-chip.active {
+      background: #171412;
+      color: #FAF6EE;
+      border-color: #171412;
+    }
+    body.studio-dark .pe-modal-box .btn-black-main,
+    body.studio-dark .modal-box .btn-dark {
+      background: #171412;
+      color: #FAF6EE;
+    }
     .pe-modal-box.is-manual-only { max-width: min(520px, 94vw); }
     .pe-split-grid {
       display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start;
@@ -791,7 +819,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=148" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=149" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1320,22 +1348,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=148';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=148';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=148';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=149';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=149';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=149';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile
-    } from './js/cardAuth.js?v=148';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=148';
+    } from './js/cardAuth.js?v=149';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=149';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=148';
+    } from './js/feedbackStore.js?v=149';
 
     function showToast(msg) {
       const el = document.getElementById('toast');

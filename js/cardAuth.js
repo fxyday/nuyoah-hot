@@ -263,6 +263,115 @@ export function saveAdminPass(pass) {
   return clean;
 }
 
+// ---- Chunked Cloud Custom Background Music Upload (Up to 4.5MB MP3/M4A/WAV/OGG, iOS Safari Range-Ready!) ----
+export const MAX_CUSTOM_MUSIC_BYTES = 4.5 * 1024 * 1024;
+const AUDIO_CHUNK_RAW_BYTES = 360 * 1024; // ~480KB base64 per chunk -> always well under Upstash 1MB limit!
+
+function uint8ToBase64(bytes) {
+  let bin = '';
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+  }
+  return btoa(bin);
+}
+
+function trimMp3BytesIfNeeded(bytes, maxBytes) {
+  if (bytes.length <= maxBytes) return { bytes, trimmed: false };
+  // Skip ID3v2 header if present so sliced MP3 starts cleanly at a valid MPEG frame sync!
+  let start = 0;
+  if (bytes.length > 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+    const id3Size = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+    const afterId3 = 10 + id3Size;
+    if (afterId3 < bytes.length - 4096) start = afterId3;
+  }
+  // Align start to MPEG audio frame sync (0xFF 0xE0+)
+  const scanLimit = Math.min(bytes.length - 2, start + 16384);
+  for (let i = start; i < scanLimit; i++) {
+    if (bytes[i] === 0xff && (bytes[i + 1] & 0xe0) === 0xe0) {
+      start = i;
+      break;
+    }
+  }
+  const end = Math.min(bytes.length, start + maxBytes);
+  return { bytes: bytes.subarray(start, end), trimmed: true };
+}
+
+export async function uploadCustomAudioFile(file, { onProgress } = {}) {
+  if (!file) throw new Error('未选择音频文件');
+  const rawBuf = await file.arrayBuffer();
+  let bytes = new Uint8Array(rawBuf);
+  const nameLower = String(file.name || '').toLowerCase();
+  const isMp3 = file.type === 'audio/mpeg' || file.type === 'audio/mp3' || nameLower.endsWith('.mp3');
+  let mimeType = file.type && file.type.startsWith('audio/') ? file.type : (isMp3 ? 'audio/mpeg' : (nameLower.endsWith('.m4a') ? 'audio/mp4' : (nameLower.endsWith('.wav') ? 'audio/wav' : (nameLower.endsWith('.ogg') ? 'audio/ogg' : 'audio/mpeg'))));
+  let trimmed = false;
+
+  if (bytes.length > MAX_CUSTOM_MUSIC_BYTES) {
+    if (isMp3) {
+      const sliced = trimMp3BytesIfNeeded(bytes, Math.floor(4.2 * 1024 * 1024));
+      bytes = sliced.bytes;
+      trimmed = sliced.trimmed;
+    } else {
+      throw new Error(`该音频文件较大（${(bytes.length / 1024 / 1024).toFixed(1)}MB），请上传 4.5MB 以内的 MP3/M4A 音频，或粘贴在线音频直链`);
+    }
+  }
+
+  const customApi = getShortApiBase();
+  const apiEndpoint = customApi ? `${customApi}/api/card-store` : (!isStaticPreviewHost() ? '/api/card-store' : '');
+
+  // Pure static localhost preview fallback (embed as DataURL when <= 1.2MB)
+  if (!apiEndpoint) {
+    if (bytes.length > 1.2 * 1024 * 1024) {
+      throw new Error('本地静态预览模式仅支持 1.2MB 内音频；线上部署环境支持最高 4.5MB 自动云端导出');
+    }
+    onProgress?.(100);
+    return {
+      ok: true,
+      audioUrl: `data:${mimeType};base64,${uint8ToBase64(bytes)}`,
+      sizeKb: Math.max(1, Math.round(bytes.length / 1024)),
+      trimmed,
+      storage: 'local_dataurl'
+    };
+  }
+
+  const audioId = 'A' + makeLocalShortId() + makeLocalShortId().slice(0, 4);
+  const totalChunks = Math.max(1, Math.ceil(bytes.length / AUDIO_CHUNK_RAW_BYTES));
+  let finalAudioUrl = '';
+
+  for (let i = 0; i < totalChunks; i++) {
+    const start = i * AUDIO_CHUNK_RAW_BYTES;
+    const end = Math.min(bytes.length, start + AUDIO_CHUNK_RAW_BYTES);
+    const chunkBase64 = uint8ToBase64(bytes.subarray(start, end));
+    const res = await fetch(apiEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'audio_chunk',
+        audioId,
+        chunkIndex: i,
+        totalChunks,
+        mimeType,
+        chunkBase64
+      })
+    });
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d?.ok) {
+      throw new Error(d?.reason ? `音频上传失败（${d.reason}）` : '音频上传失败，请重试');
+    }
+    if (d.audioUrl) finalAudioUrl = d.audioUrl;
+    onProgress?.(Math.round(((i + 1) / totalChunks) * 100));
+  }
+
+  return {
+    ok: true,
+    audioId,
+    audioUrl: finalAudioUrl || `${location.origin}/api/card-store?audio=${audioId}`,
+    sizeKb: Math.max(1, Math.round(bytes.length / 1024)),
+    trimmed,
+    storage: 'cloud_chunked'
+  };
+}
+
 export async function sendTestBirthdayEmail({ email, payload, cardUrl, adminFlag = false, adminPass = '' }) {
   const customApi = getShortApiBase();
   const apiEndpoint = customApi

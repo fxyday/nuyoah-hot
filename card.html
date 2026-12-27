@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '141';
+      var VER = '142';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -1417,20 +1417,20 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=141';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=141';
-    import { mountScratchCard } from './js/scratchCard.js?v=141';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=141';
-    import { createBlowDetector } from './js/blowDetector.js?v=141';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=142';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=142';
+    import { mountScratchCard } from './js/scratchCard.js?v=142';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=142';
+    import { createBlowDetector } from './js/blowDetector.js?v=142';
     import {
       playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=141';
+    } from './js/musicBox.js?v=142';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=141';
+    } from './js/cardAuth.js?v=142';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
@@ -1871,7 +1871,9 @@
       },
       onBlowOut() {
         playBlowSfx();
-        if (!isMelodyPlaying()) {
+        if (!isMelodyPlaying() && !userPausedMusic) {
+          musicAutoStarted = true;
+          disarmFirstGestureMusic();
           playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 800 });
           syncMusicBtn();
         }
@@ -1899,7 +1901,7 @@
       ensure3DLoaded() {
         if (cake3dLoadStarted || realCake3d) return;
         cake3dLoadStarted = true;
-        import('./js/cakeStage3d.js?v=141').then(({ mountCakeStage3D }) => {
+        import('./js/cakeStage3d.js?v=142').then(({ mountCakeStage3D }) => {
           realCake3d = mountCakeStage3D(cakeHostEl, {
             cakeId: state.cakeId,
             age: state.age,
@@ -1958,8 +1960,10 @@
       }
     });
 
-    // ---- Music Control ----
+    // ---- Music Control (Strict Single-Stream + Autoplay-Safe First-Gesture Unlock, ZERO Duet!) ----
     let musicAutoStarted = false;
+    let userPausedMusic = false;
+    let firstGestureArmed = false;
     const musicFab = document.getElementById('musicFab');
     const musicFabLabel = document.getElementById('musicFabLabel');
     function syncMusicBtn() {
@@ -1967,16 +1971,54 @@
       musicFab.classList.toggle('playing', on);
       musicFabLabel.textContent = on ? '正在播放' : '轻点播音乐';
     }
+    function onFirstGestureUnlock(e) {
+      if (e?.target?.closest && e.target.closest('#musicFab, #voicePlayBtn')) {
+        disarmFirstGestureMusic();
+        return;
+      }
+      disarmFirstGestureMusic();
+      if (isPreviewMode || userPausedMusic || isMelodyPlaying() || voicePlaying) return;
+      musicAutoStarted = true;
+      playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1200 });
+      syncMusicBtn();
+    }
+    function armFirstGestureMusic() {
+      if (firstGestureArmed || isPreviewMode || userPausedMusic) return;
+      firstGestureArmed = true;
+      document.addEventListener('pointerdown', onFirstGestureUnlock, { capture: true, passive: true });
+      document.addEventListener('keydown', onFirstGestureUnlock, { capture: true, passive: true });
+    }
+    function disarmFirstGestureMusic() {
+      if (!firstGestureArmed) return;
+      firstGestureArmed = false;
+      document.removeEventListener('pointerdown', onFirstGestureUnlock, { capture: true });
+      document.removeEventListener('keydown', onFirstGestureUnlock, { capture: true });
+    }
     musicFab.addEventListener('click', () => {
       musicAutoStarted = true;
-      if (isMelodyPlaying()) stopMelody();
-      else playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1400 });
+      disarmFirstGestureMusic();
+      if (isMelodyPlaying()) {
+        userPausedMusic = true;
+        stopMelody();
+      } else {
+        userPausedMusic = false;
+        playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1200 });
+      }
       syncMusicBtn();
     });
     function tryAutoFadeMusic() {
-      if (isPreviewMode || musicAutoStarted || isMelodyPlaying()) return;
+      if (isPreviewMode || musicAutoStarted || userPausedMusic || isMelodyPlaying() || voicePlaying) return;
       musicAutoStarted = true;
-      playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1800 });
+      playMelody(state.melody, syncMusicBtn, state.customMusicUrl, {
+        loop: true,
+        fadeInMs: 1400,
+        onAutoplayBlocked() {
+          // Browser blocked unmuted autoplay before first gesture -> sync button & arm clean single-shot unlock!
+          musicAutoStarted = false;
+          syncMusicBtn();
+          armFirstGestureMusic();
+        }
+      });
       syncMusicBtn();
     }
 
@@ -2791,8 +2833,14 @@
       if (msg.type === 'V10_UPDATE' && msg.payload) {
         const prevBody = state.body;
         const prevSpeed = state.letterSpeedMs;
+        const prevMelody = state.melody;
+        const prevCustomUrl = state.customMusicUrl;
         state = { ...state, ...msg.payload };
         if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
+        if ((prevMelody !== state.melody || prevCustomUrl !== state.customMusicUrl) && isMelodyPlaying()) {
+          stopMelody();
+          syncMusicBtn();
+        }
         hydrateAll();
         updateCountdown();
         if (currentPage === 4 && (prevBody !== state.body || prevSpeed !== state.letterSpeedMs)) {

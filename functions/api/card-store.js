@@ -28,7 +28,8 @@ function jsonResp(data, status = 200, extraHeaders = {}) {
       'Content-Type': 'application/json; charset=utf-8',
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type, Range',
+      'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges, Content-Length',
       ...extraHeaders
     }
   });
@@ -329,6 +330,75 @@ export async function onRequestGet(context) {
 
     if (!store) return jsonResp({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, 404);
 
+    // Stream uploaded custom music with full HTTP 206 Range support (required for iOS Safari <audio>!)
+    const audioId = String(url.searchParams.get('audio') || '').trim().toUpperCase();
+    if (audioId) {
+      if (!/^[A-Z0-9_-]{6,24}$/.test(audioId)) return new Response('Invalid audio id', { status: 400 });
+      const metaRaw = await store.get(`audio:${audioId}:meta`);
+      if (!metaRaw) return new Response('Audio not found', { status: 404 });
+      let meta = null;
+      try { meta = JSON.parse(metaRaw); } catch {}
+      const totalChunks = Number(meta?.totalChunks || 0);
+      const mimeType = String(meta?.mimeType || 'audio/mpeg').replace(/[^\w/+.-]/g, '') || 'audio/mpeg';
+      if (!totalChunks || totalChunks > 14) return new Response('Invalid audio metadata', { status: 404 });
+
+      const parts = await Promise.all(
+        Array.from({ length: totalChunks }, (_, i) => store.get(`audio:${audioId}:${i}`))
+      );
+      if (parts.some(p => !p)) return new Response('Audio chunk missing', { status: 404 });
+
+      const decodedParts = parts.map((b64) => {
+        const bin = atob(b64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      });
+      let totalLen = 0;
+      for (const a of decodedParts) totalLen += a.length;
+      const fullBytes = new Uint8Array(totalLen);
+      let off = 0;
+      for (const a of decodedParts) {
+        fullBytes.set(a, off);
+        off += a.length;
+      }
+
+      const rangeHdr = context.request.headers.get('Range') || context.request.headers.get('range') || '';
+      const baseHeaders = {
+        'Content-Type': mimeType,
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges, Content-Length'
+      };
+      const rm = rangeHdr.match(/^bytes=(\d*)-(\d*)$/i);
+      if (rm && totalLen > 0) {
+        let start = rm[1] ? parseInt(rm[1], 10) : 0;
+        let end = rm[2] ? parseInt(rm[2], 10) : (totalLen - 1);
+        if (!rm[1] && rm[2]) {
+          start = Math.max(0, totalLen - parseInt(rm[2], 10));
+          end = totalLen - 1;
+        }
+        start = Math.max(0, Math.min(start, totalLen - 1));
+        end = Math.max(start, Math.min(end, totalLen - 1));
+        const slice = fullBytes.subarray(start, end + 1);
+        return new Response(slice, {
+          status: 206,
+          headers: {
+            ...baseHeaders,
+            'Content-Length': String(slice.length),
+            'Content-Range': `bytes ${start}-${end}/${totalLen}`
+          }
+        });
+      }
+      return new Response(fullBytes, {
+        status: 200,
+        headers: {
+          ...baseHeaders,
+          'Content-Length': String(totalLen)
+        }
+      });
+    }
+
     const order = String(url.searchParams.get('order') || '').trim().toUpperCase();
     if (order) {
       const check = parseOrderToken(order);
@@ -355,6 +425,39 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
+
+    // Chunked custom background music upload (each chunk <= 400KB raw / ~540KB base64, safely inside Upstash 1MB request cap!)
+    if (body?.action === 'audio_chunk') {
+      const store = createCloudStore(context.env);
+      if (!store) return jsonResp({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, 200);
+      const audioId = String(body.audioId || '').trim().toUpperCase();
+      const chunkIndex = Number(body.chunkIndex);
+      const totalChunks = Number(body.totalChunks);
+      const chunkBase64 = String(body.chunkBase64 || '');
+      const rawMime = String(body.mimeType || 'audio/mpeg').trim().toLowerCase();
+      const mimeType = /^audio\/[a-z0-9.+-]+$/.test(rawMime) ? rawMime : 'audio/mpeg';
+
+      if (!/^A[A-Z0-9]{5,18}$/.test(audioId)) return jsonResp({ ok: false, reason: 'INVALID_AUDIO_ID' }, 400);
+      if (!Number.isInteger(chunkIndex) || !Number.isInteger(totalChunks) || totalChunks < 1 || totalChunks > 14 || chunkIndex < 0 || chunkIndex >= totalChunks) {
+        return jsonResp({ ok: false, reason: 'INVALID_CHUNK_INDEX' }, 400);
+      }
+      if (!chunkBase64 || chunkBase64.length > 740 * 1024) {
+        return jsonResp({ ok: false, reason: 'CHUNK_TOO_LARGE' }, 413);
+      }
+      await store.put(`audio:${audioId}:${chunkIndex}`, chunkBase64);
+      if (chunkIndex === totalChunks - 1) {
+        await store.put(`audio:${audioId}:meta`, JSON.stringify({ mimeType, totalChunks, at: Date.now() }));
+      }
+      const origin = new URL(context.request.url).origin;
+      return jsonResp({
+        ok: true,
+        audioId,
+        chunkIndex,
+        totalChunks,
+        audioUrl: `${origin}/api/card-store?audio=${audioId}`
+      });
+    }
+
     const {
       code,
       payload,

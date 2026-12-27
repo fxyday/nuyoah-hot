@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '141';
+      var VER = '142';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -560,7 +560,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=141" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=142" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -673,7 +673,7 @@
         <div class="custom-music-panel" id="customMusicPanel">
           <div class="field" style="margin-bottom:8px;">
             <label>
-              <span>方式 A：上传本地音频试听（MP3 / M4A / WAV）</span>
+              <span>方式 A：上传本地音频（MP3 / M4A / WAV，最大 4.5MB，自动随链接导出）</span>
               <span id="customMusicName" style="color:var(--forest);font-size:11px;"></span>
             </label>
             <input type="file" id="inMusicFile" accept="audio/*" style="font-size:12px;" />
@@ -992,22 +992,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=141';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=141';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=141';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=142';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=142';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=142';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
-      sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass
-    } from './js/cardAuth.js?v=141';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=141';
+      sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile
+    } from './js/cardAuth.js?v=142';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=142';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=141';
+    } from './js/feedbackStore.js?v=142';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1291,9 +1291,14 @@
     renderTitleStyles();
 
     const customMusicPanel = document.getElementById('customMusicPanel');
+    let pendingMusicUploadPromise = null;
     document.getElementById('inMelody').addEventListener('change', (e) => {
       state.melody = e.target.value;
       customMusicPanel.classList.toggle('show', state.melody === 'custom');
+      if (isMelodyPlaying()) {
+        stopMelody();
+        document.getElementById('testMusicBtn').textContent = '♫ 试听 / 暂停背景旋律';
+      }
       pushPreview();
     });
     document.getElementById('inMusicFile').addEventListener('change', (e) => {
@@ -1302,12 +1307,48 @@
       if (state.localMusicUrl) URL.revokeObjectURL(state.localMusicUrl);
       state.localMusicUrl = URL.createObjectURL(file);
       state.melody = 'custom';
-      document.getElementById('customMusicName').textContent = `已加载：${file.name.slice(0, 18)}`;
+      document.getElementById('inMelody').value = 'custom';
+      customMusicPanel.classList.add('show');
+      document.getElementById('inCustomMusicUrl').value = '';
+      const nameEl = document.getElementById('customMusicName');
+      const shortName = file.name.slice(0, 16);
+      nameEl.style.color = '#84602E';
+      nameEl.textContent = `正在上传云端 0%…`;
       pushPreview(true);
-      showToast('本地音乐已加载，点试听即可播放');
+
+      const uploadTask = uploadCustomAudioFile(file, {
+        onProgress(pct) {
+          nameEl.textContent = `正在上传云端 ${pct}%…`;
+        }
+      }).then((res) => {
+        state.customMusicUrl = res.audioUrl;
+        nameEl.style.color = 'var(--forest)';
+        nameEl.textContent = res.trimmed
+          ? `✓ 已上传（智能截取高音质片段 ${res.sizeKb}KB，将随链接导出）`
+          : `✓ 已上传：${shortName}（将随链接导出）`;
+        saveDraftState(state);
+        pushPreview(true);
+        showToast('✓ 自定义音乐已上传云端，导出链接后寿星将直接听到这首歌！');
+        return res;
+      }).catch((err) => {
+        state.customMusicUrl = '';
+        nameEl.style.color = '#A53B46';
+        nameEl.textContent = '上传未成功，请更换音频或粘贴直链';
+        showToast(err?.message || '音频上传失败，请重试');
+        return null;
+      }).finally(() => {
+        if (pendingMusicUploadPromise === uploadTask) pendingMusicUploadPromise = null;
+      });
+      pendingMusicUploadPromise = uploadTask;
     });
     document.getElementById('inCustomMusicUrl').addEventListener('input', (e) => {
       state.customMusicUrl = e.target.value.trim();
+      if (state.customMusicUrl) {
+        if (state.localMusicUrl) { URL.revokeObjectURL(state.localMusicUrl); state.localMusicUrl = ''; }
+        state.melody = 'custom';
+        document.getElementById('inMelody').value = 'custom';
+        document.getElementById('customMusicName').textContent = '';
+      }
       pushPreview();
     });
     document.getElementById('testMusicBtn').addEventListener('click', () => {
@@ -1793,6 +1834,7 @@
     document.getElementById('peManualCloseBtn').addEventListener('click', () => emailPreviewModal.classList.remove('show'));
 
     const openPureShowcase = () => {
+      stopMelody();
       saveDraftState(state);
       const sid = lastGeneratedRes?.shortId || getDraftSession()?.shortId;
       if (sid) location.href = `./card.html?created=1&c=${encodeURIComponent(sid)}`;
@@ -1847,6 +1889,7 @@
     });
 
     document.getElementById('peOpenShowcaseBtn').addEventListener('click', () => {
+      stopMelody();
       saveDraftState(state);
       const sid = lastGeneratedRes?.shortId || getDraftSession()?.shortId;
       if (sid) {
@@ -1892,6 +1935,17 @@
       document.getElementById('inVoucher').value = state.voucherText || '';
       document.getElementById('inCandleMode').value = state.candleMode || 'number';
       document.getElementById('inMelody').value = (state.melody === 'custom') ? 'custom' : 'birthday';
+      customMusicPanel.classList.toggle('show', state.melody === 'custom');
+      const muStr = String(state.customMusicUrl || '').trim();
+      if (muStr && (muStr.includes('/api/card-store?audio=') || muStr.startsWith('data:audio/'))) {
+        document.getElementById('inCustomMusicUrl').value = '';
+        const nameEl = document.getElementById('customMusicName');
+        nameEl.style.color = 'var(--forest)';
+        nameEl.textContent = '✓ 已绑定云端上传音乐（将随链接导出）';
+      } else {
+        document.getElementById('inCustomMusicUrl').value = muStr;
+        document.getElementById('customMusicName').textContent = '';
+      }
       document.getElementById('inDeliveryMode').value = state.deliveryMode || 'manual';
       document.getElementById('emailFieldWrap').style.display = state.deliveryMode === 'midnight_email' ? 'flex' : 'none';
       if (state.notifyEmail) document.getElementById('inEmail').value = state.notifyEmail;
@@ -1963,6 +2017,17 @@
       }
       const btn = document.getElementById('sealBtn');
       const prevText = btn.textContent;
+      if (pendingMusicUploadPromise) {
+        btn.disabled = true;
+        btn.textContent = '正在等待自定义音乐上传完成…';
+        await pendingMusicUploadPromise;
+      }
+      if (state.melody === 'custom' && !String(state.customMusicUrl || '').trim()) {
+        btn.disabled = false;
+        btn.textContent = prevText;
+        showToast('已选自定义音乐，请先上传音频或粘贴直链（或切回经典生日歌）');
+        return;
+      }
       btn.disabled = true;
       btn.textContent = '正在封存并同步专属短链…';
       try {

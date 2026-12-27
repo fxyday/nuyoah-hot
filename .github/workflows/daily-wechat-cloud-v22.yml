@@ -18,10 +18,6 @@ on:
         description: 'Force regenerate even if today already has 5 videos (true/false)'
         required: false
         default: 'false'
-      script:
-        description: 'Optional custom V25 renderer script inside cloud-wechat-engine/ (e.g. render_ab_ep08_ep09.mjs)'
-        required: false
-        default: 'cloud_daily_pipeline.mjs'
 
 permissions:
   contents: write
@@ -58,23 +54,17 @@ jobs:
           npm install --no-save playwright-core
           npx playwright-core install chromium --with-deps
 
-      - name: Run Positive-Feedback Attribution & Generate Daily/V25 Flagship Videos
+      - name: Run Positive-Feedback Attribution & Generate 5 Daily CRAFT v22.5 Videos
         run: |
-          SCRIPT="${{ github.event.inputs.script || 'cloud_daily_pipeline.mjs' }}"
-          if [ "$SCRIPT" != "cloud_daily_pipeline.mjs" ]; then
-            echo "Running V25 Cloud Renderer: cloud-wechat-engine/$SCRIPT"
-            node "cloud-wechat-engine/$SCRIPT"
-          else
-            ARGS="--count ${{ github.event.inputs.count || '5' }}"
-            if [ -n "${{ github.event.inputs.date }}" ]; then
-              ARGS="$ARGS --date ${{ github.event.inputs.date }}"
-            fi
-            if [ "${{ github.event.inputs.force }}" = "true" ]; then
-              ARGS="$ARGS --force"
-            fi
-            echo "Running cloud pipeline with: $ARGS"
-            node cloud-wechat-engine/cloud_daily_pipeline.mjs $ARGS
+          ARGS="--count ${{ github.event.inputs.count || '5' }}"
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ github.event.inputs.date }}"
           fi
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            ARGS="$ARGS --force"
+          fi
+          echo "Running cloud pipeline with: $ARGS"
+          node cloud-wechat-engine/cloud_daily_pipeline.mjs $ARGS
 
       - name: Commit & Push Daily Videos + Dual Covers + Positive-Feedback Report
         run: |

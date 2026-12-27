@@ -14,6 +14,7 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import os from 'os';
+import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { runPositiveFeedbackReview } from './positive_feedback_engine.mjs';
@@ -118,6 +119,38 @@ async function main() {
   const dateIdx = args.indexOf('--date');
   const dateStr = dateIdx >= 0 ? args[dateIdx + 1] : getChinaDateStr();
   const force = args.includes('--force');
+
+  // ==========================================================================
+  // V25 CLOUD QUEUE HOOK (Allows running bespoke V25 renderers in GitHub Cloud
+  // without ever needing to modify .github/workflows/*.yml!)
+  // ==========================================================================
+  const queuePath = path.join(__dirname, 'cloud_v25_queue.json');
+  if (fs.existsSync(queuePath)) {
+    try {
+      const q = JSON.parse(fs.readFileSync(queuePath, 'utf-8'));
+      const usedDocQ = fs.existsSync(USED_PATH) ? JSON.parse(fs.readFileSync(USED_PATH, 'utf-8')) : { usedIds: [], completedCloudJobs: [] };
+      const doneJobs = new Set(usedDocQ.completedCloudJobs || []);
+      const pending = (q.jobs || []).filter(j => j && j.script && j.jobId && (!doneJobs.has(j.jobId) || force));
+      if (pending.length > 0) {
+        console.log(`\n[V25 CLOUD QUEUE] Executing ${pending.length} queued bespoke V25 job(s)...`);
+        for (const job of pending) {
+          const sp = path.join(__dirname, path.basename(job.script));
+          if (!fs.existsSync(sp)) { console.warn(`  ⚠️ Missing script: ${sp}`); continue; }
+          console.log(`  ▶ Running V25 Cloud Job [${job.jobId}]: ${job.script}`);
+          execFileSync(process.execPath, [sp, ...(job.args || [])], { cwd: ROOT, stdio: 'inherit' });
+          doneJobs.add(job.jobId);
+        }
+        usedDocQ.completedCloudJobs = Array.from(doneJobs);
+        fs.writeFileSync(USED_PATH, JSON.stringify(usedDocQ, null, 2), 'utf-8');
+        if (q.skipDailyAfterQueue) {
+          console.log('[V25 CLOUD QUEUE] skipDailyAfterQueue=true, exiting cleanly after V25 jobs.');
+          return;
+        }
+      }
+    } catch (e) {
+      console.error('[V25 CLOUD QUEUE] Failed:', e.message);
+    }
+  }
 
   // ==========================================================================
   // STAGE 0: Positive-Feedback Attribution Review (Expected vs Actual -> Weights)

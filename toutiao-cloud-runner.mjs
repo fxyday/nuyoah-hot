@@ -1,4 +1,5 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import zlib from 'zlib';
 import { execFileSync } from 'child_process';
@@ -134,10 +135,36 @@ function cloudSmartMergeAndPush(phase, snapshot) {
   git(['config', 'user.name', 'toutiao-cloud-bot']);
   git(['config', 'user.email', 'toutiao-cloud-bot@users.noreply.github.com']);
 
+  // CRITICAL: Back up newly harvested images/ & images_review/ into os.tmpdir() BEFORE attempt loop!
+  // Otherwise, if attempt 1 commits them -> push rejected -> attempt 2 runs `git reset --hard origin/main` and WIPES them from disk!
+  const imgBackupRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-cloud-imgs-'));
+  const backupIds = [...new Set((snapshot.newArticles || []).map(a => a && a.id).filter(Boolean))];
+  const copyDirSync = (src, dst) => {
+    if (!fs.existsSync(src)) return;
+    fs.mkdirSync(dst, { recursive: true });
+    for (const ent of fs.readdirSync(src, { withFileTypes: true })) {
+      const s = path.join(src, ent.name);
+      const d = path.join(dst, ent.name);
+      if (ent.isDirectory()) copyDirSync(s, d);
+      else fs.copyFileSync(s, d);
+    }
+  };
+  for (const aid of backupIds) {
+    copyDirSync(path.join(__dirname, 'images', aid), path.join(imgBackupRoot, 'images', aid));
+    copyDirSync(path.join(__dirname, 'images_review', aid), path.join(imgBackupRoot, 'images_review', aid));
+  }
+
+  try {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       git(['fetch', 'origin', 'main']);
       git(['reset', '--hard', 'origin/main']);
+
+      // Restore backed-up cloud images after git reset --hard so retries NEVER lose newly harvested images!
+      for (const aid of backupIds) {
+        copyDirSync(path.join(imgBackupRoot, 'images', aid), path.join(__dirname, 'images', aid));
+        copyDirSync(path.join(imgBackupRoot, 'images_review', aid), path.join(__dirname, 'images_review', aid));
+      }
 
       // 1. Smart-merge articles.json (preserve all PC review/publish state, prepend new cloud drafts)
       const remoteArts = readJsonSafe(ARTICLES_PATH, { updatedAt: '', articles: [] });
@@ -214,6 +241,9 @@ function cloudSmartMergeAndPush(phase, snapshot) {
     }
   }
   return { pushed: false, attempt: 3, error: 'exhausted_retries' };
+  } finally {
+    try { fs.rmSync(imgBackupRoot, { recursive: true, force: true }); } catch {}
+  }
 }
 
 function mirrorDedupToReview(articleId) {

@@ -126,7 +126,9 @@ function checkDraftCompliance(art, accCfgMap) {
   const clauses = title.split(/[，,！!？?：:；;]+/).map(c => c.replace(/\s+/g, '').trim()).filter(Boolean);
   if (clauses.some(c => c.length < 6)) return `存在<6字残缺短句`;
   if (SENSITIVE_BLOCK_RE.test(title) || SENSITIVE_BLOCK_RE.test(bodyHead)) return `命中敏感/红线词`;
-  if (Number(art.sourceReadCount || 0) < 5000 && !art.userEditedAt) return `原爆文阅读量不足5000(${art.sourceReadCount || 0})`;
+  const isSoleWeatherAcc = !!(accCfg && Array.isArray(accCfg.verticals) && accCfg.verticals.length === 1 && accCfg.verticals[0] === 'weather');
+  const effMinRead = isSoleWeatherAcc ? 1000 : 5000;
+  if (Number(art.sourceReadCount || 0) < effMinRead && !art.userEditedAt) return `原爆文阅读量不足${effMinRead}(${art.sourceReadCount || 0})`;
   if (art.isWeatherSiteOriginal || /_wx_/.test(String(art.id || ''))) return `违反禁止自创红线`;
   const ownerId = art.targetAccountId || art.exclusiveAccountId || '';
   const accCfg = ownerId ? accCfgMap.get(ownerId) : null;

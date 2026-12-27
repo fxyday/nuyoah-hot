@@ -1908,13 +1908,13 @@ async function main() {
         return 10000000 + x.readCount * 5;
       }
 
-      // STRICT >= 5,000 TRUE-READ HARD FLOOR (ZERO low-read sub-5,000 articles ever enter pool!)
+      // Weather-only smart tiered fill: ALWAYS prioritize >=10k -> >=5k personal weather first;
+      // on calm non-blizzard days where <10 nationwide personal weather articles hit >=5,000 reads, gracefully top up from highest-read >=1,000 personal weather so our sole weather account (acc_5) never stalls at 1/10!
       const weatherFloor = Math.max(5000, minReadCount);
-      const pool = [...byId.values()]
+      const allValidWeather = [...byId.values()]
         .filter(x => {
           if (!isWeatherCand(x)) return false;
-          if (!x.pubTs || x.ageHours > Math.max(maxFreshHours, 24) || x.ageHours < 0) return false;
-          if (x.readCount < weatherFloor) return false;
+          if (!x.pubTs || x.ageHours > Math.max(maxFreshHours, 36) || x.ageHours < 0) return false;
           if (usedOriginIds.has(x.id) || usedOriginUrls.has(x.url)) return false;
           for (const prevT of recentTitles24h) {
             if (titleSimilarity(x.title, prevT) >= 0.45) return false;
@@ -1922,6 +1922,9 @@ async function main() {
           return true;
         })
         .sort((a, b) => viralScore(b) - viralScore(a));
+      const poolHi = allValidWeather.filter(x => x.readCount >= weatherFloor);
+      const poolMid = poolHi.length < 12 ? allValidWeather.filter(x => x.readCount < weatherFloor && x.readCount >= 1000) : [];
+      const pool = [...poolHi, ...poolMid];
 
       // Enrich top 95 highest-read personal weather candidates with real fullText & article images
       const explicitQuotaMap = {};
@@ -2220,9 +2223,10 @@ async function main() {
             const spArtUrls = new Set();
             // Always prioritize positive-feedback evolved sports queries first!
             const qRun = sportsTokenMap.size >= 160 ? sportsQueries.slice(0, 6) : sportsQueries.slice(0, 10);
+            const spPageNum = (new Date().getHours() >= 15) ? 1 : 0;
             for (const sq of qRun) {
               try {
-                const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(sq)}&pd=information&action_type=search_subtab_switch&page_num=0`;
+                const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(sq)}&pd=information&action_type=search_subtab_switch&page_num=${spPageNum}`;
                 await page.goto(su, { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
                 await page.waitForTimeout(850);
                 const sf = await page.evaluate(() => {
@@ -2454,34 +2458,37 @@ async function main() {
             const extraArtUrls = new Set();
             const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage()]);
             let eqIdx = 0;
+            const searchPagesToPull = (new Date().getHours() >= 14) ? [0, 1] : [0];
             await Promise.all(exWorkers.map(async (ep) => {
               ep.setDefaultTimeout(10000);
               while (eqIdx < extraQueries.length) {
                 const q = extraQueries[eqIdx++];
-                try {
-                  const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=information&action_type=search_subtab_switch&page_num=0`;
-                  await ep.goto(su, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => {});
-                  await ep.waitForTimeout(700);
-                  const found = await ep.evaluate(() => {
-                    const toks = [], gids = [];
-                    for (const a of document.querySelectorAll('a[href]')) {
-                      let s = a.href || '';
-                      try { s = decodeURIComponent(decodeURIComponent(s)); } catch {}
-                      const mt = s.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
-                      if (mt) toks.push(mt[1]);
-                      const mg = s.match(/(?:group\/|article\/|item\/|\/a)(\d{15,22})/);
-                      if (mg) gids.push(mg[1]);
+                for (const pNum of searchPagesToPull) {
+                  try {
+                    const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=information&action_type=search_subtab_switch&page_num=${pNum}`;
+                    await ep.goto(su, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => {});
+                    await ep.waitForTimeout(650);
+                    const found = await ep.evaluate(() => {
+                      const toks = [], gids = [];
+                      for (const a of document.querySelectorAll('a[href]')) {
+                        let s = a.href || '';
+                        try { s = decodeURIComponent(decodeURIComponent(s)); } catch {}
+                        const mt = s.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
+                        if (mt) toks.push(mt[1]);
+                        const mg = s.match(/(?:group\/|article\/|item\/|\/a)(\d{15,22})/);
+                        if (mg) gids.push(mg[1]);
+                      }
+                      return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 18) };
+                    }).catch(() => ({ toks: [], gids: [] }));
+                    for (const tk of found.toks) {
+                      if (isPermanentToken(tk)) {
+                        extraToks.add(tk);
+                        if (!tokenMap.has(tk)) tokenMap.set(tk, 'extra_vert_search');
+                      }
                     }
-                    return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 16) };
-                  }).catch(() => ({ toks: [], gids: [] }));
-                  for (const tk of found.toks) {
-                    if (isPermanentToken(tk)) {
-                      extraToks.add(tk);
-                      if (!tokenMap.has(tk)) tokenMap.set(tk, 'extra_vert_search');
-                    }
-                  }
-                  for (const gid of found.gids) extraArtUrls.add(`https://www.toutiao.com/article/${gid}/`);
-                } catch {}
+                    for (const gid of found.gids) extraArtUrls.add(`https://www.toutiao.com/article/${gid}/`);
+                  } catch {}
+                }
               }
               await ep.close().catch(() => {});
             }));
@@ -2555,7 +2562,7 @@ async function main() {
                   await new Promise(res => setTimeout(res, 40));
                 }
                 return out;
-              }, [...extraToks].slice(0, 120)).catch(() => []);
+              }, [...extraToks].slice(0, 180)).catch(() => []);
               for (const it of exPosts) ingest(it, 'extra_vert_author');
               const saveToksEx = {};
               for (const [k, v] of [...tokenMap.entries()].slice(-480)) saveToksEx[k] = v;

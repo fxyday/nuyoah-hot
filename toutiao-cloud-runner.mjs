@@ -221,8 +221,8 @@ async function main() {
   const rawPhase = args.phase || 'morning';
   const now = getBeijingNow();
   const bjHour = parseInt(now.hm.slice(0, 2), 10);
-  // Guard against GitHub Actions cron jitter: if a daytime harvest cron (06:45/11:45/16:45) is delayed by 1~2h into an unhandled UTC hour and YAML falls into 'nightly',
-  // NEVER skip harvesting during 05:00~21:59 Beijing time! Only skip harvest on explicit 'review_only' or genuine late-night (>=22:00 / <05:00) 'nightly'!
+  // ALWAYS harvest on every scheduled cloud run (morning / midday / evening / nightly — even if GitHub cron drifts to 03:27 or 18:38 Beijing!).
+  // Only skip harvesting on explicit manual '--phase=review_only'. Anonymous cloud harvesting has ZERO account risk and prevents morning draft starvation!
   let phase = rawPhase;
   if (rawPhase === 'nightly' && bjHour >= 5 && bjHour < 22) {
     phase = bjHour < 11 ? 'morning' : (bjHour < 15 ? 'midday' : 'evening');
@@ -277,7 +277,7 @@ async function main() {
         .filter(Boolean)
     );
     const createdIds = [];
-    if (phase !== 'nightly' && phase !== 'review_only') {
+    if (phase !== 'review_only') {
       try {
         execFileSync(process.execPath, [
           path.join(__dirname, 'harvest-daily-viral.mjs'),

@@ -276,9 +276,9 @@ function uint8ToBase64(bytes) {
   return btoa(bin);
 }
 
-// Losslessly strip bloated ID3v2 album cover art headers (often 300KB~1.5MB of unused JPEG!) from ALL MP3s,
-// keeping 100% bit-exact original audio frames, and frame-trim cleanly only if still above maxBytes!
-function optimizeMp3BytesLosslessly(bytes, maxBytes) {
+// 100% lossless metadata cleanup for MP3: strips unused ID3v2 album cover art (often 300KB~1.5MB!)
+// and trailing 128-byte ID3v1 tag, keeping 100% bit-exact original audio frames. NEVER cuts or trims the song!
+function stripMp3MetadataLosslessly(bytes) {
   let start = 0;
   let strippedHeader = false;
   if (bytes.length > 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
@@ -290,7 +290,7 @@ function optimizeMp3BytesLosslessly(bytes, maxBytes) {
       strippedHeader = true;
     }
   }
-  if (strippedHeader || bytes.length > maxBytes) {
+  if (strippedHeader) {
     // Align start cleanly to valid MPEG audio frame sync (0xFF 0xE0+)
     const scanLimit = Math.min(bytes.length - 2, start + 16384);
     for (let i = start; i < scanLimit; i++) {
@@ -300,36 +300,57 @@ function optimizeMp3BytesLosslessly(bytes, maxBytes) {
       }
     }
   }
-  // Also strip trailing ID3v1 128-byte tag if present
   let end = bytes.length;
   if (end - start > 128 && bytes[end - 128] === 0x54 && bytes[end - 127] === 0x41 && bytes[end - 126] === 0x47) {
     end -= 128;
   }
-  let trimmed = false;
-  if (end - start > maxBytes) {
-    end = start + maxBytes;
-    trimmed = true;
+  return {
+    bytes: (start > 0 || end < bytes.length) ? bytes.subarray(start, end) : bytes,
+    strippedHeader
+  };
+}
+
+export async function prepareCustomAudioFile(file) {
+  if (!file) throw new Error('未选择音频文件');
+  const nameLower = String(file.name || '').toLowerCase();
+  const isMp3 = file.type === 'audio/mpeg' || file.type === 'audio/mp3' || nameLower.endsWith('.mp3');
+  const mimeType = file.type && file.type.startsWith('audio/')
+    ? file.type
+    : (isMp3 ? 'audio/mpeg' : (nameLower.endsWith('.m4a') ? 'audio/mp4' : (nameLower.endsWith('.wav') ? 'audio/wav' : (nameLower.endsWith('.ogg') ? 'audio/ogg' : 'audio/mpeg'))));
+
+  if (!isMp3 && file.size > MAX_CUSTOM_MUSIC_BYTES) {
+    throw new Error(`音频文件超过 3MB（当前 ${(file.size / 1024 / 1024).toFixed(1)}MB），请重新压缩后再上传`);
   }
-  return { bytes: (start > 0 || end < bytes.length) ? bytes.subarray(start, end) : bytes, trimmed, strippedHeader };
+  // Even for MP3, an ID3 cover rarely exceeds ~8MB; fast-reject huge files to avoid wasting memory
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error(`音频文件超过 3MB（当前 ${(file.size / 1024 / 1024).toFixed(1)}MB），请重新压缩后再上传`);
+  }
+
+  const rawBuf = await file.arrayBuffer();
+  let bytes = new Uint8Array(rawBuf);
+  let strippedHeader = false;
+
+  if (isMp3) {
+    const opt = stripMp3MetadataLosslessly(bytes);
+    bytes = opt.bytes;
+    strippedHeader = opt.strippedHeader;
+  }
+
+  if (bytes.length > MAX_CUSTOM_MUSIC_BYTES) {
+    throw new Error(`音频文件超过 3MB（当前 ${(bytes.length / 1024 / 1024).toFixed(1)}MB），请重新压缩后再上传`);
+  }
+
+  const cleanFile = strippedHeader
+    ? new File([bytes], file.name || 'music.mp3', { type: mimeType })
+    : file;
+
+  return { bytes, mimeType, file: cleanFile, strippedHeader };
 }
 
 export async function uploadCustomAudioFile(file, { onProgress, orderId = '', adminPass = '' } = {}) {
-  if (!file) throw new Error('未选择音频文件');
-  const rawBuf = await file.arrayBuffer();
-  let bytes = new Uint8Array(rawBuf);
-  const nameLower = String(file.name || '').toLowerCase();
-  const isMp3 = file.type === 'audio/mpeg' || file.type === 'audio/mp3' || nameLower.endsWith('.mp3');
-  let mimeType = file.type && file.type.startsWith('audio/') ? file.type : (isMp3 ? 'audio/mpeg' : (nameLower.endsWith('.m4a') ? 'audio/mp4' : (nameLower.endsWith('.wav') ? 'audio/wav' : (nameLower.endsWith('.ogg') ? 'audio/ogg' : 'audio/mpeg'))));
-  let trimmed = false;
-
-  if (isMp3) {
-    // Always losslessly strip unused album cover art from MP3 headers (zero audio loss, saves 200KB~1.5MB!)
-    const opt = optimizeMp3BytesLosslessly(bytes, Math.floor(2.9 * 1024 * 1024));
-    bytes = opt.bytes;
-    trimmed = opt.trimmed;
-  } else if (bytes.length > MAX_CUSTOM_MUSIC_BYTES) {
-    throw new Error(`该音频文件较大（${(bytes.length / 1024 / 1024).toFixed(1)}MB），请上传 MP3 格式或 3MB 以内的 M4A 音频`);
-  }
+  const prep = await prepareCustomAudioFile(file);
+  const { bytes, mimeType } = prep;
+  const trimmed = false;
 
   const customApi = getShortApiBase();
   const apiEndpoint = customApi ? `${customApi}/api/card-store` : (!isStaticPreviewHost() ? '/api/card-store' : '');
@@ -337,7 +358,7 @@ export async function uploadCustomAudioFile(file, { onProgress, orderId = '', ad
   // Pure static localhost preview fallback (embed as DataURL when <= 1.2MB)
   if (!apiEndpoint) {
     if (bytes.length > 1.2 * 1024 * 1024) {
-      throw new Error('本地静态预览模式仅支持 1.2MB 内音频；线上部署环境支持最高 4.5MB 自动云端导出');
+      throw new Error('本地静态预览模式仅支持 1.2MB 内音频；线上环境支持 3MB 以内音频');
     }
     onProgress?.(100);
     return {

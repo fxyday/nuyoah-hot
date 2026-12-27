@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '171';
+      var VER = '172';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -939,7 +939,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=171" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=172" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1069,7 +1069,7 @@
           <div class="custom-music-panel" id="customMusicPanel">
             <div class="field" style="margin-bottom:0;">
               <label>
-                <span>上传背景音乐（限 1 首 · MP3 / M4A · 异地好友均可听）</span>
+                <span>上传背景音乐（限 1 首 · ≤ 3MB · MP3 / M4A · 异地好友均可听）</span>
                 <span style="display:inline-flex;align-items:center;gap:8px;">
                   <span id="customMusicName" style="color:var(--forest);font-size:11px;"></span>
                   <button type="button" id="clearCustomMusicBtn" class="btn-soft" style="display:none;padding:2px 8px;font-size:10.5px;">清除</button>
@@ -1478,9 +1478,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=171';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=171';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=171';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=172';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=172';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=172';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1488,15 +1488,15 @@
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       saveOrderLocalDraft, loadOrderLocalDraft, clearOrderLocalDraft,
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
-      sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
+      sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile, prepareCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=171';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=171';
+    } from './js/cardAuth.js?v=172';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=172';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=171';
+    } from './js/feedbackStore.js?v=172';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1955,7 +1955,6 @@
 
     const customMusicPanel = document.getElementById('customMusicPanel');
     const clearCustomMusicBtn = document.getElementById('clearCustomMusicBtn');
-    const MAX_LOCAL_AUDIO_BYTES = 50 * 1024 * 1024; // 50MB pick limit (MP3 >4.5MB auto-trimmed cleanly on cloud seal!)
     let pendingLocalMusicFile = null;
     let pendingLocalVoiceFile = null;
 
@@ -2044,15 +2043,18 @@
     document.getElementById('inMusicFile').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      if (file.size > MAX_LOCAL_AUDIO_BYTES) {
-        showToast('音频文件不能超过 50MB');
+      let cleanFile = file;
+      try {
+        const prep = await prepareCustomAudioFile(file);
+        cleanFile = prep.file;
+      } catch (err) {
+        showToast(err?.message || '音频文件超过 3MB，请重新压缩后再上传');
         e.target.value = '';
         return;
       }
       if (state.localMusicUrl) URL.revokeObjectURL(state.localMusicUrl);
-      // 100% local IndexedDB storage (strictly 1 file <= 50MB, NEVER uploaded to cloud!)
-      pendingLocalMusicFile = file;
-      state.localMusicUrl = URL.createObjectURL(file);
+      pendingLocalMusicFile = cleanFile;
+      state.localMusicUrl = URL.createObjectURL(cleanFile);
       state.customMusicUrl = '';
       state.melody = 'custom';
       document.getElementById('inMelody').value = 'custom';
@@ -2060,7 +2062,7 @@
       state.customMusicName = file.name.slice(0, 22);
       syncCustomMusicLabelUI();
       const dk = getActiveDraftKey();
-      if (dk) await saveLocalOrderAudio(dk, 'music', file, state.customMusicName);
+      if (dk) await saveLocalOrderAudio(dk, 'music', cleanFile, state.customMusicName);
       flushOrderDraftNow();
       pushPreview(true);
       e.target.value = '';

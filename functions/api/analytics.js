@@ -250,10 +250,14 @@ export async function onRequestGet(context) {
       if (raw) whitelist = JSON.parse(raw) || {};
     } catch {}
 
+    const cosOn = Boolean(cleanEnv(context.env?.COS_BUCKET) && cleanEnv(context.env?.COS_REGION) && cleanEnv(context.env?.COS_SECRET_ID) && cleanEnv(context.env?.COS_SECRET_KEY));
+    const r2On = Boolean(cleanEnv(context.env?.R2_ENDPOINT) && cleanEnv(context.env?.R2_BUCKET) && cleanEnv(context.env?.R2_ACCESS_KEY_ID) && cleanEnv(context.env?.R2_SECRET_ACCESS_KEY));
+    const isCosViaR2 = r2On && /\.myqcloud\.com/i.test(cleanEnv(context.env?.R2_ENDPOINT));
     return jsonResp({
       ok: true,
       storage: store.backend,
-      r2Configured: Boolean(cleanEnv(context.env?.R2_ENDPOINT) && cleanEnv(context.env?.R2_BUCKET) && cleanEnv(context.env?.R2_ACCESS_KEY_ID) && cleanEnv(context.env?.R2_SECRET_ACCESS_KEY)),
+      r2Configured: cosOn || r2On,
+      objectStorageProvider: (cosOn || isCosViaR2) ? 'cos' : (r2On ? 'r2' : ''),
       today: getBeijingDateStr(0),
       daily,
       feedbacks,

@@ -102,17 +102,42 @@ async function hmacSha256(keyBytes, msgStr) {
 }
 
 function createR2Store(env) {
-  const endpoint = cleanEnv(env?.R2_ENDPOINT).replace(/\/+$/, '');
-  const bucket = cleanEnv(env?.R2_BUCKET);
-  const accessKeyId = cleanEnv(env?.R2_ACCESS_KEY_ID);
-  const secretAccessKey = cleanEnv(env?.R2_SECRET_ACCESS_KEY);
-  const region = cleanEnv(env?.R2_REGION) || 'auto';
-  const publicBaseUrl = cleanEnv(env?.R2_PUBLIC_BASE_URL).replace(/\/+$/, '');
-  if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) return null;
+  const cosBucket = cleanEnv(env?.COS_BUCKET);
+  const cosRegion = cleanEnv(env?.COS_REGION);
+  const cosSecretId = cleanEnv(env?.COS_SECRET_ID);
+  const cosSecretKey = cleanEnv(env?.COS_SECRET_KEY);
+  const cosEndpointRaw = cleanEnv(env?.COS_ENDPOINT).replace(/\/+$/, '');
+  const cosPublicRaw = cleanEnv(env?.COS_PUBLIC_BASE_URL).replace(/\/+$/, '');
+
+  const bucket = cosBucket || cleanEnv(env?.R2_BUCKET);
+  const accessKeyId = cosSecretId || cleanEnv(env?.R2_ACCESS_KEY_ID);
+  const secretAccessKey = cosSecretKey || cleanEnv(env?.R2_SECRET_ACCESS_KEY);
+  const endpointRaw = cosEndpointRaw || cleanEnv(env?.R2_ENDPOINT).replace(/\/+$/, '') || (cosBucket && cosRegion ? `https://cos.${cosRegion}.myqcloud.com` : '');
+  const publicBaseUrl = cosPublicRaw || cleanEnv(env?.R2_PUBLIC_BASE_URL).replace(/\/+$/, '');
+  if (!endpointRaw || !bucket || !accessKeyId || !secretAccessKey) return null;
+
+  const isTencentCos = /\.myqcloud\.com$/i.test((() => { try { return new URL(endpointRaw).hostname; } catch { return ''; } })());
+  let region = cosRegion || cleanEnv(env?.R2_REGION) || 'auto';
+  if (isTencentCos && (!region || region === 'auto')) {
+    const rm = endpointRaw.match(/\.cos\.([a-z0-9-]+)\.myqcloud\.com/i);
+    if (rm) region = rm[1];
+  }
+
+  const buildObjectUrl = (cleanKey) => {
+    if (isTencentCos) {
+      // Tencent Cloud COS requires Virtual-Hosted Style: https://<BucketName-APPID>.cos.<region>.myqcloud.com/<key>
+      const epUrl = new URL(endpointRaw);
+      const hostLower = epUrl.hostname.toLowerCase();
+      const bucketLower = bucket.toLowerCase();
+      const hostWithBucket = hostLower.startsWith(bucketLower + '.') ? epUrl.host : `${bucket}.${epUrl.host}`;
+      return `${epUrl.protocol}//${hostWithBucket}/${cleanKey}`;
+    }
+    return `${endpointRaw}/${bucket}/${cleanKey}`;
+  };
 
   const signAndFetch = async (method, objectKey, { bodyBytes = null, contentType = '', range = '', cacheControl = '' } = {}) => {
     const cleanKey = String(objectKey || '').replace(/^\/+/, '');
-    const fullUrl = `${endpoint}/${bucket}/${cleanKey}`;
+    const fullUrl = buildObjectUrl(cleanKey);
     const u = new URL(fullUrl);
     const now = new Date();
     const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
@@ -920,7 +945,10 @@ export async function onRequestPost(context) {
       const mimeType = /^audio\/[a-z0-9.+-]+$/.test(rawMime) ? rawMime : 'audio/mpeg';
 
       if (!/^A[A-Z0-9]{5,18}$/.test(audioId)) return jsonResp({ ok: false, reason: 'INVALID_AUDIO_ID' }, 400);
-      if (!Number.isInteger(chunkIndex) || !Number.isInteger(totalChunks) || totalChunks < 1 || totalChunks > 14 || chunkIndex < 0 || chunkIndex >= totalChunks) {
+      if (Number(body.totalBytes || 0) > 3.15 * 1024 * 1024) {
+        return jsonResp({ ok: false, reason: '音频文件超过 3MB，请重新压缩后再上传' }, 413);
+      }
+      if (!Number.isInteger(chunkIndex) || !Number.isInteger(totalChunks) || totalChunks < 1 || totalChunks > 12 || chunkIndex < 0 || chunkIndex >= totalChunks) {
         return jsonResp({ ok: false, reason: 'INVALID_CHUNK_INDEX' }, 400);
       }
       if (!chunkBase64 || chunkBase64.length > 740 * 1024) {

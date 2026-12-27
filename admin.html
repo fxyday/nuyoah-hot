@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '171';
+      var VER = '172';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -429,9 +429,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=171';
-    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=171';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=171';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=172';
+    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=172';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=172';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -929,15 +929,16 @@
       const monEl = document.getElementById('storageMonitorBadge');
       if (monEl) {
         if (isR2) {
-          const textMb = (allOrds.length * 0.08).toFixed(1);
-          const audMb = (musicOrds * 2.8).toFixed(1);
+          const textMb = (allOrds.length * 0.12).toFixed(1);
+          const audMb = (musicOrds * 2.5).toFixed(1);
+          const provName = cloudData.objectStorageProvider === 'cos' ? '腾讯云 COS' : 'Cloudflare R2';
           monEl.style.color = '#1E6B4B';
-          monEl.textContent = `✓ R2 10GB 免费扩容已启用 · 共 ${allOrds.length} 单（文本照片 ~${textMb}MB / 256MB · 自传音乐 ${musicOrds} 首 ~${audMb}MB / 10GB）`;
+          monEl.textContent = `✓ ${provName} 音频扩容已启用 · 共 ${allOrds.length} 单（文本照片语音 ~${textMb}MB / 256MB · 自传音乐 ${musicOrds} 首 ~${audMb}MB）`;
         } else {
-          const estMb = (allOrds.length * 0.08 + musicOrds * 3.6).toFixed(1);
+          const estMb = (allOrds.length * 0.12 + musicOrds * 3.6).toFixed(1);
           const warn = Number(estMb) >= 180;
           monEl.style.color = warn ? '#B23A48' : 'var(--gold)';
-          monEl.textContent = `共 ${allOrds.length} 单（含自传音乐 ${musicOrds} 单）· 预计占库 ~${estMb} MB / 256 MB${warn ? ' ⚠ 建议接入免费 R2 10GB' : ''}`;
+          monEl.textContent = `共 ${allOrds.length} 单（含自传音乐 ${musicOrds} 单）· 预计占库 ~${estMb} MB / 256 MB${warn ? ' ⚠ 建议接入腾讯云 COS / R2' : ''}`;
         }
       }
       const shown = (list || []).filter(o => {

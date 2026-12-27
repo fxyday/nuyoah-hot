@@ -716,15 +716,6 @@ export async function onRequestGet(context) {
       const updatedAt = Number(meta.updatedAt || createdAt);
       const parsedCard = JSON.parse(rawCard);
       const exp = await resolveOrderEmailExpiry(store, access.orderId, meta, parsedCard);
-      if (exp.expired) {
-        return jsonResp({
-          ok: false,
-          orderExpired: true,
-          orderId: access.orderId,
-          emailExpireAt: exp.emailExpireAt,
-          reason: '该订单号已失效'
-        }, 403, { 'Cache-Control': 'no-store' });
-      }
       const editCount = Math.max(0, Number(meta.editCount || 0));
       return jsonResp({
         ok: true,
@@ -738,8 +729,6 @@ export async function onRequestGet(context) {
         maxEdits: MAX_ORDER_EDITS,
         editsRemaining: Math.max(0, MAX_ORDER_EDITS - editCount),
         emailLocked: exp.emailLocked,
-        emailSentAt: exp.emailSentAt,
-        emailExpireAt: exp.emailExpireAt,
         payload: parsedCard
       }, 200, { 'Cache-Control': 'no-store' });
     }
@@ -865,16 +854,6 @@ export async function onRequestPost(context) {
       if (boundRaw) {
         try {
           const parsed = JSON.parse(boundRaw);
-          const expCheck = await resolveOrderEmailExpiry(store, activeOrderId, parsed, payload);
-          if (expCheck.expired) {
-            return jsonResp({
-              ok: false,
-              orderExpired: true,
-              needOrder: true,
-              orderId: activeOrderId,
-              reason: '该订单号已失效'
-            }, 403);
-          }
           if (parsed?.shortId) {
             shortId = parsed.shortId;
             updatedInPlace = true;

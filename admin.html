@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '165';
+      var VER = '166';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -407,9 +407,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=165';
-    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=165';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=165';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=166';
+    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=166';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=166';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -770,25 +770,11 @@
       if (isLoginLocked) {
         return '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#ECE7DF;color:#6E6358;font-size:10px;font-weight:700;">已禁登录</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">成品永久可看</div>';
       }
-      let expAt = Number(o.emailExpireAt) || 0;
-      if (!expAt && o.emailSent) {
-        const sentAt = Number(o.emailSentAt) || Number(o.updatedAt) || Number(o.createdAt) || 0;
-        const schedMs = /^\d{4}-\d{2}-\d{2}$/.test(String(o.birthdayDate || ''))
-          ? Date.parse(`${o.birthdayDate}T00:00:00+08:00`) : 0;
-        const eff = (sentAt > 0 && schedMs > 0) ? Math.max(sentAt, schedMs) : (sentAt || schedMs);
-        if (eff > 0) expAt = eff + 24 * 3600 * 1000;
+      const editsNum = Math.max(0, Number(o.edits) || 0);
+      if (editsNum >= 5) {
+        return '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#FFF4E0;color:#9A6520;font-size:10px;font-weight:700;">已满5次定稿</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">成品永久可看</div>';
       }
-      if (expAt > 0) {
-        const rem = expAt - Date.now();
-        if (rem <= 0) {
-          return `<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#ECE7DF;color:#6E6358;font-size:10px;font-weight:700;">发信满24h失效</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">已禁登录</div>`;
-        }
-        const hrs = Math.floor(rem / 3600000);
-        const mins = Math.floor((rem % 3600000) / 60000);
-        const label = hrs >= 24 ? '预约待发·24h失效' : `发信后剩 ${hrs}时${mins}分`;
-        return `<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#FFF4E0;color:#9A6520;font-size:10px;font-weight:700;">${label}</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">${fmtBjShortTime(expAt)} 失效</div>`;
-      }
-      return '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#E8F4EE;color:#1E6B4B;font-size:10px;font-weight:700;">正常生效</span>';
+      return `<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#E8F4EE;color:#1E6B4B;font-size:10px;font-weight:700;">正常生效</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">还可改 ${5 - editsNum} 次</div>`;
     }
 
     function fmtSevenDayBadge() {
@@ -952,7 +938,9 @@
         const lockLoginBtn = isLoginLocked
           ? `<button type="button" class="btn-soft ord-lock-btn" data-oid="${o.orderId}" data-lock="0" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;margin:0 3px 3px 0;">🔓 启登</button>`
           : `<button type="button" class="btn-soft ord-lock-btn" data-oid="${o.orderId}" data-lock="1" style="padding:3px 7px;font-size:10.5px;color:#7E5B29;margin:0 3px 3px 0;">🔒 禁登</button>`;
-        const extendBtn = `<button type="button" class="btn-soft ord-ext-btn" data-oid="${o.orderId}" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;margin:0 3px 3px 0;" title="给买家临时延期24h并补2次修改机会">⏱ 延期</button>`;
+        const extendBtn = editsNum >= 5
+          ? `<button type="button" class="btn-soft ord-ext-btn" data-oid="${o.orderId}" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;margin:0 3px 3px 0;" title="售后补给 2 次修改机会">➕ 补2次</button>`
+          : '';
         const opBtn = isRev
           ? `<button type="button" class="btn-soft ord-rev-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-rev="0" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;">✓ 恢复</button>`
           : `<button type="button" class="btn-soft ord-rev-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-rev="1" style="padding:3px 7px;font-size:10.5px;color:#B23A48;">🚫 作废</button>`;
@@ -1010,7 +998,7 @@
                 if (Number(target.edits || 0) >= 5) target.edits = 3;
               }
               renderAll();
-              showToast(`已为订单 ${orderId} 临时延期 24 小时`);
+              showToast(`已为订单 ${orderId} 补充 2 次修改机会`);
             }
           } catch (_) { btn.disabled = false; showToast('操作失败，请重试'); }
         });

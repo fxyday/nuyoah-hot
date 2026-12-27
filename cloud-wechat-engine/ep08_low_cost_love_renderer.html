@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<title>CRAFT A/B Route A · EP08《低成本偏爱》 — Zero-Voiceover 16:9 48s Visual-Tag Analogy & Knockout Finale</title>
+<title>CRAFT V26 · EP08《上心偏爱》 — Bespoke 4-Mechanic Life Micro-Theater (16:9 · 48s · Zero Numbers · 63-Beat Pure Music)</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1920px; height: 1080px; background: #000; overflow: hidden; }
@@ -12,13 +12,22 @@
 <body>
 <canvas id="c" width="1920" height="1080"></canvas>
 <script>
+// ============================================================================
+// CRAFT V26 BESPOKE SIGNATURE STYLE — EP08《上心偏爱》
+// Style Universe: "Midnight Cold-Screen vs Warm-Lamp Film Micro-Theater"
+// ZERO archive numbers! ZERO generic brown grid! ZERO monotonous floating-PNG shaking!
+// 4 Bespoke Visual Mechanics built specifically for THIS story:
+//   1. Realistic Dual-iPhone Micro-Theater (WeChat ¥520 Transfer vs iPhone Notes《关于她的小事》Live Checklist!)
+//   2. Articulated 3D Brass Mechanical Balance Scale (¥520 stack slammed down -> ¥18 warm cup launches & shatters ¥520!)
+//   3. 365-Day Split-Flap Mechanical Calendar Memory-Decay Timeline (DAY 1 -> 30 -> 180 -> 365, held >= 2.75s!)
+//   4. Rainy-Night Warm Streetlamp Car-Window Cinema Finale (Live raindrops + golden bokeh + real curling steam + handwritten sticky note!)
+// ============================================================================
 const W = 1920, H = 1080, FPS = 30;
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const SERIF = '"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif';
 const SANS  = '"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif';
 
-// EXACT 10ms-extracted attacks from chaikovsky_v22_33s_verified.mp3 (63 Beats!)
 const VIOLIN_HITS = [0.050, 1.976, 3.672, 4.959, 5.737, 7.283, 8.860, 9.369, 10.636, 12.691, 13.918, 14.367, 14.826];
 const EXACT_KICKS = [
   { t: 14.976, p: 0.92 }, { t: 15.215, p: 1.40 }, { t: 15.525, p: 0.96 },
@@ -61,20 +70,18 @@ function makeFeathered(img, sz = 760) {
   return c;
 }
 
-let IMG_PRISM = null, PROP_CARD = null, PROP_CHESTNUT = null, PROP_LOCKET = null;
+let IMG_PRISM = null, PROP_CHESTNUT = null;
 Promise.all([
   loadImg('/assets/prop_prism.jpg'),
-  loadImg('/props/prop_cold_redpacket.jpg'),
   loadImg('/props/prop_warm_chestnut_bag.jpg'),
-  loadImg('/props/prop_gold_memory_locket.jpg'),
-]).then(([pr, ca, ch, lo]) => {
-  IMG_PRISM = pr; PROP_CARD = makeFeathered(ca, 760); PROP_CHESTNUT = makeFeathered(ch, 780); PROP_LOCKET = makeFeathered(lo, 760);
+]).then(([pr, ch]) => {
+  IMG_PRISM = pr; PROP_CHESTNUT = makeFeathered(ch, 780);
   window.__EP08_READY = true;
 });
 
 const sparkleNoise = (() => {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-  const g = c.getContext('2d'), r = rngFn(8808);
+  const g = c.getContext('2d'), r = rngFn(8826);
   for (let i = 0; i < 2400; i++) {
     g.fillStyle = r() > 0.48 ? `rgba(255,255,255,${0.08 + r()*0.24})` : `rgba(60,22,0,${0.06 + r()*0.16})`;
     g.fillRect(r()*256, r()*256, 2 + r()*3, 2 + r()*3);
@@ -82,9 +89,31 @@ const sparkleNoise = (() => {
   return c;
 })();
 
-const DUST = Array.from({ length: 165 }, (_, i) => {
-  const r = rngFn(8000 + i * 31);
-  return { x: r()*W, y: r()*H, vx: (r()-0.5)*36, vy: -16 - r()*46, sz: 1.5 + r()*3.5, ph: r()*6.28 };
+const DUST = Array.from({ length: 140 }, (_, i) => {
+  const r = rngFn(8026 + i * 31);
+  return { x: r()*W, y: r()*H, vx: (r()-0.5)*32, vy: -14 - r()*40, sz: 1.5 + r()*3.2, ph: r()*6.28 };
+});
+
+const BOKEH = Array.from({ length: 34 }, (_, i) => {
+  const r = rngFn(4325 + i * 71);
+  return {
+    x: r()*W, y: 60 + r()*660, rad: 22 + r()*86,
+    col: r() > 0.35 ? 'rgba(255,185,72,' : (r() > 0.5 ? 'rgba(255,120,55,' : 'rgba(125,195,255,'),
+    a: 0.08 + r()*0.22, ph: r()*6.28
+  };
+});
+
+const RAINDROPS = Array.from({ length: 72 }, (_, i) => {
+  const r = rngFn(4400 + i * 47);
+  return { x: r()*W, y: r()*H, spd: 95 + r()*210, len: 14 + r()*42, sz: 2.5 + r()*4.5 };
+});
+
+const FLY_CARDS = Array.from({ length: 14 }, (_, i) => {
+  const r = rngFn(10636 + i * 39);
+  return {
+    vx: -180 - r()*620, vy: -420 - r()*560, rot0: (r()-0.5)*0.4, vrot: (r()-0.5)*11,
+    sc: 0.72 + r()*0.45
+  };
 });
 
 function getImpulse(t) {
@@ -92,22 +121,22 @@ function getImpulse(t) {
   for (let i = 0; i < EXACT_KICKS.length; i++) {
     const k = EXACT_KICKS[i], dt = t - k.t;
     if (dt >= 0 && dt < 0.17) {
-      if (dt < 0.048) flash = Math.max(flash, (1 - dt/0.048) * (k.p >= 1.22 ? 0.56 : (k.p >= 1.05 ? 0.34 : 0.18)));
+      if (dt < 0.045) flash = Math.max(flash, (1 - dt/0.045) * (k.p >= 1.22 ? 0.44 : (k.p >= 1.05 ? 0.24 : 0.12)));
       flare = Math.max(flare, Math.exp(-dt * 18) * k.p);
-      const osc = Math.sin(dt * 110) * Math.exp(-dt * 24);
-      const amp = k.p >= 1.22 ? 28 : (k.p >= 1.05 ? 18 : 11);
+      const osc = Math.sin(dt * 108) * Math.exp(-dt * 24);
+      const amp = k.p >= 1.22 ? 22 : (k.p >= 1.05 ? 14 : 8);
       rx += osc * amp * (i % 2 === 0 ? 1 : -1);
-      ry += Math.cos(dt * 92) * Math.exp(-dt * 24) * amp * 0.72;
-      zoom = Math.max(zoom, Math.exp(-dt * 28) * (k.p >= 1.20 ? 0.068 : (k.p >= 1.02 ? 0.042 : 0.025)));
+      ry += Math.cos(dt * 90) * Math.exp(-dt * 24) * amp * 0.65;
+      zoom = Math.max(zoom, Math.exp(-dt * 28) * (k.p >= 1.20 ? 0.056 : (k.p >= 1.02 ? 0.034 : 0.020)));
     }
   }
   for (let i = 0; i < VIOLIN_HITS.length; i++) {
     const dt = t - VIOLIN_HITS[i];
     if (dt >= 0 && dt < 0.12) {
-      zoom = Math.max(zoom, Math.exp(-dt * 30) * 0.024);
+      zoom = Math.max(zoom, Math.exp(-dt * 30) * 0.022);
       if (VIOLIN_HITS[i] === 10.636 || VIOLIN_HITS[i] === 14.826) {
-        ry += Math.sin(dt * 95) * Math.exp(-dt * 22) * 20;
-        flash = Math.max(flash, dt < 0.04 ? 0.34 : 0);
+        ry += Math.sin(dt * 95) * Math.exp(-dt * 22) * 18;
+        flash = Math.max(flash, dt < 0.04 ? 0.30 : 0);
       }
     }
   }
@@ -117,15 +146,15 @@ function getImpulse(t) {
 function drawAnamorphicFlare(cx, cy, width, intensity, tint = 'gold') {
   if (intensity <= 0.02) return;
   ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = clamp(intensity);
-  const cMid = tint === 'cold' ? 'rgba(125,211,252,0.95)' : (tint === 'red' ? 'rgba(255,107,87,0.95)' : 'rgba(255,226,145,0.95)');
-  const cOut = tint === 'cold' ? 'rgba(56,189,248,0)' : (tint === 'red' ? 'rgba(239,68,68,0)' : 'rgba(245,158,11,0)');
-  const rg = ctx.createRadialGradient(cx, cy, 4, cx, cy, width * 0.34);
+  const cMid = tint === 'cold' ? 'rgba(125,211,252,0.95)' : 'rgba(255,226,145,0.95)';
+  const cOut = tint === 'cold' ? 'rgba(56,189,248,0)' : 'rgba(245,158,11,0)';
+  const rg = ctx.createRadialGradient(cx, cy, 4, cx, cy, width * 0.32);
   rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.28, cMid); rg.addColorStop(1, cOut);
-  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, width * 0.34, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, width * 0.32, 0, Math.PI*2); ctx.fill();
   const lg = ctx.createLinearGradient(cx - width/2, cy, cx + width/2, cy);
   lg.addColorStop(0, cOut); lg.addColorStop(0.35, cMid); lg.addColorStop(0.5, '#ffffff'); lg.addColorStop(0.65, cMid); lg.addColorStop(1, cOut);
   ctx.fillStyle = lg; ctx.fillRect(cx - width/2, cy - 3.5, width, 7);
-  ctx.globalAlpha = clamp(intensity * 0.38); ctx.fillRect(cx - width*0.42, cy - 20, width*0.84, 40);
+  ctx.globalAlpha = clamp(intensity * 0.34); ctx.fillRect(cx - width*0.40, cy - 18, width*0.80, 36);
   ctx.restore();
 }
 
@@ -137,30 +166,29 @@ function drawCinemaBacklight(cx, cy, r, col0, col1) {
 
 function drawBg(mode) {
   const g = ctx.createRadialGradient(W/2, H*0.45, 50, W/2, H*0.45, W*0.72);
-  if (mode === 'warm') { g.addColorStop(0,'#482308'); g.addColorStop(0.50,'#1c0d04'); g.addColorStop(1,'#040204'); }
-  else if (mode === 'crimson') { g.addColorStop(0,'#450a0f'); g.addColorStop(0.50,'#1b0509'); g.addColorStop(1,'#040206'); }
+  if (mode === 'warm') { g.addColorStop(0,'#422008'); g.addColorStop(0.52,'#190c04'); g.addColorStop(1,'#040204'); }
   else if (mode === 'split') {
     const lg = ctx.createLinearGradient(0, 0, W, 0);
-    lg.addColorStop(0,'#091830'); lg.addColorStop(0.48,'#060914'); lg.addColorStop(0.52,'#281405'); lg.addColorStop(1,'#462206');
+    lg.addColorStop(0,'#09172d'); lg.addColorStop(0.48,'#060914'); lg.addColorStop(0.52,'#241205'); lg.addColorStop(1,'#3e1e06');
     ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H); return;
-  } else { g.addColorStop(0,'#0c1e3a'); g.addColorStop(0.55,'#050c19'); g.addColorStop(1,'#02040a'); }
+  } else { g.addColorStop(0,'#0d1e38'); g.addColorStop(0.55,'#050c19'); g.addColorStop(1,'#02040a'); }
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 }
 
-function drawWetFloor(y = 835, glow = 'rgba(255,190,85,0.22)') {
+function drawWetFloor(y = 855, glow = 'rgba(255,190,85,0.22)') {
   const g = ctx.createLinearGradient(0, y, 0, H);
-  g.addColorStop(0, glow); g.addColorStop(0.28, 'rgba(4,7,14,0.86)'); g.addColorStop(1, '#020308');
+  g.addColorStop(0, glow); g.addColorStop(0.28, 'rgba(4,7,14,0.88)'); g.addColorStop(1, '#020308');
   ctx.fillStyle = g; ctx.fillRect(0, y, W, H - y);
   ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
 }
 
-function drawDust(t, tone = 'gold', spd = 1, alpha = 0.6) {
+function drawDust(t, tone = 'gold', spd = 1, alpha = 0.55) {
   ctx.save();
   for (const d of DUST) {
     const x = ((d.x + d.vx * t * spd) % W + W) % W, y = ((d.y + d.vy * t * spd) % H + H) % H;
-    const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.5 + d.ph));
-    ctx.fillStyle = tone === 'cold' ? `rgba(147,197,253,${alpha*tw})` : (tone === 'red' ? `rgba(255,115,95,${alpha*tw})` : `rgba(255,215,120,${alpha*tw})`);
+    const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.4 + d.ph));
+    ctx.fillStyle = tone === 'cold' ? `rgba(147,197,253,${alpha*tw})` : `rgba(255,215,120,${alpha*tw})`;
     ctx.beginPath(); ctx.arc(x, y, d.sz, 0, Math.PI*2); ctx.fill();
   }
   ctx.restore();
@@ -180,127 +208,449 @@ function drawProp(prop, cx, cy, sz, halo, rot = 0, a = 1) {
   ctx.restore();
 }
 
-// BIG PHYSICAL PRICE TAG ATTACHED TO OBJECT (Ten-Month Archive Secret: zero reading fatigue!)
-function drawPriceTag(x, y, priceTxt, labelTxt, style = 'gold', rot = -0.06, sc = 1) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
-  const w = 250, h = 112;
-  ctx.fillStyle = style === 'gold' ? 'rgba(38,20,5,0.95)' : 'rgba(10,20,38,0.95)';
-  ctx.strokeStyle = style === 'gold' ? '#ffd166' : '#60a5fa'; ctx.lineWidth = 4;
-  ctx.shadowColor = style === 'gold' ? 'rgba(255,180,40,0.75)' : 'rgba(56,189,248,0.65)'; ctx.shadowBlur = 24;
-  ctx.beginPath(); ctx.roundRect(-w/2, -h/2, w, h, 14); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `900 54px Consolas, ${SERIF}`; ctx.fillStyle = style === 'gold' ? '#fff3c4' : '#bae6fd';
-  ctx.fillText(priceTxt, 0, -14);
-  if (labelTxt) {
-    ctx.font = `700 24px ${SANS}`; ctx.fillStyle = style === 'gold' ? '#fbbf24' : '#93c5fd';
-    ctx.fillText(labelTxt, 0, 32);
-  }
-  ctx.restore();
-}
-
 function drawHeroText(txt, x, y, fsz, style = 'gold', a = 1) {
   ctx.save(); ctx.globalAlpha = clamp(a); ctx.translate(x, y);
   const sf = Math.min(fsz, Math.floor(1720 / Math.max(1, txt.length)));
   ctx.font = `900 ${sf}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const gr = ctx.createLinearGradient(0, -sf*0.56, 0, sf*0.56);
-  if (style === 'gold') { gr.addColorStop(0,'#fffdf5'); gr.addColorStop(0.32,'#ffe8a3'); gr.addColorStop(0.74,'#f5a623'); gr.addColorStop(1,'#c2590a'); ctx.shadowColor='rgba(255,165,38,0.94)'; ctx.strokeStyle='rgba(46,12,0,0.94)'; }
-  else if (style === 'cold') { gr.addColorStop(0,'#ffffff'); gr.addColorStop(0.4,'#bae6fd'); gr.addColorStop(0.8,'#38bdf8'); gr.addColorStop(1,'#1d4ed8'); ctx.shadowColor='rgba(56,189,248,0.92)'; ctx.strokeStyle='rgba(6,18,40,0.94)'; }
-  else { gr.addColorStop(0,'#ffe4e6'); gr.addColorStop(0.45,'#ff6b57'); gr.addColorStop(1,'#991b1b'); ctx.shadowColor='rgba(239,68,68,0.94)'; ctx.strokeStyle='rgba(45,4,4,0.94)'; }
-  ctx.shadowBlur = 40; ctx.lineWidth = Math.max(6, sf * 0.058); ctx.strokeText(txt, 0, 0);
+  if (style === 'gold') { gr.addColorStop(0,'#fffdf5'); gr.addColorStop(0.32,'#ffe8a3'); gr.addColorStop(0.74,'#f5a623'); gr.addColorStop(1,'#c2590a'); ctx.shadowColor='rgba(255,165,38,0.92)'; ctx.strokeStyle='rgba(46,12,0,0.94)'; }
+  else if (style === 'cold') { gr.addColorStop(0,'#ffffff'); gr.addColorStop(0.4,'#bae6fd'); gr.addColorStop(0.8,'#38bdf8'); gr.addColorStop(1,'#1d4ed8'); ctx.shadowColor='rgba(56,189,248,0.90)'; ctx.strokeStyle='rgba(6,18,40,0.94)'; }
+  else { gr.addColorStop(0,'#ffe4e6'); gr.addColorStop(0.45,'#ff6b57'); gr.addColorStop(1,'#991b1b'); ctx.shadowColor='rgba(239,68,68,0.92)'; ctx.strokeStyle='rgba(45,4,4,0.94)'; }
+  ctx.shadowBlur = 36; ctx.lineWidth = Math.max(6, sf * 0.056); ctx.strokeText(txt, 0, 0);
   ctx.fillStyle = gr; ctx.fillText(txt, 0, 0);
   ctx.shadowBlur = 0; ctx.fillStyle = ctx.createPattern(sparkleNoise, 'repeat'); ctx.fillText(txt, 0, 0);
   ctx.restore();
 }
 
-// ULTRA-SHORT BIG SUBTITLE (Route A Fix: max 6-12 chars, HUGE 56px readable on phone!)
 function drawShortSub(txt, gold = false) {
   if (!txt) return;
   ctx.save();
-  ctx.font = `900 54px ${SANS}`;
-  const vg = ctx.createLinearGradient(0, H - 170, 0, H); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.90)');
-  ctx.fillStyle = vg; ctx.fillRect(0, H - 170, W, 170);
+  ctx.font = `900 50px ${SANS}`;
+  const vg = ctx.createLinearGradient(0, H - 155, 0, H); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.90)');
+  ctx.fillStyle = vg; ctx.fillRect(0, H - 155, W, 155);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(0,0,0,0.96)'; ctx.strokeText(txt, W/2, H - 72);
-  ctx.fillStyle = gold ? '#ffd56b' : '#ffffff'; ctx.fillText(txt, W/2, H - 72);
+  ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(0,0,0,0.96)'; ctx.strokeText(txt, W/2, H - 64);
+  ctx.fillStyle = gold ? '#ffd56b' : '#ffffff'; ctx.fillText(txt, W/2, H - 64);
   ctx.restore();
 }
 
-function drawFirework(cx, cy, p, count = 96, seed = 88, colA = '#fff4c4', colB = '#ff9f1c') {
+function drawFirework(cx, cy, p, count = 88, seed = 88, colA = '#fff4c4', colB = '#ff9f1c') {
   if (p <= 0 || p >= 1) return;
   const r = rngFn(seed); ctx.save();
   ctx.globalAlpha = clamp(p < 0.14 ? p/0.14 : Math.pow(1 - (p-0.14)/0.86, 1.5));
   for (let i = 0; i < count; i++) {
-    const ang = r()*Math.PI*2, spd = 190 + r()*850, dist = spd * ease3(p), tail = dist * 0.72;
-    ctx.strokeStyle = i % 3 === 0 ? colA : colB; ctx.lineWidth = 2 + r()*3.8;
-    ctx.beginPath(); ctx.moveTo(cx+Math.cos(ang)*tail, cy+Math.sin(ang)*tail + p*p*75);
-    ctx.lineTo(cx+Math.cos(ang)*dist, cy+Math.sin(ang)*dist + p*p*120); ctx.stroke();
+    const ang = r()*Math.PI*2, spd = 190 + r()*780, dist = spd * ease3(p), tail = dist * 0.72;
+    ctx.strokeStyle = i % 3 === 0 ? colA : colB; ctx.lineWidth = 2 + r()*3.6;
+    ctx.beginPath(); ctx.moveTo(cx+Math.cos(ang)*tail, cy+Math.sin(ang)*tail + p*p*70);
+    ctx.lineTo(cx+Math.cos(ang)*dist, cy+Math.sin(ang)*dist + p*p*115); ctx.stroke();
   }
   ctx.restore();
 }
 
-function drawActor(x, footY, h, rim, pose = 'stand', flipX = false, t = 0) {
-  ctx.save(); ctx.translate(x, footY);
-  const s = h / 220; ctx.scale(flipX ? -s : s, s);
-  ctx.fillStyle = '#05060b'; ctx.strokeStyle = rim; ctx.lineWidth = 2.6;
-  ctx.shadowColor = rim; ctx.shadowBlur = 18;
-  if (pose === 'open_arms') {
-    const b = Math.sin(t * 14) * 10;
-    ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-6,-176); ctx.lineTo(8,-176); ctx.lineTo(74,-158); ctx.lineTo(78,-147); ctx.lineTo(20,-146); ctx.quadraticCurveTo(38+b*0.6,-90, 56+b,-24); ctx.lineTo(14,-36); ctx.lineTo(12,0); ctx.lineTo(2,0); ctx.lineTo(-2,-62); ctx.lineTo(-9,0); ctx.lineTo(-19,0); ctx.lineTo(-18,-36); ctx.lineTo(-56-b,-24); ctx.quadraticCurveTo(-36-b*0.6,-90, -20,-146); ctx.lineTo(-78,-147); ctx.lineTo(-74,-158); ctx.closePath(); ctx.fill(); ctx.stroke();
+function drawSteam(cx, cy, t, scale = 1, alpha = 0.55) {
+  ctx.save();
+  for (let i = 0; i < 6; i++) {
+    const ph = (t * 0.65 + i * 0.17) % 1;
+    const x = cx + (i - 2.5) * 22 * scale + Math.sin(ph * 7 + i * 1.4) * 26 * scale;
+    const y = cy - ph * 220 * scale;
+    const r = lerp(18, 56, ph) * scale;
+    const a = alpha * Math.sin(ph * Math.PI) * (1 - ph * 0.35);
+    const rg = ctx.createRadialGradient(x, y, 2, x, y, r);
+    rg.addColorStop(0, `rgba(255,248,235,${a})`); rg.addColorStop(1, 'rgba(255,248,235,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ============================================================================
+// MECHANIC 1A: REALISTIC WECHAT ¥520 COLD TRANSFER PHONE (LEFT WORLD)
+// ============================================================================
+function drawWechatTransferPhone(cx, cy, w, h, rot = 0, alpha = 1, showReply = true, dimRatio = 0) {
+  ctx.save(); ctx.globalAlpha = clamp(alpha); ctx.translate(cx, cy); ctx.rotate(rot);
+  // Normalize internal layout to 420x680 so small phones NEVER clip text!
+  const sx = w / 420, sy = h / 680;
+  ctx.scale(sx, sy);
+  w = 420; h = 680;
+  // Phone bezel
+  ctx.fillStyle = '#0c1322'; ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 6;
+  ctx.shadowColor = 'rgba(56,189,248,0.38)'; ctx.shadowBlur = 40;
+  ctx.beginPath(); ctx.roundRect(-w/2, -h/2, w, h, 46); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+  // Inner screen
+  ctx.save(); ctx.beginPath(); ctx.roundRect(-w/2 + 12, -h/2 + 12, w - 24, h - 24, 36); ctx.clip();
+  ctx.fillStyle = '#111622'; ctx.fillRect(-w/2, -h/2, w, h);
+  // Top status bar + Dynamic Island
+  ctx.fillStyle = '#06080f'; ctx.beginPath(); ctx.roundRect(-62, -h/2 + 24, 124, 28, 14); ctx.fill();
+  ctx.font = `700 20px ${SANS}`; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left'; ctx.fillText('23:48', -w/2 + 36, -h/2 + 46);
+  // Chat header
+  ctx.fillStyle = '#171f2e'; ctx.fillRect(-w/2, -h/2 + 64, w, 64);
+  ctx.font = `800 26px ${SANS}`; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.fillText('他', 0, -h/2 + 104);
+  // Time divider
+  ctx.font = `600 18px ${SANS}`; ctx.fillStyle = '#64748b'; ctx.fillText('23:46', 0, -h/2 + 162);
+
+  // Authentic WeChat Orange Transfer Bubble!
+  const bx = -w/2 + 40, by = -h/2 + 190, bw = w - 80, bh = 162;
+  ctx.fillStyle = dimRatio > 0.4 ? '#475569' : '#d97724';
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14); ctx.fill();
+  // Bottom white footer of WeChat transfer card
+  ctx.fillStyle = dimRatio > 0.4 ? '#334155' : 'rgba(255,255,255,0.92)';
+  ctx.beginPath(); ctx.roundRect(bx, by + bh - 42, bw, 42, [0, 0, 14, 14]); ctx.fill();
+  // Transfer icon circle
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.arc(bx + 46, by + 58, 24, 0, Math.PI*2); ctx.stroke();
+  ctx.font = `900 26px ${SANS}`; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText('⇄', bx + 46, by + 67);
+  // Amount
+  ctx.textAlign = 'left';
+  ctx.font = `900 44px Consolas, ${SANS}`; ctx.fillStyle = '#ffffff'; ctx.fillText('¥520.00', bx + 86, by + 56);
+  ctx.font = `600 22px ${SANS}`; ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fillText('已被接收 · 随手转账', bx + 86, by + 94);
+  ctx.font = `600 18px ${SANS}`; ctx.fillStyle = dimRatio > 0.4 ? '#94a3b8' : '#64748b'; ctx.fillText('微信转账', bx + 20, by + bh - 14);
+
+  // Cold 3-word reply bubble below
+  if (showReply) {
+    const ry = by + bh + 28;
+    ctx.fillStyle = '#243044';
+    ctx.beginPath(); ctx.roundRect(bx, ry, bw * 0.72, 76, 14); ctx.fill();
+    ctx.font = `700 28px ${SANS}`; ctx.fillStyle = '#cbd5e1'; ctx.textAlign = 'left';
+    ctx.fillText('「自己去买吧」', bx + 22, ry + 48);
+
+    // Cold empty void label
+    ctx.font = `600 22px ${SANS}`; ctx.fillStyle = 'rgba(148,163,184,0.45)'; ctx.textAlign = 'center';
+    ctx.fillText('— 耗时 3 秒 · 再无下文 —', 0, ry + 165);
+  }
+  ctx.restore(); ctx.restore();
+}
+
+// ============================================================================
+// MECHANIC 1B: REALISTIC iPHONE NOTES《关于她的小事》LIVE CHECKLIST (REPLACES FIG-2 GRID!)
+// ============================================================================
+const MEMO_ITEMS = [
+  { text: '不吃香菜、不吃葱花', sub: '每次点单提前备注' },
+  { text: '美式少冰、三分糖', sub: '降温换成热美式不加糖' },
+  { text: '胃疼只喝热小米粥', sub: '加班晚归先温在桌上' },
+  { text: '怕黑，睡前留盏小夜灯', sub: '走过她家楼下总看一眼' },
+  { text: '下班顺路带热栗子 ¥18', sub: '刚出锅还烫手，放进她口袋' },
+];
+
+function drawPhoneMemoChecklist(cx, cy, w, h, checkedCount, t, rot = 0, alpha = 1) {
+  ctx.save(); ctx.globalAlpha = clamp(alpha); ctx.translate(cx, cy); ctx.rotate(rot);
+  // Warm champagne gold phone bezel
+  ctx.fillStyle = '#1c1208'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 6;
+  ctx.shadowColor = 'rgba(255,180,45,0.52)'; ctx.shadowBlur = 46;
+  ctx.beginPath(); ctx.roundRect(-w/2, -h/2, w, h, 46); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+
+  ctx.save(); ctx.beginPath(); ctx.roundRect(-w/2 + 12, -h/2 + 12, w - 24, h - 24, 36); ctx.clip();
+  // Warm dark parchment iOS Notes canvas
+  const bg = ctx.createLinearGradient(0, -h/2, 0, h/2);
+  bg.addColorStop(0, '#271a0c'); bg.addColorStop(1, '#140c06');
+  ctx.fillStyle = bg; ctx.fillRect(-w/2, -h/2, w, h);
+
+  // Brass top bar
+  ctx.fillStyle = '#38220c'; ctx.fillRect(-w/2, -h/2, w, 128);
+  ctx.fillStyle = '#090603'; ctx.beginPath(); ctx.roundRect(-62, -h/2 + 22, 124, 26, 13); ctx.fill();
+  ctx.font = `700 20px ${SANS}`; ctx.fillStyle = '#fcd34d'; ctx.textAlign = 'left'; ctx.fillText('‹ 备忘录', -w/2 + 34, -h/2 + 96);
+  ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(253,224,71,0.75)'; ctx.fillText('置顶 · 已记 365 天', w/2 - 34, -h/2 + 96);
+
+  // Title inside notes
+  ctx.textAlign = 'left';
+  ctx.font = `900 38px ${SERIF}`; ctx.fillStyle = '#fff3c4';
+  ctx.fillText('关于她的小事', -w/2 + 40, -h/2 + 186);
+  ctx.strokeStyle = 'rgba(251,191,36,0.35)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-w/2 + 36, -h/2 + 210); ctx.lineTo(w/2 - 36, -h/2 + 210); ctx.stroke();
+
+  // Checklist rows lighting up one by one on exact beats!
+  const rowStartY = -h/2 + 265;
+  const rowGap = (h - 310) / MEMO_ITEMS.length;
+  for (let i = 0; i < MEMO_ITEMS.length; i++) {
+    const ry = rowStartY + i * rowGap;
+    const isLit = i < checkedCount;
+    const isNewest = i === checkedCount - 1;
+    // Highlight bar for newest beat-hit item
+    if (isNewest) {
+      ctx.fillStyle = 'rgba(245,158,11,0.22)';
+      ctx.beginPath(); ctx.roundRect(-w/2 + 24, ry - 38, w - 48, 86, 14); ctx.fill();
+    }
+    // Check circle
+    ctx.beginPath(); ctx.arc(-w/2 + 56, ry - 4, 19, 0, Math.PI*2);
+    if (isLit) {
+      ctx.fillStyle = '#f59e0b'; ctx.fill();
+      ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-w/2 + 47, ry - 4); ctx.lineTo(-w/2 + 54, ry + 4); ctx.lineTo(-w/2 + 66, ry - 11); ctx.stroke();
+    } else {
+      ctx.strokeStyle = 'rgba(251,191,36,0.35)'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    // Item text
+    ctx.font = `800 28px ${SANS}`; ctx.fillStyle = isLit ? '#fffbeb' : 'rgba(255,243,196,0.28)';
+    ctx.fillText(MEMO_ITEMS[i].text, -w/2 + 92, ry - 8);
+    ctx.font = `600 19px ${SANS}`; ctx.fillStyle = isLit ? '#fbbf24' : 'rgba(251,191,36,0.22)';
+    ctx.fillText(MEMO_ITEMS[i].sub, -w/2 + 92, ry + 24);
+    // Faint notebook rule line
+    ctx.strokeStyle = 'rgba(255,230,170,0.09)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-w/2 + 36, ry + rowGap*0.52); ctx.lineTo(w/2 - 36, ry + rowGap*0.52); ctx.stroke();
+  }
+  ctx.restore(); ctx.restore();
+}
+
+// ============================================================================
+// MECHANIC 2: ARTICULATED 3D BRASS MECHANICAL BALANCE SCALE (¥520 LAUNCHED!)
+// ============================================================================
+function drawMechanicalBalanceScale(cx, cy, tiltDeg, leftCardsCount, rightCupOn, launchP, t) {
+  ctx.save();
+  // Heavy obsidian pedestal & brass central pillar
+  const pg = ctx.createLinearGradient(cx - 24, cy - 180, cx + 24, cy + 250);
+  pg.addColorStop(0, '#ffe8a3'); pg.addColorStop(0.5, '#b45309'); pg.addColorStop(1, '#451a03');
+  ctx.fillStyle = pg;
+  ctx.beginPath(); ctx.roundRect(cx - 18, cy - 165, 36, 410, 8); ctx.fill();
+  // Stepped base
+  ctx.fillStyle = '#1e130a'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(cx - 175, cy + 225, 350, 44, 12); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(cx - 115, cy + 190, 230, 38, 10); ctx.fill(); ctx.stroke();
+
+  // Tilted brass balance beam
+  const rad = tiltDeg * Math.PI / 180;
+  const armLen = 430;
+  const lx = cx - Math.cos(rad) * armLen, ly = (cy - 135) - Math.sin(rad) * armLen;
+  const rx = cx + Math.cos(rad) * armLen, ry = (cy - 135) + Math.sin(rad) * armLen;
+
+  ctx.save(); ctx.translate(cx, cy - 135); ctx.rotate(rad);
+  const bg = ctx.createLinearGradient(0, -16, 0, 16);
+  bg.addColorStop(0, '#fff7dc'); bg.addColorStop(0.5, '#f59e0b'); bg.addColorStop(1, '#78350f');
+  ctx.fillStyle = bg; ctx.shadowColor = 'rgba(255,185,60,0.65)'; ctx.shadowBlur = 24;
+  ctx.beginPath(); ctx.roundRect(-armLen - 22, -13, (armLen + 22)*2, 26, 13); ctx.fill();
+  ctx.restore();
+
+  // Center pivot jewel
+  ctx.fillStyle = '#fff7dc'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(cx, cy - 135, 24, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+  // Hanging chains & pans helper
+  const drawPan = (px, py, glowCol) => {
+    const panY = py + 195;
+    ctx.strokeStyle = 'rgba(255,220,140,0.75)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 140, panY); ctx.moveTo(px, py); ctx.lineTo(px + 140, panY); ctx.stroke();
+    ctx.fillStyle = '#1f140a'; ctx.strokeStyle = glowCol; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(px - 165, panY); ctx.lineTo(px + 165, panY); ctx.quadraticCurveTo(px, panY + 52, px - 165, panY); ctx.fill(); ctx.stroke();
+    return panY;
+  };
+
+  const lPanY = drawPan(lx, ly, '#60a5fa');
+  const rPanY = drawPan(rx, ry, '#ffd166');
+
+  // Left Pan: Heavy stack of cold ¥520 cards (OR catapulted flying & shattering when launchP > 0!)
+  if (launchP <= 0.01) {
+    for (let i = 0; i < leftCardsCount; i++) {
+      const cyCard = lPanY - 26 - i * 32;
+      ctx.fillStyle = '#0f1f3d'; ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(lx - 110, cyCard - 22, 220, 44, 8); ctx.fill(); ctx.stroke();
+      ctx.font = `900 26px Consolas, ${SANS}`; ctx.fillStyle = '#bae6fd'; ctx.textAlign = 'center';
+      ctx.fillText('¥520 转账', lx, cyCard + 8);
+    }
   } else {
-    ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-8,-176); ctx.lineTo(10,-176); ctx.lineTo(24,-148); ctx.lineTo(20,0); ctx.lineTo(-20,0); ctx.lineTo(-24,-148); ctx.closePath(); ctx.fill(); ctx.stroke();
+    const lp = ease3(clamp(launchP));
+    for (const fc of FLY_CARDS) {
+      const fx = lx + fc.vx * lp;
+      const fy = lPanY - 40 + fc.vy * lp + lp * lp * 520;
+      ctx.save(); ctx.globalAlpha = clamp(1 - lp * 0.72);
+      ctx.translate(fx, fy); ctx.rotate(fc.rot0 + fc.vrot * lp); ctx.scale(fc.sc, fc.sc);
+      ctx.fillStyle = '#0f1f3d'; ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(-95, -24, 190, 48, 8); ctx.fill(); ctx.stroke();
+      ctx.font = `900 24px Consolas, ${SANS}`; ctx.fillStyle = '#93c5fd'; ctx.textAlign = 'center';
+      ctx.fillText('¥520', 0, 8);
+      ctx.restore();
+    }
+  }
+
+  // Right Pan: Warm steaming ¥18 coffee cup + handwritten note (crushes left pan on landing!)
+  if (rightCupOn) {
+    drawProp(PROP_CHESTNUT, rx, rPanY - 125, 310, 'rgba(255,205,80,0.88)');
+    drawSteam(rx, rPanY - 210, t, 0.85, 0.65);
+    // Warm golden sticky note badge
+    ctx.save(); ctx.translate(rx + 125, rPanY - 190); ctx.rotate(0.08);
+    ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-84, -46, 168, 92, 10); ctx.fill(); ctx.stroke();
+    ctx.font = `900 32px Consolas, ${SANS}`; ctx.fillStyle = '#92400e'; ctx.textAlign = 'center'; ctx.fillText('¥18', 0, -6);
+    ctx.font = `800 20px ${SANS}`; ctx.fillStyle = '#b45309'; ctx.fillText('记得你不加糖', 0, 26);
+    ctx.restore();
   }
   ctx.restore();
 }
 
-function drawLuxuryPrismGallery(p, laws, heroIdx = 2, archiveNo = '09') {
+// ============================================================================
+// MECHANIC 3: 365-DAY SPLIT-FLAP MECHANICAL CALENDAR MEMORY-DECAY TIMELINE
+// ============================================================================
+function drawFlipCalendar(cx, cy, dayNum) {
+  ctx.save(); ctx.translate(cx, cy);
+  const str = String(dayNum).padStart(3, '0');
+  ctx.font = `800 24px ${SANS}`; ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'center';
+  ctx.fillText('记忆留存实验 · 时间推演', 0, -86);
+  // DAY prefix
+  ctx.font = `900 44px Consolas, ${SERIF}`; ctx.fillStyle = '#fde68a'; ctx.textAlign = 'right';
+  ctx.fillText('DAY', -142, 14);
+  // 3 split-flap mechanical cards
+  for (let i = 0; i < 3; i++) {
+    const x = -112 + i * 94;
+    ctx.fillStyle = '#181410'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+    ctx.shadowColor = 'rgba(245,158,11,0.45)'; ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.roundRect(x, -56, 80, 112, 12); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+    // Center hinge split line
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 80, 0); ctx.stroke();
+    ctx.font = `900 68px Consolas, ${SERIF}`; ctx.fillStyle = '#fffbeb'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(str[i], x + 40, 4);
+  }
+  ctx.restore();
+}
+
+function drawMemoryDecayTimeline(t, dayNum, decayP, peak365) {
+  drawBg(peak365 ? 'warm' : 'split');
+  drawFlipCalendar(W/2, 150, dayNum);
+
+  // Left Card: ¥520 Transfer FADING & BURIED BY NEW MESSAGES!
+  const lCx = W*0.26, cardY = 555;
+  ctx.save();
+  const fadeA = lerp(1.0, 0.28, decayP);
+  ctx.globalAlpha = fadeA;
+  ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.strokeStyle = 'rgba(100,116,139,0.55)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(lCx - 350, cardY - 220, 700, 440, 24); ctx.fill(); ctx.stroke();
+  ctx.font = `900 64px Consolas, ${SANS}`; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
+  ctx.fillText('¥520 随手转账', lCx, cardY - 105);
+  // Buried chat spam bars appearing as days pass
+  const spam = ['工作群：明天9点开会', '快递提醒：您的包裹已签收', '系统通知：账单已出', '促销短信：限时满减'];
+  for (let i = 0; i < Math.floor(decayP * 4.5); i++) {
+    const sy = cardY - 20 + i * 52;
+    ctx.fillStyle = 'rgba(51,65,85,0.75)';
+    ctx.beginPath(); ctx.roundRect(lCx - 290, sy, 580, 38, 8); ctx.fill();
+    ctx.font = `600 22px ${SANS}`; ctx.fillStyle = '#94a3b8'; ctx.fillText(spam[i % spam.length], lCx, sy + 26);
+  }
+  ctx.restore();
+  // Big status stamp over left card
+  ctx.font = `900 44px ${SANS}`; ctx.textAlign = 'center';
+  ctx.fillStyle = decayP > 0.45 ? '#94a3b8' : '#7dd3fc';
+  ctx.fillText(decayP > 0.7 ? '已彻底遗忘 · 记忆值 0%' : (decayP > 0.35 ? '被聊天淹没 · 记忆衰减中' : '刚收到：礼貌回个谢谢'), lCx, cardY + 265);
+
+  // Right Card: ¥18 Warm Coffee + Note GLOWING BRIGHTER ACROSS 365 DAYS!
+  const rCx = W*0.74;
+  ctx.save();
+  ctx.fillStyle = 'rgba(42,22,7,0.94)'; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = peak365 ? 6 : 4;
+  ctx.shadowColor = 'rgba(255,185,45,0.78)'; ctx.shadowBlur = peak365 ? 58 : 28;
+  ctx.beginPath(); ctx.roundRect(rCx - 350, cardY - 220, 700, 440, 24); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+  // Golden rising memory trajectory line inside card
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 5;
+  ctx.beginPath();
+  const pts = 24;
+  for (let i = 0; i <= Math.floor(pts * Math.max(0.18, decayP)); i++) {
+    const u = i / pts;
+    const gx = (rCx - 290) + u * 580;
+    const gy = (cardY + 135) - Math.pow(u, 0.72) * 215 - Math.sin(u * 9) * 8;
+    if (i === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+  }
+  ctx.stroke();
+  // Glowing star node at trajectory tip
+  const tipU = Math.max(0.18, decayP);
+  const tipX = (rCx - 290) + tipU * 580, tipY = (cardY + 135) - Math.pow(tipU, 0.72) * 215;
+  drawAnamorphicFlare(tipX, tipY, peak365 ? 680 : 340, peak365 ? 1.0 : 0.75, 'gold');
+
+  ctx.font = `900 54px ${SERIF}`; ctx.fillStyle = '#fffbeb'; ctx.textAlign = 'center';
+  ctx.fillText('¥18 深夜顺路热咖', rCx, cardY - 125);
+  ctx.font = `800 32px ${SANS}`; ctx.fillStyle = '#fde68a';
+  ctx.fillText('「记得你不加糖，趁热喝」', rCx, cardY - 62);
+  ctx.restore();
+
+  if (peak365) {
+    drawHeroText('上心，才是顶配', rCx, cardY + 265, 76, 'gold');
+    drawFirework(tipX, tipY, clamp((t - 27.897)/1.6), 95, 2789);
+  } else {
+    ctx.font = `900 44px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd56b';
+    ctx.fillText(`第 ${dayNum} 天 · 记忆热度持续飙升`, rCx, cardY + 265);
+  }
+}
+
+// ============================================================================
+// MECHANIC 4: RAINY-NIGHT WARM STREETLAMP CAR-WINDOW CINEMA FINALE
+// ============================================================================
+function drawRainyWarmWindowScene(t, p) {
+  // Deep midnight rainy street backdrop
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#060c1a'); bg.addColorStop(0.5, '#120d0a'); bg.addColorStop(1, '#2a1506');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  // Shimmering streetlamp bokeh circles out of focus through glass
+  ctx.save();
+  for (const b of BOKEH) {
+    const pulse = 0.75 + 0.25 * Math.sin(t * 2.2 + b.ph);
+    const rg = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.rad);
+    rg.addColorStop(0, `${b.col}${b.a * pulse})`); rg.addColorStop(0.75, `${b.col}${b.a * 0.4 * pulse})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(b.x, b.y, b.rad, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+
+  // Animated glass raindrops sliding down the window
+  ctx.save();
+  for (const rd of RAINDROPS) {
+    const ry = ((rd.y + t * rd.spd) % (H + 80)) - 40;
+    ctx.strokeStyle = 'rgba(200,225,255,0.22)'; ctx.lineWidth = rd.sz * 0.55;
+    ctx.beginPath(); ctx.moveTo(rd.x, ry - rd.len); ctx.lineTo(rd.x, ry); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,245,220,0.42)'; ctx.beginPath(); ctx.arc(rd.x, ry, rd.sz * 0.6, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+
+  // Dashboard / window sill shelf
+  drawWetFloor(810, 'rgba(255,190,85,0.34)');
+
+  // Left fading cold ¥520 phone notification
+  drawWechatTransferPhone(W*0.24, 525, 310, 520, -0.05, 0.52, true, 0.8);
+
+  // Right hero warm ¥18 steaming cup + handwritten sticky note!
+  const cupSz = lerp(520, 610, ease3(p));
+  drawProp(PROP_CHESTNUT, W*0.70, 520, cupSz, 'rgba(255,205,80,0.92)');
+  drawSteam(W*0.70, 355, t, 1.25, 0.62);
+  // Handwritten warm sticky note beside cup
+  ctx.save(); ctx.translate(W*0.86, 360); ctx.rotate(0.06);
+  ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4;
+  ctx.shadowColor = 'rgba(255,180,45,0.55)'; ctx.shadowBlur = 24;
+  ctx.beginPath(); ctx.roundRect(-125, -82, 250, 164, 14); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.font = `900 44px Consolas, ${SANS}`; ctx.fillStyle = '#92400e'; ctx.textAlign = 'center'; ctx.fillText('¥18', 0, -28);
+  ctx.font = `800 26px ${SANS}`; ctx.fillStyle = '#78350f'; ctx.fillText('少冰 · 三分糖', 0, 18);
+  ctx.font = `700 22px ${SANS}`; ctx.fillStyle = '#b45309'; ctx.fillText('路过顺手给你带的', 0, 54);
+  ctx.restore();
+
+  drawAnamorphicFlare(W*0.70, 500, 1300, 0.48, 'gold');
+  drawHeroText('贵的不稀罕，上心才无价', W/2, 935, 92, 'gold', clamp(p * 4));
+}
+
+// ============================================================================
+// NO-NUMBER 3D PRISM GALLERY & HERO CARD
+// ============================================================================
+function drawLuxuryPrismGalleryNoNum(p, laws, heroIdx = 2) {
   ctx.fillStyle = '#030408'; ctx.fillRect(0, 0, W, H);
   drawCinemaBacklight(W*0.56, H*0.52, 760, 'rgba(245,165,45,0.22)', 'rgba(30,64,130,0.12)');
   drawDust(p * 3, 'gold', 0.9, 0.50);
   ctx.save(); ctx.font = `700 30px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(235,205,140,0.88)';
-  ctx.fillText(`人性定律  ◆  棱镜档案 · ${archiveNo}`, W/2, 74); ctx.restore();
+  ctx.fillText('人性定律  ◆  棱镜档案', W/2, 74); ctx.restore();
   if (IMG_PRISM) {
     const sc = 410 / IMG_PRISM.height, dw = IMG_PRISM.width * sc;
     ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.88;
     ctx.drawImage(IMG_PRISM, W*0.13 - dw/2, H*0.54 - 205, dw, 410); ctx.restore();
-    ctx.save(); ctx.globalCompositeOperation = 'screen';
-    const mg = ctx.createLinearGradient(W*0.18, H*0.54, W*0.65, H*0.52);
-    mg.addColorStop(0, 'rgba(125,211,252,0.22)'); mg.addColorStop(0.45, 'rgba(255,212,102,0.16)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = mg; ctx.beginPath(); ctx.moveTo(W*0.17, H*0.51); ctx.lineTo(W*0.68, H*0.24); ctx.lineTo(W*0.68, H*0.82); ctx.lineTo(W*0.17, H*0.57); ctx.closePath(); ctx.fill(); ctx.restore();
   }
   const drawOrder = [0, 4, 1, 3, 2];
   for (const i of drawOrder) {
     const lp = snap((p - Math.abs(i - heroIdx) * 0.06) * 3.0);
     const off = i - heroIdx, isH = (i === heroIdx);
-    const tx = W*0.57 + off * 255, ty = H*0.53 + Math.abs(off) * 32 - (isH ? 18 : 0);
-    const x = lerp(W*0.25, tx, lp), y = lerp(H*0.55, ty, lp);
+    const x = lerp(W*0.25, W*0.57 + off * 255, lp), y = lerp(H*0.55, H*0.53 + Math.abs(off) * 32 - (isH ? 18 : 0), lp);
     const sc = (isH ? 1.16 : (Math.abs(off) === 1 ? 0.90 : 0.74)) * lerp(0.5, 1, lp);
-    const rot = off * 0.048, alpha = isH ? 1 : (Math.abs(off) === 1 ? 0.52 : 0.28);
-    ctx.save(); ctx.globalAlpha = clamp(alpha * lp); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
-    const cg = ctx.createLinearGradient(-115, -180, 115, 180);
-    if (isH) { cg.addColorStop(0, 'rgba(42,26,9,0.96)'); cg.addColorStop(0.55, 'rgba(18,12,6,0.96)'); cg.addColorStop(1, 'rgba(34,20,7,0.96)'); }
-    else { cg.addColorStop(0, 'rgba(14,22,38,0.88)'); cg.addColorStop(1, 'rgba(6,10,20,0.90)'); }
-    ctx.fillStyle = cg;
+    ctx.save(); ctx.globalAlpha = clamp((isH ? 1 : (Math.abs(off) === 1 ? 0.52 : 0.28)) * lp);
+    ctx.translate(x, y); ctx.rotate(off * 0.048); ctx.scale(sc, sc);
+    ctx.fillStyle = isH ? 'rgba(36,22,8,0.96)' : 'rgba(12,20,36,0.88)';
     if (isH) { ctx.shadowColor = 'rgba(255,180,45,0.75)'; ctx.shadowBlur = 46; }
     ctx.beginPath(); ctx.roundRect(-115, -180, 230, 360, 18); ctx.fill(); ctx.shadowBlur = 0;
     ctx.strokeStyle = isH ? '#ffd166' : 'rgba(148,185,245,0.28)'; ctx.lineWidth = isH ? 3.5 : 1.5; ctx.stroke();
-    if (isH) { ctx.strokeStyle = 'rgba(255,245,210,0.24)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(-105, -170, 210, 340, 12); ctx.stroke(); }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `900 ${isH ? 46 : 38}px ${SERIF}`; ctx.fillStyle = isH ? '#fff7dc' : '#cbd5e1';
-    const w = laws[i];
-    if (w.length <= 3) ctx.fillText(w, 0, -4);
-    else { ctx.fillText(w.slice(0, 2), 0, -28); ctx.fillText(w.slice(2), 0, 28); }
-    if (isH) {
-      ctx.fillStyle = '#fbbf24'; ctx.fillRect(-36, 94, 72, 3);
-      ctx.font = `700 15px ${SANS}`; ctx.fillStyle = 'rgba(255,222,140,0.88)';
-      ctx.fillText(`ARCHIVE ${archiveNo}`, 0, 124);
-    }
+    const w = laws[i]; ctx.fillText(w.slice(0, 2), 0, -28); ctx.fillText(w.slice(2), 0, 28);
+    if (isH) { ctx.fillStyle = '#fbbf24'; ctx.fillRect(-36, 94, 72, 3); }
     ctx.restore();
   }
 }
 
-function drawLuxuryHeroReveal(p, t, lawCn, lawEn, archiveNo) {
+function drawLuxuryHeroRevealNoNum(p, t, lawCn, lawEn) {
   ctx.fillStyle = '#070403'; ctx.fillRect(0, 0, W, H);
   drawCinemaBacklight(W/2, H*0.52, 820, 'rgba(255,175,45,0.44)', 'rgba(125,55,10,0.18)');
   drawDust(t, 'gold', 1.6, 0.72);
@@ -308,15 +658,11 @@ function drawLuxuryHeroReveal(p, t, lawCn, lawEn, archiveNo) {
   const sl = snap(p * 3.0);
   ctx.save(); ctx.translate(W/2, H*0.52); ctx.rotate(lerp(-0.10, -0.025, sl));
   const sc = lerp(0.70, 1.08 + p*0.09, sl); ctx.scale(sc, sc);
-  const cg = ctx.createLinearGradient(-200, -280, 200, 280);
-  cg.addColorStop(0, '#2a1a08'); cg.addColorStop(0.45, '#120b05'); cg.addColorStop(1, '#241506');
-  ctx.fillStyle = cg; ctx.shadowColor = 'rgba(255,165,30,0.68)'; ctx.shadowBlur = 72;
+  ctx.fillStyle = '#180f06'; ctx.shadowColor = 'rgba(255,165,30,0.68)'; ctx.shadowBlur = 72;
   ctx.beginPath(); ctx.roundRect(-200, -280, 400, 560, 22); ctx.fill(); ctx.shadowBlur = 0;
   ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4; ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,244,210,0.32)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.roundRect(-186, -266, 372, 532, 15); ctx.stroke();
   ctx.font = `700 18px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,220,145,0.75)';
-  ctx.fillText(`HUMAN NATURE ARCHIVE · ${archiveNo}`, 0, -212);
+  ctx.fillText('HUMAN NATURE ARCHIVE', 0, -212);
   drawHeroText(lawCn.slice(0, 2), 0, -68, 108, 'gold');
   drawHeroText(lawCn.slice(2), 0, 58, 108, 'gold');
   ctx.fillStyle = '#fbbf24'; ctx.fillRect(-56, 150, 112, 3);
@@ -333,61 +679,49 @@ window.renderEp08Frame = function(fIdx) {
   ctx.save();
   ctx.translate(W/2 + imp.rx, H/2 + imp.ry); ctx.scale(1 + imp.zoom, 1 + imp.zoom); ctx.translate(-W/2, -H/2);
 
-  if (t < 1.976) {
-    // S01 (0.000 -> 1.976s): INSTANT VISUAL PRICE SHOCK! ¥520 Cold Transfer vs ¥18 Hot Chestnuts!
-    drawBg('split'); drawWetFloor(835, 'rgba(255,190,70,0.28)');
-    ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W/2, 85); ctx.lineTo(W/2, 835); ctx.stroke();
-    drawProp(PROP_CARD, W*0.25, 515, 480, 'rgba(56,189,248,0.45)', -0.05);
-    drawPriceTag(W*0.25, 225, '¥520', '随手转账', 'cold', -0.04, 1.08);
-    drawProp(PROP_CHESTNUT, W*0.75, 515, 520, 'rgba(255,190,65,0.68)', 0.03);
-    drawPriceTag(W*0.75, 225, '¥18', '深夜顺路带', 'gold', 0.04, 1.14);
-    drawDust(t, 'gold', 1.4, 0.65);
-    drawShortSub('花520，竟输给了18块？', true);
-  } else if (t < 3.672) {
-    // S02 (1.976 -> 3.672s): Same-Camera Warm Flip! ¥18 Chestnut Bag Towering Over ¥520 Card!
-    drawBg('warm'); drawWetFloor(835, 'rgba(255,190,70,0.40)');
-    drawProp(PROP_CARD, W*0.24, 620, 320, 'rgba(56,189,248,0.32)', -0.08, 0.72);
-    drawPriceTag(W*0.24, 415, '¥520', '十秒就忘', 'cold', -0.06, 0.86);
-    drawProp(PROP_CHESTNUT, W*0.66, 460, 680, 'rgba(255,195,70,0.82)');
-    drawPriceTag(W*0.66, 175, '¥18', '记一辈子', 'gold', 0.03, 1.24);
-    drawShortSub('花得更少，却更让人心动', true);
+  if (t < 3.672) {
+    // ========================================================================
+    // ACT 1 (0.000 -> 3.672s, 3.67s): MIDNIGHT DUAL-PHONE REAL-LIFE HOOK!
+    // Left: Cold WeChat ¥520 Transfer vs Right: Warm iPhone Notes《关于她的小事》!
+    // ========================================================================
+    const phase2 = t >= 1.976;
+    drawBg(phase2 ? 'warm' : 'split'); drawWetFloor(865, 'rgba(255,190,70,0.28)');
+    drawWechatTransferPhone(W*0.28, 465, 420, 680, -0.04, phase2 ? 0.55 : 1.0, true, phase2 ? 0.4 : 0);
+    drawPhoneMemoChecklist(W*0.72, 465, 440, 690, phase2 ? 4 : 2, t, 0.03, 1.0);
+    drawHeroText('VS', W/2, 465, 86, 'gold');
+    drawShortSub(phase2 ? '花得更少，却更让人记一辈子' : '为什么520转账，竟输给了18块？', true);
+
   } else if (t < 5.737) {
-    drawLuxuryPrismGallery((t - 3.672) / (5.737 - 3.672), ['诱饵逼选', '冷战税', '上心偏爱', '间歇喂糖', '反向破局'], 2, '09');
+    drawLuxuryPrismGalleryNoNum((t - 3.672) / (5.737 - 3.672), ['诱饵逼选', '冷战税', '上心偏爱', '间歇喂糖', '反向破局'], 2);
   } else if (t < 7.283) {
-    drawLuxuryHeroReveal((t - 5.737) / (7.283 - 5.737), t, '上心偏爱', 'MENTAL ACCOUNTING', '09');
-  } else if (t < 9.369) {
-    // S05 (7.283 -> 9.369s): Nobel Prize Richard Thaler Mental Accounting Visual!
-    const p = (t - 7.283) / (9.369 - 7.283), step2 = t >= 8.860;
-    drawBg('cold'); drawWetFloor(835, 'rgba(56,189,248,0.28)');
-    ctx.font = `600 22px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(215,226,245,0.78)';
-    ctx.fillText('Richard Thaler (Nobel Prize) · Mental Accounting & Attention Scarcity', W/2, 38);
-    drawProp(PROP_CARD, W*0.30, 500, 440, 'rgba(56,189,248,0.45)');
-    drawHeroText('钱包账户', W*0.30, 210, 66, 'cold', snap(p*2.5));
-    if (step2) {
-      drawProp(PROP_LOCKET, W*0.70, 500, 500, 'rgba(255,205,85,0.75)');
-      drawHeroText('偏爱账户', W*0.70, 210, 74, 'gold', snap((t - 8.860)*5));
-    }
-    drawShortSub('诺奖心理账户：大脑记两本账');
-  } else if (t < 10.636) {
-    // S06 (9.369 -> 10.636s): Effort vs Money Bar Contrast (Zero Wordy Text!)
-    const p = (t - 9.369) / (10.636 - 9.369);
-    drawBg('cold'); drawWetFloor(835, 'rgba(56,189,248,0.32)');
-    const w1 = lerp(120, 420, snap(p*2.6)), w2 = lerp(120, 1280, snap(p*2.6));
-    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(260, 260, w1, 130, 16); ctx.fill();
-    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(260, 480, w2, 145, 16); ctx.fill();
-    ctx.font = `900 44px ${SANS}`; ctx.textAlign = 'left'; ctx.fillStyle = '#bae6fd'; ctx.fillText('随手转账 · 耗时 3 秒', 290, 340);
-    ctx.fillStyle = '#fffbeb'; ctx.fillText('记住你三个月前的话 · 满格偏爱', 290, 568);
-    drawShortSub('钱能买来敷衍，买不来惦记');
+    drawLuxuryHeroRevealNoNum((t - 5.737) / (7.283 - 5.737), t, '上心偏爱', 'MENTAL ACCOUNTING');
+
   } else if (t < 12.691) {
-    // S07 (10.636s VIOLIN STAB!): Cold Red-Packet Slamming with Red/Blue Flare!
-    const p = (t - 10.636) / (12.691 - 10.636), sl = snap(p * 4.5);
-    drawBg('cold'); drawWetFloor(810, 'rgba(56,189,248,0.42)');
-    drawProp(PROP_CARD, W/2, lerp(160, 445, sl), 540, 'rgba(56,189,248,0.68)');
-    drawAnamorphicFlare(W/2, 600, 1500, (1 - p) * 0.95, 'cold');
-    drawHeroText('¥520 · 群发感', W/2, 690, 96, 'cold', sl);
-    drawShortSub('最冷的礼物：连挑都懒得挑');
+    // ========================================================================
+    // MECHANIC 2 (7.283 -> 12.691s, FULL 5.41s): BRASS MECHANICAL BALANCE SCALE!
+    //   7.283 -> 10.636s (3.35s): Heavy stack of ¥520 cards slams left pan down (+16°)
+    //   10.636 -> 12.691s (2.06s, VIOLIN STAB!): ¥18 warm cup drops on right pan ->
+    //     scale violently flips (-20°) and CATAPULTS ALL ¥520 CARDS FLYING & SHATTERING!
+    // ========================================================================
+    const flipped = t >= 10.636;
+    const fp = flipped ? clamp((t - 10.636) / 0.55) : 0;
+    const cardsIn = t < 8.860 ? 3 : 5;
+    // Canvas y points DOWN: negative angle tips LEFT pan DOWN (heavy ¥520); positive angle slams RIGHT pan DOWN (heavy ¥18 launches ¥520 UP!)
+    const tilt = flipped ? lerp(-16, 18, snap(fp)) : lerp(-4, -16, ease3((t - 7.283) / 1.8));
+    drawBg(flipped ? 'warm' : 'cold'); drawWetFloor(845, flipped ? 'rgba(255,195,70,0.42)' : 'rgba(56,189,248,0.28)');
+    ctx.font = `600 22px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(215,226,245,0.78)';
+    ctx.fillText('Richard Thaler (Nobel Prize) · Mental Accounting · 大脑把「钱包」与「偏爱」分开记账', W/2, 42);
+    drawMechanicalBalanceScale(W/2, 575, tilt, cardsIn, flipped, flipped ? (t - 10.636)/1.35 : 0, t);
+    if (flipped) {
+      drawAnamorphicFlare(W/2 + 320, 560, 1500, Math.max(0.25, 1 - fp*0.5), 'gold');
+      drawHeroText('十八块，反向碾压', W/2, 132, 92, 'gold', snap(fp));
+    } else {
+      drawHeroText('诺奖心理账户', W/2, 132, 86, 'cold');
+    }
+    drawShortSub(flipped ? '走心的18块，直接弹飞敷衍的520' : '大脑里「钱包」和「偏爱」分开算账', flipped);
+
   } else if (t < 14.84) {
-    // S08 (12.691 -> 14.84s): 3-Step Zoom Out! 1 -> 9 -> 49 IDENTICAL COLD ¥520 CARDS (Ten-Month Archive Watch-Wall Move!)
+    // 3-Step Pre-Drop Escalation: 1 -> 9 -> 49 identical cold robotic ¥520 transfers!
     const cnt = t < 13.918 ? 1 : (t < 14.367 ? 3 : 7);
     const sc = cnt === 1 ? 1.55 : (cnt === 3 ? 0.92 : 0.62);
     drawBg('cold');
@@ -396,207 +730,159 @@ window.renderEp08Frame = function(fIdx) {
     for (let r = -half; r <= half; r++) {
       for (let c = -half; c <= half; c++) {
         const x = c * 290, y = r * 175;
-        ctx.fillStyle = 'rgba(12,24,48,0.92)'; ctx.strokeStyle = 'rgba(96,165,250,0.48)'; ctx.lineWidth = 3;
+        ctx.fillStyle = 'rgba(14,24,46,0.92)'; ctx.strokeStyle = 'rgba(96,165,250,0.48)'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.roundRect(x - 122, y - 68, 244, 136, 14); ctx.fill(); ctx.stroke();
-        ctx.font = `900 44px Consolas, ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#93c5fd';
-        ctx.fillText('¥520', x, y + 6);
-        ctx.font = `700 18px ${SANS}`; ctx.fillStyle = '#64748b'; ctx.fillText('转账已收款', x, y + 42);
+        ctx.font = `900 44px Consolas, ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#93c5fd'; ctx.fillText('¥520', x, y + 6);
+        ctx.font = `700 18px ${SANS}`; ctx.fillStyle = '#64748b'; ctx.fillText('群发转账 · 耗时3秒', x, y + 42);
       }
     }
     ctx.restore();
-    drawShortSub('满屏转账，毫无记忆点', true);
-  } else if (t < 16.443) {
-    // ★★ DROP 1 RAPID 3-HIT BURST (14.976 / 15.215★★★ / 15.525s)!
-    drawBg('cold'); drawWetFloor(800, 'rgba(56,189,248,0.42)');
-    drawCinemaBacklight(W/2, H*0.46, 860, 'rgba(56,189,248,0.42)', 'rgba(15,35,85,0.22)');
-    if (t < 15.215) {
-      drawHeroText('花得贵', W/2, H*0.46, 160, 'cold');
-    } else if (t < 15.525) {
-      drawAnamorphicFlare(W/2, H*0.46, 1680, 0.96, 'cold');
-      drawHeroText('花得贵，不等于上心', W/2, H*0.46, 148, 'cold');
-    } else {
-      const p = (t - 15.525) / (16.443 - 15.525);
-      drawAnamorphicFlare(W/2, H*0.46, 1860, 1 - p*0.42, 'cold');
-      drawHeroText('花得贵，不等于上心', W/2, H*0.46, 178 + p*16, 'cold');
-    }
-    drawDust(t, 'cold', 3.0, 0.88);
-  } else if (t < 19.146) {
-    // ★★ S10 6-HIT MULTI-SLAM (16.443 / 16.782 / 17.021 / 17.331 / 18.618 / 18.867★★)!
-    drawBg('warm'); drawWetFloor(825, 'rgba(255,165,40,0.46)');
-    drawCinemaBacklight(W/2, H*0.48, 960, 'rgba(255,195,65,0.56)', 'rgba(145,55,10,0.30)');
-    const propSz = t < 16.782 ? 560 : (t < 17.021 ? 640 : (t < 17.331 ? 700 : (t < 18.618 ? 760 : (t < 18.867 ? 830 : 910))));
-    drawProp(PROP_CHESTNUT, W/2, H*0.48, propSz, 'rgba(255,195,65,0.85)');
-    drawAnamorphicFlare(W/2, H*0.48, 1780, 0.56 + imp.flare * 0.44, 'gold');
+    drawShortSub('满屏转账，却毫无记忆点', true);
 
-    if (t >= 16.782 && t < 17.021) {
-      drawHeroText('被记住', W/2, H*0.23, 142, 'gold');
-    } else if (t >= 17.021) {
-      const topSz = t >= 18.867 ? 156 : (t >= 18.618 ? 144 : 136);
-      drawHeroText('被放进心里的偏爱', W/2, H*0.22, topSz, 'gold');
-    }
-    if (t >= 17.331) {
-      const botSz = t >= 18.867 ? 178 : (t >= 18.618 ? 162 : 148);
-      drawHeroText('十八块也能封神', W/2, H*0.75, botSz, 'gold');
-      drawFirework(W/2, H*0.48, clamp((t - 17.331)/1.4), 115, 1733);
-    }
-    if (t >= 18.867) drawFirework(W/2, H*0.48, clamp((t - 18.867)/0.5), 82, 1886);
-    drawDust(t, 'gold', 3.2, 0.90);
-  } else if (t < 20.962) {
-    // S11 (19.146 -> 20.962s): Real-Life Analogy 1!
-    drawBg('split'); drawWetFloor(835, 'rgba(255,150,60,0.28)');
-    ctx.strokeStyle = 'rgba(255,255,255,0.30)'; ctx.lineWidth = 4; ctx.setLineDash([14, 14]);
-    ctx.beginPath(); ctx.moveTo(W/2, 85); ctx.lineTo(W/2, 835); ctx.stroke(); ctx.setLineDash([]);
-    drawPriceTag(W*0.25, 220, '¥520', '复制粘贴红包', 'cold', -0.03, 1.04);
-    drawProp(PROP_CARD, W*0.25, 560, 420, 'rgba(56,189,248,0.45)');
-    if (t >= 20.054) {
-      drawPriceTag(W*0.75, 220, '¥18', '记得你喝热美式', 'gold', 0.03, 1.12);
-      drawProp(PROP_CHESTNUT, W*0.75, 560, t >= 20.493 ? 490 : 440, 'rgba(255,195,65,0.75)');
-    }
-    drawShortSub('一个打发任务，一个把你放心里');
-  } else if (t < 22.788) {
-    // S12 (20.962 -> 22.788s): Everyday Memorable Moments Wall (Triggers Comment Sharing!)
-    const p = (t - 20.962) / (22.788 - 20.962), zOut = snap(p * 3.0);
-    const pulse = t >= 22.509 ? 1.06 : (t >= 22.269 ? 0.96 : lerp(2.2, 0.88, zOut));
-    drawBg('warm');
-    const tags = ['不吃香菜','少冰三分糖','胃疼备热粥','降温多带衣','顺路买热咖','记得你怕黑','剥好一整盘虾','留最甜那口'];
-    ctx.save(); ctx.translate(W/2, H*0.48); ctx.rotate(lerp(0, -0.10, zOut)); ctx.scale(pulse, pulse);
-    for (let r = 0; r < 5; r++) {
-      for (let c = 0; c < 5; c++) {
-        const x = (c - 2) * 340, y = (r - 2) * 165, hero = (r === 2 && c === 2);
-        ctx.fillStyle = hero ? '#542606' : 'rgba(28,16,8,0.86)';
-        ctx.strokeStyle = hero ? '#ffd166' : 'rgba(255,205,95,0.35)'; ctx.lineWidth = hero ? 5 : 2;
-        ctx.beginPath(); ctx.roundRect(x - 148, y - 62, 296, 124, 14); ctx.fill(); ctx.stroke();
-        ctx.font = `900 ${hero?38:30}px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = hero ? '#fffbeb' : '#fde68a';
-        ctx.fillText(hero ? '全 都 记 得' : tags[(r*5+c)%tags.length], x, y + 10);
-      }
-    }
-    ctx.restore();
-    drawShortSub('你随口说的小事，他全记着', true);
-  } else if (t < 24.604) {
-    // S13 (22.788 -> 24.604s): 4-Hit Breakthrough -> 24.315s★★ "注意力 = 最高级奢侈品"!
-    const boom = t >= 24.315;
-    const bp = boom ? snap((t - 24.315) * 4.5) : 0;
-    drawBg(boom ? 'warm' : 'cold'); drawWetFloor(835, boom ? 'rgba(255,195,75,0.44)' : 'rgba(56,189,248,0.32)');
-    drawProp(PROP_LOCKET, W/2, H*0.48, boom ? lerp(520, 700, bp) : 520, boom ? 'rgba(255,205,85,0.82)' : 'rgba(56,189,248,0.42)');
-    if (boom) {
-      drawAnamorphicFlare(W/2, H*0.46, 1850, 0.96, 'gold');
-      drawHeroText('上心，才是顶配', W/2, H*0.46, lerp(112, 156, bp), 'gold');
-      drawFirework(W/2, H*0.46, (t - 24.315)/0.35, 95, 2431);
+  } else if (t < 19.146) {
+    // ========================================================================
+    // DROP 1 (14.976 -> 19.146s, 4.17s CONTINUOUS 10-KICK BURST!):
+    //   14.976 -> 16.443s: 「花得贵，不等于上心」 3-kick surge
+    //   16.443 -> 19.146s (2.70s): Warm steaming cup + 「被放进心里的偏爱 · 十八块也能封神」
+    // ========================================================================
+    if (t < 16.443) {
+      drawBg('cold'); drawWetFloor(820, 'rgba(56,189,248,0.42)');
+      drawCinemaBacklight(W/2, H*0.46, 860, 'rgba(56,189,248,0.44)', 'rgba(15,35,85,0.22)');
+      const fsz = t >= 15.525 ? 166 : (t >= 15.215 ? 146 : 122);
+      drawAnamorphicFlare(W/2, H*0.46, 1820, 0.72 + imp.flare*0.28, 'cold');
+      drawHeroText('花得贵，不等于上心', W/2, H*0.46, fsz, 'cold');
+      drawDust(t, 'cold', 3.0, 0.85);
     } else {
-      drawHeroText(t >= 23.696 ? '钱买不到偏爱' : '金钱能复制', W/2, H*0.46, 108, 'cold');
+      drawBg('warm'); drawWetFloor(840, 'rgba(255,165,40,0.46)');
+      drawCinemaBacklight(W/2, H*0.50, 960, 'rgba(255,195,65,0.56)', 'rgba(145,55,10,0.30)');
+      const pSz = t >= 18.867 ? 740 : (t >= 17.331 ? 660 : 590);
+      drawProp(PROP_CHESTNUT, W/2, H*0.50, pSz, 'rgba(255,195,65,0.85)');
+      drawSteam(W/2, H*0.33, t, 1.25, 0.58);
+      drawAnamorphicFlare(W/2, H*0.50, 1800, 0.55 + imp.flare*0.45, 'gold');
+      drawHeroText('被放进心里的偏爱', W/2, H*0.20, t >= 18.867 ? 136 : 118, 'gold');
+      drawHeroText('十八块也能封神', W/2, H*0.79, t >= 18.867 ? 156 : 136, 'gold');
+      if (t >= 17.331) drawFirework(W/2, H*0.50, clamp((t - 17.331)/1.5), 108, 1733);
+      drawDust(t, 'gold', 3.2, 0.88);
     }
-    drawShortSub('钱人人都有，上心只给你');
-  } else if (t < 27.897) {
-    // S14 (24.604 -> 27.897s): Locked-Camera Reversal at 25.991s!
-    const rev = t >= 25.991, rp = rev ? (t - 25.991)/(27.897 - 25.991) : 0;
-    ctx.save();
-    ctx.translate(W/2, H/2); ctx.rotate(rev ? lerp(-0.07, 0, snap(rp*5)) : -0.07); ctx.translate(-W/2, -H/2);
-    drawBg(rev ? 'warm' : 'cold'); drawWetFloor(840, rev ? 'rgba(255,195,75,0.44)' : 'rgba(56,189,248,0.28)');
-    drawProp(rev ? PROP_CHESTNUT : PROP_CARD, W/2, 505, t >= 26.430 ? 680 : 590, rev ? 'rgba(255,205,85,0.82)' : 'rgba(56,189,248,0.45)');
-    drawHeroText(rev ? '「路过给你带热咖」' : '「转你520自己买」', W/2, 185, t >= 26.430 ? 86 : 78, rev ? 'gold' : 'cold');
-    ctx.restore();
-    if (rev) { drawAnamorphicFlare(W/2, 480, 1550, Math.max(0.25, 1 - rp), 'gold'); drawDust(t, 'gold', 2.4, 0.85); }
-    drawShortSub(rev ? '一句话，瞬间赢过千百块' : '转完账，连句走心话都没有', rev);
+
+  } else if (t < 24.604) {
+    // ========================================================================
+    // MECHANIC 1 FULL SHOWCASE (19.146 -> 24.604s, FULL 5.46s — REPLACES FIG-2 BROWN GRID!!):
+    // Left: Cold WeChat ¥520 Phone vs Right: Live iPhone Notes《关于她的小事》Checking Off 1->2->3->4->5!
+    // Every single kick ticks a new real-life detail in gold — crystal clear, zero dull text grid!
+    // ========================================================================
+    const checked = t < 20.054 ? 1 : (t < 20.962 ? 2 : (t < 22.269 ? 3 : (t < 22.788 ? 4 : 5)));
+    drawBg('split'); drawWetFloor(875, 'rgba(255,195,75,0.30)');
+    ctx.strokeStyle = 'rgba(255,215,120,0.28)'; ctx.lineWidth = 3; ctx.setLineDash([12, 12]);
+    ctx.beginPath(); ctx.moveTo(W*0.46, 80); ctx.lineTo(W*0.46, 875); ctx.stroke(); ctx.setLineDash([]);
+
+    // Left cold phone (smaller & cooler)
+    drawWechatTransferPhone(W*0.23, 470, 390, 660, -0.03, 0.82, true, 0.2);
+    // Right HERO warm iPhone Notes checklist (bigger & glowing!)
+    drawPhoneMemoChecklist(W*0.72, 470, 560, 740, checked, t, 0.015, 1.0);
+    if (checked === 5) {
+      drawAnamorphicFlare(W*0.72, 680, 1200, 0.75, 'gold');
+      drawFirework(W*0.72, 470, clamp((t - 22.788)/1.5), 85, 2278);
+    }
+    drawShortSub(checked >= 4 ? '你随口提过的小事，他全记在备忘录里' : '一个3秒打发任务，一个偷偷记满备忘录', checked >= 4);
+
   } else if (t < 30.082) {
-    // S15 (27.897s★★ -> 30.082s): Memory Locket Opening Golden Light!
-    const rp = (t - 27.897) / (30.082 - 27.897);
-    drawBg('warm'); drawCinemaBacklight(W/2, 500, 860, 'rgba(255,215,105,0.52)', 'rgba(140,65,12,0.18)');
-    drawWetFloor(835, 'rgba(255,205,90,0.42)');
-    drawProp(PROP_LOCKET, W/2, 460, lerp(540, 680, ease3(rp)), 'rgba(255,210,85,0.85)');
-    drawAnamorphicFlare(W/2, 480, 1700, Math.max(0.25, 1 - rp*0.6), 'gold');
-    drawFirework(W/2, 460, rp, 95, 2789);
-    drawDust(t, 'gold', 2.5, 0.88);
-    drawShortSub('细节里的偏爱，能暖一整年', true);
+    // ========================================================================
+    // MECHANIC 3 (24.604 -> 30.082s, FULL 5.48s — REPLACES FIG-3/4 SHORT FLASH!!):
+    // 365-DAY MECHANICAL FLIP-CALENDAR MEMORY-DECAY TIMELINE!
+    //   24.604 -> 25.991s: DAY 001 -> DAY 030
+    //   25.991 -> 27.328s: DAY 030 -> DAY 180
+    //   27.328 -> 30.082s (FULL 2.75s CLEAR HOLD!): DAY 365 -> 「上心，才是顶配」!
+    // ========================================================================
+    let dayNum = 1, decayP = 0.12, peak365 = false;
+    if (t < 25.991) {
+      const p = (t - 24.604) / (25.991 - 24.604);
+      dayNum = Math.round(lerp(1, 30, ease3(p))); decayP = lerp(0.10, 0.38, ease3(p));
+    } else if (t < 27.328) {
+      const p = (t - 25.991) / (27.328 - 25.991);
+      dayNum = Math.round(lerp(30, 180, ease3(p))); decayP = lerp(0.38, 0.72, ease3(p));
+    } else {
+      const p = clamp((t - 27.328) / 0.55);
+      dayNum = Math.round(lerp(180, 365, ease3(p))); decayP = lerp(0.72, 1.0, ease3(p));
+      peak365 = true;
+    }
+    drawMemoryDecayTimeline(t, dayNum, decayP, peak365);
+    drawShortSub(peak365 ? '钱人人都能花，被记一年的上心才是顶配' : '一年之后，你只记得那个记住你喜好的人', peak365);
+
   } else if (t < 33.04) {
-    // S16 (30.082 -> 33.04s): 4-Hit Escalation -> 120ms Blackout!
-    if (t < 30.970) {
-      drawBg('warm'); drawWetFloor(840, 'rgba(255,190,75,0.38)');
-      drawProp(PROP_CHESTNUT, W/2, 460, 620, 'rgba(255,205,85,0.78)');
-    } else if (t < 31.888) {
-      drawBg('warm');
-      const sz = t >= 31.369 ? 188 : 152;
-      drawAnamorphicFlare(W/2, H*0.46, 1760, 0.88, 'gold');
-      drawHeroText('被记住', W/2, H*0.46, sz, 'gold');
+    // ========================================================================
+    // PRE-CLIMAX BUILDUP (30.082 -> 33.04s -> 120ms BLACKOUT): Warm steaming cup -> converge
+    // ========================================================================
+    if (t < 31.888) {
+      drawBg('warm'); drawWetFloor(845, 'rgba(255,190,75,0.40)');
+      drawProp(PROP_CHESTNUT, W/2, 540, t >= 31.369 ? 690 : 620, 'rgba(255,205,85,0.82)');
+      drawSteam(W/2, 360, t, 1.2, 0.60);
+      drawAnamorphicFlare(W/2, H*0.48, 1760, t >= 30.970 ? 0.80 : 0.45, 'gold');
+      drawHeroText('被记住', W/2, 200, t >= 31.369 ? 168 : 134, 'gold');
     } else {
       const p = (t - 31.888) / (33.04 - 31.888);
       ctx.fillStyle = '#050408'; ctx.fillRect(0, 0, W, H);
       drawCinemaBacklight(W/2, H/2, lerp(260, 940, ease3(p)), 'rgba(255,220,120,0.68)', 'rgba(245,140,25,0.18)');
       drawAnamorphicFlare(W/2, H/2, lerp(420, 1920, p), p, 'gold');
     }
-    drawShortSub('因为所有真心，都藏在这里：');
-  } else if (t < 36.886) {
-    // ★★ CLIMAX DROP 2 — 7-HIT EXPLOSIVE ESCALATION ("真 走 心" Ten-Month Archive Firework Peak!)
-    drawBg('warm');
-    drawCinemaBacklight(W/2, H*0.56, 1100, '#fffdf2', 'rgba(245,140,25,0.58)');
-    drawWetFloor(835, 'rgba(255,205,95,0.52)');
-    drawAnamorphicFlare(W/2, H*0.50, 1920, 0.65 + imp.flare * 0.35, 'gold');
-    drawActor(W*0.44, 855, 365, '#fff7d6', 'open_arms', false, t);
-    drawActor(W*0.56, 855, 365, '#ffd166', 'open_arms', true, t);
+    drawShortSub('因为所有真心，都藏在细节里');
 
-    if (t < 33.424) {
-      drawHeroText('真', W/2, H*0.34, 175, 'gold');
-    } else if (t < 34.611) {
-      const sz = t >= 33.693 ? 195 : 168;
-      drawHeroText('真 上 心', W/2, H*0.34, sz, 'gold');
-      drawFirework(W/2, H*0.34, clamp((t - 33.424)/1.1), 115, 3342);
+  } else if (t < 36.886) {
+    // ========================================================================
+    // CLIMAX DROP 2 (33.185 -> 36.886s, 3.70s 7-KICK FIREWORK PEAK!)
+    // ========================================================================
+    drawBg('warm'); drawCinemaBacklight(W/2, H*0.54, 1100, '#fffdf2', 'rgba(245,140,25,0.58)');
+    drawWetFloor(840, 'rgba(255,205,95,0.52)');
+    drawAnamorphicFlare(W/2, H*0.50, 1920, 0.62 + imp.flare*0.38, 'gold');
+    drawProp(PROP_CHESTNUT, W/2, 650, 560, 'rgba(255,205,85,0.72)');
+    drawSteam(W/2, 480, t, 1.15, 0.55);
+
+    if (t < 34.611) {
+      drawHeroText('真 上 心', W/2, H*0.30, t >= 33.693 ? 186 : 158, 'gold');
+      drawFirework(W/2, H*0.34, clamp((t - 33.185)/1.3), 115, 3318);
     } else {
-      const botSz = t >= 35.509 ? 198 : (t >= 35.180 ? 182 : (t >= 34.951 ? 164 : 146));
-      drawHeroText('真 上 心', W/2, H*0.20, 96, 'gold', 0.65);
-      drawHeroText('十八块也能封神', W/2, H*0.42, botSz, 'gold');
-      drawFirework(W/2, H*0.42, clamp((t - 35.180)/1.4), 140, 3518);
+      const botSz = t >= 35.509 ? 172 : (t >= 35.180 ? 156 : 138);
+      drawHeroText('真 上 心', W/2, H*0.18, 92, 'gold', 0.68);
+      drawHeroText('十八块也能封神', W/2, H*0.38, botSz, 'gold');
+      drawFirework(W/2, H*0.40, clamp((t - 35.180)/1.5), 135, 3518);
     }
-    drawDust(t, 'gold', 3.8, 0.95);
-  } else if (t < 40.448) {
-    // S18 (36.886 -> 40.448s): Spotlight Analogy Pair!
-    drawBg('warm');
-    ctx.strokeStyle = 'rgba(255,215,110,0.48)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W/2, 90); ctx.lineTo(W/2, 850); ctx.stroke();
-    drawPriceTag(W*0.25, 200, '¥520', '随手打发 · 冰冷', 'cold', 0, 1.05);
-    drawProp(PROP_CARD, W*0.25, 560, 400, 'rgba(56,189,248,0.42)');
-    if (t >= 37.335) {
-      drawPriceTag(W*0.75, 200, '¥18', '放进心里 · 滚烫', 'gold', 0, 1.15);
-      drawProp(PROP_CHESTNUT, W*0.75, 550, 500, 'rgba(255,205,85,0.85)');
-    }
-    drawDust(t, 'gold', 1.8, 0.74);
-    drawShortSub('同样是花钱，分量天壤之别', true);
+    drawDust(t, 'gold', 3.6, 0.92);
+
   } else if (t < 43.25) {
-    // S19 (40.448 -> 43.25s): LEFT 3-HAMMER + RIGHT 3-HAMMER!
-    const rightOn = t >= 41.885;
-    const ls = t >= 40.678 ? 1.08 : 0.94;
-    const rs = t >= 42.813 ? 1.14 : (t >= 42.454 ? 1.05 : 0.92);
-    drawBg('split'); drawWetFloor(825, 'rgba(255,195,85,0.28)');
-    ctx.save(); ctx.translate(W*0.26, 480); ctx.scale(ls, ls); ctx.translate(-W*0.26, -480);
-    drawProp(PROP_CARD, W*0.26, 540, 440, 'rgba(56,189,248,0.48)', -0.05);
-    drawHeroText('敷衍的贵', W*0.26, 185, 76, 'cold'); ctx.restore();
-    if (rightOn) {
-      ctx.save(); ctx.translate(W*0.74, 480); ctx.scale(rs, rs); ctx.translate(-W*0.74, -480);
-      drawProp(PROP_LOCKET, W*0.74, 540, 520, 'rgba(255,205,80,0.88)', 0);
-      drawHeroText('走心的暖', W*0.74, 185, 82, 'gold'); ctx.restore();
-      drawFirework(W*0.74, 480, clamp((t - 42.454)/0.8), 96, 4245);
-    }
-    drawShortSub(rightOn ? '敷衍的贵 · 走心的暖' : '敷衍的贵，转头就忘', rightOn);
+    // ========================================================================
+    // FINAL COMPARISON (36.886 -> 43.25s, FULL 6.36s):
+    // Left 3-Hammer: Cold Transfer Phone 「敷衍的贵」 vs Right 3-Hammer: Warm Memo + Cup 「走心的暖」
+    // ========================================================================
+    const rightHighlight = t >= 40.448;
+    const ls = (t >= 37.335 && !rightHighlight) ? 1.05 : 0.94;
+    const rs = t >= 42.454 ? 1.08 : (t >= 40.678 ? 1.03 : 0.96);
+    drawBg('split'); drawWetFloor(860, 'rgba(255,195,85,0.30)');
+    ctx.strokeStyle = 'rgba(255,215,110,0.40)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(W/2, 85); ctx.lineTo(W/2, 860); ctx.stroke();
+
+    ctx.save(); ctx.translate(W*0.26, 515); ctx.scale(ls, ls);
+    drawWechatTransferPhone(0, 20, 360, 580, -0.03, rightHighlight ? 0.58 : 1.0, true, rightHighlight ? 0.5 : 0);
+    drawHeroText('敷衍的贵', 0, -335, 76, 'cold'); ctx.restore();
+
+    ctx.save(); ctx.translate(W*0.74, 515); ctx.scale(rs, rs);
+    drawPhoneMemoChecklist(0, 20, 400, 600, 5, t, 0.02, 1.0);
+    drawHeroText('走心的暖', 0, -335, 84, 'gold'); ctx.restore();
+    if (t >= 42.454) drawFirework(W*0.74, 480, clamp((t - 42.454)/0.85), 95, 4245);
+    drawShortSub(rightHighlight ? '敷衍的贵转头就忘 · 走心的暖记一整年' : '同样是花钱，分量天壤之别', rightHighlight);
+
   } else {
-    // ★★ ROUTE A KNOCKOUT FINALE (43.25 -> 48.00s): ZERO DEFLATING ESSAY!
-    // Ten-Month Archive Signature Ultimate Side-by-Side Visual Freeze + 10-Char Iconic Punchline!
+    // ========================================================================
+    // MECHANIC 4 (43.25 -> 48.00s, FULL 4.75s): RAINY-NIGHT WARM STREETLAMP CINEMA FINALE!
+    // ========================================================================
     const p = (t - 43.25) / 4.75;
-    drawBg('split'); drawWetFloor(835, 'rgba(255,200,80,0.34)');
-    drawCinemaBacklight(W*0.74, 490, 680, 'rgba(255,210,95,0.58)', 'rgba(180,90,15,0.22)');
-    // Left tiny cold ¥520 vs Right towering radiant ¥18!
-    drawProp(PROP_CARD, W*0.24, 620, 320, 'rgba(56,189,248,0.32)', -0.06, 0.78);
-    drawPriceTag(W*0.24, 420, '¥520', '随手转账', 'cold', -0.04, 0.90);
-    const rSz = lerp(520, 610, ease3(p));
-    drawProp(PROP_CHESTNUT, W*0.75, 530, rSz, 'rgba(255,205,80,0.92)');
-    drawPriceTag(W*0.75, 225, '¥18', '你提过的小事', 'gold', 0.03, 1.18);
-    drawAnamorphicFlare(W*0.75, 520, 1250, 0.52, 'gold');
-    drawDust(t, 'gold', 1.2, 0.75);
-    // 10-Char Monumental Knockout Punchline (Instant Like/Share Trigger!)
-    drawHeroText('贵的不稀罕，上心才无价', W/2, 935, 92, 'gold', clamp(p * 5));
+    drawRainyWarmWindowScene(t, p);
     if (t > 47.65) { ctx.fillStyle = `rgba(0,0,0,${clamp((t-47.65)/0.35)})`; ctx.fillRect(0,0,W,H); }
   }
 
   ctx.restore();
   if (imp.flash > 0.01) { ctx.save(); ctx.globalAlpha = imp.flash; ctx.fillStyle = '#fff5dc'; ctx.fillRect(0,0,W,H); ctx.restore(); }
   const vig = ctx.createRadialGradient(W/2, H/2, W*0.36, W/2, H/2, W*0.64);
-  vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(0,0,0,0.48)');
+  vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(0,0,0,0.44)');
   ctx.fillStyle = vig; ctx.fillRect(0,0,W,H);
 };
 </script>

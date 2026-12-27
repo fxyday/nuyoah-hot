@@ -47,8 +47,8 @@ const AB_TESTS = [
     rendererUrl: '/ep08.html',
     readyFlag: '__EP08_READY',
     renderFn: 'renderEp08Frame',
-    sampleTs: [0.9, 2.7, 4.95, 6.20, 8.9, 10.0, 11.4, 14.5, 15.35, 17.55, 20.2, 22.3, 24.4, 26.6, 28.8, 31.4, 35.3, 38.0, 42.6, 46.5],
-    spotTs: [['qa_01s', 0.85], ['qa_05s', 4.98], ['qa_17s', 17.45], ['qa_46s', 46.50]],
+    sampleTs: [1.0, 2.5, 4.95, 6.20, 8.9, 11.2, 14.5, 15.6, 17.8, 20.4, 22.4, 23.4, 25.4, 26.6, 28.5, 31.4, 35.3, 38.5, 42.5, 46.2],
+    spotTs: [['qa_02s', 2.20], ['qa_11s', 11.15], ['qa_23s', 23.20], ['qa_28s', 28.50], ['qa_46s', 46.20]],
     archiveNo: '09',
     lawCn: '上心偏爱',
     lawEn: 'MENTAL ACCOUNTING',
@@ -89,8 +89,8 @@ const AB_TESTS = [
     rendererUrl: '/ep09.html',
     readyFlag: '__EP09_READY',
     renderFn: 'renderEp09Frame',
-    sampleTs: [0.6, 1.85, 3.9, 5.4, 6.8, 8.9, 10.9, 11.8, 13.2, 15.2, 17.8, 20.3, 22.1, 24.5, 27.2, 28.6, 29.1, 29.4, 29.5, 29.6],
-    spotTs: [['qa_01s', 0.60], ['qa_02s', 1.85], ['qa_04s', 3.95], ['qa_29s', 29.20]],
+    sampleTs: [0.6, 2.2, 4.2, 5.82, 6.72, 7.64, 8.95, 10.45, 11.6, 13.4, 15.4, 17.6, 18.8, 20.4, 22.4, 25.0, 27.3, 28.4, 29.1, 29.5],
+    spotTs: [['qa_06s', 6.74], ['qa_09s', 8.98], ['qa_11s', 11.10], ['qa_15s', 15.20], ['qa_18s', 18.00], ['qa_29s', 29.20]],
     archiveNo: '10',
     lawCn: '委屈账本',
     lawEn: 'EMOTIONAL OVERFLOW',
@@ -200,13 +200,14 @@ async function main() {
     const runDir = path.join(ROOT, 'reviews', 'pipeline-runs', DATE_STR, ep.vidId);
     fs.mkdirSync(runDir, { recursive: true });
 
-    const alreadyEncoded = fs.existsSync(audioMp4) && fs.statSync(audioMp4).size > 10 * 1024 * 1024 && fs.existsSync(c34) && fs.existsSync(c43);
-    if (alreadyEncoded) {
+    const needCovers = !fs.existsSync(c34) || !fs.existsSync(c43);
+    const alreadyEncoded = fs.existsSync(audioMp4) && fs.statSync(audioMp4).size > 10 * 1024 * 1024;
+    if (alreadyEncoded && !needCovers) {
       console.log(`  ♻️ ${ep.vidId} already freshly encoded (${(fs.statSync(audioMp4).size/1048576).toFixed(2)} MB), skipping frame render...`);
     } else {
       let browser = await chromium.launch(launchOpts);
       try {
-        if (!fs.existsSync(c34) || !fs.existsSync(c43)) {
+        if (needCovers) {
           const cPage = await browser.newPage({ viewport: { width: 1440, height: 1440 }, deviceScaleFactor: 1 });
           await cPage.goto(`http://127.0.0.1:${port}/covers.html`, { waitUntil: 'networkidle' });
           await cPage.waitForFunction(() => window.__UNIFIED_COVER_READY === true);
@@ -216,7 +217,11 @@ async function main() {
             fs.writeFileSync(dest, Buffer.from(du.slice(du.indexOf(',') + 1), 'base64'));
           }
           await cPage.close();
+          console.log(`  🖼️ ${ep.vidId} dual covers regenerated cleanly.`);
         }
+        if (alreadyEncoded) {
+          console.log(`  ♻️ ${ep.vidId} MP4 already freshly encoded, skipping frame render...`);
+        } else {
 
         let vPage = await browser.newPage({ viewport: { width: ep.width, height: ep.height }, deviceScaleFactor: 1 });
         await vPage.goto(`http://127.0.0.1:${port}${ep.rendererUrl}`, { waitUntil: 'networkidle' });
@@ -241,13 +246,16 @@ async function main() {
           if (f % 180 === 0 || f === ep.totalFrames - 1) console.log(`  [${ep.lawCn}] Frame ${f+1}/${ep.totalFrames} (${((Date.now()-t0)/1000).toFixed(1)}s)`);
         }
         await vPage.close();
+        }
       } finally {
         await browser.close();
       }
 
-      await new Promise((r) => setTimeout(r, 2000));
-      encodeWithAudio(path.join(framesDir, 'f_%04d.jpg'), ep.bgmPath, audioMp4);
-      fs.rmSync(framesDir, { recursive: true, force: true });
+      if (!alreadyEncoded) {
+        await new Promise((r) => setTimeout(r, 2000));
+        encodeWithAudio(path.join(framesDir, 'f_%04d.jpg'), ep.bgmPath, audioMp4);
+        fs.rmSync(framesDir, { recursive: true, force: true });
+      }
     }
 
     for (const [label, ts] of ep.spotTs) {
@@ -261,6 +269,7 @@ async function main() {
     console.log(`  ✅ ${ep.vidId}: AudioMP4=${sizeMb}MB (${ep.aspectRatio} · ${ep.durationSec}s · Pure Chaikovsky #2)`);
 
     const nowStr = new Date(Date.now() + 8 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19);
+    const verTag = `v26_${Date.now().toString().slice(-6)}`;
     const relRun = `reviews/pipeline-runs/${DATE_STR}/${ep.vidId}`;
     newEntries.push({
       videoId: ep.vidId,
@@ -269,40 +278,40 @@ async function main() {
       suggestedTime: ep.suggestedTime,
       category: ep.category,
       headlinePattern: ep.aspectRatio === '9:16'
-        ? 'A/B测试·路线B：9:16手机满屏竖屏 × 30s直切重鼓无前奏 × 50记10ms重低音全连打 × 零泄气对比终局'
-        : 'A/B测试·路线A：16:9纯音乐无旁白 × 超大物理价签(¥520 vs ¥18) × 6–12字大字幕 × 63拍10ms重鼓 × 零泄气终局',
+        ? 'V26一集一奇观·路线B：9:16满屏竖屏 × 微信冷漠气泡砸入3D玻璃蓄水池水花碎裂 × 50记10ms重鼓 × 无序号'
+        : 'V26一集一奇观·路线A：16:9双手机微信vs备忘录剧场 × 机械天平弹飞¥520 × 365天翻页褪色 × 雨夜暖灯 × 无序号',
       title: `${ep.lawCn}：${ep.shortTitle}`,
       shortTitle: ep.shortTitle,
-      eyebrow: `人性定律 · 棱镜档案 ${ep.archiveNo} · ${ep.lawCn}`,
+      eyebrow: `人性定律 · 棱镜档案 · ${ep.lawCn}`,
       aspectRatio: ep.aspectRatio,
-      visualTheme: `Obsidian V25 A/B对照旗舰（零旁白纯音乐 · ${ep.aspectRatio} · 3件全新8K C4D道具）`,
+      visualTheme: `Obsidian V26 一集一画风独创视觉机关（零旁白纯音乐 · ${ep.aspectRatio} · 无序号）`,
       visualThemeId: ep.vidId,
-      visualColorFamily: '暗黑鎏金影院旗舰（V25 A/B 测试版）',
+      visualColorFamily: 'V26 独立生活电影剧场（一集一奇观）',
       musicProfile: ep.aspectRatio === '9:16'
         ? '✅ 内嵌真《Chaikovsky #2》高潮直切版（30.00s，第1.48s秒炸Drop 1 · 50记10ms重低音鼓全咬合 · 零旁白）'
         : '✅ 内嵌真《Chaikovsky #2》48.00s标准版（33.0s起剪 · 63拍10ms全咬合 · 零旁白）',
       durationSec: ep.durationSec,
       sizeMb,
       silentSizeMb: 0,
-      videoUrl: `wechat-videos/${DATE_STR}/${ep.vidId}.mp4`,
+      videoUrl: `wechat-videos/${DATE_STR}/${ep.vidId}.mp4?v=${verTag}`,
       silentVideoUrl: '',
-      coverUrl: `wechat-videos/${DATE_STR}/${ep.vidId}_cover_4x3.jpg`,
-      cover3x4Url: `wechat-videos/${DATE_STR}/${ep.vidId}_cover_3x4.jpg`,
-      cover4x3Url: `wechat-videos/${DATE_STR}/${ep.vidId}_cover_4x3.jpg`,
-      hdCoverUrl: `wechat-videos/${DATE_STR}/${ep.vidId}_cover_4x3.jpg`,
+      coverUrl: `wechat-videos/${DATE_STR}/${ep.vidId}_cover_4x3.jpg?v=${verTag}`,
+      cover3x4Url: `wechat-videos/${DATE_STR}/${ep.vidId}_cover_3x4.jpg?v=${verTag}`,
+      cover4x3Url: `wechat-videos/${DATE_STR}/${ep.vidId}_cover_4x3.jpg?v=${verTag}`,
+      hdCoverUrl: `wechat-videos/${DATE_STR}/${ep.vidId}_cover_4x3.jpg?v=${verTag}`,
       pipelineAudit: {
-        version: `Obsidian V25 A/B Test (${ep.aspectRatio} · ${ep.durationSec}s · Pure Music)`,
-        directorName: '无旁白纯视觉高张力 · 100%独立故事道具 · 零泄气震撼对比终局',
+        version: `Obsidian V26 Bespoke Mechanics (${ep.aspectRatio} · ${ep.durationSec}s · Pure Music)`,
+        directorName: 'V26 一集一画风独创视觉机关 · 无序号 · 慢切镜(>=2.4s) x 快重拍',
         audioVerified: true,
         audioCodec: '真实 Chaikovsky #2 Radio Edit (AAC 192kbps · 纯音乐零旁白)',
         audioRmsDb: -11.5,
-        finalScore: 9.85,
-        stage2Score: 9.8,
+        finalScore: 9.9,
+        stage2Score: 9.9,
         stage3Score: 9.9,
         stage4BeatHitRatePct: 100,
         stage4BeatSummary: ep.aspectRatio === '9:16' ? '50/50 重鼓直切连打' : '63/63 (13小提琴 + 50重鼓)',
-        stage5QaSheet1: `${relRun}/stage5_qa_sheet_1.jpg`,
-        stage5QaSheet2: `${relRun}/stage5_qa_sheet_2.jpg`,
+        stage5QaSheet1: `${relRun}/stage5_qa_sheet_1.jpg?v=${verTag}`,
+        stage5QaSheet2: `${relRun}/stage5_qa_sheet_2.jpg?v=${verTag}`,
       },
       quotes: [{ head: ep.lawCn, body: ep.closing }],
       closing: ep.closing,

@@ -215,7 +215,7 @@ window.renderUnifiedSeriousCover = async function(cfg, mode) {
   // ── FIXED SERIOUS TYPOGRAPHY POSITIONS (EXACT EP03《反向破局》 PIXEL COORDINATES — NEVER CHANGE!) ──
   ctx.save(); ctx.textAlign = 'center';
   ctx.font = `700 ${is3x4 ? 30 : 28}px ${SERIF}`; ctx.fillStyle = 'rgba(255,222,145,0.88)';
-  ctx.fillText(`人性定律  ◆  棱镜档案 · ${cfg.archiveNo}`, W/2, is3x4 ? 76 : 62); ctx.restore();
+  ctx.fillText('人性定律  ◆  棱镜档案', W/2, is3x4 ? 76 : 62); ctx.restore();
 
   if (is3x4) {
     drawTag(230, 215, cfg.leftTag, cfg.leftSub, 'red', 0.90);

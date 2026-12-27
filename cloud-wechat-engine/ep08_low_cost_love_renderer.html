@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>CRAFT A/B Route A · EP08《低成本偏爱》 — Zero-Voiceover 16:9 48s Visual-Tag Analogy & Knockout Finale</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; background: #000; overflow: hidden; }
+  canvas { display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W = 1920, H = 1080, FPS = 30;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const SERIF = '"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif';
+const SANS  = '"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif';
+
+// EXACT 10ms-extracted attacks from chaikovsky_v22_33s_verified.mp3 (63 Beats!)
+const VIOLIN_HITS = [0.050, 1.976, 3.672, 4.959, 5.737, 7.283, 8.860, 9.369, 10.636, 12.691, 13.918, 14.367, 14.826];
+const EXACT_KICKS = [
+  { t: 14.976, p: 0.92 }, { t: 15.215, p: 1.40 }, { t: 15.525, p: 0.96 },
+  { t: 16.443, p: 1.04 }, { t: 16.782, p: 0.88 }, { t: 17.021, p: 0.96 }, { t: 17.331, p: 1.15 },
+  { t: 18.618, p: 0.86 }, { t: 18.867, p: 1.18 }, { t: 19.146, p: 0.92 },
+  { t: 20.054, p: 1.02 }, { t: 20.493, p: 0.86 }, { t: 20.733, p: 0.90 }, { t: 20.962, p: 1.14 },
+  { t: 22.269, p: 1.20 }, { t: 22.509, p: 1.22 }, { t: 22.788, p: 0.94 },
+  { t: 23.696, p: 0.96 }, { t: 24.055, p: 1.08 }, { t: 24.315, p: 1.28 }, { t: 24.604, p: 0.92 },
+  { t: 25.991, p: 0.94 }, { t: 26.430, p: 1.06 }, { t: 27.328, p: 0.96 }, { t: 27.897, p: 1.22 }, { t: 28.256, p: 0.92 },
+  { t: 29.573, p: 0.90 }, { t: 30.082, p: 1.20 }, { t: 30.970, p: 0.96 }, { t: 31.369, p: 1.02 }, { t: 31.888, p: 1.22 },
+  { t: 33.185, p: 1.06 }, { t: 33.424, p: 1.32 }, { t: 33.693, p: 1.25 },
+  { t: 34.611, p: 1.02 }, { t: 34.951, p: 0.88 }, { t: 35.180, p: 1.24 }, { t: 35.509, p: 1.12 },
+  { t: 36.886, p: 0.96 }, { t: 37.335, p: 1.18 }, { t: 38.243, p: 1.02 }, { t: 38.602, p: 0.96 }, { t: 38.852, p: 1.02 }, { t: 39.151, p: 1.12 },
+  { t: 40.448, p: 1.20 }, { t: 40.678, p: 1.34 }, { t: 40.967, p: 0.90 },
+  { t: 41.885, p: 0.96 }, { t: 42.454, p: 1.20 }, { t: 42.813, p: 1.06 }
+];
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const snap = p => 1 - Math.pow(1 - clamp(p), 5);
+const ease3 = p => 1 - Math.pow(1 - clamp(p), 3);
+
+function rngFn(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function loadImg(url) {
+  return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+}
+function makeFeathered(img, sz = 760) {
+  if (!img) return null;
+  const c = document.createElement('canvas'); c.width = sz; c.height = sz;
+  const g = c.getContext('2d');
+  const sc = Math.min(sz/img.width, sz/img.height);
+  g.drawImage(img, (sz-img.width*sc)/2, (sz-img.height*sc)/2, img.width*sc, img.height*sc);
+  g.globalCompositeOperation = 'destination-in';
+  const mg = g.createRadialGradient(sz/2,sz/2,sz*0.30,sz/2,sz/2,sz*0.49);
+  mg.addColorStop(0,'rgba(255,255,255,1)'); mg.addColorStop(0.76,'rgba(255,255,255,0.95)'); mg.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = mg; g.fillRect(0,0,sz,sz);
+  return c;
+}
+
+let IMG_PRISM = null, PROP_CARD = null, PROP_CHESTNUT = null, PROP_LOCKET = null;
+Promise.all([
+  loadImg('/assets/prop_prism.jpg'),
+  loadImg('/props/prop_cold_redpacket.jpg'),
+  loadImg('/props/prop_warm_chestnut_bag.jpg'),
+  loadImg('/props/prop_gold_memory_locket.jpg'),
+]).then(([pr, ca, ch, lo]) => {
+  IMG_PRISM = pr; PROP_CARD = makeFeathered(ca, 760); PROP_CHESTNUT = makeFeathered(ch, 780); PROP_LOCKET = makeFeathered(lo, 760);
+  window.__EP08_READY = true;
+});
+
+const sparkleNoise = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d'), r = rngFn(8808);
+  for (let i = 0; i < 2400; i++) {
+    g.fillStyle = r() > 0.48 ? `rgba(255,255,255,${0.08 + r()*0.24})` : `rgba(60,22,0,${0.06 + r()*0.16})`;
+    g.fillRect(r()*256, r()*256, 2 + r()*3, 2 + r()*3);
+  }
+  return c;
+})();
+
+const DUST = Array.from({ length: 165 }, (_, i) => {
+  const r = rngFn(8000 + i * 31);
+  return { x: r()*W, y: r()*H, vx: (r()-0.5)*36, vy: -16 - r()*46, sz: 1.5 + r()*3.5, ph: r()*6.28 };
+});
+
+function getImpulse(t) {
+  let flash = 0, rx = 0, ry = 0, zoom = 0, flare = 0;
+  for (let i = 0; i < EXACT_KICKS.length; i++) {
+    const k = EXACT_KICKS[i], dt = t - k.t;
+    if (dt >= 0 && dt < 0.17) {
+      if (dt < 0.048) flash = Math.max(flash, (1 - dt/0.048) * (k.p >= 1.22 ? 0.56 : (k.p >= 1.05 ? 0.34 : 0.18)));
+      flare = Math.max(flare, Math.exp(-dt * 18) * k.p);
+      const osc = Math.sin(dt * 110) * Math.exp(-dt * 24);
+      const amp = k.p >= 1.22 ? 28 : (k.p >= 1.05 ? 18 : 11);
+      rx += osc * amp * (i % 2 === 0 ? 1 : -1);
+      ry += Math.cos(dt * 92) * Math.exp(-dt * 24) * amp * 0.72;
+      zoom = Math.max(zoom, Math.exp(-dt * 28) * (k.p >= 1.20 ? 0.068 : (k.p >= 1.02 ? 0.042 : 0.025)));
+    }
+  }
+  for (let i = 0; i < VIOLIN_HITS.length; i++) {
+    const dt = t - VIOLIN_HITS[i];
+    if (dt >= 0 && dt < 0.12) {
+      zoom = Math.max(zoom, Math.exp(-dt * 30) * 0.024);
+      if (VIOLIN_HITS[i] === 10.636 || VIOLIN_HITS[i] === 14.826) {
+        ry += Math.sin(dt * 95) * Math.exp(-dt * 22) * 20;
+        flash = Math.max(flash, dt < 0.04 ? 0.34 : 0);
+      }
+    }
+  }
+  return { flash, rx, ry, zoom, flare };
+}
+
+function drawAnamorphicFlare(cx, cy, width, intensity, tint = 'gold') {
+  if (intensity <= 0.02) return;
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = clamp(intensity);
+  const cMid = tint === 'cold' ? 'rgba(125,211,252,0.95)' : (tint === 'red' ? 'rgba(255,107,87,0.95)' : 'rgba(255,226,145,0.95)');
+  const cOut = tint === 'cold' ? 'rgba(56,189,248,0)' : (tint === 'red' ? 'rgba(239,68,68,0)' : 'rgba(245,158,11,0)');
+  const rg = ctx.createRadialGradient(cx, cy, 4, cx, cy, width * 0.34);
+  rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.28, cMid); rg.addColorStop(1, cOut);
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, width * 0.34, 0, Math.PI*2); ctx.fill();
+  const lg = ctx.createLinearGradient(cx - width/2, cy, cx + width/2, cy);
+  lg.addColorStop(0, cOut); lg.addColorStop(0.35, cMid); lg.addColorStop(0.5, '#ffffff'); lg.addColorStop(0.65, cMid); lg.addColorStop(1, cOut);
+  ctx.fillStyle = lg; ctx.fillRect(cx - width/2, cy - 3.5, width, 7);
+  ctx.globalAlpha = clamp(intensity * 0.38); ctx.fillRect(cx - width*0.42, cy - 20, width*0.84, 40);
+  ctx.restore();
+}
+
+function drawCinemaBacklight(cx, cy, r, col0, col1) {
+  const g = ctx.createRadialGradient(cx, cy, r*0.05, cx, cy, r);
+  g.addColorStop(0, col0); g.addColorStop(0.48, col1); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+function drawBg(mode) {
+  const g = ctx.createRadialGradient(W/2, H*0.45, 50, W/2, H*0.45, W*0.72);
+  if (mode === 'warm') { g.addColorStop(0,'#482308'); g.addColorStop(0.50,'#1c0d04'); g.addColorStop(1,'#040204'); }
+  else if (mode === 'crimson') { g.addColorStop(0,'#450a0f'); g.addColorStop(0.50,'#1b0509'); g.addColorStop(1,'#040206'); }
+  else if (mode === 'split') {
+    const lg = ctx.createLinearGradient(0, 0, W, 0);
+    lg.addColorStop(0,'#091830'); lg.addColorStop(0.48,'#060914'); lg.addColorStop(0.52,'#281405'); lg.addColorStop(1,'#462206');
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H); return;
+  } else { g.addColorStop(0,'#0c1e3a'); g.addColorStop(0.55,'#050c19'); g.addColorStop(1,'#02040a'); }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+function drawWetFloor(y = 835, glow = 'rgba(255,190,85,0.22)') {
+  const g = ctx.createLinearGradient(0, y, 0, H);
+  g.addColorStop(0, glow); g.addColorStop(0.28, 'rgba(4,7,14,0.86)'); g.addColorStop(1, '#020308');
+  ctx.fillStyle = g; ctx.fillRect(0, y, W, H - y);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+}
+
+function drawDust(t, tone = 'gold', spd = 1, alpha = 0.6) {
+  ctx.save();
+  for (const d of DUST) {
+    const x = ((d.x + d.vx * t * spd) % W + W) % W, y = ((d.y + d.vy * t * spd) % H + H) % H;
+    const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.5 + d.ph));
+    ctx.fillStyle = tone === 'cold' ? `rgba(147,197,253,${alpha*tw})` : (tone === 'red' ? `rgba(255,115,95,${alpha*tw})` : `rgba(255,215,120,${alpha*tw})`);
+    ctx.beginPath(); ctx.arc(x, y, d.sz, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawProp(prop, cx, cy, sz, halo, rot = 0, a = 1) {
+  if (!prop) return;
+  ctx.save(); ctx.globalAlpha = clamp(a);
+  if (halo) {
+    const rg = ctx.createRadialGradient(cx, cy, sz*0.08, cx, cy, sz*0.72);
+    rg.addColorStop(0, halo); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, sz*0.72, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.translate(cx, cy); if (rot) ctx.rotate(rot);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.drawImage(prop, -sz/2, -sz/2, sz, sz);
+  ctx.restore();
+}
+
+// BIG PHYSICAL PRICE TAG ATTACHED TO OBJECT (Ten-Month Archive Secret: zero reading fatigue!)
+function drawPriceTag(x, y, priceTxt, labelTxt, style = 'gold', rot = -0.06, sc = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+  const w = 250, h = 112;
+  ctx.fillStyle = style === 'gold' ? 'rgba(38,20,5,0.95)' : 'rgba(10,20,38,0.95)';
+  ctx.strokeStyle = style === 'gold' ? '#ffd166' : '#60a5fa'; ctx.lineWidth = 4;
+  ctx.shadowColor = style === 'gold' ? 'rgba(255,180,40,0.75)' : 'rgba(56,189,248,0.65)'; ctx.shadowBlur = 24;
+  ctx.beginPath(); ctx.roundRect(-w/2, -h/2, w, h, 14); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `900 54px Consolas, ${SERIF}`; ctx.fillStyle = style === 'gold' ? '#fff3c4' : '#bae6fd';
+  ctx.fillText(priceTxt, 0, -14);
+  if (labelTxt) {
+    ctx.font = `700 24px ${SANS}`; ctx.fillStyle = style === 'gold' ? '#fbbf24' : '#93c5fd';
+    ctx.fillText(labelTxt, 0, 32);
+  }
+  ctx.restore();
+}
+
+function drawHeroText(txt, x, y, fsz, style = 'gold', a = 1) {
+  ctx.save(); ctx.globalAlpha = clamp(a); ctx.translate(x, y);
+  const sf = Math.min(fsz, Math.floor(1720 / Math.max(1, txt.length)));
+  ctx.font = `900 ${sf}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const gr = ctx.createLinearGradient(0, -sf*0.56, 0, sf*0.56);
+  if (style === 'gold') { gr.addColorStop(0,'#fffdf5'); gr.addColorStop(0.32,'#ffe8a3'); gr.addColorStop(0.74,'#f5a623'); gr.addColorStop(1,'#c2590a'); ctx.shadowColor='rgba(255,165,38,0.94)'; ctx.strokeStyle='rgba(46,12,0,0.94)'; }
+  else if (style === 'cold') { gr.addColorStop(0,'#ffffff'); gr.addColorStop(0.4,'#bae6fd'); gr.addColorStop(0.8,'#38bdf8'); gr.addColorStop(1,'#1d4ed8'); ctx.shadowColor='rgba(56,189,248,0.92)'; ctx.strokeStyle='rgba(6,18,40,0.94)'; }
+  else { gr.addColorStop(0,'#ffe4e6'); gr.addColorStop(0.45,'#ff6b57'); gr.addColorStop(1,'#991b1b'); ctx.shadowColor='rgba(239,68,68,0.94)'; ctx.strokeStyle='rgba(45,4,4,0.94)'; }
+  ctx.shadowBlur = 40; ctx.lineWidth = Math.max(6, sf * 0.058); ctx.strokeText(txt, 0, 0);
+  ctx.fillStyle = gr; ctx.fillText(txt, 0, 0);
+  ctx.shadowBlur = 0; ctx.fillStyle = ctx.createPattern(sparkleNoise, 'repeat'); ctx.fillText(txt, 0, 0);
+  ctx.restore();
+}
+
+// ULTRA-SHORT BIG SUBTITLE (Route A Fix: max 6-12 chars, HUGE 56px readable on phone!)
+function drawShortSub(txt, gold = false) {
+  if (!txt) return;
+  ctx.save();
+  ctx.font = `900 54px ${SANS}`;
+  const vg = ctx.createLinearGradient(0, H - 170, 0, H); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.90)');
+  ctx.fillStyle = vg; ctx.fillRect(0, H - 170, W, 170);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(0,0,0,0.96)'; ctx.strokeText(txt, W/2, H - 72);
+  ctx.fillStyle = gold ? '#ffd56b' : '#ffffff'; ctx.fillText(txt, W/2, H - 72);
+  ctx.restore();
+}
+
+function drawFirework(cx, cy, p, count = 96, seed = 88, colA = '#fff4c4', colB = '#ff9f1c') {
+  if (p <= 0 || p >= 1) return;
+  const r = rngFn(seed); ctx.save();
+  ctx.globalAlpha = clamp(p < 0.14 ? p/0.14 : Math.pow(1 - (p-0.14)/0.86, 1.5));
+  for (let i = 0; i < count; i++) {
+    const ang = r()*Math.PI*2, spd = 190 + r()*850, dist = spd * ease3(p), tail = dist * 0.72;
+    ctx.strokeStyle = i % 3 === 0 ? colA : colB; ctx.lineWidth = 2 + r()*3.8;
+    ctx.beginPath(); ctx.moveTo(cx+Math.cos(ang)*tail, cy+Math.sin(ang)*tail + p*p*75);
+    ctx.lineTo(cx+Math.cos(ang)*dist, cy+Math.sin(ang)*dist + p*p*120); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawActor(x, footY, h, rim, pose = 'stand', flipX = false, t = 0) {
+  ctx.save(); ctx.translate(x, footY);
+  const s = h / 220; ctx.scale(flipX ? -s : s, s);
+  ctx.fillStyle = '#05060b'; ctx.strokeStyle = rim; ctx.lineWidth = 2.6;
+  ctx.shadowColor = rim; ctx.shadowBlur = 18;
+  if (pose === 'open_arms') {
+    const b = Math.sin(t * 14) * 10;
+    ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6,-176); ctx.lineTo(8,-176); ctx.lineTo(74,-158); ctx.lineTo(78,-147); ctx.lineTo(20,-146); ctx.quadraticCurveTo(38+b*0.6,-90, 56+b,-24); ctx.lineTo(14,-36); ctx.lineTo(12,0); ctx.lineTo(2,0); ctx.lineTo(-2,-62); ctx.lineTo(-9,0); ctx.lineTo(-19,0); ctx.lineTo(-18,-36); ctx.lineTo(-56-b,-24); ctx.quadraticCurveTo(-36-b*0.6,-90, -20,-146); ctx.lineTo(-78,-147); ctx.lineTo(-74,-158); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.ellipse(0,-196, 13, 15.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8,-176); ctx.lineTo(10,-176); ctx.lineTo(24,-148); ctx.lineTo(20,0); ctx.lineTo(-20,0); ctx.lineTo(-24,-148); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawLuxuryPrismGallery(p, laws, heroIdx = 2, archiveNo = '09') {
+  ctx.fillStyle = '#030408'; ctx.fillRect(0, 0, W, H);
+  drawCinemaBacklight(W*0.56, H*0.52, 760, 'rgba(245,165,45,0.22)', 'rgba(30,64,130,0.12)');
+  drawDust(p * 3, 'gold', 0.9, 0.50);
+  ctx.save(); ctx.font = `700 30px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(235,205,140,0.88)';
+  ctx.fillText(`人性定律  ◆  棱镜档案 · ${archiveNo}`, W/2, 74); ctx.restore();
+  if (IMG_PRISM) {
+    const sc = 410 / IMG_PRISM.height, dw = IMG_PRISM.width * sc;
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.88;
+    ctx.drawImage(IMG_PRISM, W*0.13 - dw/2, H*0.54 - 205, dw, 410); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    const mg = ctx.createLinearGradient(W*0.18, H*0.54, W*0.65, H*0.52);
+    mg.addColorStop(0, 'rgba(125,211,252,0.22)'); mg.addColorStop(0.45, 'rgba(255,212,102,0.16)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.moveTo(W*0.17, H*0.51); ctx.lineTo(W*0.68, H*0.24); ctx.lineTo(W*0.68, H*0.82); ctx.lineTo(W*0.17, H*0.57); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  const drawOrder = [0, 4, 1, 3, 2];
+  for (const i of drawOrder) {
+    const lp = snap((p - Math.abs(i - heroIdx) * 0.06) * 3.0);
+    const off = i - heroIdx, isH = (i === heroIdx);
+    const tx = W*0.57 + off * 255, ty = H*0.53 + Math.abs(off) * 32 - (isH ? 18 : 0);
+    const x = lerp(W*0.25, tx, lp), y = lerp(H*0.55, ty, lp);
+    const sc = (isH ? 1.16 : (Math.abs(off) === 1 ? 0.90 : 0.74)) * lerp(0.5, 1, lp);
+    const rot = off * 0.048, alpha = isH ? 1 : (Math.abs(off) === 1 ? 0.52 : 0.28);
+    ctx.save(); ctx.globalAlpha = clamp(alpha * lp); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+    const cg = ctx.createLinearGradient(-115, -180, 115, 180);
+    if (isH) { cg.addColorStop(0, 'rgba(42,26,9,0.96)'); cg.addColorStop(0.55, 'rgba(18,12,6,0.96)'); cg.addColorStop(1, 'rgba(34,20,7,0.96)'); }
+    else { cg.addColorStop(0, 'rgba(14,22,38,0.88)'); cg.addColorStop(1, 'rgba(6,10,20,0.90)'); }
+    ctx.fillStyle = cg;
+    if (isH) { ctx.shadowColor = 'rgba(255,180,45,0.75)'; ctx.shadowBlur = 46; }
+    ctx.beginPath(); ctx.roundRect(-115, -180, 230, 360, 18); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = isH ? '#ffd166' : 'rgba(148,185,245,0.28)'; ctx.lineWidth = isH ? 3.5 : 1.5; ctx.stroke();
+    if (isH) { ctx.strokeStyle = 'rgba(255,245,210,0.24)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(-105, -170, 210, 340, 12); ctx.stroke(); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `900 ${isH ? 46 : 38}px ${SERIF}`; ctx.fillStyle = isH ? '#fff7dc' : '#cbd5e1';
+    const w = laws[i];
+    if (w.length <= 3) ctx.fillText(w, 0, -4);
+    else { ctx.fillText(w.slice(0, 2), 0, -28); ctx.fillText(w.slice(2), 0, 28); }
+    if (isH) {
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(-36, 94, 72, 3);
+      ctx.font = `700 15px ${SANS}`; ctx.fillStyle = 'rgba(255,222,140,0.88)';
+      ctx.fillText(`ARCHIVE ${archiveNo}`, 0, 124);
+    }
+    ctx.restore();
+  }
+}
+
+function drawLuxuryHeroReveal(p, t, lawCn, lawEn, archiveNo) {
+  ctx.fillStyle = '#070403'; ctx.fillRect(0, 0, W, H);
+  drawCinemaBacklight(W/2, H*0.52, 820, 'rgba(255,175,45,0.44)', 'rgba(125,55,10,0.18)');
+  drawDust(t, 'gold', 1.6, 0.72);
+  drawAnamorphicFlare(W/2, H*0.52, lerp(480, 1650, snap(p*2.6)), clamp(1.15 - p*0.45), 'gold');
+  const sl = snap(p * 3.0);
+  ctx.save(); ctx.translate(W/2, H*0.52); ctx.rotate(lerp(-0.10, -0.025, sl));
+  const sc = lerp(0.70, 1.08 + p*0.09, sl); ctx.scale(sc, sc);
+  const cg = ctx.createLinearGradient(-200, -280, 200, 280);
+  cg.addColorStop(0, '#2a1a08'); cg.addColorStop(0.45, '#120b05'); cg.addColorStop(1, '#241506');
+  ctx.fillStyle = cg; ctx.shadowColor = 'rgba(255,165,30,0.68)'; ctx.shadowBlur = 72;
+  ctx.beginPath(); ctx.roundRect(-200, -280, 400, 560, 22); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,244,210,0.32)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(-186, -266, 372, 532, 15); ctx.stroke();
+  ctx.font = `700 18px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,220,145,0.75)';
+  ctx.fillText(`HUMAN NATURE ARCHIVE · ${archiveNo}`, 0, -212);
+  drawHeroText(lawCn.slice(0, 2), 0, -68, 108, 'gold');
+  drawHeroText(lawCn.slice(2), 0, 58, 108, 'gold');
+  ctx.fillStyle = '#fbbf24'; ctx.fillRect(-56, 150, 112, 3);
+  ctx.font = `700 19px ${SANS}`; ctx.fillStyle = '#fbbf24'; ctx.fillText(lawEn, 0, 192);
+  ctx.restore();
+}
+
+window.renderEp08Frame = function(fIdx) {
+  const t = fIdx / FPS;
+  if ((t >= 14.84 && t < 14.96) || (t >= 33.04 && t < 33.16)) {
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H); return;
+  }
+  const imp = getImpulse(t);
+  ctx.save();
+  ctx.translate(W/2 + imp.rx, H/2 + imp.ry); ctx.scale(1 + imp.zoom, 1 + imp.zoom); ctx.translate(-W/2, -H/2);
+
+  if (t < 1.976) {
+    // S01 (0.000 -> 1.976s): INSTANT VISUAL PRICE SHOCK! ¥520 Cold Transfer vs ¥18 Hot Chestnuts!
+    drawBg('split'); drawWetFloor(835, 'rgba(255,190,70,0.28)');
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W/2, 85); ctx.lineTo(W/2, 835); ctx.stroke();
+    drawProp(PROP_CARD, W*0.25, 515, 480, 'rgba(56,189,248,0.45)', -0.05);
+    drawPriceTag(W*0.25, 225, '¥520', '随手转账', 'cold', -0.04, 1.08);
+    drawProp(PROP_CHESTNUT, W*0.75, 515, 520, 'rgba(255,190,65,0.68)', 0.03);
+    drawPriceTag(W*0.75, 225, '¥18', '深夜顺路带', 'gold', 0.04, 1.14);
+    drawDust(t, 'gold', 1.4, 0.65);
+    drawShortSub('花520，竟输给了18块？', true);
+  } else if (t < 3.672) {
+    // S02 (1.976 -> 3.672s): Same-Camera Warm Flip! ¥18 Chestnut Bag Towering Over ¥520 Card!
+    drawBg('warm'); drawWetFloor(835, 'rgba(255,190,70,0.40)');
+    drawProp(PROP_CARD, W*0.24, 620, 320, 'rgba(56,189,248,0.32)', -0.08, 0.72);
+    drawPriceTag(W*0.24, 415, '¥520', '十秒就忘', 'cold', -0.06, 0.86);
+    drawProp(PROP_CHESTNUT, W*0.66, 460, 680, 'rgba(255,195,70,0.82)');
+    drawPriceTag(W*0.66, 175, '¥18', '记一辈子', 'gold', 0.03, 1.24);
+    drawShortSub('花得更少，却更让人心动', true);
+  } else if (t < 5.737) {
+    drawLuxuryPrismGallery((t - 3.672) / (5.737 - 3.672), ['诱饵逼选', '冷战税', '上心偏爱', '间歇喂糖', '反向破局'], 2, '09');
+  } else if (t < 7.283) {
+    drawLuxuryHeroReveal((t - 5.737) / (7.283 - 5.737), t, '上心偏爱', 'MENTAL ACCOUNTING', '09');
+  } else if (t < 9.369) {
+    // S05 (7.283 -> 9.369s): Nobel Prize Richard Thaler Mental Accounting Visual!
+    const p = (t - 7.283) / (9.369 - 7.283), step2 = t >= 8.860;
+    drawBg('cold'); drawWetFloor(835, 'rgba(56,189,248,0.28)');
+    ctx.font = `600 22px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(215,226,245,0.78)';
+    ctx.fillText('Richard Thaler (Nobel Prize) · Mental Accounting & Attention Scarcity', W/2, 38);
+    drawProp(PROP_CARD, W*0.30, 500, 440, 'rgba(56,189,248,0.45)');
+    drawHeroText('钱包账户', W*0.30, 210, 66, 'cold', snap(p*2.5));
+    if (step2) {
+      drawProp(PROP_LOCKET, W*0.70, 500, 500, 'rgba(255,205,85,0.75)');
+      drawHeroText('偏爱账户', W*0.70, 210, 74, 'gold', snap((t - 8.860)*5));
+    }
+    drawShortSub('诺奖心理账户：大脑记两本账');
+  } else if (t < 10.636) {
+    // S06 (9.369 -> 10.636s): Effort vs Money Bar Contrast (Zero Wordy Text!)
+    const p = (t - 9.369) / (10.636 - 9.369);
+    drawBg('cold'); drawWetFloor(835, 'rgba(56,189,248,0.32)');
+    const w1 = lerp(120, 420, snap(p*2.6)), w2 = lerp(120, 1280, snap(p*2.6));
+    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(260, 260, w1, 130, 16); ctx.fill();
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(260, 480, w2, 145, 16); ctx.fill();
+    ctx.font = `900 44px ${SANS}`; ctx.textAlign = 'left'; ctx.fillStyle = '#bae6fd'; ctx.fillText('随手转账 · 耗时 3 秒', 290, 340);
+    ctx.fillStyle = '#fffbeb'; ctx.fillText('记住你三个月前的话 · 满格偏爱', 290, 568);
+    drawShortSub('钱能买来敷衍，买不来惦记');
+  } else if (t < 12.691) {
+    // S07 (10.636s VIOLIN STAB!): Cold Red-Packet Slamming with Red/Blue Flare!
+    const p = (t - 10.636) / (12.691 - 10.636), sl = snap(p * 4.5);
+    drawBg('cold'); drawWetFloor(810, 'rgba(56,189,248,0.42)');
+    drawProp(PROP_CARD, W/2, lerp(160, 445, sl), 540, 'rgba(56,189,248,0.68)');
+    drawAnamorphicFlare(W/2, 600, 1500, (1 - p) * 0.95, 'cold');
+    drawHeroText('¥520 · 群发感', W/2, 690, 96, 'cold', sl);
+    drawShortSub('最冷的礼物：连挑都懒得挑');
+  } else if (t < 14.84) {
+    // S08 (12.691 -> 14.84s): 3-Step Zoom Out! 1 -> 9 -> 49 IDENTICAL COLD ¥520 CARDS (Ten-Month Archive Watch-Wall Move!)
+    const cnt = t < 13.918 ? 1 : (t < 14.367 ? 3 : 7);
+    const sc = cnt === 1 ? 1.55 : (cnt === 3 ? 0.92 : 0.62);
+    drawBg('cold');
+    ctx.save(); ctx.translate(W/2, H*0.46); ctx.rotate(cnt === 7 ? -0.10 : 0); ctx.scale(sc, sc);
+    const half = Math.floor(cnt / 2);
+    for (let r = -half; r <= half; r++) {
+      for (let c = -half; c <= half; c++) {
+        const x = c * 290, y = r * 175;
+        ctx.fillStyle = 'rgba(12,24,48,0.92)'; ctx.strokeStyle = 'rgba(96,165,250,0.48)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(x - 122, y - 68, 244, 136, 14); ctx.fill(); ctx.stroke();
+        ctx.font = `900 44px Consolas, ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#93c5fd';
+        ctx.fillText('¥520', x, y + 6);
+        ctx.font = `700 18px ${SANS}`; ctx.fillStyle = '#64748b'; ctx.fillText('转账已收款', x, y + 42);
+      }
+    }
+    ctx.restore();
+    drawShortSub('满屏转账，毫无记忆点', true);
+  } else if (t < 16.443) {
+    // ★★ DROP 1 RAPID 3-HIT BURST (14.976 / 15.215★★★ / 15.525s)!
+    drawBg('cold'); drawWetFloor(800, 'rgba(56,189,248,0.42)');
+    drawCinemaBacklight(W/2, H*0.46, 860, 'rgba(56,189,248,0.42)', 'rgba(15,35,85,0.22)');
+    if (t < 15.215) {
+      drawHeroText('花得贵', W/2, H*0.46, 160, 'cold');
+    } else if (t < 15.525) {
+      drawAnamorphicFlare(W/2, H*0.46, 1680, 0.96, 'cold');
+      drawHeroText('花得贵，不等于上心', W/2, H*0.46, 148, 'cold');
+    } else {
+      const p = (t - 15.525) / (16.443 - 15.525);
+      drawAnamorphicFlare(W/2, H*0.46, 1860, 1 - p*0.42, 'cold');
+      drawHeroText('花得贵，不等于上心', W/2, H*0.46, 178 + p*16, 'cold');
+    }
+    drawDust(t, 'cold', 3.0, 0.88);
+  } else if (t < 19.146) {
+    // ★★ S10 6-HIT MULTI-SLAM (16.443 / 16.782 / 17.021 / 17.331 / 18.618 / 18.867★★)!
+    drawBg('warm'); drawWetFloor(825, 'rgba(255,165,40,0.46)');
+    drawCinemaBacklight(W/2, H*0.48, 960, 'rgba(255,195,65,0.56)', 'rgba(145,55,10,0.30)');
+    const propSz = t < 16.782 ? 560 : (t < 17.021 ? 640 : (t < 17.331 ? 700 : (t < 18.618 ? 760 : (t < 18.867 ? 830 : 910))));
+    drawProp(PROP_CHESTNUT, W/2, H*0.48, propSz, 'rgba(255,195,65,0.85)');
+    drawAnamorphicFlare(W/2, H*0.48, 1780, 0.56 + imp.flare * 0.44, 'gold');
+
+    if (t >= 16.782 && t < 17.021) {
+      drawHeroText('被记住', W/2, H*0.23, 142, 'gold');
+    } else if (t >= 17.021) {
+      const topSz = t >= 18.867 ? 156 : (t >= 18.618 ? 144 : 136);
+      drawHeroText('被放进心里的偏爱', W/2, H*0.22, topSz, 'gold');
+    }
+    if (t >= 17.331) {
+      const botSz = t >= 18.867 ? 178 : (t >= 18.618 ? 162 : 148);
+      drawHeroText('十八块也能封神', W/2, H*0.75, botSz, 'gold');
+      drawFirework(W/2, H*0.48, clamp((t - 17.331)/1.4), 115, 1733);
+    }
+    if (t >= 18.867) drawFirework(W/2, H*0.48, clamp((t - 18.867)/0.5), 82, 1886);
+    drawDust(t, 'gold', 3.2, 0.90);
+  } else if (t < 20.962) {
+    // S11 (19.146 -> 20.962s): Real-Life Analogy 1!
+    drawBg('split'); drawWetFloor(835, 'rgba(255,150,60,0.28)');
+    ctx.strokeStyle = 'rgba(255,255,255,0.30)'; ctx.lineWidth = 4; ctx.setLineDash([14, 14]);
+    ctx.beginPath(); ctx.moveTo(W/2, 85); ctx.lineTo(W/2, 835); ctx.stroke(); ctx.setLineDash([]);
+    drawPriceTag(W*0.25, 220, '¥520', '复制粘贴红包', 'cold', -0.03, 1.04);
+    drawProp(PROP_CARD, W*0.25, 560, 420, 'rgba(56,189,248,0.45)');
+    if (t >= 20.054) {
+      drawPriceTag(W*0.75, 220, '¥18', '记得你喝热美式', 'gold', 0.03, 1.12);
+      drawProp(PROP_CHESTNUT, W*0.75, 560, t >= 20.493 ? 490 : 440, 'rgba(255,195,65,0.75)');
+    }
+    drawShortSub('一个打发任务，一个把你放心里');
+  } else if (t < 22.788) {
+    // S12 (20.962 -> 22.788s): Everyday Memorable Moments Wall (Triggers Comment Sharing!)
+    const p = (t - 20.962) / (22.788 - 20.962), zOut = snap(p * 3.0);
+    const pulse = t >= 22.509 ? 1.06 : (t >= 22.269 ? 0.96 : lerp(2.2, 0.88, zOut));
+    drawBg('warm');
+    const tags = ['不吃香菜','少冰三分糖','胃疼备热粥','降温多带衣','顺路买热咖','记得你怕黑','剥好一整盘虾','留最甜那口'];
+    ctx.save(); ctx.translate(W/2, H*0.48); ctx.rotate(lerp(0, -0.10, zOut)); ctx.scale(pulse, pulse);
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        const x = (c - 2) * 340, y = (r - 2) * 165, hero = (r === 2 && c === 2);
+        ctx.fillStyle = hero ? '#542606' : 'rgba(28,16,8,0.86)';
+        ctx.strokeStyle = hero ? '#ffd166' : 'rgba(255,205,95,0.35)'; ctx.lineWidth = hero ? 5 : 2;
+        ctx.beginPath(); ctx.roundRect(x - 148, y - 62, 296, 124, 14); ctx.fill(); ctx.stroke();
+        ctx.font = `900 ${hero?38:30}px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = hero ? '#fffbeb' : '#fde68a';
+        ctx.fillText(hero ? '全 都 记 得' : tags[(r*5+c)%tags.length], x, y + 10);
+      }
+    }
+    ctx.restore();
+    drawShortSub('你随口说的小事，他全记着', true);
+  } else if (t < 24.604) {
+    // S13 (22.788 -> 24.604s): 4-Hit Breakthrough -> 24.315s★★ "注意力 = 最高级奢侈品"!
+    const boom = t >= 24.315;
+    const bp = boom ? snap((t - 24.315) * 4.5) : 0;
+    drawBg(boom ? 'warm' : 'cold'); drawWetFloor(835, boom ? 'rgba(255,195,75,0.44)' : 'rgba(56,189,248,0.32)');
+    drawProp(PROP_LOCKET, W/2, H*0.48, boom ? lerp(520, 700, bp) : 520, boom ? 'rgba(255,205,85,0.82)' : 'rgba(56,189,248,0.42)');
+    if (boom) {
+      drawAnamorphicFlare(W/2, H*0.46, 1850, 0.96, 'gold');
+      drawHeroText('上心，才是顶配', W/2, H*0.46, lerp(112, 156, bp), 'gold');
+      drawFirework(W/2, H*0.46, (t - 24.315)/0.35, 95, 2431);
+    } else {
+      drawHeroText(t >= 23.696 ? '钱买不到偏爱' : '金钱能复制', W/2, H*0.46, 108, 'cold');
+    }
+    drawShortSub('钱人人都有，上心只给你');
+  } else if (t < 27.897) {
+    // S14 (24.604 -> 27.897s): Locked-Camera Reversal at 25.991s!
+    const rev = t >= 25.991, rp = rev ? (t - 25.991)/(27.897 - 25.991) : 0;
+    ctx.save();
+    ctx.translate(W/2, H/2); ctx.rotate(rev ? lerp(-0.07, 0, snap(rp*5)) : -0.07); ctx.translate(-W/2, -H/2);
+    drawBg(rev ? 'warm' : 'cold'); drawWetFloor(840, rev ? 'rgba(255,195,75,0.44)' : 'rgba(56,189,248,0.28)');
+    drawProp(rev ? PROP_CHESTNUT : PROP_CARD, W/2, 505, t >= 26.430 ? 680 : 590, rev ? 'rgba(255,205,85,0.82)' : 'rgba(56,189,248,0.45)');
+    drawHeroText(rev ? '「路过给你带热咖」' : '「转你520自己买」', W/2, 185, t >= 26.430 ? 86 : 78, rev ? 'gold' : 'cold');
+    ctx.restore();
+    if (rev) { drawAnamorphicFlare(W/2, 480, 1550, Math.max(0.25, 1 - rp), 'gold'); drawDust(t, 'gold', 2.4, 0.85); }
+    drawShortSub(rev ? '一句话，瞬间赢过千百块' : '转完账，连句走心话都没有', rev);
+  } else if (t < 30.082) {
+    // S15 (27.897s★★ -> 30.082s): Memory Locket Opening Golden Light!
+    const rp = (t - 27.897) / (30.082 - 27.897);
+    drawBg('warm'); drawCinemaBacklight(W/2, 500, 860, 'rgba(255,215,105,0.52)', 'rgba(140,65,12,0.18)');
+    drawWetFloor(835, 'rgba(255,205,90,0.42)');
+    drawProp(PROP_LOCKET, W/2, 460, lerp(540, 680, ease3(rp)), 'rgba(255,210,85,0.85)');
+    drawAnamorphicFlare(W/2, 480, 1700, Math.max(0.25, 1 - rp*0.6), 'gold');
+    drawFirework(W/2, 460, rp, 95, 2789);
+    drawDust(t, 'gold', 2.5, 0.88);
+    drawShortSub('细节里的偏爱，能暖一整年', true);
+  } else if (t < 33.04) {
+    // S16 (30.082 -> 33.04s): 4-Hit Escalation -> 120ms Blackout!
+    if (t < 30.970) {
+      drawBg('warm'); drawWetFloor(840, 'rgba(255,190,75,0.38)');
+      drawProp(PROP_CHESTNUT, W/2, 460, 620, 'rgba(255,205,85,0.78)');
+    } else if (t < 31.888) {
+      drawBg('warm');
+      const sz = t >= 31.369 ? 188 : 152;
+      drawAnamorphicFlare(W/2, H*0.46, 1760, 0.88, 'gold');
+      drawHeroText('被记住', W/2, H*0.46, sz, 'gold');
+    } else {
+      const p = (t - 31.888) / (33.04 - 31.888);
+      ctx.fillStyle = '#050408'; ctx.fillRect(0, 0, W, H);
+      drawCinemaBacklight(W/2, H/2, lerp(260, 940, ease3(p)), 'rgba(255,220,120,0.68)', 'rgba(245,140,25,0.18)');
+      drawAnamorphicFlare(W/2, H/2, lerp(420, 1920, p), p, 'gold');
+    }
+    drawShortSub('因为所有真心，都藏在这里：');
+  } else if (t < 36.886) {
+    // ★★ CLIMAX DROP 2 — 7-HIT EXPLOSIVE ESCALATION ("真 走 心" Ten-Month Archive Firework Peak!)
+    drawBg('warm');
+    drawCinemaBacklight(W/2, H*0.56, 1100, '#fffdf2', 'rgba(245,140,25,0.58)');
+    drawWetFloor(835, 'rgba(255,205,95,0.52)');
+    drawAnamorphicFlare(W/2, H*0.50, 1920, 0.65 + imp.flare * 0.35, 'gold');
+    drawActor(W*0.44, 855, 365, '#fff7d6', 'open_arms', false, t);
+    drawActor(W*0.56, 855, 365, '#ffd166', 'open_arms', true, t);
+
+    if (t < 33.424) {
+      drawHeroText('真', W/2, H*0.34, 175, 'gold');
+    } else if (t < 34.611) {
+      const sz = t >= 33.693 ? 195 : 168;
+      drawHeroText('真 上 心', W/2, H*0.34, sz, 'gold');
+      drawFirework(W/2, H*0.34, clamp((t - 33.424)/1.1), 115, 3342);
+    } else {
+      const botSz = t >= 35.509 ? 198 : (t >= 35.180 ? 182 : (t >= 34.951 ? 164 : 146));
+      drawHeroText('真 上 心', W/2, H*0.20, 96, 'gold', 0.65);
+      drawHeroText('十八块也能封神', W/2, H*0.42, botSz, 'gold');
+      drawFirework(W/2, H*0.42, clamp((t - 35.180)/1.4), 140, 3518);
+    }
+    drawDust(t, 'gold', 3.8, 0.95);
+  } else if (t < 40.448) {
+    // S18 (36.886 -> 40.448s): Spotlight Analogy Pair!
+    drawBg('warm');
+    ctx.strokeStyle = 'rgba(255,215,110,0.48)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W/2, 90); ctx.lineTo(W/2, 850); ctx.stroke();
+    drawPriceTag(W*0.25, 200, '¥520', '随手打发 · 冰冷', 'cold', 0, 1.05);
+    drawProp(PROP_CARD, W*0.25, 560, 400, 'rgba(56,189,248,0.42)');
+    if (t >= 37.335) {
+      drawPriceTag(W*0.75, 200, '¥18', '放进心里 · 滚烫', 'gold', 0, 1.15);
+      drawProp(PROP_CHESTNUT, W*0.75, 550, 500, 'rgba(255,205,85,0.85)');
+    }
+    drawDust(t, 'gold', 1.8, 0.74);
+    drawShortSub('同样是花钱，分量天壤之别', true);
+  } else if (t < 43.25) {
+    // S19 (40.448 -> 43.25s): LEFT 3-HAMMER + RIGHT 3-HAMMER!
+    const rightOn = t >= 41.885;
+    const ls = t >= 40.678 ? 1.08 : 0.94;
+    const rs = t >= 42.813 ? 1.14 : (t >= 42.454 ? 1.05 : 0.92);
+    drawBg('split'); drawWetFloor(825, 'rgba(255,195,85,0.28)');
+    ctx.save(); ctx.translate(W*0.26, 480); ctx.scale(ls, ls); ctx.translate(-W*0.26, -480);
+    drawProp(PROP_CARD, W*0.26, 540, 440, 'rgba(56,189,248,0.48)', -0.05);
+    drawHeroText('敷衍的贵', W*0.26, 185, 76, 'cold'); ctx.restore();
+    if (rightOn) {
+      ctx.save(); ctx.translate(W*0.74, 480); ctx.scale(rs, rs); ctx.translate(-W*0.74, -480);
+      drawProp(PROP_LOCKET, W*0.74, 540, 520, 'rgba(255,205,80,0.88)', 0);
+      drawHeroText('走心的暖', W*0.74, 185, 82, 'gold'); ctx.restore();
+      drawFirework(W*0.74, 480, clamp((t - 42.454)/0.8), 96, 4245);
+    }
+    drawShortSub(rightOn ? '敷衍的贵 · 走心的暖' : '敷衍的贵，转头就忘', rightOn);
+  } else {
+    // ★★ ROUTE A KNOCKOUT FINALE (43.25 -> 48.00s): ZERO DEFLATING ESSAY!
+    // Ten-Month Archive Signature Ultimate Side-by-Side Visual Freeze + 10-Char Iconic Punchline!
+    const p = (t - 43.25) / 4.75;
+    drawBg('split'); drawWetFloor(835, 'rgba(255,200,80,0.34)');
+    drawCinemaBacklight(W*0.74, 490, 680, 'rgba(255,210,95,0.58)', 'rgba(180,90,15,0.22)');
+    // Left tiny cold ¥520 vs Right towering radiant ¥18!
+    drawProp(PROP_CARD, W*0.24, 620, 320, 'rgba(56,189,248,0.32)', -0.06, 0.78);
+    drawPriceTag(W*0.24, 420, '¥520', '随手转账', 'cold', -0.04, 0.90);
+    const rSz = lerp(520, 610, ease3(p));
+    drawProp(PROP_CHESTNUT, W*0.75, 530, rSz, 'rgba(255,205,80,0.92)');
+    drawPriceTag(W*0.75, 225, '¥18', '你提过的小事', 'gold', 0.03, 1.18);
+    drawAnamorphicFlare(W*0.75, 520, 1250, 0.52, 'gold');
+    drawDust(t, 'gold', 1.2, 0.75);
+    // 10-Char Monumental Knockout Punchline (Instant Like/Share Trigger!)
+    drawHeroText('贵的不稀罕，上心才无价', W/2, 935, 92, 'gold', clamp(p * 5));
+    if (t > 47.65) { ctx.fillStyle = `rgba(0,0,0,${clamp((t-47.65)/0.35)})`; ctx.fillRect(0,0,W,H); }
+  }
+
+  ctx.restore();
+  if (imp.flash > 0.01) { ctx.save(); ctx.globalAlpha = imp.flash; ctx.fillStyle = '#fff5dc'; ctx.fillRect(0,0,W,H); ctx.restore(); }
+  const vig = ctx.createRadialGradient(W/2, H/2, W*0.36, W/2, H/2, W*0.64);
+  vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(0,0,0,0.48)');
+  ctx.fillStyle = vig; ctx.fillRect(0,0,W,H);
+};
+</script>
+</body>
+</html>

@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-27 10:01:25",
+  "updatedAt": "2026-12-27 14:32:49",
   "latest": {
     "date": "2026-12-27",
-    "checkedAt": "2026-12-27 10:01:25",
-    "phase": "cloud_morning",
-    "score": 88,
-    "overallStatus": "HEALTHY",
-    "headline": "全链路 6 环运行健康（88分）· 今日已发 0 篇 · 0首发/0新违规 · 📈 展现正增长（单篇均展 916 → 3199）",
+    "checkedAt": "2026-12-27 14:32:49",
+    "phase": "midday",
+    "score": 72,
+    "overallStatus": "ATTN",
+    "headline": "全链路自检发现 3 项待优化（72分）· 已自动修复 0 项 · 📈 展现正增长（单篇均展 934 → 3250）",
     "links": [
       {
         "id": "system_health",
@@ -16,7 +16,7 @@
         "totalAccounts": 5,
         "offlineAccounts": [],
         "haltedJobsCount": 0,
-        "statsUpdatedAt": "2026-12-27 09:47:02",
+        "statsUpdatedAt": "2026-12-27 14:22:19",
         "healthUpdatedAt": "2026-12-21 23:13:42"
       },
       {
@@ -39,22 +39,22 @@
           {
             "accountId": "acc_3",
             "accountName": "悠小星随记",
-            "publishedToday": 0,
-            "readyDraftsToday": 2,
-            "shortage": 8
+            "publishedToday": 3,
+            "readyDraftsToday": 0,
+            "shortage": 7
           },
           {
             "accountId": "acc_5",
             "accountName": "林小晴记天",
-            "publishedToday": 0,
-            "readyDraftsToday": 1,
+            "publishedToday": 1,
+            "readyDraftsToday": 0,
             "shortage": 9
           },
           {
             "accountId": "acc_yisilu",
             "accountName": "弈思录",
-            "publishedToday": 0,
-            "readyDraftsToday": 4,
+            "publishedToday": 4,
+            "readyDraftsToday": 0,
             "shortage": 6
           },
           {
@@ -79,17 +79,17 @@
             "accountId": "acc_3",
             "accountName": "悠小星随记",
             "targetDaily": 10,
-            "publishedToday": 0,
-            "readyDraftsToday": 2,
-            "totalAvailable": 2,
-            "shortage": 8
+            "publishedToday": 3,
+            "readyDraftsToday": 0,
+            "totalAvailable": 3,
+            "shortage": 7
           },
           {
             "accountId": "acc_5",
             "accountName": "林小晴记天",
             "targetDaily": 10,
-            "publishedToday": 0,
-            "readyDraftsToday": 1,
+            "publishedToday": 1,
+            "readyDraftsToday": 0,
             "totalAvailable": 1,
             "shortage": 9
           },
@@ -97,8 +97,8 @@
             "accountId": "acc_yisilu",
             "accountName": "弈思录",
             "targetDaily": 10,
-            "publishedToday": 0,
-            "readyDraftsToday": 4,
+            "publishedToday": 4,
+            "readyDraftsToday": 0,
             "totalAvailable": 4,
             "shortage": 6
           },
@@ -116,32 +116,17 @@
       {
         "id": "publish_execution",
         "title": "③ 发稿执行与养号互斥",
-        "status": "OK",
-        "totalPublishedToday": 0,
+        "status": "WARN",
+        "totalPublishedToday": 8,
         "matrixTargetToday": 50,
-        "zeroPubAfterNoon": [],
+        "zeroPubAfterNoon": [
+          "周远聊天气",
+          "晴雨观象记"
+        ],
         "publishByAccount": [
           {
             "accountId": "acc_4",
             "accountName": "周远聊天气",
-            "publishedToday": 0,
-            "dailyLimit": 10,
-            "warmupMinutesToday": 0,
-            "lastJobStatus": "IDLE",
-            "lastJobFailed": 0
-          },
-          {
-            "accountId": "acc_3",
-            "accountName": "悠小星随记",
-            "publishedToday": 0,
-            "dailyLimit": 10,
-            "warmupMinutesToday": 10.8,
-            "lastJobStatus": "IDLE",
-            "lastJobFailed": 0
-          },
-          {
-            "accountId": "acc_5",
-            "accountName": "林小晴记天",
             "publishedToday": 0,
             "dailyLimit": 10,
             "warmupMinutesToday": 10,
@@ -149,12 +134,30 @@
             "lastJobFailed": 0
           },
           {
+            "accountId": "acc_3",
+            "accountName": "悠小星随记",
+            "publishedToday": 3,
+            "dailyLimit": 10,
+            "warmupMinutesToday": 21,
+            "lastJobStatus": "DONE",
+            "lastJobFailed": 1
+          },
+          {
+            "accountId": "acc_5",
+            "accountName": "林小晴记天",
+            "publishedToday": 1,
+            "dailyLimit": 10,
+            "warmupMinutesToday": 19.9,
+            "lastJobStatus": "DONE",
+            "lastJobFailed": 0
+          },
+          {
             "accountId": "acc_yisilu",
             "accountName": "弈思录",
-            "publishedToday": 0,
+            "publishedToday": 4,
             "dailyLimit": 10,
-            "warmupMinutesToday": 9.9,
-            "lastJobStatus": "IDLE",
+            "warmupMinutesToday": 19.8,
+            "lastJobStatus": "DONE",
             "lastJobFailed": 0
           },
           {
@@ -173,74 +176,88 @@
         "title": "④ 阅读量与万读正增长",
         "status": "OK",
         "growthStatus": "POSITIVE_GROWTH",
-        "growthLabel": "📈 展现正增长（单篇均展 916 → 3199）",
+        "growthLabel": "📈 展现正增长（单篇均展 934 → 3250）",
         "northStarTarget": "单篇CTR ≥ 5% → 触发10万+推荐瀑布 → 单篇数万阅读正增长",
         "latestCompleteDay": {
           "date": "2026-12-26",
           "total": 11,
-          "reads": 3619,
-          "realImp": 35194,
-          "avgReads": 329,
-          "avgRealImp": 3199,
-          "ctr": 10.28,
+          "reads": 3626,
+          "realImp": 35753,
+          "avgReads": 329.6,
+          "avgRealImp": 3250,
+          "ctr": 10.14,
           "pushRatePct": 72.7,
           "ge1k": 1,
           "ge10k": 0,
-          "maxReads": 2071,
+          "maxReads": 2075,
           "ghostAccs": 1
         },
         "todayLive": {
           "date": "2026-12-27",
-          "total": 0,
-          "reads": 0,
-          "realImp": 0,
-          "avgReads": 0,
-          "avgRealImp": 0,
-          "ctr": 0,
-          "pushRatePct": 0,
+          "total": 8,
+          "reads": 469,
+          "realImp": 16404,
+          "avgReads": 58.6,
+          "avgRealImp": 2051,
+          "ctr": 2.86,
+          "pushRatePct": 50,
           "ge1k": 0,
           "ge10k": 0,
-          "maxReads": 0,
+          "maxReads": 289,
           "ghostAccs": 0
         },
         "ctrGapTo5Pct": 0,
         "dailyTrend7d": [
           {
+            "date": "2026-12-27",
+            "total": 8,
+            "reads": 469,
+            "realImp": 16404,
+            "avgReads": 58.6,
+            "avgRealImp": 2051,
+            "ctr": 2.86,
+            "pushRatePct": 50,
+            "ge1k": 0,
+            "ge10k": 0,
+            "maxReads": 289,
+            "ghostAccs": 0
+          },
+          {
             "date": "2026-12-26",
             "total": 11,
-            "reads": 3619,
-            "realImp": 35194,
-            "avgReads": 329,
-            "avgRealImp": 3199,
-            "ctr": 10.28,
+            "reads": 3626,
+            "realImp": 35753,
+            "avgReads": 329.6,
+            "avgRealImp": 3250,
+            "ctr": 10.14,
             "pushRatePct": 72.7,
             "ge1k": 1,
             "ge10k": 0,
-            "maxReads": 2071,
+            "maxReads": 2075,
             "ghostAccs": 1
           },
           {
             "date": "2026-12-25",
             "total": 33,
-            "reads": 945,
-            "realImp": 30243,
-            "avgReads": 28.6,
-            "avgRealImp": 916,
-            "ctr": 3.12,
-            "pushRatePct": 72.7,
+            "reads": 950,
+            "realImp": 30830,
+            "avgReads": 28.8,
+            "avgRealImp": 934,
+            "ctr": 3.08,
+            "pushRatePct": 66.7,
             "ge1k": 0,
             "ge10k": 0,
-            "maxReads": 565,
-            "ghostAccs": 0
+            "maxReads": 566,
+            "ghostAccs": 1
           },
           {
             "date": "2026-12-24",
             "total": 32,
-            "reads": 657,
-            "realImp": 47403,
-            "avgReads": 20.5,
-            "avgRealImp": 1481,
-            "ctr": 1.39,
+            "reads": 659,
+            "realImp": 48388,
+            "avgReads": 20.6,
+            "avgRealImp": 1512,
+            "ctr": 1.36,
             "pushRatePct": 65.6,
             "ge1k": 0,
             "ge10k": 0,
@@ -251,29 +268,15 @@
             "date": "2026-12-23",
             "total": 11,
             "reads": 92,
-            "realImp": 7413,
+            "realImp": 7556,
             "avgReads": 8.4,
-            "avgRealImp": 674,
-            "ctr": 1.24,
+            "avgRealImp": 687,
+            "ctr": 1.22,
             "pushRatePct": 72.7,
             "ge1k": 0,
             "ge10k": 0,
             "maxReads": 57,
             "ghostAccs": 0
-          },
-          {
-            "date": "2026-12-22",
-            "total": 15,
-            "reads": 0,
-            "realImp": 63,
-            "avgReads": 0,
-            "avgRealImp": 4,
-            "ctr": 0,
-            "pushRatePct": 0,
-            "ge1k": 0,
-            "ge10k": 0,
-            "maxReads": 0,
-            "ghostAccs": 3
           }
         ]
       },
@@ -281,25 +284,25 @@
         "id": "vertical_learning",
         "title": "⑤ 账号赛道适配与闭环学习",
         "status": "OK",
-        "learningUpdatedAt": "2026-12-27 09:58:50",
+        "learningUpdatedAt": "2026-12-27 14:32:49",
         "accountPositioning": [
           {
             "accountId": "acc_4",
             "accountName": "周远聊天气",
             "sprintDay": 3,
-            "sprintLabel": "🎯 精准单赛道锁定：【天气实况】（严禁跨赛道混发，100%垂直冲万读）",
+            "sprintLabel": "🎯 精准单赛道锁定：【数码科技】（严禁跨赛道混发，100%垂直冲万读）",
             "exploitVerticals": [
-              "weather"
+              "tech"
             ],
             "exploreVerticals": [],
             "topVertical": {
-              "vertical": "weather",
-              "label": "天气实况",
-              "count": 45,
-              "avgReads": 73.2,
-              "avgImpressions": 1992,
-              "ctr": 3.68,
-              "statusLabel": "🏆 优势赛道"
+              "vertical": "tech",
+              "label": "数码科技",
+              "count": 3,
+              "avgReads": 0,
+              "avgImpressions": 0,
+              "ctr": 0,
+              "statusLabel": "⚠️ 偏弱降权"
             },
             "profileUpdatedToday": true
           },
@@ -315,10 +318,10 @@
             "topVertical": {
               "vertical": "sports",
               "label": "体育赛事",
-              "count": 33,
-              "avgReads": 108.4,
-              "avgImpressions": 1341,
-              "ctr": 8.09,
+              "count": 30,
+              "avgReads": 119.8,
+              "avgImpressions": 1465,
+              "ctr": 8.18,
               "statusLabel": "🏆 优势赛道"
             },
             "profileUpdatedToday": true
@@ -335,10 +338,10 @@
             "topVertical": {
               "vertical": "weather",
               "label": "天气实况",
-              "count": 52,
-              "avgReads": 86,
-              "avgImpressions": 2171,
-              "ctr": 3.96,
+              "count": 30,
+              "avgReads": 39.7,
+              "avgImpressions": 677,
+              "ctr": 5.86,
               "statusLabel": "🏆 优势赛道"
             },
             "profileUpdatedToday": true
@@ -355,11 +358,11 @@
             "topVertical": {
               "vertical": "auto",
               "label": "汽车出行",
-              "count": 1,
-              "avgReads": 0,
-              "avgImpressions": 0,
-              "ctr": 0,
-              "statusLabel": "🧪 待测试"
+              "count": 5,
+              "avgReads": 34.6,
+              "avgImpressions": 1951,
+              "ctr": 1.77,
+              "statusLabel": "🏆 优势赛道"
             },
             "profileUpdatedToday": true
           },
@@ -367,19 +370,19 @@
             "accountId": "acc_2",
             "accountName": "晴雨观象记",
             "sprintDay": 3,
-            "sprintLabel": "🎯 精准单赛道锁定：【天气实况】（严禁跨赛道混发，100%垂直冲万读）",
+            "sprintLabel": "🎯 精准单赛道锁定：【居家生活】（严禁跨赛道混发，100%垂直冲万读）",
             "exploitVerticals": [
-              "weather"
+              "life_home"
             ],
             "exploreVerticals": [],
             "topVertical": {
-              "vertical": "weather",
-              "label": "天气实况",
-              "count": 67,
-              "avgReads": 32.8,
-              "avgImpressions": 642,
-              "ctr": 5.11,
-              "statusLabel": "🏆 优势赛道"
+              "vertical": "life_home",
+              "label": "居家生活",
+              "count": 9,
+              "avgReads": 0,
+              "avgImpressions": 167,
+              "ctr": 0,
+              "statusLabel": "🟢 潜力加测"
             },
             "profileUpdatedToday": true
           }
@@ -448,7 +451,19 @@
         "link": 2,
         "severity": "MEDIUM",
         "account": "周远聊天气、悠小星随记、林小晴记天、弈思录、晴雨观象记",
-        "detail": "今日总供给不足 10 篇/号（缺口：周远聊天气缺10，悠小星随记缺8，林小晴记天缺9，弈思录缺6，晴雨观象记缺10），已标记自动补抓"
+        "detail": "今日总供给不足 10 篇/号（缺口：周远聊天气缺10，悠小星随记缺7，林小晴记天缺9，弈思录缺6，晴雨观象记缺10），已标记自动补抓"
+      },
+      {
+        "link": 3,
+        "severity": "HIGH",
+        "account": "周远聊天气",
+        "detail": "已过 13:00 今日发文仍为 0 篇，请检查排期/发稿日志"
+      },
+      {
+        "link": 3,
+        "severity": "HIGH",
+        "account": "晴雨观象记",
+        "detail": "已过 13:00 今日发文仍为 0 篇，请检查排期/发稿日志"
       }
     ],
     "autoFixesApplied": [],
@@ -457,6 +472,477 @@
     ]
   },
   "reports": [
+    {
+      "date": "2026-12-27",
+      "checkedAt": "2026-12-27 14:32:49",
+      "phase": "midday",
+      "score": 72,
+      "overallStatus": "ATTN",
+      "headline": "全链路自检发现 3 项待优化（72分）· 已自动修复 0 项 · 📈 展现正增长（单篇均展 934 → 3250）",
+      "links": [
+        {
+          "id": "system_health",
+          "title": "① 系统与登录态",
+          "status": "OK",
+          "onlineCount": 5,
+          "totalAccounts": 5,
+          "offlineAccounts": [],
+          "haltedJobsCount": 0,
+          "statsUpdatedAt": "2026-12-27 14:22:19",
+          "healthUpdatedAt": "2026-12-21 23:13:42"
+        },
+        {
+          "id": "harvest_supply",
+          "title": "② 抓稿供给与源爆文热度",
+          "status": "WARN",
+          "harvestRunsToday": 2,
+          "totalDraftsToday": 7,
+          "avgSourceReads": 26571,
+          "ge10kPct": 71.4,
+          "ge20kPct": 42.9,
+          "needRefillAccounts": [
+            {
+              "accountId": "acc_4",
+              "accountName": "周远聊天气",
+              "publishedToday": 0,
+              "readyDraftsToday": 0,
+              "shortage": 10
+            },
+            {
+              "accountId": "acc_3",
+              "accountName": "悠小星随记",
+              "publishedToday": 3,
+              "readyDraftsToday": 0,
+              "shortage": 7
+            },
+            {
+              "accountId": "acc_5",
+              "accountName": "林小晴记天",
+              "publishedToday": 1,
+              "readyDraftsToday": 0,
+              "shortage": 9
+            },
+            {
+              "accountId": "acc_yisilu",
+              "accountName": "弈思录",
+              "publishedToday": 4,
+              "readyDraftsToday": 0,
+              "shortage": 6
+            },
+            {
+              "accountId": "acc_2",
+              "accountName": "晴雨观象记",
+              "publishedToday": 0,
+              "readyDraftsToday": 0,
+              "shortage": 10
+            }
+          ],
+          "supplyByAccount": [
+            {
+              "accountId": "acc_4",
+              "accountName": "周远聊天气",
+              "targetDaily": 10,
+              "publishedToday": 0,
+              "readyDraftsToday": 0,
+              "totalAvailable": 0,
+              "shortage": 10
+            },
+            {
+              "accountId": "acc_3",
+              "accountName": "悠小星随记",
+              "targetDaily": 10,
+              "publishedToday": 3,
+              "readyDraftsToday": 0,
+              "totalAvailable": 3,
+              "shortage": 7
+            },
+            {
+              "accountId": "acc_5",
+              "accountName": "林小晴记天",
+              "targetDaily": 10,
+              "publishedToday": 1,
+              "readyDraftsToday": 0,
+              "totalAvailable": 1,
+              "shortage": 9
+            },
+            {
+              "accountId": "acc_yisilu",
+              "accountName": "弈思录",
+              "targetDaily": 10,
+              "publishedToday": 4,
+              "readyDraftsToday": 0,
+              "totalAvailable": 4,
+              "shortage": 6
+            },
+            {
+              "accountId": "acc_2",
+              "accountName": "晴雨观象记",
+              "targetDaily": 10,
+              "publishedToday": 0,
+              "readyDraftsToday": 0,
+              "totalAvailable": 0,
+              "shortage": 10
+            }
+          ]
+        },
+        {
+          "id": "publish_execution",
+          "title": "③ 发稿执行与养号互斥",
+          "status": "WARN",
+          "totalPublishedToday": 8,
+          "matrixTargetToday": 50,
+          "zeroPubAfterNoon": [
+            "周远聊天气",
+            "晴雨观象记"
+          ],
+          "publishByAccount": [
+            {
+              "accountId": "acc_4",
+              "accountName": "周远聊天气",
+              "publishedToday": 0,
+              "dailyLimit": 10,
+              "warmupMinutesToday": 10,
+              "lastJobStatus": "IDLE",
+              "lastJobFailed": 0
+            },
+            {
+              "accountId": "acc_3",
+              "accountName": "悠小星随记",
+              "publishedToday": 3,
+              "dailyLimit": 10,
+              "warmupMinutesToday": 21,
+              "lastJobStatus": "DONE",
+              "lastJobFailed": 1
+            },
+            {
+              "accountId": "acc_5",
+              "accountName": "林小晴记天",
+              "publishedToday": 1,
+              "dailyLimit": 10,
+              "warmupMinutesToday": 19.9,
+              "lastJobStatus": "DONE",
+              "lastJobFailed": 0
+            },
+            {
+              "accountId": "acc_yisilu",
+              "accountName": "弈思录",
+              "publishedToday": 4,
+              "dailyLimit": 10,
+              "warmupMinutesToday": 19.8,
+              "lastJobStatus": "DONE",
+              "lastJobFailed": 0
+            },
+            {
+              "accountId": "acc_2",
+              "accountName": "晴雨观象记",
+              "publishedToday": 0,
+              "dailyLimit": 10,
+              "warmupMinutesToday": 10,
+              "lastJobStatus": "IDLE",
+              "lastJobFailed": 0
+            }
+          ]
+        },
+        {
+          "id": "growth_loop",
+          "title": "④ 阅读量与万读正增长",
+          "status": "OK",
+          "growthStatus": "POSITIVE_GROWTH",
+          "growthLabel": "📈 展现正增长（单篇均展 934 → 3250）",
+          "northStarTarget": "单篇CTR ≥ 5% → 触发10万+推荐瀑布 → 单篇数万阅读正增长",
+          "latestCompleteDay": {
+            "date": "2026-12-26",
+            "total": 11,
+            "reads": 3626,
+            "realImp": 35753,
+            "avgReads": 329.6,
+            "avgRealImp": 3250,
+            "ctr": 10.14,
+            "pushRatePct": 72.7,
+            "ge1k": 1,
+            "ge10k": 0,
+            "maxReads": 2075,
+            "ghostAccs": 1
+          },
+          "todayLive": {
+            "date": "2026-12-27",
+            "total": 8,
+            "reads": 469,
+            "realImp": 16404,
+            "avgReads": 58.6,
+            "avgRealImp": 2051,
+            "ctr": 2.86,
+            "pushRatePct": 50,
+            "ge1k": 0,
+            "ge10k": 0,
+            "maxReads": 289,
+            "ghostAccs": 0
+          },
+          "ctrGapTo5Pct": 0,
+          "dailyTrend7d": [
+            {
+              "date": "2026-12-27",
+              "total": 8,
+              "reads": 469,
+              "realImp": 16404,
+              "avgReads": 58.6,
+              "avgRealImp": 2051,
+              "ctr": 2.86,
+              "pushRatePct": 50,
+              "ge1k": 0,
+              "ge10k": 0,
+              "maxReads": 289,
+              "ghostAccs": 0
+            },
+            {
+              "date": "2026-12-26",
+              "total": 11,
+              "reads": 3626,
+              "realImp": 35753,
+              "avgReads": 329.6,
+              "avgRealImp": 3250,
+              "ctr": 10.14,
+              "pushRatePct": 72.7,
+              "ge1k": 1,
+              "ge10k": 0,
+              "maxReads": 2075,
+              "ghostAccs": 1
+            },
+            {
+              "date": "2026-12-25",
+              "total": 33,
+              "reads": 950,
+              "realImp": 30830,
+              "avgReads": 28.8,
+              "avgRealImp": 934,
+              "ctr": 3.08,
+              "pushRatePct": 66.7,
+              "ge1k": 0,
+              "ge10k": 0,
+              "maxReads": 566,
+              "ghostAccs": 1
+            },
+            {
+              "date": "2026-12-24",
+              "total": 32,
+              "reads": 659,
+              "realImp": 48388,
+              "avgReads": 20.6,
+              "avgRealImp": 1512,
+              "ctr": 1.36,
+              "pushRatePct": 65.6,
+              "ge1k": 0,
+              "ge10k": 0,
+              "maxReads": 447,
+              "ghostAccs": 1
+            },
+            {
+              "date": "2026-12-23",
+              "total": 11,
+              "reads": 92,
+              "realImp": 7556,
+              "avgReads": 8.4,
+              "avgRealImp": 687,
+              "ctr": 1.22,
+              "pushRatePct": 72.7,
+              "ge1k": 0,
+              "ge10k": 0,
+              "maxReads": 57,
+              "ghostAccs": 0
+            }
+          ]
+        },
+        {
+          "id": "vertical_learning",
+          "title": "⑤ 账号赛道适配与闭环学习",
+          "status": "OK",
+          "learningUpdatedAt": "2026-12-27 14:32:49",
+          "accountPositioning": [
+            {
+              "accountId": "acc_4",
+              "accountName": "周远聊天气",
+              "sprintDay": 3,
+              "sprintLabel": "🎯 精准单赛道锁定：【数码科技】（严禁跨赛道混发，100%垂直冲万读）",
+              "exploitVerticals": [
+                "tech"
+              ],
+              "exploreVerticals": [],
+              "topVertical": {
+                "vertical": "tech",
+                "label": "数码科技",
+                "count": 3,
+                "avgReads": 0,
+                "avgImpressions": 0,
+                "ctr": 0,
+                "statusLabel": "⚠️ 偏弱降权"
+              },
+              "profileUpdatedToday": true
+            },
+            {
+              "accountId": "acc_3",
+              "accountName": "悠小星随记",
+              "sprintDay": 3,
+              "sprintLabel": "🎯 精准单赛道锁定：【体育赛事】（严禁跨赛道混发，100%垂直冲万读）",
+              "exploitVerticals": [
+                "sports"
+              ],
+              "exploreVerticals": [],
+              "topVertical": {
+                "vertical": "sports",
+                "label": "体育赛事",
+                "count": 30,
+                "avgReads": 119.8,
+                "avgImpressions": 1465,
+                "ctr": 8.18,
+                "statusLabel": "🏆 优势赛道"
+              },
+              "profileUpdatedToday": true
+            },
+            {
+              "accountId": "acc_5",
+              "accountName": "林小晴记天",
+              "sprintDay": 3,
+              "sprintLabel": "🎯 精准单赛道锁定：【天气实况】（严禁跨赛道混发，100%垂直冲万读）",
+              "exploitVerticals": [
+                "weather"
+              ],
+              "exploreVerticals": [],
+              "topVertical": {
+                "vertical": "weather",
+                "label": "天气实况",
+                "count": 30,
+                "avgReads": 39.7,
+                "avgImpressions": 677,
+                "ctr": 5.86,
+                "statusLabel": "🏆 优势赛道"
+              },
+              "profileUpdatedToday": true
+            },
+            {
+              "accountId": "acc_yisilu",
+              "accountName": "弈思录",
+              "sprintDay": 3,
+              "sprintLabel": "🎯 精准单赛道锁定：【汽车出行】（严禁跨赛道混发，100%垂直冲万读）",
+              "exploitVerticals": [
+                "auto"
+              ],
+              "exploreVerticals": [],
+              "topVertical": {
+                "vertical": "auto",
+                "label": "汽车出行",
+                "count": 5,
+                "avgReads": 34.6,
+                "avgImpressions": 1951,
+                "ctr": 1.77,
+                "statusLabel": "🏆 优势赛道"
+              },
+              "profileUpdatedToday": true
+            },
+            {
+              "accountId": "acc_2",
+              "accountName": "晴雨观象记",
+              "sprintDay": 3,
+              "sprintLabel": "🎯 精准单赛道锁定：【居家生活】（严禁跨赛道混发，100%垂直冲万读）",
+              "exploitVerticals": [
+                "life_home"
+              ],
+              "exploreVerticals": [],
+              "topVertical": {
+                "vertical": "life_home",
+                "label": "居家生活",
+                "count": 9,
+                "avgReads": 0,
+                "avgImpressions": 167,
+                "ctr": 0,
+                "statusLabel": "🟢 潜力加测"
+              },
+              "profileUpdatedToday": true
+            }
+          ]
+        },
+        {
+          "id": "compliance_guard",
+          "title": "⑥ 零违规与跨号防雷同",
+          "status": "OK",
+          "zeroFirstPublishOk": true,
+          "firstPubViolations": 0,
+          "adMissingAccounts": [],
+          "newPenaltyAccounts": [],
+          "crossAccountZeroSimilarityOk": true,
+          "crossPublishedCollisionCount": 0,
+          "crossPublishedCollisions": [],
+          "crossDraftQuarantinedCount": 0,
+          "quarantinedCount": 0,
+          "quarantinedSamples": [],
+          "complianceAccounts": [
+            {
+              "accountId": "acc_4",
+              "accountName": "周远聊天气",
+              "creditScore": 85,
+              "adEnabled": true,
+              "firstPubToday": 0,
+              "zeroViolationClean": true
+            },
+            {
+              "accountId": "acc_3",
+              "accountName": "悠小星随记",
+              "creditScore": 95,
+              "adEnabled": true,
+              "firstPubToday": 0,
+              "zeroViolationClean": true
+            },
+            {
+              "accountId": "acc_5",
+              "accountName": "林小晴记天",
+              "creditScore": 100,
+              "adEnabled": true,
+              "firstPubToday": 0,
+              "zeroViolationClean": true
+            },
+            {
+              "accountId": "acc_yisilu",
+              "accountName": "弈思录",
+              "creditScore": 60,
+              "adEnabled": false,
+              "firstPubToday": 0,
+              "zeroViolationClean": true
+            },
+            {
+              "accountId": "acc_2",
+              "accountName": "晴雨观象记",
+              "creditScore": 60,
+              "adEnabled": false,
+              "firstPubToday": 0,
+              "zeroViolationClean": true
+            }
+          ]
+        }
+      ],
+      "issuesFound": [
+        {
+          "link": 2,
+          "severity": "MEDIUM",
+          "account": "周远聊天气、悠小星随记、林小晴记天、弈思录、晴雨观象记",
+          "detail": "今日总供给不足 10 篇/号（缺口：周远聊天气缺10，悠小星随记缺7，林小晴记天缺9，弈思录缺6，晴雨观象记缺10），已标记自动补抓"
+        },
+        {
+          "link": 3,
+          "severity": "HIGH",
+          "account": "周远聊天气",
+          "detail": "已过 13:00 今日发文仍为 0 篇，请检查排期/发稿日志"
+        },
+        {
+          "link": 3,
+          "severity": "HIGH",
+          "account": "晴雨观象记",
+          "detail": "已过 13:00 今日发文仍为 0 篇，请检查排期/发稿日志"
+        }
+      ],
+      "autoFixesApplied": [],
+      "nextOptimizationActions": [
+        "立即补抓缺口账号（周远聊天气、悠小星随记、林小晴记天、弈思录、晴雨观象记），优先锁定 ≥2万读个人号爆文"
+      ]
+    },
     {
       "date": "2026-12-27",
       "checkedAt": "2026-12-27 10:01:25",

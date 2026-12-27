@@ -1,12 +1,12 @@
 // ============================================================
-// VOICE RECORDER · V11.2 超轻量 2 分钟语音祝福录制引擎（零限速高保真）
-// 采用 12kbps 语音级 Opus 编码（与微信语音同等清晰度），2 分钟仅 ~180KB！
-//   - 支持浏览器麦克风一键录音 + 实时计时（最长 120 秒 / 2 分钟自动停止）
-//   - 支持上传本地短语音文件（自动校验 ≤ 450KB / 2 分钟内，边缘缓存秒开不卡顿）
+// VOICE RECORDER · V12.0 超轻量 30 秒语音祝福录制与上传引擎（零限速高保真）
+// 采用 12kbps 语音级 Opus 编码（与微信语音同等清晰度），30 秒仅 ~45KB！
+//   - 支持浏览器麦克风一键录音 + 实时计时（最长 30 秒自动停止）
+//   - 支持上传本地音频文件（自动校验 ≤ 30 秒内，边缘缓存秒开不卡顿）
 // ============================================================
 
-export const MAX_VOICE_SECONDS = 120;
-export const MAX_VOICE_BYTES = 450 * 1024; // 450 KB cap (~180KB for 2 min 12kbps Opus)
+export const MAX_VOICE_SECONDS = 30;
+export const MAX_VOICE_BYTES = 450 * 1024; // 450 KB inline cap (~45KB for 30s 12kbps Opus)
 
 function pickBestAudioMime() {
   if (typeof MediaRecorder === 'undefined') return '';
@@ -52,7 +52,7 @@ export function createVoiceRecorder({ onTick, onFinish, onError } = {}) {
   async function start() {
     if (recording) return false;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      onError?.('当前浏览器不支持麦克风录音，可直接上传一段 2 分钟内音频');
+      onError?.('当前浏览器不支持麦克风录音，可直接上传一段 30 秒内音频');
       return false;
     }
     try {
@@ -78,7 +78,7 @@ export function createVoiceRecorder({ onTick, onFinish, onError } = {}) {
         const blob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
         cleanupStream();
         if (blob.size > MAX_VOICE_BYTES) {
-          onError?.('语音时长请控制在 2 分钟以内');
+          onError?.('语音时长请控制在 30 秒以内');
           return;
         }
         try {
@@ -141,12 +141,12 @@ export async function readUploadedVoiceFile(file) {
   });
   URL.revokeObjectURL(objUrl);
 
-  if (rawDuration > MAX_VOICE_SECONDS + 2) {
-    throw new Error('语音时长请控制在 2 分钟以内');
+  if (rawDuration > MAX_VOICE_SECONDS + 1.5) {
+    throw new Error('语音时长请控制在 30 秒以内');
   }
-  const durationSec = Math.max(1, Math.min(MAX_VOICE_SECONDS, Math.round(rawDuration || 15)));
+  const durationSec = Math.max(1, Math.min(MAX_VOICE_SECONDS, Math.round(rawDuration || 12)));
 
-  // Small voice clips (<= 450KB) embed directly as DataURL; larger <= 2min clips return needsCloudUpload so index.html uploads cleanly!
+  // Small voice clips (<= 450KB) embed directly as DataURL; larger <= 30s clips return needsCloudUpload so index.html uploads cleanly!
   if (file.size <= MAX_VOICE_BYTES) {
     const dataUrl = await blobToDataUrl(file);
     return {

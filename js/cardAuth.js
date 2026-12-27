@@ -276,25 +276,41 @@ function uint8ToBase64(bytes) {
   return btoa(bin);
 }
 
-function trimMp3BytesIfNeeded(bytes, maxBytes) {
-  if (bytes.length <= maxBytes) return { bytes, trimmed: false };
-  // Skip ID3v2 header if present so sliced MP3 starts cleanly at a valid MPEG frame sync!
+// Losslessly strip bloated ID3v2 album cover art headers (often 300KB~1.5MB of unused JPEG!) from ALL MP3s,
+// keeping 100% bit-exact original audio frames, and frame-trim cleanly only if still above maxBytes!
+function optimizeMp3BytesLosslessly(bytes, maxBytes) {
   let start = 0;
+  let strippedHeader = false;
   if (bytes.length > 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
     const id3Size = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
-    const afterId3 = 10 + id3Size;
-    if (afterId3 < bytes.length - 4096) start = afterId3;
-  }
-  // Align start to MPEG audio frame sync (0xFF 0xE0+)
-  const scanLimit = Math.min(bytes.length - 2, start + 16384);
-  for (let i = start; i < scanLimit; i++) {
-    if (bytes[i] === 0xff && (bytes[i + 1] & 0xe0) === 0xe0) {
-      start = i;
-      break;
+    const hasFooter = (bytes[5] & 0x10) !== 0;
+    const afterId3 = 10 + id3Size + (hasFooter ? 10 : 0);
+    if (afterId3 > 10 && afterId3 < bytes.length - 4096) {
+      start = afterId3;
+      strippedHeader = true;
     }
   }
-  const end = Math.min(bytes.length, start + maxBytes);
-  return { bytes: bytes.subarray(start, end), trimmed: true };
+  if (strippedHeader || bytes.length > maxBytes) {
+    // Align start cleanly to valid MPEG audio frame sync (0xFF 0xE0+)
+    const scanLimit = Math.min(bytes.length - 2, start + 16384);
+    for (let i = start; i < scanLimit; i++) {
+      if (bytes[i] === 0xff && (bytes[i + 1] & 0xe0) === 0xe0) {
+        start = i;
+        break;
+      }
+    }
+  }
+  // Also strip trailing ID3v1 128-byte tag if present
+  let end = bytes.length;
+  if (end - start > 128 && bytes[end - 128] === 0x54 && bytes[end - 127] === 0x41 && bytes[end - 126] === 0x47) {
+    end -= 128;
+  }
+  let trimmed = false;
+  if (end - start > maxBytes) {
+    end = start + maxBytes;
+    trimmed = true;
+  }
+  return { bytes: (start > 0 || end < bytes.length) ? bytes.subarray(start, end) : bytes, trimmed, strippedHeader };
 }
 
 export async function uploadCustomAudioFile(file, { onProgress, orderId = '', adminPass = '' } = {}) {
@@ -306,14 +322,13 @@ export async function uploadCustomAudioFile(file, { onProgress, orderId = '', ad
   let mimeType = file.type && file.type.startsWith('audio/') ? file.type : (isMp3 ? 'audio/mpeg' : (nameLower.endsWith('.m4a') ? 'audio/mp4' : (nameLower.endsWith('.wav') ? 'audio/wav' : (nameLower.endsWith('.ogg') ? 'audio/ogg' : 'audio/mpeg'))));
   let trimmed = false;
 
-  if (bytes.length > MAX_CUSTOM_MUSIC_BYTES) {
-    if (isMp3) {
-      const sliced = trimMp3BytesIfNeeded(bytes, Math.floor(2.9 * 1024 * 1024));
-      bytes = sliced.bytes;
-      trimmed = sliced.trimmed;
-    } else {
-      throw new Error(`该音频文件较大（${(bytes.length / 1024 / 1024).toFixed(1)}MB），请上传 MP3 格式或 3MB 以内的 M4A 音频`);
-    }
+  if (isMp3) {
+    // Always losslessly strip unused album cover art from MP3 headers (zero audio loss, saves 200KB~1.5MB!)
+    const opt = optimizeMp3BytesLosslessly(bytes, Math.floor(2.9 * 1024 * 1024));
+    bytes = opt.bytes;
+    trimmed = opt.trimmed;
+  } else if (bytes.length > MAX_CUSTOM_MUSIC_BYTES) {
+    throw new Error(`该音频文件较大（${(bytes.length / 1024 / 1024).toFixed(1)}MB），请上传 MP3 格式或 3MB 以内的 M4A 音频`);
   }
 
   const customApi = getShortApiBase();
@@ -945,6 +960,12 @@ export async function sealCardPayload(payload, code, opts = {}) {
     ph: payload.polaroid || '',
     no: payload.editionNo || defaultNo
   };
+  // Strip empty optional keys to keep stored JSON ultra-compact!
+  for (const k of ['sn', 'sdb', 'bd', 'mu', 'mn', 'va', 'em', 'ph']) {
+    if (!clean[k]) delete clean[k];
+  }
+  if (!clean.vd) delete clean.vd;
+  if (!clean.ec) delete clean.ec;
 
   // 1) Try EdgeOne Pages KV/Upstash short-link API first -> produces STABLE 6-char URL (?c=7K9M2P)
   const sess = getDraftSession();

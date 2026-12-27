@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '170';
+      var VER = '171';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -939,7 +939,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=170" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=171" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1168,7 +1168,7 @@
               <div class="ctrl-kicker" style="margin-bottom:2px;">PAGE 05 · VOICE LETTER</div>
               <div class="ctrl-title" style="margin:0;">第 5 页 · 专属语音祝福录制与试听</div>
             </div>
-            <span id="voiceStatusHint" class="voice-pill-status nums">未录制 · 最长 2 分钟</span>
+            <span id="voiceStatusHint" class="voice-pill-status nums">未录制 · 最长 30 秒</span>
           </div>
 
           <div class="studio-voice-wave" id="studioVoiceWave" aria-hidden="true"></div>
@@ -1178,7 +1178,7 @@
             <div class="studio-voice-track-col">
               <div class="studio-voice-track-top">
                 <span id="studioVoiceLabel">语音播放试听条（录制或上传后点击播放）</span>
-                <span id="studioVoiceTime" class="nums">00:00 / 02:00</span>
+                <span id="studioVoiceTime" class="nums">00:00 / 00:30</span>
               </div>
               <div class="studio-voice-track" id="studioVoiceTrack">
                 <div class="studio-voice-fill" id="studioVoiceFill"></div>
@@ -1189,7 +1189,7 @@
           <div class="studio-voice-actions">
             <button type="button" class="btn-dark" id="recVoiceBtn" style="padding:8px 16px;font-size:12.5px;">🎙 开始录制语音</button>
             <label class="btn-soft" style="padding:8px 13px;font-size:12px;cursor:pointer;margin:0;display:inline-flex;align-items:center;">
-              上传短语音 (≤2分钟)
+              上传音频 (≤30秒)
               <input type="file" id="inVoiceFile" accept="audio/*" style="display:none;" />
             </label>
             <button type="button" class="btn-soft" id="previewVoicePageBtn" style="padding:8px 13px;font-size:12px;">👁 预览第 5 页</button>
@@ -1478,9 +1478,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=170';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=170';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=170';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=171';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=171';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=171';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1490,13 +1490,13 @@
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=170';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=170';
+    } from './js/cardAuth.js?v=171';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=171';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=170';
+    } from './js/feedbackStore.js?v=171';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2160,13 +2160,19 @@
             c.width = Math.round(im.width * sc);
             c.height = Math.round(im.height * sc);
             c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-            // Prefer ultra-compact WebP (~40% smaller than JPEG at identical Polaroid crispness -> doubles free DB order capacity!)
+            // Adaptive perceptual-lossless WebP compression (~12~24KB/photo at crisp retina Polaroid clarity!)
             let out = '';
             try {
-              const webp = c.toDataURL('image/webp', 0.72);
-              if (webp && webp.startsWith('data:image/webp')) out = webp;
+              const webp72 = c.toDataURL('image/webp', 0.72);
+              if (webp72 && webp72.startsWith('data:image/webp')) {
+                out = (webp72.length > 36000) ? c.toDataURL('image/webp', 0.62) : webp72;
+              }
             } catch (_) {}
-            resolve(out || c.toDataURL('image/jpeg', 0.72));
+            if (!out) {
+              const jpg72 = c.toDataURL('image/jpeg', 0.72);
+              out = (jpg72.length > 42000) ? c.toDataURL('image/jpeg', 0.62) : jpg72;
+            }
+            resolve(out);
           };
           im.src = rd.result;
         };
@@ -2309,7 +2315,7 @@
         clearVoiceBtn.style.display = 'none';
         studioVoiceWave.classList.remove('is-playing', 'is-recording');
         studioVoiceFill.style.width = '0%';
-        voiceStatusHint.textContent = '未录制 · 最长 2 分钟';
+        voiceStatusHint.textContent = '未录制 · 最长 30 秒';
         studioVoiceLabel.textContent = '语音播放试听条（录制或上传后点击播放）';
         studioVoiceTime.textContent = `00:00 / ${fmtSec(MAX_VOICE_SECONDS)}`;
       }
@@ -2357,7 +2363,7 @@
         studioVoiceWave.classList.remove('is-playing');
         const ok = await voiceRec.start();
         if (ok) {
-          recVoiceBtn.textContent = '⏹ 停止录音 (最长 2 分钟)';
+          recVoiceBtn.textContent = '⏹ 停止录音 (最长 30 秒)';
           studioVoiceWave.classList.add('is-recording');
           voiceStatusHint.classList.remove('ready');
           voiceStatusHint.classList.add('recording');
@@ -2452,8 +2458,8 @@
         frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 5 }, '*');
         jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '5'));
       } catch (err) {
-        if (err?.message && err.message.includes('2 分钟')) {
-          showToast('语音时长请控制在 2 分钟以内');
+        if (err?.message && err.message.includes('30 秒')) {
+          showToast('语音时长请控制在 30 秒以内');
         }
       }
       e.target.value = '';

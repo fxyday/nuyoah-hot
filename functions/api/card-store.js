@@ -578,6 +578,8 @@ async function upsertOrderIndex(store, entry) {
       photoCount: Number(entry.photoCount) || 0,
       hasVoice: Boolean(entry.hasVoice),
       hasCustomMusic: Boolean(entry.hasCustomMusic),
+      mediaBytes: Math.max(0, Number(entry.mediaBytes) || Number(prev?.mediaBytes) || 0),
+      textBytes: Math.max(0, Number(entry.textBytes) || Number(prev?.textBytes) || 0),
       deliveryMode: entry.deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual',
       emailSent: Boolean(prev?.emailSent || entry.emailSent),
       emailSentAt: Number(entry.emailSentAt) || Number(prev?.emailSentAt) || 0,
@@ -1227,8 +1229,8 @@ export async function onRequestPost(context) {
       }
     }
 
-    // When R2 / COS object storage is configured, offload ALL inline Polaroid photos & voice audio to R2/COS
-    // so Upstash Redis ONLY holds ~3KB pure text JSON per order (256MB free Redis -> 70,000+ orders!)
+    // Track real byte footprint for Admin COS Storage & Cost Monitor
+    let trackedMediaBytes = 0;
     const r2Media = !isSendMetaPatch ? createR2Store(context.env) : null;
     if (r2Media) {
       const originMedia = new URL(context.request.url).origin;
@@ -1238,6 +1240,7 @@ export async function onRequestPost(context) {
           try {
             const dec = decodeInlineDataUrl(item.img, 'image/');
             if (!dec || !dec.bytes.length) return;
+            trackedMediaBytes += dec.bytes.length;
             const ext = extFromMime(dec.mime, 'webp');
             const imgFile = `${shortId}_${idx}_${makeShortId()}.${ext}`;
             await r2Media.putObject(`img/${imgFile}`, dec.bytes, dec.mime);
@@ -1249,6 +1252,7 @@ export async function onRequestPost(context) {
         try {
           const decV = decodeInlineDataUrl(payload.va, 'audio/');
           if (decV && decV.bytes.length > 0 && decV.bytes.length <= 1.05 * 1024 * 1024) {
+            trackedMediaBytes += decV.bytes.length;
             const extV = extFromMime(decV.mime, 'webm');
             const vid = 'AV' + makeShortId() + makeShortId().slice(0, 2);
             const objKeyV = `audio/${vid}.${extV}`;
@@ -1275,6 +1279,27 @@ export async function onRequestPost(context) {
         }
       }
     }
+    // Add exact bytes of already-uploaded custom music / voice audio stored in COS/Redis
+    try {
+      const mId = extractAudioIdFromUrl(payload.mu);
+      if (mId) {
+        const mMeta = await store.get(`audio:${mId}:meta`);
+        if (mMeta) trackedMediaBytes += Number(JSON.parse(mMeta)?.totalBytes || 0);
+      }
+      const vId = extractAudioIdFromUrl(payload.va);
+      if (vId && !(typeof payload.va === 'string' && payload.va.startsWith('data:audio/'))) {
+        const vMeta = await store.get(`audio:${vId}:meta`);
+        if (vMeta) {
+          const vb = Number(JSON.parse(vMeta)?.totalBytes || 0);
+          if (vb > 0 && trackedMediaBytes < vb + 10000000) trackedMediaBytes += vb;
+        }
+      }
+      // Account for already-offloaded photos (~24KB avg) when editing an existing COS card
+      if (Array.isArray(payload.phs)) {
+        const existingCosImgs = payload.phs.filter(x => x && typeof x.img === 'string' && /[?&]img=/.test(x.img)).length;
+        if (existingCosImgs > 0 && trackedMediaBytes === 0) trackedMediaBytes += existingCosImgs * 24 * 1024;
+      }
+    } catch {}
 
     // When sendMetaOnly is true, securely patch ONLY standalone paste-email-card object (ec) — ZERO coupling to 9-page birthday scroll!
     let finalCardToStore = r2Media ? JSON.stringify(payload) : serialized;
@@ -1510,6 +1535,8 @@ export async function onRequestPost(context) {
         photoCount: Array.isArray(payload.phs) ? payload.phs.length : (payload.ph ? 1 : 0),
         hasVoice: Boolean(payload.va),
         hasCustomMusic: payload.ml === 'custom' && Boolean(payload.mu),
+        mediaBytes: trackedMediaBytes,
+        textBytes: finalCardToStore.length,
         deliveryMode: payload.dm,
         emailSent: emailLocked,
         emailSentAt: finalExp.emailSentAt,

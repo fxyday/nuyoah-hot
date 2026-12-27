@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '173';
+      var VER = '175';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -246,6 +246,45 @@
       </div>
     </section>
 
+    <!-- Cloud Storage & Cost Monitor Panel (COS / R2 + Upstash) -->
+    <section class="panel" id="costMonitorPanel" style="margin-bottom:18px;">
+      <div class="panel-head" style="margin-bottom:12px;">
+        <div>
+          <div class="panel-title">☁️ 云端存储占用与花销实时监测</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;" id="costMonitorSubtitle">正在统计累计使用人数、COS 占用空间与预估费用…</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="https://console.cloud.tencent.com/cos" target="_blank" rel="noopener noreferrer" class="btn-soft" style="padding:5px 11px;font-size:11px;text-decoration:none;">查看 COS 真实用量 ↗</a>
+          <a href="https://console.cloud.tencent.com/expense" target="_blank" rel="noopener noreferrer" class="btn-soft" style="padding:5px 11px;font-size:11px;text-decoration:none;">腾讯云费用中心 / 充值 ↗</a>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px;">
+        <div style="padding:12px 14px;border-radius:12px;background:#FAF6EE;border:1px solid var(--line);">
+          <div style="font-size:11px;color:var(--muted);">累计作品人数 / 订单数</div>
+          <div class="nums" id="cmUsersVal" style="font-size:21px;font-weight:700;color:var(--ink);margin:4px 0 2px;">0 单</div>
+          <div id="cmMediaBreakdown" style="font-size:11px;color:var(--muted);">自传歌 0 首 · 语音 0 段 · 照片 0 张</div>
+        </div>
+        <div style="padding:12px 14px;border-radius:12px;background:#FAF6EE;border:1px solid var(--line);">
+          <div style="font-size:11px;color:var(--muted);">COS 媒体占用空间（照片+语音+歌）</div>
+          <div class="nums" id="cmCosSizeVal" style="font-size:21px;font-weight:700;color:#1E6B4B;margin:4px 0 2px;">0.00 MB</div>
+          <div style="height:6px;border-radius:99px;background:#E9E0D1;overflow:hidden;margin:5px 0 4px;">
+            <div id="cmCosBar" style="height:100%;width:1%;background:linear-gradient(90deg,#1E6B4B,#A98046);border-radius:99px;transition:width .4s;"></div>
+          </div>
+          <div id="cmCosSub" style="font-size:11px;color:var(--muted);">占 50GB 新客包 0.00% · 文本库 0.00MB / 256MB</div>
+        </div>
+        <div style="padding:12px 14px;border-radius:12px;background:#FAF6EE;border:1px solid var(--line);">
+          <div style="font-size:11px;color:var(--muted);">预估每月 / 每年 COS 花销</div>
+          <div class="nums" id="cmMonthlyCostVal" style="font-size:21px;font-weight:700;color:var(--ink);margin:4px 0 2px;">¥0.00 / 月</div>
+          <div id="cmYearlyCostSub" style="font-size:11px;color:var(--muted);">存 1 年约 ¥0.00（新客 50GB 包内存储免费）</div>
+        </div>
+        <div style="padding:12px 14px;border-radius:12px;background:#FAF6EE;border:1px solid var(--line);">
+          <div style="font-size:11px;color:var(--muted);">按当前体量存 50 年总存储费</div>
+          <div class="nums" id="cm50YearVal" style="font-size:21px;font-weight:700;color:#9A6520;margin:4px 0 2px;">¥0.00</div>
+          <div id="cmTopupAdvice" style="font-size:11px;color:var(--muted);">建议腾讯云余额保持 ≥ ¥20（够跑数月～数年）</div>
+        </div>
+      </div>
+    </section>
+
     <!-- Visual Charts -->
     <section class="charts-grid">
       <div class="panel">
@@ -429,9 +468,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=173';
-    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=173';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=173';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=175';
+    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=175';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=175';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -922,23 +961,83 @@
       const kw = (document.getElementById('orderSearch')?.value || '').trim().toLowerCase();
       const revMap = cloudData.revokedMap || {};
       const lockMap = cloudData.loginLockedMap || {};
-      // Live database capacity monitor (total orders + custom-music orders)
+      // Live database + COS/R2 storage & cost monitor (total orders + real/estimated bytes + 50-year forecast)
       const allOrds = cloudData.orders || [];
+      const dailyObj = cloudData.daily || {};
+      const allTimeCards = Object.values(dailyObj).reduce((acc, d) => acc + (Number(d?.cards) || 0), 0);
+      const totalUsersCount = Math.max(allOrds.length, allTimeCards);
       const musicOrds = allOrds.filter(x => x.hasCustomMusic).length;
+      const voiceOrds = allOrds.filter(x => x.hasVoice).length;
+      const totalPhotosCount = allOrds.reduce((acc, x) => acc + (Number(x.photoCount) || 0), 0);
       const isR2 = Boolean(cloudData.r2Configured);
+      const provName = cloudData.objectStorageProvider === 'cos' ? '腾讯云 COS' : (isR2 ? 'Cloudflare R2' : 'Upstash Redis');
+
+      let totalMediaBytes = 0;
+      let totalTextBytes = 0;
+      allOrds.forEach((o) => {
+        if (Number(o.mediaBytes) > 0) {
+          totalMediaBytes += Number(o.mediaBytes);
+        } else {
+          totalMediaBytes += (Number(o.photoCount) || 0) * 24 * 1024 + (o.hasVoice ? 48 * 1024 : 0) + (o.hasCustomMusic ? 850 * 1024 : 0);
+        }
+        totalTextBytes += Number(o.textBytes) > 0 ? Number(o.textBytes) : 3800;
+      });
+      // Extrapolate gracefully if total historical cards exceed the 400-order index window
+      if (totalUsersCount > allOrds.length && allOrds.length > 0) {
+        const ratio = totalUsersCount / allOrds.length;
+        totalMediaBytes = Math.round(totalMediaBytes * ratio);
+        totalTextBytes = Math.round(totalTextBytes * ratio);
+      } else if (totalUsersCount > 0 && allOrds.length === 0) {
+        totalMediaBytes = totalUsersCount * 420 * 1024;
+        totalTextBytes = totalUsersCount * 3800;
+      }
+
+      const cosMb = totalMediaBytes / (1024 * 1024);
+      const cosGb = cosMb / 1024;
+      const textMb = totalTextBytes / (1024 * 1024);
+      const cosMonthlyStorageYuan = cosGb * 0.118; // Tencent COS standard ¥0.118/GB/month
+      const cosYearlyStorageYuan = cosMonthlyStorageYuan * 12;
+      const cos50YearStorageYuan = cosYearlyStorageYuan * 50;
+      // Estimated traffic cost (assuming ~4 views per card at ¥0.50/GB, amortized across active cards)
+      const estOneTimeTrafficYuan = cosGb * 4 * 0.50;
+      const suggestedBalance = Math.max(20, Math.ceil((cosYearlyStorageYuan + estOneTimeTrafficYuan) / 10) * 10);
+
+      const cmSub = document.getElementById('costMonitorSubtitle');
+      const cmUsers = document.getElementById('cmUsersVal');
+      const cmBreak = document.getElementById('cmMediaBreakdown');
+      const cmCosVal = document.getElementById('cmCosSizeVal');
+      const cmCosBar = document.getElementById('cmCosBar');
+      const cmCosSub = document.getElementById('cmCosSub');
+      const cmMon = document.getElementById('cmMonthlyCostVal');
+      const cmYr = document.getElementById('cmYearlyCostSub');
+      const cm50 = document.getElementById('cm50YearVal');
+      const cmAdv = document.getElementById('cmTopupAdvice');
+
+      if (cmSub) {
+        cmSub.textContent = isR2
+          ? `当前引擎：${provName}（全媒体存储）+ Upstash（纯文字）· 单笔满载约 1.23MB，50GB 可装约 40,000 单`
+          : `当前仅使用 Upstash（256MB 免费）· 建议配置腾讯云 COS 或 R2 承接全媒体扩容`;
+      }
+      if (cmUsers) cmUsers.textContent = `${totalUsersCount} 份 / ${allOrds.length} 单`;
+      if (cmBreak) cmBreak.textContent = `自传歌 ${musicOrds} 首 · 语音 ${voiceOrds} 段 · 照片 ${totalPhotosCount} 张`;
+      if (cmCosVal) cmCosVal.textContent = cosMb >= 1024 ? `${cosGb.toFixed(2)} GB` : `${cosMb.toFixed(2)} MB`;
+      if (cmCosBar) cmCosBar.style.width = `${Math.max(1, Math.min(100, (cosGb / 50) * 100)).toFixed(2)}%`;
+      if (cmCosSub) cmCosSub.textContent = `占 50GB 包 ${((cosGb / 50) * 100).toFixed(3)}% · 纯文本库 ${textMb.toFixed(2)}MB / 256MB`;
+      if (cmMon) cmMon.textContent = `¥${cosMonthlyStorageYuan.toFixed(3)} / 月`;
+      if (cmYr) cmYr.textContent = `存 1 年存储费约 ¥${cosYearlyStorageYuan.toFixed(2)}（累计观看流量约 ¥${estOneTimeTrafficYuan.toFixed(2)}）`;
+      if (cm50) cm50.textContent = `¥${cos50YearStorageYuan.toFixed(2)}`;
+      if (cmAdv) cmAdv.textContent = `建议腾讯云余额保持 ≥ ¥${suggestedBalance}（约 ¥0.03~0.08/单存50年）`;
+
       const monEl = document.getElementById('storageMonitorBadge');
       if (monEl) {
         if (isR2) {
-          const textMb = (allOrds.length * 0.004).toFixed(2);
-          const mediaMb = (allOrds.length * 0.16 + musicOrds * 0.95).toFixed(1);
-          const provName = cloudData.objectStorageProvider === 'cos' ? '腾讯云 COS' : 'Cloudflare R2 (10GB免费)';
           monEl.style.color = '#1E6B4B';
-          monEl.textContent = `✓ ${provName} 全媒体扩容已启用 · 共 ${allOrds.length} 单（文本 ~${textMb}MB / 256MB · 照片语音音乐 ~${mediaMb}MB / 10GB）`;
+          monEl.textContent = `✓ ${provName} 全媒体扩容已启用 · 共 ${allOrds.length} 单（文本 ~${textMb.toFixed(2)}MB / 256MB · 媒体 ~${cosMb.toFixed(1)}MB）`;
         } else {
           const estMb = (allOrds.length * 0.18 + musicOrds * 1.33).toFixed(1);
           const warn = Number(estMb) >= 180;
           monEl.style.color = warn ? '#B23A48' : 'var(--gold)';
-          monEl.textContent = `共 ${allOrds.length} 单（含自传音乐 ${musicOrds} 单）· 预计占库 ~${estMb} MB / 256 MB${warn ? ' ⚠ 建议接入免费 R2 10GB' : ''}`;
+          monEl.textContent = `共 ${allOrds.length} 单（含自传音乐 ${musicOrds} 单）· 预计占库 ~${estMb} MB / 256 MB${warn ? ' ⚠ 建议接入腾讯云 COS / R2' : ''}`;
         }
       }
       const shown = (list || []).filter(o => {

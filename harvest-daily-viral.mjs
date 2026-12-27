@@ -1468,13 +1468,15 @@ async function main() {
       if (NOISE_RE.test(hayNiche)) return;
       // STRICT TITLE-KEYWORD VERTICAL CLASSIFICATION (ZERO loose channel-id bleed! Prevents gossip/variety/micro-drama/random posts from ever leaking!)
       const STRICT_AUTO_TITLE_RE = /比亚迪|特斯拉|新能源车|电动车|电车|油车|燃油车|混动|油混|增程|油价|日系车|日系三强|丰田|本田|日产|奔驰|宝马|奥迪|大众|吉利|奇瑞|广汽|长安汽车|长城汽车|小米汽车|理想|蔚来|小鹏|问界|鸿蒙智行|固态电池|闪充|充电桩|续航|轮胎|油耗|智驾|自动驾驶|高速|自驾|开车|买车|养车|车型|车企|SUV|轿车/;
-      const STRICT_TECH_TITLE_RE = /华为|小米手机|红米|苹果|iPhone|鸿蒙|国产手机|手机|电脑|笔记本|显卡|芯片|半导体|光刻机|人工智能|AI|大模型|JEPA|机器人|宇树|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|无人机|相机|路由器|数码|测评|评测|操作系统|算力|量子/;
+      const STRICT_TECH_TITLE_RE = /华为|小米手机|红米|苹果|iPhone|鸿蒙|国产手机|手机|电脑|笔记本|显卡|芯片|半导体|光刻机|人工智能|AI|大模型|JEPA|机器人|宇树|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|无人机|相机|路由器|数码|测评|评测|操作系统|算力|量子/i;
+      const STRICT_LIFE_HOME_TITLE_RE = /退休|养老金|社保|医保|存款|定期存款|银行|电费|水费|燃气费|取暖|地暖|暖气|省电|省钱|物业|房子|买房|租房|装修|家电|空调|冰箱|洗衣机|羽绒服|超市|菜市场|买菜|物价|消费|避坑|年货|春节|春运|高铁|火车票|居家|收纳|生活常识|普通家庭|中老年|健康|养生|睡眠|体检|血压|血糖/;
       const isWeatherMatch = WEATHER_RE.test(title) && !SPORTS_RE.test(title) && !WEATHER_FOOD_NOISE_RE.test(hayNiche);
       const isSafeSportsMatch = allowSportsFallback && SPORTS_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
       const isStrictAutoMatch = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !SPORTS_RE.test(hayNiche) && STRICT_AUTO_TITLE_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
       const isStrictTechMatch = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !isStrictAutoMatch && !SPORTS_RE.test(hayNiche) && STRICT_TECH_TITLE_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
-      if (!isWeatherMatch && !isSafeSportsMatch && !isStrictAutoMatch && !isStrictTechMatch) return;
-      const isSafeLifeTravel = false;
+      const isStrictLifeHomeMatch = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !isStrictAutoMatch && !isStrictTechMatch && !SPORTS_RE.test(hayNiche) && STRICT_LIFE_HOME_TITLE_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
+      if (!isWeatherMatch && !isSafeSportsMatch && !isStrictAutoMatch && !isStrictTechMatch && !isStrictLifeHomeMatch) return;
+      const isSafeLifeTravel = isStrictLifeHomeMatch;
       const isSafeTechAuto = isStrictAutoMatch || isStrictTechMatch;
       // Skip pure video posts with no text
       if (it.has_video && !it.article_type && Number(it.video_duration || 0) > 0 && !it.abstract) return;
@@ -1521,14 +1523,15 @@ async function main() {
         if (u && u.startsWith('http')) imgs.push(u);
       }
 
-      function classifyFineVertical(t, isW, isSp, isAutoFlag, isTechFlag) {
+      function classifyFineVertical(t, isW, isSp, isAutoFlag, isTechFlag, isLifeFlag) {
         if (isW) return 'weather';
         if (isSp) return 'sports';
         if (isAutoFlag) return 'auto';
         if (isTechFlag) return 'tech';
+        if (isLifeFlag) return 'life_home';
         return 'other';
       }
-      const vertical = classifyFineVertical(title, isWeatherMatch, isSafeSportsMatch, isStrictAutoMatch, isStrictTechMatch);
+      const vertical = classifyFineVertical(title, isWeatherMatch, isSafeSportsMatch, isStrictAutoMatch, isStrictTechMatch, isStrictLifeHomeMatch);
       if (vertical === 'other') return;
       const targetMap = isWeatherMatch ? byId : (isSafeSportsMatch ? sportsById : extraHotById);
       const prev = targetMap.get(id);
@@ -2425,15 +2428,28 @@ async function main() {
                 '固态电池 充电桩 闪充 新能源 汽车'
               ],
               tech: [
-                '华为 小米 苹果 手机 评测 体验', '人工智能 AI 大模型 机器人 突破', '芯片 半导体 鸿蒙 数码 测评',
-                '航天 空间站 卫星 火箭发射 科技', '电脑 显卡 算力 操作系统 科技'
+                '华为 鸿蒙 手机 实测 对比', '小米 苹果 iPhone 国产手机 销量', '人工智能 AI 大模型 应用 突破',
+                '宇树 机器人 人形机器人 科技 进展', '国产芯片 半导体 光刻机 突破', '电脑 显卡 笔记本 性价比 推荐',
+                '中国航天 空间站 卫星 火箭 发射', '数码 家电 路由器 充电宝 实测 避坑', '算力 量子计算 操作系统 科技',
+                '国产手机 降价 换机 值得买 对比'
+              ],
+              life_home: [
+                '退休 养老金 社保 医保 新变化 科普', '银行 存款 定期 利率 存钱 实用', '冬天 取暖 省电 暖气 空调 电费',
+                '羽绒服 超市 买菜 消费 避坑 实话', '普通家庭 居家 省钱 生活常识 实用', '物业 装修 家电 冰箱 洗衣机 避坑',
+                '年货 春运 高铁 买票 出行 实用', '中老年 冬季 养生 睡眠 体检 科普', '水费 燃气费 居家 安全 实用 常识',
+                '买房 租房 二手房 普通人 现实 账单'
               ],
             };
+            const perVertQ = Math.max(3, Math.floor(15 / Math.max(1, activeExtraVerts.size)));
+            const qOff = (new Date().getHours()) % 5;
             const basePool = [];
             for (const v of activeExtraVerts) {
-              for (const q of (EXTRA_QUERIES_BY_VERT[v] || [])) basePool.push(q);
+              const list = EXTRA_QUERIES_BY_VERT[v] || [];
+              for (let k = 0; k < Math.min(perVertQ, list.length); k++) {
+                basePool.push(list[(qOff + k) % list.length]);
+              }
             }
-            const extraQueries = [...new Set([...learnedQueries, ...basePool])].slice(0, 10);
+            const extraQueries = [...new Set([...learnedQueries.slice(0, 4), ...basePool])].slice(0, 15);
             const extraToks = new Set();
             const extraArtUrls = new Set();
             const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage()]);
@@ -2490,27 +2506,33 @@ async function main() {
               }, [...extraArtUrls].slice(0, 50)).catch(() => []);
               for (const tk of aToks) if (isPermanentToken(tk)) extraToks.add(tk);
             }
-            // Also scan Toutiao Auto Channel (3189398999) 20 pages when `auto` is active!
-            const chScanPosts = activeExtraVerts.has('auto') ? await page.evaluate(async () => {
+            // Also scan Toutiao dedicated channels for active extra verticals (Auto 3189398999, Tech 3189398996, Life/Finance/Health 3189398995/3189398968)!
+            const extraChIds = [];
+            if (activeExtraVerts.has('auto')) extraChIds.push('3189398999');
+            if (activeExtraVerts.has('tech')) extraChIds.push('3189398996');
+            if (activeExtraVerts.has('life_home')) extraChIds.push('3189398995', '3189398968');
+            const chScanPosts = extraChIds.length ? await page.evaluate(async (chIds) => {
               const out = [];
-              let mb = 0;
-              for (let p = 0; p < 20; p++) {
-                const ctrl = new AbortController();
-                const t = setTimeout(() => ctrl.abort(), 7000);
-                try {
-                  const r = await fetch(`https://www.toutiao.com/api/pc/list/feed?channel_id=3189398999&max_behot_time=${mb}&category=pc_profile_channel&aid=24&app_name=toutiao_web`, { credentials: 'include', signal: ctrl.signal });
-                  const j = await r.json().catch(() => null);
-                  if (!j || !Array.isArray(j.data) || !j.data.length) break;
-                  for (const it of j.data) out.push(it);
-                  const nb = Number(j.data[j.data.length - 1].behot_time || 0);
-                  if (!nb || nb === mb) break;
-                  mb = nb;
-                } catch { break; }
-                finally { clearTimeout(t); }
-                await new Promise(res => setTimeout(res, 30));
+              for (const cid of chIds) {
+                let mb = 0;
+                for (let p = 0; p < 16; p++) {
+                  const ctrl = new AbortController();
+                  const t = setTimeout(() => ctrl.abort(), 7000);
+                  try {
+                    const r = await fetch(`https://www.toutiao.com/api/pc/list/feed?channel_id=${cid}&max_behot_time=${mb}&category=pc_profile_channel&aid=24&app_name=toutiao_web`, { credentials: 'include', signal: ctrl.signal });
+                    const j = await r.json().catch(() => null);
+                    if (!j || !Array.isArray(j.data) || !j.data.length) break;
+                    for (const it of j.data) out.push(it);
+                    const nb = Number(j.data[j.data.length - 1].behot_time || 0);
+                    if (!nb || nb === mb) break;
+                    mb = nb;
+                  } catch { break; }
+                  finally { clearTimeout(t); }
+                  await new Promise(res => setTimeout(res, 25));
+                }
               }
               return out;
-            }).catch(() => []) : [];
+            }, extraChIds).catch(() => []) : [];
             for (const it of chScanPosts) {
               ingest(it, 'auto_channel');
               const tk = it?.user_info?.token;
@@ -2551,11 +2573,22 @@ async function main() {
             })
             .sort((a, b) => b.readCount - a.readCount);
 
+          // Balanced per-vertical slicing so auto / tech / life_home EACH get up to 24 detail-fetch slots without crowding each other out!
           const enrichedExtra = [];
-          const exSlice = extraPool.slice(0, Math.min(extraPool.length, 64));
-          const exDetailMap = await fetchArticleDetailsFast(exSlice, Math.min(48, deficitAfterSports + 18));
+          const exSlice = [];
+          const perVertCap = Math.max(20, Math.ceil(72 / Math.max(1, activeExtraVerts.size)));
+          const vertTaken = new Map();
+          for (const cand of extraPool) {
+            const vk = cand.vertical || 'other';
+            const cnt = vertTaken.get(vk) || 0;
+            if (cnt >= perVertCap) continue;
+            vertTaken.set(vk, cnt + 1);
+            exSlice.push(cand);
+            if (exSlice.length >= 75) break;
+          }
+          const exDetailMap = await fetchArticleDetailsFast(exSlice, Math.min(60, deficitAfterSports + 24));
           for (const cand of exSlice) {
-            if (enrichedExtra.length >= Math.min(44, deficitAfterSports + 16)) break;
+            if (enrichedExtra.length >= Math.min(54, deficitAfterSports + 20)) break;
             try {
               const detail = exDetailMap.get(cand.url) || { text: '', imgs: [] };
               if (!detail.text || detail.text.length < 220) continue;

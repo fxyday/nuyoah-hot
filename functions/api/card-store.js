@@ -260,6 +260,73 @@ function parseEditMeta(raw) {
   return { token: String(raw), createdAt: 0 };
 }
 
+function normalizeBuyerOrderId(raw) {
+  return String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+}
+
+function maskEmail(em) {
+  const s = String(em || '').trim();
+  const at = s.indexOf('@');
+  if (at <= 1) return s;
+  return s.slice(0, 2) + '***' + s.slice(at);
+}
+
+async function checkBuyerOrderAccess(store, rawOrderId) {
+  const orderId = normalizeBuyerOrderId(rawOrderId);
+  if (!orderId) {
+    return { ok: false, status: 400, reason: '请输入小红书订单号' };
+  }
+  let settings = { whitelistEnabled: false };
+  let whitelist = {};
+  let revoked = {};
+  try {
+    const [rawSet, rawWl, rawRev] = await store.mget(['orders:settings', 'orders:whitelist', 'orders:revoked']);
+    if (rawSet) settings = { whitelistEnabled: false, ...(JSON.parse(rawSet) || {}) };
+    if (rawWl) whitelist = JSON.parse(rawWl) || {};
+    if (rawRev) revoked = JSON.parse(rawRev) || {};
+  } catch {}
+
+  if (revoked[orderId]) {
+    return { ok: false, status: 403, revoked: true, orderId, reason: '该订单号已作废，如有疑问请联系客服' };
+  }
+  const inWhitelist = Boolean(whitelist[orderId]);
+  if (settings.whitelistEnabled && !inWhitelist) {
+    return { ok: false, status: 403, orderId, reason: '该订单号暂未同步到系统，请稍等片刻或联系客服核对' };
+  }
+  if (!inWhitelist && !/^P\d{16,22}$/.test(orderId)) {
+    return { ok: false, status: 400, orderId, reason: '请输入正确的小红书订单号（以 P 开头的 19 位订单号，可在小红书订单详情页复制）' };
+  }
+  return { ok: true, orderId, inWhitelist, whitelistEnabled: Boolean(settings.whitelistEnabled) };
+}
+
+async function upsertOrderIndex(store, entry) {
+  try {
+    let list = [];
+    try { const raw = await store.get('orders:index'); if (raw) list = JSON.parse(raw) || []; } catch {}
+    const prev = list.find(x => x.orderId === entry.orderId);
+    list = list.filter(x => x.orderId !== entry.orderId);
+    list.unshift({
+      orderId: entry.orderId,
+      shortId: entry.shortId,
+      createdDate: prev?.createdDate || entry.today,
+      createdAt: Number(prev?.createdAt) || entry.createdAt,
+      updatedDate: entry.today,
+      updatedAt: entry.nowTs,
+      edits: prev ? ((Number(prev.edits) || 0) + (entry.updatedInPlace ? 1 : 0)) : 0,
+      toLine: String(entry.toLine || '').slice(0, 20),
+      deliveryMode: entry.deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual',
+      emailSent: Boolean(prev?.emailSent || entry.emailSent),
+      emailMasked: entry.emailMasked || prev?.emailMasked || '',
+      deviceId: String(entry.deviceId || '').slice(0, 24),
+      deviceLabel: String(entry.deviceLabel || '').slice(0, 32),
+      fpHash: String(entry.fpHash || '').slice(0, 16),
+      ipHash: String(entry.ipHash || '').slice(0, 16)
+    });
+    if (list.length > 400) list = list.slice(0, 400);
+    await store.put('orders:index', JSON.stringify(list));
+  } catch {}
+}
+
 async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggeredNow, shortId, cakeId, toLine, deviceId, deviceLabel, fpHash, gpuLabel, ipHash, createdAt }) {
   try {
     const today = getBeijingToday();
@@ -508,6 +575,48 @@ export async function onRequestGet(context) {
       });
     }
 
+    // Xiaohongshu Order Number Login & Cloud Draft Restore (GET /api/card-store?xhs_order=P...)
+    const xhsOrder = normalizeBuyerOrderId(url.searchParams.get('xhs_order') || '');
+    if (xhsOrder) {
+      const access = await checkBuyerOrderAccess(store, xhsOrder);
+      if (!access.ok) return jsonResp({ ok: false, revoked: Boolean(access.revoked), reason: access.reason }, access.status);
+      const boundRaw = await store.get(`xhs_order:${access.orderId}`);
+      if (!boundRaw) {
+        return jsonResp({
+          ok: true,
+          exists: false,
+          orderId: access.orderId,
+          editExpired: false,
+          emailLocked: false
+        }, 200, { 'Cache-Control': 'no-store' });
+      }
+      let meta = null;
+      try { meta = JSON.parse(boundRaw); } catch {}
+      const rawCard = meta?.shortId ? await store.get(`card:${meta.shortId}`) : null;
+      if (!rawCard) {
+        return jsonResp({ ok: true, exists: false, orderId: access.orderId, editExpired: false, emailLocked: false }, 200, { 'Cache-Control': 'no-store' });
+      }
+      const createdAt = Number(meta.createdAt || Date.now());
+      const editDeadline = createdAt + SEVEN_DAYS_MS;
+      const editExpired = (Date.now() - createdAt) > SEVEN_DAYS_MS;
+      const emailLocked = Boolean(
+        meta.emailSent
+        || (await store.get(`mailsent_order:${access.orderId}`))
+        || (await store.get(`mailsent:${meta.shortId}`))
+      );
+      return jsonResp({
+        ok: true,
+        exists: true,
+        orderId: access.orderId,
+        shortId: meta.shortId,
+        createdAt,
+        editDeadline,
+        editExpired,
+        emailLocked,
+        payload: JSON.parse(rawCard)
+      }, 200, { 'Cache-Control': 'no-store' });
+    }
+
     const order = String(url.searchParams.get('order') || '').trim().toUpperCase();
     if (order) {
       const check = parseOrderToken(order);
@@ -523,6 +632,8 @@ export async function onRequestGet(context) {
 
     const c = String(url.searchParams.get('c') || '').trim().toUpperCase();
     if (!c) return jsonResp({ ok: false }, 404);
+    const isRevokedCard = await store.get(`card_revoked:${c}`);
+    if (isRevokedCard) return jsonResp({ ok: false, revoked: true, reason: '该作品链接已失效' }, 410, { 'Cache-Control': 'no-store' });
     const raw = await store.get(`card:${c}`);
     if (!raw) return jsonResp({ ok: false }, 404);
     return jsonResp({ ok: true, payload: JSON.parse(raw) }, 200, { 'Cache-Control': 'no-store, no-cache, must-revalidate' });
@@ -571,6 +682,7 @@ export async function onRequestPost(context) {
 
     const {
       code,
+      orderId: rawOrderId = '',
       payload,
       existingShortId = '',
       editToken = '',
@@ -585,7 +697,6 @@ export async function onRequestPost(context) {
 
     const ipHash = extractClientIpHash(context.request);
     const serverNow = Date.now();
-
     const expectedAdminPass = cleanEnv(context.env?.ADMIN_PASS) || 'fxyadmin';
     const isVerifiedAdmin = Boolean(adminPass && String(adminPass).trim() === expectedAdminPass);
 
@@ -600,15 +711,46 @@ export async function onRequestPost(context) {
       return jsonResp({ ok: false, reason: '照片与语音总体积过大，请适当精简' }, 413);
     }
 
+    // Order-Number Authentication & Binding (1 Order = 1 Short Link + Independent 7-Day Edit Window + 1 Scheduled Email!)
+    let activeOrderId = '';
+    if (rawOrderId) {
+      const access = await checkBuyerOrderAccess(store, rawOrderId);
+      if (!access.ok) return jsonResp({ ok: false, revoked: Boolean(access.revoked), reason: access.reason }, access.status);
+      activeOrderId = access.orderId;
+    } else if (!isVerifiedAdmin && !check.isOrder) {
+      return jsonResp({ ok: false, needOrder: true, reason: '请先输入小红书订单号登录后再生成' }, 403);
+    }
+
     // STABLE SHORT LINK RESOLUTION + SERVER-SIDE HARD 7-DAY EDIT WINDOW:
-    // 1) Order token bound shortId (7-day same-link edits)
-    // 2) Session editToken verified existingShortId (server checks immutable createdAt <= 7 days!)
+    // 1) Xiaohongshu Order Number bound shortId (1 Order = 1 Link, independent 7-day window per order!)
+    // 2) Legacy Order token bound shortId
+    // 3) Admin direct session editToken verified existingShortId
     let shortId = '';
     let updatedInPlace = false;
     let cardCreatedAt = serverNow;
     const cleanEditTok = String(editToken || '').trim().slice(0, 48);
 
-    if (check.isOrder) {
+    if (activeOrderId) {
+      const boundRaw = await store.get(`xhs_order:${activeOrderId}`);
+      if (boundRaw) {
+        try {
+          const parsed = JSON.parse(boundRaw);
+          if (parsed?.shortId) {
+            shortId = parsed.shortId;
+            updatedInPlace = true;
+            if (Number(parsed.createdAt) > 0) cardCreatedAt = Number(parsed.createdAt);
+          }
+        } catch {}
+      } else if (!isVerifiedAdmin && ipHash) {
+        // Soft anti-spam guard: prevent scripted fake P-order flooding (max 8 brand-new orders per IP per day)
+        const rateKey = `ordrate:${getBeijingToday()}:${ipHash}`;
+        const curRate = Number((await store.get(rateKey)) || 0);
+        if (curRate >= 8) {
+          return jsonResp({ ok: false, reason: '今日新建订单次数已达上限，如需批量定制请联系客服' }, 429);
+        }
+        await store.put(rateKey, String(curRate + 1));
+      }
+    } else if (check.isOrder) {
       const existing = await store.get(`order:${check.norm}`);
       if (existing) {
         try {
@@ -636,10 +778,11 @@ export async function onRequestPost(context) {
       return jsonResp({
         ok: false,
         expired: true,
+        orderId: activeOrderId,
         shortId,
         createdAt: cardCreatedAt,
         editDeadline: cardCreatedAt + SEVEN_DAYS_MS,
-        reason: '该链接已满 7 天免费修改期（已自动定稿，成品链接永久有效，不可再修改）'
+        reason: '该订单已满 7 天免费修改期（已自动定稿，成品链接永久有效，不可再修改）'
       }, 403);
     }
 
@@ -654,46 +797,39 @@ export async function onRequestPost(context) {
     }
 
     await store.put(`card:${shortId}`, serialized);
-    if (check.isOrder) {
+    if (activeOrderId) {
+      const prevOrderRaw = await store.get(`xhs_order:${activeOrderId}`);
+      let prevEmailSent = false;
+      try { if (prevOrderRaw) prevEmailSent = Boolean(JSON.parse(prevOrderRaw)?.emailSent); } catch {}
+      await store.put(`xhs_order:${activeOrderId}`, JSON.stringify({
+        orderId: activeOrderId,
+        shortId,
+        createdAt: cardCreatedAt,
+        updatedAt: serverNow,
+        emailSent: prevEmailSent
+      }));
+    } else if (check.isOrder) {
       await store.put(`order:${check.norm}`, JSON.stringify({ shortId, createdAt: cardCreatedAt, updatedAt: serverNow }));
     } else if (cleanEditTok) {
       await store.put(`edit:${shortId}`, JSON.stringify({ token: cleanEditTok, createdAt: cardCreatedAt }));
     }
 
-    // Strictly 1 scheduled email per (收件人邮箱 + 生日日期 + 对应姓名) AND never re-send when saving edits to the same link!
-    // Applies uniformly to both buyers and admin (admin can use the dedicated /api/send-email "主理人测试发信" button anytime without limits).
-    const buildEmailComboKey = (email, dt, toLine) => {
-      const normEmail = String(email || '').trim().toLowerCase();
-      const normDt = String(dt || '').trim();
-      const stripped = String(toLine || '')
-        .replace(/^致\s*/, '')
-        .replace(/^亲爱的\s*/, '')
-        .replace(/^给\s*/, '')
-        .replace(/[\s·•\-—_，,。.！!：:]+/g, '')
-        .trim()
-        .toLowerCase();
-      const normName = stripped || '_default';
-      return `mailsent_combo:${encodeURIComponent(normEmail)}|${normDt}|${encodeURIComponent(normName).slice(0, 80)}`;
-    };
-
+    // Strictly 1 scheduled email PER ORDER (repeat buyers with a new orderId get a fresh 1-time email!)
+    // AND never re-send when saving edits to the same link!
     let emailScheduled = false;
     let emailMode = '';
     let emailTriggeredNow = false;
     let emailBlockedByCombo = false;
-    let comboKey = '';
     if (payload.dm === 'midnight_email' && payload.em && payload.dt) {
-      comboKey = buildEmailComboKey(payload.em, payload.dt, payload.to);
       const alreadySentShort = await store.get(`mailsent:${shortId}`);
-      const alreadySentCombo = await store.get(comboKey);
+      const alreadySentOrder = activeOrderId ? await store.get(`mailsent_order:${activeOrderId}`) : null;
 
-      if (skipEmailSend || (updatedInPlace && alreadySentShort)) {
-        // In-place edit on an ALREADY-SENT short link: ONLY update original link content, NEVER re-send email!
+      if (skipEmailSend || (updatedInPlace && (alreadySentShort || alreadySentOrder))) {
         emailScheduled = true;
         emailMode = 'updated_content_only';
-      } else if (alreadySentShort || alreadySentCombo) {
+      } else if (alreadySentShort || alreadySentOrder) {
         emailScheduled = true;
-        emailBlockedByCombo = Boolean(alreadySentCombo);
-        emailMode = alreadySentCombo ? 'already_scheduled_combo' : 'already_scheduled_once';
+        emailMode = 'already_scheduled_once';
       } else {
         const origin = new URL(context.request.url).origin;
         const cardUrl = `${origin}/card.html?c=${shortId}`;
@@ -713,6 +849,7 @@ export async function onRequestPost(context) {
 
         const markSentLocks = async (modeName) => {
           const metaStr = JSON.stringify({
+            orderId: activeOrderId,
             to: payload.em,
             dt: payload.dt,
             toLine: payload.to || '',
@@ -721,7 +858,16 @@ export async function onRequestPost(context) {
             mode: modeName
           });
           await store.put(`mailsent:${shortId}`, metaStr);
-          await store.put(comboKey, metaStr);
+          if (activeOrderId) {
+            await store.put(`mailsent_order:${activeOrderId}`, metaStr);
+            await store.put(`xhs_order:${activeOrderId}`, JSON.stringify({
+              orderId: activeOrderId,
+              shortId,
+              createdAt: cardCreatedAt,
+              updatedAt: serverNow,
+              emailSent: true
+            }));
+          }
         };
 
         if (diffMs <= 60 * 1000) {
@@ -790,12 +936,32 @@ export async function onRequestPost(context) {
     });
 
     const emailLocked = Boolean(
-      (await store.get(`mailsent:${shortId}`)) || (comboKey && await store.get(comboKey))
+      (await store.get(`mailsent:${shortId}`))
+      || (activeOrderId && await store.get(`mailsent_order:${activeOrderId}`))
     );
+    if (activeOrderId) {
+      await upsertOrderIndex(store, {
+        orderId: activeOrderId,
+        shortId,
+        today: getBeijingToday(),
+        createdAt: cardCreatedAt,
+        nowTs: serverNow,
+        updatedInPlace,
+        toLine: payload.to,
+        deliveryMode: payload.dm,
+        emailSent: emailLocked,
+        emailMasked: payload.em ? maskEmail(payload.em) : '',
+        deviceId,
+        deviceLabel,
+        fpHash,
+        ipHash
+      });
+    }
     const editDeadline = cardCreatedAt + SEVEN_DAYS_MS;
     const editRemainingMs = Math.max(0, editDeadline - Date.now());
     return jsonResp({
       ok: true,
+      orderId: activeOrderId,
       shortId,
       storage: store.backend,
       updatedInPlace,

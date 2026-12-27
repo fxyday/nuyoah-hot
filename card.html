@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '151';
+      var VER = '152';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -1417,20 +1417,20 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=151';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=151';
-    import { mountScratchCard } from './js/scratchCard.js?v=151';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=151';
-    import { createBlowDetector } from './js/blowDetector.js?v=151';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=152';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=152';
+    import { mountScratchCard } from './js/scratchCard.js?v=152';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=152';
+    import { createBlowDetector } from './js/blowDetector.js?v=152';
     import {
       playMelody, stopMelody, isMelodyPlaying, preloadCustomMelody, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=151';
+    } from './js/musicBox.js?v=152';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=151';
+    } from './js/cardAuth.js?v=152';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
@@ -1457,7 +1457,15 @@
     const pad2 = n => String(n).padStart(2, '0');
     const defaultBday = `${bjNowInit.getUTCFullYear()}-${pad2(bjNowInit.getUTCMonth() + 1)}-${pad2(bjNowInit.getUTCDate())}`;
 
-    let state = (await loadSealedCardPayload()) || {
+    const loadedCard = await loadSealedCardPayload();
+    if (loadedCard && loadedCard.__revoked) {
+      document.documentElement.classList.remove('boot-loading');
+      const mask = document.getElementById('cardBootMask');
+      if (mask) mask.style.display = 'none';
+      document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F6F3EC;color:#241E18;font-family:PingFang SC,sans-serif;padding:24px;text-align:center;"><div style="max-width:360px;background:#FFFDF9;border:1px solid #DFCCA8;border-radius:20px;padding:30px 24px;"><div style="font-size:18px;font-weight:700;margin-bottom:8px;">该链接已失效</div><div style="font-size:13px;color:#7A6E61;line-height:1.7;">当前贺卡链接不可访问，如有疑问请联系发信人或客服核对订单。</div></div></div>';
+      return;
+    }
+    let state = loadedCard || {
       cakeId: 'c01_black_forest',
       title: 'Happy Birthday',
       titleStyle: 'vogue',
@@ -1901,7 +1909,7 @@
       ensure3DLoaded() {
         if (cake3dLoadStarted || realCake3d) return;
         cake3dLoadStarted = true;
-        import('./js/cakeStage3d.js?v=151').then(({ mountCakeStage3D }) => {
+        import('./js/cakeStage3d.js?v=152').then(({ mountCakeStage3D }) => {
           realCake3d = mountCakeStage3D(cakeHostEl, {
             cakeId: state.cakeId,
             age: state.age,

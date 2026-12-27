@@ -674,6 +674,71 @@ export function buildShortBlessingTemplates(toLine = '', shortUrl = '', customNo
   return list;
 }
 
+export const ACTIVE_ORDER_STORAGE_KEY = 'wish_active_xhs_order_v1';
+
+export function getSavedOrderId() {
+  try { return String(localStorage.getItem(ACTIVE_ORDER_STORAGE_KEY) || '').trim().toUpperCase(); } catch (_) { return ''; }
+}
+export function saveActiveOrderId(orderId) {
+  const clean = String(orderId || '').trim().toUpperCase().replace(/\s+/g, '');
+  try {
+    if (clean) localStorage.setItem(ACTIVE_ORDER_STORAGE_KEY, clean);
+    else localStorage.removeItem(ACTIVE_ORDER_STORAGE_KEY);
+  } catch (_) {}
+  return clean;
+}
+export function clearActiveOrderId() {
+  try { localStorage.removeItem(ACTIVE_ORDER_STORAGE_KEY); } catch (_) {}
+}
+
+export async function loginBuyerOrder(rawOrderId) {
+  const orderId = String(rawOrderId || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!orderId) return { ok: false, reason: '请输入小红书订单号' };
+
+  const customApi = getShortApiBase();
+  const apiEndpoint = customApi
+    ? `${customApi}/api/card-store?xhs_order=${encodeURIComponent(orderId)}`
+    : (!isStaticPreviewHost() ? `/api/card-store?xhs_order=${encodeURIComponent(orderId)}` : '');
+
+  if (!apiEndpoint) {
+    // Local static preview fallback: validate standard Xiaohongshu P-order format cleanly
+    if (!/^P\d{16,22}$/.test(orderId)) {
+      return { ok: false, reason: '请输入正确的小红书订单号（以 P 开头的 19 位订单号）' };
+    }
+    saveActiveOrderId(orderId);
+    return { ok: true, orderId, exists: false, editExpired: false, emailLocked: false, state: null };
+  }
+
+  try {
+    const res = await fetch(apiEndpoint, { cache: 'no-store' });
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d?.ok) {
+      return {
+        ok: false,
+        revoked: Boolean(d?.revoked),
+        reason: d?.reason || '订单号校验未通过，请核对后重试'
+      };
+    }
+    saveActiveOrderId(d.orderId || orderId);
+    if (d.exists && d.shortId) {
+      setDraftShortId(d.shortId, Number(d.createdAt || 0), Number(d.editDeadline || 0));
+    }
+    return {
+      ok: true,
+      orderId: d.orderId || orderId,
+      exists: Boolean(d.exists),
+      shortId: d.shortId || '',
+      createdAt: Number(d.createdAt || 0),
+      editDeadline: Number(d.editDeadline || 0),
+      editExpired: Boolean(d.editExpired),
+      emailLocked: Boolean(d.emailLocked),
+      state: d.payload ? expandPayload(d.payload) : null
+    };
+  } catch (_) {
+    return { ok: false, reason: '网络繁忙，请稍后重试' };
+  }
+}
+
 export async function sealCardPayload(payload, code, opts = {}) {
   const dtClean = payload.birthdayDate || '';
   const dtDigits = dtClean.replace(/-/g, '').slice(4, 8) || '1224';
@@ -738,11 +803,13 @@ export async function sealCardPayload(payload, code, opts = {}) {
   if (apiEndpoint) {
     try {
       const adminPassToSend = String(opts?.adminPass || '').trim();
+      const orderIdToSend = String(opts?.orderId !== undefined ? opts.orderId : (adminPassToSend ? '' : getSavedOrderId())).trim().toUpperCase();
       const res = await fetch(apiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           code: code || 'DIRECT',
+          orderId: orderIdToSend,
           payload: clean,
           existingShortId: sess.shortId || '',
           editToken: sess.editToken || '',
@@ -755,12 +822,14 @@ export async function sealCardPayload(payload, code, opts = {}) {
         })
       });
       const d = await res.json().catch(() => null);
-      if (res.status === 403 && d?.expired) {
-        const err = new Error(d.reason || '该链接已满 7 天免费修改期（已自动定稿，成品链接永久有效）');
-        err.expired = true;
+      if (!res.ok && d) {
+        const err = new Error(d.reason || '保存失败，请核对订单状态');
+        err.expired = Boolean(d.expired);
+        err.revoked = Boolean(d.revoked);
+        err.needOrder = Boolean(d.needOrder);
         err.shortId = d.shortId || sess.shortId || '';
         err.editDeadline = Number(d.editDeadline || 0);
-        if (err.shortId) setDraftShortId(err.shortId, Number(d.createdAt || 0), err.editDeadline);
+        if (err.expired && err.shortId) setDraftShortId(err.shortId, Number(d.createdAt || 0), err.editDeadline);
         throw err;
       }
       if (res.ok && d?.ok && d.shortId) {
@@ -777,7 +846,7 @@ export async function sealCardPayload(payload, code, opts = {}) {
         setDraftShortId(shortId, createdAt, editDeadline);
       }
     } catch (e) {
-      if (e?.expired) throw e;
+      if (e?.expired || e?.revoked || e?.needOrder || e?.message) throw e;
     }
   }
 
@@ -845,6 +914,9 @@ export async function loadSealedCardPayload() {
     if (apiEndpoint) {
       try {
         const res = await fetch(apiEndpoint);
+        if (res.status === 410) {
+          return { __revoked: true };
+        }
         if (res.ok) {
           const data = await res.json();
           if (data.ok && data.payload) return expandPayload(data.payload);

@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '151';
+      var VER = '152';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -315,6 +315,47 @@
       </div>
     </section>
 
+    <!-- Xiaohongshu Order Management, 7-Day Status, 1-Click Fake-Order Revocation & Optional Whitelist -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">小红书订单号核销与防假单管理（按单 7 天锁定 · 复购自动独立新单）</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">实时查看每个订单号的生成日期、7 天剩余改期、绑定短链与设备网络；发现假单可一键作废（立即禁止编辑与访问）。</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="orderSearch" placeholder="搜索订单号 / 短链 / 称呼..." style="padding:6px 11px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;" />
+          <button type="button" class="btn-soft" id="whitelistToggleBtn" style="padding:5px 11px;font-size:11.5px;">白名单模式：关（格式校验直登）</button>
+          <button type="button" class="btn-soft" id="openWhitelistBoxBtn" style="padding:5px 11px;font-size:11.5px;">+ 导入真实订单号 (<span id="wlCountSpan">0</span>)</button>
+        </div>
+      </div>
+
+      <div id="whitelistBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:12px;background:#FAF6EE;border:1px solid var(--line-s);">
+        <div style="font-size:11.5px;font-weight:700;color:var(--ink);margin-bottom:6px;">批量导入小红书订单号（每行一个或逗号分隔；开启白名单模式后仅导入过的订单号可登录）</div>
+        <textarea id="whitelistTextarea" rows="3" placeholder="P728491029384756123&#10;P728491029384756124" style="width:100%;padding:8px 10px;border:1px solid var(--line-s);border-radius:9px;font-size:12px;font-family:monospace;background:#FFF;margin-bottom:8px;"></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn-soft" id="closeWhitelistBoxBtn" style="padding:5px 12px;font-size:11.5px;">收起</button>
+          <button type="button" class="btn-black" id="importWhitelistBtn" style="padding:6px 14px;font-size:11.5px;">确认导入白名单</button>
+        </div>
+      </div>
+
+      <div style="max-height:360px;overflow-y:auto;">
+        <table class="recent-table">
+          <thead>
+            <tr>
+              <th style="width:190px;">小红书订单号</th>
+              <th style="width:94px;">创建日期</th>
+              <th style="width:106px;">7 天改期状态</th>
+              <th style="width:110px;">绑定短链</th>
+              <th style="width:110px;">发信状态</th>
+              <th>设备 / 网络标识</th>
+              <th style="width:82px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Zero-Permission Per-Device Short-Link Tracker + Hardware Fingerprint & IP Correlation -->
     <section class="panel">
       <div class="panel-head">
@@ -346,9 +387,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=151';
-    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=151';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=151';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=152';
+    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=152';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=152';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -496,7 +537,9 @@
       renderFeedbackList(filteredFbs);
       renderCakeRanks(cakeRanks.slice(0, 8));
       renderRecentTable((cloudData.recent || []).filter(r => !r.date || dateSet.has(r.date) || activeDays === 0));
+      renderOrdersTable((cloudData.orders || []).filter(o => !o.createdDate || dateSet.has(o.createdDate) || activeDays === 0));
       renderDevicesTable(cloudData.devices || {});
+      syncWhitelistUI();
     }
 
     let lastBars = [];
@@ -809,6 +852,128 @@
           </tr>`;
       }).join('');
     }
+    function syncWhitelistUI() {
+      const enabled = Boolean(cloudData.orderSettings?.whitelistEnabled);
+      const btn = document.getElementById('whitelistToggleBtn');
+      if (btn) {
+        btn.textContent = enabled ? '白名单模式：开（仅已导入订单可登）' : '白名单模式：关（格式校验直登）';
+        btn.style.background = enabled ? '#171412' : '#FFFDF9';
+        btn.style.color = enabled ? '#F0D28E' : 'var(--ink)';
+      }
+      const wlSpan = document.getElementById('wlCountSpan');
+      if (wlSpan) wlSpan.textContent = String(cloudData.whitelistCount || 0);
+    }
+
+    function renderOrdersTable(list) {
+      const kw = (document.getElementById('orderSearch')?.value || '').trim().toLowerCase();
+      const revMap = cloudData.revokedMap || {};
+      const shown = (list || []).filter(o => {
+        if (!kw) return true;
+        const hay = `${o.orderId} ${o.shortId} ${o.toLine || ''} ${o.ipHash || ''} ${o.deviceId || ''}`.toLowerCase();
+        return hay.includes(kw);
+      });
+      const tb = document.getElementById('ordersTbody');
+      if (!tb) return;
+      if (!shown.length) {
+        tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px 0;">所选日期范围暂无订单记录</td></tr>';
+        return;
+      }
+      tb.innerHTML = shown.map(o => {
+        const isRev = Boolean(revMap[o.orderId]);
+        const statusHtml = isRev
+          ? '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#FCEBEE;color:#B23A48;font-size:10px;font-weight:700;">已作废</span>'
+          : fmtSevenDayBadge(o.createdAt, o.createdDate);
+        const mailTxt = o.deliveryMode === 'midnight_email'
+          ? (o.emailSent ? `<span class="badge-mail">已设发信</span><div style="font-size:10px;color:var(--muted);margin-top:2px;">${String(o.emailMasked || '').replace(/</g, '&lt;')}</div>` : '<span class="badge-mail">零点邮箱</span>')
+          : '<span class="badge-manual">手动发送</span>';
+        const devTxt = [o.deviceLabel, o.fpHash, o.ipHash].filter(Boolean).map(x => String(x).replace(/</g, '&lt;')).join(' · ');
+        const opBtn = isRev
+          ? `<button type="button" class="btn-soft ord-rev-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-rev="0" style="padding:3px 9px;font-size:11px;color:#1E6B4B;">✓ 恢复</button>`
+          : `<button type="button" class="btn-soft ord-rev-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-rev="1" style="padding:3px 9px;font-size:11px;color:#B23A48;">🚫 作废</button>`;
+        return `
+          <tr style="${isRev ? 'opacity:0.6;' : ''}">
+            <td><div style="font-family:monospace;font-weight:700;font-size:11.5px;word-break:break-all;">${String(o.orderId).replace(/</g, '&lt;')}</div><div style="font-size:10.5px;color:var(--muted);">${String(o.toLine || '').replace(/</g, '&lt;')}</div></td>
+            <td class="nums">${o.createdDate || ''}</td>
+            <td>${statusHtml}</td>
+            <td><a href="./card.html?c=${encodeURIComponent(o.shortId)}" target="_blank" style="color:var(--gold);font-family:monospace;font-weight:700;">${o.shortId}</a><div style="font-size:10px;color:var(--muted);">改 ${Number(o.edits) || 0} 次</div></td>
+            <td>${mailTxt}</td>
+            <td style="font-size:10.5px;color:var(--muted);">${devTxt || '—'}</td>
+            <td>${opBtn}</td>
+          </tr>`;
+      }).join('');
+
+      tb.querySelectorAll('.ord-rev-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const orderId = btn.dataset.oid;
+          const shortId = btn.dataset.sid;
+          const revoked = btn.dataset.rev === '1';
+          btn.disabled = true;
+          try {
+            const r = await fetch('/api/analytics', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+              body: JSON.stringify({ action: 'revoke_order', orderId, shortId, revoked })
+            });
+            const d = await r.json();
+            if (d?.ok) {
+              cloudData.revokedMap = cloudData.revokedMap || {};
+              if (revoked) cloudData.revokedMap[orderId] = { at: Date.now(), shortId };
+              else delete cloudData.revokedMap[orderId];
+              renderAll();
+              showToast(revoked ? `已作废订单 ${orderId}，短链已立即失效` : `已恢复订单 ${orderId}`);
+            }
+          } catch (_) {
+            btn.disabled = false;
+            showToast('操作失败，请重试');
+          }
+        });
+      });
+    }
+
+    document.getElementById('orderSearch')?.addEventListener('input', () => renderAll());
+    document.getElementById('openWhitelistBoxBtn')?.addEventListener('click', () => {
+      const box = document.getElementById('whitelistBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    });
+    document.getElementById('closeWhitelistBoxBtn')?.addEventListener('click', () => {
+      document.getElementById('whitelistBox').style.display = 'none';
+    });
+    document.getElementById('whitelistToggleBtn')?.addEventListener('click', async () => {
+      const next = !Boolean(cloudData.orderSettings?.whitelistEnabled);
+      try {
+        const r = await fetch('/api/analytics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+          body: JSON.stringify({ action: 'set_order_settings', whitelistEnabled: next })
+        });
+        const d = await r.json();
+        if (d?.ok) {
+          cloudData.orderSettings = d.orderSettings;
+          syncWhitelistUI();
+          showToast(next ? '已开启严格白名单模式（仅导入订单号可登）' : '已切回小红书格式校验 0 秒直登模式');
+        }
+      } catch (_) { showToast('切换失败，请重试'); }
+    });
+    document.getElementById('importWhitelistBtn')?.addEventListener('click', async () => {
+      const txt = document.getElementById('whitelistTextarea').value.trim();
+      if (!txt) { showToast('请先粘贴至少一个订单号'); return; }
+      try {
+        const r = await fetch('/api/analytics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+          body: JSON.stringify({ action: 'import_whitelist', text: txt })
+        });
+        const d = await r.json();
+        if (d?.ok) {
+          cloudData.whitelistCount = d.total;
+          document.getElementById('whitelistTextarea').value = '';
+          document.getElementById('whitelistBox').style.display = 'none';
+          syncWhitelistUI();
+          showToast(`成功导入 ${d.added} 个新订单号（当前白名单共 ${d.total} 单）`);
+        }
+      } catch (_) { showToast('导入失败，请重试'); }
+    });
+
     document.getElementById('devSearch').addEventListener('input', () => renderDevicesTable(cloudData.devices || {}));
 
     // Unlock flow

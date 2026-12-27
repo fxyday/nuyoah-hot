@@ -125,6 +125,30 @@ export async function onRequestGet(context) {
       if (raw) devices = JSON.parse(raw) || {};
     } catch {}
 
+    let orders = [];
+    try {
+      const raw = await store.get('orders:index');
+      if (raw) orders = JSON.parse(raw) || [];
+    } catch {}
+
+    let orderSettings = { whitelistEnabled: false };
+    try {
+      const raw = await store.get('orders:settings');
+      if (raw) orderSettings = { whitelistEnabled: false, ...(JSON.parse(raw) || {}) };
+    } catch {}
+
+    let revokedMap = {};
+    try {
+      const raw = await store.get('orders:revoked');
+      if (raw) revokedMap = JSON.parse(raw) || {};
+    } catch {}
+
+    let whitelist = {};
+    try {
+      const raw = await store.get('orders:whitelist');
+      if (raw) whitelist = JSON.parse(raw) || {};
+    } catch {}
+
     return jsonResp({
       ok: true,
       storage: store.backend,
@@ -133,7 +157,11 @@ export async function onRequestGet(context) {
       feedbacks,
       likes,
       recent,
-      devices
+      devices,
+      orders,
+      orderSettings,
+      revokedMap,
+      whitelistCount: Object.keys(whitelist).length
     });
   } catch (e) {
     return jsonResp({ ok: false, error: String(e?.message || 'analytics_get_error') }, 500);
@@ -202,6 +230,59 @@ export async function onRequestPost(context) {
       list = list.filter(x => x.id !== id);
       await store.put('feedbacks:list', JSON.stringify(list));
       return jsonResp({ ok: true });
+    }
+
+    // Admin action: Revoke / Restore a fake or refunded order (immediately disables BOTH editing & viewing!)
+    if (action === 'revoke_order') {
+      if (!verifyAdminPass(context.request, context.env, url)) {
+        return jsonResp({ ok: false, reason: 'UNAUTHORIZED' }, 401);
+      }
+      const orderId = String(body?.orderId || '').trim().toUpperCase().replace(/\s+/g, '');
+      const shortId = String(body?.shortId || '').trim().toUpperCase();
+      const revoked = Boolean(body?.revoked);
+      if (!orderId) return jsonResp({ ok: false, reason: 'MISSING_ORDER_ID' }, 400);
+
+      let revMap = {};
+      try { const raw = await store.get('orders:revoked'); if (raw) revMap = JSON.parse(raw) || {}; } catch {}
+      if (revoked) {
+        revMap[orderId] = { at: Date.now(), shortId };
+        if (shortId) await store.put(`card_revoked:${shortId}`, JSON.stringify({ orderId, at: Date.now() }));
+      } else {
+        delete revMap[orderId];
+        if (shortId) await store.del(`card_revoked:${shortId}`);
+      }
+      await store.put('orders:revoked', JSON.stringify(revMap));
+      return jsonResp({ ok: true, orderId, revoked });
+    }
+
+    // Admin action: Toggle strict whitelist mode
+    if (action === 'set_order_settings') {
+      if (!verifyAdminPass(context.request, context.env, url)) {
+        return jsonResp({ ok: false, reason: 'UNAUTHORIZED' }, 401);
+      }
+      const settings = { whitelistEnabled: Boolean(body?.whitelistEnabled), updatedAt: Date.now() };
+      await store.put('orders:settings', JSON.stringify(settings));
+      return jsonResp({ ok: true, orderSettings: settings });
+    }
+
+    // Admin action: Bulk import real Xiaohongshu order numbers into whitelist
+    if (action === 'import_whitelist') {
+      if (!verifyAdminPass(context.request, context.env, url)) {
+        return jsonResp({ ok: false, reason: 'UNAUTHORIZED' }, 401);
+      }
+      const rawItems = Array.isArray(body?.orderIds) ? body.orderIds : String(body?.text || '').split(/[\s,，;；\r\n]+/);
+      let wl = {};
+      try { const raw = await store.get('orders:whitelist'); if (raw) wl = JSON.parse(raw) || {}; } catch {}
+      let added = 0;
+      for (const item of rawItems) {
+        const clean = String(item || '').trim().toUpperCase().replace(/\s+/g, '');
+        if (clean.length >= 6 && clean.length <= 36) {
+          if (!wl[clean]) added += 1;
+          wl[clean] = { addedAt: Date.now() };
+        }
+      }
+      await store.put('orders:whitelist', JSON.stringify(wl));
+      return jsonResp({ ok: true, added, total: Object.keys(wl).length });
     }
 
     return jsonResp({ ok: false, reason: 'UNKNOWN_ACTION' }, 400);

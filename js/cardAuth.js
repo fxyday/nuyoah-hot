@@ -978,7 +978,8 @@ export async function sealCardPayload(payload, code, opts = {}) {
           fpHash: devInfo.fpHash || '',
           gpuLabel: devInfo.gpuLabel || '',
           adminPass: adminPassToSend,
-          skipEmailSend: Boolean(opts?.skipEmailSend)
+          skipEmailSend: Boolean(opts?.skipEmailSend),
+          sendMetaOnly: Boolean(opts?.sendMetaOnly)
         })
       });
       const d = await res.json().catch(() => null);

@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '163';
+      var VER = '164';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -939,7 +939,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=163" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=164" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1436,7 +1436,7 @@
               <input type="text" class="pe-edit-input" id="peSign" maxlength="24" />
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">
-              <button type="button" class="btn-black-main" id="peSaveEditsBtn" style="flex:1;padding:10px 14px;font-size:12.5px;">💾 保存修改并同步至原短链</button>
+              <button type="button" class="btn-black-main" id="peSaveEditsBtn" style="flex:1;padding:10px 14px;font-size:12.5px;">💾 保存发送信息修改（不占次数）</button>
               <button type="button" class="btn-soft" id="peOpenShowcaseBtn" style="display:none;padding:10px 13px;font-size:12px;border-radius:12px;">👁 查看 9 页成品</button>
             </div>
           </div>
@@ -1472,9 +1472,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=163';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=163';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=163';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=164';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=164';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=164';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1484,13 +1484,13 @@
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=163';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=163';
+    } from './js/cardAuth.js?v=164';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=164';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=163';
+    } from './js/feedbackStore.js?v=164';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2703,36 +2703,34 @@
       const sid = lastGeneratedRes?.shortId || getDraftSession()?.shortId;
       if (sid && orderValid) {
         const btn = document.getElementById('peSaveEditsBtn');
-        btn.disabled = true; btn.textContent = '正在同步至原短链…';
+        btn.disabled = true; btn.textContent = '正在保存发送信息…';
         try {
-          await ensurePendingLocalAudioUploaded();
           const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
-          lastGeneratedRes = await sealCardPayload(state, orderParam || 'DIRECT', { adminPass: activeAdminPass, orderId: activeBuyerOrderId, skipEmailSend: true });
-          currentEditCount = Number(lastGeneratedRes.editCount || 0);
+          lastGeneratedRes = await sealCardPayload(state, orderParam || 'DIRECT', {
+            adminPass: activeAdminPass,
+            orderId: activeBuyerOrderId,
+            skipEmailSend: true,
+            sendMetaOnly: true
+          });
+          currentEditCount = Number(lastGeneratedRes.editCount ?? currentEditCount);
           syncEditQuotaUI(lastGeneratedRes.shortId, currentEditCount);
+          flushOrderDraftNow();
           document.getElementById('peLinkUrl').textContent = lastGeneratedRes.url;
-          showToast(`✓ 已保存修改并同步至原短链 (?c=${lastGeneratedRes.shortId})`);
+          showToast('✓ 已保存发送信息修改（不占用修改次数）');
         } catch (err) {
-          if (err?.editLimitReached) {
-            currentEditCount = MAX_ORDER_EDITS;
-            syncEditQuotaUI(sid, MAX_ORDER_EDITS);
-            showToast(err.message || '已达 5 次修改上限，内容已定稿（成品链接永久可看）');
-          } else if (err?.orderExpired || err?.revoked || err?.needOrder) {
+          if (err?.orderExpired || err?.revoked || err?.needOrder) {
             clearActiveOrderId();
             activeBuyerOrderId = '';
             emailPreviewModal.classList.remove('show');
             openOrderLoginModal(false, err.message || '该订单号已失效');
-          } else if (err?.expired) {
-            showToast(err.message || '订单状态异常，请重新验证');
           } else {
-            showToast('已保存到表单，点击「立即生成」即可同步');
+            showToast('✓ 已保存发送信息到本地表单');
           }
         }
-        if (currentEditCount < MAX_ORDER_EDITS) {
-          btn.disabled = false; btn.textContent = '💾 保存邮件修改';
-        }
+        btn.disabled = false; btn.textContent = '💾 保存发送信息修改（不占次数）';
       } else {
-        showToast('✓ 已保存预览修改到当前表单！');
+        flushOrderDraftNow();
+        showToast('✓ 已保存发送信息修改到当前表单！');
       }
     });
 
@@ -2747,12 +2745,10 @@
 
     function syncEditQuotaUI(shortId, editCount = 0) {
       const sealBtnEl = document.getElementById('sealBtn');
-      const peSaveBtn = document.getElementById('peSaveEditsBtn');
       const noteEl = document.getElementById('codeQuotaNote');
       if (!shortId) {
         sealBtnEl.disabled = false;
         sealBtnEl.textContent = '✦ 立即生成专属生日长卷';
-        if (peSaveBtn) { peSaveBtn.disabled = false; peSaveBtn.textContent = '💾 保存邮件修改'; }
         noteEl.style.display = 'none';
         return;
       }
@@ -2761,13 +2757,11 @@
       if (rem <= 0) {
         sealBtnEl.disabled = true;
         sealBtnEl.textContent = `🔒 已达 ${MAX_ORDER_EDITS} 次修改上限（成品链接永久可看）`;
-        if (peSaveBtn) { peSaveBtn.disabled = true; peSaveBtn.textContent = `🔒 已达 ${MAX_ORDER_EDITS} 次修改上限`; }
         noteEl.style.color = '#A53B46';
         noteEl.textContent = `已达 ${MAX_ORDER_EDITS} 次修改上限，作品已定稿 · 成品短链 (?c=${shortId}) 永久有效`;
       } else {
         sealBtnEl.disabled = false;
         sealBtnEl.textContent = `✦ 保存修改并同步至原专属短链（还可改 ${rem} 次）`;
-        if (peSaveBtn) { peSaveBtn.disabled = false; peSaveBtn.textContent = '💾 保存邮件修改'; }
         noteEl.style.color = 'var(--muted)';
         noteEl.textContent = `已绑定固定短链 (?c=${shortId}) · 还可保存修改 ${rem} / ${MAX_ORDER_EDITS} 次，成品链接永久可看`;
       }

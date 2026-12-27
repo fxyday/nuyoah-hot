@@ -819,7 +819,8 @@ export async function onRequestPost(context) {
       fpHash = '',
       gpuLabel = '',
       adminPass = '',
-      skipEmailSend = false
+      skipEmailSend = false,
+      sendMetaOnly = false
     } = body || {};
     if (!payload || typeof payload !== 'object') return jsonResp({ ok: false, reason: '内容为空' }, 400);
 
@@ -915,8 +916,10 @@ export async function onRequestPost(context) {
       }
     }
 
-    // Strict 5-edit cap per order/card (initial generation = 0 edits, up to 5 subsequent content saves; finished link stays permanently valid!)
-    if (updatedInPlace && prevEditCount >= MAX_ORDER_EDITS) {
+    // Strict 5-edit cap per order/card (initial generation = 0 edits, up to 5 subsequent content saves;
+    // sendMetaOnly updates ONLY send-card text fields t/to/sn/sb/s and does NOT consume edit quota!)
+    const isSendMetaPatch = Boolean(sendMetaOnly && updatedInPlace && shortId);
+    if (updatedInPlace && !isSendMetaPatch && prevEditCount >= MAX_ORDER_EDITS) {
       return jsonResp({
         ok: false,
         editLimitReached: true,
@@ -927,7 +930,7 @@ export async function onRequestPost(context) {
         reason: `已达 ${MAX_ORDER_EDITS} 次修改上限，内容已定稿（成品链接永久有效）`
       }, 403);
     }
-    const nextEditCount = updatedInPlace ? (prevEditCount + 1) : 0;
+    const nextEditCount = updatedInPlace ? (isSendMetaPatch ? prevEditCount : (prevEditCount + 1)) : 0;
 
     // Clean up replaced cloud audio chunks automatically so ZERO orphan audio accumulates in Redis!
     let prevCardObj = null;
@@ -936,7 +939,7 @@ export async function onRequestPost(context) {
         const prevCardRaw = await store.get(`card:${shortId}`);
         if (prevCardRaw) prevCardObj = JSON.parse(prevCardRaw);
       } catch {}
-      if (prevCardObj) {
+      if (prevCardObj && !isSendMetaPatch) {
         const oldMusicId = extractAudioIdFromUrl(prevCardObj.mu);
         const newMusicId = extractAudioIdFromUrl(payload.mu);
         if (oldMusicId && oldMusicId !== newMusicId) {
@@ -960,7 +963,21 @@ export async function onRequestPost(context) {
       }
     }
 
-    await store.put(`card:${shortId}`, serialized);
+    // When sendMetaOnly is true, securely patch ONLY send-card text fields (t/to/sn/sb/s) on the existing saved card!
+    let finalCardToStore = serialized;
+    if (isSendMetaPatch && prevCardObj) {
+      const patched = {
+        ...prevCardObj,
+        t: payload.t || prevCardObj.t || 'Happy Birthday',
+        to: payload.to || prevCardObj.to || '致 亲爱的你',
+        sn: payload.sn !== undefined ? payload.sn : (prevCardObj.sn || ''),
+        sb: payload.sb !== undefined ? payload.sb : (prevCardObj.sb || ''),
+        s: payload.s !== undefined ? payload.s : (prevCardObj.s || '')
+      };
+      finalCardToStore = JSON.stringify(patched);
+    }
+
+    await store.put(`card:${shortId}`, finalCardToStore);
     let savedOrderMeta = null;
     if (activeOrderId) {
       const prevOrderRaw = await store.get(`xhs_order:${activeOrderId}`);

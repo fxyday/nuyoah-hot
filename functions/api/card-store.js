@@ -959,14 +959,11 @@ export async function onRequestPost(context) {
           }
         };
 
-        if (diffMs <= 60 * 1000) {
-          const res = await sendResendEmail(context.env, { to: payload.em, subject, html });
-          emailScheduled = res.ok;
-          emailMode = res.ok ? 'sent_now' : res.reason;
-          if (res.ok) {
-            emailTriggeredNow = true;
-            await markSentLocks('sent_now');
-          }
+        const bjToday = getBeijingToday();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(payload.dt || '')) || String(payload.dt) <= bjToday || !Number.isFinite(targetMs) || diffMs <= 60 * 1000) {
+          // Strictly require birthday date to be AFTER today's Beijing calendar date for midnight auto-send!
+          emailScheduled = false;
+          emailMode = 'past_date_manual_only';
         } else if (diffMs <= 70 * 3600 * 1000) {
           const res = await sendResendEmail(context.env, {
             to: payload.em,

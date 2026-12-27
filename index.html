@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '157';
+      var VER = '158';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -928,7 +928,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=157" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=158" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1268,7 +1268,7 @@
           <div class="auto-send-toggle-row">
             <div class="auto-send-toggle-meta">
               <div class="auto-send-toggle-title">🎂 生日当天 00:00 自动发送邮箱</div>
-              <div class="auto-send-toggle-sub">开启后到点自动投递给寿星（每单限发 1 次）；也可随时点下方手动复制发送</div>
+              <div class="auto-send-toggle-sub" id="autoSendToggleSub">仅支持明天及之后的阳历生日开启零点投递（每单限发 1 次）；也可随时点下方手动复制发送</div>
             </div>
             <label class="atelier-switch" title="开启或关闭零点自动发送邮箱">
               <input type="checkbox" id="inAutoEmailSwitch" />
@@ -1475,9 +1475,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=157';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=157';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=157';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=158';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=158';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=158';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1486,13 +1486,13 @@
       saveOrderLocalDraft, loadOrderLocalDraft, clearOrderLocalDraft,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=157';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=157';
+    } from './js/cardAuth.js?v=158';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=158';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=157';
+    } from './js/feedbackStore.js?v=158';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1504,6 +1504,13 @@
 
     const tomorrow = new Date(Date.now() + 86400000);
     const pad2 = n => String(n).padStart(2, '0');
+    function getBeijingTodayStr() {
+      const bj = new Date(Date.now() + 8 * 3600 * 1000);
+      return `${bj.getUTCFullYear()}-${pad2(bj.getUTCMonth() + 1)}-${pad2(bj.getUTCDate())}`;
+    }
+    function isFutureBirthdayDate(dateStr) {
+      return /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) && String(dateStr) > getBeijingTodayStr();
+    }
     const defaultBday = `${tomorrow.getFullYear()}-${pad2(tomorrow.getMonth() + 1)}-${pad2(tomorrow.getDate())}`;
     document.getElementById('inDate').value = defaultBday;
     const inZodiacEl = document.getElementById('inZodiac');
@@ -2162,6 +2169,11 @@
             state.zodiacKey = autoZ;
             inZodiacEl.value = autoZ;
           }
+          if (typeof autoEmailSwitchEl !== 'undefined' && !autoEmailSwitchEl.disabled && state.deliveryMode === 'midnight_email' && !isFutureBirthdayDate(state.birthdayDate)) {
+            state.deliveryMode = 'manual';
+            showToast('该生日日期的零点已过，已自动关闭零点发信，请使用手动复制发送');
+          }
+          if (typeof syncAutoEmailUI === 'function') syncAutoEmailUI();
         }
         pushPreview();
       });
@@ -2192,16 +2204,42 @@
 
     document.getElementById('inCandleMode').addEventListener('change', (e) => { state.candleMode = e.target.value; pushPreview(true); });
     const autoEmailSwitchEl = document.getElementById('inAutoEmailSwitch');
+    const autoSendToggleSubEl = document.getElementById('autoSendToggleSub');
     function syncAutoEmailUI() {
+      const futureOk = isFutureBirthdayDate(state.birthdayDate);
+      const locked = Boolean(autoEmailSwitchEl && autoEmailSwitchEl.disabled);
+      if (!locked && !futureOk && state.deliveryMode === 'midnight_email') {
+        state.deliveryMode = 'manual';
+      }
       const on = state.deliveryMode === 'midnight_email';
       if (autoEmailSwitchEl) autoEmailSwitchEl.checked = on;
       document.getElementById('emailFieldWrap').style.display = on ? 'flex' : 'none';
+      if (autoSendToggleSubEl) {
+        if (locked) {
+          autoSendToggleSubEl.textContent = '已预约零点发信（每单限发 1 次）；也可随时点下方手动复制发送';
+          autoSendToggleSubEl.style.color = '';
+        } else if (!futureOk) {
+          autoSendToggleSubEl.textContent = `所选日期（${state.birthdayDate || '未选'}）零点已过，仅支持下方手动复制发送；选明天及之后日期可开启零点发信`;
+          autoSendToggleSubEl.style.color = '#A53B46';
+        } else {
+          autoSendToggleSubEl.textContent = `开启后将在 ${state.birthdayDate} 00:00 自动投递给寿星（每单限发 1 次）；也可随时点下方手动复制发送`;
+          autoSendToggleSubEl.style.color = '';
+        }
+      }
     }
     autoEmailSwitchEl.addEventListener('change', (e) => {
+      if (e.target.checked && !isFutureBirthdayDate(state.birthdayDate)) {
+        e.target.checked = false;
+        state.deliveryMode = 'manual';
+        syncAutoEmailUI();
+        showToast('该生日日期的零点已过，仅支持明天及之后的日期开启零点自动发送，当前请使用手动复制发送');
+        return;
+      }
       state.deliveryMode = e.target.checked ? 'midnight_email' : 'manual';
       syncAutoEmailUI();
       pushPreview(true);
     });
+    syncAutoEmailUI();
 
     // ---- STEP 03B: Dedicated 30s Dynamic-Wave Voice Blessing Recorder & Playback Bar (Page 5) ----
     const recVoiceBtn = document.getElementById('recVoiceBtn');
@@ -2691,8 +2729,6 @@
         document.getElementById('customMusicName').textContent = '';
       }
       state.deliveryMode = state.deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual';
-      syncAutoEmailUI();
-      document.getElementById('inEmail').value = state.notifyEmail || '';
       if (emailLocked) {
         document.getElementById('inEmail').disabled = true;
         autoEmailSwitchEl.disabled = true;
@@ -2702,7 +2738,12 @@
       } else {
         document.getElementById('inEmail').disabled = false;
         autoEmailSwitchEl.disabled = false;
+        if (state.deliveryMode === 'midnight_email' && !isFutureBirthdayDate(state.birthdayDate)) {
+          state.deliveryMode = 'manual';
+        }
       }
+      syncAutoEmailUI();
+      document.getElementById('inEmail').value = state.notifyEmail || '';
       applyStudioTheme(state.cardTheme);
       renderAssistNoteChips();
       renderThemeSwatches();
@@ -2895,6 +2936,12 @@
         showToast('订单未通过验证，请重新输入订单号');
         return;
       }
+      if (state.deliveryMode === 'midnight_email' && !autoEmailSwitchEl.disabled && !isFutureBirthdayDate(state.birthdayDate)) {
+        state.deliveryMode = 'manual';
+        syncAutoEmailUI();
+        showToast('该生日日期的零点已过，仅支持明天及之后日期零点自动发送，当前请使用手动复制发送');
+        return;
+      }
       if (state.deliveryMode === 'midnight_email' && !state.notifyEmail.trim()) {
         showToast('已开启自动发邮箱，请先填写寿星接收邮箱（或关闭自动发送开关）');
         return;
@@ -2932,6 +2979,13 @@
         noteEl.textContent = `已绑定固定短链 (?c=${res.shortId}) · 后续可随时回来修改内容，原链接实时同步，请及时保存链接`;
         if (isAdminMode) document.getElementById('newDraftRow').style.display = 'block';
         const hintEl = document.getElementById('emailTestHint');
+        if (res.emailMode === 'past_date_manual_only') {
+          state.deliveryMode = 'manual';
+          syncAutoEmailUI();
+          showToast('该生日日期的零点已过，已转为手动复制发送');
+          openEditableSendModal({ afterGenerate: true, forceMode: 'manual' });
+          return;
+        }
         if (res.emailMode === 'updated_content_only') {
           hintEl.textContent = '✓ 已将修改同步至原专属短链';
           hintEl.style.color = '#1E4435';

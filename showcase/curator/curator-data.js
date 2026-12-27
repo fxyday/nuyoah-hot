@@ -4,9 +4,84 @@
 // ============================================================
 
 window.CURATOR_DATA = {
-  updatedAt: "2026-12-26 08:58",
+  updatedAt: "2026-12-27 08:36",
   items: [
     // ---------- 最新 X 设计博主每日灵感（按日期倒序置顶，打开即见今日上新） ----------
+    {
+      id: "x-2026-12-27-01",
+      group: "x-designer",
+      date: "2026-12-27",
+      creator: "Edan Kwan & Lusion",
+      handle: "@edankwan · @lusionltd",
+      url: "https://lusion.co",
+      title: "Edan Kwan & Lusion：FBO 旋度流体与 Matcap 次表面微光",
+      image: null,
+      shaderType: "roaming-flow",
+      swatches: ["#061824", "#3EF0D0", "#0BC5EA", "#FFD166", "#EF476F"],
+      philosophy: "用数学无散度旋度噪声（Curl Noise）在 FBO 里驱动飘尘流体绕行，再借定制 Matcap 模拟玉石花瓣般的次表面微光，让低多边形 3D 粒子彻底告别僵直直线移动与塑料感。",
+      craft: "FBO Curl Noise 无散度粒子场 + Matcap 次表面散射着色 + 轻量叠片体积光。",
+      application: "《纸上花园》绕檐飘散的萤火与炊烟、《秘境青碧》流动光尘与婚礼花房玉质花瓣材质。"
+    },
+    {
+      id: "x-2026-12-27-02",
+      group: "x-designer",
+      date: "2026-12-27",
+      creator: "Dan Greenheck",
+      handle: "@dangreenheck",
+      url: "https://eztree.dev",
+      title: "Dan Greenheck：EZ-Tree 程序化低多边形树冠与微风叶影",
+      image: null,
+      shaderType: "dawn-beams",
+      swatches: ["#1D1812", "#FFD93D", "#E69F24", "#FFF7D6", "#38A169"],
+      philosophy: "彻底淘汰“圆柱加几何球”的廉价拼块树木，以 50+ 植物学参数逐层生长主干分枝与叶簇，配合叶片顶点着色器相位风摆与 LOD 导出，让每棵低多边形树都有手工盆景的呼吸感。",
+      craft: "层级分枝递归生长算法 + Leaf Card 微风顶点相位摆动 + 网页实时调参导出 GLB。",
+      application: "《纸上花园》《夏日树屋》《雪夜森林》全系植物资产升级与《Boho Green》季节变色树影。"
+    },
+    {
+      id: "x-2026-12-27-03",
+      group: "x-designer",
+      date: "2026-12-27",
+      creator: "Bartosz Ciechanowski",
+      handle: "@bciechanowski",
+      url: "https://ciechanow.ski",
+      title: "Bartosz Ciechanowski：可拆解机械剖面 WebGL 微缩图鉴",
+      image: null,
+      shaderType: "afterglow-embers",
+      swatches: ["#261E1B", "#E94E1B", "#FFB91E", "#5C9CE6", "#D9468F"],
+      philosophy: "用纯手写 WebGL 把复杂物体做成可随滑块逐层掀开外壳、透视内部咬合关系的交互式剖面微缩图鉴，以瑞士腕表说明书般的印刷级哑光着色取代浮夸特效。",
+      craft: "滑块驱动 Exploded/Cutaway 分层剥离 + 物理因果联动 + 高对比印刷级技术着色。",
+      application: "《纸上花园》《月光烘焙屋》滑块抬起红瓦屋顶看内室结构、虚拟产品工艺结构分层透明展示。"
+    },
+    {
+      id: "x-2026-12-27-04",
+      group: "x-designer",
+      date: "2026-12-27",
+      creator: "Takuya Matsuyama",
+      handle: "@inkdrop_app",
+      url: "https://craftz.dog",
+      title: "Takuya Matsuyama：Blender 烘焙低多边形小屋立体微缩舞台",
+      image: null,
+      shaderType: "twilight-depth",
+      swatches: ["#181C3A", "#FF7A1A", "#FFE57F", "#F6B7C6", "#FFFDF5"],
+      philosophy: "在 Blender 预先烘焙吉卜力般温柔的暖调环境光遮蔽与接地柔影，配合首屏 85% 呼吸留白与无杂音高阻尼环视，让 3D 微缩场景与下方画册排版自然共生。",
+      craft: "Blender 暖调 AO 预烘焙 + 极柔接地接触影 + 零冗余控件的跟手轨道舞台。",
+      application: "《月光烘焙屋》桌宠伴读小猫、个人独立作品展厅手机端“上 3D 舞台 + 下画册排版”构图。"
+    },
+    {
+      id: "x-2026-12-27-05",
+      group: "x-designer",
+      date: "2026-12-27",
+      creator: "Nanda Syahrasyad",
+      handle: "@nandafyi",
+      url: "https://nan.fyi",
+      title: "Nanda Syahrasyad：交互式 SVG 手写笔迹与弹簧路径编排",
+      image: null,
+      shaderType: "reflection-ripples",
+      swatches: ["#07142E", "#0EA5E9", "#A5F3FC", "#1E40AF", "#E0F2FE"],
+      philosophy: "拒绝僵硬的静态方块与圆圈装饰，通过精算 SVG 贝塞尔路径与弹簧物理坐标直连，让花枝藤蔓、手写花体字与纹章随手指开封进度一笔一画柔韧生长。",
+      craft: "SVG stroke-dashoffset 笔迹生长 + 弹簧动力学直驱路径锚点 + 交互式图解叙事。",
+      application: "婚礼请柬开封手写花体与花环生长动效、《Boho Green》龟背竹单线条与测试结局专属纹章。"
+    },
     {
       id: "x-2026-12-26-01",
       group: "x-designer",

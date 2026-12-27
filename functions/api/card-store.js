@@ -151,7 +151,8 @@ function createR2Store(env) {
     };
     if (contentType) hdrs['content-type'] = contentType;
     if (cacheControl) hdrs['cache-control'] = cacheControl;
-    if (range) hdrs['range'] = range;
+    // Do NOT include 'range' in SignedHeaders — EdgeOne/COS proxies may normalize Range headers,
+    // which would break SigV4 if signed. Passing Range unsigned in reqHeaders is 100% S3/R2/COS valid!
 
     const sortedKeys = Object.keys(hdrs).sort();
     const canonicalHeaders = sortedKeys.map(k => `${k}:${hdrs[k].trim()}\n`).join('');

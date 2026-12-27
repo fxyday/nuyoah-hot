@@ -632,7 +632,11 @@ export function clearDraftSession() {
 }
 
 export function saveDraftState(stateObj) {
-  try { localStorage.setItem(DRAFT_STATE_KEY, JSON.stringify(stateObj)); } catch (_) {}
+  try {
+    const safe = { ...stateObj, localMusicUrl: '' };
+    if (typeof safe.voiceAudio === 'string' && safe.voiceAudio.startsWith('blob:')) safe.voiceAudio = '';
+    localStorage.setItem(DRAFT_STATE_KEY, JSON.stringify(safe));
+  } catch (_) {}
 }
 
 export function loadDraftState() {
@@ -640,6 +644,70 @@ export function loadDraftState() {
     const raw = localStorage.getItem(DRAFT_STATE_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch (_) { return null; }
+}
+
+const ORDER_DRAFT_PREFIX = 'wish_ord_draft_v1_';
+const ORDER_DRAFT_LRU_KEY = 'wish_ord_draft_lru_v1';
+
+export function saveOrderLocalDraft(orderId, stateObj) {
+  const keyId = String(orderId || '').trim().toUpperCase();
+  if (!keyId || !stateObj) return;
+  try {
+    let prev = null;
+    try { const pr = localStorage.getItem(ORDER_DRAFT_PREFIX + keyId); if (pr) prev = JSON.parse(pr); } catch (_) {}
+    const safe = { ...stateObj, localMusicUrl: '', _savedAt: Date.now() };
+    // Never persist ephemeral blob: URLs; keep previously uploaded cloud URL if still uploading
+    if (typeof safe.customMusicUrl === 'string' && safe.customMusicUrl.startsWith('blob:')) {
+      safe.customMusicUrl = (prev && typeof prev.customMusicUrl === 'string' && !prev.customMusicUrl.startsWith('blob:')) ? prev.customMusicUrl : '';
+    }
+    if (typeof safe.voiceAudio === 'string' && safe.voiceAudio.startsWith('blob:')) {
+      safe.voiceAudio = (prev && typeof prev.voiceAudio === 'string' && !prev.voiceAudio.startsWith('blob:')) ? prev.voiceAudio : '';
+    }
+    // Keep LRU of at most 3 orders in browser localStorage so local quota is never exceeded
+    let lru = [];
+    try { lru = JSON.parse(localStorage.getItem(ORDER_DRAFT_LRU_KEY) || '[]') || []; } catch (_) {}
+    lru = [keyId, ...lru.filter(k => k !== keyId)];
+    while (lru.length > 3) {
+      const drop = lru.pop();
+      try { localStorage.removeItem(ORDER_DRAFT_PREFIX + drop); } catch (_) {}
+    }
+    try {
+      localStorage.setItem(ORDER_DRAFT_PREFIX + keyId, JSON.stringify(safe));
+      localStorage.setItem(ORDER_DRAFT_LRU_KEY, JSON.stringify(lru));
+    } catch (_) {
+      // If quota tight (e.g. multiple big photos), evict oldest other order drafts first and retry once
+      while (lru.length > 1) {
+        const drop = lru.pop();
+        try { localStorage.removeItem(ORDER_DRAFT_PREFIX + drop); } catch (_) {}
+      }
+      try {
+        localStorage.setItem(ORDER_DRAFT_PREFIX + keyId, JSON.stringify(safe));
+        localStorage.setItem(ORDER_DRAFT_LRU_KEY, JSON.stringify(lru));
+      } catch (_) {}
+    }
+  } catch (_) {}
+}
+
+export function loadOrderLocalDraft(orderId) {
+  const keyId = String(orderId || '').trim().toUpperCase();
+  if (!keyId) return null;
+  try {
+    const raw = localStorage.getItem(ORDER_DRAFT_PREFIX + keyId);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (obj && typeof obj === 'object') {
+      obj.localMusicUrl = '';
+      if (typeof obj.voiceAudio === 'string' && obj.voiceAudio.startsWith('blob:')) obj.voiceAudio = '';
+      return obj;
+    }
+  } catch (_) {}
+  return null;
+}
+
+export function clearOrderLocalDraft(orderId) {
+  const keyId = String(orderId || '').trim().toUpperCase();
+  if (!keyId) return;
+  try { localStorage.removeItem(ORDER_DRAFT_PREFIX + keyId); } catch (_) {}
 }
 
 export function buildAssistSendNotes(toLine = '') {
@@ -729,6 +797,7 @@ export async function loginBuyerOrder(rawOrderId) {
       exists: Boolean(d.exists),
       shortId: d.shortId || '',
       createdAt: Number(d.createdAt || 0),
+      updatedAt: Number(d.updatedAt || d.createdAt || 0),
       editDeadline: Number(d.editDeadline || 0),
       editExpired: Boolean(d.editExpired),
       emailLocked: Boolean(d.emailLocked),
@@ -774,6 +843,7 @@ export async function sealCardPayload(payload, code, opts = {}) {
     vc: payload.voucherText || '',
     ml: payload.melody || 'birthday',
     mu: payload.customMusicUrl || '',
+    mn: String(payload.customMusicName || '').slice(0, 48),
     va: payload.voiceAudio || '',
     vd: Number(payload.voiceDuration) || 0,
     th: payload.cardTheme || 'obsidian',
@@ -966,6 +1036,7 @@ function expandPayload(p) {
     voucherText: p.vc || '凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！',
     melody: p.ml || 'birthday',
     customMusicUrl: p.mu || '',
+    customMusicName: p.mn || '',
     voiceAudio: p.va || '',
     voiceDuration: Number(p.vd) || 0,
     cardTheme,

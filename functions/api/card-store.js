@@ -612,6 +612,7 @@ export async function onRequestGet(context) {
         return jsonResp({ ok: true, exists: false, orderId: access.orderId, editExpired: false, emailLocked: false }, 200, { 'Cache-Control': 'no-store' });
       }
       const createdAt = Number(meta.createdAt || Date.now());
+      const updatedAt = Number(meta.updatedAt || createdAt);
       const emailLocked = Boolean(
         meta.emailSent
         || (await store.get(`mailsent_order:${access.orderId}`))
@@ -623,6 +624,7 @@ export async function onRequestGet(context) {
         orderId: access.orderId,
         shortId: meta.shortId,
         createdAt,
+        updatedAt,
         editExpired: false,
         emailLocked,
         payload: JSON.parse(rawCard)

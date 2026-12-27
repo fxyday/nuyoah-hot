@@ -11,6 +11,101 @@ function cleanEnv(v) {
   return String(v || '').trim().replace(/^["']+|["']+$/g, '').trim();
 }
 
+function formatFromAddress(env) {
+  const raw = cleanEnv(env?.RESEND_FROM);
+  if (!raw) return '🎂 生日快乐 <onboarding@resend.dev>';
+  if (raw.includes('<') && raw.includes('>')) return raw;
+  return `🎂 生日快乐 <${raw}>`;
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+}
+
+function maskEmailAddr(em) {
+  const s = String(em || '').trim();
+  const at = s.indexOf('@');
+  if (at <= 1) return s;
+  return s.slice(0, 2) + '***' + s.slice(at);
+}
+
+function buildBirthdayEmailHtml({ toLine, title, subtitle, sendNote, sign, birthdayDate, age, cardUrl }) {
+  const safeTo = escHtml(toLine || '致 亲爱的你');
+  const safeTitle = escHtml(title || 'Happy Birthday');
+  const safeSub = escHtml(subtitle || '愿今夜所有的风与星光，都缓缓落在你的肩头。');
+  const safeNote = escHtml(sendNote || '祝你生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，点开吹灭属于你的 3D 生日烛光吧 🕯️').replace(/\n/g, '<br/>');
+  const safeSign = escHtml(sign || '— 永远偏爱你的好朋友');
+  const safeDate = escHtml(birthdayDate || '');
+  const safeAge = escHtml(age || '24');
+  const safeUrl = escHtml(cardUrl || '#');
+
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background-color:#F4EFE6;font-family:'PingFang SC','Microsoft YaHei',Georgia,serif;color:#241E18;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F4EFE6;padding:32px 14px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#FAF7F1;border:1px solid #D9C49B;border-radius:16px;overflow:hidden;">
+          <tr>
+            <td style="padding:26px 28px 14px;text-align:center;border-bottom:1px solid #EAE0CE;">
+              <div style="font-family:Georgia,serif;font-size:10px;letter-spacing:3.2px;color:#9E7840;text-transform:uppercase;">BIRTHDAY EDITION · N°${safeAge}</div>
+              <div style="font-family:Georgia,'Times New Roman',serif;font-size:30px;letter-spacing:3px;color:#241E18;margin:12px 0 6px;font-weight:400;">${safeTitle}</div>
+              <div style="font-size:13px;color:#8D6B37;letter-spacing:2px;">${safeTo}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 30px 22px;text-align:center;">
+              <div style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;letter-spacing:1.6px;margin-bottom:18px;">
+                ${safeDate ? `🎂 阳历生日 · ${safeDate} 零点准时送达 ✨` : '🎂 专属生日零点惊喜 ✨'}
+              </div>
+              <p style="margin:0 0 18px;font-size:15px;line-height:1.95;color:#332A21;">${safeNote}</p>
+              <p style="margin:0 0 24px;font-size:13.5px;line-height:1.85;color:#736658;font-style:italic;">“${safeSub}”</p>
+              <table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:0 auto 22px;">
+                <tr>
+                  <td align="center" bgcolor="#F3E8D5" style="border-radius:999px;border:1px solid #CFAF78;background-color:#F3E8D5;">
+                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 32px;font-size:14px;font-weight:600;letter-spacing:1.8px;color:#5B4220;text-decoration:none;">
+                      🎂 在浏览器中开启生日惊喜 ✨
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <div style="font-size:11.5px;color:#8D7E6E;line-height:1.75;">
+                💡 为支持吹蜡烛与保存高清纪念票根，请使用系统浏览器打开（或点击右上角「在浏览器中打开」）：<br/>
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:#9E7840;word-break:break-all;text-decoration:underline;">${safeUrl}</a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 28px 22px;text-align:center;border-top:1px solid #EAE0CE;background-color:#F6F1E7;">
+              <div style="font-family:Georgia,'Songti SC',serif;font-size:13px;color:#8D6B37;letter-spacing:1px;">${safeSign}</div>
+              <div style="font-size:10.5px;color:#A19484;margin-top:6px;letter-spacing:1px;">此纪念长卷永久有效 · 随时可回看保存高清电影票根</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+async function sendResendEmail(env, { to, subject, html, scheduledAt = '' }) {
+  const apiKey = cleanEnv(env?.RESEND_API_KEY);
+  if (!apiKey) return { ok: false, reason: 'NO_RESEND_KEY' };
+  const body = { from: formatFromAddress(env), to: [to], subject, html };
+  if (scheduledAt) body.scheduled_at = scheduledAt;
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  let data = null;
+  try { data = await r.json(); } catch {}
+  if (!r.ok) return { ok: false, reason: data?.message || `HTTP_${r.status}` };
+  return { ok: true, id: data?.id || '' };
+}
+
 function jsonResp(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -283,6 +378,146 @@ export async function onRequestPost(context) {
       }
       await store.put('orders:whitelist', JSON.stringify(wl));
       return jsonResp({ ok: true, added, total: Object.keys(wl).length });
+    }
+
+    // Admin action: Update recipient email for an order/short-link (for buyers who mistyped email!) and optionally re-schedule/resend once!
+    if (action === 'update_order_email') {
+      if (!verifyAdminPass(context.request, context.env, url)) {
+        return jsonResp({ ok: false, reason: 'UNAUTHORIZED' }, 401);
+      }
+      const orderId = String(body?.orderId || '').trim().toUpperCase().replace(/\s+/g, '');
+      let shortId = String(body?.shortId || '').trim().toUpperCase();
+      const newEmail = String(body?.newEmail || '').trim();
+      const resendNow = body?.resendNow !== false;
+      if (!newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+        return jsonResp({ ok: false, reason: '请输入有效的收件邮箱地址' }, 400);
+      }
+
+      if (!shortId && orderId) {
+        try {
+          const rawO = await store.get(`xhs_order:${orderId}`);
+          if (rawO) shortId = String(JSON.parse(rawO)?.shortId || '').toUpperCase();
+        } catch {}
+      }
+      if (!shortId) return jsonResp({ ok: false, reason: '未找到该订单对应的短链' }, 404);
+
+      const rawCard = await store.get(`card:${shortId}`);
+      if (!rawCard) return jsonResp({ ok: false, reason: '未找到该短链作品数据' }, 404);
+      const cardPayload = JSON.parse(rawCard);
+      cardPayload.em = newEmail;
+      cardPayload.dm = 'midnight_email';
+      await store.put(`card:${shortId}`, JSON.stringify(cardPayload));
+
+      let emailMode = 'email_updated_only';
+      let emailScheduled = false;
+      if (resendNow && cardPayload.dt) {
+        const origin = new URL(context.request.url).origin;
+        const cardUrl = `${origin}/card.html?c=${shortId}`;
+        const targetMs = Date.parse(`${cardPayload.dt}T00:00:00+08:00`);
+        const diffMs = targetMs - Date.now();
+        const html = buildBirthdayEmailHtml({
+          toLine: cardPayload.to,
+          title: cardPayload.t,
+          subtitle: cardPayload.sb,
+          sendNote: cardPayload.sn,
+          sign: cardPayload.s,
+          birthdayDate: cardPayload.dt,
+          age: cardPayload.age,
+          cardUrl
+        });
+        const subject = `🎂 生日快乐！${cardPayload.to || ''}的专属零点惊喜已送达 ✨`;
+
+        if (diffMs <= 60 * 1000) {
+          const res = await sendResendEmail(context.env, { to: newEmail, subject, html });
+          emailScheduled = res.ok;
+          emailMode = res.ok ? 'sent_now' : res.reason;
+        } else if (diffMs <= 70 * 3600 * 1000) {
+          const res = await sendResendEmail(context.env, {
+            to: newEmail,
+            subject,
+            html,
+            scheduledAt: `${cardPayload.dt}T00:00:00+08:00`
+          });
+          emailScheduled = res.ok;
+          emailMode = res.ok ? 'resend_scheduled' : res.reason;
+        } else {
+          const qKey = `mailq:${cardPayload.dt}`;
+          let qList = [];
+          try { const prev = await store.get(qKey); if (prev) qList = JSON.parse(prev); } catch {}
+          qList = qList.filter(x => x.shortId !== shortId);
+          qList.push({
+            shortId,
+            email: newEmail,
+            toLine: cardPayload.to,
+            title: cardPayload.t,
+            subtitle: cardPayload.sb,
+            sendNote: cardPayload.sn,
+            sign: cardPayload.s,
+            birthdayDate: cardPayload.dt,
+            age: cardPayload.age,
+            cardUrl
+          });
+          await store.put(qKey, JSON.stringify(qList));
+          emailScheduled = true;
+          emailMode = 'kv_queued';
+        }
+
+        if (emailScheduled) {
+          const metaStr = JSON.stringify({
+            orderId,
+            to: newEmail,
+            dt: cardPayload.dt,
+            toLine: cardPayload.to || '',
+            shortId,
+            at: Date.now(),
+            mode: `admin_rebind_${emailMode}`
+          });
+          await store.put(`mailsent:${shortId}`, metaStr);
+          if (orderId) await store.put(`mailsent_order:${orderId}`, metaStr);
+        }
+      }
+
+      // Sync updated email to xhs_order & orders:index
+      if (orderId) {
+        try {
+          const rawO = await store.get(`xhs_order:${orderId}`);
+          if (rawO) {
+            const om = JSON.parse(rawO);
+            om.emailSent = Boolean(om.emailSent || emailScheduled);
+            om.updatedAt = Date.now();
+            await store.put(`xhs_order:${orderId}`, JSON.stringify(om));
+          }
+        } catch {}
+
+        try {
+          let list = [];
+          const rawIdx = await store.get('orders:index');
+          if (rawIdx) list = JSON.parse(rawIdx) || [];
+          const item = list.find(x => x.orderId === orderId);
+          if (item) {
+            item.email = newEmail;
+            item.emailMasked = maskEmailAddr(newEmail);
+            item.deliveryMode = 'midnight_email';
+            item.emailSent = Boolean(item.emailSent || emailScheduled);
+            item.emailChangedCount = (Number(item.emailChangedCount) || 0) + 1;
+            item.updatedDate = today;
+            item.updatedAt = Date.now();
+            await store.put('orders:index', JSON.stringify(list));
+          }
+        } catch {}
+      }
+
+      return jsonResp({
+        ok: true,
+        orderId,
+        shortId,
+        newEmail,
+        emailScheduled,
+        emailMode,
+        message: emailScheduled
+          ? `已修改邮箱为 ${newEmail}，并已重新预约/发送零点邮件`
+          : `已修改该短链的绑定邮箱为 ${newEmail}`
+      });
     }
 
     return jsonResp({ ok: false, reason: 'UNKNOWN_ACTION' }, 400);

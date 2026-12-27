@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '152';
+      var VER = '153';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -338,23 +338,44 @@
         </div>
       </div>
 
-      <div style="max-height:360px;overflow-y:auto;">
+      <div style="max-height:420px;overflow-y:auto;">
         <table class="recent-table">
           <thead>
             <tr>
-              <th style="width:190px;">小红书订单号</th>
-              <th style="width:94px;">创建日期</th>
-              <th style="width:106px;">7 天改期状态</th>
-              <th style="width:110px;">绑定短链</th>
-              <th style="width:110px;">发信状态</th>
-              <th>设备 / 网络标识</th>
-              <th style="width:82px;">操作</th>
+              <th style="width:185px;">小红书订单号 / 寿星</th>
+              <th style="width:100px;">创建 / 更新</th>
+              <th style="width:102px;">7 天改期状态</th>
+              <th style="width:165px;">短链 / 修改次数 / 内容</th>
+              <th style="width:170px;">绑定邮箱 / 发信</th>
+              <th>设备 / 网络</th>
+              <th style="width:136px;">操作</th>
             </tr>
           </thead>
           <tbody id="ordersTbody"></tbody>
         </table>
       </div>
     </section>
+
+    <!-- Admin Modal: Modify Recipient Email for a Specific Order / Short-Link -->
+    <div id="editEmailModal" style="display:none;position:fixed;inset:0;z-index:95;background:rgba(16,13,10,0.68);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:18px;">
+      <div style="width:100%;max-width:440px;background:#FFFDF9;border:1px solid #DFCCA8;border-radius:20px;padding:24px 22px;color:#241E18;">
+        <div style="font-size:10.5px;letter-spacing:1.8px;color:#9E7840;font-weight:700;margin-bottom:4px;">ADMIN · 帮买家更正收件邮箱</div>
+        <h3 style="font-size:17px;font-weight:700;margin-bottom:10px;">修改订单绑定邮箱</h3>
+        <div id="editEmailMeta" style="font-size:12px;color:#6E6254;background:#FAF6EE;border:1px solid #EAE0CE;border-radius:10px;padding:9px 11px;margin-bottom:12px;line-height:1.6;"></div>
+        <div style="margin-bottom:10px;">
+          <label style="display:block;font-size:11.5px;color:#6E6254;font-weight:700;margin-bottom:5px;">新的正确收件邮箱</label>
+          <input type="email" id="adminNewEmailInput" placeholder="请输入买家核对后的新邮箱" style="width:100%;padding:10px 12px;border:1.5px solid #D9C49B;border-radius:10px;font-size:13.5px;background:#FFF;color:#241E18;outline:none;" />
+        </div>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#3D3329;margin-bottom:16px;cursor:pointer;">
+          <input type="checkbox" id="adminResendCheck" checked style="width:16px;height:16px;accent-color:#171412;" />
+          <span>同时按新邮箱重新预约 / 补发一次零点生日邮件</span>
+        </label>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn-soft" id="cancelEditEmailBtn" style="padding:8px 15px;font-size:12.5px;">取消</button>
+          <button type="button" class="btn-black" id="confirmEditEmailBtn" style="padding:8px 18px;font-size:12.5px;">确认修改邮箱</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Zero-Permission Per-Device Short-Link Tracker + Hardware Fingerprint & IP Correlation -->
     <section class="panel">
@@ -387,9 +408,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=152';
-    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=152';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=152';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=153';
+    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=153';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=153';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -883,24 +904,59 @@
         const statusHtml = isRev
           ? '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#FCEBEE;color:#B23A48;font-size:10px;font-weight:700;">已作废</span>'
           : fmtSevenDayBadge(o.createdAt, o.createdDate);
+        const displayEmail = o.email || o.emailMasked || '';
+        const chgTag = o.emailChangedCount > 0 ? `<span style="font-size:10px;color:#9A6520;margin-left:4px;">(改过${o.emailChangedCount}次)</span>` : '';
         const mailTxt = o.deliveryMode === 'midnight_email'
-          ? (o.emailSent ? `<span class="badge-mail">已设发信</span><div style="font-size:10px;color:var(--muted);margin-top:2px;">${String(o.emailMasked || '').replace(/</g, '&lt;')}</div>` : '<span class="badge-mail">零点邮箱</span>')
-          : '<span class="badge-manual">手动发送</span>';
+          ? `${o.emailSent ? '<span class="badge-mail">已设发信</span>' : '<span class="badge-mail">零点邮箱</span>'}${chgTag}<div style="font-size:10.5px;color:#3D3329;margin-top:3px;word-break:break-all;font-family:monospace;">${String(displayEmail || '未填邮箱').replace(/</g, '&lt;')}</div>`
+          : `<span class="badge-manual">手动发送</span>${displayEmail ? `<div style="font-size:10px;color:var(--muted);margin-top:2px;word-break:break-all;">${String(displayEmail).replace(/</g, '&lt;')}</div>` : ''}`;
         const devTxt = [o.deviceLabel, o.fpHash, o.ipHash].filter(Boolean).map(x => String(x).replace(/</g, '&lt;')).join(' · ');
+        const cakeMatch = CAKES_50.find(c => c.id === o.cakeId);
+        const cakeLabel = cakeMatch ? `No.${cakeMatch.no}` : (o.cakeId ? o.cakeId.slice(0, 8) : '');
+        const extras = [
+          cakeLabel,
+          o.photoCount ? `${o.photoCount}图` : '',
+          o.hasVoice ? '语音' : '',
+          o.hasCustomMusic ? '自传歌' : ''
+        ].filter(Boolean).join('·');
+        const editsNum = Number(o.edits) || 0;
+        const editPill = `<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:99px;background:#FAF6EE;border:1px solid #DFCCA8;color:#7E5B29;font-size:10px;font-weight:700;">已改 ${editsNum} 次</span>`;
+        const bdayLine = o.birthdayDate ? ` · 🎂 ${o.birthdayDate}` : '';
+        const timeInfo = `<div class="nums">${o.createdDate || ''} <span style="color:var(--muted);font-size:10px;">${o.createdTime || ''}</span></div>${o.updatedDate ? `<div style="font-size:10px;color:var(--muted);">更 ${o.updatedDate.slice(5)} ${o.updatedTime || ''}</div>` : ''}`;
+        const editEmailBtn = `<button type="button" class="btn-soft ord-email-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-em="${String(displayEmail).replace(/"/g, '&quot;')}" data-bday="${String(o.birthdayDate || '').replace(/"/g, '&quot;')}" style="padding:3px 8px;font-size:11px;color:#171412;margin-right:4px;">✉ 改邮箱</button>`;
         const opBtn = isRev
-          ? `<button type="button" class="btn-soft ord-rev-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-rev="0" style="padding:3px 9px;font-size:11px;color:#1E6B4B;">✓ 恢复</button>`
-          : `<button type="button" class="btn-soft ord-rev-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-rev="1" style="padding:3px 9px;font-size:11px;color:#B23A48;">🚫 作废</button>`;
+          ? `<button type="button" class="btn-soft ord-rev-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-rev="0" style="padding:3px 8px;font-size:11px;color:#1E6B4B;">✓ 恢复</button>`
+          : `<button type="button" class="btn-soft ord-rev-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-rev="1" style="padding:3px 8px;font-size:11px;color:#B23A48;">🚫 作废</button>`;
         return `
           <tr style="${isRev ? 'opacity:0.6;' : ''}">
-            <td><div style="font-family:monospace;font-weight:700;font-size:11.5px;word-break:break-all;">${String(o.orderId).replace(/</g, '&lt;')}</div><div style="font-size:10.5px;color:var(--muted);">${String(o.toLine || '').replace(/</g, '&lt;')}</div></td>
-            <td class="nums">${o.createdDate || ''}</td>
+            <td><div style="font-family:monospace;font-weight:700;font-size:11.5px;word-break:break-all;">${String(o.orderId).replace(/</g, '&lt;')}</div><div style="font-size:10.5px;color:var(--muted);">${String(o.toLine || '').replace(/</g, '&lt;')}${bdayLine}</div></td>
+            <td>${timeInfo}</td>
             <td>${statusHtml}</td>
-            <td><a href="./card.html?c=${encodeURIComponent(o.shortId)}" target="_blank" style="color:var(--gold);font-family:monospace;font-weight:700;">${o.shortId}</a><div style="font-size:10px;color:var(--muted);">改 ${Number(o.edits) || 0} 次</div></td>
+            <td><div><a href="./card.html?c=${encodeURIComponent(o.shortId)}" target="_blank" style="color:var(--gold);font-family:monospace;font-weight:700;">${o.shortId}</a>${editPill}</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">${extras || '—'}</div></td>
             <td>${mailTxt}</td>
             <td style="font-size:10.5px;color:var(--muted);">${devTxt || '—'}</td>
-            <td>${opBtn}</td>
+            <td style="white-space:nowrap;">${editEmailBtn}${opBtn}</td>
           </tr>`;
       }).join('');
+
+      tb.querySelectorAll('.ord-email-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          editingEmailTarget = {
+            orderId: btn.dataset.oid,
+            shortId: btn.dataset.sid,
+            curEmail: btn.dataset.em || '',
+            birthdayDate: btn.dataset.bday || ''
+          };
+          document.getElementById('editEmailMeta').innerHTML = `
+            <div><strong>订单号：</strong><span style="font-family:monospace;">${editingEmailTarget.orderId}</span></div>
+            <div><strong>绑定短链：</strong><span style="font-family:monospace;color:#9E7840;">?c=${editingEmailTarget.shortId}</span>${editingEmailTarget.birthdayDate ? ` · 阳历生日 ${editingEmailTarget.birthdayDate}` : ''}</div>
+            <div><strong>当前邮箱：</strong>${editingEmailTarget.curEmail ? editingEmailTarget.curEmail.replace(/</g, '&lt;') : '未设置'}</div>
+          `;
+          document.getElementById('adminNewEmailInput').value = editingEmailTarget.curEmail;
+          document.getElementById('adminResendCheck').checked = true;
+          document.getElementById('editEmailModal').style.display = 'flex';
+          setTimeout(() => document.getElementById('adminNewEmailInput').focus(), 60);
+        });
+      });
 
       tb.querySelectorAll('.ord-rev-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -929,6 +985,47 @@
         });
       });
     }
+
+    let editingEmailTarget = null;
+    document.getElementById('cancelEditEmailBtn')?.addEventListener('click', () => {
+      document.getElementById('editEmailModal').style.display = 'none';
+    });
+    document.getElementById('confirmEditEmailBtn')?.addEventListener('click', async () => {
+      if (!editingEmailTarget) return;
+      const newEmail = document.getElementById('adminNewEmailInput').value.trim();
+      const resendNow = Boolean(document.getElementById('adminResendCheck').checked);
+      if (!newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+        showToast('请输入有效的邮箱地址');
+        return;
+      }
+      const btn = document.getElementById('confirmEditEmailBtn');
+      btn.disabled = true; btn.textContent = '正在更新…';
+      try {
+        const r = await fetch('/api/analytics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+          body: JSON.stringify({
+            action: 'update_order_email',
+            orderId: editingEmailTarget.orderId,
+            shortId: editingEmailTarget.shortId,
+            newEmail,
+            resendNow
+          })
+        });
+        const d = await r.json();
+        btn.disabled = false; btn.textContent = '确认修改邮箱';
+        if (!d?.ok) {
+          showToast(d?.reason || '修改失败，请重试');
+          return;
+        }
+        document.getElementById('editEmailModal').style.display = 'none';
+        await tryLogin(adminPass);
+        showToast(d.message || `已更新邮箱为 ${newEmail}`);
+      } catch (_) {
+        btn.disabled = false; btn.textContent = '确认修改邮箱';
+        showToast('网络异常，请重试');
+      }
+    });
 
     document.getElementById('orderSearch')?.addEventListener('input', () => renderAll());
     document.getElementById('openWhitelistBoxBtn')?.addEventListener('click', () => {

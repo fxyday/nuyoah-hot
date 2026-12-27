@@ -693,7 +693,7 @@ export function clearActiveOrderId() {
 
 export async function loginBuyerOrder(rawOrderId) {
   const orderId = String(rawOrderId || '').trim().toUpperCase().replace(/\s+/g, '');
-  if (!orderId) return { ok: false, reason: '请输入小红书订单号' };
+  if (!orderId) return { ok: false, reason: '输入错误' };
 
   const customApi = getShortApiBase();
   const apiEndpoint = customApi
@@ -703,7 +703,7 @@ export async function loginBuyerOrder(rawOrderId) {
   if (!apiEndpoint) {
     // Local static preview fallback: validate standard Xiaohongshu P-order format cleanly
     if (!/^P\d{16,22}$/.test(orderId)) {
-      return { ok: false, reason: '请输入正确的小红书订单号（以 P 开头的 19 位订单号）' };
+      return { ok: false, reason: '输入错误' };
     }
     saveActiveOrderId(orderId);
     return { ok: true, orderId, exists: false, editExpired: false, emailLocked: false, state: null };
@@ -716,7 +716,7 @@ export async function loginBuyerOrder(rawOrderId) {
       return {
         ok: false,
         revoked: Boolean(d?.revoked),
-        reason: d?.reason || '订单号校验未通过，请核对后重试'
+        reason: d?.reason || '输入错误'
       };
     }
     saveActiveOrderId(d.orderId || orderId);

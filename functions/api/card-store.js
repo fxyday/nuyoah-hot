@@ -274,7 +274,7 @@ function maskEmail(em) {
 async function checkBuyerOrderAccess(store, rawOrderId) {
   const orderId = normalizeBuyerOrderId(rawOrderId);
   if (!orderId) {
-    return { ok: false, status: 400, reason: '请输入小红书订单号' };
+    return { ok: false, status: 400, reason: '输入错误' };
   }
   let settings = { whitelistEnabled: false };
   let whitelist = {};
@@ -287,16 +287,21 @@ async function checkBuyerOrderAccess(store, rawOrderId) {
   } catch {}
 
   if (revoked[orderId]) {
-    return { ok: false, status: 403, revoked: true, orderId, reason: '该订单号已作废，如有疑问请联系客服' };
+    return { ok: false, status: 403, revoked: true, orderId, reason: '输入错误' };
   }
   const inWhitelist = Boolean(whitelist[orderId]);
   if (settings.whitelistEnabled && !inWhitelist) {
-    return { ok: false, status: 403, orderId, reason: '该订单号暂未同步到系统，请稍等片刻或联系客服核对' };
+    return { ok: false, status: 403, orderId, reason: '输入错误' };
   }
   if (!inWhitelist && !/^P\d{16,22}$/.test(orderId)) {
-    return { ok: false, status: 400, orderId, reason: '请输入正确的小红书订单号（以 P 开头的 19 位订单号，可在小红书订单详情页复制）' };
+    return { ok: false, status: 400, orderId, reason: '输入错误' };
   }
   return { ok: true, orderId, inWhitelist, whitelistEnabled: Boolean(settings.whitelistEnabled) };
+}
+
+function getBeijingTimeStr() {
+  const bj = new Date(Date.now() + 8 * 3600 * 1000);
+  return `${String(bj.getUTCHours()).padStart(2, '0')}:${String(bj.getUTCMinutes()).padStart(2, '0')}`;
 }
 
 async function upsertOrderIndex(store, entry) {
@@ -309,14 +314,24 @@ async function upsertOrderIndex(store, entry) {
       orderId: entry.orderId,
       shortId: entry.shortId,
       createdDate: prev?.createdDate || entry.today,
+      createdTime: prev?.createdTime || entry.timeStr,
       createdAt: Number(prev?.createdAt) || entry.createdAt,
       updatedDate: entry.today,
+      updatedTime: entry.timeStr,
       updatedAt: entry.nowTs,
       edits: prev ? ((Number(prev.edits) || 0) + (entry.updatedInPlace ? 1 : 0)) : 0,
-      toLine: String(entry.toLine || '').slice(0, 20),
+      toLine: String(entry.toLine || '').slice(0, 24),
+      birthdayDate: String(entry.birthdayDate || '').slice(0, 16),
+      cakeId: String(entry.cakeId || '').slice(0, 32),
+      theme: String(entry.theme || '').slice(0, 20),
+      photoCount: Number(entry.photoCount) || 0,
+      hasVoice: Boolean(entry.hasVoice),
+      hasCustomMusic: Boolean(entry.hasCustomMusic),
       deliveryMode: entry.deliveryMode === 'midnight_email' ? 'midnight_email' : 'manual',
       emailSent: Boolean(prev?.emailSent || entry.emailSent),
+      email: entry.email || prev?.email || '',
       emailMasked: entry.emailMasked || prev?.emailMasked || '',
+      emailChangedCount: Number(prev?.emailChangedCount) || 0,
       deviceId: String(entry.deviceId || '').slice(0, 24),
       deviceLabel: String(entry.deviceLabel || '').slice(0, 32),
       fpHash: String(entry.fpHash || '').slice(0, 16),
@@ -944,12 +959,20 @@ export async function onRequestPost(context) {
         orderId: activeOrderId,
         shortId,
         today: getBeijingToday(),
+        timeStr: getBeijingTimeStr(),
         createdAt: cardCreatedAt,
         nowTs: serverNow,
         updatedInPlace,
         toLine: payload.to,
+        birthdayDate: payload.dt || '',
+        cakeId: payload.k || '',
+        theme: payload.th || '',
+        photoCount: Array.isArray(payload.phs) ? payload.phs.length : (payload.ph ? 1 : 0),
+        hasVoice: Boolean(payload.va),
+        hasCustomMusic: payload.ml === 'custom' && Boolean(payload.mu),
         deliveryMode: payload.dm,
         emailSent: emailLocked,
+        email: payload.em ? String(payload.em).trim() : '',
         emailMasked: payload.em ? maskEmail(payload.em) : '',
         deviceId,
         deviceLabel,

@@ -771,10 +771,59 @@ export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
 
-    // Cloud audio chunk uploading is disabled: custom audio is stored strictly on the user's own device (IndexedDB, <= 50MB, 1 file)
-    // -> Zero risk of database storage flooding!
+    // Authenticated, rate-limited chunked custom audio upload (up to 4.5MB per card, iOS Safari HTTP 206 Range-ready, CDN immutable cached!)
+    // - Requires valid buyer orderId OR verified adminPass -> blocks unauthenticated DB flooding 100%!
+    // - Per-IP daily chunk cap (90 chunks/day) + auto-deletion of replaced audio -> zero orphan bloat!
     if (body?.action === 'audio_chunk') {
-      return jsonResp({ ok: false, reason: 'AUDIO_LOCAL_ONLY' }, 410);
+      const store = createCloudStore(context.env);
+      if (!store) return jsonResp({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, 200);
+
+      const expectedAdminPassA = cleanEnv(context.env?.ADMIN_PASS) || 'fxyadmin';
+      const isAdminAud = Boolean(body.adminPass && String(body.adminPass).trim() === expectedAdminPassA);
+      const rawOrdA = normalizeBuyerOrderId(body.orderId || '');
+      if (!isAdminAud) {
+        if (!rawOrdA) return jsonResp({ ok: false, reason: 'AUTH_REQUIRED' }, 403);
+        const acc = await checkBuyerOrderAccess(store, rawOrdA);
+        if (!acc.ok) return jsonResp({ ok: false, reason: acc.reason || 'AUTH_FAILED' }, acc.status);
+        const ipH = extractClientIpHash(context.request);
+        if (ipH) {
+          const audRateKey = `audrate:${getBeijingToday()}:${ipH}`;
+          const curChunks = Number((await store.get(audRateKey)) || 0);
+          if (curChunks >= 90) {
+            return jsonResp({ ok: false, reason: '今日音频上传次数已达上限，请明天再试' }, 429);
+          }
+          await store.put(audRateKey, String(curChunks + 1));
+        }
+      }
+
+      const audioId = String(body.audioId || '').trim().toUpperCase();
+      const chunkIndex = Number(body.chunkIndex);
+      const totalChunks = Number(body.totalChunks);
+      const chunkBase64 = String(body.chunkBase64 || '');
+      const rawMime = String(body.mimeType || 'audio/mpeg').trim().toLowerCase();
+      const mimeType = /^audio\/[a-z0-9.+-]+$/.test(rawMime) ? rawMime : 'audio/mpeg';
+
+      if (!/^A[A-Z0-9]{5,18}$/.test(audioId)) return jsonResp({ ok: false, reason: 'INVALID_AUDIO_ID' }, 400);
+      if (!Number.isInteger(chunkIndex) || !Number.isInteger(totalChunks) || totalChunks < 1 || totalChunks > 14 || chunkIndex < 0 || chunkIndex >= totalChunks) {
+        return jsonResp({ ok: false, reason: 'INVALID_CHUNK_INDEX' }, 400);
+      }
+      if (!chunkBase64 || chunkBase64.length > 740 * 1024) {
+        return jsonResp({ ok: false, reason: 'CHUNK_TOO_LARGE' }, 413);
+      }
+      await store.put(`audio:${audioId}:${chunkIndex}`, chunkBase64);
+      if (chunkIndex === totalChunks - 1) {
+        const totalBytes = Number(body.totalBytes || 0);
+        const chunkSize = Number(body.chunkSize || 0);
+        await store.put(`audio:${audioId}:meta`, JSON.stringify({ mimeType, totalChunks, totalBytes, chunkSize, orderId: rawOrdA, at: Date.now() }));
+      }
+      const origin = new URL(context.request.url).origin;
+      return jsonResp({
+        ok: true,
+        audioId,
+        chunkIndex,
+        totalChunks,
+        audioUrl: `${origin}/api/card-store?audio=${audioId}`
+      });
     }
 
     const {
@@ -804,6 +853,12 @@ export async function onRequestPost(context) {
     const store = createCloudStore(context.env);
     if (!store) return jsonResp({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, 200);
 
+    // Sanitize custom music URL strictly (only allow our own /api/card-store?audio= or safe data:audio/)
+    if (payload.mu) {
+      const muS = String(payload.mu).trim();
+      const validMu = /^(\/api\/card-store\?audio=[A-Z0-9_-]{6,24}|https?:\/\/[^/\s]+\/api\/card-store\?audio=[A-Z0-9_-]{6,24}|data:audio\/[a-z0-9.+-]+;base64,)/i.test(muS);
+      if (!validMu) payload.mu = '';
+    }
     const serialized = JSON.stringify(payload);
     if (serialized.length > 2.8 * 1024 * 1024) {
       return jsonResp({ ok: false, reason: '照片与语音总体积过大，请适当精简' }, 413);

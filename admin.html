@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '168';
+      var VER = '169';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -318,8 +318,8 @@
     <section class="panel">
       <div class="panel-head">
         <div>
-          <div class="panel-title">小红书订单号核销与防假单管理（一单 · 一短链 · 一邮箱）</div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">实时查看每个订单号的生成日期、累计修改次数、绑定短链与邮箱；可帮买家更正邮箱或一键作废假单。</div>
+          <div class="panel-title">小红书订单号管理（一单 · 一短链 · 默认可改 5 次）</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">实时查看每个订单号的生成日期、修改次数、绑定短链与内容；<span id="storageMonitorBadge" style="color:var(--gold);font-weight:700;">正在统计数据库容量…</span></div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <input type="text" id="orderSearch" placeholder="搜索订单号 / 短链 / 称呼..." style="padding:6px 11px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;" />
@@ -429,9 +429,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=168';
-    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=168';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=168';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=169';
+    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=169';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=169';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -922,6 +922,16 @@
       const kw = (document.getElementById('orderSearch')?.value || '').trim().toLowerCase();
       const revMap = cloudData.revokedMap || {};
       const lockMap = cloudData.loginLockedMap || {};
+      // Live database capacity monitor (total orders + custom-music orders vs 256MB free Upstash cap)
+      const allOrds = cloudData.orders || [];
+      const musicOrds = allOrds.filter(x => x.hasCustomMusic).length;
+      const estMb = (allOrds.length * 0.25 + musicOrds * 4.2).toFixed(1);
+      const monEl = document.getElementById('storageMonitorBadge');
+      if (monEl) {
+        const warn = Number(estMb) >= 180;
+        monEl.style.color = warn ? '#B23A48' : 'var(--gold)';
+        monEl.textContent = `共 ${allOrds.length} 单（含自传音乐 ${musicOrds} 单）· 预计占库 ~${estMb} MB / 256 MB${warn ? ' ⚠ 建议扩容' : ''}`;
+      }
       const shown = (list || []).filter(o => {
         if (!kw) return true;
         const hay = `${o.orderId} ${o.shortId} ${o.toLine || ''} ${o.ipHash || ''} ${o.deviceId || ''}`.toLowerCase();

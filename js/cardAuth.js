@@ -297,7 +297,7 @@ function trimMp3BytesIfNeeded(bytes, maxBytes) {
   return { bytes: bytes.subarray(start, end), trimmed: true };
 }
 
-export async function uploadCustomAudioFile(file, { onProgress } = {}) {
+export async function uploadCustomAudioFile(file, { onProgress, orderId = '', adminPass = '' } = {}) {
   if (!file) throw new Error('未选择音频文件');
   const rawBuf = await file.arrayBuffer();
   let bytes = new Uint8Array(rawBuf);
@@ -347,6 +347,8 @@ export async function uploadCustomAudioFile(file, { onProgress } = {}) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         action: 'audio_chunk',
+        orderId: String(orderId || '').trim().toUpperCase(),
+        adminPass: String(adminPass || '').trim(),
         audioId,
         chunkIndex: i,
         totalChunks,
@@ -932,7 +934,7 @@ export async function sealCardPayload(payload, code, opts = {}) {
     lsp: speedMs,
     vc: payload.voucherText || '',
     ml: payload.melody || 'birthday',
-    mu: '',
+    mu: payload.customMusicUrl || '',
     mn: String(payload.customMusicName || '').slice(0, 48),
     va: payload.voiceAudio || '',
     vd: Number(payload.voiceDuration) || 0,

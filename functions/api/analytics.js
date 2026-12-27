@@ -253,6 +253,7 @@ export async function onRequestGet(context) {
     return jsonResp({
       ok: true,
       storage: store.backend,
+      r2Configured: Boolean(cleanEnv(context.env?.R2_ENDPOINT) && cleanEnv(context.env?.R2_BUCKET) && cleanEnv(context.env?.R2_ACCESS_KEY_ID) && cleanEnv(context.env?.R2_SECRET_ACCESS_KEY)),
       today: getBeijingDateStr(0),
       daily,
       feedbacks,

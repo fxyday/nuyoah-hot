@@ -86,6 +86,97 @@ function createCloudStore(env) {
   return null;
 }
 
+// ---- Zero-Dependency S3 / Cloudflare R2 / Tencent COS Binary Object Storage (Web Crypto AWS SigV4!) ----
+function toHex(buf) {
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function sha256Hex(data) {
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+  return toHex(await crypto.subtle.digest('SHA-256', bytes));
+}
+
+async function hmacSha256(keyBytes, msgStr) {
+  const k = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msgStr)));
+}
+
+function createR2Store(env) {
+  const endpoint = cleanEnv(env?.R2_ENDPOINT).replace(/\/+$/, '');
+  const bucket = cleanEnv(env?.R2_BUCKET);
+  const accessKeyId = cleanEnv(env?.R2_ACCESS_KEY_ID);
+  const secretAccessKey = cleanEnv(env?.R2_SECRET_ACCESS_KEY);
+  const region = cleanEnv(env?.R2_REGION) || 'auto';
+  const publicBaseUrl = cleanEnv(env?.R2_PUBLIC_BASE_URL).replace(/\/+$/, '');
+  if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) return null;
+
+  const signAndFetch = async (method, objectKey, { bodyBytes = null, contentType = '', range = '', cacheControl = '' } = {}) => {
+    const cleanKey = String(objectKey || '').replace(/^\/+/, '');
+    const fullUrl = `${endpoint}/${bucket}/${cleanKey}`;
+    const u = new URL(fullUrl);
+    const now = new Date();
+    const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+    const dateStamp = amzDate.slice(0, 8);
+    const payloadHash = bodyBytes ? await sha256Hex(bodyBytes) : 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+
+    const hdrs = {
+      host: u.host,
+      'x-amz-content-sha256': payloadHash,
+      'x-amz-date': amzDate
+    };
+    if (contentType) hdrs['content-type'] = contentType;
+    if (cacheControl) hdrs['cache-control'] = cacheControl;
+    if (range) hdrs['range'] = range;
+
+    const sortedKeys = Object.keys(hdrs).sort();
+    const canonicalHeaders = sortedKeys.map(k => `${k}:${hdrs[k].trim()}\n`).join('');
+    const signedHeaders = sortedKeys.join(';');
+    const canonicalRequest = [method, u.pathname, '', canonicalHeaders, signedHeaders, payloadHash].join('\n');
+    const credentialScope = `${dateStamp}/${region}/s3/aws4_request`;
+    const stringToSign = ['AWS4-HMAC-SHA256', amzDate, credentialScope, await sha256Hex(canonicalRequest)].join('\n');
+
+    const kDate = await hmacSha256(new TextEncoder().encode('AWS4' + secretAccessKey), dateStamp);
+    const kRegion = await hmacSha256(kDate, region);
+    const kService = await hmacSha256(kRegion, 's3');
+    const kSigning = await hmacSha256(kService, 'aws4_request');
+    const signature = toHex(await hmacSha256(kSigning, stringToSign));
+
+    const reqHeaders = {
+      'x-amz-content-sha256': payloadHash,
+      'x-amz-date': amzDate,
+      Authorization: `AWS4-HMAC-SHA256 Credential=${accessKeyId}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`
+    };
+    if (contentType) reqHeaders['Content-Type'] = contentType;
+    if (cacheControl) reqHeaders['Cache-Control'] = cacheControl;
+    if (range) reqHeaders['Range'] = range;
+
+    return fetch(fullUrl, { method, headers: reqHeaders, body: bodyBytes || undefined });
+  };
+
+  return {
+    backend: 'r2_s3',
+    publicBaseUrl,
+    async putObject(objectKey, bytes, mimeType) {
+      const r = await signAndFetch('PUT', objectKey, {
+        bodyBytes: bytes,
+        contentType: mimeType || 'audio/mpeg',
+        cacheControl: 'public, max-age=31536000, immutable'
+      });
+      if (!r.ok) {
+        const txt = await r.text().catch(() => '');
+        throw new Error(`R2 PUT ${r.status}: ${txt.slice(0, 120)}`);
+      }
+      return publicBaseUrl ? `${publicBaseUrl}/${objectKey.replace(/^\/+/, '')}` : '';
+    },
+    async getObject(objectKey, rangeHdr = '') {
+      return signAndFetch('GET', objectKey, { range: rangeHdr });
+    },
+    async delObject(objectKey) {
+      try { await signAndFetch('DELETE', objectKey); } catch {}
+    }
+  };
+}
+
 function getBeijingToday() {
   const bj = new Date(Date.now() + 8 * 3600 * 1000);
   return `${bj.getUTCFullYear()}-${String(bj.getUTCMonth() + 1).padStart(2, '0')}-${String(bj.getUTCDate()).padStart(2, '0')}`;
@@ -225,15 +316,17 @@ function extractAudioIdFromUrl(u) {
   return m ? m[1].toUpperCase() : '';
 }
 
-async function deleteCloudAudioById(store, audioId) {
+async function deleteCloudAudioById(store, audioId, r2 = null) {
   const clean = String(audioId || '').trim().toUpperCase();
   if (!clean || !/^[A-Z0-9_-]{6,24}$/.test(clean)) return;
   try {
     const metaRaw = await store.get(`audio:${clean}:meta`);
-    let totalChunks = 0;
-    if (metaRaw) {
-      try { totalChunks = Number(JSON.parse(metaRaw)?.totalChunks || 0); } catch {}
+    let meta = null;
+    if (metaRaw) { try { meta = JSON.parse(metaRaw); } catch {} }
+    if (meta?.storage === 'r2' && meta?.objectKey && r2) {
+      await r2.delObject(meta.objectKey);
     }
+    const totalChunks = Number(meta?.totalChunks || 0);
     const dels = [store.del(`audio:${clean}:meta`)];
     for (let i = 0; i < Math.min(16, Math.max(0, totalChunks)); i++) {
       dels.push(store.del(`audio:${clean}:${i}`));
@@ -566,9 +659,12 @@ export async function onRequestGet(context) {
           storageErr = String(e?.message || 'write_failed');
         }
       }
+      const r2Health = createR2Store(context.env);
       return jsonResp({
         ok: Boolean(store && storageWriteOk),
         storage: store?.backend || 'NOT_CONFIGURED',
+        audioStorage: r2Health ? 'r2_s3' : (store?.backend || 'NOT_CONFIGURED'),
+        r2Configured: Boolean(r2Health),
         keyPrefix: KEY_PREFIX,
         storageWriteOk,
         storageErr: storageErr || undefined,
@@ -587,8 +683,37 @@ export async function onRequestGet(context) {
       if (!metaRaw) return new Response('Audio not found', { status: 404 });
       let meta = null;
       try { meta = JSON.parse(metaRaw); } catch {}
-      const totalChunks = Number(meta?.totalChunks || 0);
       const mimeType = String(meta?.mimeType || 'audio/mpeg').replace(/[^\w/+.-]/g, '') || 'audio/mpeg';
+      const rangeHdr = context.request.headers.get('Range') || context.request.headers.get('range') || '';
+      const baseHeaders = {
+        'Content-Type': mimeType,
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges, Content-Length'
+      };
+
+      // Fast-path R2 / COS binary object streaming (10GB FREE tier -> 3,000+ custom songs, 0 Redis bloat!)
+      if (meta?.storage === 'r2' && meta?.objectKey) {
+        if (meta.publicUrl) {
+          return new Response(null, {
+            status: 302,
+            headers: { Location: meta.publicUrl, 'Cache-Control': 'public, max-age=86400', 'Access-Control-Allow-Origin': '*' }
+          });
+        }
+        const r2 = createR2Store(context.env);
+        if (!r2) return new Response('R2 not configured', { status: 503 });
+        const up = await r2.getObject(meta.objectKey, rangeHdr);
+        if (!up.ok && up.status !== 206) return new Response('Audio object missing', { status: 404 });
+        const respHdrs = { ...baseHeaders };
+        const cl = up.headers.get('Content-Length');
+        const cr = up.headers.get('Content-Range');
+        if (cl) respHdrs['Content-Length'] = cl;
+        if (cr) respHdrs['Content-Range'] = cr;
+        return new Response(up.body, { status: up.status, headers: respHdrs });
+      }
+
+      const totalChunks = Number(meta?.totalChunks || 0);
       const metaTotalBytes = Number(meta?.totalBytes || 0);
       const metaChunkSize = Number(meta?.chunkSize || 0);
       if (!totalChunks || totalChunks > 14) return new Response('Invalid audio metadata', { status: 404 });
@@ -598,15 +723,6 @@ export async function onRequestGet(context) {
         const arr = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
         return arr;
-      };
-
-      const rangeHdr = context.request.headers.get('Range') || context.request.headers.get('range') || '';
-      const baseHeaders = {
-        'Content-Type': mimeType,
-        'Accept-Ranges': 'bytes',
-        'Cache-Control': 'public, max-age=31536000, immutable',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges, Content-Length'
       };
       const rm = rangeHdr.match(/^bytes=(\d*)-(\d*)$/i);
 
@@ -810,16 +926,54 @@ export async function onRequestPost(context) {
       if (!chunkBase64 || chunkBase64.length > 740 * 1024) {
         return jsonResp({ ok: false, reason: 'CHUNK_TOO_LARGE' }, 413);
       }
-      await store.put(`audio:${audioId}:${chunkIndex}`, chunkBase64);
-      if (chunkIndex === totalChunks - 1) {
-        const totalBytes = Number(body.totalBytes || 0);
-        const chunkSize = Number(body.chunkSize || 0);
-        await store.put(`audio:${audioId}:meta`, JSON.stringify({ mimeType, totalChunks, totalBytes, chunkSize, orderId: rawOrdA, at: Date.now() }));
+      const r2 = createR2Store(context.env);
+      if (r2) {
+        // Buffer chunks temporarily in Redis, assemble exact binary on final chunk, upload to 10GB FREE R2/COS, then purge temp chunks!
+        await store.put(`tmpaud:${audioId}:${chunkIndex}`, chunkBase64);
+        if (chunkIndex === totalChunks - 1) {
+          const tKeys = Array.from({ length: totalChunks }, (_, i) => `tmpaud:${audioId}:${i}`);
+          const tParts = await store.mget(tKeys);
+          if (tParts.some(p => !p)) return jsonResp({ ok: false, reason: 'TEMP_CHUNK_MISSING' }, 500);
+          const dec = tParts.map((b64) => {
+            const bin = atob(b64);
+            const arr = new Uint8Array(bin.length);
+            for (let j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
+            return arr;
+          });
+          let fullLen = 0;
+          for (const a of dec) fullLen += a.length;
+          const fullBytes = new Uint8Array(fullLen);
+          let off = 0;
+          for (const a of dec) { fullBytes.set(a, off); off += a.length; }
+          const ext = mimeType.includes('mp4') || mimeType.includes('m4a') ? 'm4a'
+            : (mimeType.includes('ogg') ? 'ogg' : (mimeType.includes('wav') ? 'wav' : 'mp3'));
+          const objectKey = `audio/${audioId}.${ext}`;
+          const publicUrl = await r2.putObject(objectKey, fullBytes, mimeType);
+          await store.put(`audio:${audioId}:meta`, JSON.stringify({
+            storage: 'r2',
+            objectKey,
+            publicUrl,
+            mimeType,
+            totalBytes: fullLen,
+            orderId: rawOrdA,
+            at: Date.now()
+          }));
+          // Immediately free temporary Redis chunks -> 0 Redis space consumed by audio!
+          await Promise.all(tKeys.map(k => store.del(k)));
+        }
+      } else {
+        await store.put(`audio:${audioId}:${chunkIndex}`, chunkBase64);
+        if (chunkIndex === totalChunks - 1) {
+          const totalBytes = Number(body.totalBytes || 0);
+          const chunkSize = Number(body.chunkSize || 0);
+          await store.put(`audio:${audioId}:meta`, JSON.stringify({ storage: 'redis', mimeType, totalChunks, totalBytes, chunkSize, orderId: rawOrdA, at: Date.now() }));
+        }
       }
       const origin = new URL(context.request.url).origin;
       return jsonResp({
         ok: true,
         audioId,
+        storage: r2 ? 'r2' : 'redis',
         chunkIndex,
         totalChunks,
         audioUrl: `${origin}/api/card-store?audio=${audioId}`
@@ -956,15 +1110,16 @@ export async function onRequestPost(context) {
         if (prevCardRaw) prevCardObj = JSON.parse(prevCardRaw);
       } catch {}
       if (prevCardObj && !isSendMetaPatch) {
+        const r2Clean = createR2Store(context.env);
         const oldMusicId = extractAudioIdFromUrl(prevCardObj.mu);
         const newMusicId = extractAudioIdFromUrl(payload.mu);
         if (oldMusicId && oldMusicId !== newMusicId) {
-          await deleteCloudAudioById(store, oldMusicId);
+          await deleteCloudAudioById(store, oldMusicId, r2Clean);
         }
         const oldVoiceId = extractAudioIdFromUrl(prevCardObj.va);
         const newVoiceId = extractAudioIdFromUrl(payload.va);
         if (oldVoiceId && oldVoiceId !== newVoiceId) {
-          await deleteCloudAudioById(store, oldVoiceId);
+          await deleteCloudAudioById(store, oldVoiceId, r2Clean);
         }
       }
     }

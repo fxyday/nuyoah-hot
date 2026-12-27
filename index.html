@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '169';
+      var VER = '170';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -939,7 +939,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=169" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=170" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1478,9 +1478,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=169';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=169';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=169';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=170';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=170';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=170';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1490,13 +1490,13 @@
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=169';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=169';
+    } from './js/cardAuth.js?v=170';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=170';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=169';
+    } from './js/feedbackStore.js?v=170';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2160,7 +2160,13 @@
             c.width = Math.round(im.width * sc);
             c.height = Math.round(im.height * sc);
             c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-            resolve(c.toDataURL('image/jpeg', 0.72));
+            // Prefer ultra-compact WebP (~40% smaller than JPEG at identical Polaroid crispness -> doubles free DB order capacity!)
+            let out = '';
+            try {
+              const webp = c.toDataURL('image/webp', 0.72);
+              if (webp && webp.startsWith('data:image/webp')) out = webp;
+            } catch (_) {}
+            resolve(out || c.toDataURL('image/jpeg', 0.72));
           };
           im.src = rd.result;
         };

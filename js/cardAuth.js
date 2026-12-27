@@ -263,8 +263,8 @@ export function saveAdminPass(pass) {
   return clean;
 }
 
-// ---- Chunked Cloud Custom Background Music Upload (Up to 4.5MB MP3/M4A/WAV/OGG, iOS Safari Range-Ready!) ----
-export const MAX_CUSTOM_MUSIC_BYTES = 4.5 * 1024 * 1024;
+// ---- Chunked Cloud Custom Background Music Upload (Optimal 3.0MB Sweet-Spot -> ~3 min full song, fits 3,500+ songs in FREE 10GB R2!) ----
+export const MAX_CUSTOM_MUSIC_BYTES = 3.0 * 1024 * 1024;
 const AUDIO_CHUNK_RAW_BYTES = 360 * 1024; // ~480KB base64 per chunk -> always well under Upstash 1MB limit!
 
 function uint8ToBase64(bytes) {
@@ -308,11 +308,11 @@ export async function uploadCustomAudioFile(file, { onProgress, orderId = '', ad
 
   if (bytes.length > MAX_CUSTOM_MUSIC_BYTES) {
     if (isMp3) {
-      const sliced = trimMp3BytesIfNeeded(bytes, Math.floor(4.2 * 1024 * 1024));
+      const sliced = trimMp3BytesIfNeeded(bytes, Math.floor(2.9 * 1024 * 1024));
       bytes = sliced.bytes;
       trimmed = sliced.trimmed;
     } else {
-      throw new Error(`该音频文件较大（${(bytes.length / 1024 / 1024).toFixed(1)}MB），请上传 4.5MB 以内的 MP3/M4A 音频，或粘贴在线音频直链`);
+      throw new Error(`该音频文件较大（${(bytes.length / 1024 / 1024).toFixed(1)}MB），请上传 MP3 格式或 3MB 以内的 M4A 音频`);
     }
   }
 

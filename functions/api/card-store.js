@@ -963,7 +963,7 @@ export async function onRequestPost(context) {
       }
     }
 
-    // When sendMetaOnly is true, securely patch ONLY send-card text fields (t/to/sn/sb/s) on the existing saved card!
+    // When sendMetaOnly is true, securely patch ONLY send-card text fields (t/to/sn/sb/s/sdb) on the existing saved card!
     let finalCardToStore = serialized;
     if (isSendMetaPatch && prevCardObj) {
       const patched = {
@@ -972,7 +972,8 @@ export async function onRequestPost(context) {
         to: payload.to || prevCardObj.to || '致 亲爱的你',
         sn: payload.sn !== undefined ? payload.sn : (prevCardObj.sn || ''),
         sb: payload.sb !== undefined ? payload.sb : (prevCardObj.sb || ''),
-        s: payload.s !== undefined ? payload.s : (prevCardObj.s || '')
+        s: payload.s !== undefined ? payload.s : (prevCardObj.s || ''),
+        sdb: payload.sdb !== undefined ? payload.sdb : (prevCardObj.sdb || '')
       };
       finalCardToStore = JSON.stringify(patched);
     }

@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '164';
+      var VER = '165';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -220,19 +220,19 @@
     <!-- KPI Cards -->
     <section class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-lbl"><span>生成链接人数</span><span>🔗</span></div>
+        <div class="kpi-lbl"><span>生成链接订单</span><span>🔗</span></div>
         <div class="kpi-val nums" id="kpiCards">0</div>
         <div class="kpi-sub" id="kpiEditsSub">区间内返回微调 0 次</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-lbl"><span>零点自动发邮箱</span><span>✉</span></div>
+      <div class="kpi-card" style="display:none;">
+        <div class="kpi-lbl"><span>历史零点发信</span><span>✉</span></div>
         <div class="kpi-val nums" id="kpiEmails">0</div>
         <div class="kpi-sub" id="kpiEmailPct">占总生成 0%</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-lbl"><span>手动发送链接</span><span>💬</span></div>
+        <div class="kpi-lbl"><span>手动卡片发送</span><span>💬</span></div>
         <div class="kpi-val nums" id="kpiManual">0</div>
-        <div class="kpi-sub">复制话术与短链发送</div>
+        <div class="kpi-sub">文字话术与高定邮件卡片</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-lbl"><span>用户反馈与建议</span><span>📝</span></div>
@@ -250,10 +250,9 @@
     <section class="charts-grid">
       <div class="panel">
         <div class="panel-head">
-          <div class="panel-title">按日期趋势图（生成链接人数 vs 自动发邮箱人数）</div>
+          <div class="panel-title">按日期趋势图（生成订单 vs 返回微调次数）</div>
           <div class="legend">
             <span><i class="leg-dot" style="background:#171412;"></i>生成链接</span>
-            <span><i class="leg-dot" style="background:#C29248;"></i>发邮箱人数</span>
             <span><i class="leg-dot" style="background:#7A9A8B;"></i>返回微调</span>
           </div>
         </div>
@@ -408,9 +407,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=164';
-    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=164';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=164';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=165';
+    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=165';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=165';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -645,7 +644,7 @@
       const x = e.clientX - r.left;
       const hit = lastBars.find(b => x >= b.x0 && x <= b.x1);
       if (!hit) { chartTip.style.display = 'none'; return; }
-      chartTip.innerHTML = `<strong>${hit.date}</strong><br/>生成链接：${hit.cards} 人<br/>自动发邮箱：${hit.emails} 人<br/>手动发送：${hit.manual} 人<br/>返回微调：${hit.edits} 次`;
+      chartTip.innerHTML = `<strong>${hit.date}</strong><br/>生成链接：${hit.cards} 单<br/>返回微调：${hit.edits} 次`;
       chartTip.style.display = 'block';
       chartTip.style.left = Math.min(r.width - 145, Math.max(8, hit.cx - 60)) + 'px';
       chartTip.style.top = '10px';
@@ -947,7 +946,9 @@
         const editPill = `<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:99px;background:${editsNum >= 5 ? '#FCEBEE' : '#FAF6EE'};border:1px solid ${editsNum >= 5 ? '#E5B0B6' : '#DFCCA8'};color:${editsNum >= 5 ? '#B23A48' : '#7E5B29'};font-size:10px;font-weight:700;">已改 ${editsNum}/5 次</span>`;
         const bdayLine = o.birthdayDate ? ` · 🎂 ${o.birthdayDate}` : '';
         const timeInfo = `<div class="nums">${o.createdDate || ''} <span style="color:var(--muted);font-size:10px;">${o.createdTime || ''}</span></div>${o.updatedDate ? `<div style="font-size:10px;color:var(--muted);">更 ${o.updatedDate.slice(5)} ${o.updatedTime || ''}</div>` : ''}`;
-        const editEmailBtn = `<button type="button" class="btn-soft ord-email-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-em="${String(displayEmail).replace(/"/g, '&quot;')}" data-bday="${String(o.birthdayDate || '').replace(/"/g, '&quot;')}" style="padding:3px 7px;font-size:10.5px;color:#171412;margin:0 3px 3px 0;">✉ 改邮箱</button>`;
+        const editEmailBtn = o.deliveryMode === 'midnight_email'
+          ? `<button type="button" class="btn-soft ord-email-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-em="${String(displayEmail).replace(/"/g, '&quot;')}" data-bday="${String(o.birthdayDate || '').replace(/"/g, '&quot;')}" style="padding:3px 7px;font-size:10.5px;color:#171412;margin:0 3px 3px 0;">✉ 改邮箱</button>`
+          : '';
         const lockLoginBtn = isLoginLocked
           ? `<button type="button" class="btn-soft ord-lock-btn" data-oid="${o.orderId}" data-lock="0" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;margin:0 3px 3px 0;">🔓 启登</button>`
           : `<button type="button" class="btn-soft ord-lock-btn" data-oid="${o.orderId}" data-lock="1" style="padding:3px 7px;font-size:10.5px;color:#7E5B29;margin:0 3px 3px 0;">🔒 禁登</button>`;

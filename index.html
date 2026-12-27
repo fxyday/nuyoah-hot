@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '164';
+      var VER = '165';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -939,7 +939,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=164" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=165" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1380,7 +1380,7 @@
               <div id="pvTo" style="font-size:13px;color:#8D6B37;letter-spacing:1.8px;">致 亲爱的林初夏</div>
             </div>
             <div class="pe-body">
-              <div id="peDateBadge" style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;margin-bottom:16px;">🎂 阳历生日 · 零点准时送达 ✨</div>
+              <div id="peDateBadge" style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;margin-bottom:16px;">🎂 阳历生日 · 专属惊喜 ✨</div>
               <p id="pvNote" style="font-size:14.5px;line-height:1.95;color:#332A21;margin:0 0 16px;white-space:pre-line;"></p>
               <p id="pvSub" style="font-size:12.5px;line-height:1.8;color:#736658;font-style:italic;margin:0 0 20px;"></p>
               <div style="display:inline-block;padding:11px 28px;border-radius:999px;background:#F3E8D5;border:1px solid #CFAF78;color:#5B4220;font-size:13px;font-weight:600;letter-spacing:1.5px;">
@@ -1400,6 +1400,9 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" id="peCopyRichCardBtn" class="btn-black-main" style="flex:1;padding:11px 14px;font-size:12.5px;border-radius:999px;">✨ 复制高定邮件卡片（邮箱正文 Ctrl+V）</button>
             <button type="button" id="peCopySubjectBtn" class="btn-soft" style="padding:10px 13px;font-size:12px;background:#FFFFFF;">复制邮件主题</button>
+          </div>
+          <div style="font-size:11px;color:#8D7E6E;margin-top:-6px;line-height:1.5;">
+            💡 电脑网页版 QQ / 163 邮箱粘贴卡片最精致；手机端推荐直接复制右侧「纯文字话语 + 短链」
           </div>
 
           <div class="pe-guide-steps" style="margin-top:0;">
@@ -1421,6 +1424,10 @@
             <div>
               <label>收件人称呼</label>
               <input type="text" class="pe-edit-input" id="peTo" maxlength="24" />
+            </div>
+            <div>
+              <label>日期惊喜徽章（可自由修改）</label>
+              <input type="text" class="pe-edit-input" id="peDateBadgeInput" maxlength="42" />
             </div>
             <div>
               <label>发送祝福话语（快捷辅助填入）</label>
@@ -1472,9 +1479,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=164';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=164';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=164';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=165';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=165';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=165';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1484,13 +1491,13 @@
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=164';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=164';
+    } from './js/cardAuth.js?v=165';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=165';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=164';
+    } from './js/feedbackStore.js?v=165';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1538,6 +1545,7 @@
       toLine: '致 亲爱的林初夏',
       subtitle: '愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。',
       sendNote: document.getElementById('inSendNote').value,
+      sendDateBadge: '',
       body: document.getElementById('inBody').value,
       sign: '— 永远偏爱你的好朋友',
       age: '24',
@@ -2444,24 +2452,31 @@
       return sid ? `${base}?c=${encodeURIComponent(sid)}` : `${base}?c=生成后自动生成6位短链`;
     }
 
+    function getDefaultDateBadgeText() {
+      const dt = state.birthdayDate || getBeijingTodayStr();
+      return `🎂 阳历生日 · ${dt} 专属惊喜 ✨`;
+    }
+
     function syncLeftEmailPreviewLive({ syncTextArea = true } = {}) {
       const t = document.getElementById('peTitle').value.trim() || 'Happy Birthday';
       const to = document.getElementById('peTo').value.trim() || '致 亲爱的你';
+      const badge = document.getElementById('peDateBadgeInput').value.trim() || getDefaultDateBadgeText();
       const note = document.getElementById('peNote').value.trim() || '祝你生日快乐 🎂✨';
       const sub = document.getElementById('peSub').value.trim();
       const sign = document.getElementById('peSign').value.trim();
       document.getElementById('pvTitle').textContent = t;
       document.getElementById('pvTo').textContent = to;
+      document.getElementById('peDateBadge').textContent = badge;
       document.getElementById('pvNote').textContent = note;
       document.getElementById('pvSub').textContent = sub ? `“${sub}”` : '';
       document.getElementById('pvSign').textContent = sign;
-      document.getElementById('emailPreviewSubject').textContent = `邮件主题：🎂 生日快乐！${to}的专属零点惊喜已送达 ✨`;
+      document.getElementById('emailPreviewSubject').textContent = `邮件主题：🎂 生日快乐！${to}的专属生日惊喜 ✨`;
       if (syncTextArea) {
         const shortUrl = getCurrentShortUrlForPreview();
         document.getElementById('peManualCopyArea').value = `${note}\n${shortUrl}`;
       }
     }
-    ['peTitle', 'peTo', 'peNote', 'peSub', 'peSign'].forEach(id => {
+    ['peTitle', 'peTo', 'peDateBadgeInput', 'peNote', 'peSub', 'peSign'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => syncLeftEmailPreviewLive({ syncTextArea: id === 'peNote' }));
     });
 
@@ -2469,6 +2484,7 @@
       const escHtml = (s) => String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
       const curTitle = document.getElementById('peTitle')?.value.trim() || state.title || 'Happy Birthday';
       const curTo = document.getElementById('peTo')?.value.trim() || state.toLine || '致 亲爱的你';
+      const curBadge = document.getElementById('peDateBadgeInput')?.value.trim() || state.sendDateBadge || getDefaultDateBadgeText();
       const curSub = document.getElementById('peSub')?.value.trim() ?? (state.subtitle || '');
       const curNote = document.getElementById('peNote')?.value.trim() || state.sendNote || '祝你生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，记得在安静的时候点开看看～';
       const curSign = document.getElementById('peSign')?.value.trim() || state.sign || '— 永远偏爱你的好朋友';
@@ -2477,10 +2493,9 @@
       const safeSub = escHtml(curSub);
       const safeNote = escHtml(curNote).replace(/\n/g, '<br/>');
       const safeSign = escHtml(curSign);
-      const safeDate = escHtml(state.birthdayDate || '');
       const safeAge = escHtml(state.age || '24');
       const safeUrl = escHtml(shortUrl);
-      const datePill = safeDate ? `🎂 阳历生日 · ${safeDate} 零点准时送达 ✨` : '🎂 专属生日零点惊喜 ✨';
+      const datePill = escHtml(curBadge);
       // 100% pure inline-styled table fragment (NO <html>/<body> tags) so QQ Mail, 163 Mail, Gmail & Apple Mail preserve exact styling on Ctrl+V!
       return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#F4EFE6" style="width:100%;background-color:#F4EFE6;padding:24px 12px;font-family:'PingFang SC','Microsoft YaHei',Georgia,serif;color:#241E18;border-collapse:collapse;">
   <tr>
@@ -2531,9 +2546,9 @@
       document.getElementById('peBadgeLine').textContent = `BIRTHDAY EDITION · N°${state.age || '24'}`;
       document.getElementById('peTitle').value = state.title || 'Happy Birthday';
       document.getElementById('peTo').value = state.toLine || '';
-      document.getElementById('peDateBadge').textContent = state.birthdayDate
-        ? `🎂 阳历生日 · ${state.birthdayDate} 零点准时送达 ✨`
-        : '🎂 专属生日零点惊喜 ✨';
+      const resolvedBadge = state.sendDateBadge || getDefaultDateBadgeText();
+      document.getElementById('peDateBadgeInput').value = resolvedBadge;
+      document.getElementById('peDateBadge').textContent = resolvedBadge;
       document.getElementById('peNote').value = state.sendNote || '';
       document.getElementById('peSub').value = state.subtitle || '';
       document.getElementById('peSign').value = state.sign || '';
@@ -2571,28 +2586,19 @@
       emailPreviewModal.classList.add('show');
     }
 
-    document.getElementById('openManualSendBtn').addEventListener('click', async () => {
-      if (!isAdminMode && !orderParam && !activeBuyerOrderId) {
-        openOrderLoginModal(false, '请先输入您的小红书订单号');
-        return;
-      }
-      if (!orderValid) {
-        showToast('订单未通过验证，请重新输入订单号');
-        return;
-      }
+    async function ensureShortLinkReadyForCopy() {
       const existingSid = lastGeneratedRes?.shortId || getDraftSession()?.shortId;
-      if (existingSid) {
-        openEditableSendModal({ afterGenerate: false });
-        return;
+      if (existingSid) return getCurrentShortUrlForPreview();
+      if (!orderValid) return getCurrentShortUrlForPreview();
+      const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
+      if (!activeBuyerOrderId && !orderParam && !activeAdminPass) {
+        if (isAdminMode) showToast('提示：在左侧填写管理员口令后即可自动生成真实 6 位短链');
+        return getCurrentShortUrlForPreview();
       }
-      const mBtn = document.getElementById('openManualSendBtn');
-      const prevTxt = mBtn.textContent;
-      mBtn.disabled = true;
-      mBtn.textContent = '正在准备专属短链与邮件卡片…';
       try {
         await ensurePendingLocalAudioUploaded();
-        const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
-        if (activeAdminPass) saveAdminPass(activeAdminPass);
+        state.deliveryMode = 'manual';
+        state.notifyEmail = '';
         const res = await sealCardPayload(state, orderParam || 'DIRECT', {
           adminPass: activeAdminPass,
           orderId: activeBuyerOrderId,
@@ -2603,19 +2609,19 @@
         syncEditQuotaUI(res.shortId, currentEditCount);
         if (activeBuyerOrderId) updateTopOrderPill(activeBuyerOrderId, true);
         flushOrderDraftNow();
-        openEditableSendModal({ afterGenerate: true });
-      } catch (err) {
-        if (err?.revoked || err?.needOrder) {
-          clearActiveOrderId();
-          activeBuyerOrderId = '';
-          openOrderLoginModal(false, err.message || '请重新输入有效的订单号');
-        } else {
-          showToast(err?.message || '准备短链失败，请稍后重试');
-        }
-      } finally {
-        mBtn.disabled = false;
-        mBtn.textContent = prevTxt;
+        document.getElementById('peLinkUrl').textContent = res.url;
+        document.getElementById('peOpenShowcaseBtn').style.display = 'inline-block';
+        const curNote = document.getElementById('peNote')?.value.trim() || state.sendNote || '';
+        document.getElementById('peManualCopyArea').value = `${curNote}\n${res.url}`;
+        return res.url;
+      } catch (_) {
+        return getCurrentShortUrlForPreview();
       }
+    }
+
+    // Instant 0ms modal open: users & admin can ALWAYS preview & edit email card freely before generating!
+    document.getElementById('openManualSendBtn').addEventListener('click', () => {
+      openEditableSendModal({ afterGenerate: false });
     });
     document.getElementById('closeEmailPreviewBtn').addEventListener('click', () => emailPreviewModal.classList.remove('show'));
 
@@ -2634,19 +2640,21 @@
         syncLeftEmailPreviewLive({ syncTextArea: false });
       }
     });
-    document.getElementById('peCopyAllBtn').addEventListener('click', () => {
+    document.getElementById('peCopyAllBtn').addEventListener('click', async () => {
+      await ensureShortLinkReadyForCopy();
       copySafe(document.getElementById('peManualCopyArea').value.trim(), '✓ 已复制文字话语与专属短链！');
     });
-    document.getElementById('peCopyLinkBtn').addEventListener('click', () => {
-      copySafe(getCurrentShortUrlForPreview(), '✓ 已复制专属短链！');
+    document.getElementById('peCopyLinkBtn').addEventListener('click', async () => {
+      const realUrl = await ensureShortLinkReadyForCopy();
+      copySafe(realUrl, '✓ 已复制专属短链！');
     });
     document.getElementById('peCopySubjectBtn').addEventListener('click', () => {
       const curTo = document.getElementById('peTo')?.value.trim() || state.toLine || '亲爱的你';
-      const subj = `🎂 生日快乐！${curTo}的专属零点惊喜已送达 ✨`;
+      const subj = `🎂 生日快乐！${curTo}的专属生日惊喜 ✨`;
       copySafe(subj, '✓ 已复制邮件主题！去邮箱粘贴到主题栏即可');
     });
     document.getElementById('peCopyRichCardBtn').addEventListener('click', async () => {
-      const shortUrl = getCurrentShortUrlForPreview();
+      const shortUrl = await ensureShortLinkReadyForCopy();
       const htmlFrag = buildPasteableEmailCardHtml(shortUrl);
       const plainFallback = document.getElementById('peManualCopyArea').value.trim() || `${document.getElementById('peNote')?.value.trim() || state.sendNote}\n${shortUrl}`;
       let copied = false;
@@ -2688,6 +2696,7 @@
     document.getElementById('peSaveEditsBtn').addEventListener('click', async () => {
       state.title = document.getElementById('peTitle').value.trim() || 'Happy Birthday';
       state.toLine = document.getElementById('peTo').value.trim() || '致 亲爱的你';
+      state.sendDateBadge = document.getElementById('peDateBadgeInput').value.trim();
       state.sendNote = document.getElementById('peNote').value.trim();
       state.subtitle = document.getElementById('peSub').value.trim();
       state.sign = document.getElementById('peSign').value.trim();

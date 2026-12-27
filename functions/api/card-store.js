@@ -709,7 +709,8 @@ export async function onRequestGet(context) {
     if (isRevokedCard) return jsonResp({ ok: false, revoked: true, reason: '该作品链接已失效' }, 410, { 'Cache-Control': 'no-store' });
     const raw = await store.get(`card:${c}`);
     if (!raw) return jsonResp({ ok: false }, 404);
-    return jsonResp({ ok: true, payload: JSON.parse(raw) }, 200, { 'Cache-Control': 'no-store, no-cache, must-revalidate' });
+    const emailLocked = Boolean(await store.get(`mailsent:${c}`));
+    return jsonResp({ ok: true, emailLocked, payload: JSON.parse(raw) }, 200, { 'Cache-Control': 'no-store, no-cache, must-revalidate' });
   } catch (e) {
     return jsonResp({ ok: false, error: String(e?.message || 'get_error') }, 500);
   }
@@ -808,17 +809,15 @@ export async function onRequestPost(context) {
       if (boundRaw) {
         try {
           const parsed = JSON.parse(boundRaw);
-          if (!isVerifiedAdmin) {
-            const expCheck = await resolveOrderEmailExpiry(store, activeOrderId, parsed, payload);
-            if (expCheck.expired) {
-              return jsonResp({
-                ok: false,
-                orderExpired: true,
-                needOrder: true,
-                orderId: activeOrderId,
-                reason: '该订单号已失效'
-              }, 403);
-            }
+          const expCheck = await resolveOrderEmailExpiry(store, activeOrderId, parsed, payload);
+          if (expCheck.expired) {
+            return jsonResp({
+              ok: false,
+              orderExpired: true,
+              needOrder: true,
+              orderId: activeOrderId,
+              reason: '该订单号已失效'
+            }, 403);
           }
           if (parsed?.shortId) {
             shortId = parsed.shortId;

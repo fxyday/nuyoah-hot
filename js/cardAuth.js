@@ -598,12 +598,13 @@ export function getDraftSession() {
   return fresh;
 }
 
-export function setDraftShortId(shortId, createdAt = 0, editDeadline = 0) {
+export function setDraftShortId(shortId, createdAt = 0, editDeadline = 0, emailLocked = undefined) {
   const sess = getDraftSession();
   sess.shortId = String(shortId || '').trim().toUpperCase();
   if (createdAt > 0) sess.createdAt = Number(createdAt);
   else if (!sess.createdAt) sess.createdAt = Date.now();
   sess.editDeadline = editDeadline > 0 ? Number(editDeadline) : (sess.createdAt + SEVEN_DAYS_MS);
+  if (typeof emailLocked === 'boolean') sess.emailLocked = emailLocked;
   try { localStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(sess)); } catch (_) {}
   return sess;
 }
@@ -915,7 +916,7 @@ export async function sealCardPayload(payload, code, opts = {}) {
         adminBypass = Boolean(d.adminBypass);
         updatedInPlace = Boolean(d.updatedInPlace);
         mode = d.storage || 'kv';
-        setDraftShortId(shortId, createdAt, editDeadline);
+        setDraftShortId(shortId, createdAt, editDeadline, emailLocked);
       }
     } catch (e) {
       if (e?.expired || e?.revoked || e?.needOrder || e?.message) throw e;

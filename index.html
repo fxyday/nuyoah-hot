@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '154';
+      var VER = '155';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -886,7 +886,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=154" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=155" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1427,9 +1427,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=154';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=154';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=154';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=155';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=155';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=155';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1437,13 +1437,13 @@
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=154';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=154';
+    } from './js/cardAuth.js?v=155';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=155';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=154';
+    } from './js/feedbackStore.js?v=155';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2371,7 +2371,7 @@
         let modalKicker = 'EMAIL PREVIEW · 左侧实时预览 · 右侧修改同步更新';
         if (afterGenerate) {
           if (lastGeneratedRes?.emailMode === 'updated_content_only') {
-            modalKicker = '✓ 修改已同步至原短链（未重复发送邮件）';
+            modalKicker = '✓ 修改已同步至原短链';
           } else if (lastGeneratedRes?.emailMode === 'already_scheduled_combo' || lastGeneratedRes?.emailMode === 'already_scheduled_once') {
             modalKicker = '已预约/发送过 1 次定时邮件';
           } else if (lastGeneratedRes?.adminBypass && lastGeneratedRes?.emailScheduled) {
@@ -2460,10 +2460,10 @@
           const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
           lastGeneratedRes = await sealCardPayload(state, orderParam || 'DIRECT', { adminPass: activeAdminPass, orderId: activeBuyerOrderId, skipEmailSend: true });
           document.getElementById('peLinkUrl').textContent = lastGeneratedRes.url;
-          showToast(`✓ 已保存修改并同步至原短链 (?c=${lastGeneratedRes.shortId})，未重复发信`);
+          showToast(`✓ 已保存修改并同步至原短链 (?c=${lastGeneratedRes.shortId})`);
         } catch (err) {
           if (err?.expired || err?.revoked) {
-            showToast(err.message || '该订单已满 7 天免费修改期（成品链接永久有效）');
+            showToast(err.message || '订单状态异常，请重新验证');
           } else {
             showToast('已保存到表单，点击「立即生成」即可同步');
           }
@@ -2695,7 +2695,7 @@
         return;
       }
       if (!orderValid) {
-        showToast('该订单的 7 天免费修改期已届满（成品链接永久有效）');
+        showToast('订单未通过验证，请重新输入订单号');
         return;
       }
       if (state.deliveryMode === 'midnight_email' && !state.notifyEmail.trim()) {
@@ -2735,9 +2735,9 @@
         if (isAdminMode) document.getElementById('newDraftRow').style.display = 'block';
         const hintEl = document.getElementById('emailTestHint');
         if (res.emailMode === 'updated_content_only') {
-          hintEl.textContent = '✓ 已将修改同步至原专属短链（不会重复发送邮件）';
+          hintEl.textContent = '✓ 已将修改同步至原专属短链';
           hintEl.style.color = '#1E4435';
-          showToast('✓ 修改已同步至原短链（未重复发邮件）');
+          showToast('✓ 修改已同步至原短链');
         } else if (res.emailMode === 'already_scheduled_combo' || res.emailMode === 'already_scheduled_once') {
           hintEl.textContent = '已预约/发送过 1 次定时邮件';
           hintEl.style.color = '#A53B46';
@@ -2748,7 +2748,7 @@
             document.getElementById('inDeliveryMode').disabled = true;
           }
           hintEl.textContent = isAdminMode
-            ? '✓ 自动定时发信已锁定 1 次；后续同链接修改仅更新内容不重发，随时可点「主理人测试发信」测试。'
+            ? '✓ 自动定时发信已锁定 1 次，随时可点「主理人测试发信」测试。'
             : '已预约/发送过 1 次定时邮件';
           hintEl.style.color = '#1E4435';
         }
@@ -2757,12 +2757,12 @@
         if (err?.expired) {
           orderValid = false;
           btn.disabled = true;
-          btn.textContent = '🔒 该订单已满 7 天修改期（已定稿，成品链接永久有效）';
+          btn.textContent = '🔒 该订单已失效';
           const noteEl = document.getElementById('codeQuotaNote');
           noteEl.style.display = 'block';
           noteEl.style.color = '#A53B46';
-          noteEl.textContent = err.message || '该订单已满 7 天免费修改期（已自动定稿，成品链接永久有效，不可再修改）';
-          showToast('该订单已满 7 天修改期（不可再改，成品链接永久有效）');
+          noteEl.textContent = err.message || '订单状态异常，请联系客服';
+          showToast(err.message || '订单状态异常，请联系客服');
         } else if (err?.revoked || err?.needOrder) {
           btn.disabled = false;
           btn.textContent = prevText;

@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '142';
+      var VER = '143';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -30,17 +30,22 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131110' stroke='%23E4BF76' stroke-width='2.5'/%3E%3Cpath d='M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z' fill='%23E4BF76'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #F6F3EC;
+      --bg: #EFEAE0;
       --card: #FFFFFF;
-      --soft: #F1ECE2;
-      --ink: #221C17;
-      --muted: #766A5E;
-      --gold: #A98046;
+      --soft: #FAF8F3;
+      --input-bg: #FAF8F3;
+      --ink: #26201A;
+      --muted: #73685B;
+      --gold: #9E7840;
       --gold-d: #84602E;
       --forest: #1E4435;
-      --line: rgba(34, 28, 23, 0.09);
-      --line-s: rgba(169, 128, 70, 0.30);
-      --shadow: 0 12px 38px rgba(34, 28, 23, 0.06);
+      --line: rgba(158, 120, 64, 0.22);
+      --line-s: rgba(158, 120, 64, 0.28);
+      --accent-soft: rgba(158, 120, 64, 0.14);
+      --btn-active-bg: #26201A;
+      --btn-active-txt: #FAF7F1;
+      --topbar-bg: rgba(250, 248, 243, 0.90);
+      --shadow: none;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -53,6 +58,7 @@
       background: var(--bg); color: var(--ink);
       font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif;
       min-height: 100vh; min-height: 100dvh;
+      transition: background-color 0.28s var(--ease), color 0.24s var(--ease);
     }
     .serif { font-family: Georgia, "Songti SC", "STSong", "Noto Serif SC", serif; }
     .nums { font-variant-numeric: tabular-nums; }
@@ -62,15 +68,17 @@
       position: sticky; top: 0; z-index: 40; width: 100%; max-width: 100%;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: calc(10px + env(safe-area-inset-top, 0px)) 24px 10px;
-      background: rgba(246, 243, 236, 0.92); backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: var(--topbar-bg); backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--line);
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .seal {
       width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-      border: 1.4px solid var(--gold); background: #141210; color: #E4BF76;
+      border: 1.4px solid var(--gold); background: var(--btn-active-bg); color: var(--btn-active-txt);
       display: grid; place-items: center;
+      transition: background-color 0.24s var(--ease), border-color 0.24s var(--ease);
     }
     .brand-txt { min-width: 0; flex: 1; }
     .brand-txt h1 { font-size: 15.5px; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -79,82 +87,295 @@
     .price-pill {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 6px 13px; border-radius: 999px;
-      background: rgba(30, 68, 53, 0.08); border: 1px solid rgba(30, 68, 53, 0.22);
-      color: var(--forest); font-size: 12px; font-weight: 700;
+      background: var(--accent-soft); border: 1px solid var(--line-s);
+      color: var(--gold); font-size: 12px; font-weight: 700;
     }
     .pill-link {
       text-decoration: none; font-size: 12px; font-weight: 600; color: var(--ink);
-      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-s); background: #FFFDF9;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-s); background: var(--card);
+      transition: background-color 0.2s, border-color 0.2s;
     }
 
-    /* Main Split Workspace — STRICT minmax(0, 1fr) so long <select> NEVER blows out mobile width! */
+    /* Mobile / Narrow-Tablet Dual Mode Switcher Bar (Hidden on Desktop & >=820px iPad!) */
+    .mobile-mode-bar {
+      display: none;
+      position: sticky; top: calc(52px + env(safe-area-inset-top, 0px)); z-index: 36;
+      padding: 8px 12px;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .mobile-mode-seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      max-width: 460px; margin: 0 auto;
+      padding: 3px; border-radius: 12px;
+      background: var(--soft); border: 1px solid var(--line);
+    }
+    .mview-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 7px 10px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s var(--ease);
+    }
+    .mview-btn.active {
+      background: var(--btn-active-bg); color: var(--btn-active-txt);
+    }
+
+    /* Main Split Workspace — Desktop & iPad (>=820px) Side-by-Side Zero-Scroll! */
     .workspace {
       width: 100%; max-width: 1420px; margin: 0 auto;
-      padding: 18px 20px calc(56px + env(safe-area-inset-bottom, 0px));
-      display: grid; grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
-      gap: 22px; align-items: start;
+      padding: 16px 20px calc(36px + env(safe-area-inset-bottom, 0px));
+      display: grid; grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+      gap: 20px; align-items: start;
     }
     .workspace > * { min-width: 0; max-width: 100%; }
 
     /* Left Sticky Live 9-Page Smartphone Preview Stage */
     .stage-panel {
       position: sticky; top: 68px; width: 100%; max-width: 100%; min-width: 0;
-      background: var(--card); border-radius: 26px; padding: 16px;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 26px; padding: 14px;
       box-shadow: var(--shadow);
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 11px;
       overflow: hidden;
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
     }
 
     .jump-bar {
-      width: 100%; max-width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+      width: 100%; max-width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
     }
     .jump-btn {
       min-width: 0; width: 100%;
-      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--muted);
+      border: 1px solid var(--line); background: var(--soft); color: var(--muted);
       padding: 6px 4px; border-radius: 9px; font-size: 11px; font-weight: 600; cursor: pointer;
       transition: all 0.18s var(--ease); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .jump-btn.active { background: var(--ink); color: #FAF7F2; border-color: var(--ink); }
+    .jump-btn:hover { border-color: var(--gold); color: var(--ink); }
+    .jump-btn.active { background: var(--btn-active-bg); color: var(--btn-active-txt); border-color: var(--btn-active-bg); }
 
     .phone-bezel {
-      width: 100%; max-width: min(392px, 100%); aspect-ratio: 9 / 17.4; max-height: 700px;
-      border-radius: 38px; padding: 9px;
+      width: 100%; max-width: min(372px, 100%); aspect-ratio: 9 / 17.2; max-height: 650px;
+      border-radius: 36px; padding: 8px;
       background: linear-gradient(145deg, #2D2925, #141210);
-      box-shadow: 0 20px 48px rgba(24, 20, 16, 0.24);
+      box-shadow: var(--shadow);
       position: relative; overflow: hidden;
     }
     .phone-frame {
-      width: 100%; height: 100%; border: none; border-radius: 30px;
+      width: 100%; height: 100%; border: none; border-radius: 28px;
       background: #12100F; display: block;
     }
 
-    @media (max-width: 980px) {
+    /* Right Studio Page-Tab Navigator + Single Active Pane (ZERO Endless Scrolling!) */
+    .studio-nav-card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 20px; padding: 11px 12px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
+    }
+    .studio-nav-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px; padding: 0 2px;
+    }
+    .studio-nav-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--gold);
+      text-transform: uppercase;
+    }
+    .studio-nav-hint {
+      font-size: 11px; color: var(--muted);
+    }
+    .studio-tab-bar {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px;
+    }
+    .studio-tab {
+      min-width: 0; border: 1px solid var(--line); background: var(--soft); color: var(--muted);
+      padding: 7px 6px; border-radius: 10px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: all 0.18s var(--ease);
+    }
+    .studio-tab:hover { border-color: var(--gold); color: var(--ink); }
+    .studio-tab.active {
+      background: var(--btn-active-bg); color: var(--btn-active-txt);
+      border-color: var(--btn-active-bg); font-weight: 700;
+    }
+    .studio-tab.is-send {
+      grid-column: span 2;
+      border-color: var(--gold); color: var(--gold); background: var(--accent-soft); font-weight: 700;
+    }
+    .studio-tab.is-send.active {
+      background: var(--btn-active-bg); color: var(--btn-active-txt); border-color: var(--btn-active-bg);
+    }
+
+    .studio-page-pane { display: none; }
+    .studio-page-pane.active {
+      display: block;
+      animation: paneFadeIn 0.22s var(--ease);
+    }
+    @keyframes paneFadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pane-info-banner {
+      padding: 13px 15px; border-radius: 14px;
+      background: var(--soft); border: 1px solid var(--line);
+      font-size: 12.5px; line-height: 1.75; color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .pane-info-banner strong { color: var(--ink); }
+
+    .studio-pager-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 18px; padding: 10px 14px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
+    }
+    .pager-meta {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .pager-meta strong { color: var(--ink); }
+    .pager-btns { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    .wishlist-fold {
+      margin-top: 12px; border-top: 1px solid var(--line); padding-top: 11px;
+    }
+    .wishlist-fold summary {
+      cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted);
+      list-style: none; display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 2px;
+    }
+    .wishlist-fold summary::-webkit-details-marker { display: none; }
+    .wishlist-fold[open] summary { color: var(--gold); margin-bottom: 10px; }
+
+    /* Dark Studio Mode Polish (Black Obsidian & Espresso Truffle) */
+    body.studio-dark .theme-swatch,
+    body.studio-dark .style-chip,
+    body.studio-dark .chip,
+    body.studio-dark .pe-chip,
+    body.studio-dark .cake-item,
+    body.studio-dark .photo-slot,
+    body.studio-dark .btn-soft,
+    body.studio-dark .studio-voice-player,
+    body.studio-dark .like-btn {
+      background: rgba(255, 248, 236, 0.055);
+      border-color: var(--line-s);
+      color: var(--ink);
+    }
+    body.studio-dark .studio-voice-wave {
+      background: #14110F;
+      border-color: var(--line-s);
+    }
+    body.studio-dark .studio-voice-wave i {
+      background: linear-gradient(180deg, #F0D28E 0%, #B88B44 100%);
+    }
+    body.studio-dark .theme-swatch.active,
+    body.studio-dark .cake-item.active {
+      background: var(--accent-soft);
+      border-color: var(--gold);
+      box-shadow: inset 0 0 0 1px var(--gold);
+    }
+    body.studio-dark .field input,
+    body.studio-dark .field textarea,
+    body.studio-dark .field select,
+    body.studio-dark .search-box,
+    body.studio-dark .photo-slot-body input,
+    body.studio-dark .photo-slot-body textarea {
+      background: rgba(255, 250, 242, 0.06);
+      border-color: var(--line-s);
+      color: var(--ink);
+    }
+    body.studio-dark .field select option {
+      background: #1B1613;
+      color: #F6F0E6;
+    }
+    body.studio-dark .field input:focus,
+    body.studio-dark .field textarea:focus,
+    body.studio-dark .field select:focus {
+      background: rgba(255, 250, 242, 0.10);
+      border-color: var(--gold);
+    }
+    body.studio-dark .btn-black-main,
+    body.studio-dark .btn-dark {
+      background: var(--gold);
+      color: #171310;
+    }
+    body.studio-dark .btn-black-main:hover { background: #F0D28E; }
+    body.studio-dark .studio-play-circle { background: var(--gold); color: #171310; }
+    body.studio-dark .order-box,
+    body.studio-dark .voice-studio-card {
+      background: var(--card);
+      border-color: var(--line-s);
+    }
+    body.studio-dark .admin-ref-strip {
+      background: rgba(228, 191, 118, 0.08);
+      border-color: var(--gold);
+    }
+    body.studio-dark .admin-tab-btn,
+    body.studio-dark .rank-row,
+    body.studio-dark .sug-item {
+      background: rgba(255, 250, 242, 0.07);
+      color: var(--ink);
+    }
+    body.studio-dark .toast {
+      background: #F4E6C4; color: #18130F;
+    }
+
+    /* Tablet / iPad Adaptation (820px ~ 1120px: compact side-by-side zero-scroll!) */
+    @media (max-width: 1120px) and (min-width: 820px) {
       .workspace {
-        grid-template-columns: minmax(0, 1fr);
-        padding: 12px 12px calc(44px + env(safe-area-inset-bottom, 0px));
+        grid-template-columns: minmax(300px, 350px) minmax(0, 1fr);
+        padding: 14px 14px 32px;
         gap: 14px;
       }
-      .topbar { padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; }
-      .brand-txt p { display: none; }
-      .stage-panel { position: static; padding: 14px; border-radius: 22px; }
-      .phone-bezel { max-width: min(380px, 100%); max-height: 70vh; max-height: 70dvh; }
+      .studio-tab-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .phone-bezel { max-height: 580px; border-radius: 30px; padding: 7px; }
+      .phone-frame { border-radius: 24px; }
+      .ctrl-card { padding: 15px 16px; }
+      .cake-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 640px) {
-      .workspace { padding: 10px 10px calc(42px + env(safe-area-inset-bottom, 0px)); gap: 12px; }
-      .topbar { padding: calc(9px + env(safe-area-inset-top, 0px)) 12px 9px; }
+
+    /* Mobile & Narrow Portrait Tablet (<= 819px: Dual-Mode Switcher + Sticky Horizontal Page Tabs!) */
+    @media (max-width: 819px) {
+      .mobile-mode-bar { display: block; }
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 10px 10px calc(36px + env(safe-area-inset-bottom, 0px));
+        gap: 12px;
+      }
+      .topbar { padding: calc(9px + env(safe-area-inset-top, 0px)) 14px 9px; }
       .brand-txt h1 { font-size: 14.5px; }
-      .stage-panel { padding: 12px 10px; border-radius: 20px; gap: 10px; }
-      .jump-bar { gap: 5px; }
-      .jump-btn { font-size: 10.5px; padding: 6px 2px; border-radius: 8px; }
+      .brand-txt p { display: none; }
+      .stage-panel { position: static; padding: 12px 10px; border-radius: 20px; gap: 10px; }
       .phone-bezel {
-        width: 100%; max-width: min(330px, 100%);
-        aspect-ratio: 9 / 16.2; max-height: 66vh; max-height: 66dvh;
+        width: 100%; max-width: min(350px, 100%);
+        aspect-ratio: 9 / 16.4; max-height: 68vh; max-height: 68dvh;
         border-radius: 28px; padding: 6px;
-        box-shadow: 0 12px 28px rgba(24, 20, 16, 0.18);
       }
       .phone-frame { border-radius: 22px; }
+      /* Dual-mode visibility on mobile: Edit mode hides preview stage (zero scroll!), Preview mode shows full stage! */
+      body[data-mview="edit"] .stage-panel { display: none; }
+      body[data-mview="preview"] .controls { display: none; }
+      .studio-nav-card {
+        padding: 9px 10px; border-radius: 16px;
+      }
+      .studio-nav-head { display: none; }
+      .studio-tab-bar {
+        display: flex; overflow-x: auto; gap: 6px;
+        scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; padding-bottom: 1px;
+      }
+      .studio-tab-bar::-webkit-scrollbar { display: none; }
+      .studio-tab {
+        flex: 0 0 auto; padding: 7px 12px; font-size: 12px; border-radius: 999px;
+        scroll-snap-align: center;
+      }
+      .studio-tab.is-send { grid-column: auto; }
       .ctrl-card { padding: 14px 13px; border-radius: 18px; }
-      .price-main { font-size: 22px; }
+      .studio-pager-bar { padding: 9px 11px; border-radius: 16px; }
+      .pager-meta { width: 100%; justify-content: center; font-size: 11.5px; }
+      .pager-btns { width: 100%; justify-content: space-between; }
+      .jump-bar { gap: 5px; }
+      .jump-btn { font-size: 10.5px; padding: 6px 2px; border-radius: 8px; }
       /* Prevent iPhone Safari auto-zoom when tapping inputs/selects */
       .field input, .field textarea, .field select, .search-box, .pe-edit-input { font-size: 16px !important; }
     }
@@ -213,10 +434,12 @@
     }
 
     /* Right Controls Column — STRICT min-width:0 to prevent mobile overflow */
-    .controls { display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 100%; }
+    .controls { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 100%; }
     .ctrl-card {
-      background: var(--card); border-radius: 22px; padding: 17px 19px;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 22px; padding: 17px 19px;
       box-shadow: var(--shadow); min-width: 0; max-width: 100%; overflow: hidden;
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
     }
     .ctrl-kicker {
       font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 1.6px;
@@ -229,46 +452,46 @@
     .theme-swatch {
       min-width: 0;
       display: flex; align-items: center; gap: 7px;
-      border: 1.5px solid var(--line); background: #FCFBF8;
+      border: 1.5px solid var(--line); background: var(--soft);
       padding: 8px 10px; border-radius: 11px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--ink);
       transition: all 0.16s var(--ease);
     }
-    .theme-swatch.active { border-color: var(--gold); background: #FFF7E8; box-shadow: inset 0 0 0 1px var(--gold); }
+    .theme-swatch.active { border-color: var(--gold); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--gold); }
     .swatch-dot { width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(34,28,23,0.22); }
 
     .style-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
     @media (max-width: 520px) { .style-grid { grid-template-columns: 1fr; } }
     .style-chip {
-      border: 1px solid var(--line-s); background: #FCFBF8; color: var(--ink);
-      padding: 7px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; cursor: pointer; text-align: center;
+      border: 1px solid var(--line-s); background: var(--soft); color: var(--ink);
+      padding: 8px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: center;
       transition: all 0.16s;
     }
-    .style-chip.active { background: var(--ink); color: #FAF7F2; border-color: var(--ink); }
+    .style-chip.active { background: var(--btn-active-bg); color: var(--btn-active-txt); border-color: var(--btn-active-bg); }
 
     .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .chip {
-      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--muted);
+      border: 1px solid var(--line-s); background: var(--soft); color: var(--muted);
       padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
-    .chip.active { background: var(--ink); color: #FAF7F2; border-color: var(--ink); }
+    .chip.active { background: var(--btn-active-bg); color: var(--btn-active-txt); border-color: var(--btn-active-bg); }
 
     .search-box {
       width: 100%; padding: 8px 12px; border: 1px solid var(--line-s); border-radius: 11px;
-      background: #FCFBF8; font-size: 12.5px; color: var(--ink); outline: none; margin-bottom: 10px;
+      background: var(--input-bg); font-size: 12.5px; color: var(--ink); outline: none; margin-bottom: 10px;
     }
     .cake-grid {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px;
-      max-height: 290px; overflow-y: auto; padding-right: 3px;
+      max-height: 310px; overflow-y: auto; padding-right: 3px;
     }
     @media (max-width: 760px) { .cake-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 400px) { .cake-grid { grid-template-columns: minmax(0, 1fr); } }
     .cake-item {
       min-width: 0; max-width: 100%;
       display: flex; align-items: center; gap: 7px;
-      border: 1px solid var(--line); background: #FCFBF8; padding: 6px 7px; border-radius: 11px;
+      border: 1px solid var(--line); background: var(--soft); padding: 6px 7px; border-radius: 11px;
       cursor: pointer; transition: all 0.15s;
     }
-    .cake-item.active { border-color: var(--gold); background: #FFF7E9; box-shadow: inset 0 0 0 1px var(--gold); }
+    .cake-item.active { border-color: var(--gold); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--gold); }
     .cake-thumb { width: 48px; height: 34px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #FFF; }
     .cake-meta { min-width: 0; flex: 1; }
     .cake-name { font-size: 11.5px; font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -287,10 +510,10 @@
     .field label { font-size: 11.5px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .field input, .field textarea, .field select {
       width: 100%; max-width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid var(--line-s); border-radius: 10px;
-      background: #FCFBF8; color: var(--ink); font-size: 13px; outline: none; font-family: inherit;
+      background: var(--input-bg); color: var(--ink); font-size: 13px; outline: none; font-family: inherit;
       text-overflow: ellipsis;
     }
-    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--gold); background: #FFF; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--gold); background: var(--card); }
 
     .custom-music-panel {
       display: none; background: var(--soft); border: 1px dashed var(--line-s);
@@ -302,7 +525,7 @@
     .photo-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 10px; }
     @media (max-width: 640px) { .photo-list { grid-template-columns: 1fr; } }
     .photo-slot {
-      border: 1px solid var(--line); background: #FCFBF8; border-radius: 12px; padding: 9px;
+      border: 1px solid var(--line); background: var(--soft); border-radius: 12px; padding: 9px;
       display: flex; gap: 9px; align-items: flex-start;
     }
     .photo-slot img {
@@ -312,7 +535,7 @@
     .photo-slot-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
     .photo-slot-body input, .photo-slot-body textarea {
       width: 100%; padding: 5px 8px; border: 1px solid var(--line-s); border-radius: 7px;
-      font-size: 11.5px; background: #FFF; font-family: inherit;
+      font-size: 11.5px; background: var(--card); color: var(--ink); font-family: inherit;
     }
 
     .toggle-line {
@@ -324,7 +547,7 @@
     .switch { width: 42px; height: 24px; accent-color: var(--forest); cursor: pointer; flex-shrink: 0; }
 
     .btn-dark {
-      border: none; background: var(--ink); color: #FAF7F2;
+      border: none; background: var(--btn-active-bg); color: var(--btn-active-txt);
       padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
     .btn-forest {
@@ -332,12 +555,12 @@
       padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
     .btn-soft {
-      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
+      border: 1px solid var(--line-s); background: var(--soft); color: var(--ink);
       padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
 
     .order-box {
-      background: linear-gradient(180deg, #FFFDF9 0%, #F7F2E7 100%);
+      background: var(--card);
       border: 1px solid var(--line-s);
     }
     .price-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
@@ -453,8 +676,8 @@
 
     /* Dedicated Prominent Voice Blessing Studio Card (STEP 03B) */
     .voice-studio-card {
-      background: linear-gradient(180deg, #FFFDF9 0%, #FAF5EA 100%);
-      border: 1px solid rgba(169, 128, 70, 0.34);
+      background: var(--card);
+      border: 1px solid var(--line-s);
     }
     .voice-studio-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -472,13 +695,13 @@
     }
     .studio-voice-wave {
       height: 54px; border-radius: 13px; padding: 8px 12px;
-      background: #171412; border: 1px solid rgba(212, 175, 106, 0.28);
+      background: var(--soft); border: 1px solid var(--line-s);
       display: flex; align-items: center; justify-content: space-between; gap: 3px;
       margin-bottom: 11px; overflow: hidden; position: relative;
     }
     .studio-voice-wave i {
       display: block; flex: 1; height: 22%; border-radius: 99px;
-      background: linear-gradient(180deg, #F0D28E 0%, #B88B44 100%);
+      background: var(--gold);
       opacity: 0.42; transition: height 0.14s ease, opacity 0.2s ease;
     }
     .studio-voice-wave.is-recording i,
@@ -527,15 +750,15 @@
     }
   </style>
 </head>
-<body>
+<body data-mview="edit">
   <header class="topbar">
     <div class="brand">
       <div class="seal" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2 L14.4 9.6 L22 12 L14.4 14.4 L12 22 L9.6 14.4 L2 12 L9.6 9.6 Z"/></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2 L14.4 9.6 L22 12 L14.4 14.4 L12 22 L9.6 14.4 L14 12 L9.6 9.6 Z"/></svg>
       </div>
       <div class="brand-txt">
         <h1 class="serif">高定 9 页 3D 生日纪念长卷工坊</h1>
-        <p>实时翻页倒计时 · 复古拍立得 · 逐字长信 · 独立动态声波语音页 · 紫檀求签 · 先点后吹 3D 蛋糕 · 刮刮券 · 电影票根</p>
+        <p>按页定制 · 点击即切当前页 · 实时随背景色适配 · 桌面 / 平板 / 手机全端适配</p>
       </div>
     </div>
     <div class="top-actions">
@@ -543,6 +766,14 @@
       
     </div>
   </header>
+
+  <!-- 手机端 / 窄屏平板专用：一键切换「按页定制」与「实时预览」（免上下长滑） -->
+  <div class="mobile-mode-bar" id="mobileModeBar">
+    <div class="mobile-mode-seg">
+      <button type="button" class="mview-btn active" data-mview="edit">✎ 按页定制内容</button>
+      <button type="button" class="mview-btn" data-mview="preview">👁 实时 9 页预览</button>
+    </div>
+  </div>
 
   <main class="workspace">
     <!-- 左侧：实时 1:1 交互 9 页手机预览舞台 -->
@@ -560,7 +791,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=142" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=143" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -640,235 +871,332 @@
       </div>
     </section>
 
-    <!-- 右侧：四步高定长卷定制表单 -->
+    <!-- 右侧：按页划分的高定单屏工作台（点击页码即切该页内容，彻底告别向下长滑！） -->
     <aside class="controls">
-      <!-- STEP 01: 配色 + 音乐 + 3 款 Happy Birthday 标题样式 -->
-      <div class="ctrl-card">
-        <div class="ctrl-kicker">STEP 01 · THEME &amp; MUSIC</div>
-        <div class="ctrl-title">选择背景配色、背景音乐与标题样式</div>
-
-        <div class="theme-group-lbl">✦ 暗调高定（2 色）</div>
-        <div class="theme-grid" id="darkThemesGrid"></div>
-        <div class="theme-group-lbl">✦ 清透浅调（7 色 · 相机与拍立得同色系联动）</div>
-        <div class="theme-grid" id="lightThemesGrid"></div>
-
-        <div class="field" style="margin-top:8px;">
-          <label>选择「Happy Birthday」标题样式（3 款任选）</label>
-          <div class="style-grid" id="titleStyleGrid"></div>
+      <!-- 顶部按页分页导航（与左侧 9 页预览双向同步） -->
+      <div class="studio-nav-card">
+        <div class="studio-nav-head">
+          <span class="studio-nav-title">按页定制 · 点击切换对应页内容</span>
+          <span class="studio-nav-hint" id="studioThemeBadge">当前配色：黑曜丝绒金</span>
         </div>
-
-        <div class="row-2">
-          <div class="field">
-            <label>背景音乐</label>
-            <select id="inMelody">
-              <option value="birthday">经典八音盒生日歌</option>
-              <option value="custom">🎵 自定义上传音乐</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>试听当前背景音乐</label>
-            <button type="button" class="btn-soft" id="testMusicBtn" style="height:39px;border-radius:10px;">♫ 试听 / 暂停背景旋律</button>
-          </div>
+        <div class="studio-tab-bar" id="studioTabBar">
+          <button type="button" class="studio-tab active" data-tab="00">🎨 配色音乐</button>
+          <button type="button" class="studio-tab" data-tab="01">01 零点锁页</button>
+          <button type="button" class="studio-tab" data-tab="02">02 标题渐现</button>
+          <button type="button" class="studio-tab" data-tab="03">03 拍立得</button>
+          <button type="button" class="studio-tab" data-tab="04">04 文字长信</button>
+          <button type="button" class="studio-tab" data-tab="05">05 语音留声</button>
+          <button type="button" class="studio-tab" data-tab="06">06 诚心求签</button>
+          <button type="button" class="studio-tab" data-tab="07">07 3D蛋糕</button>
+          <button type="button" class="studio-tab" data-tab="08">08 刮刮券</button>
+          <button type="button" class="studio-tab" data-tab="09">09 电影票根</button>
+          <button type="button" class="studio-tab is-send" data-tab="send">✦ 封存发送</button>
         </div>
-        <div class="custom-music-panel" id="customMusicPanel">
-          <div class="field" style="margin-bottom:8px;">
-            <label>
-              <span>方式 A：上传本地音频（MP3 / M4A / WAV，最大 4.5MB，自动随链接导出）</span>
-              <span id="customMusicName" style="color:var(--forest);font-size:11px;"></span>
-            </label>
-            <input type="file" id="inMusicFile" accept="audio/*" style="font-size:12px;" />
+      </div>
+
+      <!-- TAB 00: 全局背景配色 + 背景音乐 -->
+      <div class="studio-page-pane active" id="pane_00">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">GLOBAL STYLE · 全局外观与旋律</div>
+          <div class="ctrl-title">选择整套长卷背景配色与背景音乐</div>
+
+          <div class="theme-group-lbl">✦ 暗调高定（2 色）</div>
+          <div class="theme-grid" id="darkThemesGrid"></div>
+          <div class="theme-group-lbl">✦ 清透浅调（7 色 · 相机、拍立得与本工作台同色系联动）</div>
+          <div class="theme-grid" id="lightThemesGrid"></div>
+
+          <div class="row-2" style="margin-top:8px;">
+            <div class="field">
+              <label>背景音乐</label>
+              <select id="inMelody">
+                <option value="birthday">经典八音盒生日歌</option>
+                <option value="custom">🎵 自定义上传音乐</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>试听当前背景音乐</label>
+              <button type="button" class="btn-soft" id="testMusicBtn" style="height:39px;border-radius:10px;">♫ 试听 / 暂停背景旋律</button>
+            </div>
           </div>
-          <div class="field" style="margin-bottom:0;">
-            <label>方式 B：粘贴在线音频直链（随链接发给寿星播放）</label>
-            <input type="url" id="inCustomMusicUrl" placeholder="https://.../happy-birthday.mp3" />
+          <div class="custom-music-panel" id="customMusicPanel">
+            <div class="field" style="margin-bottom:8px;">
+              <label>
+                <span>方式 A：上传本地音频（MP3 / M4A / WAV，最大 4.5MB，自动随链接导出）</span>
+                <span id="customMusicName" style="color:var(--forest);font-size:11px;"></span>
+              </label>
+              <input type="file" id="inMusicFile" accept="audio/*" style="font-size:12px;" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>方式 B：粘贴在线音频直链（随链接发给寿星播放）</label>
+              <input type="url" id="inCustomMusicUrl" placeholder="https://.../happy-birthday.mp3" />
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- STEP 02: 50 款真实 3D 蛋糕选择 -->
-      <div class="ctrl-card">
-        <div class="ctrl-kicker">STEP 02 · 50 REAL 3D CAKES</div>
-        <div class="ctrl-title">挑选 3D 生日许愿蛋糕（50 款）</div>
-        <div class="chip-row" id="catRow"></div>
-        <input type="text" class="search-box" id="cakeSearch" placeholder="搜索口味，如：黑森林、草莓、桂花酒酿、榴莲、玫瑰、焦糖..." />
-        <div class="cake-grid" id="cakeGrid"></div>
+      <!-- TAB 01: 第 1 页 零点倒计时锁页 -->
+      <div class="studio-page-pane" id="pane_01">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">PAGE 01 · BIRTHDAY COUNTDOWN LOCK</div>
+          <div class="ctrl-title">第 1 页 · 零点倒计时锁页设置</div>
+          <div class="pane-info-banner">
+            若提前发送链接，在<strong>阳历生日当天 00:00 前</strong>寿星仅能看到本倒计时封存页；抵达零点后自动解封，并从第 2 页「Happy Birthday」直接开启。
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>寿星阳历生日（决定倒计时与零点定时邮件）</label>
+              <input type="date" id="inDate" class="nums" />
+            </div>
+            <div class="field">
+              <label>收礼人称呼（同步展示于倒计时与正文页）</label>
+              <input type="text" id="inTo" value="致 亲爱的林初夏" maxlength="24" />
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- STEP 03: 生日信息、拍立得照片与长信 -->
-      <div class="ctrl-card">
-        <div class="ctrl-kicker">STEP 03 · MEMORIES &amp; LETTER</div>
-        <div class="ctrl-title">填写生日信息、拍立得照片与生日长信</div>
-
-        <div class="row-2">
+      <!-- TAB 02: 第 2 页 Happy Birthday 标题渐现 -->
+      <div class="studio-page-pane" id="pane_02">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">PAGE 02 · PROLOGUE &amp; TITLE</div>
+          <div class="ctrl-title">第 2 页 · 标题样式、主标题与开篇寄语</div>
           <div class="field">
-            <label>寿星阳历生日（倒计时锁页与零点邮件）</label>
-            <input type="date" id="inDate" class="nums" />
+            <label>选择「Happy Birthday」标题样式（3 款任选）</label>
+            <div class="style-grid" id="titleStyleGrid"></div>
           </div>
-          <div class="field">
-            <label>寿星星座（12 星座直选）</label>
-            <select id="inZodiac"></select>
-          </div>
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label>寿星年龄（3D 数字蜡烛）</label>
-            <input type="number" id="inAge" value="24" min="1" max="99" class="nums" />
-          </div>
-          <div class="field">
-            <label>收礼人称呼</label>
-            <input type="text" id="inTo" value="致 亲爱的林初夏" maxlength="24" />
-          </div>
-        </div>
-        <div class="row-2">
           <div class="field">
             <label>主标题文字</label>
             <input type="text" id="inTitle" value="Happy Birthday" maxlength="26" />
           </div>
-          <div class="field">
-            <label>蜡烛样式</label>
-            <select id="inCandleMode">
-              <option value="number">香槟金立体数字年龄蜡烛</option>
-              <option value="classic">法式 5 支细长生日蜡烛</option>
-            </select>
+          <div class="field" style="margin-bottom:0;">
+            <label>开篇寄语（标题下方诗意副标题）</label>
+            <input type="text" id="inSubtitle" value="愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。" maxlength="48" />
           </div>
         </div>
-        <div class="field" style="margin-bottom:8px;">
-          <label>开篇寄语</label>
-          <input type="text" id="inSubtitle" value="愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。" maxlength="48" />
-        </div>
+      </div>
 
-        <div class="field" style="margin-top:6px;">
-          <label>
-            <span>拍立得回忆照片（支持 1~6 张，可填日期与背面文字）</span>
-            <button type="button" class="btn-soft" id="addPhotoBtn" style="padding:3px 10px;font-size:11px;">+ 添加回忆照片</button>
-          </label>
-          <div class="photo-list" id="photoEditorList"></div>
+      <!-- TAB 03: 第 3 页 复古相机拍立得 -->
+      <div class="studio-page-pane" id="pane_03">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">PAGE 03 · INSTANT POLAROID MEMORIES</div>
+          <div class="ctrl-title">第 3 页 · 复古拍立得回忆照片（1~6 张）</div>
+          <div class="field" style="margin-bottom:0;">
+            <label>
+              <span>支持上传 1~6 张合影，每张可自定义日期与翻面悄悄话</span>
+              <button type="button" class="btn-soft" id="addPhotoBtn" style="padding:4px 11px;font-size:11.5px;">+ 添加回忆照片</button>
+            </label>
+            <div class="photo-list" id="photoEditorList"></div>
+          </div>
         </div>
+      </div>
 
-        <div class="field">
-          <label>
-            <span>写给 TA 的生日长信（支持长文多段，最多 2000 字）</span>
-            <span id="letterLenHint" style="font-size:11px;color:var(--muted);">已写 148 字</span>
-          </label>
-          <textarea id="inBody" rows="6" maxlength="2000">一直想找一种安静又郑重的方式，把这一年里我们一起走过的晴天、深夜散步和每次忍不住笑出声的瞬间都妥帖收好。
+      <!-- TAB 04: 第 4 页 逐字手写生日长信 -->
+      <div class="studio-page-pane" id="pane_04">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">PAGE 04 · BIRTHDAY LETTER</div>
+          <div class="ctrl-title">第 4 页 · 逐字呈现的生日长信与落款</div>
+          <div class="field">
+            <label>
+              <span>写给 TA 的生日长信（支持多段长文，最多 2000 字）</span>
+              <span id="letterLenHint" style="font-size:11px;color:var(--muted);">已写 148 字</span>
+            </label>
+            <textarea id="inBody" rows="9" maxlength="2000">一直想找一种安静又郑重的方式，把这一年里我们一起走过的晴天、深夜散步和每次忍不住笑出声的瞬间都妥帖收好。
 
 新的一岁不必急着赶路，愿你永远保有一份松弛与明亮，被真诚偏爱，也永远忠于自己热爱的节奏。无论走到哪一站，回头看都有人在为你留一盏温暖的灯。
 
 生日快乐，愿所有温柔与好运都在今夜如期而至。</textarea>
-        </div>
-        <div class="field" style="margin-bottom:0;">
-          <label>长信落款签名</label>
-          <input type="text" id="inSign" value="— 永远偏爱你的好朋友" maxlength="24" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>长信落款签名</label>
+            <input type="text" id="inSign" value="— 永远偏爱你的好朋友" maxlength="24" />
+          </div>
         </div>
       </div>
 
-      <!-- STEP 03B: 独立语音留声页录制与动态播放条（与文字长信分开展示 · 第 5 页专属呈现 · 最长 2 分钟） -->
-      <div class="ctrl-card voice-studio-card" id="voiceStudioCard">
-        <div class="voice-studio-head">
-          <div>
-            <div class="ctrl-kicker" style="margin-bottom:2px;">STEP 03B · VOICE LETTER · 独立第 5 页</div>
-            <div class="ctrl-title" style="margin:0;">专属语音祝福录制与播放试听（与长信分开展示）</div>
-          </div>
-          <span id="voiceStatusHint" class="voice-pill-status nums">未录制 · 最长 2 分钟</span>
-        </div>
-
-        <div class="studio-voice-wave" id="studioVoiceWave" aria-hidden="true"></div>
-
-        <div class="studio-voice-player">
-          <button type="button" class="studio-play-circle" id="playVoicePreviewBtn" disabled title="试听已录制语音">▶</button>
-          <div class="studio-voice-track-col">
-            <div class="studio-voice-track-top">
-              <span id="studioVoiceLabel">语音播放试听条（录制或上传后点击播放）</span>
-              <span id="studioVoiceTime" class="nums">00:00 / 02:00</span>
+      <!-- TAB 05: 第 5 页 独立语音留声页 -->
+      <div class="studio-page-pane" id="pane_05">
+        <div class="ctrl-card voice-studio-card" id="voiceStudioCard">
+          <div class="voice-studio-head">
+            <div>
+              <div class="ctrl-kicker" style="margin-bottom:2px;">PAGE 05 · VOICE LETTER</div>
+              <div class="ctrl-title" style="margin:0;">第 5 页 · 专属语音祝福录制与试听</div>
             </div>
-            <div class="studio-voice-track" id="studioVoiceTrack">
-              <div class="studio-voice-fill" id="studioVoiceFill"></div>
+            <span id="voiceStatusHint" class="voice-pill-status nums">未录制 · 最长 2 分钟</span>
+          </div>
+
+          <div class="studio-voice-wave" id="studioVoiceWave" aria-hidden="true"></div>
+
+          <div class="studio-voice-player">
+            <button type="button" class="studio-play-circle" id="playVoicePreviewBtn" disabled title="试听已录制语音">▶</button>
+            <div class="studio-voice-track-col">
+              <div class="studio-voice-track-top">
+                <span id="studioVoiceLabel">语音播放试听条（录制或上传后点击播放）</span>
+                <span id="studioVoiceTime" class="nums">00:00 / 02:00</span>
+              </div>
+              <div class="studio-voice-track" id="studioVoiceTrack">
+                <div class="studio-voice-fill" id="studioVoiceFill"></div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="studio-voice-actions">
-          <button type="button" class="btn-dark" id="recVoiceBtn" style="padding:8px 16px;font-size:12.5px;">🎙 开始录制语音</button>
-          <label class="btn-soft" style="padding:8px 13px;font-size:12px;cursor:pointer;margin:0;display:inline-flex;align-items:center;">
-            上传短语音 (≤2分钟)
-            <input type="file" id="inVoiceFile" accept="audio/*" style="display:none;" />
-          </label>
-          <button type="button" class="btn-soft" id="previewVoicePageBtn" style="padding:8px 13px;font-size:12px;">👁 预览第 5 页</button>
-          <button type="button" class="btn-soft" id="clearVoiceBtn" style="display:none;padding:8px 12px;font-size:12px;color:#A53B46;">删除重录</button>
+          <div class="studio-voice-actions">
+            <button type="button" class="btn-dark" id="recVoiceBtn" style="padding:8px 16px;font-size:12.5px;">🎙 开始录制语音</button>
+            <label class="btn-soft" style="padding:8px 13px;font-size:12px;cursor:pointer;margin:0;display:inline-flex;align-items:center;">
+              上传短语音 (≤2分钟)
+              <input type="file" id="inVoiceFile" accept="audio/*" style="display:none;" />
+            </label>
+            <button type="button" class="btn-soft" id="previewVoicePageBtn" style="padding:8px 13px;font-size:12px;">👁 预览第 5 页</button>
+            <button type="button" class="btn-soft" id="clearVoiceBtn" style="display:none;padding:8px 12px;font-size:12px;color:#A53B46;">删除重录</button>
+          </div>
         </div>
       </div>
 
-      <!-- STEP 04: 心愿刮刮券、发送祝福话语、可编辑预览与一键生成 -->
-      <div class="ctrl-card order-box">
-        <div class="price-head">
-          <div>
-            <div class="ctrl-kicker" style="margin-bottom:2px;">STEP 04 · VOUCHER &amp; SEND</div>
-            <div class="ctrl-title" style="margin:0;">心愿刮刮券、发送话语与生成</div>
+      <!-- TAB 06: 第 6 页 诚心求签 -->
+      <div class="studio-page-pane" id="pane_06">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">PAGE 06 · NEW YEAR FORTUNE</div>
+          <div class="ctrl-title">第 6 页 · 诚心摇签 · 求取新岁一签</div>
+          <div class="pane-info-banner">
+            本页为寿星准备了<strong>内置高定摇签互动仪式</strong>：轻点签筒即可摇出真实竹签落地声效，随机抽取专属新岁上上签祝福语。<br/><br/>
+            签筒风格已自动随当前配色极简联动（暗调配紫檀描金签筒 · 浅调配象牙釉瓷签筒），<strong>无需额外填写内容</strong>。
           </div>
-        </div>
-
-        <div class="field">
-          <label>心愿刮刮券惊喜文案</label>
-          <input type="text" id="inVoucher" value="凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！" maxlength="68" />
-        </div>
-
-        <div class="field">
-          <label>发送方式</label>
-          <select id="inDeliveryMode">
-            <option value="manual">手动发送（生成后附上你的祝福话语 + 专属短链，一键复制发给 TA）</option>
-            <option value="midnight_email">生日当天 00:00 自动发至 TA 的邮箱（可提前预览并直接编辑邮件内容）</option>
-          </select>
-        </div>
-
-        <!-- Custom Sending / Email Greeting + 3 Assisted Quick-Fill Chips -->
-        <div class="field">
-          <label>
-            <span>发送祝福话语（随短链或零点邮件一起发给 TA）</span>
-          </label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;" id="assistNoteChips"></div>
-          <textarea id="inSendNote" rows="2" maxlength="160" placeholder="写一句发给 TA 的开场祝福，或点击上方快捷辅助文案…">林初夏，生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，记得在安静的时候点开看看～</textarea>
-        </div>
-
-        <div class="field" id="emailFieldWrap" style="display:none;">
-          <label>寿星接收邮箱（阳历生日 00:00 准时投递 · 每单限发 1 次）</label>
-          <input type="email" id="inEmail" placeholder="请输入收礼人 QQ 邮箱或常用邮箱，如 123456@qq.com" />
-          <div id="emailTestHint" style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;">
-            支持 QQ 邮箱 / 163 / Gmail / 苹果邮箱；7 天内可随时修改贺卡文字照片，原短链同步更新。
-          </div>
-        </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button type="button" class="btn-soft" id="previewEmailBtn" style="flex:1;border-radius:10px;padding:9px 12px;font-size:12px;">👁 预览并编辑发送 / 邮件画面</button>
-          <button type="button" class="btn-dark" id="sendTestEmailBtn" style="display:none;border-radius:10px;padding:9px 12px;font-size:12px;">✉ 主理人测试发信</button>
-        </div>
-
-        <button type="button" class="btn-black-main" id="sealBtn">
-          ✦ 立即生成专属生日长卷
-        </button>
-        <div id="codeQuotaNote" style="display:none;font-size:11px;color:var(--muted);margin-top:8px;text-align:center;"></div>
-        <div id="newDraftRow" style="display:none;margin-top:6px;text-align:center;">
-          <button type="button" id="resetNewDraftBtn" style="border:none;background:none;color:var(--muted);font-size:11px;text-decoration:underline;cursor:pointer;">↻ 不覆盖当前短链，另起一份全新作品</button>
+          <button type="button" class="btn-dark" id="tryFortunePreviewBtn" style="padding:9px 16px;font-size:12.5px;">🎋 去预览页摇签试玩</button>
         </div>
       </div>
 
-      <!-- STEP 05: 用户许愿新品 & 建议箱 -->
-      <div class="ctrl-card" id="suggestCard">
-        <div class="ctrl-kicker">WISHLIST &amp; FEEDBACK · 新品许愿与优化建议</div>
-        <div class="ctrl-title">想要新款式、新配色或任何想法？告诉我们</div>
-        <div class="chip-row" id="sugCatRow">
-          <button type="button" class="chip active" data-scat="想新增蛋糕款">🎂 想新增蛋糕款</button>
-          <button type="button" class="chip" data-scat="想要新背景配色">🎨 想要新背景配色</button>
-          <button type="button" class="chip" data-scat="交互与音乐建议">🎵 交互与音乐建议</button>
-          <button type="button" class="chip" data-scat="1v1私人定制">✨ 1v1私人定制</button>
-        </div>
-        <div class="field">
-          <textarea id="inSugText" rows="2" maxlength="240" placeholder="例如：希望增加一款「开心果巴斯克」或某种新海报样式～"></textarea>
-        </div>
-        <div class="row-2" style="align-items:center;">
-          <div class="field" style="margin:0;">
-            <input type="text" id="inSugContact" maxlength="50" placeholder="选填：昵称 / 联系方式" />
+      <!-- TAB 07: 第 7 页 50 款真实 3D 蛋糕与蜡烛 -->
+      <div class="studio-page-pane" id="pane_07">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">PAGE 07 · 50 REAL 3D CAKES &amp; CANDLES</div>
+          <div class="ctrl-title">第 7 页 · 挑选 3D 生日蛋糕与蜡烛样式</div>
+          <div class="row-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label>寿星年龄（3D 数字蜡烛）</label>
+              <input type="number" id="inAge" value="24" min="1" max="99" class="nums" />
+            </div>
+            <div class="field">
+              <label>蜡烛样式</label>
+              <select id="inCandleMode">
+                <option value="number">香槟金立体数字年龄蜡烛</option>
+                <option value="classic">法式 5 支细长生日蜡烛</option>
+              </select>
+            </div>
           </div>
-          <button type="button" class="btn-dark" id="submitSugBtn" style="border-radius:10px;padding:10px 14px;">提交建议 / 许愿</button>
+          <div class="chip-row" id="catRow"></div>
+          <input type="text" class="search-box" id="cakeSearch" placeholder="搜索口味，如：黑森林、草莓、桂花酒酿、榴莲、玫瑰、焦糖..." />
+          <div class="cake-grid" id="cakeGrid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 08: 第 8 页 心愿刮刮券 -->
+      <div class="studio-page-pane" id="pane_08">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">PAGE 08 · FOIL SCRATCH VOUCHER</div>
+          <div class="ctrl-title">第 8 页 · 指尖鎏金心愿刮刮券</div>
+          <div class="pane-info-banner">
+            寿星吹灭 3D 生日蜡烛后，进入本页即可用指尖刮开金箔涂层，获得你为 TA 准备的专属心愿兑现券。
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>心愿刮刮券惊喜文案</label>
+            <textarea id="inVoucher" rows="3" maxlength="68">凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 09: 第 9 页 专属纪念电影票根 -->
+      <div class="studio-page-pane" id="pane_09">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">PAGE 09 · COLLECTIBLE MOVIE TICKET</div>
+          <div class="ctrl-title">第 9 页 · 专属纪念电影票根</div>
+          <div class="pane-info-banner">
+            本页自动汇聚正面高清 3D 蛋糕、寿星星座、年龄与<strong>每次唯一独立编码条形码</strong>，寿星可一键保存高清纪念票根珍藏。
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>寿星星座（12 星座直选，展示在电影票根上）</label>
+            <select id="inZodiac"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB SEND: 封存、定时发信与一键生成 -->
+      <div class="studio-page-pane" id="pane_send">
+        <div class="ctrl-card order-box">
+          <div class="price-head">
+            <div>
+              <div class="ctrl-kicker" style="margin-bottom:2px;">FINAL STEP · SEAL &amp; DELIVERY</div>
+              <div class="ctrl-title" style="margin:0;">发送祝福话语、零点邮箱与一键生成</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>发送方式</label>
+            <select id="inDeliveryMode">
+              <option value="manual">手动发送（生成后附上你的祝福话语 + 专属短链，一键复制发给 TA）</option>
+              <option value="midnight_email">生日当天 00:00 自动发至 TA 的邮箱（可提前预览并直接编辑邮件内容）</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>
+              <span>发送祝福话语（随短链或零点邮件一起发给 TA）</span>
+            </label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;" id="assistNoteChips"></div>
+            <textarea id="inSendNote" rows="2" maxlength="160" placeholder="写一句发给 TA 的开场祝福，或点击上方快捷辅助文案…">林初夏，生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，记得在安静的时候点开看看～</textarea>
+          </div>
+
+          <div class="field" id="emailFieldWrap" style="display:none;">
+            <label>寿星接收邮箱（阳历生日 00:00 准时投递 · 每单限发 1 次）</label>
+            <input type="email" id="inEmail" placeholder="请输入收礼人 QQ 邮箱或常用邮箱，如 123456@qq.com" />
+            <div id="emailTestHint" style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;">
+              支持 QQ 邮箱 / 163 / Gmail / 苹果邮箱；7 天内可随时修改贺卡文字照片，原短链同步更新。
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn-soft" id="previewEmailBtn" style="flex:1;border-radius:10px;padding:9px 12px;font-size:12px;">👁 预览并编辑发送 / 邮件画面</button>
+            <button type="button" class="btn-dark" id="sendTestEmailBtn" style="display:none;border-radius:10px;padding:9px 12px;font-size:12px;">✉ 主理人测试发信</button>
+          </div>
+
+          <button type="button" class="btn-black-main" id="sealBtn">
+            ✦ 立即生成专属生日长卷
+          </button>
+          <div id="codeQuotaNote" style="display:none;font-size:11px;color:var(--muted);margin-top:8px;text-align:center;"></div>
+          <div id="newDraftRow" style="display:none;margin-top:6px;text-align:center;">
+            <button type="button" id="resetNewDraftBtn" style="border:none;background:none;color:var(--muted);font-size:11px;text-decoration:underline;cursor:pointer;">↻ 不覆盖当前短链，另起一份全新作品</button>
+          </div>
+
+          <!-- 新品许愿与建议箱（精致折叠，不占高度） -->
+          <details class="wishlist-fold" id="suggestCard">
+            <summary>
+              <span>✨ 想要新蛋糕款式、新配色或 1v1 定制？点此许愿 / 提建议</span>
+              <span style="font-size:11px;">展开 ▾</span>
+            </summary>
+            <div class="chip-row" id="sugCatRow">
+              <button type="button" class="chip active" data-scat="想新增蛋糕款">🎂 想新增蛋糕款</button>
+              <button type="button" class="chip" data-scat="想要新背景配色">🎨 想要新背景配色</button>
+              <button type="button" class="chip" data-scat="交互与音乐建议">🎵 交互与音乐建议</button>
+              <button type="button" class="chip" data-scat="1v1私人定制">✨ 1v1私人定制</button>
+            </div>
+            <div class="field">
+              <textarea id="inSugText" rows="2" maxlength="240" placeholder="例如：希望增加一款「开心果巴斯克」或某种新配色～"></textarea>
+            </div>
+            <div class="row-2" style="align-items:center;">
+              <div class="field" style="margin:0;">
+                <input type="text" id="inSugContact" maxlength="50" placeholder="选填：昵称 / 联系方式" />
+              </div>
+              <button type="button" class="btn-dark" id="submitSugBtn" style="border-radius:10px;padding:10px 14px;">提交建议 / 许愿</button>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- 底部紧凑翻页控制条（上一页 / 下一页 / 一键去封存发送） -->
+      <div class="studio-pager-bar">
+        <div class="pager-meta" id="pagerIndicator">第 <strong>1 / 11</strong> 项 · 🎨 配色与音乐</div>
+        <div class="pager-btns">
+          <button type="button" class="btn-soft" id="prevTabBtn" style="padding:7px 13px;font-size:12px;">← 上一页</button>
+          <button type="button" class="btn-soft" id="nextTabBtn" style="padding:7px 13px;font-size:12px;">下一页 →</button>
+          <button type="button" class="btn-dark" id="quickGoSendBtn" style="padding:7px 14px;font-size:12px;">✦ 去封存发送</button>
         </div>
       </div>
     </aside>
@@ -992,22 +1320,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=142';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=142';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=142';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=143';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=143';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=143';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile
-    } from './js/cardAuth.js?v=142';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=142';
+    } from './js/cardAuth.js?v=143';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=143';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=142';
+    } from './js/feedbackStore.js?v=143';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1081,15 +1409,141 @@
       if (e.data && e.data.type === 'V10_READY') { frameReady = true; pushPreview(true); }
     });
 
-    // Page jump bar (1..8)
+    // ---- Dynamic Studio Theme Adaptation (Harmonizes Right Editor & Topbar with ALL 9 Card Themes!) ----
+    function applyStudioTheme(themeKey) {
+      const t = SCROLL_THEMES[themeKey] || SCROLL_THEMES.obsidian;
+      const r = document.documentElement.style;
+      document.body.classList.toggle('studio-dark', Boolean(t.isDark));
+      if (t.isDark) {
+        r.setProperty('--bg', t.bgBottom);
+        r.setProperty('--card', t.bgTop);
+        r.setProperty('--soft', 'rgba(255, 248, 236, 0.055)');
+        r.setProperty('--input-bg', 'rgba(255, 250, 242, 0.06)');
+        r.setProperty('--ink', t.text);
+        r.setProperty('--muted', t.muted);
+        r.setProperty('--gold', t.accent);
+        r.setProperty('--gold-d', t.accent);
+        r.setProperty('--line', 'rgba(255, 245, 225, 0.12)');
+        r.setProperty('--line-s', t.surfaceBorder);
+        r.setProperty('--accent-soft', t.accentSoft);
+        r.setProperty('--btn-active-bg', t.accent);
+        r.setProperty('--btn-active-txt', '#171310');
+        r.setProperty('--topbar-bg', 'rgba(18, 15, 13, 0.90)');
+        r.setProperty('--shadow', '0 16px 42px rgba(0, 0, 0, 0.36)');
+      } else {
+        r.setProperty('--bg', t.bgBottom);
+        r.setProperty('--card', '#FFFFFF');
+        r.setProperty('--soft', t.bgTop);
+        r.setProperty('--input-bg', t.bgTop);
+        r.setProperty('--ink', t.text);
+        r.setProperty('--muted', t.muted);
+        r.setProperty('--gold', t.accent);
+        r.setProperty('--gold-d', t.accent);
+        r.setProperty('--line', t.surfaceBorder);
+        r.setProperty('--line-s', t.surfaceBorder);
+        r.setProperty('--accent-soft', t.accentSoft);
+        r.setProperty('--btn-active-bg', t.btnBg);
+        r.setProperty('--btn-active-txt', t.btnText);
+        r.setProperty('--topbar-bg', t.bgTop);
+        // STRICT ZERO SHADOWS on ALL light themes!
+        r.setProperty('--shadow', 'none');
+      }
+      const badge = document.getElementById('studioThemeBadge');
+      if (badge) badge.textContent = `当前配色：${t.name}`;
+    }
+
+    // ---- Bi-Directional Page-Tab Studio Controller + Mobile Dual-View Switcher ----
+    const TAB_META = [
+      { key: '00', label: '🎨 配色与音乐', page: 0 },
+      { key: '01', label: '01 零点锁页', page: 1 },
+      { key: '02', label: '02 标题渐现', page: 2 },
+      { key: '03', label: '03 拍立得', page: 3 },
+      { key: '04', label: '04 文字长信', page: 4 },
+      { key: '05', label: '05 语音留声', page: 5 },
+      { key: '06', label: '06 诚心求签', page: 6 },
+      { key: '07', label: '07 3D 蛋糕', page: 7 },
+      { key: '08', label: '08 刮刮券', page: 8 },
+      { key: '09', label: '09 电影票根', page: 9 },
+      { key: 'send', label: '✦ 封存发送', page: 0 }
+    ];
+    let activeTabKey = '00';
+    const studioTabs = [...document.querySelectorAll('#studioTabBar .studio-tab')];
+    const studioPanes = [...document.querySelectorAll('.studio-page-pane')];
     const jumpBtns = [...document.querySelectorAll('#jumpBar .jump-btn')];
+    const mviewBtns = [...document.querySelectorAll('#mobileModeBar .mview-btn')];
+
+    function setMobileView(mode) {
+      const m = mode === 'preview' ? 'preview' : 'edit';
+      document.body.setAttribute('data-mview', m);
+      mviewBtns.forEach(b => b.classList.toggle('active', b.dataset.mview === m));
+      if (m === 'preview') {
+        const meta = TAB_META.find(x => x.key === activeTabKey);
+        if (meta && meta.page >= 1) {
+          frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: meta.page }, '*');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+    mviewBtns.forEach(btn => btn.addEventListener('click', () => setMobileView(btn.dataset.mview)));
+
+    function switchEditorTab(tabKey, { syncPreview = true, scrollTabIntoView = true } = {}) {
+      const idx = TAB_META.findIndex(x => x.key === tabKey);
+      if (idx === -1) return;
+      activeTabKey = tabKey;
+      const meta = TAB_META[idx];
+
+      studioTabs.forEach(b => {
+        const isAct = b.dataset.tab === tabKey;
+        b.classList.toggle('active', isAct);
+        if (isAct && scrollTabIntoView && window.innerWidth <= 819) {
+          try { b.scrollIntoView({ inline: 'center', behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+        }
+      });
+      studioPanes.forEach(p => p.classList.toggle('active', p.id === `pane_${tabKey}`));
+
+      const indicator = document.getElementById('pagerIndicator');
+      if (indicator) indicator.innerHTML = `第 <strong>${idx + 1} / ${TAB_META.length}</strong> 项 · ${meta.label}`;
+      const prevBtn = document.getElementById('prevTabBtn');
+      const nextBtn = document.getElementById('nextTabBtn');
+      const goSendBtn = document.getElementById('quickGoSendBtn');
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === TAB_META.length - 1;
+      if (goSendBtn) goSendBtn.style.display = tabKey === 'send' ? 'none' : 'inline-block';
+
+      if (meta.page >= 1) {
+        jumpBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.p) === meta.page));
+        if (syncPreview) {
+          frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: meta.page }, '*');
+        }
+      }
+    }
+
+    studioTabs.forEach(btn => {
+      btn.addEventListener('click', () => switchEditorTab(btn.dataset.tab));
+    });
     jumpBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         const p = Number(btn.dataset.p);
-        jumpBtns.forEach(b => b.classList.toggle('active', b === btn));
-        frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: p }, '*');
+        const tabKey = String(p).padStart(2, '0');
+        switchEditorTab(tabKey, { syncPreview: true, scrollTabIntoView: true });
       });
     });
+    document.getElementById('prevTabBtn').addEventListener('click', () => {
+      const idx = TAB_META.findIndex(x => x.key === activeTabKey);
+      if (idx > 0) switchEditorTab(TAB_META[idx - 1].key);
+    });
+    document.getElementById('nextTabBtn').addEventListener('click', () => {
+      const idx = TAB_META.findIndex(x => x.key === activeTabKey);
+      if (idx < TAB_META.length - 1) switchEditorTab(TAB_META[idx + 1].key);
+    });
+    document.getElementById('quickGoSendBtn').addEventListener('click', () => switchEditorTab('send'));
+    document.getElementById('tryFortunePreviewBtn').addEventListener('click', () => {
+      frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 6 }, '*');
+      jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '6'));
+      if (window.innerWidth <= 819) setMobileView('preview');
+      showToast('已切至第 6 页「诚心求签」，轻点签筒即可摇签试玩');
+    });
+    switchEditorTab('00', { syncPreview: false, scrollTabIntoView: false });
 
     // ---- Admin Mode (Strictly ?admin=1 only!) ----
     const urlParams = new URLSearchParams(location.search);
@@ -1265,12 +1719,14 @@
       document.querySelectorAll('.theme-swatch').forEach(btn => {
         btn.addEventListener('click', () => {
           state.cardTheme = btn.dataset.theme;
+          applyStudioTheme(state.cardTheme);
           renderThemeSwatches();
           pushPreview(true);
           showToast(`已切换为「${SCROLL_THEMES[state.cardTheme].name}」`);
         });
       });
     }
+    applyStudioTheme(state.cardTheme);
     renderThemeSwatches();
 
     function renderTitleStyles() {
@@ -1596,7 +2052,8 @@
     document.getElementById('previewVoicePageBtn').addEventListener('click', () => {
       frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 5 }, '*');
       jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '5'));
-      showToast('已跳转至左侧独立第 5 页「语音留声」');
+      if (window.innerWidth <= 819) setMobileView('preview');
+      showToast('已跳转至第 5 页「语音留声」');
     });
 
     const voiceRec = createVoiceRecorder({
@@ -1956,6 +2413,7 @@
         hintEl.textContent = '本订单定时邮件已设定（每单限发 1 次）；7 天内仍可自由修改文字、照片、语音与蛋糕内容，原短链实时同步。';
         hintEl.style.color = '#1E4435';
       }
+      applyStudioTheme(state.cardTheme);
       renderAssistNoteChips();
       renderThemeSwatches();
       renderTitleStyles();

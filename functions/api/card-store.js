@@ -419,6 +419,7 @@ async function upsertOrderIndex(store, entry) {
       updatedTime: entry.timeStr,
       updatedAt: entry.nowTs,
       edits: Number.isFinite(entry.editCount) ? Number(entry.editCount) : (prev ? ((Number(prev.edits) || 0) + (entry.updatedInPlace ? 1 : 0)) : 0),
+      maxEdits: Math.max(1, Number(entry.maxEdits || prev?.maxEdits || MAX_ORDER_EDITS)),
       toLine: String(entry.toLine || '').slice(0, 24),
       birthdayDate: String(entry.birthdayDate || '').slice(0, 16),
       cakeId: String(entry.cakeId || '').slice(0, 32),
@@ -698,10 +699,15 @@ export async function onRequestGet(context) {
       if (!access.ok) return jsonResp({ ok: false, revoked: Boolean(access.revoked), reason: access.reason }, access.status);
       const boundRaw = await store.get(`xhs_order:${access.orderId}`);
       if (!boundRaw) {
+        const resetAtRaw = await store.get(`order_reset_at:${access.orderId}`);
         return jsonResp({
           ok: true,
           exists: false,
           orderId: access.orderId,
+          resetAt: Number(resetAtRaw || 0),
+          editCount: 0,
+          maxEdits: MAX_ORDER_EDITS,
+          editsRemaining: MAX_ORDER_EDITS,
           editExpired: false,
           emailLocked: false
         }, 200, { 'Cache-Control': 'no-store' });
@@ -710,13 +716,15 @@ export async function onRequestGet(context) {
       try { meta = JSON.parse(boundRaw); } catch {}
       const rawCard = meta?.shortId ? await store.get(`card:${meta.shortId}`) : null;
       if (!rawCard) {
-        return jsonResp({ ok: true, exists: false, orderId: access.orderId, editExpired: false, emailLocked: false }, 200, { 'Cache-Control': 'no-store' });
+        const resetAtRaw = await store.get(`order_reset_at:${access.orderId}`);
+        return jsonResp({ ok: true, exists: false, orderId: access.orderId, resetAt: Number(resetAtRaw || 0), editCount: 0, maxEdits: MAX_ORDER_EDITS, editsRemaining: MAX_ORDER_EDITS, editExpired: false, emailLocked: false }, 200, { 'Cache-Control': 'no-store' });
       }
       const createdAt = Number(meta.createdAt || Date.now());
       const updatedAt = Number(meta.updatedAt || createdAt);
       const parsedCard = JSON.parse(rawCard);
       const exp = await resolveOrderEmailExpiry(store, access.orderId, meta, parsedCard);
       const editCount = Math.max(0, Number(meta.editCount || 0));
+      const orderMaxEdits = Math.max(1, Number(meta.maxEdits || MAX_ORDER_EDITS));
       return jsonResp({
         ok: true,
         exists: true,
@@ -726,8 +734,8 @@ export async function onRequestGet(context) {
         updatedAt,
         editExpired: false,
         editCount,
-        maxEdits: MAX_ORDER_EDITS,
-        editsRemaining: Math.max(0, MAX_ORDER_EDITS - editCount),
+        maxEdits: orderMaxEdits,
+        editsRemaining: Math.max(0, orderMaxEdits - editCount),
         emailLocked: exp.emailLocked,
         payload: parsedCard
       }, 200, { 'Cache-Control': 'no-store' });
@@ -847,6 +855,7 @@ export async function onRequestPost(context) {
     let updatedInPlace = false;
     let cardCreatedAt = serverNow;
     let prevEditCount = 0;
+    let orderMaxEdits = MAX_ORDER_EDITS;
     const cleanEditTok = String(editToken || '').trim().slice(0, 48);
 
     if (activeOrderId) {
@@ -858,6 +867,7 @@ export async function onRequestPost(context) {
             shortId = parsed.shortId;
             updatedInPlace = true;
             prevEditCount = Math.max(0, Number(parsed.editCount || 0));
+            if (Number(parsed.maxEdits) > 0) orderMaxEdits = Number(parsed.maxEdits);
             if (Number(parsed.createdAt) > 0) cardCreatedAt = Number(parsed.createdAt);
           }
         } catch {}
@@ -898,15 +908,15 @@ export async function onRequestPost(context) {
     // Strict 5-edit cap per order/card (initial generation = 0 edits, up to 5 subsequent content saves;
     // sendMetaOnly updates ONLY send-card text fields t/to/sn/sb/s and does NOT consume edit quota!)
     const isSendMetaPatch = Boolean(sendMetaOnly && updatedInPlace && shortId);
-    if (updatedInPlace && !isSendMetaPatch && prevEditCount >= MAX_ORDER_EDITS) {
+    if (updatedInPlace && !isSendMetaPatch && prevEditCount >= orderMaxEdits) {
       return jsonResp({
         ok: false,
         editLimitReached: true,
         shortId,
         editCount: prevEditCount,
-        maxEdits: MAX_ORDER_EDITS,
+        maxEdits: orderMaxEdits,
         editsRemaining: 0,
-        reason: `已达 ${MAX_ORDER_EDITS} 次修改上限，内容已定稿（成品链接永久有效）`
+        reason: `已达 ${orderMaxEdits} 次修改上限，内容已定稿（成品链接永久有效）`
       }, 403);
     }
     const nextEditCount = updatedInPlace ? (isSendMetaPatch ? prevEditCount : (prevEditCount + 1)) : 0;
@@ -969,6 +979,7 @@ export async function onRequestPost(context) {
         createdAt: cardCreatedAt,
         updatedAt: serverNow,
         editCount: nextEditCount,
+        maxEdits: orderMaxEdits,
         birthdayDate: payload.dt || prevMeta?.birthdayDate || '',
         emailSent: Boolean(prevMeta?.emailSent),
         emailSentAt: Number(prevMeta?.emailSentAt || 0),
@@ -1164,6 +1175,7 @@ export async function onRequestPost(context) {
         nowTs: serverNow,
         updatedInPlace,
         editCount: nextEditCount,
+        maxEdits: orderMaxEdits,
         toLine: payload.to,
         birthdayDate: payload.dt || '',
         cakeId: payload.k || '',
@@ -1193,8 +1205,8 @@ export async function onRequestPost(context) {
       updatedInPlace,
       createdAt: cardCreatedAt,
       editCount: nextEditCount,
-      maxEdits: MAX_ORDER_EDITS,
-      editsRemaining: Math.max(0, MAX_ORDER_EDITS - nextEditCount),
+      maxEdits: orderMaxEdits,
+      editsRemaining: Math.max(0, orderMaxEdits - nextEditCount),
       editDeadline,
       editRemainingMs,
       emailScheduled,

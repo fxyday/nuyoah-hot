@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '166';
+      var VER = '167';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -376,12 +376,34 @@
       </div>
     </div>
 
+    <!-- Admin Modal: Adjust / Reset Edit Quota for Any Order -->
+    <div id="adjustEditsModal" style="display:none;position:fixed;inset:0;z-index:96;background:rgba(16,13,10,0.68);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:18px;">
+      <div style="width:100%;max-width:420px;background:#FFFDF9;border:1px solid #DFCCA8;border-radius:20px;padding:24px 22px;color:#241E18;">
+        <div style="font-size:10.5px;letter-spacing:1.8px;color:#9E7840;font-weight:700;margin-bottom:4px;">ADMIN · 调整订单修改次数</div>
+        <h3 style="font-size:17px;font-weight:700;margin-bottom:10px;">重置或增加修改次数</h3>
+        <div id="adjustEditsMeta" style="font-size:12px;color:#6E6254;background:#FAF6EE;border:1px solid #EAE0CE;border-radius:10px;padding:9px 11px;margin-bottom:14px;line-height:1.65;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <button type="button" class="btn-black" id="adjResetZeroBtn" style="padding:9px 10px;font-size:12px;">↺ 重置为已改 0 次</button>
+          <button type="button" class="btn-soft" id="adjAdd3Btn" style="padding:9px 10px;font-size:12px;">➕ 额度 +3 次</button>
+          <button type="button" class="btn-soft" id="adjAdd5Btn" style="padding:9px 10px;font-size:12px;">➕ 额度 +5 次</button>
+          <button type="button" class="btn-soft" id="adjAdd10Btn" style="padding:9px 10px;font-size:12px;">➕ 额度 +10 次</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;">
+          <input type="number" id="adjCustomDelta" min="1" max="50" value="2" style="width:90px;padding:8px 10px;border:1.5px solid #D9C49B;border-radius:9px;font-size:13px;background:#FFF;" />
+          <button type="button" class="btn-soft" id="adjCustomAddBtn" style="flex:1;padding:8px 12px;font-size:12px;">确认增加自定义次数</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="btn-soft" id="closeAdjustEditsBtn" style="padding:7px 16px;font-size:12px;">关闭</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Zero-Permission Per-Device Short-Link Tracker + Hardware Fingerprint & IP Correlation -->
     <section class="panel">
       <div class="panel-head">
         <div>
           <div class="panel-title">单设备 / 疑似同人多开短链追踪（设备码 + 硬件指纹 + 脱敏网络归集）</div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">免授权自动记录每台设备的 GPU/屏幕指纹、脱敏出口网络与每条短链的 7 天修改期状态；若同网或同硬件换浏览器多开，自动标出关联预警。</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">免授权自动记录每台设备的 GPU/屏幕指纹、脱敏出口网络与每条短链；若同网或同硬件换浏览器多开，自动标出关联预警。</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <input type="text" id="devSearch" placeholder="搜索设备号 / 指纹 / 网络码 / 短链..." style="padding:6px 11px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;" />
@@ -394,7 +416,7 @@
             <tr>
               <th style="width:230px;">设备标识 / 硬件指纹 / 关联预警</th>
               <th style="width:74px;">短链数</th>
-              <th>该设备生成与修改的全部短链（含 7 天修改期状态）</th>
+              <th>该设备生成与修改的全部短链</th>
               <th style="width:92px;">最近活跃</th>
             </tr>
           </thead>
@@ -407,9 +429,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=166';
-    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=166';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=166';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=167';
+    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=167';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=167';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -771,10 +793,11 @@
         return '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#ECE7DF;color:#6E6358;font-size:10px;font-weight:700;">已禁登录</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">成品永久可看</div>';
       }
       const editsNum = Math.max(0, Number(o.edits) || 0);
-      if (editsNum >= 5) {
-        return '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#FFF4E0;color:#9A6520;font-size:10px;font-weight:700;">已满5次定稿</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">成品永久可看</div>';
+      const maxE = Math.max(1, Number(o.maxEdits) || 5);
+      if (editsNum >= maxE) {
+        return `<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#FFF4E0;color:#9A6520;font-size:10px;font-weight:700;">已满${maxE}次定稿</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">成品永久可看</div>`;
       }
-      return `<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#E8F4EE;color:#1E6B4B;font-size:10px;font-weight:700;">正常生效</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">还可改 ${5 - editsNum} 次</div>`;
+      return `<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#E8F4EE;color:#1E6B4B;font-size:10px;font-weight:700;">正常生效</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">还可改 ${maxE - editsNum} 次</div>`;
     }
 
     function fmtSevenDayBadge() {
@@ -929,18 +952,18 @@
           o.hasCustomMusic ? '自传歌' : ''
         ].filter(Boolean).join('·');
         const editsNum = Number(o.edits) || 0;
-        const editPill = `<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:99px;background:${editsNum >= 5 ? '#FCEBEE' : '#FAF6EE'};border:1px solid ${editsNum >= 5 ? '#E5B0B6' : '#DFCCA8'};color:${editsNum >= 5 ? '#B23A48' : '#7E5B29'};font-size:10px;font-weight:700;">已改 ${editsNum}/5 次</span>`;
+        const maxE = Math.max(1, Number(o.maxEdits) || 5);
+        const editPill = `<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:99px;background:${editsNum >= maxE ? '#FCEBEE' : '#FAF6EE'};border:1px solid ${editsNum >= maxE ? '#E5B0B6' : '#DFCCA8'};color:${editsNum >= maxE ? '#B23A48' : '#7E5B29'};font-size:10px;font-weight:700;">已改 ${editsNum}/${maxE} 次</span>`;
         const bdayLine = o.birthdayDate ? ` · 🎂 ${o.birthdayDate}` : '';
         const timeInfo = `<div class="nums">${o.createdDate || ''} <span style="color:var(--muted);font-size:10px;">${o.createdTime || ''}</span></div>${o.updatedDate ? `<div style="font-size:10px;color:var(--muted);">更 ${o.updatedDate.slice(5)} ${o.updatedTime || ''}</div>` : ''}`;
         const editEmailBtn = o.deliveryMode === 'midnight_email'
           ? `<button type="button" class="btn-soft ord-email-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-em="${String(displayEmail).replace(/"/g, '&quot;')}" data-bday="${String(o.birthdayDate || '').replace(/"/g, '&quot;')}" style="padding:3px 7px;font-size:10.5px;color:#171412;margin:0 3px 3px 0;">✉ 改邮箱</button>`
           : '';
+        const adjustBtn = `<button type="button" class="btn-soft ord-adj-btn" data-oid="${o.orderId}" data-ed="${editsNum}" data-max="${maxE}" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;margin:0 3px 3px 0;" title="重置或增加该订单的修改次数">✏️ 调次数</button>`;
+        const reactivateBtn = `<button type="button" class="btn-soft ord-react-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" style="padding:3px 7px;font-size:10.5px;color:#24598A;margin:0 3px 3px 0;" title="解绑旧短链并重置为空白新订单（适合测试复用）">♻️ 重新激活</button>`;
         const lockLoginBtn = isLoginLocked
           ? `<button type="button" class="btn-soft ord-lock-btn" data-oid="${o.orderId}" data-lock="0" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;margin:0 3px 3px 0;">🔓 启登</button>`
           : `<button type="button" class="btn-soft ord-lock-btn" data-oid="${o.orderId}" data-lock="1" style="padding:3px 7px;font-size:10.5px;color:#7E5B29;margin:0 3px 3px 0;">🔒 禁登</button>`;
-        const extendBtn = editsNum >= 5
-          ? `<button type="button" class="btn-soft ord-ext-btn" data-oid="${o.orderId}" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;margin:0 3px 3px 0;" title="售后补给 2 次修改机会">➕ 补2次</button>`
-          : '';
         const opBtn = isRev
           ? `<button type="button" class="btn-soft ord-rev-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-rev="0" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;">✓ 恢复</button>`
           : `<button type="button" class="btn-soft ord-rev-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-rev="1" style="padding:3px 7px;font-size:10.5px;color:#B23A48;">🚫 作废</button>`;
@@ -952,9 +975,78 @@
             <td><div><a href="./card.html?c=${encodeURIComponent(o.shortId)}" target="_blank" style="color:var(--gold);font-family:monospace;font-weight:700;">${o.shortId}</a>${editPill}</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">${extras || '—'}</div></td>
             <td>${mailTxt}</td>
             <td style="font-size:10.5px;color:var(--muted);">${devTxt || '—'}</td>
-            <td><div style="display:flex;flex-wrap:wrap;gap:2px;">${editEmailBtn}${lockLoginBtn}${extendBtn}${opBtn}</div></td>
+            <td><div style="display:flex;flex-wrap:wrap;gap:2px;">${adjustBtn}${reactivateBtn}${editEmailBtn}${lockLoginBtn}${opBtn}</div></td>
           </tr>`;
       }).join('');
+
+      let activeAdjTarget = null;
+      const openAdjModal = (oid, ed, maxE) => {
+        activeAdjTarget = { orderId: oid, edits: ed, maxEdits: maxE };
+        document.getElementById('adjustEditsMeta').innerHTML = `
+          <div><strong>订单号：</strong><span style="font-family:monospace;">${oid}</span></div>
+          <div><strong>当前修改次数：</strong>已改 <strong>${ed}</strong> / 上限 <strong>${maxE}</strong> 次（还可改 ${Math.max(0, maxE - ed)} 次）</div>
+        `;
+        document.getElementById('adjustEditsModal').style.display = 'flex';
+      };
+      const runAdjustEdits = async (mode, delta = 0) => {
+        if (!activeAdjTarget) return;
+        const oid = activeAdjTarget.orderId;
+        try {
+          const r = await fetch('/api/analytics', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+            body: JSON.stringify({ action: 'set_order_edits', orderId: oid, mode, delta })
+          });
+          const d = await r.json();
+          if (d?.ok) {
+            const target = (cloudData.orders || []).find(x => x.orderId === oid);
+            if (target) {
+              target.edits = d.editCount;
+              target.maxEdits = d.maxEdits;
+            }
+            document.getElementById('adjustEditsModal').style.display = 'none';
+            renderAll();
+            showToast(`✓ 订单 ${oid} 已更新为 ${d.editCount}/${d.maxEdits} 次（还可改 ${d.editsRemaining} 次）`);
+          }
+        } catch (_) { showToast('调整失败，请重试'); }
+      };
+      document.getElementById('adjResetZeroBtn').onclick = () => runAdjustEdits('reset');
+      document.getElementById('adjAdd3Btn').onclick = () => runAdjustEdits('add', 3);
+      document.getElementById('adjAdd5Btn').onclick = () => runAdjustEdits('add', 5);
+      document.getElementById('adjAdd10Btn').onclick = () => runAdjustEdits('add', 10);
+      document.getElementById('adjCustomAddBtn').onclick = () => {
+        const n = Math.max(1, Math.min(50, Number(document.getElementById('adjCustomDelta').value) || 2));
+        runAdjustEdits('add', n);
+      };
+      document.getElementById('closeAdjustEditsBtn').onclick = () => { document.getElementById('adjustEditsModal').style.display = 'none'; };
+
+      tb.querySelectorAll('.ord-adj-btn').forEach(btn => {
+        btn.addEventListener('click', () => openAdjModal(btn.dataset.oid, Number(btn.dataset.ed || 0), Number(btn.dataset.max || 5)));
+      });
+
+      tb.querySelectorAll('.ord-react-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const orderId = btn.dataset.oid;
+          const shortId = btn.dataset.sid;
+          if (!confirm(`确认将订单 ${orderId} 重新激活为空白新订单？\n\n这会解绑并删除旧短链 (?c=${shortId})，之后用该订单号重新登录就和全新订单一样，可以重新生成新短链。`)) return;
+          btn.disabled = true;
+          try {
+            const r = await fetch('/api/analytics', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+              body: JSON.stringify({ action: 'reset_order_fresh', orderId, shortId })
+            });
+            const d = await r.json();
+            if (d?.ok) {
+              if (cloudData.revokedMap) delete cloudData.revokedMap[orderId];
+              if (cloudData.loginLockedMap) delete cloudData.loginLockedMap[orderId];
+              cloudData.orders = (cloudData.orders || []).filter(x => x.orderId !== orderId);
+              renderAll();
+              showToast(`✓ 订单 ${orderId} 已重新激活为空白新单，可直接登录重新测试！`);
+            }
+          } catch (_) { btn.disabled = false; showToast('重新激活失败，请重试'); }
+        });
+      });
 
       tb.querySelectorAll('.ord-lock-btn').forEach(btn => {
         btn.addEventListener('click', async () => {

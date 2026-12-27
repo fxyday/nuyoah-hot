@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '166';
+      var VER = '167';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -939,7 +939,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=166" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=167" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1479,9 +1479,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=166';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=166';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=166';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=167';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=167';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=167';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1491,13 +1491,13 @@
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=166';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=166';
+    } from './js/cardAuth.js?v=167';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=167';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=166';
+    } from './js/feedbackStore.js?v=167';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1516,7 +1516,7 @@
     function isFutureBirthdayDate(dateStr) {
       return /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) && String(dateStr) > getBeijingTodayStr();
     }
-    const MAX_ORDER_EDITS = 5;
+    let currentMaxEdits = 5;
     let currentEditCount = 0;
 
     function syncBirthdayDateMin() {
@@ -2606,7 +2606,8 @@
         });
         lastGeneratedRes = res;
         currentEditCount = Number(res.editCount || 0);
-        syncEditQuotaUI(res.shortId, currentEditCount);
+        currentMaxEdits = Math.max(1, Number(res.maxEdits || currentMaxEdits || 5));
+        syncEditQuotaUI(res.shortId, currentEditCount, currentMaxEdits);
         if (activeBuyerOrderId) updateTopOrderPill(activeBuyerOrderId, true);
         flushOrderDraftNow();
         document.getElementById('peLinkUrl').textContent = res.url;
@@ -2752,7 +2753,9 @@
       }
     });
 
-    function syncEditQuotaUI(shortId, editCount = 0) {
+    function syncEditQuotaUI(shortId, editCount = 0, maxEdits = currentMaxEdits) {
+      const maxE = Math.max(1, Number(maxEdits || 5));
+      currentMaxEdits = maxE;
       const sealBtnEl = document.getElementById('sealBtn');
       const noteEl = document.getElementById('codeQuotaNote');
       if (!shortId) {
@@ -2761,22 +2764,22 @@
         noteEl.style.display = 'none';
         return;
       }
-      const rem = Math.max(0, MAX_ORDER_EDITS - Number(editCount || 0));
+      const rem = Math.max(0, maxE - Number(editCount || 0));
       noteEl.style.display = 'block';
       if (rem <= 0) {
         sealBtnEl.disabled = true;
-        sealBtnEl.textContent = `🔒 已达 ${MAX_ORDER_EDITS} 次修改上限（成品链接永久可看）`;
+        sealBtnEl.textContent = `🔒 已达 ${maxE} 次修改上限（成品链接永久可看）`;
         noteEl.style.color = '#A53B46';
-        noteEl.textContent = `已达 ${MAX_ORDER_EDITS} 次修改上限，作品已定稿 · 成品短链 (?c=${shortId}) 永久有效`;
+        noteEl.textContent = `已达 ${maxE} 次修改上限，作品已定稿 · 成品短链 (?c=${shortId}) 永久有效`;
       } else {
         sealBtnEl.disabled = false;
         sealBtnEl.textContent = `✦ 保存修改并同步至原专属短链（还可改 ${rem} 次）`;
         noteEl.style.color = 'var(--muted)';
-        noteEl.textContent = `已绑定固定短链 (?c=${shortId}) · 还可保存修改 ${rem} / ${MAX_ORDER_EDITS} 次，成品链接永久可看`;
+        noteEl.textContent = `已绑定固定短链 (?c=${shortId}) · 还可保存修改 ${rem} / ${maxE} 次，成品链接永久可看`;
       }
     }
 
-    function hydrateFormFromState(loadedState, shortId, emailLocked = false, editCount = 0) {
+    function hydrateFormFromState(loadedState, shortId, emailLocked = false, editCount = 0, maxEdits = 5) {
       const prevAutoSave = draftAutoSaveReady;
       draftAutoSaveReady = false;
       pendingLocalMusicFile = null;
@@ -2823,12 +2826,13 @@
       syncVoiceEditorUI();
       selectCake(state.cakeId);
       currentEditCount = Math.max(0, Number(editCount || 0));
+      currentMaxEdits = Math.max(1, Number(maxEdits || 5));
       if (shortId) {
-        lastGeneratedRes = { ...(lastGeneratedRes || {}), shortId, emailLocked, editCount: currentEditCount };
-        syncEditQuotaUI(shortId, currentEditCount);
+        lastGeneratedRes = { ...(lastGeneratedRes || {}), shortId, emailLocked, editCount: currentEditCount, maxEdits: currentMaxEdits };
+        syncEditQuotaUI(shortId, currentEditCount, currentMaxEdits);
         if (isAdminMode) document.getElementById('newDraftRow').style.display = 'block';
       } else {
-        syncEditQuotaUI('', 0);
+        syncEditQuotaUI('', 0, currentMaxEdits);
       }
       draftAutoSaveReady = prevAutoSave;
     }
@@ -2909,7 +2913,13 @@
       revealWorkspaceCleanly();
       updateTopOrderPill(res.orderId, res.exists);
 
-      const localDraft = loadOrderLocalDraft(res.orderId);
+      let localDraft = loadOrderLocalDraft(res.orderId);
+      // If admin reactivated this order as fresh after localDraft was saved, purge stale local draft & local audio cleanly!
+      if (!res.exists && res.resetAt > 0 && localDraft && Number(localDraft._savedAt || 0) < res.resetAt) {
+        clearOrderLocalDraft(res.orderId);
+        await clearLocalOrderAudio(res.orderId);
+        localDraft = null;
+      }
       if (res.exists && res.state) {
         let merged = res.state;
         if (localDraft && Number(localDraft._savedAt || 0) > Number(res.updatedAt || 0) + 1500) {
@@ -2925,13 +2935,13 @@
             voiceAudio: localDraft.voiceAudio || res.state.voiceAudio || ''
           };
         }
-        hydrateFormFromState(merged, res.shortId, res.emailLocked, Number(res.editCount || 0));
+        hydrateFormFromState(merged, res.shortId, res.emailLocked, Number(res.editCount || 0), Number(res.maxEdits || 5));
         await restoreLocalAudioFromDevice(res.orderId);
         draftAutoSaveReady = true;
         if (!silent) showToast('已自动载入该订单的作品，修改后原链接实时同步');
       } else if (localDraft) {
         resetWorkspaceForNewOrder({ resetToDefault: false });
-        hydrateFormFromState(localDraft, '', false, 0);
+        hydrateFormFromState(localDraft, '', false, 0, Number(res.maxEdits || 5));
         await restoreLocalAudioFromDevice(res.orderId);
         draftAutoSaveReady = true;
         if (!silent) showToast('已恢复该订单上次在本设备编辑的进度与音乐');
@@ -3005,9 +3015,9 @@
         return;
       }
       const existingSidForCap = lastGeneratedRes?.shortId || getDraftSession()?.shortId;
-      if (existingSidForCap && currentEditCount >= MAX_ORDER_EDITS) {
-        syncEditQuotaUI(existingSidForCap, currentEditCount);
-        showToast(`已达 ${MAX_ORDER_EDITS} 次修改上限，内容已定稿（成品链接永久可看）`);
+      if (existingSidForCap && currentEditCount >= currentMaxEdits) {
+        syncEditQuotaUI(existingSidForCap, currentEditCount, currentMaxEdits);
+        showToast(`已达 ${currentMaxEdits} 次修改上限，内容已定稿（成品链接永久可看）`);
         return;
       }
       state.deliveryMode = 'manual';
@@ -3040,7 +3050,8 @@
         });
         lastGeneratedRes = res;
         currentEditCount = Number(res.editCount || 0);
-        syncEditQuotaUI(res.shortId, currentEditCount);
+        currentMaxEdits = Math.max(1, Number(res.maxEdits || currentMaxEdits || 5));
+        syncEditQuotaUI(res.shortId, currentEditCount, currentMaxEdits);
         if (activeBuyerOrderId) updateTopOrderPill(activeBuyerOrderId, true);
         flushOrderDraftNow();
         if (isAdminMode) document.getElementById('newDraftRow').style.display = 'block';
@@ -3048,9 +3059,10 @@
         openEditableSendModal({ afterGenerate: true, forceMode: 'manual' });
       } catch (err) {
         if (err?.editLimitReached) {
-          currentEditCount = MAX_ORDER_EDITS;
-          syncEditQuotaUI(err.shortId || lastGeneratedRes?.shortId || getDraftSession()?.shortId || '', MAX_ORDER_EDITS);
-          showToast(err.message || `已达 ${MAX_ORDER_EDITS} 次修改上限，内容已定稿（成品链接永久可看）`);
+          currentMaxEdits = Math.max(1, Number(err.maxEdits || currentMaxEdits || 5));
+          currentEditCount = currentMaxEdits;
+          syncEditQuotaUI(err.shortId || lastGeneratedRes?.shortId || getDraftSession()?.shortId || '', currentEditCount, currentMaxEdits);
+          showToast(err.message || `已达 ${currentMaxEdits} 次修改上限，内容已定稿（成品链接永久可看）`);
         } else if (err?.expired) {
           orderValid = false;
           btn.disabled = true;

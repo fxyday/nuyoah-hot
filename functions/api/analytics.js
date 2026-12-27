@@ -419,6 +419,134 @@ export async function onRequestPost(context) {
       return jsonResp({ ok: true, orderId, emailExpireAt: newExpireAt, editCount: nextEditCount });
     }
 
+    // Admin action: Reset or Increase edit quota for any order (reset to 0/5, add +N edits, or set exact maxEdits!)
+    if (action === 'set_order_edits') {
+      if (!verifyAdminPass(context.request, context.env, url)) {
+        return jsonResp({ ok: false, reason: 'UNAUTHORIZED' }, 401);
+      }
+      const orderId = String(body?.orderId || '').trim().toUpperCase().replace(/\s+/g, '');
+      const mode = String(body?.mode || 'reset').trim();
+      const delta = Math.max(1, Math.min(50, Math.round(Number(body?.delta) || 3)));
+      if (!orderId) return jsonResp({ ok: false, reason: 'MISSING_ORDER_ID' }, 400);
+
+      let newEditCount = 0;
+      let newMaxEdits = 5;
+      const nowMs = Date.now();
+      try {
+        const rawO = await store.get(`xhs_order:${orderId}`);
+        if (rawO) {
+          const om = JSON.parse(rawO);
+          const curEd = Math.max(0, Number(om.editCount || 0));
+          const curMax = Math.max(5, Number(om.maxEdits || 5));
+          if (mode === 'reset') {
+            newEditCount = 0;
+            newMaxEdits = curMax;
+          } else if (mode === 'add') {
+            newEditCount = curEd;
+            newMaxEdits = Math.min(99, curMax + delta);
+          } else {
+            newEditCount = Math.max(0, Math.round(Number(body?.editCount ?? curEd)));
+            newMaxEdits = Math.max(1, Math.min(99, Math.round(Number(body?.maxEdits ?? curMax))));
+          }
+          om.editCount = newEditCount;
+          om.maxEdits = newMaxEdits;
+          om.updatedAt = nowMs;
+          await store.put(`xhs_order:${orderId}`, JSON.stringify(om));
+        }
+      } catch {}
+
+      try {
+        let list = [];
+        const rawIdx = await store.get('orders:index');
+        if (rawIdx) list = JSON.parse(rawIdx) || [];
+        const item = list.find(x => x.orderId === orderId);
+        if (item) {
+          item.edits = newEditCount;
+          item.maxEdits = newMaxEdits;
+          item.updatedAt = nowMs;
+          await store.put('orders:index', JSON.stringify(list));
+        }
+      } catch {}
+
+      return jsonResp({
+        ok: true,
+        orderId,
+        editCount: newEditCount,
+        maxEdits: newMaxEdits,
+        editsRemaining: Math.max(0, newMaxEdits - newEditCount)
+      });
+    }
+
+    // Admin action: Reactivate an order as 100% brand-new (unbinds & deletes old short link, resets edits to 0, clears revoked/locked!)
+    if (action === 'reset_order_fresh') {
+      if (!verifyAdminPass(context.request, context.env, url)) {
+        return jsonResp({ ok: false, reason: 'UNAUTHORIZED' }, 401);
+      }
+      const orderId = String(body?.orderId || '').trim().toUpperCase().replace(/\s+/g, '');
+      let shortId = String(body?.shortId || '').trim().toUpperCase();
+      if (!orderId) return jsonResp({ ok: false, reason: 'MISSING_ORDER_ID' }, 400);
+
+      try {
+        const rawO = await store.get(`xhs_order:${orderId}`);
+        if (rawO) {
+          const om = JSON.parse(rawO);
+          if (!shortId && om?.shortId) shortId = String(om.shortId).trim().toUpperCase();
+        }
+      } catch {}
+
+      // Clean up old bound card + any cloud audio chunks so ZERO garbage remains in Redis!
+      if (shortId) {
+        try {
+          const rawCard = await store.get(`card:${shortId}`);
+          if (rawCard) {
+            const cObj = JSON.parse(rawCard);
+            for (const u of [cObj?.mu, cObj?.va]) {
+              const m = String(u || '').match(/[?&]audio=([A-Z0-9_-]{6,24})/i);
+              if (m) {
+                const aid = m[1].toUpperCase();
+                const metaRaw = await store.get(`audio:${aid}:meta`);
+                const chunks = metaRaw ? Number(JSON.parse(metaRaw)?.totalChunks || 0) : 0;
+                await store.del(`audio:${aid}:meta`);
+                for (let i = 0; i < Math.min(16, Math.max(0, chunks)); i++) {
+                  await store.del(`audio:${aid}:${i}`);
+                }
+              }
+            }
+          }
+        } catch {}
+        await store.del(`card:${shortId}`);
+        await store.del(`mailsent:${shortId}`);
+        await store.del(`card_revoked:${shortId}`);
+      }
+
+      await store.del(`xhs_order:${orderId}`);
+      await store.del(`mailsent_order:${orderId}`);
+      await store.put(`order_reset_at:${orderId}`, String(Date.now()));
+
+      // Clear revoked / login_locked flags and remove stale row from orders:index
+      for (const mapKey of ['orders:revoked', 'orders:login_locked']) {
+        try {
+          const rawM = await store.get(mapKey);
+          if (rawM) {
+            const mp = JSON.parse(rawM) || {};
+            if (mp[orderId]) {
+              delete mp[orderId];
+              await store.put(mapKey, JSON.stringify(mp));
+            }
+          }
+        } catch {}
+      }
+      try {
+        const rawIdx = await store.get('orders:index');
+        if (rawIdx) {
+          const list = (JSON.parse(rawIdx) || []).filter(x => x.orderId !== orderId);
+          await store.put('orders:index', JSON.stringify(list));
+        }
+      } catch {}
+
+      return jsonResp({ ok: true, orderId, shortId, reactivated: true });
+    }
+
     // Admin action: Toggle strict whitelist mode
     if (action === 'set_order_settings') {
       if (!verifyAdminPass(context.request, context.env, url)) {

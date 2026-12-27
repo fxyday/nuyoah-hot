@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>七大光影 · Procreate 原创手绘笔触意境动态壁纸工坊 (手绘一键转动态 · 三端满屏适配)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171B36'/%3E%3Cpath d='M7 22c5-2 11-2 18 0M11 17c3-5 7-6 10-1' fill='none' stroke='%23FFB300' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='12' r='2.5' fill='%23FFF8E7'/%3E%3C/svg%3E" />
+  <style>
+    @font-face {
+      font-family: "Sacramento";
+      src: url("./sacramento.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --bg-dark: #101218;
+      --glass: rgba(20, 23, 31, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --text-main: #F5F3EE;
+      --text-muted: rgba(245, 243, 238, 0.66);
+      --accent: #FFB74D;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1F2333 0%, #0D0F14 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+      user-select: none;
+    }
+    .serif { font-family: Georgia, "Songti SC", "Noto Serif SC", serif; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* 顶部画室毛玻璃栏 */
+    .topbar {
+      position: fixed; top: 12px; left: 14px; right: 14px; z-index: 45;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease);
+    }
+    body.immersive .topbar,
+    body.immersive .bottom-panel { opacity: 0; pointer-events: none; }
+
+    .top-left, .top-right {
+      pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    }
+    .pill {
+      background: var(--glass);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      border-radius: 999px; padding: 6px 13px;
+      font-size: 12px; font-weight: 500; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: transform 0.16s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+    .pill:hover { background: rgba(32, 36, 48, 0.92); border-color: rgba(255, 255, 255, 0.26); }
+    .pill:active { transform: scale(0.96); }
+    .pill.active-pill { border-color: var(--accent); color: #FFE0A3; }
+
+    .exit-immersive {
+      position: fixed; top: 14px; right: 14px; z-index: 60; display: none;
+    }
+    body.immersive .exit-immersive { display: inline-flex; }
+
+    /* 主画布展台 */
+    .stage-wrap {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      padding: 54px 20px 108px;
+    }
+    body.immersive .stage-wrap,
+    body.is-mobile-full .stage-wrap { padding: 0 !important; }
+
+    .device-bezel {
+      position: relative;
+      background: #0A0B0E;
+      padding: 13px;
+      border-radius: 26px;
+      box-shadow:
+        0 0 0 1.5px rgba(255, 255, 255, 0.16),
+        0 30px 80px rgba(0, 0, 0, 0.65),
+        0 10px 26px rgba(0, 0, 0, 0.40);
+      transition: width 0.34s var(--ease), height 0.34s var(--ease), border-radius 0.3s var(--ease);
+    }
+    .screen-inner {
+      position: relative; width: 100%; height: 100%;
+      overflow: hidden; border-radius: 15px; background: #0E1118;
+    }
+    body.immersive .device-bezel,
+    body.is-mobile-full .device-bezel {
+      width: 100vw !important; height: 100dvh !important;
+      padding: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    }
+    body.immersive .screen-inner,
+    body.is-mobile-full .screen-inner { border-radius: 0 !important; }
+
+    #paintCanvas { width: 100%; height: 100%; display: block; }
+
+    /* 开放式意境微诗句浮层（默认可开关，保留纯净无字画境） */
+    .poetic-whisper {
+      position: absolute; left: 50%; top: 20%; transform: translateX(-50%);
+      z-index: 5; text-align: center; pointer-events: none;
+      opacity: 0; transition: opacity 0.35s var(--ease);
+      width: 86%;
+    }
+    .poetic-whisper.show { opacity: 1; }
+    .poetic-cn {
+      font-family: Georgia, "Songti SC", "STSong", serif;
+      font-size: clamp(13px, 1.85vh, 18px);
+      letter-spacing: 2.5px; color: rgba(255, 252, 245, 0.88);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78);
+    }
+    .poetic-en {
+      font-family: Georgia, serif; font-style: italic;
+      font-size: clamp(10px, 1.25vh, 13px);
+      letter-spacing: 1.2px; color: rgba(255, 248, 232, 0.68);
+      margin-top: 4px; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.78);
+    }
+
+    /* 手机锁屏时间预览层（落于顶部 38% 粗纹暗部画布留白区，零遮挡主体手绘画面！） */
+    .lock-overlay {
+      position: absolute; inset: 0; z-index: 6;
+      display: none; flex-direction: column; justify-content: space-between;
+      padding: 6.5% 7% 4.5%; pointer-events: none;
+    }
+    .lock-overlay.show { display: flex; }
+    body.is-mobile-full:not(.immersive) .lock-overlay,
+    body.is-mobile-full:not(.immersive) .sketch-desktop-ui {
+      padding-top: 56px; padding-bottom: 138px;
+    }
+    body.is-mobile-full:not(.immersive) .lock-status {
+      opacity: 0;
+    }
+    .lock-status {
+      display: flex; justify-content: space-between; font-size: 11px; font-weight: 500;
+      color: rgba(255, 252, 245, 0.80);
+    }
+    .lock-clock-box {
+      text-align: center; margin-top: 7%; margin-bottom: auto;
+    }
+    .lock-date {
+      font-size: 13px; font-weight: 500; letter-spacing: 0.6px;
+      color: rgba(255, 250, 240, 0.82); text-shadow: 0 2px 12px rgba(0,0,0,0.55);
+    }
+    .lock-time {
+      font-size: clamp(54px, 9.4vh, 76px); font-weight: 300; letter-spacing: -1.8px;
+      color: rgba(255, 253, 248, 0.94); line-height: 1.03; margin-top: 2px;
+      text-shadow: 0 4px 22px rgba(0,0,0,0.55);
+    }
+    .home-pill-bar {
+      width: 108px; height: 4px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.65); margin: 0 auto;
+    }
+
+    /* Procreate 手绘蜡笔抖线涂鸦图标桌面层（融合图1-4 手绘笔画图标风格！） */
+    .sketch-desktop-ui {
+      position: absolute; inset: 0; z-index: 7;
+      display: none; flex-direction: column; justify-content: space-between;
+      padding: 2.6% 4.5% 2.8%; pointer-events: none;
+    }
+    .sketch-desktop-ui.show { display: flex; }
+    .sketch-top-row {
+      display: grid; grid-template-columns: 30% 1fr; gap: 4.5%; align-items: start; padding-top: 1.5%;
+    }
+    .sketch-mobile-mode .sketch-top-row {
+      grid-template-columns: 1fr; gap: 14px;
+    }
+    .sketch-widget-card {
+      border-radius: 20px;
+      padding: 14px 16px;
+      background: rgba(18, 22, 30, 0.46);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1.8px dashed rgba(255, 248, 232, 0.46);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
+      color: #FFFDF8;
+    }
+    .sketch-apps-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px 12px;
+    }
+    .sketch-mobile-mode .sketch-apps-grid {
+      grid-template-columns: repeat(4, 1fr); gap: 13px 10px;
+    }
+    .sketch-app {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .sketch-icon-box {
+      width: clamp(36px, 5.2vh, 50px); height: clamp(36px, 5.2vh, 50px);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .sketch-icon-box svg { width: 100%; height: 100%; overflow: visible; }
+    .sketch-app span {
+      font-size: 10px; color: rgba(255, 252, 245, 0.90);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      letter-spacing: 0.2px;
+    }
+
+    /* 底部七大光影色板调色盘 + 一键手绘转动态控制台 */
+    .bottom-panel {
+      position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 45;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease);
+    }
+    .palette-bar, .action-dock {
+      pointer-events: auto;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+      padding: 6px 10px; border-radius: 16px;
+      background: var(--glass);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      max-width: 1260px;
+    }
+    .pal-chip {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      border-radius: 999px; padding: 5px 11px;
+      font-size: 11.5px; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+      transition: all 0.18s var(--ease);
+    }
+    .pal-chip:hover { background: rgba(255, 255, 255, 0.11); color: #FFF; }
+    .pal-chip.active {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 224, 150, 0.72);
+      color: #FFFDF7; font-weight: 600;
+      box-shadow: 0 0 16px rgba(255, 183, 77, 0.22);
+    }
+    .dot-pair { display: inline-flex; align-items: center; }
+    .dot-pair i {
+      width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .dot-pair i:last-child { margin-left: -3px; }
+
+    .seg {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: rgba(255, 255, 255, 0.06); padding: 3px; border-radius: 11px;
+    }
+    .seg button {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 11.5px; font-weight: 500; padding: 5px 9px; border-radius: 8px;
+      cursor: pointer; white-space: nowrap; transition: all 0.16s var(--ease);
+    }
+    .seg button.active {
+      background: rgba(255, 255, 255, 0.18); color: #FFF; font-weight: 600;
+    }
+    .cta-btn {
+      border: none; border-radius: 10px; padding: 6px 12px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      background: linear-gradient(135deg, #FFB74D 0%, #F57C00 100%);
+      color: #16120B;
+      transition: transform 0.16s var(--ease);
+    }
+    .cta-btn.ghost {
+      background: rgba(255, 255, 255, 0.12); color: #F5F3EE;
+    }
+    .cta-btn:active { transform: scale(0.96); }
+
+    .m-short { display: none; }
+    @media (max-width: 680px) {
+      .topbar { top: 8px; left: 8px; right: 8px; flex-wrap: nowrap; }
+      .brand-sub { display: none; }
+      .m-full { display: none; }
+      .m-short { display: inline; }
+      .pill { font-size: 11px; padding: 5px 9px; }
+      .bottom-panel { left: 6px; right: 6px; bottom: 6px; gap: 5px; }
+      .palette-bar {
+        width: 100%; flex-wrap: nowrap; justify-content: flex-start;
+        overflow-x: auto; scrollbar-width: none; padding: 5px 7px;
+      }
+      .palette-bar::-webkit-scrollbar { display: none; }
+      .action-dock { width: 100%; padding: 5px 6px; gap: 4px; }
+      .seg button { font-size: 10.5px; padding: 4px 6px; }
+      .cta-btn { font-size: 10.8px; padding: 5px 9px; }
+    }
+
+    .toast {
+      position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
+      z-index: 95; background: rgba(18, 21, 28, 0.94); color: #FFE0A3;
+      border: 1px solid rgba(255, 183, 77, 0.4);
+      padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45); display: none; white-space: nowrap;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <a class="pill" href="./index.html">← <span class="m-full">返回展厅</span><span class="m-short">返回</span></a>
+      <span class="pill" style="cursor:default;">
+        <strong class="serif" style="font-size:13px;letter-spacing:0.5px;color:#FFE0A3;">Procreate 手绘光影集</strong>
+        <span class="brand-sub" style="color:var(--text-muted);font-size:11px;" id="activeTitleBadge">01 · 偏爱暮色《渡口孤舟与衔羽白猫》</span>
+      </span>
+    </div>
+    <div class="top-right">
+      <button type="button" class="pill" id="togglePoemBtn"><span class="m-full">意境微词：关</span><span class="m-short">微词</span></button>
+      <button type="button" class="pill" id="toggleSketchBtn"><span class="m-full">手绘图标：关</span><span class="m-short">手绘图标</span></button>
+      <button type="button" class="pill" id="fullScreenBtn"><span class="m-full">沉浸满屏</span><span class="m-short">满屏</span></button>
+    </div>
+  </header>
+
+  <button type="button" class="pill active-pill exit-immersive" id="exitImmersiveBtn">退出沉浸满屏</button>
+  <div class="toast" id="toast"></div>
+
+  <main class="stage-wrap" id="stageWrap">
+    <div class="device-bezel" id="deviceBezel">
+      <div class="screen-inner" id="screenInner">
+        <canvas id="paintCanvas"></canvas>
+
+        <!-- 可选意境微词（默认关闭，让每个人从纯画面里读出自己的感悟） -->
+        <div class="poetic-whisper" id="poeticWhisper">
+          <div class="poetic-cn" id="poeticCn">暮色将晚，总会有一叶孤舟替你接住飘落的微光</div>
+          <div class="poetic-en" id="poeticEn">In quiet twilight, a gentle boat catches the falling ember of light.</div>
+        </div>
+
+        <!-- 手机 9:19.5 锁屏时钟预览层 -->
+        <div class="lock-overlay" id="lockOverlay">
+          <div class="lock-status num">
+            <span>21:56</span>
+            <span>5G · Live</span>
+          </div>
+          <div class="lock-clock-box">
+            <div class="lock-date">12月26日 星期六</div>
+            <div class="lock-time num">21:56</div>
+          </div>
+          <div class="home-pill-bar"></div>
+        </div>
+
+        <!-- Procreate 手绘蜡笔抖线涂鸦图标与小组件层（对标你喜欢的前4张手绘笔画图标风！） -->
+        <div class="sketch-desktop-ui" id="sketchUi">
+          <div class="lock-status num">
+            <span>Procreate Sketch OS</span>
+            <span>98%</span>
+          </div>
+          <div class="sketch-top-row">
+            <div class="sketch-widget-card" id="sketchQuoteCard">
+              <div style="font-size:11px;opacity:0.75;letter-spacing:1.5px;">HAND-PAINTED MOOD</div>
+              <div class="serif" style="font-size:16px;margin-top:6px;line-height:1.45;" id="sketchMoodText">在粗粝笔触与光影之间，留一片只属于自己的安静旷野。</div>
+            </div>
+            <div class="sketch-apps-grid" id="sketchAppsGrid"></div>
+          </div>
+          <div class="home-pill-bar" style="opacity:0.45;"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="bottom-panel">
+    <!-- 七大光影色板一键切换条 -->
+    <div class="palette-bar" id="paletteBar"></div>
+
+    <!-- 设备画幅 + 手绘动态模式 + 一键导出静态/转动态视频 -->
+    <div class="action-dock">
+      <div class="seg" id="deviceSeg">
+        <button type="button" class="active" data-dev="desktop"><span class="m-full">电脑 4K 画布 (16:9)</span><span class="m-short">电脑 4K</span></button>
+        <button type="button" data-dev="ipad"><span class="m-full">iPad 手绘版 (4:3)</span><span class="m-short">iPad 4:3</span></button>
+        <button type="button" data-dev="mobile-lock"><span class="m-full">手机实况锁屏 (9:19.5)</span><span class="m-short">手机锁屏</span></button>
+      </div>
+
+      <div class="seg" id="motionSeg">
+        <button type="button" data-motion="0">静态手绘原画</button>
+        <button type="button" class="active" data-motion="1"><span class="m-full">手绘笔触动态：开</span><span class="m-short">动态：开</span></button>
+        <button type="button" data-motion="1.75"><span class="m-full">沉浸流光</span><span class="m-short">强动效</span></button>
+      </div>
+
+      <button type="button" class="cta-btn ghost" id="dlPngBtn"><span class="m-full">下载 4K 手绘原图</span><span class="m-short">存原图</span></button>
+      <button type="button" class="cta-btn" id="dlVideoBtn"><span class="m-full">一键转为动态壁纸 (60fps视频)</span><span class="m-short">转动态视频</span></button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('paintCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // ==================== 七大光影色板 · 100% 原创 Procreate 手绘母本配置 ====================
+      const SEVEN_PALETTES = [
+        {
+          id: 'twilight',
+          short: '01 偏爱暮色',
+          title: '01 · 偏爱暮色《渡口孤舟与衔羽白猫》',
+          src: './v3-01-twilight-boat-cat.jpg',
+          topColor: '#161A33',
+          midColor: '#23294D',
+          accent: '#FF8A2B',
+          c1: '#1A1F42', c2: '#FF8C24',
+          focusX: 0.44,
+          waterStart: 0.69,
+          rippleAmp: 2.6,
+          motionKind: 'twilight-embers',
+          cn: '暮色将晚，总会有一叶孤舟替你接住飘落的微光',
+          en: 'In quiet twilight, a drifting boat catches the falling ember of light.'
+        },
+        {
+          id: 'roaming',
+          short: '02 热爱漫游',
+          title: '02 · 热爱漫游《萤火青溪与踏水白猫》',
+          src: './v3-02-roaming-emerald-cat.jpg',
+          topColor: '#071722',
+          midColor: '#0D2938',
+          accent: '#4FFFE0',
+          c1: '#072233', c2: '#00E5B9',
+          focusX: 0.56,
+          waterStart: 0.54,
+          rippleAmp: 2.1,
+          motionKind: 'emerald-fireflies',
+          cn: '林深不知处，唯有自由与溪声不曾停步',
+          en: 'Deep within the emerald woods, freedom flows where the stream wanders.'
+        },
+        {
+          id: 'dawn',
+          short: '03 喜欢黎明',
+          title: '03 · 喜欢黎明《荒岬灯塔与破晓飞鸟》',
+          src: './v3-03-dawn-gold-birds.jpg',
+          topColor: '#1F1B16',
+          midColor: '#2E271E',
+          accent: '#FFD54F',
+          c1: '#231D16', c2: '#FFC107',
+          focusX: 0.46,
+          waterStart: 0.80,
+          rippleAmp: 1.4,
+          motionKind: 'dawn-birds',
+          cn: '最沉的黑夜裂开一道金缝，便是群鸟归航的黎明',
+          en: 'When velvet darkness cracks with gold, wings rise to meet the dawn.'
+        },
+        {
+          id: 'afterglow',
+          short: '04 喜欢余晖',
+          title: '04 · 喜欢余晖《街角秋叶与水洼晚照》',
+          src: './v3-04-afterglow-puddle.jpg',
+          topColor: '#2C241E',
+          midColor: '#3A2E26',
+          accent: '#FF6E40',
+          c1: '#2E241E', c2: '#FF5722',
+          focusX: 0.56,
+          waterStart: 0.46,
+          rippleAmp: 2.8,
+          motionKind: 'puddle-rain',
+          cn: '低头踩过的雨后水洼里，藏着整片燃烧的天空',
+          en: 'Even a humble rain puddle holds an entire burning sunset.'
+        },
+        {
+          id: 'reflections',
+          short: '05 喜欢倒影',
+          title: '05 · 喜欢倒影《深海暗镜与游鱼星潮》',
+          src: './v3-05-reflections-cerulean.jpg',
+          topColor: '#06122B',
+          midColor: '#0B2452',
+          accent: '#4FC3F7',
+          c1: '#07183B', c2: '#29B6F6',
+          focusX: 0.50,
+          waterStart: 0.42,
+          rippleAmp: 2.5,
+          motionKind: 'cerulean-stars',
+          cn: '水面之下的倒影，是比现实更安静的抵达',
+          en: 'Beneath the cerulean mirror lies a calmer world waiting to arrive.'
+        },
+        {
+          id: 'winter',
+          short: '06 等候冬雪',
+          title: '06 · 等候冬雪《冰蓝候车亭与踏雪黑猫》',
+          src: './v3-06-winter-snow-blackcat.jpg',
+          topColor: '#0D1218',
+          midColor: '#151E28',
+          accent: '#64D8FF',
+          c1: '#0F151D', c2: '#38B6FF',
+          focusX: 0.46,
+          waterStart: 0.99,
+          rippleAmp: 0,
+          motionKind: 'chalk-blizzard',
+          cn: '风雪横斜的夜里，总有一盏冰蓝色的灯为你留着',
+          en: 'Through diagonal winter snow, one glacial lamp still waits in silence.'
+        },
+        {
+          id: 'contentment',
+          short: '07 安于生活',
+          title: '07 · 安于生活《荒野草浪与流光花火》',
+          src: './v3-07-contentment-sparks.jpg',
+          topColor: '#171611',
+          midColor: '#292418',
+          accent: '#FFE066',
+          c1: '#1B1913', c2: '#FFD54F',
+          focusX: 0.50,
+          waterStart: 0.99,
+          rippleAmp: 0,
+          motionKind: 'pastel-fireworks',
+          cn: '在平凡的草木深处，看一场只属于自己的花火',
+          en: 'Among quiet wild grasses, watch a soft firework bloom for you alone.'
+        }
+      ];
+
+      // 预加载全部母本（若某张高清图尚未到达，内置 Procreate 油画棒粗纹程序化画布无缝兜底）
+      const loadedImages = {};
+      SEVEN_PALETTES.forEach(p => {
+        const im = new Image();
+        im.src = p.src;
+        loadedImages[p.id] = im;
+      });
+
+      // 生成一张离屏冷压粗纹亚麻画布噪点纹理（赋予顶部扩展区 100% 一致的 Procreate 画布粗齿感）
+      const grainCanvas = document.createElement('canvas');
+      grainCanvas.width = 220; grainCanvas.height = 220;
+      (function buildCanvasTooth() {
+        const g = grainCanvas.getContext('2d');
+        const imgData = g.createImageData(220, 220);
+        const d = imgData.data;
+        for (let y = 0; y < 220; y++) {
+          for (let x = 0; x < 220; x++) {
+            const idx = (y * 220 + x) * 4;
+            // 编织亚麻经纬纹理 + 干画笔颗粒
+            const weave = ((x % 4 === 0 ? 14 : 0) + (y % 4 === 0 ? 14 : 0));
+            const noise = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1);
+            const v = Math.floor(115 + weave + noise * 38);
+            d[idx] = v; d[idx + 1] = v; d[idx + 2] = v; d[idx + 3] = 22;
+          }
+        }
+        g.putImageData(imgData, 0, 0);
+      })();
+
+      let activeIdx = 0;
+      let currentDevice = 'desktop';
+      let motionScale = 1;
+      let showPoem = false;
+      let showSketchIcons = false;
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('pal')) {
+        const found = SEVEN_PALETTES.findIndex(p => p.id === params.get('pal') || String(SEVEN_PALETTES.indexOf(p) + 1) === params.get('pal'));
+        if (found >= 0) activeIdx = found;
+      }
+      if (params.get('dev') && ['desktop', 'ipad', 'mobile-lock'].includes(params.get('dev'))) {
+        currentDevice = params.get('dev');
+      } else if (window.innerWidth <= 680 && !params.get('dev')) {
+        currentDevice = 'mobile-lock';
+        document.body.classList.add('is-mobile-full');
+      }
+
+      // 渲染底部七大色板按钮
+      const palBar = document.getElementById('paletteBar');
+      function renderPaletteChips() {
+        palBar.innerHTML = SEVEN_PALETTES.map((p, i) => `
+          <button type="button" class="pal-chip ${i === activeIdx ? 'active' : ''}" data-idx="${i}">
+            <span class="dot-pair"><i style="background:${p.c1}"></i><i style="background:${p.c2}"></i></span>
+            <span>${p.short}</span>
+          </button>
+        `).join('');
+      }
+
+      // 渲染 Procreate 手绘蜡笔抖线涂鸦图标（对标用户上传的前 4 张手绘笔画图标参考图！）
+      const SKETCH_APPS = [
+        { name: '画板', path: 'M6 18 C8 10, 14 6, 19 6 C19 11, 15 17, 7 19 Z M5 20 L8 17' },
+        { name: '随笔', path: 'M6 5 L17 4.6 L18 19 L6.5 19.4 Z M9 9 L15 8.8 M9 13 L14.5 13' },
+        { name: '歌单', path: 'M9 17 L9.4 7 L18 5.6 L17.6 15.5 M7.2 17.5 A2 2 0 1 0 11 17.5 M15.8 16 A2 2 0 1 0 19.4 16' },
+        { name: '相册', path: 'M4.5 6.5 L19.2 6 L19.6 18.2 L5 18.6 Z M7 15.5 L11 11.5 L14 14.5 L16.5 12.2 L18.5 15.5 M9 9.5 A1.2 1.2 0 1 0 9.1 9.5' },
+        { name: '日历', path: 'M5 6.5 L19 6.2 L19.3 19 L5.2 19.3 Z M5.2 10.2 L19 10 M9 4.5 L9 7.5 M15 4.5 L15 7.5' },
+        { name: '信箱', path: 'M4.5 7 L19.5 6.6 L19.2 17.8 L4.8 18.2 Z M5.2 7.5 L12 13 L18.8 7.2' },
+        { name: '书阁', path: 'M12 6.8 C9.5 5.5, 6.5 5.8, 4.5 6.8 L4.8 18.2 C7 17.2, 9.8 17.2, 12 18.5 C14.2 17.2, 17 17.2, 19.2 18.2 L19.5 6.8 C17.5 5.8, 14.5 5.5, 12 6.8 Z M12 7 L12 18.4' },
+        { name: '星象', path: 'M14.8 5.5 C10 6.5, 8.2 11.8, 10.8 15.5 C13 18.4, 16.8 18.6, 19 16.8 C16.2 20, 10.5 19.6, 7.6 16 C4.8 12.4, 6 6.8, 10.8 4.8 C12.2 4.3, 13.6 4.7, 14.8 5.5 Z' },
+        { name: '相机', path: 'M4.5 8 L8.2 7.8 L9.6 5.8 L14.4 5.8 L15.8 7.8 L19.4 8 L19.2 18.2 L4.8 18.4 Z M12 10.2 A3 3 0 1 0 12.1 10.2' },
+        { name: '播客', path: 'M12 10.5 A2 2 0 1 0 12.1 10.5 M8.4 14.6 A5 5 0 1 1 15.6 14.6 M12 13.2 L11.9 19.2' },
+        { name: '文件夹', path: 'M4.2 7.5 L9.5 7.2 L11.2 9.2 L19.5 9 L19.2 18.4 L4.6 18.6 Z' },
+        { name: '时钟', path: 'M12 4.6 C16.4 4.4, 19.6 7.8, 19.4 12.2 C19.2 16.6, 16 19.6, 11.8 19.4 C7.4 19.2, 4.4 16, 4.6 11.8 C4.8 7.4, 8 4.8, 12 4.6 Z M12 7.8 L11.8 12.2 L15.2 14' }
+      ];
+
+      function renderSketchIcons() {
+        const p = SEVEN_PALETTES[activeIdx];
+        const count = currentDevice === 'mobile-lock' ? 8 : 12;
+        document.getElementById('sketchAppsGrid').innerHTML = SKETCH_APPS.slice(0, count).map((a, idx) => `
+          <div class="sketch-app">
+            <div class="sketch-icon-box">
+              <svg viewBox="0 0 24 24">
+                <!-- 手绘双线不规则蜡笔圆角框（模拟真实 Procreate 干墨水/蜡笔手绘抖动感） -->
+                <path d="M5.2 3.4 C9.5 2.8, 15.2 3.0, 18.8 3.6 C20.6 4.0, 21.2 8.8, 21.0 12.4 C20.8 16.8, 20.4 19.8, 18.4 20.5 C14.6 21.2, 8.8 21.0, 5.4 20.4 C3.4 19.8, 2.9 15.8, 3.1 11.6 C3.3 7.2, 3.6 3.8, 5.2 3.4 Z"
+                      fill="rgba(16, 20, 28, 0.52)" stroke="${p.accent}" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="${idx % 2 === 0 ? 'none' : '18 2.2'}" />
+                <path d="M5.6 3.9 C10.2 3.3, 15.0 3.5, 18.4 4.0 C20.0 4.5, 20.6 9.0, 20.5 12.5 C20.3 16.5, 19.8 19.3, 18.0 20.0"
+                      fill="none" stroke="rgba(255,252,245,0.42)" stroke-width="0.8" stroke-linecap="round" />
+                <path d="${a.path}" fill="none" stroke="#FFFDF7" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <span>${a.name}</span>
+          </div>
+        `).join('');
+        document.getElementById('sketchMoodText').textContent = p.cn;
+        document.getElementById('sketchQuoteCard').style.borderColor = p.accent;
+      }
+
+      const SPECS = {
+        'desktop':     { ratio: 16 / 9,   outW: 3840, outH: 2160 },
+        'ipad':        { ratio: 4 / 3,    outW: 2732, outH: 2048 },
+        'mobile-lock': { ratio: 9 / 19.5, outW: 1290, outH: 2796 }
+      };
+
+      function syncPaletteMeta() {
+        const p = SEVEN_PALETTES[activeIdx];
+        document.getElementById('activeTitleBadge').textContent = p.title;
+        document.getElementById('poeticCn').textContent = p.cn;
+        document.getElementById('poeticEn').textContent = p.en;
+        renderPaletteChips();
+        renderSketchIcons();
+      }
+
+      function updateLayout() {
+        const wrap = document.getElementById('stageWrap');
+        const bezel = document.getElementById('deviceBezel');
+        const isFull = document.body.classList.contains('immersive') || document.body.classList.contains('is-mobile-full');
+
+        if (isFull) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(window.innerWidth * dpr);
+          canvas.height = Math.round(window.innerHeight * dpr);
+        } else {
+          const rect = wrap.getBoundingClientRect();
+          const availW = Math.max(240, rect.width - 40);
+          const availH = Math.max(240, rect.height - 166);
+          const asp = SPECS[currentDevice].ratio;
+          let w = availW, h = w / asp;
+          if (h > availH) { h = availH; w = h * asp; }
+
+          bezel.style.width = `${Math.round(w)}px`;
+          bezel.style.height = `${Math.round(h)}px`;
+          bezel.style.padding = currentDevice === 'mobile-lock' ? '11px' : '13px';
+          bezel.style.borderRadius = currentDevice === 'mobile-lock' ? '38px' : '24px';
+          document.getElementById('screenInner').style.borderRadius = currentDevice === 'mobile-lock' ? '28px' : '14px';
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round((w - 22) * dpr);
+          canvas.height = Math.round((h - 22) * dpr);
+        }
+
+        const isMob = currentDevice === 'mobile-lock';
+        document.getElementById('lockOverlay').classList.toggle('show', isMob && !showSketchIcons);
+        const sk = document.getElementById('sketchUi');
+        sk.classList.toggle('show', showSketchIcons);
+        sk.classList.toggle('sketch-mobile-mode', isMob);
+        document.getElementById('poeticWhisper').classList.toggle('show', showPoem);
+        renderSketchIcons();
+      }
+
+      // ==================== Procreate 手绘笔触粒子池（全部用扁平画笔/刮刀/粉笔飞白笔触，拒绝数码圆点！） ====================
+      const PARTICLES = Array.from({ length: 68 }, (_, i) => ({
+        seed: i * 17.31,
+        u: (i * 0.6180339) % 1,
+        v: (i * 0.381966) % 1,
+        len: 0.012 + (i % 7) * 0.006,
+        thick: 1.2 + (i % 4) * 0.85,
+        spd: 0.04 + (i % 6) * 0.018,
+        phase: i * 1.17
+      }));
+
+      // 绘制一笔带干画笔毛刺感的油画棒/粉笔短笔触
+      function drawChalkStroke(g, x, y, angle, len, thick, color, alpha) {
+        g.save();
+        g.translate(x, y);
+        g.rotate(angle);
+        g.globalAlpha = alpha;
+        g.strokeStyle = color;
+        g.lineCap = 'round';
+        g.lineWidth = thick;
+        g.beginPath();
+        g.moveTo(-len * 0.5, 0);
+        g.quadraticCurveTo(0, -thick * 0.35, len * 0.5, 0);
+        g.stroke();
+        // 干画笔飞白副笔丝
+        g.globalAlpha = alpha * 0.52;
+        g.lineWidth = Math.max(0.6, thick * 0.42);
+        g.beginPath();
+        g.moveTo(-len * 0.38, thick * 0.55);
+        g.lineTo(len * 0.44, thick * 0.35);
+        g.stroke();
+        g.restore();
+      }
+
+      // 绘制一笔手绘飞鸟剪影（随破晓金光轻微振翅滑翔）
+      function drawBrushBird(g, x, y, size, flap, alpha) {
+        g.save();
+        g.translate(x, y);
+        g.rotate(-0.22);
+        g.globalAlpha = alpha;
+        g.strokeStyle = '#FFFDF5';
+        g.lineWidth = Math.max(1.3, size * 0.16);
+        g.lineCap = 'round';
+        const wy = Math.sin(flap) * size * 0.42;
+        g.beginPath();
+        g.moveTo(-size, wy);
+        g.quadraticCurveTo(-size * 0.4, -size * 0.45, 0, 0);
+        g.quadraticCurveTo(size * 0.4, -size * 0.45, size, wy * 0.9);
+        g.stroke();
+        g.restore();
+      }
+
+      // 程序化手绘油画棒底图兜底（当某张高清图正在加载或离线时，直接用刮刀笔触实时绘出同款意境）
+      function drawProceduralImpastoFallback(g, W, H, p, t) {
+        const grad = g.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, p.topColor);
+        grad.addColorStop(0.45, p.midColor);
+        grad.addColorStop(1, p.topColor);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, W, H);
+
+        for (let i = 0; i < 110; i++) {
+          const rx = ((i * 73.1) % 100) / 100 * W;
+          const ry = (0.42 + ((i * 39.7) % 58) / 100) * H;
+          const col = i % 3 === 0 ? p.accent : (i % 2 === 0 ? p.c2 : p.midColor);
+          drawChalkStroke(g, rx, ry, (Math.sin(i) * 0.18), W * 0.09, H * 0.016, col, 0.42);
+        }
+      }
+
+      // ==================== 核心渲染器：100% 1:1 等比无畸变手绘画布 + 笔触动态化 ====================
+      function renderHandPaintedScene(g, W, H, t, mScale) {
+        const p = SEVEN_PALETTES[activeIdx];
+        const im = loadedImages[p.id];
+
+        // 1. 铺设同色号粗纹冷压画布底色
+        const bgGrad = g.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, p.topColor);
+        bgGrad.addColorStop(0.42, p.midColor);
+        bgGrad.addColorStop(1, p.topColor);
+        g.fillStyle = bgGrad;
+        g.fillRect(0, 0, W, H);
+
+        let drawX = 0, drawY = 0, drawW = W, drawH = H;
+
+        if (im && im.complete && im.naturalWidth) {
+          const iw = im.naturalWidth;
+          const ih = im.naturalHeight;
+          const imgAsp = iw / ih;
+          const tarAsp = W / H;
+
+          if (tarAsp >= imgAsp) {
+            // 横屏 16:9 或宽屏：1:1 等比铺满宽度
+            drawW = W;
+            drawH = W / imgAsp;
+            drawX = 0;
+            drawY = (H - drawH) * 0.65;
+            g.drawImage(im, drawX, drawY, drawW, drawH);
+          } else {
+            // iPad 4:3 或 手机 9:19.5 竖屏：严格 1:1 各向同性等比取景（绝不横向挤压！）
+            // 针对手机竖屏：原画置于下半屏 ~68% 高度，顶部用原画最上方粗纹暗部画布肌理做镜像延展 + 多段渐变羽化，100% 无断层！
+            drawH = tarAsp < 0.65 ? Math.max(H * 0.66, W / imgAsp) : H;
+            drawW = drawH * imgAsp;
+            drawX = (W - drawW) * p.focusX;
+            drawY = H - drawH;
+
+            if (drawY > 2) {
+              // 从原画顶部 18% 纯画布暗部采样并纵向铺满上方留白区，保证画布笔触色温 100% 同源！
+              g.save();
+              g.translate(0, drawY + H * 0.04);
+              g.scale(1, -1);
+              g.drawImage(im, 0, 0, iw, ih * 0.24, drawX, 0, drawW, drawY + H * 0.08);
+              g.restore();
+            }
+
+            g.drawImage(im, drawX, drawY, drawW, drawH);
+
+            if (drawY > 2) {
+              const seam = g.createLinearGradient(0, Math.max(0, drawY - H * 0.08), 0, drawY + H * 0.16);
+              seam.addColorStop(0, p.topColor);
+              seam.addColorStop(0.45, p.midColor + 'CC');
+              seam.addColorStop(1, 'rgba(0,0,0,0)');
+              g.fillStyle = seam;
+              g.fillRect(0, 0, W, drawY + H * 0.17);
+            }
+          }
+
+          // 2. 手绘油画水波刮刀切片微摇曳（仅当开启手绘动态且当前画作含水面/水洼倒影时触发！）
+          if (mScale > 0 && p.rippleAmp > 0) {
+            const waterTopY = Math.max(0, Math.floor(drawY + drawH * p.waterStart));
+            const waterH = H - waterTopY;
+            if (waterH > 12) {
+              const strips = 22;
+              const sh = waterH / strips;
+              for (let s = 0; s < strips; s++) {
+                const syScreen = waterTopY + s * sh;
+                const ratioInDraw = (syScreen - drawY) / drawH;
+                if (ratioInDraw <= 0 || ratioInDraw >= 0.995) continue;
+                const srcY = ratioInDraw * ih;
+                const srcH = Math.max(1, (sh / drawH) * ih);
+                const depthFactor = (s / strips);
+                const dx = Math.sin(t * 2.1 + s * 0.65) * p.rippleAmp * mScale * (0.35 + depthFactor * 0.95) * (W / 1200);
+                g.drawImage(im, 0, srcY, iw, srcH, drawX + dx, syScreen, drawW, sh + 0.8);
+              }
+            }
+          }
+        } else {
+          drawProceduralImpastoFallback(g, W, H, p, t);
+        }
+
+        // 3. 七大光影专属手绘笔触动态层（粉笔飞雪 / 刮刀水波流金 / 水粉萤火 / 破晓飞鸟 / 水洼雨滴涟漪 / 油画棒花火）
+        if (mScale > 0) {
+          const kind = p.motionKind;
+
+          if (kind === 'twilight-embers') {
+            // 01 偏爱暮色：水面上呼吸闪烁的刮刀橘金反光笔触 + 浮羽微光暖晕
+            PARTICLES.slice(0, 28).forEach((pt, i) => {
+              const wx = ((pt.u + Math.sin(t * 0.4 + pt.phase) * 0.025) % 1) * W;
+              const wy = (drawY + drawH * (0.72 + (pt.v * 0.25)));
+              const pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + pt.phase);
+              if (wy < H) {
+                drawChalkStroke(
+                  g, wx, wy,
+                  Math.sin(t + i) * 0.06,
+                  W * (0.018 + (i % 4) * 0.008),
+                  Math.max(1.5, H * 0.0035),
+                  i % 2 === 0 ? '#FFB340' : '#FFF394',
+                  0.16 + pulse * 0.34 * Math.min(1.2, mScale)
+                );
+              }
+            });
+            // 飘向夜空的细微暖金粉笔尘
+            PARTICLES.slice(28, 46).forEach(pt => {
+              const px = ((pt.u + Math.sin(t * 0.5 + pt.phase) * 0.04 + 1) % 1) * W;
+              const py = ((1 - ((t * pt.spd * 0.45 * mScale + pt.v) % 1)) * 0.78 + 0.08) * H;
+              drawChalkStroke(g, px, py, -0.4, W * 0.007, Math.max(1.3, W * 0.002), '#FFE58F', 0.36);
+            });
+          } else if (kind === 'emerald-fireflies') {
+            // 02 热爱漫游：林间青碧与暖金水粉点染萤火虫缓缓游走呼吸
+            PARTICLES.slice(0, 42).forEach((pt, i) => {
+              const fx = ((pt.u + Math.sin(t * 0.55 + pt.phase) * 0.045 + 1) % 1) * W;
+              const fy = ((pt.v * 0.76 + 0.16) - ((t * pt.spd * 0.25 * mScale) % 0.22) + 1) % 1 * H;
+              const glow = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.2 + pt.phase));
+              const col = i % 3 === 0 ? '#FFF59D' : '#64FFDA';
+              drawChalkStroke(g, fx, fy, pt.phase, Math.max(3.5, W * 0.006), Math.max(2.2, W * 0.004), col, glow * 0.62);
+            });
+          } else if (kind === 'dawn-birds') {
+            // 03 喜欢黎明：逆着斜射破晓鎏金光束缓缓振翅滑翔的手绘白鸟 + 金色粉笔光尘
+            for (let b = 0; b < 6; b++) {
+              const prog = ((t * 0.035 * mScale + b * 0.17) % 1);
+              const bx = (0.16 + prog * 0.68) * W;
+              const by = drawY + drawH * (0.74 - prog * 0.44 + Math.sin(t * 1.3 + b) * 0.015);
+              const fade = Math.sin(prog * Math.PI);
+              drawBrushBird(g, bx, by, Math.max(7, W * 0.010), t * 5.2 + b * 1.4, fade * 0.78);
+            }
+            PARTICLES.slice(0, 34).forEach(pt => {
+              const prog = (t * pt.spd * 0.7 * mScale + pt.u) % 1;
+              const gx = prog * W;
+              const gy = drawY + drawH * (0.82 - prog * 0.48 + (pt.v - 0.5) * 0.18);
+              drawChalkStroke(g, gx, gy, -0.36, W * 0.014, Math.max(1.3, W * 0.002), '#FFE885', 0.34);
+            });
+          } else if (kind === 'puddle-rain') {
+            // 04 喜欢余晖：雨后水洼上不定时漾开的手绘油画棒椭圆涟漪圈 + 细微斜雨丝
+            for (let r = 0; r < 5; r++) {
+              const cycle = (t * 0.42 * mScale + r * 0.21) % 1;
+              const rxCenter = (0.34 + ((r * 0.13) % 0.46)) * W;
+              const ryCenter = drawY + drawH * (0.56 + ((r * 0.11) % 0.30));
+              const radX = cycle * W * 0.075;
+              const radY = radX * 0.34;
+              g.save();
+              g.strokeStyle = r % 2 === 0 ? '#FFB74D' : '#B3E5FC';
+              g.globalAlpha = (1 - cycle) * 0.48;
+              g.lineWidth = Math.max(1.2, W * 0.0018);
+              g.setLineDash([W * 0.012, W * 0.006]);
+              g.beginPath();
+              g.ellipse(rxCenter, ryCenter, Math.max(1, radX), Math.max(1, radY), 0, 0, Math.PI * 2);
+              g.stroke();
+              g.restore();
+            }
+          } else if (kind === 'cerulean-stars') {
+            // 05 喜欢倒影：深海琉璃水波中的星芒银白笔触轻柔闪烁游移
+            PARTICLES.slice(0, 36).forEach((pt, i) => {
+              const sx = ((pt.u + Math.sin(t * 0.45 + pt.phase) * 0.03 + 1) % 1) * W;
+              const sy = drawY + drawH * (0.40 + pt.v * 0.54);
+              const tw = 0.25 + 0.75 * Math.max(0, Math.sin(t * 2.6 + pt.phase));
+              if (sy < H) {
+                drawChalkStroke(g, sx, sy, 0.08 * Math.sin(t + i), W * 0.013, Math.max(1.4, W * 0.0024), i % 3 === 0 ? '#E1F5FE' : '#4FC3F7', tw * 0.52);
+              }
+            });
+          } else if (kind === 'chalk-blizzard') {
+            // 06 等候冬雪：粗犷干粉笔斜刮暴雪飞痕 + 候车亭冰蓝灯光微呼吸
+            const breath = 0.05 + 0.05 * Math.sin(t * 1.9);
+            const iceGlow = g.createRadialGradient(W * 0.42, drawY + drawH * 0.58, W * 0.02, W * 0.42, drawY + drawH * 0.58, W * 0.34);
+            iceGlow.addColorStop(0, `rgba(110, 224, 255, ${breath})`);
+            iceGlow.addColorStop(1, 'rgba(110, 224, 255, 0)');
+            g.fillStyle = iceGlow;
+            g.fillRect(0, 0, W, H);
+
+            PARTICLES.forEach((pt, i) => {
+              const travel = (t * (0.18 + (i % 5) * 0.045) * mScale + pt.v) % 1;
+              const sx = ((pt.u - travel * 0.42 + 2) % 1) * W;
+              const sy = travel * H;
+              drawChalkStroke(
+                g, sx, sy,
+                -0.68,
+                W * (0.014 + (i % 5) * 0.007),
+                Math.max(1.1, W * (0.0014 + (i % 3) * 0.0008)),
+                '#F1F7FC',
+                0.22 + (i % 4) * 0.11
+              );
+            });
+          } else if (kind === 'pastel-fireworks') {
+            // 07 安于生活：暖金、樱粉、天青油画棒花火弧线缓缓绽放垂落 + 前景墨色野草随晚风轻摆
+            const fwColors = ['#FFE066', '#FFB74D', '#FF80AB', '#64B5F6', '#FFF9C4'];
+            PARTICLES.slice(0, 48).forEach((pt, i) => {
+              const life = (t * 0.16 * mScale + pt.v) % 1;
+              const spread = (pt.u - 0.5) * 1.15;
+              const fx = (0.5 + spread * (0.25 + life * 0.65)) * W;
+              const fy = drawY + drawH * (0.42 + life * life * 0.46 - Math.cos(spread * 1.4) * 0.08);
+              const ang = Math.atan2(life * 0.8, spread * 0.5);
+              const fade = Math.sin(life * Math.PI);
+              if (fy < H) {
+                drawChalkStroke(g, fx, fy, ang, W * 0.018, Math.max(1.6, W * 0.0026), fwColors[i % fwColors.length], fade * 0.58);
+              }
+            });
+            // 前景手绘墨色野草随风轻摇
+            g.save();
+            g.strokeStyle = '#0E0D0A';
+            g.lineCap = 'round';
+            for (let b = 0; b < 26; b++) {
+              const bx = (b / 25) * W;
+              const bh = H * (0.08 + (b % 4) * 0.028);
+              const sway = Math.sin(t * 1.6 + b * 0.5) * W * 0.012 * mScale;
+              g.lineWidth = Math.max(2, W * 0.0032);
+              g.beginPath();
+              g.moveTo(bx, H + 4);
+              g.quadraticCurveTo(bx + sway * 0.5, H - bh * 0.55, bx + sway, H - bh);
+              g.stroke();
+            }
+            g.restore();
+          }
+        }
+
+        // 4. 叠加冷压亚麻画布微齿肌理（确保全屏含手机锁屏扩展区都有真实 Procreate 纸张凹凸触感）
+        const pat = g.createPattern(grainCanvas, 'repeat');
+        if (pat) {
+          g.save();
+          g.globalCompositeOperation = 'overlay';
+          g.fillStyle = pat;
+          g.fillRect(0, 0, W, H);
+          g.restore();
+        }
+      }
+
+      const t0 = performance.now();
+      function tick(now) {
+        const t = (now - t0) * 0.001;
+        renderHandPaintedScene(ctx, canvas.width, canvas.height, t, motionScale);
+        requestAnimationFrame(tick);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window.__v3Toast);
+        window.__v3Toast = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      // 事件交互绑定
+      palBar.addEventListener('click', e => {
+        const btn = e.target.closest('[data-idx]');
+        if (!btn) return;
+        activeIdx = Number(btn.dataset.idx);
+        syncPaletteMeta();
+      });
+
+      document.getElementById('deviceSeg').addEventListener('click', e => {
+        const b = e.target.closest('[data-dev]');
+        if (!b) return;
+        currentDevice = b.dataset.dev;
+        if (currentDevice !== 'mobile-lock') {
+          document.body.classList.remove('is-mobile-full');
+        }
+        document.querySelectorAll('#deviceSeg button').forEach(x => x.classList.toggle('active', x === b));
+        updateLayout();
+      });
+
+      document.getElementById('motionSeg').addEventListener('click', e => {
+        const b = e.target.closest('[data-motion]');
+        if (!b) return;
+        motionScale = Number(b.dataset.motion);
+        document.querySelectorAll('#motionSeg button').forEach(x => x.classList.toggle('active', x === b));
+      });
+
+      document.getElementById('togglePoemBtn').addEventListener('click', () => {
+        showPoem = !showPoem;
+        const btn = document.getElementById('togglePoemBtn');
+        btn.classList.toggle('active-pill', showPoem);
+        btn.innerHTML = `<span class="m-full">意境微词：${showPoem ? '开' : '关'}</span><span class="m-short">微词</span>`;
+        document.getElementById('poeticWhisper').classList.toggle('show', showPoem);
+      });
+
+      document.getElementById('toggleSketchBtn').addEventListener('click', () => {
+        showSketchIcons = !showSketchIcons;
+        const btn = document.getElementById('toggleSketchBtn');
+        btn.classList.toggle('active-pill', showSketchIcons);
+        btn.innerHTML = `<span class="m-full">手绘图标：${showSketchIcons ? '开' : '关'}</span><span class="m-short">手绘图标</span>`;
+        updateLayout();
+      });
+
+      document.getElementById('fullScreenBtn').addEventListener('click', () => {
+        document.body.classList.add('immersive');
+        updateLayout();
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      });
+      document.getElementById('exitImmersiveBtn').addEventListener('click', () => {
+        document.body.classList.remove('immersive');
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        updateLayout();
+      });
+
+      // 下载 4K 原生尺寸手绘静态原图
+      document.getElementById('dlPngBtn').addEventListener('click', () => {
+        const sp = SPECS[currentDevice];
+        const p = SEVEN_PALETTES[activeIdx];
+        showToast(`正在导出 ${sp.outW}×${sp.outH} Procreate 手绘高清无水印原图...`);
+        setTimeout(() => {
+          const off = document.createElement('canvas');
+          off.width = sp.outW; off.height = sp.outH;
+          renderHandPaintedScene(off.getContext('2d'), sp.outW, sp.outH, (performance.now() - t0) * 0.001, motionScale);
+          off.toBlob(blob => {
+            if (!blob) return;
+            const u = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = u;
+            a.download = `Procreate_SevenPalettes_${p.id}_${currentDevice}_${sp.outW}x${sp.outH}.png`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(u), 4000);
+            showToast(`已导出 ${sp.outW}×${sp.outH} 原创手绘壁纸 PNG`);
+          }, 'image/png');
+        }, 40);
+      });
+
+      // 一键手绘转动态壁纸视频 (6s 60fps 无缝笔触动态视频，可直接用于电脑动态桌面或 intoLive 转手机 LivePhoto 实况锁屏！)
+      document.getElementById('dlVideoBtn').addEventListener('click', () => {
+        const btn = document.getElementById('dlVideoBtn');
+        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+          showToast('请使用桌面 Chrome / Edge 一键导出 60fps 动态视频');
+          return;
+        }
+        if (motionScale === 0) {
+          motionScale = 1;
+          document.querySelectorAll('#motionSeg button').forEach(x => x.classList.toggle('active', x.dataset.motion === '1'));
+        }
+        const p = SEVEN_PALETTES[activeIdx];
+        btn.disabled = true;
+        btn.textContent = '手绘转动态录制中 (6s)...';
+        const stream = canvas.captureStream(60);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 14000000 });
+        const chunks = [];
+        rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        rec.onstop = () => {
+          btn.disabled = false;
+          btn.innerHTML = `<span class="m-full">一键转为动态壁纸 (60fps视频)</span><span class="m-short">转动态视频</span>`;
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const u = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = u;
+          a.download = `Procreate_Live_${p.id}_${currentDevice}_60fps.webm`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(u), 5000);
+          showToast('6s 手绘笔触动态壁纸视频已导出（手机可用 intoLive 一键转实况锁屏）');
+        };
+        rec.start();
+        setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 6050);
+      });
+
+      window.addEventListener('resize', updateLayout);
+      document.querySelectorAll('#deviceSeg button').forEach(b => b.classList.toggle('active', b.dataset.dev === currentDevice));
+      syncPaletteMeta();
+      updateLayout();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

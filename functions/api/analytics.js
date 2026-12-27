@@ -238,6 +238,12 @@ export async function onRequestGet(context) {
       if (raw) revokedMap = JSON.parse(raw) || {};
     } catch {}
 
+    let loginLockedMap = {};
+    try {
+      const raw = await store.get('orders:login_locked');
+      if (raw) loginLockedMap = JSON.parse(raw) || {};
+    } catch {}
+
     let whitelist = {};
     try {
       const raw = await store.get('orders:whitelist');
@@ -256,6 +262,7 @@ export async function onRequestGet(context) {
       orders,
       orderSettings,
       revokedMap,
+      loginLockedMap,
       whitelistCount: Object.keys(whitelist).length
     });
   } catch (e) {
@@ -348,6 +355,68 @@ export async function onRequestPost(context) {
       }
       await store.put('orders:revoked', JSON.stringify(revMap));
       return jsonResp({ ok: true, orderId, revoked });
+    }
+
+    // Admin action: Lock/Unlock ONLY editor login for an order (finished gift link stays 100% permanently viewable!)
+    if (action === 'lock_order_login') {
+      if (!verifyAdminPass(context.request, context.env, url)) {
+        return jsonResp({ ok: false, reason: 'UNAUTHORIZED' }, 401);
+      }
+      const orderId = String(body?.orderId || '').trim().toUpperCase().replace(/\s+/g, '');
+      const locked = Boolean(body?.locked);
+      if (!orderId) return jsonResp({ ok: false, reason: 'MISSING_ORDER_ID' }, 400);
+      let lockMap = {};
+      try { const raw = await store.get('orders:login_locked'); if (raw) lockMap = JSON.parse(raw) || {}; } catch {}
+      if (locked) lockMap[orderId] = { at: Date.now() };
+      else delete lockMap[orderId];
+      await store.put('orders:login_locked', JSON.stringify(lockMap));
+      return jsonResp({ ok: true, orderId, locked });
+    }
+
+    // Admin action: Extend an expired order by 24h (+ grant 2 grace edits if maxed out) for 1-click after-sales!
+    if (action === 'extend_order_24h') {
+      if (!verifyAdminPass(context.request, context.env, url)) {
+        return jsonResp({ ok: false, reason: 'UNAUTHORIZED' }, 401);
+      }
+      const orderId = String(body?.orderId || '').trim().toUpperCase().replace(/\s+/g, '');
+      if (!orderId) return jsonResp({ ok: false, reason: 'MISSING_ORDER_ID' }, 400);
+      const nowMs = Date.now();
+      const newExpireAt = nowMs + 24 * 3600 * 1000;
+      let nextEditCount = 0;
+      try {
+        const rawO = await store.get(`xhs_order:${orderId}`);
+        if (rawO) {
+          const om = JSON.parse(rawO);
+          om.emailExpireAt = newExpireAt;
+          if (Number(om.editCount || 0) >= 5) om.editCount = 3;
+          nextEditCount = Number(om.editCount || 0);
+          om.updatedAt = nowMs;
+          await store.put(`xhs_order:${orderId}`, JSON.stringify(om));
+        }
+      } catch {}
+      // Also clear login_locked if set
+      try {
+        let lockMap = {};
+        const rawLock = await store.get('orders:login_locked');
+        if (rawLock) lockMap = JSON.parse(rawLock) || {};
+        if (lockMap[orderId]) {
+          delete lockMap[orderId];
+          await store.put('orders:login_locked', JSON.stringify(lockMap));
+        }
+      } catch {}
+      try {
+        let list = [];
+        const rawIdx = await store.get('orders:index');
+        if (rawIdx) list = JSON.parse(rawIdx) || [];
+        const item = list.find(x => x.orderId === orderId);
+        if (item) {
+          item.emailExpireAt = newExpireAt;
+          if (Number(item.edits || 0) >= 5) item.edits = 3;
+          item.updatedAt = nowMs;
+          await store.put('orders:index', JSON.stringify(list));
+        }
+      } catch {}
+      return jsonResp({ ok: true, orderId, emailExpireAt: newExpireAt, editCount: nextEditCount });
     }
 
     // Admin action: Toggle strict whitelist mode

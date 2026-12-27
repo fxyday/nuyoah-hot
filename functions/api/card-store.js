@@ -217,6 +217,45 @@ async function sendResendEmail(env, { to, subject, html, scheduledAt = '' }) {
 
 const SEVEN_DAYS_MS = 7 * 86400 * 1000;
 const POST_EMAIL_EXPIRE_MS = 24 * 3600 * 1000;
+const MAX_ORDER_EDITS = 5;
+
+function extractAudioIdFromUrl(u) {
+  const s = String(u || '').trim();
+  const m = s.match(/[?&]audio=([A-Z0-9_-]{6,24})/i);
+  return m ? m[1].toUpperCase() : '';
+}
+
+async function deleteCloudAudioById(store, audioId) {
+  const clean = String(audioId || '').trim().toUpperCase();
+  if (!clean || !/^[A-Z0-9_-]{6,24}$/.test(clean)) return;
+  try {
+    const metaRaw = await store.get(`audio:${clean}:meta`);
+    let totalChunks = 0;
+    if (metaRaw) {
+      try { totalChunks = Number(JSON.parse(metaRaw)?.totalChunks || 0); } catch {}
+    }
+    const dels = [store.del(`audio:${clean}:meta`)];
+    for (let i = 0; i < Math.min(16, Math.max(0, totalChunks)); i++) {
+      dels.push(store.del(`audio:${clean}:${i}`));
+    }
+    await Promise.all(dels);
+  } catch {}
+}
+
+async function cancelResendEmail(env, resendId) {
+  const apiKey = cleanEnv(env?.RESEND_API_KEY);
+  const id = String(resendId || '').trim();
+  if (!apiKey || !id) return false;
+  try {
+    const r = await fetch(`https://api.resend.com/emails/${encodeURIComponent(id)}/cancel`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }
+    });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
 
 function computePostEmailExpiry({ emailSent = false, emailSentAt = 0, emailExpireAt = 0, birthdayDate = '' }) {
   const fixedExp = Number(emailExpireAt) || 0;
@@ -303,10 +342,16 @@ function parseEditMeta(raw) {
   if (raw.startsWith('{')) {
     try {
       const obj = JSON.parse(raw);
-      if (obj && obj.token) return { token: String(obj.token), createdAt: Number(obj.createdAt) || 0 };
+      if (obj && obj.token) {
+        return {
+          token: String(obj.token),
+          createdAt: Number(obj.createdAt) || 0,
+          editCount: Math.max(0, Number(obj.editCount) || 0)
+        };
+      }
     } catch {}
   }
-  return { token: String(raw), createdAt: 0 };
+  return { token: String(raw), createdAt: 0, editCount: 0 };
 }
 
 function normalizeBuyerOrderId(raw) {
@@ -328,15 +373,20 @@ async function checkBuyerOrderAccess(store, rawOrderId) {
   let settings = { whitelistEnabled: false };
   let whitelist = {};
   let revoked = {};
+  let loginLocked = {};
   try {
-    const [rawSet, rawWl, rawRev] = await store.mget(['orders:settings', 'orders:whitelist', 'orders:revoked']);
+    const [rawSet, rawWl, rawRev, rawLock] = await store.mget(['orders:settings', 'orders:whitelist', 'orders:revoked', 'orders:login_locked']);
     if (rawSet) settings = { whitelistEnabled: false, ...(JSON.parse(rawSet) || {}) };
     if (rawWl) whitelist = JSON.parse(rawWl) || {};
     if (rawRev) revoked = JSON.parse(rawRev) || {};
+    if (rawLock) loginLocked = JSON.parse(rawLock) || {};
   } catch {}
 
   if (revoked[orderId]) {
     return { ok: false, status: 403, revoked: true, orderId, reason: '输入错误' };
+  }
+  if (loginLocked[orderId]) {
+    return { ok: false, status: 403, orderExpired: true, orderId, reason: '该订单号已失效' };
   }
   const inWhitelist = Boolean(whitelist[orderId]);
   if (settings.whitelistEnabled && !inWhitelist) {
@@ -368,7 +418,7 @@ async function upsertOrderIndex(store, entry) {
       updatedDate: entry.today,
       updatedTime: entry.timeStr,
       updatedAt: entry.nowTs,
-      edits: prev ? ((Number(prev.edits) || 0) + (entry.updatedInPlace ? 1 : 0)) : 0,
+      edits: Number.isFinite(entry.editCount) ? Number(entry.editCount) : (prev ? ((Number(prev.edits) || 0) + (entry.updatedInPlace ? 1 : 0)) : 0),
       toLine: String(entry.toLine || '').slice(0, 24),
       birthdayDate: String(entry.birthdayDate || '').slice(0, 16),
       cakeId: String(entry.cakeId || '').slice(0, 32),
@@ -675,6 +725,7 @@ export async function onRequestGet(context) {
           reason: '该订单号已失效'
         }, 403, { 'Cache-Control': 'no-store' });
       }
+      const editCount = Math.max(0, Number(meta.editCount || 0));
       return jsonResp({
         ok: true,
         exists: true,
@@ -683,6 +734,9 @@ export async function onRequestGet(context) {
         createdAt,
         updatedAt,
         editExpired: false,
+        editCount,
+        maxEdits: MAX_ORDER_EDITS,
+        editsRemaining: Math.max(0, MAX_ORDER_EDITS - editCount),
         emailLocked: exp.emailLocked,
         emailSentAt: exp.emailSentAt,
         emailExpireAt: exp.emailExpireAt,
@@ -802,6 +856,7 @@ export async function onRequestPost(context) {
     let shortId = '';
     let updatedInPlace = false;
     let cardCreatedAt = serverNow;
+    let prevEditCount = 0;
     const cleanEditTok = String(editToken || '').trim().slice(0, 48);
 
     if (activeOrderId) {
@@ -822,6 +877,7 @@ export async function onRequestPost(context) {
           if (parsed?.shortId) {
             shortId = parsed.shortId;
             updatedInPlace = true;
+            prevEditCount = Math.max(0, Number(parsed.editCount || 0));
             if (Number(parsed.createdAt) > 0) cardCreatedAt = Number(parsed.createdAt);
           }
         } catch {}
@@ -842,6 +898,7 @@ export async function onRequestPost(context) {
           if (parsed?.shortId) {
             shortId = parsed.shortId;
             updatedInPlace = true;
+            prevEditCount = Math.max(0, Number(parsed.editCount || 0));
             if (Number(parsed.createdAt) > 0) cardCreatedAt = Number(parsed.createdAt);
           }
         } catch {}
@@ -853,11 +910,46 @@ export async function onRequestPost(context) {
       if (editMeta && editMeta.token === cleanEditTok) {
         shortId = normId;
         updatedInPlace = true;
+        prevEditCount = Math.max(0, Number(editMeta.editCount || 0));
         if (editMeta.createdAt > 0) cardCreatedAt = editMeta.createdAt;
       }
     }
 
-    // Unlimited content edits on the same order's bound short-link (1 Order = 1 Link = 1 Scheduled Email!)
+    // Strict 5-edit cap per order/card (initial generation = 0 edits, up to 5 subsequent content saves; finished link stays permanently valid!)
+    if (updatedInPlace && prevEditCount >= MAX_ORDER_EDITS) {
+      return jsonResp({
+        ok: false,
+        editLimitReached: true,
+        shortId,
+        editCount: prevEditCount,
+        maxEdits: MAX_ORDER_EDITS,
+        editsRemaining: 0,
+        reason: `已达 ${MAX_ORDER_EDITS} 次修改上限，内容已定稿（成品链接永久有效）`
+      }, 403);
+    }
+    const nextEditCount = updatedInPlace ? (prevEditCount + 1) : 0;
+
+    // Clean up replaced cloud audio chunks automatically so ZERO orphan audio accumulates in Redis!
+    let prevCardObj = null;
+    if (updatedInPlace && shortId) {
+      try {
+        const prevCardRaw = await store.get(`card:${shortId}`);
+        if (prevCardRaw) prevCardObj = JSON.parse(prevCardRaw);
+      } catch {}
+      if (prevCardObj) {
+        const oldMusicId = extractAudioIdFromUrl(prevCardObj.mu);
+        const newMusicId = extractAudioIdFromUrl(payload.mu);
+        if (oldMusicId && oldMusicId !== newMusicId) {
+          await deleteCloudAudioById(store, oldMusicId);
+        }
+        const oldVoiceId = extractAudioIdFromUrl(prevCardObj.va);
+        const newVoiceId = extractAudioIdFromUrl(payload.va);
+        if (oldVoiceId && oldVoiceId !== newVoiceId) {
+          await deleteCloudAudioById(store, oldVoiceId);
+        }
+      }
+    }
+
     if (!shortId) {
       shortId = makeShortId();
       cardCreatedAt = serverNow;
@@ -879,6 +971,7 @@ export async function onRequestPost(context) {
         shortId,
         createdAt: cardCreatedAt,
         updatedAt: serverNow,
+        editCount: nextEditCount,
         birthdayDate: payload.dt || prevMeta?.birthdayDate || '',
         emailSent: Boolean(prevMeta?.emailSent),
         emailSentAt: Number(prevMeta?.emailSentAt || 0),
@@ -886,9 +979,9 @@ export async function onRequestPost(context) {
       };
       await store.put(`xhs_order:${activeOrderId}`, JSON.stringify(savedOrderMeta));
     } else if (check.isOrder) {
-      await store.put(`order:${check.norm}`, JSON.stringify({ shortId, createdAt: cardCreatedAt, updatedAt: serverNow }));
+      await store.put(`order:${check.norm}`, JSON.stringify({ shortId, createdAt: cardCreatedAt, updatedAt: serverNow, editCount: nextEditCount }));
     } else if (cleanEditTok) {
-      await store.put(`edit:${shortId}`, JSON.stringify({ token: cleanEditTok, createdAt: cardCreatedAt }));
+      await store.put(`edit:${shortId}`, JSON.stringify({ token: cleanEditTok, createdAt: cardCreatedAt, editCount: nextEditCount }));
     }
 
     // Strictly 1 scheduled email PER ORDER (repeat buyers with a new orderId get a fresh 1-time email!)
@@ -904,6 +997,43 @@ export async function onRequestPost(context) {
       if (skipEmailSend || (updatedInPlace && (alreadySentShort || alreadySentOrder))) {
         emailScheduled = true;
         emailMode = 'updated_content_only';
+        // If email was scheduled via Resend for a future midnight & hasn't fired yet, cancel + reschedule with latest wording!
+        if (updatedInPlace && (alreadySentShort || alreadySentOrder)) {
+          try {
+            const msMeta = JSON.parse(alreadySentShort || alreadySentOrder || '{}');
+            const bjNow = getBeijingToday();
+            const schedDt = String(msMeta?.dt || payload.dt || '');
+            const targetMs2 = Date.parse(`${schedDt}T00:00:00+08:00`);
+            const emailContentChanged = prevCardObj && (
+              prevCardObj.t !== payload.t || prevCardObj.to !== payload.to ||
+              prevCardObj.sn !== payload.sn || prevCardObj.sb !== payload.sb || prevCardObj.s !== payload.s
+            );
+            if (msMeta?.mode === 'resend_scheduled' && msMeta?.resendId && emailContentChanged && schedDt > bjNow && (targetMs2 - Date.now()) > 120 * 1000) {
+              const canceled = await cancelResendEmail(context.env, msMeta.resendId);
+              if (canceled) {
+                const origin2 = new URL(context.request.url).origin;
+                const cardUrl2 = `${origin2}/card.html?c=${shortId}`;
+                const html2 = buildBirthdayEmailHtml({
+                  toLine: payload.to, title: payload.t, subtitle: payload.sb,
+                  sendNote: payload.sn, sign: payload.s, birthdayDate: schedDt, age: payload.age, cardUrl: cardUrl2
+                });
+                const res2 = await sendResendEmail(context.env, {
+                  to: msMeta.to || payload.em,
+                  subject: `🎂 生日快乐！${payload.to || ''}的专属零点惊喜已送达 ✨`,
+                  html: html2,
+                  scheduledAt: `${schedDt}T00:00:00+08:00`
+                });
+                if (res2.ok) {
+                  msMeta.resendId = res2.id || '';
+                  msMeta.toLine = payload.to || '';
+                  const updatedMsStr = JSON.stringify(msMeta);
+                  await store.put(`mailsent:${shortId}`, updatedMsStr);
+                  if (activeOrderId) await store.put(`mailsent_order:${activeOrderId}`, updatedMsStr);
+                }
+              }
+            }
+          } catch {}
+        }
       } else if (alreadySentShort || alreadySentOrder) {
         emailScheduled = true;
         emailMode = 'already_scheduled_once';
@@ -924,7 +1054,7 @@ export async function onRequestPost(context) {
         });
         const subject = `🎂 生日快乐！${payload.to || ''}的专属零点惊喜已送达 ✨`;
 
-        const markSentLocks = async (modeName) => {
+        const markSentLocks = async (modeName, resendId = '') => {
           const sentNowMs = Date.now();
           const expCalc = computePostEmailExpiry({
             emailSent: true,
@@ -939,7 +1069,8 @@ export async function onRequestPost(context) {
             shortId,
             at: sentNowMs,
             expireAt: expCalc.emailExpireAt,
-            mode: modeName
+            mode: modeName,
+            resendId: String(resendId || '')
           });
           await store.put(`mailsent:${shortId}`, metaStr);
           if (activeOrderId) {
@@ -949,6 +1080,7 @@ export async function onRequestPost(context) {
               shortId,
               createdAt: cardCreatedAt,
               updatedAt: serverNow,
+              editCount: nextEditCount,
               birthdayDate: payload.dt || '',
               emailSent: true,
               emailSentAt: sentNowMs,
@@ -974,7 +1106,7 @@ export async function onRequestPost(context) {
           emailMode = res.ok ? 'resend_scheduled' : res.reason;
           if (res.ok) {
             emailTriggeredNow = true;
-            await markSentLocks('resend_scheduled');
+            await markSentLocks('resend_scheduled', res.id || '');
           }
         } else {
           const qKey = `mailq:${payload.dt}`;
@@ -985,6 +1117,7 @@ export async function onRequestPost(context) {
           } catch {}
           list = list.filter(x => x.shortId !== shortId);
           list.push({
+            orderId: activeOrderId,
             shortId,
             email: payload.em,
             toLine: payload.to,
@@ -1033,6 +1166,7 @@ export async function onRequestPost(context) {
         createdAt: cardCreatedAt,
         nowTs: serverNow,
         updatedInPlace,
+        editCount: nextEditCount,
         toLine: payload.to,
         birthdayDate: payload.dt || '',
         cakeId: payload.k || '',
@@ -1061,6 +1195,9 @@ export async function onRequestPost(context) {
       storage: store.backend,
       updatedInPlace,
       createdAt: cardCreatedAt,
+      editCount: nextEditCount,
+      maxEdits: MAX_ORDER_EDITS,
+      editsRemaining: Math.max(0, MAX_ORDER_EDITS - nextEditCount),
       editDeadline,
       editRemainingMs,
       emailScheduled,

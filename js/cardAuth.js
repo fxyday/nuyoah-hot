@@ -598,13 +598,14 @@ export function getDraftSession() {
   return fresh;
 }
 
-export function setDraftShortId(shortId, createdAt = 0, editDeadline = 0, emailLocked = undefined) {
+export function setDraftShortId(shortId, createdAt = 0, editDeadline = 0, emailLocked = undefined, editCount = undefined) {
   const sess = getDraftSession();
   sess.shortId = String(shortId || '').trim().toUpperCase();
   if (createdAt > 0) sess.createdAt = Number(createdAt);
   else if (!sess.createdAt) sess.createdAt = Date.now();
   sess.editDeadline = editDeadline > 0 ? Number(editDeadline) : (sess.createdAt + SEVEN_DAYS_MS);
   if (typeof emailLocked === 'boolean') sess.emailLocked = emailLocked;
+  if (Number.isFinite(editCount)) sess.editCount = Math.max(0, Number(editCount));
   try { localStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(sess)); } catch (_) {}
   return sess;
 }
@@ -711,6 +712,87 @@ export function clearOrderLocalDraft(orderId) {
   try { localStorage.removeItem(ORDER_DRAFT_PREFIX + keyId); } catch (_) {}
 }
 
+// ---- Device-Local IndexedDB Audio Store (Zero Server/Redis Space While Picking, Switching, or Refreshing!) ----
+const LOCAL_AUDIO_DB_NAME = 'wish_local_media_v1';
+const LOCAL_AUDIO_STORE = 'audio_blobs';
+
+function openLocalAudioDb() {
+  return new Promise((resolve) => {
+    if (typeof indexedDB === 'undefined') return resolve(null);
+    try {
+      const req = indexedDB.open(LOCAL_AUDIO_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(LOCAL_AUDIO_STORE)) {
+          db.createObjectStore(LOCAL_AUDIO_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+export async function saveLocalOrderAudio(orderKey, slot, fileOrBlob, name = '') {
+  const k = `${String(orderKey || '').trim().toUpperCase()}:${slot}`;
+  if (!orderKey || !fileOrBlob) return false;
+  const db = await openLocalAudioDb();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(LOCAL_AUDIO_STORE, 'readwrite');
+      tx.objectStore(LOCAL_AUDIO_STORE).put({
+        blob: fileOrBlob,
+        name: String(name || fileOrBlob.name || 'custom-audio.mp3').slice(0, 64),
+        type: String(fileOrBlob.type || 'audio/mpeg'),
+        savedAt: Date.now()
+      }, k);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (_) {
+      resolve(false);
+    }
+  });
+}
+
+export async function loadLocalOrderAudio(orderKey, slot) {
+  const k = `${String(orderKey || '').trim().toUpperCase()}:${slot}`;
+  if (!orderKey) return null;
+  const db = await openLocalAudioDb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(LOCAL_AUDIO_STORE, 'readonly');
+      const req = tx.objectStore(LOCAL_AUDIO_STORE).get(k);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+export async function clearLocalOrderAudio(orderKey, slot = '') {
+  const prefix = String(orderKey || '').trim().toUpperCase();
+  if (!prefix) return;
+  const db = await openLocalAudioDb();
+  if (!db) return;
+  const keys = slot ? [`${prefix}:${slot}`] : [`${prefix}:music`, `${prefix}:voice`];
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(LOCAL_AUDIO_STORE, 'readwrite');
+      const st = tx.objectStore(LOCAL_AUDIO_STORE);
+      keys.forEach(k => st.delete(k));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (_) {
+      resolve(false);
+    }
+  });
+}
+
 export function buildAssistSendNotes(toLine = '') {
   const rawName = String(toLine || '').replace(/^致\s*/, '').replace(/^亲爱的/, '').trim();
   const call = rawName ? `${rawName}，` : '';
@@ -791,7 +873,7 @@ export async function loginBuyerOrder(rawOrderId) {
     }
     saveActiveOrderId(d.orderId || orderId);
     if (d.exists && d.shortId) {
-      setDraftShortId(d.shortId, Number(d.createdAt || 0), Number(d.editDeadline || 0));
+      setDraftShortId(d.shortId, Number(d.createdAt || 0), Number(d.editDeadline || 0), Boolean(d.emailLocked), Number(d.editCount || 0));
     }
     return {
       ok: true,
@@ -800,6 +882,9 @@ export async function loginBuyerOrder(rawOrderId) {
       shortId: d.shortId || '',
       createdAt: Number(d.createdAt || 0),
       updatedAt: Number(d.updatedAt || d.createdAt || 0),
+      editCount: Math.max(0, Number(d.editCount || 0)),
+      maxEdits: Number(d.maxEdits || 5),
+      editsRemaining: Number.isFinite(d.editsRemaining) ? Number(d.editsRemaining) : Math.max(0, 5 - Number(d.editCount || 0)),
       editDeadline: Number(d.editDeadline || 0),
       editExpired: Boolean(d.editExpired),
       emailLocked: Boolean(d.emailLocked),
@@ -864,6 +949,9 @@ export async function sealCardPayload(payload, code, opts = {}) {
   let shortId = '';
   let createdAt = 0;
   let editDeadline = 0;
+  let editCount = 0;
+  let maxEdits = 5;
+  let editsRemaining = 5;
   let emailScheduled = false;
   let emailLocked = false;
   let emailMode = '';
@@ -898,6 +986,9 @@ export async function sealCardPayload(payload, code, opts = {}) {
         const err = new Error(d.reason || '保存失败，请核对订单状态');
         err.expired = Boolean(d.expired);
         err.orderExpired = Boolean(d.orderExpired);
+        err.editLimitReached = Boolean(d.editLimitReached);
+        err.editCount = Number(d.editCount || 0);
+        err.maxEdits = Number(d.maxEdits || 5);
         err.revoked = Boolean(d.revoked);
         err.needOrder = Boolean(d.needOrder);
         err.shortId = d.shortId || sess.shortId || '';
@@ -909,6 +1000,9 @@ export async function sealCardPayload(payload, code, opts = {}) {
         shortId = String(d.shortId).toUpperCase();
         createdAt = Number(d.createdAt || Date.now());
         editDeadline = Number(d.editDeadline || (createdAt + SEVEN_DAYS_MS));
+        editCount = Math.max(0, Number(d.editCount || 0));
+        maxEdits = Number(d.maxEdits || 5);
+        editsRemaining = Number.isFinite(d.editsRemaining) ? Number(d.editsRemaining) : Math.max(0, maxEdits - editCount);
         emailScheduled = Boolean(d.emailScheduled);
         emailLocked = Boolean(d.emailLocked);
         emailMode = String(d.emailMode || '');
@@ -916,7 +1010,7 @@ export async function sealCardPayload(payload, code, opts = {}) {
         adminBypass = Boolean(d.adminBypass);
         updatedInPlace = Boolean(d.updatedInPlace);
         mode = d.storage || 'kv';
-        setDraftShortId(shortId, createdAt, editDeadline, emailLocked);
+        setDraftShortId(shortId, createdAt, editDeadline, emailLocked, editCount);
       }
     } catch (e) {
       if (e?.expired || e?.revoked || e?.needOrder || e?.message) throw e;
@@ -957,6 +1051,9 @@ export async function sealCardPayload(payload, code, opts = {}) {
     creatorUrl,
     shortId,
     createdAt: createdAt || Date.now(),
+    editCount,
+    maxEdits,
+    editsRemaining,
     editDeadline: editDeadline || (Date.now() + SEVEN_DAYS_MS),
     editionNo: clean.no,
     mode,

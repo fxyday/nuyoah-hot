@@ -253,25 +253,64 @@ export async function onRequestGet(context) {
     const remaining = [];
     for (const job of jobs) {
       if (!job || job.sent) continue;
+      // Skip if admin revoked this card
+      if (job.shortId) {
+        const isRev = await store.get(`card_revoked:${job.shortId}`);
+        if (isRev) continue;
+      }
+      // Pull LATEST card payload so edits made before birthday midnight are always reflected in the sent email!
+      let latest = null;
+      if (job.shortId) {
+        try {
+          const rawC = await store.get(`card:${job.shortId}`);
+          if (rawC) latest = JSON.parse(rawC);
+        } catch {}
+      }
+      const finalEmail = String(latest?.em || job.email || '').trim();
+      if (!finalEmail) continue;
+      const finalTo = latest?.to || job.toLine || '';
+      const finalTitle = latest?.t || job.title || 'Happy Birthday';
+      const finalSub = latest?.sb || job.subtitle || '';
+      const finalNote = latest?.sn || job.sendNote || '';
+      const finalSign = latest?.s || job.sign || '';
+      const finalAge = latest?.age || job.age || '24';
+      const finalDate = latest?.dt || job.birthdayDate || today;
+
       const html = buildBirthdayEmailHtml({
-        toLine: job.toLine,
-        title: job.title,
-        subtitle: job.subtitle,
-        sendNote: job.sendNote,
-        sign: job.sign,
-        birthdayDate: job.birthdayDate,
-        age: job.age,
+        toLine: finalTo,
+        title: finalTitle,
+        subtitle: finalSub,
+        sendNote: finalNote,
+        sign: finalSign,
+        birthdayDate: finalDate,
+        age: finalAge,
         cardUrl: job.cardUrl,
         isTest: false
       });
       const res = await sendResendEmail(context.env, {
-        to: job.email,
-        subject: `🎂 生日快乐！${job.toLine || ''}的专属零点惊喜已送达 ✨`,
+        to: finalEmail,
+        subject: `🎂 生日快乐！${finalTo}的专属零点惊喜已送达 ✨`,
         html
       });
       if (res.ok) {
         sent += 1;
-        await store.put(`mailsent:${job.shortId}`, JSON.stringify({ to: job.email, at: Date.now(), mode: 'cron' }));
+        const sentAt = Date.now();
+        const expireAt = sentAt + 24 * 3600 * 1000;
+        const metaStr = JSON.stringify({ orderId: job.orderId || '', to: finalEmail, dt: finalDate, at: sentAt, expireAt, mode: 'cron' });
+        await store.put(`mailsent:${job.shortId}`, metaStr);
+        if (job.orderId) {
+          await store.put(`mailsent_order:${job.orderId}`, metaStr);
+          try {
+            const rawO = await store.get(`xhs_order:${job.orderId}`);
+            if (rawO) {
+              const om = JSON.parse(rawO);
+              om.emailSent = true;
+              om.emailSentAt = sentAt;
+              om.emailExpireAt = expireAt;
+              await store.put(`xhs_order:${job.orderId}`, JSON.stringify(om));
+            }
+          } catch {}
+        }
       } else {
         remaining.push(job);
       }

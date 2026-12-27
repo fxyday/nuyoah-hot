@@ -527,8 +527,8 @@ export async function onRequestPost(context) {
       await store.put(`edit:${shortId}`, cleanEditTok);
     }
 
-    // Strictly 1 scheduled email per (收件人邮箱 + 生日日期 + 对应姓名) while allowing 7-day edits of all card contents!
-    // Verified admin (ADMIN_PASS) can bypass the lock for unlimited test sends without locking out the combo.
+    // Strictly 1 scheduled email per (收件人邮箱 + 生日日期 + 对应姓名) AND never re-send when saving edits to the same link!
+    // Applies uniformly to both buyers and admin (admin can use the dedicated /api/send-email "主理人测试发信" button anytime without limits).
     const buildEmailComboKey = (email, dt, toLine) => {
       const normEmail = String(email || '').trim().toLowerCase();
       const normDt = String(dt || '').trim();
@@ -551,14 +551,13 @@ export async function onRequestPost(context) {
     if (payload.dm === 'midnight_email' && payload.em && payload.dt) {
       comboKey = buildEmailComboKey(payload.em, payload.dt, payload.to);
       const alreadySentShort = await store.get(`mailsent:${shortId}`);
-      const alreadySentAdminShort = isVerifiedAdmin ? await store.get(`admin_mailsent:${shortId}`) : null;
       const alreadySentCombo = await store.get(comboKey);
 
-      if (skipEmailSend || (updatedInPlace && (alreadySentShort || alreadySentAdminShort))) {
-        // In-place edit on an ALREADY-SENT short link: NEVER fire a duplicate email (even for admin)!
+      if (skipEmailSend || (updatedInPlace && alreadySentShort)) {
+        // In-place edit on an ALREADY-SENT short link: ONLY update original link content, NEVER re-send email!
         emailScheduled = true;
         emailMode = 'updated_content_only';
-      } else if (!isVerifiedAdmin && (alreadySentShort || alreadySentCombo)) {
+      } else if (alreadySentShort || alreadySentCombo) {
         emailScheduled = true;
         emailBlockedByCombo = Boolean(alreadySentCombo);
         emailMode = alreadySentCombo ? 'already_scheduled_combo' : 'already_scheduled_once';
@@ -588,11 +587,6 @@ export async function onRequestPost(context) {
             at: Date.now(),
             mode: modeName
           });
-          if (isVerifiedAdmin) {
-            // Only lock THIS shortId against accidental duplicate sends on "保存修改" — NEVER lock comboKey so admin can still test new links freely!
-            await store.put(`admin_mailsent:${shortId}`, metaStr);
-            return;
-          }
           await store.put(`mailsent:${shortId}`, metaStr);
           await store.put(comboKey, metaStr);
         };
@@ -600,7 +594,7 @@ export async function onRequestPost(context) {
         if (diffMs <= 60 * 1000) {
           const res = await sendResendEmail(context.env, { to: payload.em, subject, html });
           emailScheduled = res.ok;
-          emailMode = res.ok ? (isVerifiedAdmin ? 'admin_sent_now' : 'sent_now') : res.reason;
+          emailMode = res.ok ? 'sent_now' : res.reason;
           if (res.ok) {
             emailTriggeredNow = true;
             await markSentLocks('sent_now');
@@ -613,7 +607,7 @@ export async function onRequestPost(context) {
             scheduledAt: `${payload.dt}T00:00:00+08:00`
           });
           emailScheduled = res.ok;
-          emailMode = res.ok ? (isVerifiedAdmin ? 'admin_resend_scheduled' : 'resend_scheduled') : res.reason;
+          emailMode = res.ok ? 'resend_scheduled' : res.reason;
           if (res.ok) {
             emailTriggeredNow = true;
             await markSentLocks('resend_scheduled');
@@ -642,7 +636,7 @@ export async function onRequestPost(context) {
           await markSentLocks('kv_queued');
           emailScheduled = true;
           emailTriggeredNow = true;
-          emailMode = isVerifiedAdmin ? 'admin_kv_queued' : 'kv_queued';
+          emailMode = 'kv_queued';
         }
       }
     }
@@ -658,7 +652,7 @@ export async function onRequestPost(context) {
       deviceLabel
     });
 
-    const emailLocked = !isVerifiedAdmin && Boolean(
+    const emailLocked = Boolean(
       (await store.get(`mailsent:${shortId}`)) || (comboKey && await store.get(comboKey))
     );
     return jsonResp({
@@ -669,8 +663,7 @@ export async function onRequestPost(context) {
       emailScheduled,
       emailLocked,
       emailMode,
-      emailBlockedByCombo,
-      adminBypass: isVerifiedAdmin
+      emailBlockedByCombo
     });
   } catch (e) {
     return jsonResp({ ok: false, reason: String(e?.message || '封存失败') }, 500);

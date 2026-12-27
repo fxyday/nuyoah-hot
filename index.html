@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '145';
+      var VER = '146';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -791,7 +791,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=145" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=146" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -818,7 +818,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 9px;background:#FAF6EE;border:1px solid var(--line-s);border-radius:9px;">
           <span style="font-size:11px;font-weight:700;color:var(--gold-d);white-space:nowrap;">🔑 管理员测试发信口令</span>
-          <input type="password" id="adminPassInput" autocomplete="off" placeholder="输入主理人口令开启多次测试发信" style="flex:1;min-width:140px;padding:4px 8px;border:1px solid var(--line-s);border-radius:7px;font-size:11.5px;background:#FFF;" />
+          <input type="password" id="adminPassInput" autocomplete="off" placeholder="输入主理人口令用于随时测试发信" style="flex:1;min-width:140px;padding:4px 8px;border:1px solid var(--line-s);border-radius:7px;font-size:11.5px;background:#FFF;" />
           <button type="button" class="btn-dark" id="saveAdminPassBtn" style="padding:4px 10px;font-size:11px;">保存</button>
           <span id="adminBypassStatus" style="font-size:11px;color:var(--muted);white-space:nowrap;"></span>
         </div>
@@ -1320,22 +1320,22 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=145';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=145';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=145';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=146';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=146';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=146';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile
-    } from './js/cardAuth.js?v=145';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=145';
+    } from './js/cardAuth.js?v=146';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=146';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=145';
+    } from './js/feedbackStore.js?v=146';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1606,7 +1606,7 @@
         const cur = getSavedAdminPass();
         if (adminPassInput && adminPassInput.value !== cur) adminPassInput.value = cur;
         if (adminBypassStatus) {
-          adminBypassStatus.textContent = cur ? '✓ 已填口令 · 定时发信可多次测试' : '未填口令（按普通用户限发 1 次）';
+          adminBypassStatus.textContent = cur ? '✓ 已填口令 · 可随时点「主理人测试发信」' : '未填口令';
           adminBypassStatus.style.color = cur ? '#1E4435' : 'var(--muted)';
         }
       };
@@ -2506,19 +2506,18 @@
           hintEl.textContent = '✓ 已将修改同步至原专属短链（不会重复发送邮件）';
           hintEl.style.color = '#1E4435';
           showToast('✓ 修改已同步至原短链（未重复发邮件）');
-        } else if (res.adminBypass && state.deliveryMode === 'midnight_email') {
-          document.getElementById('inEmail').disabled = false;
-          document.getElementById('inDeliveryMode').disabled = false;
-          hintEl.textContent = '✓ 主理人测试模式：本次发信已放行；后续在同短链保存修改不会重复发信（另起新作品或点测试发信可再测）';
-          hintEl.style.color = '#1E4435';
         } else if (res.emailMode === 'already_scheduled_combo' || res.emailMode === 'already_scheduled_once') {
           hintEl.textContent = '已预约/发送过 1 次定时邮件';
           hintEl.style.color = '#A53B46';
           showToast('已预约/发送过 1 次定时邮件');
         } else if (res.emailLocked) {
-          document.getElementById('inEmail').disabled = true;
-          document.getElementById('inDeliveryMode').disabled = true;
-          hintEl.textContent = '该「收件人邮箱 + 生日日期 + 寿星姓名」已锁定 1 次零点定时发信；7 天内仍可自由修改长卷内容并实时同步。';
+          if (!isAdminMode) {
+            document.getElementById('inEmail').disabled = true;
+            document.getElementById('inDeliveryMode').disabled = true;
+          }
+          hintEl.textContent = isAdminMode
+            ? '✓ 自动定时发信已锁定 1 次；后续同链接修改仅更新内容不重发，随时可点「主理人测试发信」测试。'
+            : '已预约/发送过 1 次定时邮件';
           hintEl.style.color = '#1E4435';
         }
         openEditableSendModal({ afterGenerate: true });

@@ -11,7 +11,7 @@ function killProfileBrowserTree(profileDir) {
   try {
     const tag = path.basename(String(profileDir)).replace(/'/g, "''");
     if (!tag || !/toutiao/i.test(tag)) return;
-    const ps = `Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq 'chrome.exe' -or $_.Name -eq 'msedge.exe') -and $_.CommandLine -and $_.CommandLine.IndexOf('${tag}', [System.StringComparison]::OrdinalIgnoreCase) -ge 0 } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
+    const ps = `Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq 'chrome.exe' -or $_.Name -eq 'msedge.exe') -and $_.CommandLine -and ($_.CommandLine -imatch ([regex]::Escape('${tag}') + '(?![A-Za-z0-9_-])')) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
     execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { timeout: 8000, windowsHide: true, stdio: 'ignore' });
   } catch {}
 }

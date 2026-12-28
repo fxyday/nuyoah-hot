@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { chromium } from 'playwright-core';
 import { acquireProfileLock } from './profile-lock.mjs';
@@ -8,6 +9,16 @@ import { resolveAccountProxy, resolveAccountViewport } from './proxy-config.mjs'
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG_PATH = path.join(__dirname, 'accounts-config.json');
 const HEALTH_PATH = path.join(__dirname, 'toutiao-health.json');
+
+function killProfileBrowserTree(profileDir) {
+  if (process.platform !== 'win32' || !profileDir) return;
+  try {
+    const tag = path.basename(String(profileDir)).replace(/'/g, "''");
+    if (!tag || !/toutiao/i.test(tag)) return;
+    const ps = `Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq 'chrome.exe' -or $_.Name -eq 'msedge.exe') -and $_.CommandLine -and $_.CommandLine.IndexOf('${tag}', [System.StringComparison]::OrdinalIgnoreCase) -ge 0 } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
+    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { timeout: 8000, windowsHide: true, stdio: 'ignore' });
+  } catch {}
+}
 
 function getBeijingNow() {
   const bj = new Date(Date.now() + 8 * 3600 * 1000);
@@ -67,13 +78,23 @@ async function auditOneAccount(acc, prevRecord = null) {
 
   let ctx = null;
   try {
+    killProfileBrowserTree(pDir);
+    for (const lf of ['SingletonLock', 'SingletonSocket', 'SingletonCookie', 'DevToolsActivePort']) {
+      try { fs.unlinkSync(path.join(pDir, lf)); } catch {}
+    }
     const proxyOpt = resolveAccountProxy(acc);
     const launchOpts = {
       channel: acc.channel || 'chrome',
       headless: true,
       viewport: resolveAccountViewport(acc.id),
       ignoreDefaultArgs: ['--enable-automation'],
-      args: ['--disable-blink-features=AutomationControlled']
+      args: [
+        '--disable-blink-features=AutomationControlled',
+        '--no-first-run',
+        '--disable-gpu',
+        '--disable-dev-shm-usage',
+        '--renderer-process-limit=2'
+      ]
     };
     if (proxyOpt) launchOpts.proxy = proxyOpt;
     ctx = await chromium.launchPersistentContext(pDir, launchOpts);
@@ -126,6 +147,11 @@ async function auditOneAccount(acc, prevRecord = null) {
       if (lvlM) authorLevel = lvlM[1];
     }
 
+    // 2.5 Check REAL 信用分专页 (personal/credit) for exact live score!
+    await page.goto('https://mp.toutiao.com/profile_v4/personal/credit', { waitUntil: 'domcontentloaded', timeout: 22000 }).catch(() => {});
+    await page.waitForTimeout(2200);
+    const creditPageText = await page.evaluate(() => (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').slice(0, 4000)).catch(() => '');
+
     // 3. Check REAL 发文页 whether 「投放广告赚收益」 switch actually exists!
     await page.goto('https://mp.toutiao.com/profile_v4/graphic/publish', { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(2000);
@@ -166,13 +192,39 @@ async function auditOneAccount(acc, prevRecord = null) {
     const totalDeducted = penaltyNotices.reduce((s, p) => s + p.points, 0);
 
     let creditScore = 100;
-    const explicitScoreM = eqText.match(/信用分[^\d]{0,10}(\d{2,3})/) || homeText.match(/信用分[^\d]{0,10}(\d{2,3})/);
-    if (rightsFrozen || /信用分低于等于60分/.test(msgText)) {
-      creditScore = 60;
-    } else if (explicitScoreM) {
+    const explicitScoreM =
+      creditPageText.match(/(?:当前信用分|信用分|分值)[^\d]{0,12}(\d{2,3})/) ||
+      creditPageText.match(/\b(100|[5-9]\d)\s*分/) ||
+      eqText.match(/信用分[^\d]{0,10}(\d{2,3})/) ||
+      homeText.match(/信用分[^\d]{0,10}(\d{2,3})/);
+    if (explicitScoreM) {
       creditScore = parseInt(explicitScoreM[1], 10);
+    } else if (rightsFrozen) {
+      creditScore = 60;
+    } else if (prevRecord && Number.isFinite(prevRecord.creditScore) && prevRecord.creditScore <= 60) {
+      // Just recovered from <=60 frozen state to unlocked (>60) via 10 consecutive clean days (+10 pts)
+      creditScore = 70;
+    } else if (prevRecord && Number.isFinite(prevRecord.creditScore) && prevRecord.creditScore < 100) {
+      // Check if there are any NEW penalty notices after prevRecord.auditedAt; otherwise preserve / recover +10 after 10 clean days
+      const latestPenTime = (penaltyNotices[0]?.time || '').trim();
+      const prevMmDd = String(prevRecord.auditedAt || '').slice(5, 16);
+      const hasNewPen = latestPenTime && prevMmDd && latestPenTime > prevMmDd;
+      if (hasNewPen) {
+        creditScore = Math.max(61, prevRecord.creditScore - (penaltyNotices[0]?.points || 5));
+      } else {
+        creditScore = prevRecord.creditScore;
+      }
     } else if (totalDeducted > 0) {
-      creditScore = Math.max(61, 100 - totalDeducted);
+      // Only count recent (<10 days) deductions if no prior baseline
+      const recentPenalties = penaltyNotices.filter(p => {
+        if (!p.time) return false;
+        const mmdd = p.time.slice(0, 5);
+        const curYr = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 4);
+        const penMs = Date.parse(`${curYr}-${mmdd}T00:00:00+08:00`);
+        return Number.isFinite(penMs) && (Date.now() - penMs) < 10 * 86400000;
+      });
+      const recentDed = recentPenalties.reduce((s, p) => s + p.points, 0);
+      creditScore = recentDed > 0 ? Math.max(61, 100 - recentDed) : 100;
     } else if (/本次违规将扣除5分信用分|申诉未通过.{0,20}不符合头条首发条件/.test(msgText)) {
       creditScore = 95;
     }
@@ -215,6 +267,8 @@ async function auditOneAccount(acc, prevRecord = null) {
     };
   } finally {
     if (ctx) await ctx.close().catch(() => {});
+    await new Promise(r => setTimeout(r, 400));
+    killProfileBrowserTree(pDir);
     lock.release();
   }
 }
@@ -232,20 +286,25 @@ async function main() {
     } catch {}
   }
 
-  const results = await Promise.all(targets.map(acc => auditOneAccount(acc, prevMap[acc.id] || null).catch(err => {
-    const prev = prevMap[acc.id];
-    if (prev && prev.loginOk) {
-      return { ...prev, auditedAt: getBeijingNow(), busyNote: `本次体检波动（${String(err.message || err).slice(0, 80)}），沿用上次在线结果` };
-    }
-    return {
-      accountId: acc.id,
-      name: acc.name,
-      auditedAt: getBeijingNow(),
-      loginOk: false,
-      status: 'ERROR',
-      alerts: [String(err.message || err).slice(0, 160)]
-    };
-  })));
+  // Sequential 1-by-1 audit to avoid launching 5 Chromium/Edge trees concurrently and hitting Windows OOM!
+  const results = [];
+  for (const acc of targets) {
+    const r = await auditOneAccount(acc, prevMap[acc.id] || null).catch(err => {
+      const prev = prevMap[acc.id];
+      if (prev && prev.loginOk) {
+        return { ...prev, auditedAt: getBeijingNow(), busyNote: `本次体检波动（${String(err.message || err).slice(0, 80)}），沿用上次在线结果` };
+      }
+      return {
+        accountId: acc.id,
+        name: acc.name,
+        auditedAt: getBeijingNow(),
+        loginOk: false,
+        status: 'ERROR',
+        alerts: [String(err.message || err).slice(0, 160)]
+      };
+    });
+    results.push(r);
+  }
 
   for (const r of results) prevMap[r.accountId] = r;
 

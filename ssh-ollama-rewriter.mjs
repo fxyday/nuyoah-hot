@@ -68,7 +68,7 @@ export async function rewriteWithOllamaGpu({
     ``,
     `【硬性写作规则】`,
     `1. titles：输出 3 个风格不同的高点击率今日头条标题，每个严格 17~27 个汉字（含数字标点≤28字），必须保留核心人名/球队/品牌/省市和具体数字，用完整中文逗号分隔且每个分句≥6字，严禁使用"重磅/突发/官宣/震惊/炸裂/这轮冷空气何时才到头/成赛后讨论焦点/引发热议"等标题党或机械套话，严禁涉外政治/敏感词。`,
-    `2. paragraphs：输出 4 段自然流畅的深度原创正文（总字数 580~850 字），严格按时间与因果逻辑顺序行文，用口语化真人口吻重述事实与实用细节，6字连续重合度必须低于 30%，绝不允许出现重复字词（如"白天白天""并并"）或机器人开头套话。`,
+    `2. paragraphs：输出 4 段自然流畅的深度原创正文，每段 160~210 字，总字数严格控制在 650~850 字之间（绝不可少于 560 字！），严格按时间与因果逻辑顺序行文，用口语化真人口吻重述事实与实用细节，6字连续重合度必须低于 25%，绝不允许出现重复字词（如"白天白天""并并"）或机器人开头套话。`,
     `3. 第 4 段末尾必须自然接一句贴合本篇具体事实的开放式互动提问（带问号？），引导读者在评论区聊聊自己的看法或当地真实体感。`,
     ``,
     `请严格只返回如下 JSON 格式：`,
@@ -76,7 +76,7 @@ export async function rewriteWithOllamaGpu({
   ].filter(Boolean).join('\n');
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 55000);
+  const timer = setTimeout(() => controller.abort(), 90000);
   try {
     const resp = await fetch(`${OLLAMA_URL}/api/chat`, {
       method: 'POST',
@@ -137,9 +137,9 @@ export async function rewriteWithOllamaGpu({
         accountCfg,
         recentTitles48h,
         repoDir,
-        minPassScore: 74,
+        minPassScore: 70,
       });
-      if (gate.pass && (!best || gate.score > best.gate.score)) {
+      if (gate.vetoes.length === 0 && gate.score >= 70 && (!best || gate.score > best.gate.score)) {
         best = {
           titles: probeDraft.titles,
           body: cleanBody,

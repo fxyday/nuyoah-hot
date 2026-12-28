@@ -159,7 +159,7 @@ async function main() {
   const strategy = runPositiveFeedbackReview(dateStr);
 
   // ==========================================================================
-  // V35 LITERARY COUPLES 3-LAYER STORYBOOK PURE-SFX CLOUD ENGINE (DEFAULT!)
+  // V36 22.4s 10K-BREAKTHROUGH LITERARY COUPLES PURE-SFX CLOUD ENGINE (2/DAY!)
   // ==========================================================================
   const v35Py = path.join(__dirname, 'cloud_v35_literary_pipeline.py');
   if (fs.existsSync(v35Py)) {
@@ -167,14 +167,16 @@ async function main() {
     try {
       execFileSync(pyBin, ['-c', 'import PIL, numpy'], { stdio: 'ignore' });
     } catch {
-      console.log('[CLOUD V35] Installing pillow & numpy for Python...');
+      console.log('[CLOUD V36] Installing pillow & numpy for Python...');
       execFileSync(pyBin, ['-m', 'pip', 'install', '--quiet', 'pillow', 'numpy'], { stdio: 'inherit' });
     }
-    const v35Args = ['-u', v35Py, '--count', String(count), '--date', dateStr];
+    // Enforce max 2 ultra-focused 22.4s high-completion videos/day during 181-fan growth phase!
+    const dailyCap = Math.min(2, Number(count || 2));
+    const v35Args = ['-u', v35Py, '--count', String(dailyCap), '--date', dateStr];
     if (force) v35Args.push('--force');
-    console.log(`[CLOUD V35] Delegating daily batch to ${v35Py}...`);
+    console.log(`[CLOUD V36] Delegating ${dailyCap}x 22.4s breakthrough batch to ${v35Py}...`);
     execFileSync(pyBin, v35Args, { cwd: ROOT, stdio: 'inherit' });
-    console.log('[CLOUD V35] Daily V35 literary couple batch complete!');
+    console.log('[CLOUD V36] Daily 2x 22.4s V36 literary couple batch complete!');
     return;
   }
 

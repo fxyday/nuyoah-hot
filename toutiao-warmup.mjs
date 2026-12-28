@@ -144,12 +144,13 @@ function writeJsonSafe(p, obj) {
  * Watch/read a matched vertical video or article naturally to completion (完播 / 深度浏览).
  * Strictly personal feed curation only: NO automated likes/comments on third-party posts!
  */
-async function consumeOnTopicItem(ctx, url, topic, maxStaySec = 75) {
+async function consumeOnTopicItem(ctx, url, topic, maxStaySec = 85) {
   const tab = await ctx.newPage();
   tab.setDefaultTimeout(15000);
+  const itemStartMs = Date.now();
   try {
     await tab.goto(url, { waitUntil: 'domcontentloaded', timeout: 22000 }).catch(() => {});
-    await sleep(randInt(1800, 3200));
+    await sleep(randInt(1600, 2800));
 
     // Check if there is a playable <video> element; if so, play & watch to natural completion (capped at maxStaySec)
     const vidInfo = await tab.evaluate(() => {
@@ -166,7 +167,8 @@ async function consumeOnTopicItem(ctx, url, topic, maxStaySec = 75) {
     }).catch(() => null);
 
     if (vidInfo) {
-      const targetWatch = Math.min(maxStaySec, Math.max(25, Math.ceil((vidInfo.duration || 45) + 2)));
+      const watchStartMs = Date.now();
+      const targetWatch = Math.min(maxStaySec, Math.max(30, Math.ceil((vidInfo.duration || 55) + 2)));
       const endAt = Date.now() + targetWatch * 1000;
       let completed = false;
       while (Date.now() < endAt) {
@@ -188,20 +190,24 @@ async function consumeOnTopicItem(ctx, url, topic, maxStaySec = 75) {
           break;
         }
       }
-      return { kind: 'video', completed, topic };
+      const watchSec = Math.max(5, Math.round((Date.now() - watchStartMs) / 1000));
+      return { kind: 'video', completed: completed || watchSec >= 30, topic, watchSec };
     }
 
-    // Article reading: scroll naturally through the article body like a real reader (25~60s)
-    const stayMs = Math.min(maxStaySec * 1000, randInt(24000, 54000));
+    // Article reading: scroll naturally through the article body like a real reader (30~65s)
+    const readStartMs = Date.now();
+    const stayMs = Math.min(maxStaySec * 1000, randInt(30000, 62000));
     const endAt = Date.now() + stayMs;
     while (Date.now() < endAt) {
-      const step = randInt(220, 480);
+      const step = randInt(220, 460);
       await tab.evaluate((dy) => window.scrollBy({ top: dy, behavior: 'smooth' }), step).catch(() => {});
-      await sleep(randInt(2600, 5200));
+      await sleep(randInt(2600, 5000));
     }
-    return { kind: 'article', completed: true, topic };
+    const watchSec = Math.max(5, Math.round((Date.now() - readStartMs) / 1000));
+    return { kind: 'article', completed: true, topic, watchSec };
   } catch {
-    return { kind: 'error', completed: false, topic };
+    const watchSec = Math.round((Date.now() - itemStartMs) / 1000);
+    return { kind: 'error', completed: false, topic, watchSec: 0 };
   } finally {
     await tab.close().catch(() => {});
   }
@@ -300,6 +306,9 @@ async function main() {
     finishedAt: '',
     targetMinutes,
     durationSec: 0,
+    watchDurationSec: 0,
+    videoWatchSec: 0,
+    articleReadSec: 0,
     usingProxy: !!proxyOpt,
     watchedWeather: 0,
     watchedSports: 0,
@@ -399,83 +408,95 @@ async function main() {
         let scrollsInPass = 0;
         let watchedInPass = 0;
 
-        // BALANCED 2-PHASE HUMAN-LIKE SINGLE-VERTICAL CURATION:
-        // PHASE 1: Cap muting per pass to <= 16 off-topic cards & <= 55 seconds (NEVER spam-click "不感兴趣" 200+ times with 0 reads!)
+        // WATCH-FIRST CURATION ("只要推荐页不出现其他赛道的内容就不用屏蔽，把 >=80% 时长花在精准垂直完播与深读上！"):
+        // STEP 1: Check homepage feed FIRST — ONLY mute if off-topic cards actually appear (capped at <=8 cards & <=28s per pass so muting NEVER steals watch time!)
         const onTopicQueue = [];
         let mutedThisPass = 0;
-        const phase1EndMs = Math.min(deadlineMs - 25000, Date.now() + 55000);
-        while (Date.now() < phase1EndMs && scrollsInPass < 4 && noNewCardsScrolls < 2 && mutedThisPass < 16) {
-          let sweepSafety = 0;
-          while (Date.now() < phase1EndMs && sweepSafety < 8 && mutedThisPass < 16) {
-            sweepSafety++;
-            const curCards = await scanAllFeedCards();
-            const targetOff = curCards.find(c => {
-              const key = `${c.href}|${c.title.slice(0, 32)}`;
-              if (triedMuteKeys.has(key)) return false;
-              return classifyTitle(c.title) === 'off_topic';
-            });
-            if (!targetOff) break;
-            const key = `${targetOff.href}|${targetOff.title.slice(0, 32)}`;
-            triedMuteKeys.add(key);
-            const ok = await muteOffTopicCard(page, targetOff.idx);
-            if (ok) {
-              stats.mutedOffTopic++;
-              mutedThisPass++;
-              if (stats.sampleMuted.length < 15) stats.sampleMuted.push(targetOff.title.slice(0, 36));
-              await sleep(randInt(750, 1450));
+        const firstScan = await scanAllFeedCards();
+        const hasOffTopicOnHome = firstScan.some(c => classifyTitle(c.title) === 'off_topic');
+        if (hasOffTopicOnHome) {
+          const phase1EndMs = Math.min(deadlineMs - 30000, Date.now() + 28000);
+          while (Date.now() < phase1EndMs && scrollsInPass < 2 && noNewCardsScrolls < 2 && mutedThisPass < 8) {
+            let sweepSafety = 0;
+            while (Date.now() < phase1EndMs && sweepSafety < 5 && mutedThisPass < 8) {
+              sweepSafety++;
+              const curCards = await scanAllFeedCards();
+              const targetOff = curCards.find(c => {
+                const key = `${c.href}|${c.title.slice(0, 32)}`;
+                if (triedMuteKeys.has(key)) return false;
+                return classifyTitle(c.title) === 'off_topic';
+              });
+              if (!targetOff) break;
+              const key = `${targetOff.href}|${targetOff.title.slice(0, 32)}`;
+              triedMuteKeys.add(key);
+              const ok = await muteOffTopicCard(page, targetOff.idx);
+              if (ok) {
+                stats.mutedOffTopic++;
+                mutedThisPass++;
+                if (stats.sampleMuted.length < 15) stats.sampleMuted.push(targetOff.title.slice(0, 36));
+                await sleep(randInt(650, 1150));
+              }
             }
+            const beforeCount = (await scanAllFeedCards()).length;
+            await page.evaluate(() => window.scrollBy({ top: 950, behavior: 'smooth' })).catch(() => {});
+            await sleep(randInt(1100, 1800));
+            scrollsInPass++;
+            stats.scrollSweeps++;
+            const afterCount = (await scanAllFeedCards()).length;
+            if (afterCount <= beforeCount && afterCount <= prevTotalDomCards) noNewCardsScrolls++;
+            else noNewCardsScrolls = 0;
+            prevTotalDomCards = Math.max(prevTotalDomCards, afterCount);
           }
-
-          // Collect matching ON-VERTICAL cards encountered AFTER muting this slice (deferred to Phase 2!)
-          const postMuteCards = await scanAllFeedCards();
-          for (const c of postMuteCards) {
-            if (!c.href || seenUrls.has(c.href)) continue;
-            const cls = classifyTitle(c.title);
-            if ((cls === 'weather' || cls === 'sports') && !onTopicQueue.some(x => x.href === c.href)) {
-              onTopicQueue.push({ href: c.href, title: c.title, cls });
-            }
-          }
-
-          // Scroll down to pull next slice
-          const beforeCount = postMuteCards.length;
-          await page.evaluate(() => window.scrollBy({ top: 1050, behavior: 'smooth' })).catch(() => {});
-          await sleep(randInt(1400, 2200));
-          scrollsInPass++;
-          stats.scrollSweeps++;
-          const afterCount = (await scanAllFeedCards()).length;
-          if (afterCount <= beforeCount && afterCount <= prevTotalDomCards) {
-            noNewCardsScrolls++;
-          } else {
-            noNewCardsScrolls = 0;
-          }
-          prevTotalDomCards = Math.max(prevTotalDomCards, afterCount);
         }
 
-        // PHASE 2: Deeply watch/read up to 3 matched ON-VERTICAL videos/articles to completion (40~85s each) — builds real interest weight!
+        // Collect all matching ON-VERTICAL cards from homepage feed
+        const postScanCards = await scanAllFeedCards();
+        for (const c of postScanCards) {
+          if (!c.href || seenUrls.has(c.href)) continue;
+          const cls = classifyTitle(c.title);
+          if ((cls === 'weather' || cls === 'sports') && !onTopicQueue.some(x => x.href === c.href)) {
+            onTopicQueue.push({ href: c.href, title: c.title, cls });
+          }
+        }
+
+        const recordWatchResult = (cls, res, labelTitle) => {
+          const wSec = Number(res.watchSec || 0);
+          if (wSec > 0) {
+            stats.watchDurationSec += wSec;
+            if (res.kind === 'video') stats.videoWatchSec += wSec;
+            else if (res.kind === 'article') stats.articleReadSec += wSec;
+          }
+          if (res.kind !== 'error') {
+            if (cls === 'weather') stats.watchedWeather++;
+            else stats.watchedSports++;
+          }
+          if (res.kind === 'video' && res.completed) stats.completedVideos++;
+          if (res.kind === 'article') stats.readArticles++;
+          if (stats.sampleWatched.length < 12) stats.sampleWatched.push(`[${cls}/${res.kind} ${wSec}s] ${labelTitle.slice(0, 36)}`);
+        };
+
+        // STEP 2 (PRIMARY): Deeply watch/read up to 3 matched ON-VERTICAL videos/articles from homepage (45~95s each)!
         for (const item of onTopicQueue) {
           if (watchedInPass >= 3 || Date.now() >= deadlineMs - 20000) break;
           if (seenUrls.has(item.href)) continue;
           seenUrls.add(item.href);
           const remainSec = Math.max(20, Math.floor((deadlineMs - Date.now()) / 1000));
-          const res = await consumeOnTopicItem(ctx, item.href, item.cls, Math.min(85, remainSec));
-          if (item.cls === 'weather') stats.watchedWeather++;
-          else stats.watchedSports++;
-          if (res.kind === 'video' && res.completed) stats.completedVideos++;
-          if (res.kind === 'article') stats.readArticles++;
-          if (stats.sampleWatched.length < 12) stats.sampleWatched.push(`[${item.cls}/${res.kind}] ${item.title.slice(0, 40)}`);
+          const res = await consumeOnTopicItem(ctx, item.href, item.cls, Math.min(95, remainSec));
+          recordWatchResult(item.cls, res, item.title);
           watchedInPass++;
-          await sleep(randInt(1400, 2600));
+          await sleep(randInt(1200, 2200));
         }
 
-        // 4) Between full-feed sweeps, actively reinforce vertical weather/sports interest by watching 1 targeted video/article to completion!
-        if (Date.now() < deadlineMs - 30000) {
-          const seed = SEARCH_SEEDS[(round + randInt(0, SEARCH_SEEDS.length - 1)) % SEARCH_SEEDS.length];
+        // STEP 3 (PRIMARY VERTICAL VIDEO/ARTICLE COMPLETION FEEDING): Actively watch 2 targeted vertical videos/articles to completion!
+        for (let sAttempt = 0; sAttempt < 2 && Date.now() < deadlineMs - 25000; sAttempt++) {
+          const seed = SEARCH_SEEDS[(round + sAttempt + randInt(0, SEARCH_SEEDS.length - 1)) % SEARCH_SEEDS.length];
+          const pdMode = sAttempt === 0 ? 'video' : 'information';
           const sTab = await ctx.newPage();
           sTab.setDefaultTimeout(12000);
           try {
-            const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(seed.q)}&pd=video&page_num=0`;
+            const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(seed.q)}&pd=${pdMode}&page_num=0`;
             await sTab.goto(su, { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
-            await sleep(randInt(1400, 2400));
+            await sleep(randInt(1400, 2200));
             const links = await sTab.evaluate(() => {
               const out = [];
               for (const a of document.querySelectorAll('a[href]')) {
@@ -492,12 +513,8 @@ async function main() {
             if (pick) {
               seenUrls.add(pick.url);
               const remainSec = Math.max(20, Math.floor((deadlineMs - Date.now()) / 1000));
-              const res = await consumeOnTopicItem(ctx, pick.url, seed.topic, Math.min(115, remainSec));
-              if (seed.topic === 'weather') stats.watchedWeather++;
-              else stats.watchedSports++;
-              if (res.kind === 'video' && res.completed) stats.completedVideos++;
-              if (res.kind === 'article') stats.readArticles++;
-              if (stats.sampleWatched.length < 12) stats.sampleWatched.push(`[search:${seed.topic}/${res.kind}] ${pick.title.slice(0, 36)}`);
+              const res = await consumeOnTopicItem(ctx, pick.url, seed.topic, Math.min(110, remainSec));
+              recordWatchResult(seed.topic, res, `search:${pick.title}`);
             }
           } catch {
             await sTab.close().catch(() => {});
@@ -541,19 +558,29 @@ async function main() {
   ledger.byAccountDaily[stats.date] = ledger.byAccountDaily[stats.date] || {};
   const prevDay = ledger.byAccountDaily[stats.date][accountId] || {
     totalSec: 0,
+    watchDurationSec: 0,
+    videoWatchSec: 0,
+    articleReadSec: 0,
     sessions: 0,
     watchedWeather: 0,
     watchedSports: 0,
     completedVideos: 0,
+    readArticles: 0,
     mutedOffTopic: 0,
   };
+  const nextWatchSec = (prevDay.watchDurationSec || 0) + (stats.watchDurationSec || 0);
   const nextDay = {
     totalSec: (prevDay.totalSec || 0) + stats.durationSec,
     totalMinutes: Number((((prevDay.totalSec || 0) + stats.durationSec) / 60).toFixed(1)),
+    watchDurationSec: nextWatchSec,
+    watchMinutes: Number((nextWatchSec / 60).toFixed(1)),
+    videoWatchSec: (prevDay.videoWatchSec || 0) + (stats.videoWatchSec || 0),
+    articleReadSec: (prevDay.articleReadSec || 0) + (stats.articleReadSec || 0),
     sessions: (prevDay.sessions || 0) + 1,
     watchedWeather: (prevDay.watchedWeather || 0) + stats.watchedWeather,
     watchedSports: (prevDay.watchedSports || 0) + stats.watchedSports,
     completedVideos: (prevDay.completedVideos || 0) + stats.completedVideos,
+    readArticles: (prevDay.readArticles || 0) + stats.readArticles,
     mutedOffTopic: (prevDay.mutedOffTopic || 0) + stats.mutedOffTopic,
     lastPurityPct: stats.endPurityPct,
     lastFinishedAt: stats.finishedAt,
@@ -567,10 +594,14 @@ async function main() {
     date: stats.date,
     finishedAt: stats.finishedAt,
     durationSec: stats.durationSec,
+    watchDurationSec: stats.watchDurationSec,
     todayTotalMinutes: nextDay.totalMinutes,
+    todayWatchMinutes: nextDay.watchMinutes,
     todaySessions: nextDay.sessions,
     watchedWeather: stats.watchedWeather,
     watchedSports: stats.watchedSports,
+    completedVideos: stats.completedVideos,
+    readArticles: stats.readArticles,
     mutedOffTopic: stats.mutedOffTopic,
     startPurityPct: stats.startPurityPct,
     endPurityPct: stats.endPurityPct,

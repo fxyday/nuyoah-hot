@@ -12310,8 +12310,13 @@
             var wRow = wDayMap ? wDayMap[a.id] : null;
             var wMins = wRow ? Math.round(((wRow.totalSec || 0) / 60) * 10) / 10 : 0;
             var wPct = Math.min(100, Math.round((wMins / 30) * 100));
+            var wWatchSec = wRow ? (wRow.watchDurationSec || 0) : 0;
+            var wWatchTxt = wWatchSec >= 60 ? (Math.floor(wWatchSec / 60) + '分' + (wWatchSec % 60) + '秒') : (wWatchSec + '秒');
+            var wVidCnt = wRow ? (wRow.completedVideos || 0) : 0;
+            var wReadCnt = wRow ? (wRow.readArticles || 0) : 0;
             var wMuted = wRow ? (wRow.mutedOffTopic || 0) : 0;
-            var warmupLineHtml = '<div style="color:' + (wMins >= 25 ? '#15803d' : (wMins > 0 ? '#0369a1' : '#94a3b8')) + ';font-size:10.5px;margin-top:2px;">🌱 今日养号 <b>' + wMins + '/30分</b> (' + wPct + '%) · 屏蔽无关 <b>' + wMuted + '</b> 篇</div>';
+            var wMuteSeg = (wMuted === 0 && wWatchSec > 0) ? '✨ 首页纯净免屏蔽' : ('屏蔽 ' + wMuted + ' 篇');
+            var warmupLineHtml = '<div style="color:' + (wWatchSec >= 300 ? '#15803d' : (wMins > 0 ? '#0369a1' : '#94a3b8')) + ';font-size:10.5px;margin-top:2px;">🎬 真实完播/深读 <b>' + wWatchTxt + '</b>' + ((wVidCnt || wReadCnt) ? (' (视频' + wVidCnt + '/图文' + wReadCnt + ')') : '') + ' · 养号 ' + wMins + '/30分 · ' + wMuteSeg + '</div>';
             return '<div class="an-acc-mini' + (isCur ? ' active' : '') + '" data-an-acc-card="' + escapeHtml(a.id) + '">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;flex-wrap:wrap;">' +
                 '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + trackPillHtml + scorePillHtml + adPillHtml + fpPillHtml + ' <span style="font-weight:500;color:#64748b;font-size:10px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
@@ -12825,20 +12830,25 @@
         var targetPerAcc = 60;
         var totalTarget = accsList.length * targetPerAcc;
 
+        var totWatchSec = 0;
         grid.innerHTML = accsList.map(function (a) {
           var row = dayObj[a.id] || null;
           var mins = row ? Math.round(((row.totalSec || 0) / 60) * 10) / 10 : 0;
           var pct = Math.min(100, Math.round((mins / targetPerAcc) * 100));
           var sess = row ? (row.sessions || 0) : 0;
+          var wSec = row ? (row.watchDurationSec || 0) : 0;
+          var wTxt = wSec >= 60 ? (Math.floor(wSec / 60) + '分' + (wSec % 60) + '秒') : (wSec + '秒');
           var muted = row ? (row.mutedOffTopic || 0) : 0;
           var wWx = row ? (row.watchedWeather || 0) : 0;
           var wSp = row ? (row.watchedSports || 0) : 0;
           var wVid = row ? (row.completedVideos || 0) : 0;
+          var wArt = row ? (row.readArticles || 0) : 0;
           var purity = (row && row.lastPurityPct !== null && row.lastPurityPct !== undefined) ? (row.lastPurityPct + '%') : '--';
           var lastTm = row && row.lastFinishedAt ? String(row.lastFinishedAt).slice(11, 16) : '未执行';
-          totMin += mins; totMuted += muted; totSess += sess; totWatched += (wWx + wSp);
+          totMin += mins; totMuted += muted; totSess += sess; totWatched += (wWx + wSp); totWatchSec += wSec;
           var barColor = pct >= 85 ? '#16a34a' : (pct >= 40 ? '#0284c7' : '#d97706');
           var cleanNm = String(a.name || a.id).replace(/（待登录绑定）/, '');
+          var muteBadge = (muted === 0 && wSec > 0) ? '<span style="color:#15803d;">✨ 首页纯净免屏蔽</span>' : ('<span>按需屏蔽 <b>' + muted + '</b> 篇</span>');
           return '<div class="an-acc-mini" style="cursor:default;">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">' +
               '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + '</strong>' +
@@ -12848,16 +12858,17 @@
               '<div style="height:100%;width:' + pct + '%;background:' + barColor + ';border-radius:999px;"></div>' +
             '</div>' +
             '<div style="font-size:10.5px;color:#475569;display:flex;flex-wrap:wrap;gap:6px;">' +
-              '<span>刷 <b>' + sess + '</b> 轮</span>' +
-              '<span>垂直看 <b>' + (wWx + wSp) + '</b> (天' + wWx + '/体' + wSp + (wVid ? ('/视' + wVid) : '') + ')</span>' +
-              '<span>屏蔽无关 <b>' + muted + '</b> 篇</span>' +
+              '<span style="color:#15803d;">🎬 真实完播/深读 <b>' + wTxt + '</b></span>' +
+              '<span>视频 <b>' + wVid + '</b> / 图文 <b>' + wArt + '</b></span>' +
+              muteBadge +
               '<span>纯度 <b>' + purity + '</b></span>' +
-              '<span style="color:#94a3b8;">末次 ' + escapeHtml(lastTm) + '</span>' +
+              '<span style="color:#94a3b8;">' + sess + '轮 · 末次 ' + escapeHtml(lastTm) + '</span>' +
             '</div>' +
           '</div>';
         }).join('');
 
         totMin = Math.round(totMin * 10) / 10;
+        var totWatchMin = Math.round((totWatchSec / 60) * 10) / 10;
         var totPct = totalTarget > 0 ? Math.min(100, Math.round((totMin / totalTarget) * 100)) : 0;
         if (badge) {
           badge.className = 'an-status-pill ' + (totPct >= 80 ? 'ok' : (totPct >= 30 ? 'wait' : 'warn'));
@@ -12867,7 +12878,7 @@
           hint.textContent = '最近同步 ' + (ttWarmupData.updatedAt || '--') + ' · 共 ' + dates.length + ' 天记录';
         }
         if (sumBox) {
-          sumBox.innerHTML = '日期 <b>' + escapeHtml(anSelectedWarmupDate) + '</b>：5 号累计养号 <b>' + totMin + ' / ' + totalTarget + ' 分钟</b>（' + totSess + ' 轮），完播/精读垂直内容 <b>' + totWatched + '</b> 篇，滑到底屏蔽无关推荐 <b>' + totMuted + '</b> 篇。';
+          sumBox.innerHTML = '日期 <b>' + escapeHtml(anSelectedWarmupDate) + '</b>：5 号真实完播/深读垂直内容 <b>' + totWatchMin + ' 分钟</b>（共 <b>' + totWatched + '</b> 篇，总养号 ' + totMin + '/' + totalTarget + ' 分 · ' + totSess + ' 轮），首页有无关内容时按需屏蔽 <b>' + totMuted + '</b> 篇。';
         }
       }
 

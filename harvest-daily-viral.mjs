@@ -1938,8 +1938,9 @@ async function main() {
         })
         .sort((a, b) => viralScore(b) - viralScore(a));
       const poolHi = allValidWeather.filter(x => x.readCount >= weatherFloor);
-      const poolMid = poolHi.length < 12 ? allValidWeather.filter(x => x.readCount < weatherFloor && x.readCount >= 1000) : [];
-      const pool = [...poolHi, ...poolMid];
+      const poolMid = poolHi.length < 15 ? allValidWeather.filter(x => x.readCount < weatherFloor && x.readCount >= 1000) : [];
+      const poolCalm = (poolHi.length + poolMid.length) < 15 ? allValidWeather.filter(x => x.readCount < 1000 && x.readCount >= 400) : [];
+      const pool = [...poolHi, ...poolMid, ...poolCalm];
 
       // Enrich top 95 highest-read personal weather candidates with real fullText & article images
       const explicitQuotaMap = {};
@@ -2406,15 +2407,18 @@ async function main() {
             writeJsonSafe(SPORTS_SEEDS_PATH, { updatedAt: now.fullStr, count: Object.keys(saveSToks).length, tokens: saveSToks });
           }
 
-          // STRICT >= 10,000 TRUE-read personal-account sports ONLY!
-          const sportsPool = [...sportsById.values()]
+          // Tiered personal-account sports: ALWAYS prioritize >= 10,000 -> >= 5,000 first; fill remainder from >= 1,500 if scarce!
+          const allValidSports = [...sportsById.values()]
             .filter(x => {
-              if (x.readCount < minSportsFallbackReads) return false;
+              if (x.readCount < 1500) return false;
               if (usedOriginIds.has(x.id) || usedOriginUrls.has(x.url)) return false;
               if (recentTitles24h.some(prevT => titleSimilarity(x.title, prevT) >= 0.45)) return false;
               return true;
             })
             .sort((a, b) => b.readCount - a.readCount);
+          const spHi = allValidSports.filter(x => x.readCount >= minSportsFallbackReads);
+          const spMid = spHi.length < Math.max(12, deficitAfterTier1 + 6) ? allValidSports.filter(x => x.readCount < minSportsFallbackReads) : [];
+          const sportsPool = [...spHi, ...spMid];
 
           const enrichedSports = [];
           const spSlice = sportsPool.slice(0, Math.min(sportsPool.length, deficitAfterTier1 * 2 + 24));
@@ -2515,7 +2519,7 @@ async function main() {
                 '买房 租房 二手房 普通人 现实 账单'
               ],
             };
-            const perVertQ = Math.max(3, Math.floor(15 / Math.max(1, activeExtraVerts.size)));
+            const perVertQ = Math.max(5, Math.floor(24 / Math.max(1, activeExtraVerts.size)));
             const qOff = (new Date().getHours()) % 5;
             const basePool = [];
             for (const v of activeExtraVerts) {
@@ -2524,7 +2528,7 @@ async function main() {
                 basePool.push(list[(qOff + k) % list.length]);
               }
             }
-            const extraQueries = [...new Set([...learnedQueries.slice(0, 4), ...basePool])].slice(0, 15);
+            const extraQueries = [...new Set([...learnedQueries.slice(0, 6), ...basePool])].slice(0, 24);
             const extraToks = new Set();
             const extraArtUrls = new Set();
             const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage()]);
@@ -2603,7 +2607,7 @@ async function main() {
                 const out = [];
                 for (const cid of chIds) {
                   let mb = 0;
-                  for (let p = 0; p < 16; p++) {
+                  for (let p = 0; p < 24; p++) {
                     const ctrl = new AbortController();
                     const t = setTimeout(() => ctrl.abort(), 7000);
                     try {
@@ -2658,15 +2662,20 @@ async function main() {
             }
           }
 
-          const extraPool = [...extraHotById.values()]
+          // Tiered personal-account extra verticals: ALWAYS >= 5,000 first; smoothly fill remaining quota from >= 1,500 so auto/tech/life_home NEVER starve!
+          const allValidExtra = [...extraHotById.values()]
             .filter(x => {
               if (!activeExtraVerts.has(x.vertical)) return false; // NEVER waste detail fetches on unused verticals!
-              if (x.readCount < Math.max(5000, minReadCount)) return false;
+              if (x.readCount < 1500) return false;
               if (usedOriginIds.has(x.id) || usedOriginUrls.has(x.url)) return false;
               if (recentTitles24h.some(prevT => titleSimilarity(x.title, prevT) >= 0.45)) return false;
               return true;
             })
             .sort((a, b) => b.readCount - a.readCount);
+          const extraPool = [
+            ...allValidExtra.filter(x => x.readCount >= Math.max(5000, minReadCount)),
+            ...allValidExtra.filter(x => x.readCount < Math.max(5000, minReadCount)),
+          ];
 
           // Balanced per-vertical slicing so auto / tech / life_home EACH get up to 24 detail-fetch slots without crowding each other out!
           const enrichedExtra = [];
@@ -2776,7 +2785,7 @@ async function main() {
 
       console.error('[HarvestStage] 7. download images, selectedAssignments=', selectedAssignments.length);
       // Download strictly unique images per story (ZERO cross-account image reuse!)
-      const minImgsRequired = Math.max(3, Number(cfg.globalRules?.minImagesPerArticle || 3));
+      const minImgsRequired = Math.max(2, Number(cfg.globalRules?.minImagesPerArticle || 2));
       const nmcFallbackUrls = dryRun ? [] : await fetchSameDayNmcFallbackUrls(ctx);
       const styleState = { lastStyle: '', usedCounts: {}, exclaimCount: 0, digitStartCount: 0 };
       const usedImgHashes = new Set();

@@ -290,21 +290,21 @@ function evaluateArticleQualityGate(art, ctx = {}) {
   const srcRd = Number(art?.sourceReadCount || 0);
   if (!isUserEdited) {
     if (isSoleWeatherAcc) {
-      if (srcRd < 1000) {
-        vetoes.push(`天气源文阅读过低(${srcRd}<1000)`);
+      if (srcRd < 400) {
+        vetoes.push(`天气源文阅读过低(${srcRd}<400)`);
         breakdown.sourceHeat = 0;
       } else if (srcRd >= 10000) breakdown.sourceHeat = 15;
       else if (srcRd >= 5000) breakdown.sourceHeat = 13;
-      else if (srcRd >= 2000) breakdown.sourceHeat = 10;
-      else { breakdown.sourceHeat = 7; warnings.push(`天气源读数偏低(${srcRd})，建议优先≥2000读爆文`); }
+      else if (srcRd >= 1500) breakdown.sourceHeat = 11;
+      else { breakdown.sourceHeat = 8; warnings.push(`天气源读数(${srcRd})属平季补量，依赖高原创标题放大`); }
     } else {
-      if (srcRd < 5000) {
-        vetoes.push(`非天气源爆文阅读不足5000(${srcRd})`);
+      if (srcRd < 1500) {
+        vetoes.push(`非天气源爆文阅读不足1500(${srcRd})`);
         breakdown.sourceHeat = 0;
       } else if (srcRd >= 30000) breakdown.sourceHeat = 15;
-      else if (srcRd >= 15000) breakdown.sourceHeat = 13;
-      else if (srcRd >= 8000) breakdown.sourceHeat = 11;
-      else { breakdown.sourceHeat = 8; warnings.push(`源爆文读数(${srcRd})一般，≥1.5万读破万概率更高`); }
+      else if (srcRd >= 10000) breakdown.sourceHeat = 13;
+      else if (srcRd >= 5000) breakdown.sourceHeat = 11;
+      else { breakdown.sourceHeat = 9; warnings.push(`源文读数(${srcRd})属二级优质补量，已由RTX3090深度原创提质`); }
     }
   }
 

@@ -997,7 +997,7 @@ export async function onRequestPost(context) {
         if (ipH) {
           const audRateKey = `audrate:${getBeijingToday()}:${ipH}`;
           const curChunks = Number((await store.get(audRateKey)) || 0);
-          if (curChunks >= 90) {
+          if (curChunks >= 24) {
             return jsonResp({ ok: false, reason: '今日音频上传次数已达上限，请明天再试' }, 429);
           }
           await store.put(audRateKey, String(curChunks + 1));
@@ -1037,11 +1037,16 @@ export async function onRequestPost(context) {
           });
           let fullLen = 0;
           for (const a of dec) fullLen += a.length;
+          if (fullLen > 1.05 * 1024 * 1024) {
+            await Promise.all(tKeys.map(k => store.del(k)));
+            return jsonResp({ ok: false, reason: '音频文件超过 1MB，请重新压缩后再上传' }, 413);
+          }
           const fullBytes = new Uint8Array(fullLen);
           let off = 0;
           for (const a of dec) { fullBytes.set(a, off); off += a.length; }
-          const ext = mimeType.includes('mp4') || mimeType.includes('m4a') ? 'm4a'
-            : (mimeType.includes('ogg') ? 'ogg' : (mimeType.includes('wav') ? 'wav' : 'mp3'));
+          const ext = mimeType.includes('webm') ? 'webm'
+            : (mimeType.includes('mp4') || mimeType.includes('m4a') ? 'm4a'
+            : (mimeType.includes('ogg') ? 'ogg' : (mimeType.includes('wav') ? 'wav' : 'mp3')));
           const objectKey = `audio/${audioId}.${ext}`;
           const publicUrl = await r2.putObject(objectKey, fullBytes, mimeType);
           await store.put(`audio:${audioId}:meta`, JSON.stringify({
@@ -1102,11 +1107,22 @@ export async function onRequestPost(context) {
     const store = createCloudStore(context.env);
     if (!store) return jsonResp({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, 200);
 
-    // Sanitize custom music URL strictly (only allow our own /api/card-store?audio= or safe data:audio/)
+    // Strict URL sanitization for custom music (mu), voice (va) & photos (phs) — blocks arbitrary external phishing/tracking URLs!
+    const validAudioRefRe = /^(\/api\/card-store\?audio=[A-Z0-9_-]{6,24}|https?:\/\/[^/\s]+\/api\/card-store\?audio=[A-Z0-9_-]{6,24}|data:audio\/[a-z0-9.+-]+(?:;[^,]*)?;base64,)/i;
     if (payload.mu) {
-      const muS = String(payload.mu).trim();
-      const validMu = /^(\/api\/card-store\?audio=[A-Z0-9_-]{6,24}|https?:\/\/[^/\s]+\/api\/card-store\?audio=[A-Z0-9_-]{6,24}|data:audio\/[a-z0-9.+-]+;base64,)/i.test(muS);
-      if (!validMu) payload.mu = '';
+      if (!validAudioRefRe.test(String(payload.mu).trim())) payload.mu = '';
+    }
+    if (payload.va) {
+      if (!validAudioRefRe.test(String(payload.va).trim())) payload.va = '';
+    }
+    if (Array.isArray(payload.phs)) {
+      const validImgRefRe = /^(\/api\/card-store\?img=[A-Za-z0-9_-]{4,48}\.(?:webp|jpg|jpeg|png|gif)|https?:\/\/[^/\s]+\/api\/card-store\?img=[A-Za-z0-9_-]{4,48}\.(?:webp|jpg|jpeg|png|gif)|\.\/v2-designs\/[A-Za-z0-9_.-]+\.(?:webp|jpg|jpeg|png)|data:image\/(?:webp|jpeg|jpg|png|gif);base64,)/i;
+      payload.phs = payload.phs.slice(0, 6).map(item => {
+        if (!item || typeof item !== 'object') return item;
+        const imgS = String(item.img || '').trim();
+        if (imgS && !validImgRefRe.test(imgS)) return { ...item, img: '' };
+        return item;
+      });
     }
     const serialized = JSON.stringify(payload);
     if (serialized.length > 2.8 * 1024 * 1024) {
@@ -1231,6 +1247,11 @@ export async function onRequestPost(context) {
 
     // Track real byte footprint for Admin COS Storage & Cost Monitor
     let trackedMediaBytes = 0;
+    let voiceJustOffloaded = false;
+    let newlyOffloadedImgCount = 0;
+    const preExistingCosImgCount = Array.isArray(payload.phs)
+      ? payload.phs.filter(x => x && typeof x.img === 'string' && /[?&]img=/.test(x.img)).length
+      : 0;
     const r2Media = !isSendMetaPatch ? createR2Store(context.env) : null;
     if (r2Media) {
       const originMedia = new URL(context.request.url).origin;
@@ -1241,6 +1262,7 @@ export async function onRequestPost(context) {
             const dec = decodeInlineDataUrl(item.img, 'image/');
             if (!dec || !dec.bytes.length) return;
             trackedMediaBytes += dec.bytes.length;
+            newlyOffloadedImgCount += 1;
             const ext = extFromMime(dec.mime, 'webp');
             const imgFile = `${shortId}_${idx}_${makeShortId()}.${ext}`;
             await r2Media.putObject(`img/${imgFile}`, dec.bytes, dec.mime);
@@ -1253,6 +1275,7 @@ export async function onRequestPost(context) {
           const decV = decodeInlineDataUrl(payload.va, 'audio/');
           if (decV && decV.bytes.length > 0 && decV.bytes.length <= 1.05 * 1024 * 1024) {
             trackedMediaBytes += decV.bytes.length;
+            voiceJustOffloaded = true;
             const extV = extFromMime(decV.mime, 'webm');
             const vid = 'AV' + makeShortId() + makeShortId().slice(0, 2);
             const objKeyV = `audio/${vid}.${extV}`;
@@ -1279,25 +1302,20 @@ export async function onRequestPost(context) {
         }
       }
     }
-    // Add exact bytes of already-uploaded custom music / voice audio stored in COS/Redis
+    // Add exact bytes of already-uploaded custom music / voice audio & retained COS photos
     try {
+      if (preExistingCosImgCount > 0) trackedMediaBytes += preExistingCosImgCount * 24 * 1024;
       const mId = extractAudioIdFromUrl(payload.mu);
       if (mId) {
         const mMeta = await store.get(`audio:${mId}:meta`);
         if (mMeta) trackedMediaBytes += Number(JSON.parse(mMeta)?.totalBytes || 0);
       }
-      const vId = extractAudioIdFromUrl(payload.va);
-      if (vId && !(typeof payload.va === 'string' && payload.va.startsWith('data:audio/'))) {
-        const vMeta = await store.get(`audio:${vId}:meta`);
-        if (vMeta) {
-          const vb = Number(JSON.parse(vMeta)?.totalBytes || 0);
-          if (vb > 0 && trackedMediaBytes < vb + 10000000) trackedMediaBytes += vb;
+      if (!voiceJustOffloaded) {
+        const vId = extractAudioIdFromUrl(payload.va);
+        if (vId) {
+          const vMeta = await store.get(`audio:${vId}:meta`);
+          if (vMeta) trackedMediaBytes += Number(JSON.parse(vMeta)?.totalBytes || 0);
         }
-      }
-      // Account for already-offloaded photos (~24KB avg) when editing an existing COS card
-      if (Array.isArray(payload.phs)) {
-        const existingCosImgs = payload.phs.filter(x => x && typeof x.img === 'string' && /[?&]img=/.test(x.img)).length;
-        if (existingCosImgs > 0 && trackedMediaBytes === 0) trackedMediaBytes += existingCosImgs * 24 * 1024;
       }
     } catch {}
 

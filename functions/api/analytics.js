@@ -119,6 +119,60 @@ function jsonResp(data, status = 200) {
   });
 }
 
+async function deleteObjectFromCosOrR2(env, objectKey) {
+  const cosBucket = cleanEnv(env?.COS_BUCKET);
+  const cosRegion = cleanEnv(env?.COS_REGION);
+  const cosSecretId = cleanEnv(env?.COS_SECRET_ID);
+  const cosSecretKey = cleanEnv(env?.COS_SECRET_KEY);
+  const cosEndpointRaw = cleanEnv(env?.COS_ENDPOINT).replace(/\/+$/, '');
+  const bucket = cosBucket || cleanEnv(env?.R2_BUCKET);
+  const accessKeyId = cosSecretId || cleanEnv(env?.R2_ACCESS_KEY_ID);
+  const secretAccessKey = cosSecretKey || cleanEnv(env?.R2_SECRET_ACCESS_KEY);
+  const endpointRaw = cosEndpointRaw || cleanEnv(env?.R2_ENDPOINT).replace(/\/+$/, '') || (cosBucket && cosRegion ? `https://cos.${cosRegion}.myqcloud.com` : '');
+  const cleanKey = String(objectKey || '').replace(/^\/+/, '');
+  if (!endpointRaw || !bucket || !accessKeyId || !secretAccessKey || !cleanKey) return;
+  try {
+    const epUrl = new URL(endpointRaw);
+    const isCos = /\.myqcloud\.com$/i.test(epUrl.hostname);
+    let region = cosRegion || cleanEnv(env?.R2_REGION) || 'auto';
+    if (isCos && (!region || region === 'auto')) {
+      const rm = endpointRaw.match(/\.cos\.([a-z0-9-]+)\.myqcloud\.com/i);
+      if (rm) region = rm[1];
+    }
+    const fullUrl = isCos
+      ? `${epUrl.protocol}//${epUrl.hostname.toLowerCase().startsWith(bucket.toLowerCase() + '.') ? epUrl.host : `${bucket}.${epUrl.host}`}/${cleanKey}`
+      : `${endpointRaw}/${bucket}/${cleanKey}`;
+    const u = new URL(fullUrl);
+    const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
+    const dateStamp = amzDate.slice(0, 8);
+    const emptyHash = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+    const toHex = (buf) => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    const sha256 = async (s) => toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+    const hmac = async (kBytes, msg) => {
+      const k = await crypto.subtle.importKey('raw', kBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      return new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg)));
+    };
+    const canonicalHeaders = `host:${u.host}\nx-amz-content-sha256:${emptyHash}\nx-amz-date:${amzDate}\n`;
+    const signedHeaders = 'host;x-amz-content-sha256;x-amz-date';
+    const canonicalRequest = ['DELETE', u.pathname, '', canonicalHeaders, signedHeaders, emptyHash].join('\n');
+    const scope = `${dateStamp}/${region}/s3/aws4_request`;
+    const stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, await sha256(canonicalRequest)].join('\n');
+    const kDate = await hmac(new TextEncoder().encode('AWS4' + secretAccessKey), dateStamp);
+    const kReg = await hmac(kDate, region);
+    const kSvc = await hmac(kReg, 's3');
+    const kSign = await hmac(kSvc, 'aws4_request');
+    const sig = toHex(await hmac(kSign, stringToSign));
+    await fetch(fullUrl, {
+      method: 'DELETE',
+      headers: {
+        'x-amz-content-sha256': emptyHash,
+        'x-amz-date': amzDate,
+        Authorization: `AWS4-HMAC-SHA256 Credential=${accessKeyId}/${scope}, SignedHeaders=${signedHeaders}, Signature=${sig}`
+      }
+    });
+  } catch {}
+}
+
 function createCloudStore(env) {
   const upUrl = cleanEnv(env?.UPSTASH_REDIS_REST_URL).replace(/\/+$/, '');
   const upToken = cleanEnv(env?.UPSTASH_REDIS_REST_TOKEN);
@@ -499,7 +553,7 @@ export async function onRequestPost(context) {
         }
       } catch {}
 
-      // Clean up old bound card + any cloud audio chunks so ZERO garbage remains in Redis!
+      // Clean up old bound card + any cloud audio/photo objects in BOTH Redis and COS/R2 so ZERO garbage remains!
       if (shortId) {
         try {
           const rawCard = await store.get(`card:${shortId}`);
@@ -510,11 +564,21 @@ export async function onRequestPost(context) {
               if (m) {
                 const aid = m[1].toUpperCase();
                 const metaRaw = await store.get(`audio:${aid}:meta`);
-                const chunks = metaRaw ? Number(JSON.parse(metaRaw)?.totalChunks || 0) : 0;
+                const metaObj = metaRaw ? JSON.parse(metaRaw) : null;
+                if (metaObj?.storage === 'r2' && metaObj?.objectKey) {
+                  await deleteObjectFromCosOrR2(context.env, metaObj.objectKey);
+                }
+                const chunks = Number(metaObj?.totalChunks || 0);
                 await store.del(`audio:${aid}:meta`);
                 for (let i = 0; i < Math.min(16, Math.max(0, chunks)); i++) {
                   await store.del(`audio:${aid}:${i}`);
                 }
+              }
+            }
+            if (Array.isArray(cObj?.phs)) {
+              for (const ph of cObj.phs) {
+                const im = String(ph?.img || '').match(/[?&]img=([A-Za-z0-9_-]{4,48}\.(?:webp|jpg|jpeg|png|gif))/i);
+                if (im) await deleteObjectFromCosOrR2(context.env, `img/${im[1]}`);
               }
             }
           }

@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '175';
+      var VER = '176';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -939,7 +939,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=175" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=176" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1478,9 +1478,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=175';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=175';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=175';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=176';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=176';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=176';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1490,13 +1490,13 @@
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile, prepareCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=175';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=175';
+    } from './js/cardAuth.js?v=176';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=176';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=175';
+    } from './js/feedbackStore.js?v=176';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2432,20 +2432,17 @@
     document.getElementById('inVoiceFile').addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      if (f.size > MAX_LOCAL_AUDIO_BYTES) {
-        showToast('语音文件不能超过 50MB');
-        e.target.value = '';
-        return;
-      }
       try {
-        const res = await readUploadedVoiceFile(f);
+        const prep = await prepareCustomAudioFile(f);
+        const cleanVoice = prep.file;
+        const res = await readUploadedVoiceFile(cleanVoice);
         if (previewVoiceEl) { try { previewVoiceEl.pause(); } catch (_) {} previewVoiceEl = null; }
         if (res.needsCloudUpload) {
           // Stage locally in IndexedDB while editing, upload securely ONLY on final seal!
-          pendingLocalVoiceFile = f;
+          pendingLocalVoiceFile = cleanVoice;
           const dk = getActiveDraftKey();
-          if (dk) await saveLocalOrderAudio(dk, 'voice', f, f.name);
-          state.voiceAudio = URL.createObjectURL(f);
+          if (dk) await saveLocalOrderAudio(dk, 'voice', cleanVoice, f.name);
+          state.voiceAudio = URL.createObjectURL(cleanVoice);
           state.voiceDuration = res.durationSec;
           syncVoiceEditorUI();
           flushOrderDraftNow();
@@ -2462,6 +2459,8 @@
       } catch (err) {
         if (err?.message && err.message.includes('30 秒')) {
           showToast('语音时长请控制在 30 秒以内');
+        } else {
+          showToast(err?.message || '语音文件超过 1MB，请重新压缩后再上传');
         }
       }
       e.target.value = '';
@@ -3059,7 +3058,7 @@
       } catch (audErr) {
         btn.disabled = false;
         btn.textContent = prevText;
-        showToast(audErr?.message || '音频同步失败，请上传 MP3 或 4.5MB 以内音频');
+        showToast(audErr?.message || '音频同步失败，请上传 1MB 以内 MP3 / M4A 音频');
         return;
       }
       try {

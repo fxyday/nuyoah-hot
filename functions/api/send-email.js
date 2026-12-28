@@ -237,8 +237,8 @@ export async function onRequestGet(context) {
       });
     }
 
-    const secret = cleanEnv(context.env?.CRON_SECRET);
-    if (secret && url.searchParams.get('key') !== secret) {
+    const secret = cleanEnv(context.env?.CRON_SECRET) || cleanEnv(context.env?.ADMIN_PASS) || 'fxyadmin';
+    if (url.searchParams.get('key') !== secret) {
       return jsonResp({ ok: false, reason: 'UNAUTHORIZED' }, 403);
     }
     if (!store) return jsonResp({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, 200);

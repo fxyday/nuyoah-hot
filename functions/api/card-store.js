@@ -1125,8 +1125,8 @@ export async function onRequestPost(context) {
       });
     }
     const serialized = JSON.stringify(payload);
-    if (serialized.length > 2.8 * 1024 * 1024) {
-      return jsonResp({ ok: false, reason: '照片与语音总体积过大，请适当精简' }, 413);
+    if (serialized.length > 900 * 1024) {
+      return jsonResp({ ok: false, reason: '照片与语音总体积超过限制，请适当精简后再保存' }, 413);
     }
 
     // Order-Number Authentication & Binding (1 Order = 1 Short Link + Independent 7-Day Edit Window + 1 Scheduled Email!)
@@ -1273,7 +1273,10 @@ export async function onRequestPost(context) {
       if (typeof payload.va === 'string' && payload.va.startsWith('data:audio/')) {
         try {
           const decV = decodeInlineDataUrl(payload.va, 'audio/');
-          if (decV && decV.bytes.length > 0 && decV.bytes.length <= 1.05 * 1024 * 1024) {
+          if (decV && decV.bytes.length > 320 * 1024) {
+            return jsonResp({ ok: false, reason: '语音文件超过 300KB，请压缩后上传或直接在线录制' }, 413);
+          }
+          if (decV && decV.bytes.length > 0) {
             trackedMediaBytes += decV.bytes.length;
             voiceJustOffloaded = true;
             const extV = extFromMime(decV.mime, 'webm');
@@ -1318,6 +1321,10 @@ export async function onRequestPost(context) {
         }
       }
     } catch {}
+    // Hard server-side ceiling: GUARANTEE total order footprint (BGM + Voice + 6 Photos + Text) NEVER exceeds 1.5MB!
+    if (!isSendMetaPatch && (trackedMediaBytes + serialized.length * 0.05) > 1.52 * 1024 * 1024) {
+      return jsonResp({ ok: false, reason: '单笔作品总大小超过 1.5MB，请压缩背景音乐（≤1MB）或语音（≤300KB）后再保存' }, 413);
+    }
 
     // When sendMetaOnly is true, securely patch ONLY standalone paste-email-card object (ec) — ZERO coupling to 9-page birthday scroll!
     let finalCardToStore = r2Media ? JSON.stringify(payload) : serialized;

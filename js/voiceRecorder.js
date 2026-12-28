@@ -6,7 +6,7 @@
 // ============================================================
 
 export const MAX_VOICE_SECONDS = 30;
-export const MAX_VOICE_BYTES = 450 * 1024; // 450 KB inline cap (~45KB for 30s 12kbps Opus)
+export const MAX_VOICE_BYTES = 300 * 1024; // 300 KB hard cap (~45KB for 30s Opus recording; <=64kbps for 30s uploaded speech -> guarantees total order ALWAYS <= 1.5MB!)
 
 function pickBestAudioMime() {
   if (typeof MediaRecorder === 'undefined') return '';
@@ -146,20 +146,14 @@ export async function readUploadedVoiceFile(file) {
   }
   const durationSec = Math.max(1, Math.min(MAX_VOICE_SECONDS, Math.round(rawDuration || 12)));
 
-  // Small voice clips (<= 450KB) embed directly as DataURL; larger <= 30s clips return needsCloudUpload so index.html uploads cleanly!
-  if (file.size <= MAX_VOICE_BYTES) {
-    const dataUrl = await blobToDataUrl(file);
-    return {
-      dataUrl,
-      durationSec,
-      sizeKb: Math.max(1, Math.round(file.size / 1024)),
-      needsCloudUpload: false
-    };
+  if (file.size > MAX_VOICE_BYTES) {
+    throw new Error(`语音文件超过 300KB（当前 ${Math.round(file.size / 1024)}KB），请压缩后再上传或直接在线录制`);
   }
+  const dataUrl = await blobToDataUrl(file);
   return {
-    dataUrl: '',
+    dataUrl,
     durationSec,
     sizeKb: Math.max(1, Math.round(file.size / 1024)),
-    needsCloudUpload: true
+    needsCloudUpload: false
   };
 }

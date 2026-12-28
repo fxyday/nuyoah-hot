@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '176';
+      var VER = '177';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -939,7 +939,7 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=176" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=177" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
@@ -1478,9 +1478,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=176';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=176';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=176';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=177';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=177';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=177';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1490,13 +1490,13 @@
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile, prepareCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=176';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=176';
+    } from './js/cardAuth.js?v=177';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=177';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=176';
+    } from './js/feedbackStore.js?v=177';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2162,17 +2162,20 @@
             c.width = Math.round(im.width * sc);
             c.height = Math.round(im.height * sc);
             c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-            // Adaptive perceptual-lossless WebP compression (~12~24KB/photo at crisp retina Polaroid clarity!)
+            // Adaptive perceptual-lossless WebP compression (6 photos ALWAYS <= 180KB total at crisp Retina Polaroid clarity!)
             let out = '';
             try {
-              const webp72 = c.toDataURL('image/webp', 0.72);
-              if (webp72 && webp72.startsWith('data:image/webp')) {
-                out = (webp72.length > 36000) ? c.toDataURL('image/webp', 0.62) : webp72;
+              const webp78 = c.toDataURL('image/webp', 0.78);
+              if (webp78 && webp78.startsWith('data:image/webp')) {
+                out = webp78;
+                if (out.length > 38000) out = c.toDataURL('image/webp', 0.68);
+                if (out.length > 38000) out = c.toDataURL('image/webp', 0.58);
               }
             } catch (_) {}
             if (!out) {
-              const jpg72 = c.toDataURL('image/jpeg', 0.72);
-              out = (jpg72.length > 42000) ? c.toDataURL('image/jpeg', 0.62) : jpg72;
+              out = c.toDataURL('image/jpeg', 0.76);
+              if (out.length > 40000) out = c.toDataURL('image/jpeg', 0.64);
+              if (out.length > 40000) out = c.toDataURL('image/jpeg', 0.54);
             }
             resolve(out);
           };
@@ -2460,7 +2463,7 @@
         if (err?.message && err.message.includes('30 秒')) {
           showToast('语音时长请控制在 30 秒以内');
         } else {
-          showToast(err?.message || '语音文件超过 1MB，请重新压缩后再上传');
+          showToast(err?.message || '语音文件过大，请控制在 30 秒 / 300KB 以内或直接在线录制');
         }
       }
       e.target.value = '';

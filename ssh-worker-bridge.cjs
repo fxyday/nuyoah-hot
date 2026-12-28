@@ -30,7 +30,11 @@ function runCmdNoStdin(bin, args, { cwd, timeout = 120000 } = {}) {
 }
 
 const SSH_HOST = process.env.TOUTIAO_SSH_HOST || 'ssh.mybi.top';
-const REMOTE_DIR = process.env.TOUTIAO_SSH_DIR || '/home/stu1/toutiao-worker';
+const REMOTE_DIR = process.env.TOUTIAO_SSH_DIR || '/home/fxy/project/product/toutiao-worker';
+const REMOTE_CACHE_DIR = `${REMOTE_DIR}/.cache`;
+const REMOTE_TMP_DIR = `${REMOTE_CACHE_DIR}/tmp`;
+const REMOTE_XDG_CACHE = `${REMOTE_CACHE_DIR}/xdg`;
+const REMOTE_NPM_CACHE = `${REMOTE_CACHE_DIR}/npm`;
 const REMOTE_NODE_BIN = '/home/fxy/.local/node-v22/bin';
 const REMOTE_PY_BIN = '/home/fxy/anaconda3/bin/python3';
 const REMOTE_CHROME_BIN = '/home/stu1/.kombai-binaries/binaries/chrome-linux64/chrome';
@@ -73,10 +77,10 @@ async function runPipeTarUpload(repoDir, relFiles, timeoutMs = 60000) {
   const existing = relFiles.filter(f => fs.existsSync(path.join(repoDir, f)));
   if (!existing.length) return;
   const tmpTar = path.join(os.tmpdir(), `tt_up_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.tar.gz`);
-  const remoteTar = `${REMOTE_DIR}/_sync_up.tar.gz`;
+  const remoteTar = `${REMOTE_TMP_DIR}/_sync_up.tar.gz`;
   try {
     await runCmdNoStdin('tar', ['-czf', tmpTar, ...existing], { cwd: repoDir, timeout: timeoutMs });
-    await runCmdNoStdin('ssh', ['-n', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', SSH_HOST, `mkdir -p ${REMOTE_DIR}`], { timeout: 25000 });
+    await runCmdNoStdin('ssh', ['-n', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', SSH_HOST, `mkdir -p ${REMOTE_DIR} ${REMOTE_TMP_DIR} ${REMOTE_XDG_CACHE} ${REMOTE_NPM_CACHE}`], { timeout: 25000 });
     await runCmdNoStdin('scp', ['-q', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', tmpTar, `${SSH_HOST}:${remoteTar}`], { timeout: timeoutMs });
     await runCmdNoStdin('ssh', ['-n', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', SSH_HOST, `tar -xzf ${remoteTar} -C ${REMOTE_DIR} && rm -f ${remoteTar}`], { timeout: timeoutMs });
   } finally {
@@ -86,10 +90,10 @@ async function runPipeTarUpload(repoDir, relFiles, timeoutMs = 60000) {
 
 async function runPipeTarDownload(repoDir, remotePaths, timeoutMs = 150000) {
   const safeArgs = remotePaths.map(shellQuote).join(' ');
-  const remoteTar = `${REMOTE_DIR}/_sync_down_${Date.now()}.tar.gz`;
+  const remoteTar = `${REMOTE_TMP_DIR}/_sync_down_${Date.now()}.tar.gz`;
   const tmpTar = path.join(os.tmpdir(), `tt_dn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.tar.gz`);
   try {
-    const packCmd = `cd ${REMOTE_DIR} && existing=""; for p in ${safeArgs}; do [ -e "$p" ] && existing="$existing $p"; done; if [ -n "$existing" ]; then tar -czf ${remoteTar} $existing && echo PACKED_OK; else echo PACKED_EMPTY; fi`;
+    const packCmd = `mkdir -p ${REMOTE_TMP_DIR} && cd ${REMOTE_DIR} && existing=""; for p in ${safeArgs}; do [ -e "$p" ] && existing="$existing $p"; done; if [ -n "$existing" ]; then tar -czf ${remoteTar} $existing && echo PACKED_OK; else echo PACKED_EMPTY; fi`;
     const { stdout } = await runCmdNoStdin('ssh', ['-n', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', SSH_HOST, packCmd], { timeout: timeoutMs });
     if (!String(stdout || '').includes('PACKED_OK')) return { gotBytes: 0 };
     await runCmdNoStdin('scp', ['-q', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', `${SSH_HOST}:${remoteTar}`, tmpTar], { timeout: timeoutMs });
@@ -142,11 +146,15 @@ async function runRemoteHarvestOnSsh(repoDir, cliArgs = [], timeoutMs = 720000) 
   const quotedArgs = cliArgs.map(shellQuote).join(' ');
   const remoteCmd = [
     `export PATH="${REMOTE_NODE_BIN}:/home/fxy/anaconda3/bin:$PATH"`,
+    `export TMPDIR="${REMOTE_TMP_DIR}"`,
+    `export XDG_CACHE_HOME="${REMOTE_XDG_CACHE}"`,
+    `export npm_config_cache="${REMOTE_NPM_CACHE}"`,
     `export PLAYWRIGHT_CHROME_PATH="${REMOTE_CHROME_BIN}"`,
     `export PYTHON_BIN="${REMOTE_PY_BIN}"`,
     `export OLLAMA_URL="${REMOTE_OLLAMA_URL}"`,
     `export OLLAMA_MODEL="${REMOTE_OLLAMA_MODEL}"`,
     `export TOUTIAO_CLOUD_HARVEST="1"`,
+    `mkdir -p "${REMOTE_TMP_DIR}" "${REMOTE_XDG_CACHE}" "${REMOTE_NPM_CACHE}"`,
     `cd ${REMOTE_DIR}`,
     `node harvest-daily-viral.mjs ${quotedArgs}`,
   ].join(' && ');
@@ -183,7 +191,11 @@ async function runRemoteReviewAndSelfcheckOnSsh(repoDir, { phase = 'scheduled', 
   await runPipeTarUpload(repoDir, collectUploadFiles(repoDir), 45000);
   const steps = [
     `export PATH="${REMOTE_NODE_BIN}:/home/fxy/anaconda3/bin:$PATH"`,
+    `export TMPDIR="${REMOTE_TMP_DIR}"`,
+    `export XDG_CACHE_HOME="${REMOTE_XDG_CACHE}"`,
+    `export npm_config_cache="${REMOTE_NPM_CACHE}"`,
     `export PYTHON_BIN="${REMOTE_PY_BIN}"`,
+    `mkdir -p "${REMOTE_TMP_DIR}" "${REMOTE_XDG_CACHE}" "${REMOTE_NPM_CACHE}"`,
     `cd ${REMOTE_DIR}`,
   ];
   if (runReview) steps.push(`node nightly-review.mjs --phase=${shellQuote(phase)} --push=false`);

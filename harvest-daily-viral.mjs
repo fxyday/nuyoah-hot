@@ -7,6 +7,8 @@ const execFileAsync = promisify(execFile);
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 
+import { rewriteWithOllamaGpu } from './ssh-ollama-rewriter.mjs';
+
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
 const {
@@ -194,7 +196,7 @@ function titleSimilarity(a, b) {
 }
 
 function resolvePythonBin() {
-  for (const p of [process.env.PYTHON_BIN, 'G:\\d\\adaconda\\python.exe', 'python'].filter(Boolean)) {
+  for (const p of [process.env.PYTHON_BIN, '/home/fxy/anaconda3/bin/python3', 'G:\\d\\adaconda\\python.exe', 'python3', 'python'].filter(Boolean)) {
     if (p === 'python' || fs.existsSync(p)) return p;
   }
   return 'python';
@@ -1420,7 +1422,11 @@ async function main() {
         '--renderer-process-limit=2',
       ],
     };
-    if (!isCloudLinux) launchOpts.channel = 'chrome';
+    if (process.env.PLAYWRIGHT_CHROME_PATH && fs.existsSync(process.env.PLAYWRIGHT_CHROME_PATH)) {
+      launchOpts.executablePath = process.env.PLAYWRIGHT_CHROME_PATH;
+    } else if (!isCloudLinux) {
+      launchOpts.channel = 'chrome';
+    }
     if (process.env.TOUTIAO_CHINA_PROXY) {
       try {
         const pu = new URL(process.env.TOUTIAO_CHINA_PROXY);
@@ -1679,13 +1685,17 @@ async function main() {
       await page.goto('https://www.toutiao.com/', { waitUntil: 'networkidle', timeout: 22000 }).catch(() => {});
       await page.waitForTimeout(2400);
       // Verify Toutiao _signature JS hook is live before firing pcDump (if 0 items on first probe, wait 2.5s & retry!)
+      console.error('[HarvestStage] 1c. verify signature hook, weatherUrls=', weatherArticleUrls.size);
       await page.evaluate(async () => {
         for (let t = 0; t < 3; t++) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 7000);
           try {
-            const r = await fetch('https://www.toutiao.com/api/pc/list/feed?channel_id=0&max_behot_time=0&category=pc_profile_recommend&aid=24&app_name=toutiao_web', { credentials: 'include' });
+            const r = await fetch('https://www.toutiao.com/api/pc/list/feed?channel_id=0&max_behot_time=0&category=pc_profile_recommend&aid=24&app_name=toutiao_web', { credentials: 'include', signal: ctrl.signal });
             const j = await r.json().catch(() => null);
             if (j && Array.isArray(j.data) && j.data.length > 0) return true;
           } catch {}
+          finally { clearTimeout(timer); }
           await new Promise(res => setTimeout(res, 1800));
         }
         return false;
@@ -1717,6 +1727,7 @@ async function main() {
       }
 
       // 2. Parallelized Firehose PC feeds: pc_profile_recommend + 14 pc_profile_channel numeric channels (each fetch hard-capped at 8s timeout!)
+      console.error('[HarvestStage] 2. pcDump start');
       const pcDump = await page.evaluate(async () => {
         const out = [];
         async function fetchJsonTimed(u, ms = 8000) {
@@ -1764,16 +1775,20 @@ async function main() {
             .slice(0, 60)
             .map(a => a.originUrl)
         )];
+        console.error('[HarvestStage] 3. bootstrap seedToks', histUrls.length);
         const seedToks = await page.evaluate(async (urls) => {
           const found = [];
           for (let i = 0; i < urls.length; i += 6) {
             const batch = urls.slice(i, i + 6);
             await Promise.all(batch.map(async (u) => {
+              const ctrl = new AbortController();
+              const t = setTimeout(() => ctrl.abort(), 7000);
               try {
-                const r = await fetch(u, { credentials: 'include' });
+                const r = await fetch(u, { credentials: 'include', signal: ctrl.signal });
                 const html = await r.text();
                 for (const m of html.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) found.push(m[1]);
               } catch {}
+              finally { clearTimeout(t); }
             }));
           }
           return [...new Set(found)];
@@ -1786,6 +1801,7 @@ async function main() {
       const otherKeys = [...tokenMap.keys()].filter(k => !weatherTokenMap.has(k) && !weatherSearchToks.has(k));
       const scanTokens = [...weatherKeys.slice(0, 60), ...otherKeys.slice(-Math.max(30, 90 - Math.min(60, weatherKeys.length)))];
       const scannedTokenSet = new Set(scanTokens);
+      console.error('[HarvestStage] 4. authorPosts start', scanTokens.length);
       const authorPosts = await page.evaluate(async (toks) => {
         const out = [];
         for (let i = 0; i < toks.length; i += 18) {
@@ -1857,24 +1873,28 @@ async function main() {
         }));
       }
       if (siblingTokens.size > 0) {
+        console.error('[HarvestStage] 5b. sibPosts', siblingTokens.size);
         await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
         const sibArr = [...siblingTokens].slice(0, 90);
         const sibPosts = await page.evaluate(async (toks) => {
           const out = [];
           for (let i = 0; i < toks.length; i += 14) {
             await Promise.all(toks.slice(i, i + 14).map(async (token) => {
+              const ctrl = new AbortController();
+              const t = setTimeout(() => ctrl.abort(), 7000);
               try {
                 const u = `https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`;
-                const r = await fetch(u, { credentials: 'include' });
+                const r = await fetch(u, { credentials: 'include', signal: ctrl.signal });
                 const j = await r.json().catch(() => null);
                 const list = (j && Array.isArray(j.data)) ? j.data : [];
                 for (const it of list.slice(0, 15)) out.push(it);
               } catch {}
+              finally { clearTimeout(t); }
             }));
             await new Promise(res => setTimeout(res, 60));
           }
           return out;
-        }, sibArr);
+        }, sibArr).catch(() => []);
         for (const it of sibPosts) ingest(it, 'sibling_snowball');
       }
 
@@ -1947,19 +1967,65 @@ async function main() {
       async function fetchArticleDetailsFast(cands, maxSuccess = 55) {
         const resMap = new Map();
         if (!cands.length) return resMap;
-        const workerCount = Math.min(2, cands.length);
+
+        // Fast Phase 1: Lightweight m.toutiao.com/i<id>/info/ JSON API (80ms/article, ZERO browser tabs!)
+        const fallbackCands = [];
+        let okCount = 0;
+        const decodeEntities = (s) => String(s || '')
+          .replace(/&nbsp;/g, ' ')
+          .replace(/&quot;/g, '"')
+          .replace(/&amp;/g, '&')
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+        for (let i = 0; i < cands.length && okCount < maxSuccess; i += 6) {
+          const wave = cands.slice(i, i + 6);
+          await Promise.all(wave.map(async (c) => {
+            const idM = String(c.id || '').match(/^\d{10,}$/) || String(c.url || '').match(/\/(?:article|group|i)(\d{10,})/);
+            const gid = idM ? (idM[1] || idM[0]) : '';
+            if (!gid) { fallbackCands.push(c); return; }
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 5000);
+            try {
+              const r = await fetch(`https://m.toutiao.com/i${gid}/info/`, {
+                signal: ctrl.signal,
+                headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' },
+              });
+              const j = await r.json().catch(() => null);
+              const html = String(j?.data?.content || '');
+              if (html.length >= 200) {
+                const imgs = [...html.matchAll(/<img[^>]+(?:data-src|src)=["']([^"']+)["']/gi)]
+                  .map(m => decodeEntities(m[1]).replace(/^\/\//, 'https://'))
+                  .filter(u => u.startsWith('http') && !/avatar|emoji|icon|logo|qrcode/i.test(u));
+                const text = decodeEntities(
+                  html.replace(/<\/p>|<\/div>|<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
+                ).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 4500);
+                if (text.length >= 220) {
+                  resMap.set(c.url, { text, imgs: [...new Set(imgs)].slice(0, 8) });
+                  okCount++;
+                  return;
+                }
+              }
+            } catch {}
+            finally { clearTimeout(timer); }
+            fallbackCands.push(c);
+          }));
+        }
+
+        // Phase 2 Fallback: Playwright DOM extraction ONLY for items not served by m.toutiao.com JSON (with 6.5s ?wid= wait!)
+        if (!fallbackCands.length || okCount >= maxSuccess) return resMap;
+        const workerCount = Math.min(2, fallbackCands.length);
         const workers = await Promise.all(Array.from({ length: workerCount }, () => ctx.newPage()));
         let cursor = 0;
-        let okCount = 0;
         await Promise.all(workers.map(async (wp) => {
-          wp.setDefaultTimeout(7500);
-          while (cursor < cands.length && okCount < maxSuccess) {
-            const c = cands[cursor++];
+          wp.setDefaultTimeout(9000);
+          while (cursor < fallbackCands.length && okCount < maxSuccess) {
+            const c = fallbackCands[cursor++];
             try {
               const one = (async () => {
-                await wp.goto(c.url, { waitUntil: 'domcontentloaded', timeout: 7000 }).catch(() => {});
-                await wp.waitForSelector('.article-content, article, .syl-article-base', { timeout: 2500 }).catch(() => {});
-                await wp.waitForTimeout(180);
+                await wp.goto(c.url, { waitUntil: 'domcontentloaded', timeout: 9000 }).catch(() => {});
+                await wp.waitForSelector('.article-content, article, .syl-article-base', { timeout: 6500 }).catch(() => {});
+                await wp.waitForTimeout(220);
                 return await wp.evaluate(() => {
                   const box = document.querySelector('.article-content, article, .syl-article-base');
                   const text = box ? (box.innerText || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 4500) : '';
@@ -1973,7 +2039,7 @@ async function main() {
               })();
               const d = await Promise.race([
                 one,
-                new Promise(res => setTimeout(() => res({ text: '', imgs: [] }), 11000)),
+                new Promise(res => setTimeout(() => res({ text: '', imgs: [] }), 14000)),
               ]);
               resMap.set(c.url, d);
               if (d.text && d.text.length >= 220) okCount++;
@@ -1981,11 +2047,15 @@ async function main() {
               resMap.set(c.url, { text: '', imgs: [] });
             }
           }
-          await wp.close().catch(() => {});
+          await Promise.race([
+            wp.close().catch(() => {}),
+            new Promise(res => setTimeout(res, 2500)),
+          ]);
         }));
         return resMap;
       }
 
+      console.error('[HarvestStage] 6. enrich weather pool=', pool.length, 'needed=', totalExclusiveStoriesNeeded);
       const enriched = [];
       const wSlice = pool.slice(0, 75);
       const wDetailMap = await fetchArticleDetailsFast(wSlice, totalExclusiveStoriesNeeded + 18);
@@ -2247,11 +2317,14 @@ async function main() {
                 const found = [];
                 for (let i = 0; i < urls.length; i += 12) {
                   await Promise.all(urls.slice(i, i + 12).map(async (u) => {
+                    const ctrl = new AbortController();
+                    const t = setTimeout(() => ctrl.abort(), 7000);
                     try {
-                      const r = await fetch(u, { credentials: 'include' });
+                      const r = await fetch(u, { credentials: 'include', signal: ctrl.signal });
                       const h = await r.text();
                       for (const m of h.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) found.push(m[1]);
                     } catch {}
+                    finally { clearTimeout(t); }
                   }));
                 }
                 return [...new Set(found)];
@@ -2312,11 +2385,14 @@ async function main() {
                 const out = [];
                 for (let i = 0; i < toks.length; i += 16) {
                   await Promise.all(toks.slice(i, i + 16).map(async (token) => {
+                    const ctrl = new AbortController();
+                    const t = setTimeout(() => ctrl.abort(), 7000);
                     try {
-                      const r = await fetch(`https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, { credentials: 'include' });
+                      const r = await fetch(`https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, { credentials: 'include', signal: ctrl.signal });
                       const j = await r.json().catch(() => null);
                       if (j && Array.isArray(j.data)) for (const it of j.data.slice(0, 12)) out.push(it);
                     } catch {}
+                    finally { clearTimeout(t); }
                   }));
                 }
                 return out;
@@ -2453,6 +2529,7 @@ async function main() {
             const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage()]);
             let eqIdx = 0;
             const searchPagesToPull = (new Date().getHours() >= 14) ? [0, 1] : [0];
+            fs.writeSync(2, `[HarvestStage] B2. start exWorkers queries=${extraQueries.length}\n`);
             await Promise.all(exWorkers.map(async (ep) => {
               ep.setDefaultTimeout(10000);
               while (eqIdx < extraQueries.length) {
@@ -2462,18 +2539,21 @@ async function main() {
                     const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=information&action_type=search_subtab_switch&page_num=${pNum}`;
                     await ep.goto(su, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => {});
                     await ep.waitForTimeout(650);
-                    const found = await ep.evaluate(() => {
-                      const toks = [], gids = [];
-                      for (const a of document.querySelectorAll('a[href]')) {
-                        let s = a.href || '';
-                        try { s = decodeURIComponent(decodeURIComponent(s)); } catch {}
-                        const mt = s.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
-                        if (mt) toks.push(mt[1]);
-                        const mg = s.match(/(?:group\/|article\/|item\/|\/a)(\d{15,22})/);
-                        if (mg) gids.push(mg[1]);
-                      }
-                      return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 18) };
-                    }).catch(() => ({ toks: [], gids: [] }));
+                    const found = await Promise.race([
+                      ep.evaluate(() => {
+                        const toks = [], gids = [];
+                        for (const a of document.querySelectorAll('a[href]')) {
+                          let s = a.href || '';
+                          try { s = decodeURIComponent(decodeURIComponent(s)); } catch {}
+                          const mt = s.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
+                          if (mt) toks.push(mt[1]);
+                          const mg = s.match(/(?:group\/|article\/|item\/|\/a)(\d{15,22})/);
+                          if (mg) gids.push(mg[1]);
+                        }
+                        return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 18) };
+                      }).catch(() => ({ toks: [], gids: [] })),
+                      new Promise(res => setTimeout(() => res({ toks: [], gids: [] }), 6000)),
+                    ]);
                     for (const tk of found.toks) {
                       if (isPermanentToken(tk)) {
                         extraToks.add(tk);
@@ -2484,8 +2564,12 @@ async function main() {
                   } catch {}
                 }
               }
-              await ep.close().catch(() => {});
+              await Promise.race([
+                ep.close().catch(() => {}),
+                new Promise(res => setTimeout(res, 2500)),
+              ]);
             }));
+            fs.writeSync(2, `[HarvestStage] B2. exWorkers done urls=${extraArtUrls.size} toks=${extraToks.size}\n`);
             await page.goto('https://www.toutiao.com/', { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
             // Resolve personal author tokens directly from search-matched auto article URLs
             if (extraArtUrls.size > 0) {
@@ -2512,51 +2596,59 @@ async function main() {
             if (activeExtraVerts.has('auto')) extraChIds.push('3189398999');
             if (activeExtraVerts.has('tech')) extraChIds.push('3189398996');
             if (activeExtraVerts.has('life_home')) extraChIds.push('3189398995', '3189398968');
-            const chScanPosts = extraChIds.length ? await page.evaluate(async (chIds) => {
-              const out = [];
-              for (const cid of chIds) {
-                let mb = 0;
-                for (let p = 0; p < 16; p++) {
-                  const ctrl = new AbortController();
-                  const t = setTimeout(() => ctrl.abort(), 7000);
-                  try {
-                    const r = await fetch(`https://www.toutiao.com/api/pc/list/feed?channel_id=${cid}&max_behot_time=${mb}&category=pc_profile_channel&aid=24&app_name=toutiao_web`, { credentials: 'include', signal: ctrl.signal });
-                    const j = await r.json().catch(() => null);
-                    if (!j || !Array.isArray(j.data) || !j.data.length) break;
-                    for (const it of j.data) out.push(it);
-                    const nb = Number(j.data[j.data.length - 1].behot_time || 0);
-                    if (!nb || nb === mb) break;
-                    mb = nb;
-                  } catch { break; }
-                  finally { clearTimeout(t); }
-                  await new Promise(res => setTimeout(res, 25));
+            const chScanPosts = extraChIds.length ? await Promise.race([
+              page.evaluate(async (chIds) => {
+                const out = [];
+                for (const cid of chIds) {
+                  let mb = 0;
+                  for (let p = 0; p < 16; p++) {
+                    const ctrl = new AbortController();
+                    const t = setTimeout(() => ctrl.abort(), 7000);
+                    try {
+                      const r = await fetch(`https://www.toutiao.com/api/pc/list/feed?channel_id=${cid}&max_behot_time=${mb}&category=pc_profile_channel&aid=24&app_name=toutiao_web`, { credentials: 'include', signal: ctrl.signal });
+                      const j = await r.json().catch(() => null);
+                      if (!j || !Array.isArray(j.data) || !j.data.length) break;
+                      for (const it of j.data) out.push(it);
+                      const nb = Number(j.data[j.data.length - 1].behot_time || 0);
+                      if (!nb || nb === mb) break;
+                      mb = nb;
+                    } catch { break; }
+                    finally { clearTimeout(t); }
+                    await new Promise(res => setTimeout(res, 25));
+                  }
                 }
-              }
-              return out;
-            }, extraChIds).catch(() => []) : [];
+                return out;
+              }, extraChIds).catch(() => []),
+              new Promise(res => setTimeout(() => res([]), 60000)),
+            ]) : [];
+            fs.writeSync(2, `[HarvestStage] B2. chScanPosts done=${chScanPosts.length}\n`);
             for (const it of chScanPosts) {
               ingest(it, 'auto_channel');
               const tk = it?.user_info?.token;
               if (isPermanentToken(tk)) extraToks.add(tk);
             }
             if (extraToks.size > 0) {
-              const exPosts = await page.evaluate(async (toks) => {
-                const out = [];
-                for (let i = 0; i < toks.length; i += 16) {
-                  await Promise.all(toks.slice(i, i + 16).map(async (token) => {
-                    const ctrl = new AbortController();
-                    const t = setTimeout(() => ctrl.abort(), 7000);
-                    try {
-                      const r = await fetch(`https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, { credentials: 'include', signal: ctrl.signal });
-                      const j = await r.json().catch(() => null);
-                      if (j && Array.isArray(j.data)) for (const it of j.data.slice(0, 14)) out.push(it);
-                    } catch {}
-                    finally { clearTimeout(t); }
-                  }));
-                  await new Promise(res => setTimeout(res, 40));
-                }
-                return out;
-              }, [...extraToks].slice(0, 180)).catch(() => []);
+              const exPosts = await Promise.race([
+                page.evaluate(async (toks) => {
+                  const out = [];
+                  for (let i = 0; i < toks.length; i += 16) {
+                    await Promise.all(toks.slice(i, i + 16).map(async (token) => {
+                      const ctrl = new AbortController();
+                      const t = setTimeout(() => ctrl.abort(), 7000);
+                      try {
+                        const r = await fetch(`https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, { credentials: 'include', signal: ctrl.signal });
+                        const j = await r.json().catch(() => null);
+                        if (j && Array.isArray(j.data)) for (const it of j.data.slice(0, 14)) out.push(it);
+                      } catch {}
+                      finally { clearTimeout(t); }
+                    }));
+                    await new Promise(res => setTimeout(res, 40));
+                  }
+                  return out;
+                }, [...extraToks].slice(0, 180)).catch(() => []),
+                new Promise(res => setTimeout(() => res([]), 60000)),
+              ]);
+              fs.writeSync(2, `[HarvestStage] B2. exPosts done=${exPosts.length}\n`);
               for (const it of exPosts) ingest(it, 'extra_vert_author');
               const saveToksEx = {};
               for (const [k, v] of [...tokenMap.entries()].slice(-480)) saveToksEx[k] = v;
@@ -2680,6 +2772,7 @@ async function main() {
         }
       }
 
+      console.error('[HarvestStage] 7. download images, selectedAssignments=', selectedAssignments.length);
       // Download strictly unique images per story (ZERO cross-account image reuse!)
       const minImgsRequired = Math.max(3, Number(cfg.globalRules?.minImagesPerArticle || 3));
       const nmcFallbackUrls = dryRun ? [] : await fetchSameDayNmcFallbackUrls(ctx);
@@ -2800,13 +2893,48 @@ async function main() {
             learnedHint = topGenes ? `🎯 已按「${acc.name}」万读CTR+本号基因优化标题：${topGenes}` : '';
           }
 
-          const edTitles = rankedTitles.slice(0, 3).length ? rankedTitles.slice(0, 3) : [ed.title];
-          const primaryTitle = edTitles[0] || ed.title;
+          let edTitles = rankedTitles.slice(0, 3).length ? rankedTitles.slice(0, 3) : [ed.title];
+          let primaryTitle = edTitles[0] || ed.title;
+          let cleanedFinalBody = cleanBrokenChineseTypos(finalBody);
+          let finalOverlap = ed.sourceOverlap;
+          let rewrittenBy = 'local_v3';
+
+          const recentAccTitles = [
+            ...batchUsedTitles.filter(t => t !== primaryTitle),
+            ...((articlesData.articles || [])
+              .filter(a => a && a.targetAccountId === acc.id && String(a.createdAt || '') >= new Date(Date.now() + 8 * 3600 * 1000 - 48 * 3600 * 1000).toISOString().slice(0, 10))
+              .map(a => (a.titles && a.titles[0]) || '')),
+          ].filter(Boolean);
+
+          // RTX 3090 Ollama GPU Deep Originality Upgrade (runs automatically when OLLAMA_URL is configured on SSH server!)
+          if (process.env.OLLAMA_URL) {
+            const gpuRes = await rewriteWithOllamaGpu({
+              sourceTitle: item.title,
+              sourceBody: cleanBaseBody,
+              vertical: item.vertical || (item.isSportsFallback ? 'sports' : 'weather'),
+              province: item.province || '',
+              accountCfg: acc,
+              recentTitles48h: recentAccTitles,
+              repoDir: __dirname,
+              images: relImgs,
+              sourceReadCount: item.readCount,
+              fallbackTitles: edTitles,
+            });
+            if (gpuRes && gpuRes.titles?.length && gpuRes.body) {
+              edTitles = gpuRes.titles;
+              primaryTitle = edTitles[0];
+              cleanedFinalBody = gpuRes.body;
+              finalOverlap = gpuRes.sourceOverlap;
+              rewrittenBy = `ollama:${gpuRes.model}`;
+              learnedHint = `🚀 RTX3090(${gpuRes.model})深度原创 · V3质检${gpuRes.gate.score}分(${gpuRes.gate.grade}) · 重合${Math.round(finalOverlap * 100)}%`;
+              console.log(`[OllamaGPU OK] ${acc.name} | score=${gpuRes.gate.score}(${gpuRes.gate.grade}) | overlap=${Math.round(finalOverlap * 100)}% | "${primaryTitle}"`);
+            }
+          }
+
           const op4 = String(primaryTitle || '').replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
           if (op4.length >= 4) batchUsedOpeners.add(op4);
           batchUsedTitles.push(primaryTitle);
 
-          const cleanedFinalBody = cleanBrokenChineseTypos(finalBody);
           const wordCount = cleanedFinalBody.replace(/\s+/g, '').length;
           const paraCount = cleanedFinalBody.split(/\n+/).filter(s => s.trim()).length;
 
@@ -2819,7 +2947,8 @@ async function main() {
             vertical: item.vertical || (item.isSportsFallback ? 'sports' : 'weather'),
             creativeEdition: ed.label,
             creativeEditionIndex: edIdx,
-            sourceOverlap: ed.sourceOverlap,
+            sourceOverlap: finalOverlap,
+            rewrittenBy,
             learnedHint,
             category: item.isSportsFallback
               ? `体育热文 · ${item.topicTag}`
@@ -2851,12 +2980,6 @@ async function main() {
           };
 
           // V3.0 HARD PRE-SAVE 7-DIMENSION 100-POINT QUALITY GATE (ZERO typos, ZERO templates, ZERO compliance risk!)
-          const recentAccTitles = [
-            ...batchUsedTitles.filter(t => t !== primaryTitle),
-            ...((articlesData.articles || [])
-              .filter(a => a && a.targetAccountId === acc.id && String(a.createdAt || '') >= new Date(Date.now() + 8 * 3600 * 1000 - 48 * 3600 * 1000).toISOString().slice(0, 10))
-              .map(a => (a.titles && a.titles[0]) || '')),
-          ].filter(Boolean);
           const gate = evaluateArticleQualityGate(draftObj, {
             accountCfg: acc,
             recentTitles48h: recentAccTitles,

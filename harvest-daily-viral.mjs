@@ -9,6 +9,13 @@ import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
+const {
+  STRICT_SENSITIVE_RE,
+  cleanBrokenChineseTypos,
+  evaluateArticleQualityGate,
+  buildNaturalEngagementCloser,
+  extractCoreEntities,
+} = require('./toutiao-quality-gate.cjs');
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let withProfileLock = async (_id, _owner, fn) => await fn();
 try {
@@ -33,7 +40,7 @@ const SPORTS_RE = /NBA|CBA|篮球|足球|中超|英超|欧冠|西甲|德甲|意�
 const SAFE_LIFE_TRAVEL_RE = /高铁|火车|春运|高速|自驾|地铁|航班|机场|景区|古镇|滑雪场|冰雪大世界|公园|博物馆|旅游|出游|徒步|露营|骑行|取暖|地暖|暖气|电费|水费|燃气|物业|快递|外卖|家电|空调|冰箱|洗衣机|油烟机|净水器|扫地机|羽绒服|保暖|除湿|除霜|防冻|元旦|跨年|春节|年货|腊八|故宫|西湖|长白山|尔滨|哈尔滨冰雪|黄山|泰山|三亚|大理|丽江|成都|重庆|西安|杭州|苏州|青岛|厦门|美食|家常菜|做饭|炖汤|面条|饺子|水果|菜市场|超市|省钱|收纳|装修|租房|买菜|农贸|农村|老家|种菜|种地|果园|大棚|养花|绿植|宠物|猫咪|狗狗|猫狗|科普|冷知识|养生|泡脚|睡眠|散步|跑步|锻炼|健身|阅读|书单|职场|面试|效率|习惯|育儿|亲子|家长|老人|养老生活|邻里|生活常识|实用技巧|避坑|体验|实测|攻略|历史|古人|文物|考古|故居|民俗|非遗|动物|自然|地理|海洋|森林|山峰|桥梁|工程|建筑|大学|读书|学习|记忆/;
 const SAFE_TECH_AUTO_RE = /华为|小米|苹果|iPhone|iPad|Mac|鸿蒙|安卓|OPPO|vivo|荣耀|三星|手机|电脑|笔记本|平板|耳机|手表|芯片|处理器|显卡|内存|硬盘|固态|人工智能|AI|大模型|机器人|新能源|电动车|电车|混动|插混|增程|油车|汽车|SUV|轿车|比亚迪|特斯拉|理想|蔚来|小鹏|问界|小米汽车|吉利|奇瑞|长城|丰田|大众|奔驰|宝马|充电桩|快充|续航|电池|固态电池|智驾|自动驾驶|车机|轮胎|保养|油耗|高铁技术|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|探测器|登月|天文|流星雨|日食|月食|望远镜|无人机|单反|相机|摄影|路由器|宽带|WiFi|数码|测评|评测|开箱|升级|系统更新|软件|办公技巧/;
 // Strictly allow ONLY weather forecast & sports events; HARD-BLOCK all political/policy/legal/sensitive/financial/gossip content!
-const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人大|中央|省委|市委|厅长|局长|市长|省长|县长|书记|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪|违法|外交|外交部|使馆|中方|美方|对华|出口管制|管制|禁令|封锁|全票通过|国会|参议院|众议院|白宫|五角大楼|反制|地缘|特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|温压弹|齐射|炮击|坦克|轰炸|前线|战场|火炮|防空|战事|袭击|历史观|火箭军|军队|军演|开战|干掉|航母|导弹|战机|核武|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|韩国总统|日本自卫队|高市|日官员|菲律宾|南海|台海|台岛|不统|台湾|挑衅|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉|维和|联合国|北约|欧盟|关税|制裁|贸易战|换届|监狱|坐牢|刑拘|无期|洗钱|诈骗|电诈|扫黄|报警|警方|公安局|检察院|法院|起诉|判刑|许家印|国库|美联储|下跪|断骨|针头|阻断药|问题猪肉|12345|公转私|医保|社保|养老金|延迟退休|房贷|房价|楼市|以旧换新|存款|银行|储户|利率|车船税|股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|大剧|开播|热播剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|霍震霆|霍启刚|郭晶晶|谢霆锋|刘德华|邓丽君|张雪峰|下葬|葬礼|遗嘱|前妻|前夫|豪门|网红|主播|演唱会|厚底鞋|恋情|分手|复合|去世|悼念|遗体|自然消失|阴道|肛门|私处|前列腺|性生活|艾滋病|HIV|性病|游戏|手游|王者荣耀|原神|穿搭推荐|星座|运势|算命|彩票|双色球|冷链|产业园|招商引资|签约仪式|入驻|晶圆|稀土|GDP|毕业生|失业率|常住人口|氨氯地平|降压药|吃药|乱象|曝光|黑幕|坑人|骗局|宰客|造假|维权|投诉|\d{3,}度高温/;
+const NOISE_RE = /政治|时政|政府|政策|新规|国务院|两会|政协|人大|中央|省委|市委|厅长|局长|市长|省长|县长|书记|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污|违纪|违法|外交|外交部|使馆|中方|美方|对华|出口管制|芯片管制|光刻机禁令|美国智库|隐形美国设备|外媒发现|外媒称|日媒|美媒称|德新社|违背经济学规律|俄罗斯退场|叛逃|偷偷入籍|入籍日本|最无耻|上厕所|管制|禁令|封锁|全票通过|国会|参议院|众议院|白宫|五角大楼|反制|地缘|特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|温压弹|齐射|炮击|坦克|轰炸|前线|战场|火炮|防空|战事|袭击|历史观|火箭军|军队|军演|开战|干掉|航母|导弹|战机|核武|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|韩国总统|日本自卫队|高市|日官员|菲律宾|南海|台海|台岛|不统|台湾|挑衅|国民党|民进党|郑丽文|卢秀燕|侯友宜|莎拉|维和|联合国|北约|欧盟|关税|制裁|贸易战|换届|监狱|坐牢|刑拘|无期|洗钱|诈骗|电诈|扫黄|报警|警方|公安局|检察院|法院|起诉|判刑|许家印|国库|美联储|下跪|断骨|针头|阻断药|问题猪肉|12345|公转私|医保|社保|养老金|延迟退休|房贷|房价|楼市|以旧换新|存款|银行|储户|利率|车船税|股市|A股|涨停|跌停|推荐股票|K线|比特币|虚拟币|基金净值|黄金期货|明星|娱乐|绯闻|离婚|出轨|电视剧|大剧|开播|热播剧|电影票房|综艺|选秀|偶像|塌房|哈里王子|梅根|英国王室|王室|好莱坞|演员|歌手|导演|井柏然|霍启山|霍震霆|霍启刚|郭晶晶|谢霆锋|刘德华|邓丽君|张雪峰|下葬|葬礼|遗嘱|前妻|前夫|豪门|网红|主播|演唱会|厚底鞋|恋情|分手|复合|去世|悼念|遗体|自然消失|阴道|肛门|私处|前列腺|性生活|艾滋病|HIV|性病|游戏|手游|王者荣耀|原神|穿搭推荐|星座|运势|算命|彩票|双色球|冷链|产业园|招商引资|签约仪式|入驻|晶圆|稀土|GDP|毕业生|失业率|常住人口|氨氯地平|降压药|降糖药|吃药|乱象|曝光|黑幕|坑人|骗局|宰客|造假|维权|投诉|\d{3,}度高温/;
 const BOILERPLATE_LINE_RE = /^(来源|编辑|责编|审核|校对|监制|策划|统筹|统筹审校|记者|通讯员|实习生|值班|初审|复审|终审|声明|免责声明|作品声明|版权|本文转自|本文来源|原文|关注|点赞|收藏|转发|评论区|点击上方|长按识别|扫码|更多精彩|推荐阅读|延伸阅读|往期回顾|相关阅读|图源|配图|素材来源|责任编辑|执行编辑|美编|一审|二审|三审|微信|公众号|投稿|商务合作|广告|未经授权|侵权必究|\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})[:：]?/;
 // Strictly exclude official news agencies, state/local media, newspapers, TV/radio, government & institutional blue-V accounts
 // Only harvest from personal creator accounts (个人号) to avoid official media copyright/originality flags on 100% first-publish!
@@ -408,7 +415,7 @@ const GENERAL_REWRITE_VARIANTS = [
   [/与此同时，?/g, ['在同一时间，', '与此相伴的是，', '另一边同步发生的是，']],
   [/事实上，?/g, ['说到底，', '把实际情况摊开来看，', '从真实落地效果来看，']],
   [/实际上，?/g, ['真放到日常场景里看，', '按实际情况衡量，', '细算下来，']],
-  [/也就是说，?/g, ['换句直白的话讲，', '把逻辑拆开来看就是，', '说白了，']],
+  [/也就是说，?/g, ['说到底，', '简单说，', '换句话说，']],
   [/不仅如此，?/g, ['更进一步的是，', '除此之外，', '在此基础上，']],
   [/除此之外，?/g, ['另外不可忽视的是，', '与此同时还有一点，', '再往深一层看，']],
   [/对于普通人来说/g, ['落到咱们普通消费者身上', '站在日常使用者的角度看', '对大多数普通家庭而言']],
@@ -434,33 +441,21 @@ const GENERAL_REWRITE_VARIANTS = [
 ];
 
 function rewriteGeneralChineseBody(paras, seed, extraVariants = []) {
-  const ordered = paras.length >= 3
-    ? (seed % 2 === 0 ? [paras[0], paras[2], paras[1], ...paras.slice(3)] : [paras[1], paras[0], paras[2], ...paras.slice(3)])
-    : [...paras];
+  // Strictly PRESERVE chronological narrative order (NEVER shuffle paragraphs backwards like 2012 before 2010!)
+  const ordered = [...paras];
   const allVars = [...extraVariants, ...GENERAL_REWRITE_VARIANTS];
   return ordered.map((p, pIdx) => {
     const sents = String(p || '').split(/(?<=[。！？])/).map(s => s.trim()).filter(s => s.length >= 4);
-    if (!sents.length) return p;
-    return sents.map((sent, sIdx) => {
+    if (!sents.length) return cleanBrokenChineseTypos(p);
+    const rewritten = sents.map((sent, sIdx) => {
       let s = sent;
       for (let i = 0; i < allVars.length; i++) {
         const [re, reps] = allVars[i];
         if (re.test(s)) s = s.replace(re, reps[(seed + pIdx * 5 + sIdx * 3 + i) % reps.length]);
       }
-      // Safe clause fronting on 3+ clause sentences for genuine structural variation
-      const endP = /[。！？]$/.test(s) ? s.slice(-1) : '';
-      const core = endP ? s.slice(0, -1) : s;
-      const parts = core.split('，');
-      if (parts.length >= 3 && ((seed + pIdx + sIdx) % 3 === 1)) {
-        const a = parts[0].trim(), b = parts[1].trim();
-        if (a.length <= 20 && b.length <= 22 && !/^(但|不过|然而|所以|正因|因此|而且|并且|同时|另外|此外)/.test(b)) {
-          parts[0] = b;
-          parts[1] = a;
-          s = parts.join('，') + endP;
-        }
-      }
       return s;
     }).join('');
+    return cleanBrokenChineseTypos(rewritten);
   });
 }
 
@@ -484,13 +479,13 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
     .map(s => s.trim())
     .find(s => s.length >= 12 && s.length <= 28) || '';
 
+  const srcEntities = extractCoreEntities(srcTitle);
   const rawCands = [
     `${c0}，${c1}${c2 && (c0.length + c1.length < 15) ? `，${c2}` : ''}`,
     c0 && c2 ? `${c0}，${c2}` : '',
+    srcTitle.replace(/[!！]/g, '，'),
     bodyLead ? `${c0}，${trimToTitleLen(bodyLead, 14)}` : '',
-    c0 && c1 ? `${c0}，${c1}引发球迷热议` : '',
-    c0 && c1 ? `${c1}，${c0}成赛后讨论焦点` : '',
-    c0 && c1 ? `${c0}，${c1}关键细节复盘` : '',
+    c1 && c2 ? `${c1}，${c2}` : '',
   ].filter(Boolean);
   const titles = [];
   for (const raw of rawCands) {
@@ -498,6 +493,9 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
     const t = trimToTitleLen(raw.replace(/[!！]/g, '，'), 29);
     if (!isValidCompleteTitle(t)) continue;
     if (CLICKBAIT_TITLE_RE.test(t)) continue;
+    if (STRICT_SENSITIVE_RE.test(t)) continue;
+    // Enforce core entity retention (NEVER strip star player / team names like 哈登/SGA/湖人!)
+    if (srcEntities.length > 0 && !srcEntities.some(e => extractCoreEntities(t).includes(e))) continue;
     if (/(?:找到|认为|表示|直言|因为|以及|或者|但是|而且|通过|关于|成为|已经|正在|可以|将会|打球)$/.test(t) && !raw.endsWith(t)) continue;
     const op4 = t.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
     if (titles.length === 0 && op4.length >= 4 && batchUsedOpeners.has(op4)) continue;
@@ -507,11 +505,10 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
   }
   if (!titles.length) {
     const cleanSrc = trimToTitleLen(srcTitle.replace(/[!！]/g, '，'), 29);
-    if (isValidCompleteTitle(cleanSrc)) {
+    if (isValidCompleteTitle(cleanSrc) && !STRICT_SENSITIVE_RE.test(cleanSrc)) {
       titles.push(cleanSrc);
     } else {
-      const fb = trimToTitleLen(`${c0.length >= 6 ? c0 : `${topicTag || '焦点赛事'}最新赛况出炉`}，${c1.length >= 6 ? c1 : '本场攻防走势与关键数据梳理'}`, 29);
-      titles.push(isValidCompleteTitle(fb) ? fb : `${topicTag || '热点赛事'}赛场走势清晰，关键节点表现引发球迷关注`);
+      return null;
     }
   }
 
@@ -519,17 +516,13 @@ function buildSportsFallbackContent(item, cleanBaseBody, topicTag, batchUsedOpen
     String(cleanBaseBody || '').split(/\n+/).map(p => p.trim()).filter(p => p.length >= 16)
   );
   const rwParas = rewriteGeneralChineseBody(paras, seed, SPORTS_PHRASE_VARIANTS);
-  const leadOpts = [
-    `一场备受关注的${topicTag || '焦点较量'}刚刚落幕，场上细节和赛后数据比比分本身更有看头。`,
-    `聊起眼下这轮${topicTag || '热门赛事'}，不少老球迷都感叹局面变化太快，几个关键回合直接改写了走势。`,
-  ];
-  const closeOpts = [
-    `从整场攻防节奏与临场调整来看，这场${topicTag || '较量'}的走势已经释放出清晰信号，接下来几轮的排兵布阵与体能分配将直接决定后续走向。`,
-    `赛场风云瞬息万变，这场焦点战不仅打出了强度，也把双方的优缺点暴露得很彻底，后续交锋看点依旧十足。`,
-  ];
-  const body = [leadOpts[seed % leadOpts.length], ...rwParas, closeOpts[seed % closeOpts.length]].join('\n\n');
+  const engageQ = buildNaturalEngagementCloser('sports', titles[0], '', seed);
+  if (rwParas.length) {
+    rwParas[rwParas.length - 1] = `${rwParas[rwParas.length - 1]} ${engageQ}`.trim();
+  }
+  const body = cleanBrokenChineseTypos(rwParas.join('\n\n'));
   const overlap = calcNgramJaccard(body, cleanBaseBody);
-  const vObj = { key: 'sports_v1', label: '体育热文二创版', paraOrder: '0-1-2', title: titles[0], titles, body, sourceOverlap: overlap };
+  const vObj = { key: 'sports_v1', label: '体育热文精改版', paraOrder: '0-1-2', title: titles[0], titles, body, sourceOverlap: overlap };
   return { titles, body, rewriteVersions: [vObj], sourceOverlap: overlap };
 }
 
@@ -582,12 +575,14 @@ function buildExtraVerticalContent(item, cleanBaseBody, topicTag, batchUsedOpene
     bodySents[0] && bodySents[0].length >= 14 && bodySents[0].length <= 28 ? bodySents[0] : '',
   ].filter(Boolean);
 
+  const srcEntities = extractCoreEntities(srcTitle);
   const titles = [];
   for (const raw of rawCands) {
     if (titles.length >= 3) break;
     const t = trimToTitleLen(raw.replace(/[!！]/g, '，'), 29);
     if (!isValidCompleteTitle(t)) continue;
-    if (CLICKBAIT_TITLE_RE.test(t)) continue;
+    if (CLICKBAIT_TITLE_RE.test(t) || STRICT_SENSITIVE_RE.test(t)) continue;
+    if (srcEntities.length > 0 && !srcEntities.some(e => extractCoreEntities(t).includes(e))) continue;
     const op4 = t.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
     if (titles.length === 0 && op4.length >= 4 && batchUsedOpeners.has(op4)) continue;
     if (titles.some(u => u === t || titleSimilarity(u, t) >= 0.62)) continue;
@@ -596,12 +591,8 @@ function buildExtraVerticalContent(item, cleanBaseBody, topicTag, batchUsedOpene
   }
   if (!titles.length) {
     const cleanSrc = trimToTitleLen(mergedSrc || srcTitle.replace(/[!！]/g, '，'), 29);
-    if (isValidCompleteTitle(cleanSrc)) {
+    if (isValidCompleteTitle(cleanSrc) && !STRICT_SENSITIVE_RE.test(cleanSrc)) {
       titles.push(cleanSrc);
-    } else if (c0 && c0.length >= 8 && c0.length <= 18 && !DANGLING_END_RE.test(c0)) {
-      const rescued = trimToTitleLen(`${c0}，真实细节与背后逻辑一次看清`, 29);
-      if (isValidCompleteTitle(rescued)) titles.push(rescued);
-      else return null;
     } else {
       return null;
     }
@@ -611,17 +602,13 @@ function buildExtraVerticalContent(item, cleanBaseBody, topicTag, batchUsedOpene
     String(cleanBaseBody || '').split(/\n+/).map(p => p.trim()).filter(p => p.length >= 16)
   );
   const rwParas = rewriteGeneralChineseBody(paras, seed);
-  const leadOpts = [
-    `最近围绕${tagLabel}的讨论热度居高不下，很多人真正关心的并不是表面热闹，而是落到日常生活里的实际影响。`,
-    `把近期${tagLabel}领域的真实反馈串起来看，不少看似不起眼的小变化，其实正在悄悄改变大家的日常选择。`,
-  ];
-  const closeOpts = [
-    `结合眼下实际变化来看，提前把关键节点和实用细节摸清楚，日常出行与生活安排都会省心不少。`,
-    `综合多方反馈与实际情况，这类贴近日常的实用变化最值得提前留意，按需做好准备才更稳妥。`,
-  ];
-  const body = [leadOpts[seed % leadOpts.length], ...rwParas, closeOpts[seed % closeOpts.length]].join('\n\n');
+  const engageQ = buildNaturalEngagementCloser(item.vertical || 'life_home', titles[0], '', seed);
+  if (rwParas.length) {
+    rwParas[rwParas.length - 1] = `${rwParas[rwParas.length - 1]} ${engageQ}`.trim();
+  }
+  const body = cleanBrokenChineseTypos(rwParas.join('\n\n'));
   const overlap = calcNgramJaccard(body, cleanBaseBody);
-  const vObj = { key: 'vertical_v1', label: `${tagLabel}二创版`, paraOrder: '0-1-2', title: titles[0], titles, body, sourceOverlap: overlap };
+  const vObj = { key: 'vertical_v1', label: `${tagLabel}精改版`, paraOrder: '0-1-2', title: titles[0], titles, body, sourceOverlap: overlap };
   return { titles, body, rewriteVersions: [vObj], sourceOverlap: overlap };
 }
 
@@ -640,7 +627,7 @@ const WEATHER_PHRASE_VARIANTS = [
   [/最低气温将降至/g, ['早晚最低温会掉到', '清晨谷底气温预计落在', '最冷时气温将探到']],
   [/最低气温降至/g, ['早晚最低温掉到', '清晨气温探到', '最冷时候将落到']],
   [/最低气温/g, ['早晚最低温', '清晨谷底气温', '一天里最冷的气温']],
-  [/最高气温/g, ['午后最高温', '白天最高气温', '白天气温高点']],
+  [/最高气温/g, ['午后最高温', '日间最高温', '日间气温高点']],
   [/气温将下降/g, ['气温会往下掉', '降温幅度会达到', '温度将顺势回落']],
   [/气温下降/g, ['降温幅度在', '温度往下走', '气温跟着回落']],
   [/平均气温/g, ['日均气温', '整体平均温度', '全天平均气温']],
@@ -650,7 +637,7 @@ const WEATHER_PHRASE_VARIANTS = [
   [/局部地区/g, ['局地小范围', '个别地方', '局部点位']],
   [/局地伴有/g, ['个别地方还会夹带', '局部还会叠加', '局地顺带出现']],
   [/局地可达/g, ['个别点位甚至能到', '局部高点可达', '局地最多能冲到']],
-  [/伴有/g, ['同时夹带', '并伴随出现', '还会叠加']],
+  [/伴有/g, ['夹带着', '伴随出现', '叠加着']],
   [/大到暴雪/g, ['强降雪甚至暴雪', '成片大雪到暴雪', '较强降雪（大到暴雪）']],
   [/中到大雪/g, ['明显降雪（中到大雪）', '中等偏强降雪', '较明显的中到大雪']],
   [/雨夹雪或雪/g, ['雨雪混杂甚至纯雪', '雨夹雪并逐步转雪', '雨雪相态转换']],
@@ -929,21 +916,22 @@ function buildMultiVersionWeatherRewrites(baseBody, titles, province, topicTag, 
     ],
   };
 
-  // Every version genuinely rewrites the source sentences with a distinct seed + distinct paragraph flow + story-anchored practical wrap-up!
-  const v1Paras = rewriteParasWithStyle(pickReorderedParas(paras, [0, 1, 2]), seed + 3);
-  const v1Body = [...v1Paras, closePool.v1[seed % closePool.v1.length]].join('\n\n');
+  // Preserve chronological weather forecast flow (NEVER scramble 30日 before 28日!), scrub duplicate-word typos, and add natural engagement hook!
+  const wxEngage = (idx) => buildNaturalEngagementCloser('weather', t1, anc.prov, seed + idx);
+  const v1Paras = rewriteParasWithStyle(paras, seed + 3);
+  const v1Body = cleanBrokenChineseTypos([...v1Paras, `${closePool.v1[seed % closePool.v1.length]} ${wxEngage(1)}`].join('\n\n'));
 
-  const v2Paras = rewriteParasWithStyle(pickReorderedParas(paras, [1, 0, 2]), seed + 17);
-  const v2Body = [...v2Paras, closePool.v2[seed % closePool.v2.length]].join('\n\n');
+  const v2Paras = rewriteParasWithStyle(paras, seed + 17);
+  const v2Body = cleanBrokenChineseTypos([...v2Paras, `${closePool.v2[seed % closePool.v2.length]} ${wxEngage(2)}`].join('\n\n'));
 
-  const v3Paras = rewriteParasWithStyle(pickReorderedParas(paras, [0, 2, 1]), seed + 31);
-  const v3Body = [...v3Paras, closePool.v3[seed % closePool.v3.length]].join('\n\n');
+  const v3Paras = rewriteParasWithStyle(paras, seed + 31);
+  const v3Body = cleanBrokenChineseTypos([...v3Paras, `${closePool.v3[seed % closePool.v3.length]} ${wxEngage(3)}`].join('\n\n'));
 
-  const v4Paras = rewriteParasWithStyle(pickReorderedParas(paras, [2, 0, 1]), seed + 47);
-  const v4Body = [...v4Paras, closePool.v4[seed % closePool.v4.length]].join('\n\n');
+  const v4Paras = rewriteParasWithStyle(paras, seed + 47);
+  const v4Body = cleanBrokenChineseTypos([...v4Paras, `${closePool.v4[seed % closePool.v4.length]} ${wxEngage(4)}`].join('\n\n'));
 
-  const v5Paras = rewriteParasWithStyle(pickReorderedParas(paras, [1, 2, 0]), seed + 61);
-  const v5Body = [...v5Paras, closePool.v5[seed % closePool.v5.length]].join('\n\n');
+  const v5Paras = rewriteParasWithStyle(paras, seed + 61);
+  const v5Body = cleanBrokenChineseTypos([...v5Paras, `${closePool.v5[seed % closePool.v5.length]} ${wxEngage(5)}`].join('\n\n'));
 
   return [
     { key: 'v1', label: '实况预警版', paraOrder: '0-1-2', title: t1, titles: (editionTitleSets && editionTitleSets[0]) || [t1], body: v1Body, sourceOverlap: calcNgramJaccard(v1Body, baseBody) },
@@ -1062,8 +1050,14 @@ function generateDiverseTitles(cand, body, province, topicTag, styleState) {
       t = `${trimToTitleLen(mainFact, 16)}，最新气象解读来了`;
     } else if (snowHit && timeHit) {
       t = `${provPrefix}${timeHit[0]}${snowHit[0]}还要下多久？实况与节奏看清`;
-    } else if (tempHit) {
-      t = `${provPrefix}气温探底${tempHit[0]}，这轮冷空气何时才到头？`;
+    } else if (tempHit && provPrefix) {
+      const qTemplates = [
+        `提醒${provPrefix}家里老人，${tempHit[0]}来袭早晚出门别大意`,
+        `${provPrefix}实况直奔${tempHit[0]}，未来两天穿衣出行怎么防冻？`,
+        `${provPrefix}这波冷空气动真格了，低至${tempHit[0]}何时能回暖？`,
+        `${provPrefix}早晚寒意拉满，气温下探${tempHit[0]}哪些地区最冷？`,
+      ];
+      t = qTemplates[hashSeedInt(srcTitle) % qTemplates.length];
     } else if (secondFact && secondFact.length >= 6) {
       t = `${trimToTitleLen(mainFact, 14)}，${trimToTitleLen(secondFact, 11)}怎么看？`;
     } else {
@@ -2812,10 +2806,11 @@ async function main() {
           if (op4.length >= 4) batchUsedOpeners.add(op4);
           batchUsedTitles.push(primaryTitle);
 
-          const wordCount = finalBody.replace(/\s+/g, '').length;
-          const paraCount = finalBody.split(/\n+/).filter(s => s.trim()).length;
+          const cleanedFinalBody = cleanBrokenChineseTypos(finalBody);
+          const wordCount = cleanedFinalBody.replace(/\s+/g, '').length;
+          const paraCount = cleanedFinalBody.split(/\n+/).filter(s => s.trim()).length;
 
-          createdArticles.push({
+          const draftObj = {
             id: aid,
             storyGroupId: item.id,
             exclusiveAccountId: multiCreation ? '' : acc.id,
@@ -2849,11 +2844,34 @@ async function main() {
             activeVersionIdx: edIdx,
             wordCount,
             paraCount,
-            body: finalBody,
+            body: cleanedFinalBody,
             images: relImgs,
             imageTips: relImgs.map((_, idx) => idx === 0 ? '首段下方配图（现场/实况主图）' : (idx === 1 ? '中段下方配图（落区/趋势参考）' : '末段下方配图（出行/防冻提醒）')),
             imageHints: Object.fromEntries(relImgs.map((_, idx) => [String(idx), { noAutoBR: false }])),
+          };
+
+          // V3.0 HARD PRE-SAVE 7-DIMENSION 100-POINT QUALITY GATE (ZERO typos, ZERO templates, ZERO compliance risk!)
+          const recentAccTitles = [
+            ...batchUsedTitles.filter(t => t !== primaryTitle),
+            ...((articlesData.articles || [])
+              .filter(a => a && a.targetAccountId === acc.id && String(a.createdAt || '') >= new Date(Date.now() + 8 * 3600 * 1000 - 48 * 3600 * 1000).toISOString().slice(0, 10))
+              .map(a => (a.titles && a.titles[0]) || '')),
+          ].filter(Boolean);
+          const gate = evaluateArticleQualityGate(draftObj, {
+            accountCfg: acc,
+            recentTitles48h: recentAccTitles,
+            repoDir: __dirname,
+            minPassScore: 74,
           });
+          if (!gate.pass) {
+            console.log(`[QualityGateV3 DROP] ${acc.name} | score=${gate.score} | ${gate.vetoes.join('；')} | "${primaryTitle}"`);
+            dbgSkippedTitle++;
+            continue;
+          }
+          draftObj.qualityScore = gate.score;
+          draftObj.qualityGrade = gate.grade;
+          draftObj.qualityBreakdown = gate.breakdown;
+          createdArticles.push(draftObj);
         }
 
         // Remove temp baseImgDir after fanning out into per-edition folders

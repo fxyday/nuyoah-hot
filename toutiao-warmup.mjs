@@ -399,12 +399,14 @@ async function main() {
         let scrollsInPass = 0;
         let watchedInPass = 0;
 
-        // STRICT 2-PHASE MUTE-FIRST SINGLE-VERTICAL CURATION ("先屏蔽不相关的赛道，再去深度完播/阅读相关赛道的视频与文章"):
-        // PHASE 1: Scroll down the entire feed and exhaustively MUTE EVERY SINGLE off-vertical card FIRST (ZERO watching until all off-vertical cards are muted!)
+        // BALANCED 2-PHASE HUMAN-LIKE SINGLE-VERTICAL CURATION:
+        // PHASE 1: Cap muting per pass to <= 16 off-topic cards & <= 55 seconds (NEVER spam-click "不感兴趣" 200+ times with 0 reads!)
         const onTopicQueue = [];
-        while (Date.now() < deadlineMs - 20000 && scrollsInPass < 10 && noNewCardsScrolls < 3) {
+        let mutedThisPass = 0;
+        const phase1EndMs = Math.min(deadlineMs - 25000, Date.now() + 55000);
+        while (Date.now() < phase1EndMs && scrollsInPass < 4 && noNewCardsScrolls < 2 && mutedThisPass < 16) {
           let sweepSafety = 0;
-          while (Date.now() < deadlineMs - 18000 && sweepSafety < 25) {
+          while (Date.now() < phase1EndMs && sweepSafety < 8 && mutedThisPass < 16) {
             sweepSafety++;
             const curCards = await scanAllFeedCards();
             const targetOff = curCards.find(c => {
@@ -418,12 +420,13 @@ async function main() {
             const ok = await muteOffTopicCard(page, targetOff.idx);
             if (ok) {
               stats.mutedOffTopic++;
+              mutedThisPass++;
               if (stats.sampleMuted.length < 15) stats.sampleMuted.push(targetOff.title.slice(0, 36));
-              await sleep(randInt(600, 1150));
+              await sleep(randInt(750, 1450));
             }
           }
 
-          // Collect matching ON-VERTICAL cards encountered AFTER muting this slice (deferred strictly to Phase 2!)
+          // Collect matching ON-VERTICAL cards encountered AFTER muting this slice (deferred to Phase 2!)
           const postMuteCards = await scanAllFeedCards();
           for (const c of postMuteCards) {
             if (!c.href || seenUrls.has(c.href)) continue;
@@ -433,10 +436,10 @@ async function main() {
             }
           }
 
-          // Scroll down to pull & mute the next batch all the way to the bottom
+          // Scroll down to pull next slice
           const beforeCount = postMuteCards.length;
-          await page.evaluate(() => window.scrollBy({ top: 1150, behavior: 'smooth' })).catch(() => {});
-          await sleep(randInt(1500, 2400));
+          await page.evaluate(() => window.scrollBy({ top: 1050, behavior: 'smooth' })).catch(() => {});
+          await sleep(randInt(1400, 2200));
           scrollsInPass++;
           stats.scrollSweeps++;
           const afterCount = (await scanAllFeedCards()).length;
@@ -448,21 +451,20 @@ async function main() {
           prevTotalDomCards = Math.max(prevTotalDomCards, afterCount);
         }
 
-        // PHASE 2: ONLY AFTER all off-vertical cards have been muted, deeply watch/read up to 2 matched ON-VERTICAL videos/articles to completion!
-        // (Strictly personal feed curation via full-completion watching & reading — NO automated/scripted third-party liking or commenting!)
+        // PHASE 2: Deeply watch/read up to 3 matched ON-VERTICAL videos/articles to completion (40~85s each) — builds real interest weight!
         for (const item of onTopicQueue) {
-          if (watchedInPass >= 2 || Date.now() >= deadlineMs - 20000) break;
+          if (watchedInPass >= 3 || Date.now() >= deadlineMs - 20000) break;
           if (seenUrls.has(item.href)) continue;
           seenUrls.add(item.href);
           const remainSec = Math.max(20, Math.floor((deadlineMs - Date.now()) / 1000));
-          const res = await consumeOnTopicItem(ctx, item.href, item.cls, Math.min(115, remainSec));
+          const res = await consumeOnTopicItem(ctx, item.href, item.cls, Math.min(85, remainSec));
           if (item.cls === 'weather') stats.watchedWeather++;
           else stats.watchedSports++;
           if (res.kind === 'video' && res.completed) stats.completedVideos++;
           if (res.kind === 'article') stats.readArticles++;
           if (stats.sampleWatched.length < 12) stats.sampleWatched.push(`[${item.cls}/${res.kind}] ${item.title.slice(0, 40)}`);
           watchedInPass++;
-          await sleep(randInt(1200, 2400));
+          await sleep(randInt(1400, 2600));
         }
 
         // 4) Between full-feed sweeps, actively reinforce vertical weather/sports interest by watching 1 targeted video/article to completion!

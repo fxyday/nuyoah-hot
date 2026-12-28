@@ -1,0 +1,435 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+/**
+ * Toutiao V3.0 Advanced 7-Dimension Pre-Publish Quality & 10K-Read Gate
+ * Used synchronously by:
+ *   1) harvest-daily-viral.mjs (blocks low-quality drafts BEFORE entering articles.json)
+ *   2) toutiaoAdminService.js  (hard gate BEFORE publishing any draft)
+ *   3) toutiao-daily-selfcheck.mjs (8-dimension daily audit & auto-quarantine)
+ */
+
+const STRICT_SENSITIVE_RE = new RegExp([
+  // Politics, foreign policy, military, geopolitical / US-China tech sanctions & foreign media bait
+  '政治|时政|政府|国务院|两会|政协|人大|政治局|省委书记|市委书记|市长|县长|厅长|局长|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污',
+  '外交|外交部|使馆|中方|美方|对华|出口管制|芯片管制|光刻机禁令|美国智库|隐形美国设备|外媒发现|外媒称|日媒|美媒称|德新社|违背经济学规律',
+  '特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|台海|台湾省|台岛|南海|国防|导弹|航母|战机|核武|联合国|北约|欧盟|关税|制裁|贸易战|高市|俄罗斯退场',
+  // Nationalistic / hate / sensitive scandal bait
+  '叛逃|偷偷入籍|入籍日本|最无耻|辱华|台独|港独|国籍争议|换届',
+  // Crime, violence, death, vulgar, low-taste
+  '监狱|坐牢|刑拘|判刑|洗钱|诈骗|电诈|扫黄|报警|警方|公安局|检察院|法院|起诉|身亡|坠亡|命案|凶手|杀人|强奸|性侵|嫖娼|涉黄|毒品|吸毒|下葬|葬礼|遗体|上厕所|大便|小便',
+  // Financial/stock/gambling/medical drugs/celeb gossip
+  '股票|A股|涨停|跌停|期货|比特币|虚拟币|博彩|赌球|彩票|双色球|大乐透|盘口|赔率',
+  '艾滋病|HIV|梅毒|阴道|肛门|私处|前列腺|性生活|避孕|堕胎|氨氯地平|降压药|降糖药|吃药',
+  '明星|绯闻|离婚|出轨|塌房|谢霆锋|刘德华|郭晶晶|霍启刚|哈里王子|梅根|王室|张雪峰下葬'
+].join('|'), 'i');
+
+const CLICKBAIT_VETO_RE = /(?:CBA|NBA|重磅|突发|刚刚|大消息|消息|快讯)[！!]|官宣！|炸裂|惊呆|彻底疯了|太狠了|太黑了|黑幕|篮球赛事观察|足球赛事观察|国乒赛事观察|排球赛事观察|体育赛事观察/;
+
+const ROBOTIC_TEMPLATE_RE = new RegExp([
+  '这轮冷空气何时才到头',
+  '天气变化节奏加快，日常通勤出行做好防护',
+  '聊起眼下这轮',
+  '把逻辑拆开来看就是',
+  '真实细节与背后逻辑一次看清',
+  '引发全网热议，实用细节与',
+  '成赛后讨论焦点',
+  '引发球迷热议$',
+  '后续交锋看点依旧十足',
+  'Top3查无此人，DELL和HP'
+].join('|'));
+
+const TYPO_DUPE_RE = /(?:白天白天|并并|的的|了了|在在|是是|气温气温|降温降温|降雨降雨|降雪降雪|可能可能|已经已经|探底降温|体感骤冷体感|迎来仅|出现出现)/;
+
+const DANGLING_END_RE = /(?:的|了|着|在|将|把|被|与|和|及|或|但|而|却|并|因|为|对|向|从|到|给|让|使|令|成|成为|表示|认为|直言|强调|指出|注意|提醒|建议|警惕|关注|迎来|出现|开启|进入|持续|超过|达到|预计|可能|将会|或会|也会|都会|会|已经|正在|可以|需要|必须|应当|应该|开始|结束|发生|带来|导致|引发|造成|面临|陷入|遭遇|值得|了解|一文|最新|刚刚|突发|重磅|消息|跌至|低至|降至|升至|迎|降|达|仅|约|难|问|困|危|局|网友|DELL和HP)$/;
+
+const BAD_TITLE_START_RE = /^(?:结果到了|结果|但是|不过|然而|而且|同时|所以|因此|也就是说|不仅如此|除此之外|于是|竟然|居然)/;
+
+const WEATHER_STRICT_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|降雨|降雪|大风|阵风|零下|℃|预警|气象|霜冻|湿冷|回暖|积雪|气温|晴冷|冷暖/;
+const SPORTS_STRICT_RE = /NBA|CBA|欧冠|英超|西甲|意甲|德甲|国王杯|皇马|巴萨|湖人|火箭|掘金|勇士|快船|森林狼|灰熊|76人|凯尔特人|开拓者|热火|独行侠|太阳|雷霆|马刺|尼克斯|雄鹿|男篮|女篮|男足|女足|国足|国乒|乒超|乒乓|羽毛球|网球|中超|亚冠|体育|比赛|赛事|晋级|夺冠|足球|篮球|排球|拳击|斯诺克|WTT|F1|阿森纳|曼联|切尔西|利物浦|曼城|哈登|詹姆斯|库里|杜兰特|约基奇|王楚钦|孙颖莎|林诗栋|樊振东|郑钦文|赵心童|弗拉格|杨瀚森/i;
+const AUTO_STRICT_RE = /比亚迪|特斯拉|新能源车|电动车|电车|油车|燃油车|混动|油混|增程|油价|日系车|日系三强|丰田|本田|日产|奔驰|宝马|奥迪|大众|吉利|奇瑞|广汽|长安汽车|长城汽车|小米汽车|理想|蔚来|小鹏|问界|鸿蒙智行|尊界|极氪|零跑|固态电池|闪充|充电桩|续航|轮胎|油耗|智驾|自动驾驶|高速|自驾|开车|买车|养车|车型|车企|SUV|轿车|上汽/;
+const TECH_STRICT_RE = /华为|小米手机|红米|苹果手机|苹果电脑|苹果系统|苹果销量|苹果降价|iPhone|iPad|MacBook|鸿蒙|OPPO|vivo|荣耀|国产手机|手机|电脑|笔记本|显卡|芯片|半导体|人工智能|AI|大模型|DeepSeek|机器人|宇树|航天|空间站|卫星|运载火箭|飞船|无人机|相机|路由器|数码|测评|评测|操作系统|算力|量子/i;
+const LIFE_HOME_STRICT_RE = /退休|养老金|社保|医保|存款|定期存款|银行|电费|水费|燃气费|取暖|地暖|暖气|省电|省钱|物业|房子|买房|租房|装修|家电|空调|冰箱|洗衣机|羽绒服|超市|菜市场|买菜|物价|消费|避坑|年货|春节|春运|高铁|火车票|居家|收纳|生活常识|普通家庭|中老年|养生|睡眠|体检|血压|血糖|门店|快递员|麦当劳|京东|茶叶/;
+
+const KNOWN_PROVINCES = [
+  '北京','天津','河北','山西','内蒙古','辽宁','吉林','黑龙江','上海','江苏','浙江','安徽','福建','江西','山东',
+  '河南','湖北','湖南','广东','广西','海南','重庆','四川','贵州','云南','西藏','陕西','甘肃','青海','宁夏','新疆'
+];
+
+const CORE_ENTITY_RE = /(?:哈登|詹姆斯|库里|杜兰特|约基奇|东契奇|文班亚马|亚历山大|SGA|弗拉格|杨瀚森|郭艾伦|周琦|王楚钦|孙颖莎|樊振东|林诗栋|梁靖崑|马龙|郑钦文|丁俊晖|赵心童|梅西|C罗|姆巴佩|哈兰德|全红婵|潘展乐|湖人|勇士|火箭|掘金|凯尔特人|快船|灰熊|76人|独行侠|太阳|雷霆|马刺|尼克斯|热火|雄鹿|阿森纳|曼联|切尔西|利物浦|曼城|皇马|巴萨|广东男篮|辽宁男篮|北京首钢|山东魏桥|上海男篮|比亚迪|特斯拉|小米汽车|问界|鸿蒙智行|华为|小米|红米|荣耀|OPPO|vivo|iPhone|苹果|理想|蔚来|小鹏|吉利|奇瑞|长安|长城|上汽|丰田|本田|日产|大众|奔驰|宝马|奥迪|DeepSeek|宇树|梦舟一号|空间站|长征|英超|NBA|CBA|国乒|乒超|斯诺克|北京|天津|河北|山西|内蒙古|辽宁|吉林|黑龙江|上海|江苏|浙江|安徽|福建|江西|山东|河南|湖北|湖南|广东|广西|海南|重庆|四川|贵州|云南|西藏|陕西|甘肃|青海|宁夏|新疆|广州|深圳|成都|杭州|南京|武汉|西安|长沙|郑州|济南|青岛|合肥|沈阳|哈尔滨|长春|昆明|贵阳|南宁|福州|厦门|南昌|太原|石家庄|兰州)/g;
+
+/**
+ * Deterministic post-rewrite hygiene scrubber — fixes mechanical duplicate words
+ * and strips known robotic filler phrases cleanly without hurting natural prose.
+ */
+function cleanBrokenChineseTypos(text) {
+  let s = String(text || '');
+  if (!s) return s;
+  // Strip known robotic boilerplate openers & mid-sentence clutter
+  s = s.replace(/聊起眼下这轮[^，。！？\n]{1,16}，不少老球迷都感叹局面变化太快，几个关键回合直接改写了走势。?\s*/g, '');
+  s = s.replace(/一场备受关注的[^，。！？\n]{1,16}刚刚落幕，场上细节和赛后数据比比分本身更有看头。?\s*/g, '');
+  s = s.replace(/把逻辑拆开来看就是，?/g, '');
+  s = s.replace(/换句直白的话讲，?/g, '');
+  // Collapse exact duplicate words created by regex synonym replacements
+  const dupeWords = [
+    '白天', '夜间', '清晨', '早晚', '气温', '降温', '降雨', '降雪', '冷空气', '最高', '最低',
+    '已经', '可能', '目前', '眼下', '同时', '伴随', '出现', '明显', '继续', '仍然', '并且', '而且', '其实', '确实'
+  ];
+  for (const w of dupeWords) {
+    s = s.replace(new RegExp(`${w}${w}`, 'g'), w);
+  }
+  s = s.replace(/并并/g, '并');
+  s = s.replace(/的的/g, '的');
+  s = s.replace(/了了/g, '了');
+  s = s.replace(/探底降温/g, '骤降');
+  s = s.replace(/体感骤冷体感/g, '体感骤冷');
+  s = s.replace(/，{2,}/g, '，').replace(/。{2,}/g, '。').replace(/\n{3,}/g, '\n\n');
+  return s.trim();
+}
+
+function classifyVerticalStrict(text, fallbackMeta = '') {
+  const t = String(text || '');
+  if (SPORTS_STRICT_RE.test(t)) return 'sports';
+  if (WEATHER_STRICT_RE.test(t)) return 'weather';
+  if (AUTO_STRICT_RE.test(t)) return 'auto';
+  if (TECH_STRICT_RE.test(t)) return 'tech';
+  if (LIFE_HOME_STRICT_RE.test(t)) return 'life_home';
+  return fallbackMeta || 'other';
+}
+
+function cnBigrams(str) {
+  const clean = String(str || '').replace(/[^\u4e00-\u9fa50-9a-zA-Z]/g, '');
+  const set = new Set();
+  for (let i = 0; i <= clean.length - 2; i++) set.add(clean.slice(i, i + 2));
+  return set;
+}
+
+function titleJaccard(a, b) {
+  const sa = cnBigrams(a);
+  const sb = cnBigrams(b);
+  if (!sa.size || !sb.size) return 0;
+  let inter = 0;
+  for (const x of sa) if (sb.has(x)) inter++;
+  return inter / Math.max(1, sa.size + sb.size - inter);
+}
+
+function extractCoreEntities(text) {
+  const matches = String(text || '').match(CORE_ENTITY_RE) || [];
+  return [...new Set(matches.map(m => m.toLowerCase()))];
+}
+
+function checkStaleArchaeologyNews(title, bodyHead) {
+  const hay = `${title} ${bodyHead.slice(0, 220)}`;
+  // Allow historical reference if explicitly anchored to current year 2026/2027 or breaking a record ("创80年纪录"/"近10年新低")
+  if (/202[67]年|创\d+年|破\d+年|近\d+年|年来首次|年来最|同期/.test(hay)) return false;
+  const oldYr = hay.match(/(200\d|201\d|202[0-2])年/);
+  if (oldYr) return `疑似旧闻考古(${oldYr[0]})`;
+  return false;
+}
+
+/**
+ * Evaluate an article against the 7-Dimension 100-Point Pre-Publish Quality & 10K-Read Gate.
+ * @param {object} art - article object from articles.json or harvester candidate
+ * @param {object} ctx - { accountCfg, recentTitles48h, repoDir, minPassScore }
+ * @returns {{ pass: boolean, score: number, grade: string, vetoes: string[], warnings: string[], breakdown: object }}
+ */
+function evaluateArticleQualityGate(art, ctx = {}) {
+  const title = String((art && art.titles && art.titles[0]) || art?.title || '').trim();
+  const srcTitle = String(art?.sourceTitle || '').trim();
+  const body = String(art?.body || '').trim();
+  const bodyHead = body.slice(0, 650);
+  const accCfg = ctx.accountCfg || null;
+  const recentTitles48h = Array.isArray(ctx.recentTitles48h) ? ctx.recentTitles48h : [];
+  const repoDir = ctx.repoDir || __dirname;
+  const minPassScore = Number(ctx.minPassScore || 75);
+  const isUserEdited = !!art?.userEditedAt;
+
+  const vetoes = [];
+  const warnings = [];
+  const breakdown = {
+    compliance: 20,   // D1: 20
+    grammarFlow: 15,  // D2: 15
+    titleCtr: 20,     // D3: 20
+    sourceHeat: 15,   // D4: 15
+    bodyStructure: 10,// D5: 10
+    interaction: 10,  // D6: 10
+    visuals: 10,      // D7: 10
+  };
+
+  // --- D1: Zero-Tolerance Compliance & Timeliness (20 pts) ---
+  const sensHitTitle = title.match(STRICT_SENSITIVE_RE);
+  const sensHitBody = bodyHead.match(STRICT_SENSITIVE_RE);
+  if (sensHitTitle || sensHitBody) {
+    vetoes.push(`敏感/涉外红线词：「${(sensHitTitle || sensHitBody)[0]}」`);
+    breakdown.compliance = 0;
+  }
+  if (CLICKBAIT_VETO_RE.test(title)) {
+    vetoes.push('命中低质标题党禁词');
+    breakdown.compliance = Math.max(0, breakdown.compliance - 12);
+  }
+  const staleReason = checkStaleArchaeologyNews(title, bodyHead);
+  if (staleReason && !isUserEdited) {
+    vetoes.push(staleReason);
+    breakdown.compliance = Math.max(0, breakdown.compliance - 12);
+  }
+  if (art?.isWeatherSiteOriginal || /_wx_/.test(String(art?.id || ''))) {
+    vetoes.push('违反禁止气象站自创红线');
+    breakdown.compliance = 0;
+  }
+  if (accCfg && Array.isArray(accCfg.verticals) && accCfg.verticals.length && !isUserEdited) {
+    const metaVert = String(art?.vertical || (art?.isSportsFallback ? 'sports' : 'weather')).trim();
+    const realVert = classifyVerticalStrict(`${title} ${srcTitle}`, metaVert);
+    if (!accCfg.verticals.includes(realVert) || (metaVert && !accCfg.verticals.includes(metaVert))) {
+      vetoes.push(`跨赛道禁发：目标[${accCfg.verticals.join(',')}]，实测[${realVert}/${metaVert}]`);
+      breakdown.compliance = 0;
+    }
+  }
+
+  // --- D2: Grammar, Typo & Template Hygiene (15 pts) ---
+  const typoHit = (title + '\n' + body).match(TYPO_DUPE_RE);
+  if (typoHit) {
+    vetoes.push(`叠词/机械改写病句：「${typoHit[0]}」`);
+    breakdown.grammarFlow = 0;
+  }
+  const tplHit = (title + '\n' + body).match(ROBOTIC_TEMPLATE_RE);
+  if (tplHit) {
+    vetoes.push(`命中机器人死模板：「${tplHit[0]}」`);
+    breakdown.grammarFlow = 0;
+  }
+  // Check chronological scrambling in body (e.g., paragraph 1 starts with "结果到了2012" before paragraph 2 mentions "2010年")
+  const paras = body.split(/\n+/).map(p => p.trim()).filter(Boolean);
+  if (paras.length >= 2 && /^(?:结果到了|后来|最终|因此|正因如此|所以)/.test(paras[0])) {
+    vetoes.push('正文首段疑似倒置残句（以"结果/后来/最终"开头）');
+    breakdown.grammarFlow = Math.max(0, breakdown.grammarFlow - 10);
+  }
+
+  // --- D3: Title Completeness, Entity Retention & High-CTR Power (20 pts) ---
+  if (!title || title.length < 14 || title.length > 30) {
+    vetoes.push(`标题长度不合规(${title.length}字)`);
+    breakdown.titleCtr = 0;
+  } else {
+    if (DANGLING_END_RE.test(title)) {
+      vetoes.push(`标题悬空截断结尾：「${title.slice(-6)}」`);
+      breakdown.titleCtr = 0;
+    }
+    if (BAD_TITLE_START_RE.test(title)) {
+      vetoes.push(`标题缺少主语/断头开头：「${title.slice(0, 8)}」`);
+      breakdown.titleCtr = 0;
+    }
+    if (/\d{1,3}-\d{1,3}$/.test(title)) {
+      vetoes.push('体育比分截断无结果');
+      breakdown.titleCtr = 0;
+    }
+    if (/^随着[^，]+，[^，]+$/.test(title) && !/积分榜|排名|格局|出炉|揭晓|悬念|争冠|保级|变天|洗牌|大乱|易主|确认|明朗|大变/.test(title)) {
+      vetoes.push('「随着A，B」残缺句式（缺少主结果）');
+      breakdown.titleCtr = 0;
+    }
+    const clauses = title.split(/[，,！!？?：:；;]+/).map(c => c.replace(/\s+/g, '').trim()).filter(Boolean);
+    if (clauses.some(c => c.length < 6)) {
+      vetoes.push('存在<6字碎短句');
+      breakdown.titleCtr = Math.max(0, breakdown.titleCtr - 12);
+    }
+
+    // Core entity retention check against sourceTitle (prevents stripping "哈登"/"SGA"/"比亚迪"/"广东"!)
+    if (srcTitle && !isUserEdited) {
+      const srcEnts = extractCoreEntities(srcTitle);
+      const titleEnts = extractCoreEntities(title);
+      if (srcEnts.length > 0 && !srcEnts.some(e => titleEnts.includes(e))) {
+        vetoes.push(`标题丢失源爆文核心主体(${srcEnts.slice(0, 3).join('/')})`);
+        breakdown.titleCtr = 0;
+      }
+    }
+
+    // Weather title MUST contain a province/city/region anchor
+    const isWeather = String(art?.vertical || '').includes('weather') || (accCfg?.verticals?.length === 1 && accCfg.verticals[0] === 'weather');
+    if (isWeather && !KNOWN_PROVINCES.some(p => title.includes(p)) && !/华北|东北|华东|华南|西南|西北|江南|江淮|黄淮|川渝|京津冀|珠三角|长三角|广州|深圳|成都|杭州|南京|武汉|西安|长沙|郑州|济南|青岛|合肥|沈阳|哈尔滨|长春|昆明|贵阳|南宁|福州|厦门|南昌|太原|石家庄|兰州/.test(title)) {
+      vetoes.push('天气标题缺少省市地域锚点');
+      breakdown.titleCtr = Math.max(0, breakdown.titleCtr - 12);
+    }
+
+    // Anti-homogenization against recent 48h same-account titles
+    const cleanTail6 = title.replace(/[^\u4e00-\u9fa5]/g, '').slice(-6);
+    const cleanHead5 = title.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 5);
+    for (const prevT of recentTitles48h) {
+      if (!prevT || prevT === title) continue;
+      const pClean = String(prevT).replace(/[^\u4e00-\u9fa5]/g, '');
+      if (cleanTail6.length >= 6 && pClean.endsWith(cleanTail6)) {
+        vetoes.push(`与近48h已发标题句尾雷同(…${cleanTail6})`);
+        breakdown.titleCtr = 0;
+        break;
+      }
+      if (cleanHead5.length >= 5 && pClean.startsWith(cleanHead5) && titleJaccard(title, prevT) >= 0.42) {
+        vetoes.push(`与近48h已发标题高度雷同`);
+        breakdown.titleCtr = 0;
+        break;
+      }
+      if (titleJaccard(title, prevT) >= 0.50) {
+        vetoes.push('与近48h已发标题相似度≥50%');
+        breakdown.titleCtr = 0;
+        break;
+      }
+    }
+
+    // Score high-CTR viral hooks (golden 17~27 chars + numeric anchor + contrast/audience/curiosity)
+    if (breakdown.titleCtr > 0) {
+      let ctrPts = 8;
+      if (title.length >= 17 && title.length <= 27) ctrPts += 4;
+      else warnings.push(`标题字数(${title.length})略偏离17~27黄金双行`);
+      if (/\d/.test(title)) ctrPts += 4;
+      else warnings.push('标题缺少具体数字/比分/℃锚点');
+      if (/[？?]|提醒|别大意|反差|惨败|大胜|逆转|爆冷|狂降|暴跌|骤降|翻倍|缩水|实测|对比|老人|车主|家庭|通勤|洗牌|两难|为何|怎么/.test(title)) ctrPts += 4;
+      else warnings.push('标题缺少强对比/人群痛点/悬念钩子');
+      breakdown.titleCtr = Math.min(20, ctrPts);
+    }
+  }
+
+  // --- D4: Source Viral Heat (15 pts) ---
+  const isSoleWeatherAcc = !!(accCfg && Array.isArray(accCfg.verticals) && accCfg.verticals.length === 1 && accCfg.verticals[0] === 'weather');
+  const srcRd = Number(art?.sourceReadCount || 0);
+  if (!isUserEdited) {
+    if (isSoleWeatherAcc) {
+      if (srcRd < 1000) {
+        vetoes.push(`天气源文阅读过低(${srcRd}<1000)`);
+        breakdown.sourceHeat = 0;
+      } else if (srcRd >= 10000) breakdown.sourceHeat = 15;
+      else if (srcRd >= 5000) breakdown.sourceHeat = 13;
+      else if (srcRd >= 2000) breakdown.sourceHeat = 10;
+      else { breakdown.sourceHeat = 7; warnings.push(`天气源读数偏低(${srcRd})，建议优先≥2000读爆文`); }
+    } else {
+      if (srcRd < 5000) {
+        vetoes.push(`非天气源爆文阅读不足5000(${srcRd})`);
+        breakdown.sourceHeat = 0;
+      } else if (srcRd >= 30000) breakdown.sourceHeat = 15;
+      else if (srcRd >= 15000) breakdown.sourceHeat = 13;
+      else if (srcRd >= 8000) breakdown.sourceHeat = 11;
+      else { breakdown.sourceHeat = 8; warnings.push(`源爆文读数(${srcRd})一般，≥1.5万读破万概率更高`); }
+    }
+  }
+
+  // --- D5: Body Structure, Length & Originality (10 pts) ---
+  const wc = body.replace(/\s+/g, '').length;
+  if (wc < 360) {
+    vetoes.push(`正文字数过短(${wc}<360字，完读停留不足)`);
+    breakdown.bodyStructure = 0;
+  } else {
+    let sPts = 4;
+    if (wc >= 500 && wc <= 1150) sPts += 3;
+    else warnings.push(`字数(${wc})偏离500~1150黄金完读区`);
+    if (paras.length >= 3 && paras.length <= 6) sPts += 3;
+    else warnings.push(`段落数(${paras.length})不均衡，建议3~6段配3图`);
+    breakdown.bodyStructure = Math.min(10, sPts);
+  }
+  const overlap = Number(art?.sourceOverlap || 0);
+  if (overlap > 0.72 && !isUserEdited) {
+    warnings.push(`正文与原文6-gram重合偏高(${Math.round(overlap * 100)}%)`);
+    breakdown.bodyStructure = Math.max(2, breakdown.bodyStructure - 4);
+  }
+
+  // --- D6: Comment/Engagement Lever (10 pts) ---
+  const lastPara = paras[paras.length - 1] || '';
+  const hasRealQuestion = /[？?]/.test(lastPara) && lastPara.length >= 16 && !/何时才到头/.test(lastPara);
+  const hasEngagePrompt = /你怎么看|你觉得|你更看好|你们那边|你所在|你会选|换作你|评论区|聊聊|说说|晒晒|感觉怎么样|冷不冷|下雪了吗|靠谱吗/.test(lastPara);
+  if (hasRealQuestion && hasEngagePrompt) {
+    breakdown.interaction = 10;
+  } else if (hasRealQuestion || hasEngagePrompt) {
+    breakdown.interaction = 7;
+  } else {
+    breakdown.interaction = 3;
+    warnings.push('结尾缺少结合本篇事实的自然互动提问（评论率为0难以撬动5万+大流量池）');
+  }
+
+  // --- D7: Visuals / 3-Image Completeness (10 pts) ---
+  const imgs = Array.isArray(art?.images) ? art.images : [];
+  let validImgCount = 0;
+  for (const rel of imgs.slice(0, 3)) {
+    const abs = path.isAbsolute(rel) ? rel : path.join(repoDir, rel);
+    try {
+      if (fs.existsSync(abs) && fs.statSync(abs).size >= 4096) validImgCount++;
+    } catch {}
+  }
+  if (validImgCount < 2 && imgs.length > 0) {
+    vetoes.push(`有效高清配图不足(${validImgCount}张)`);
+    breakdown.visuals = 0;
+  } else if (validImgCount >= 3) {
+    breakdown.visuals = 10;
+  } else if (validImgCount === 2) {
+    breakdown.visuals = 6;
+    warnings.push('仅2张有效配图（3图视觉完整度更佳）');
+  } else {
+    breakdown.visuals = 4;
+  }
+
+  const score = Object.values(breakdown).reduce((a, b) => a + b, 0);
+  const pass = vetoes.length === 0 && score >= minPassScore;
+  const grade = !pass ? 'REJECT' : (score >= 90 ? 'S' : (score >= 82 ? 'A' : 'B'));
+
+  return { pass, score, grade, vetoes, warnings, breakdown };
+}
+
+/**
+ * Append a tailored, natural, non-robotic comment-hook question to the closing paragraph
+ * when an article lacks an engagement trigger (major multiplier for Toutiao 50k+ pool).
+ */
+function buildNaturalEngagementCloser(vertical, title, province, seed = 0) {
+  const s = Math.abs(Number(seed) || 0);
+  if (vertical === 'weather') {
+    const loc = province && province !== '全国' ? province : '你们那边';
+    const opts = [
+      `你所在的城市今天体感冷不冷，羽绒服是不是已经套上了？`,
+      `${loc}的朋友这两天出门感觉温差大吗，当地有没有飘雪或起大风？`,
+      `这轮降温落到你家门口体感咋样，早晚出门你准备怎么穿？`,
+      `你那边目前实测最低到了几度，暖气或空调顶得住吗？`,
+    ];
+    return opts[s % opts.length];
+  }
+  if (vertical === 'sports') {
+    const opts = [
+      `这场球的胜负转折点，你觉得最关键的是哪一节的表现？`,
+      `看完这组赛后数据，你更认可哪位球员本场的发挥？`,
+      `照这个状态打下去，你看好他们接下来几轮的走势吗？`,
+      `如果是你来排兵布阵，最后关键时刻你会怎么调整阵容？`,
+    ];
+    return opts[s % opts.length];
+  }
+  if (vertical === 'auto') {
+    const opts = [
+      `同样的预算落到自己口袋里，你会更偏向纯电、混动还是传统燃油车？`,
+      `真实开过或者正在观望的车主怎么看，这笔用车账算下来划算吗？`,
+      `如果是你今年打算换车，续航、保值率和配置你最看重哪一项？`,
+      `面对这轮车市洗牌，你觉得普通家庭买车最该避开哪个坑？`,
+    ];
+    return opts[s % opts.length];
+  }
+  if (vertical === 'tech') {
+    const opts = [
+      `落到日常真实使用体验里，你觉得这项升级值不值得现在入手？`,
+      `换作是你今年换机或配电脑，你会优先看重性能、续航还是性价比？`,
+      `身边用过的朋友反馈怎么样，你认为这波技术迭代够不够实用？`,
+      `面对参数和价格的权衡，普通用户到底该怎么选才不踩坑？`,
+    ];
+    return opts[s % opts.length];
+  }
+  const opts = [
+    `放到咱们自己家里过日子，你觉得这种做法实不实用？`,
+    `你身边遇到过类似的情况吗，平时大家都是怎么处理的？`,
+    `细算下来这笔日常账，你是更看重省心还是更看重省钱？`,
+    `对于这个贴近生活的实用话题，你有什么亲身经验想聊聊？`,
+  ];
+  return opts[s % opts.length];
+}
+
+module.exports = {
+  STRICT_SENSITIVE_RE,
+  CLICKBAIT_VETO_RE,
+  ROBOTIC_TEMPLATE_RE,
+  TYPO_DUPE_RE,
+  DANGLING_END_RE,
+  BAD_TITLE_START_RE,
+  cleanBrokenChineseTypos,
+  classifyVerticalStrict,
+  extractCoreEntities,
+  evaluateArticleQualityGate,
+  buildNaturalEngagementCloser,
+};

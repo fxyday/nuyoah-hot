@@ -2,6 +2,13 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
+
+const require = createRequire(import.meta.url);
+const {
+  evaluateArticleQualityGate,
+  cleanBrokenChineseTypos,
+} = require('./toutiao-quality-gate.cjs');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ACCOUNTS_CFG_PATH = path.join(__dirname, 'accounts-config.json');
@@ -116,28 +123,21 @@ function fileMd5Safe(absPath) {
   } catch { return ''; }
 }
 
-function checkDraftCompliance(art, accCfgMap) {
-  const title = String((art.titles && art.titles[0]) || art.title || '').trim();
-  const bodyHead = String(art.body || '').slice(0, 600);
-  if (!title || title.length < 14 || title.length > 30) return `标题长度异常(${title.length}字)`;
-  if (DANGLING_END_RE.test(title)) return `标题截断/悬空结尾：「${title.slice(-6)}」`;
-  if (/\d{1,3}-\d{1,3}$/.test(title)) return `体育比分截断残句：「${title.slice(-10)}」`;
-  if (CLICKBAIT_RE.test(title)) return `命中标题党禁词`;
-  const clauses = title.split(/[，,！!？?：:；;]+/).map(c => c.replace(/\s+/g, '').trim()).filter(Boolean);
-  if (clauses.some(c => c.length < 6)) return `存在<6字残缺短句`;
-  if (SENSITIVE_BLOCK_RE.test(title) || SENSITIVE_BLOCK_RE.test(bodyHead)) return `命中敏感/红线词`;
-  const isSoleWeatherAcc = !!(accCfg && Array.isArray(accCfg.verticals) && accCfg.verticals.length === 1 && accCfg.verticals[0] === 'weather');
-  const effMinRead = isSoleWeatherAcc ? 1000 : 5000;
-  if (Number(art.sourceReadCount || 0) < effMinRead && !art.userEditedAt) return `原爆文阅读量不足${effMinRead}(${art.sourceReadCount || 0})`;
-  if (art.isWeatherSiteOriginal || /_wx_/.test(String(art.id || ''))) return `违反禁止自创红线`;
+function checkDraftCompliance(art, accCfgMap, recentTitlesByAcc = new Map()) {
   const ownerId = art.targetAccountId || art.exclusiveAccountId || '';
   const accCfg = ownerId ? accCfgMap.get(ownerId) : null;
-  if (accCfg && Array.isArray(accCfg.verticals) && accCfg.verticals.length && !art.userEditedAt) {
-    const metaVert = String(art.vertical || (art.isSportsFallback ? 'sports' : 'weather')).trim();
-    const realVert = classifyStrictTitleVertical(`${title} ${art.sourceTitle || ''}`, metaVert);
-    if (!accCfg.verticals.includes(realVert) || (metaVert && !accCfg.verticals.includes(metaVert))) {
-      return `跨赛道拦截：「${accCfg.name}」仅限[${accCfg.verticals.join(',')}]，该稿实为[${realVert}/${metaVert}]`;
-    }
+  const recent48h = recentTitlesByAcc.get(ownerId) || [];
+  const gate = evaluateArticleQualityGate(art, {
+    accountCfg: accCfg,
+    recentTitles48h: recent48h,
+    repoDir: __dirname,
+    minPassScore: 74,
+  });
+  art.qualityScore = gate.score;
+  art.qualityGrade = gate.grade;
+  art.qualityBreakdown = gate.breakdown;
+  if (!gate.pass) {
+    return gate.vetoes.length ? gate.vetoes.slice(0, 2).join('；') : `综合质量分不足(${gate.score}<74分)：${gate.warnings.slice(0, 2).join('；')}`;
   }
   return null;
 }
@@ -253,17 +253,33 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
   const quarantinedDrafts = [];
   const seenPendingTitleByAcc = new Map();
   const publishedIdSet = new Set();
+  const recentTitlesByAcc = new Map();
+  const yestStr = new Date(Date.now() + 8 * 3600 * 1000 - 86400000).toISOString().slice(0, 10);
   for (const acc of activeAccounts) {
     const l = readAccountLedger(acc.id);
     for (const pid of (l.publishedAllTime || [])) publishedIdSet.add(pid);
+    const rec48 = [
+      ...((l.days?.[now.dateStr]?.records) || []),
+      ...((l.days?.[yestStr]?.records) || []),
+    ].map(r => r.title).filter(Boolean);
+    recentTitlesByAcc.set(acc.id, rec48);
   }
   for (const art of articles) {
     if (publishedIdSet.has(art.id) || art.reviewStatus === 'rejected') continue;
     const createdDate = String(art.createdAt || '').slice(0, 10);
-    if (createdDate && createdDate < now.dateStr) continue; // Only actively audit today's live drafts
+    if (createdDate && createdDate < yestStr) continue; // Audit today + yesterday active drafts!
     const ownerId = art.targetAccountId || art.exclusiveAccountId || 'shared';
     const title = String((art.titles && art.titles[0]) || art.title || '').trim();
-    let badReason = checkDraftCompliance(art, accCfgMap);
+    // Auto-scrub minor mechanical typos on pending drafts before grading
+    if (applyFix && art.body) {
+      const cleaned = cleanBrokenChineseTypos(art.body);
+      if (cleaned !== art.body) {
+        art.body = cleaned;
+        art.wordCount = cleaned.replace(/\s+/g, '').length;
+        articlesDirty = true;
+      }
+    }
+    let badReason = checkDraftCompliance(art, accCfgMap, recentTitlesByAcc);
     if (!badReason) {
       const tKey = title.replace(/\s+/g, '').slice(0, 16);
       if (!seenPendingTitleByAcc.has(ownerId)) seenPendingTitleByAcc.set(ownerId, new Set());
@@ -281,6 +297,10 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
         art.autoQuarantinedAt = now.fullStr;
         articlesDirty = true;
       }
+    } else {
+      const arr = recentTitlesByAcc.get(ownerId) || [];
+      arr.push(title);
+      recentTitlesByAcc.set(ownerId, arr);
     }
   }
   // =========================================================================
@@ -710,11 +730,85 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
     complianceAccounts,
   };
 
+  // =========================================================================
+  // LINK 7: V3.0 10K-Read Breakout Funnel & Cold-Box Protection Diagnostics
+  // =========================================================================
+  const cutoff7d = new Date(Date.now() + 8 * 3600 * 1000 - 7 * 86400000).toISOString().slice(0, 10);
+  const breakoutAccounts = [];
+  for (const acc of activeAccounts) {
+    const st = statsMap.get(acc.id);
+    let n7 = 0, imp7 = 0, rd7 = 0, ge1kImp7 = 0, cm7 = 0, lk7 = 0, maxRd7 = 0;
+    for (const [dt, dObj] of Object.entries(st?.daily || {})) {
+      if (dt < cutoff7d) continue;
+      for (const x of (dObj.articles || [])) {
+        n7++;
+        const imp = Number(x.impressions || 0);
+        const rd = Number(x.reads || 0);
+        imp7 += imp; rd7 += rd;
+        if (imp >= 1000) ge1kImp7++;
+        cm7 += Number(x.comments || 0);
+        lk7 += Number(x.likes || 0);
+        if (rd > maxRd7) maxRd7 = rd;
+      }
+    }
+    const ctr7 = imp7 > 0 ? round2((rd7 / imp7) * 100) : 0;
+    const poolEntryRate = n7 > 0 ? round1((ge1kImp7 / n7) * 100) : 0;
+    const avgDailyReads7 = round1(rd7 / 7);
+    const coldBoxProtected = n7 >= 15 && rd7 <= 5;
+    const wRunsAcc = (warmupLedger.runs || []).filter(r => r.accountId === acc.id && r.date >= yestStr);
+    const wWatched = wRunsAcc.reduce((s, r) => s + Number(r.watchedWeather || 0) + Number(r.watchedSports || 0), 0);
+    const wMuted = wRunsAcc.reduce((s, r) => s + Number(r.mutedOffTopic || 0), 0);
+    let bottleneck = 'OK';
+    let prescription = '保持≥80分精品输出 + 结尾互动提问撬动5万+推荐池';
+    if (coldBoxProtected) {
+      bottleneck = 'COLD_BOX_PENALTY';
+      prescription = '近7天0读限流保护期：自动降频至3篇/日精品探活，严禁涉外/敏感词，待扣分满10天(12-30)满分解封';
+    } else if (poolEntryRate < 25) {
+      bottleneck = 'STAGE1_POOL_BLOCK';
+      prescription = '进池率偏低(<25%)：严禁模板/语病/乱序，优先抓≥1.5万读个人爆文+养号保证每轮真实看完3~5篇垂直内容';
+    } else if (ctr7 < 5.0) {
+      bottleneck = 'CTR_BELOW_5PCT';
+      prescription = `CTR偏低(${ctr7}% < 5%)：标题必须保留核心实体+具体数字+反差/人群痛点，淘汰一切平淡模板句`;
+    } else if (cm7 < Math.max(2, Math.round(n7 * 0.2))) {
+      bottleneck = 'ZERO_INTERACTION';
+      prescription = '评论互动偏低：所有文末强制追加贴合事实的争议/共鸣提问，拉高评论率突破5万~30万级大流量池';
+    }
+    breakoutAccounts.push({
+      accountId: acc.id,
+      accountName: acc.name,
+      verticals: acc.verticals || [],
+      articles7d: n7,
+      reads7d: rd7,
+      avgDailyReads7d: avgDailyReads7,
+      dailyTargetReads: 10000,
+      targetProgressPct: round1(Math.min(100, (avgDailyReads7 / 10000) * 100)),
+      poolEntryRatePct: poolEntryRate,
+      ctr7d: ctr7,
+      comments7d: cm7,
+      likes7d: lk7,
+      maxReads7d: maxRd7,
+      warmupWatched48h: wWatched,
+      warmupMuted48h: wMuted,
+      coldBoxProtected,
+      bottleneck,
+      prescription,
+    });
+  }
+  const link7 = {
+    id: 'breakout_10k_funnel',
+    title: '⑦ 万读突破高级漏斗自检',
+    status: breakoutAccounts.some(a => a.coldBoxProtected) ? 'WARN' : 'OK',
+    northStarDailyPerAccount: 10000,
+    minPrePublishQualityScore: 74,
+    quarantinedLowQualityCount: quarantinedDrafts.length,
+    breakoutAccounts,
+  };
+
   score = Math.max(0, Math.min(100, Math.round(score)));
   const overallStatus = score >= 85 ? 'HEALTHY' : (score >= 65 ? 'ATTN' : 'ALERT');
   const headline = overallStatus === 'HEALTHY'
-    ? `全链路 6 环运行健康（${score}分）· 今日已发 ${totalPublishedToday} 篇 · 0首发/0新违规 · ${growthLabel}`
-    : `全链路自检发现 ${issuesFound.length} 项待优化（${score}分）· 已自动修复 ${autoFixesApplied.length} 项 · ${growthLabel}`;
+    ? `V3.0 全链路 7 维自检健康（${score}分）· 今日已发 ${totalPublishedToday} 篇 · 隔离低质稿 ${quarantinedDrafts.length} 篇 · 0首发/0新违规`
+    : `V3.0 7 维自检发现 ${issuesFound.length} 项卡点（${score}分）· 已自动隔离低质稿 ${quarantinedDrafts.length} 篇 · ${growthLabel}`;
 
   const report = {
     date: now.dateStr,
@@ -723,7 +817,7 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
     score,
     overallStatus,
     headline,
-    links: [link1, link2, link3, link4, link5, link6],
+    links: [link1, link2, link3, link4, link5, link6, link7],
     issuesFound,
     autoFixesApplied,
     nextOptimizationActions,

@@ -318,8 +318,11 @@ async function syncAccountWorksInCloud(browser, accBundle, sessionEntry) {
 
   try {
     await page.goto(`https://www.kuaishou.com/profile/${encodeURIComponent(eid)}`, { waitUntil: 'domcontentloaded', timeout: 18000 }).catch(() => {});
-    await page.waitForTimeout(2600);
-    blockedVerify = await page.evaluate(() => /安全验证|拖动滑块|人机验证|验证码/.test((document.body && document.body.innerText) || ''));
+    await page.waitForTimeout(2800);
+    blockedVerify = await page.evaluate(() => /安全验证|拖动滑块|人机验证|验证码/.test((document.body && document.body.innerText) || '')).catch(async () => {
+      await page.waitForTimeout(1800);
+      return page.evaluate(() => /安全验证|拖动滑块|人机验证|验证码/.test((document.body && document.body.innerText) || '')).catch(() => false);
+    });
     if (!blockedVerify) {
       await page.mouse.wheel(0, 1600);
       await page.waitForTimeout(1600);
@@ -1197,7 +1200,8 @@ async function main() {
       snapshot.positiveFeedbackReport = fbBefore;
 
       // 3) Hunt fresh <=7d low-fan viral dramas using latest post-review rotated strategy!
-      if (['morning_hunt', 'midday_review_hunt', 'evening_review_hunt', 'morning', 'midday', 'evening'].includes(PHASE_ARG)) {
+      // Run on EVERY cloud phase except explicit `review_only` so GitHub cron delays NEVER skip hunting!
+      if (PHASE_ARG !== 'review_only') {
         huntResult = await huntCloudRecoDramas(browser, snapshot, sessions).catch((e) => ({ ok: false, error: e.message, insertedCount: 0 }));
       }
       // 4) Cloud Auto-Publish (OFF by default — PC handles publishing 08:00~23:00 from home IP unless user enables KUAISHOU_CLOUD_AUTOPUBLISH=1)

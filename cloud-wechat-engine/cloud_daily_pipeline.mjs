@@ -155,8 +155,28 @@ async function main() {
   // ==========================================================================
   // STAGE 0: Positive-Feedback Attribution Review (Expected vs Actual -> Weights)
   // ==========================================================================
-  console.log(`\n[CRAFT v23.0 STAGE 0] Positive-Feedback Review for ${dateStr}...`);
+  console.log(`\n[CRAFT V35 STAGE 0] Positive-Feedback Review for ${dateStr}...`);
   const strategy = runPositiveFeedbackReview(dateStr);
+
+  // ==========================================================================
+  // V35 LITERARY COUPLES 3-LAYER STORYBOOK PURE-SFX CLOUD ENGINE (DEFAULT!)
+  // ==========================================================================
+  const v35Py = path.join(__dirname, 'cloud_v35_literary_pipeline.py');
+  if (fs.existsSync(v35Py)) {
+    const pyBin = process.platform === 'win32' ? 'python' : 'python3';
+    try {
+      execFileSync(pyBin, ['-c', 'import PIL, numpy'], { stdio: 'ignore' });
+    } catch {
+      console.log('[CLOUD V35] Installing pillow & numpy for Python...');
+      execFileSync(pyBin, ['-m', 'pip', 'install', '--quiet', 'pillow', 'numpy'], { stdio: 'inherit' });
+    }
+    const v35Args = ['-u', v35Py, '--count', String(count), '--date', dateStr];
+    if (force) v35Args.push('--force');
+    console.log(`[CLOUD V35] Delegating daily batch to ${v35Py}...`);
+    execFileSync(pyBin, v35Args, { cwd: ROOT, stdio: 'inherit' });
+    console.log('[CLOUD V35] Daily V35 literary couple batch complete!');
+    return;
+  }
 
   const channelsDoc = fs.existsSync(CHANNELS_PATH) ? JSON.parse(fs.readFileSync(CHANNELS_PATH, 'utf-8')) : { batches: [] };
   const existingToday = (channelsDoc.batches || []).find(b => b.date === dateStr);

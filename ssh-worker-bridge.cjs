@@ -24,7 +24,7 @@ function runCmdNoStdin(bin, args, { cwd, timeout = 120000 } = {}) {
     child.on('close', code => {
       clearTimeout(timer);
       if (code === 0) resolve({ stdout, stderr });
-      else reject(new Error(`${bin} exited ${code}: ${(stderr || stdout).slice(0, 320)}`));
+      else reject(new Error(`${bin} exited ${code}: ${(stderr || stdout).slice(-600)}`));
     });
   });
 }
@@ -44,11 +44,14 @@ const REMOTE_OLLAMA_MODEL = process.env.TOUTIAO_SSH_OLLAMA_MODEL || 'qwen2.5:7b'
 const UPLOAD_CORE_FILES = [
   'harvest-daily-viral.mjs',
   'ssh-ollama-rewriter.mjs',
+  'upgrade-pending-with-rtx3090.mjs',
   'toutiao-quality-gate.cjs',
   'toutiao-daily-selfcheck.mjs',
   'nightly-review.mjs',
   'positive-feedback-engine.mjs',
   'export-dedup-images.py',
+  'run-v6-rgba.mjs',
+  'detail.html',
   'auto-generate-weather.py',
   'proxy-config.mjs',
   'profile-lock.mjs',

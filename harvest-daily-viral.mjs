@@ -2519,7 +2519,7 @@ async function main() {
                 '买房 租房 二手房 普通人 现实 账单'
               ],
             };
-            const perVertQ = Math.max(5, Math.floor(24 / Math.max(1, activeExtraVerts.size)));
+            const perVertQ = Math.max(4, Math.floor(15 / Math.max(1, activeExtraVerts.size)));
             const qOff = (new Date().getHours()) % 5;
             const basePool = [];
             for (const v of activeExtraVerts) {
@@ -2528,12 +2528,12 @@ async function main() {
                 basePool.push(list[(qOff + k) % list.length]);
               }
             }
-            const extraQueries = [...new Set([...learnedQueries.slice(0, 6), ...basePool])].slice(0, 24);
+            const extraQueries = [...new Set([...learnedQueries.slice(0, 4), ...basePool])].slice(0, 15);
             const extraToks = new Set();
             const extraArtUrls = new Set();
-            const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage()]);
+            const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage(), ctx.newPage()]);
             let eqIdx = 0;
-            const searchPagesToPull = (new Date().getHours() >= 14) ? [0, 1] : [0];
+            const searchPagesToPull = [0];
             fs.writeSync(2, `[HarvestStage] B2. start exWorkers queries=${extraQueries.length}\n`);
             await Promise.all(exWorkers.map(async (ep) => {
               ep.setDefaultTimeout(10000);
@@ -2542,8 +2542,9 @@ async function main() {
                 for (const pNum of searchPagesToPull) {
                   try {
                     const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=information&action_type=search_subtab_switch&page_num=${pNum}`;
-                    await ep.goto(su, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => {});
-                    await ep.waitForTimeout(650);
+                    await ep.goto(su, { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
+                    await ep.waitForSelector('a[href*="jump"], a[href*="article"], a[href*="group"], a[href*="user/token"]', { timeout: 4500 }).catch(() => {});
+                    await ep.waitForTimeout(600);
                     const found = await Promise.race([
                       ep.evaluate(() => {
                         const toks = [], gids = [];
@@ -2552,10 +2553,15 @@ async function main() {
                           try { s = decodeURIComponent(decodeURIComponent(s)); } catch {}
                           const mt = s.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
                           if (mt) toks.push(mt[1]);
-                          const mg = s.match(/(?:group\/|article\/|item\/|\/a)(\d{15,22})/);
+                          const mg = s.match(/(?:group\/|article\/|item\/|\/a|group_id=)(\d{15,22})/);
                           if (mg) gids.push(mg[1]);
                         }
-                        return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 18) };
+                        const html = document.documentElement.innerHTML || '';
+                        for (const m of html.matchAll(/(?:group_id|item_id|article\/|group\/)["':=\/\\]{1,4}(\d{18,20})/g)) {
+                          gids.push(m[1]);
+                          if (gids.length > 40) break;
+                        }
+                        return { toks: [...new Set(toks)], gids: [...new Set(gids)].slice(0, 20) };
                       }).catch(() => ({ toks: [], gids: [] })),
                       new Promise(res => setTimeout(() => res({ toks: [], gids: [] }), 6000)),
                     ]);
@@ -2575,16 +2581,19 @@ async function main() {
               ]);
             }));
             fs.writeSync(2, `[HarvestStage] B2. exWorkers done urls=${extraArtUrls.size} toks=${extraToks.size}\n`);
-            await page.goto('https://www.toutiao.com/', { waitUntil: 'load', timeout: 15000 }).catch(() => {});
-            await page.waitForTimeout(2200);
-            // Resolve personal author tokens directly from search-matched auto article URLs
+            if (!String(page.url() || '').startsWith('https://www.toutiao.com/')) {
+              await page.goto('https://www.toutiao.com/', { waitUntil: 'load', timeout: 15000 }).catch(() => {});
+              await page.waitForTimeout(2200);
+            }
+            // Resolve personal author tokens directly from search-matched vertical article URLs (internal 22s budget, never loses partial results!)
             if (extraArtUrls.size > 0) {
               const aToks = await page.evaluate(async (urls) => {
                 const found = [];
-                for (let i = 0; i < urls.length; i += 10) {
+                const t0 = Date.now();
+                for (let i = 0; i < urls.length && Date.now() - t0 < 22000; i += 10) {
                   await Promise.all(urls.slice(i, i + 10).map(async (u) => {
                     const ctrl = new AbortController();
-                    const t = setTimeout(() => ctrl.abort(), 7000);
+                    const t = setTimeout(() => ctrl.abort(), 5000);
                     try {
                       const r = await fetch(u, { credentials: 'include', signal: ctrl.signal });
                       const h = await r.text();
@@ -2594,22 +2603,25 @@ async function main() {
                   }));
                 }
                 return [...new Set(found)];
-              }, [...extraArtUrls].slice(0, 50)).catch(() => []);
+              }, [...extraArtUrls].slice(0, 60)).catch(() => []);
               for (const tk of aToks) if (isPermanentToken(tk)) extraToks.add(tk);
+              fs.writeSync(2, `[HarvestStage] B2. resolved article tokens=${aToks.length} totalExtraToks=${extraToks.size}\n`);
             }
-            // Also scan Toutiao dedicated channels for active extra verticals (Auto 3189398999, Tech 3189398996, Life/Finance/Health 3189398995/3189398968)!
+            // Also scan Toutiao dedicated channels IN PARALLEL with internal 30s time budget (never discards collected posts!)
             const extraChIds = [];
-            if (activeExtraVerts.has('auto')) extraChIds.push('3189398999');
-            if (activeExtraVerts.has('tech')) extraChIds.push('3189398996');
-            if (activeExtraVerts.has('life_home')) extraChIds.push('3189398995', '3189398968');
-            const chScanPosts = extraChIds.length ? await Promise.race([
+            if (activeExtraVerts.has('auto')) extraChIds.push('3189398999', '3189398996');
+            if (activeExtraVerts.has('tech')) extraChIds.push('3189398999', '3189398996');
+            if (activeExtraVerts.has('life_home')) extraChIds.push('3189398996', '3189398968', '3189398995');
+            const uniqChIds = [...new Set(extraChIds)];
+            const chScanPosts = uniqChIds.length ? await Promise.race([
               page.evaluate(async (chIds) => {
                 const out = [];
-                for (const cid of chIds) {
+                const t0 = Date.now();
+                await Promise.all(chIds.map(async (cid) => {
                   let mb = 0;
-                  for (let p = 0; p < 24; p++) {
+                  for (let p = 0; p < 14 && Date.now() - t0 < 30000; p++) {
                     const ctrl = new AbortController();
-                    const t = setTimeout(() => ctrl.abort(), 7000);
+                    const t = setTimeout(() => ctrl.abort(), 6000);
                     try {
                       const r = await fetch(`https://www.toutiao.com/api/pc/list/feed?channel_id=${cid}&max_behot_time=${mb}&category=pc_profile_channel&aid=24&app_name=toutiao_web`, { credentials: 'include', signal: ctrl.signal });
                       const j = await r.json().catch(() => null);
@@ -2622,10 +2634,10 @@ async function main() {
                     finally { clearTimeout(t); }
                     await new Promise(res => setTimeout(res, 25));
                   }
-                }
+                }));
                 return out;
-              }, extraChIds).catch(() => []),
-              new Promise(res => setTimeout(() => res([]), 60000)),
+              }, uniqChIds).catch(() => []),
+              new Promise(res => setTimeout(() => res([]), 45000)),
             ]) : [];
             fs.writeSync(2, `[HarvestStage] B2. chScanPosts done=${chScanPosts.length}\n`);
             for (const it of chScanPosts) {
@@ -2637,10 +2649,11 @@ async function main() {
               const exPosts = await Promise.race([
                 page.evaluate(async (toks) => {
                   const out = [];
-                  for (let i = 0; i < toks.length; i += 16) {
+                  const t0 = Date.now();
+                  for (let i = 0; i < toks.length && Date.now() - t0 < 38000; i += 16) {
                     await Promise.all(toks.slice(i, i + 16).map(async (token) => {
                       const ctrl = new AbortController();
-                      const t = setTimeout(() => ctrl.abort(), 7000);
+                      const t = setTimeout(() => ctrl.abort(), 6000);
                       try {
                         const r = await fetch(`https://www.toutiao.com/api/pc/list/user/feed?category=pc_profile_article&token=${encodeURIComponent(token)}&max_behot_time=0&aid=24&app_name=toutiao_web`, { credentials: 'include', signal: ctrl.signal });
                         const j = await r.json().catch(() => null);
@@ -2648,11 +2661,11 @@ async function main() {
                       } catch {}
                       finally { clearTimeout(t); }
                     }));
-                    await new Promise(res => setTimeout(res, 40));
+                    await new Promise(res => setTimeout(res, 35));
                   }
                   return out;
                 }, [...extraToks].slice(0, 180)).catch(() => []),
-                new Promise(res => setTimeout(() => res([]), 60000)),
+                new Promise(res => setTimeout(() => res([]), 55000)),
               ]);
               fs.writeSync(2, `[HarvestStage] B2. exPosts done=${exPosts.length}\n`);
               for (const it of exPosts) ingest(it, 'extra_vert_author');
@@ -2822,6 +2835,11 @@ async function main() {
         let rewriteVersions;
         if (item.isSportsFallback) {
           const sp = buildSportsFallbackContent(item, cleanBaseBody, item.topicTag, batchUsedOpeners, batchUsedTitles);
+          if (!sp) {
+            dbgSkippedTitle++;
+            if (!dryRun && fs.existsSync(baseImgDir)) { try { fs.rmSync(baseImgDir, { recursive: true, force: true }); } catch {} }
+            continue;
+          }
           rewriteVersions = sp.rewriteVersions;
         } else if (item.isExtraVerticalHot) {
           const ex = buildExtraVerticalContent(item, cleanBaseBody, item.topicTag, batchUsedOpeners, batchUsedTitles);
@@ -3034,7 +3052,7 @@ async function main() {
       await ctx.close().catch(() => {});
       await browser.close().catch(() => {});
     }
-  }, { timeoutMs: 360000 });
+  }, { timeoutMs: 720000 });
 
   const newArts = harvestResult.createdArticles || [];
   const tier2Arts = harvestResult.tier2CreatedArticles || [];

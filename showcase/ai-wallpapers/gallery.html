@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>自由奔放光影壁纸 · 纯白高清画廊点单器</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-soft: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #0284c7;
+    --accent-soft: #e0f2fe;
+    --gold: #d97706;
+    --gold-bg: #fef3c7;
+    --green: #059669;
+    --danger: #dc2626;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    padding-bottom: 108px;
+    line-height: 1.45;
+  }
+
+  /* Sticky Pure-White Frosted Header */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px 10px;
+  }
+  .top-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    max-width: 1620px; margin: 0 auto;
+  }
+  h1 { font-size: 18px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-badge {
+    font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft);
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .controls {
+    display: flex; align-items: center; gap: 7px;
+    overflow-x: auto; max-width: 100%; padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .controls::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 0 0 auto;
+    background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+    padding: 7px 13px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600;
+    transition: all .15s;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .search-box {
+    flex: 0 0 auto;
+    background: var(--surface-soft); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 999px; font-size: 13px; width: 190px; outline: none;
+    transition: all .15s;
+  }
+  .search-box:focus { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(2, 132, 199, .12); }
+
+  .sub-tabs {
+    max-width: 1620px; margin: 8px auto 0; display: flex; gap: 6px;
+    overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+  }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-btn {
+    flex: 0 0 auto;
+    background: transparent; color: var(--muted); border: 1px solid transparent;
+    padding: 4px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 500;
+  }
+  .sub-btn:hover { color: var(--text); background: var(--surface-soft); }
+  .sub-btn.active { color: var(--accent); background: var(--accent-soft); border-color: rgba(2, 132, 199, .25); font-weight: 700; }
+
+  /* Gallery Main */
+  main { max-width: 1620px; margin: 20px auto; padding: 0 20px; }
+  .section-block { margin-bottom: 34px; }
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .section-head h2 { font-size: 16px; color: var(--text); font-weight: 700; }
+  .section-head span { font-size: 12px; color: var(--muted); }
+
+  .grid { display: grid; gap: 14px; }
+  .grid.landscape { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .grid.portrait  { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .grid.triptych  { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; box-shadow: var(--shadow-sm);
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    display: flex; flex-direction: column; position: relative;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+  .card.selected { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(217, 119, 6, .28), var(--shadow-sm); }
+
+  .thumb-wrap {
+    position: relative; width: 100%; background: #f1f5f9;
+    overflow: hidden; cursor: zoom-in; display: flex; align-items: center; justify-content: center;
+  }
+  .grid.landscape .thumb-wrap { aspect-ratio: 16 / 9; }
+  .grid.portrait  .thumb-wrap { aspect-ratio: 9 / 15; }
+  .grid.triptych  .thumb-wrap { aspect-ratio: 9 / 14; }
+
+  .thumb-wrap img {
+    max-width: 100%; max-height: 100%; width: 100%; height: 100%;
+    object-fit: contain; transition: transform .22s ease; user-select: none;
+  }
+
+  .card-id {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(255, 255, 255, 0.92); color: var(--text);
+    border: 1px solid rgba(15, 23, 42, .1); font-size: 12px; font-weight: 700;
+    padding: 3px 8px; border-radius: 7px; backdrop-filter: blur(6px);
+    box-shadow: 0 2px 6px rgba(0,0,0,.06);
+  }
+  .card-tools {
+    position: absolute; top: 8px; right: 8px; display: flex; gap: 5px;
+  }
+  .mini-btn {
+    background: rgba(255, 255, 255, 0.92); color: var(--text);
+    border: 1px solid rgba(15, 23, 42, .12);
+    width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(6px); box-shadow: 0 2px 6px rgba(0,0,0,.06);
+    transition: all .14s;
+  }
+  .mini-btn:hover { background: var(--text); color: #fff; border-color: var(--text); }
+  .mini-btn.fav.on { background: var(--gold); color: #fff; border-color: var(--gold); }
+
+  .rot-chip {
+    position: absolute; bottom: 8px; right: 8px;
+    background: var(--accent); color: #fff;
+    font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; display: none;
+  }
+  .rot-chip.show { display: inline-block; }
+
+  .card-foot { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; background: #fff; }
+  .card-title { font-size: 13px; color: var(--text); font-weight: 500; line-height: 1.35; }
+  .card-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  /* Pure-White Gallery Fullscreen Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: none; flex-direction: column;
+    transition: background .2s ease;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox.dark-stage { background: rgba(10, 13, 20, 0.97); }
+  .lightbox.dark-stage .lb-bar,
+  .lightbox.dark-stage .lb-hint { background: rgba(17, 22, 34, 0.94); color: #e2e8f0; border-color: #273248; }
+  .lightbox.dark-stage .lb-id { color: #fcd34d; }
+  .lightbox.dark-stage .lb-btn { background: #1e293b; color: #f8fafc; border-color: #334155; }
+  .lightbox.dark-stage .nav-arrow { background: rgba(30, 41, 59, 0.85); color: #fff; border-color: rgba(255,255,255,.18); }
+
+  .lb-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 10px 18px; background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid var(--border); z-index: 10;
+  }
+  .lb-info { display: flex; align-items: center; gap: 10px; font-size: 14px; min-width: 0; }
+  .lb-id { color: var(--accent); font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .lb-desc-txt { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 36vw; }
+  .lightbox.dark-stage .lb-desc-txt { color: #e2e8f0; }
+  .lb-idx { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+  .lb-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .lb-btn {
+    background: var(--surface-soft); color: var(--text); border: 1px solid var(--border-strong);
+    padding: 7px 11px; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 4px; transition: all .14s;
+  }
+  .lb-btn:hover { background: var(--text); color: #fff; border-color: var(--text); }
+  .lb-btn.fav.on { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .lb-btn.close { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
+  .lb-btn.close:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  .lb-stage {
+    flex: 1; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    cursor: grab; user-select: none; touch-action: none;
+  }
+  .lb-stage:active { cursor: grabbing; }
+  .lb-stage img {
+    max-width: 82vw; max-height: 76vh;
+    object-fit: contain;
+    transition: transform .18s ease;
+    box-shadow: var(--shadow-lg);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .lb-stage.dragging img { transition: none; }
+
+  .nav-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 15;
+    width: 54px; height: 84px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.92); color: var(--text);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-md);
+    font-size: 32px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .14s;
+  }
+  .nav-arrow:hover { background: var(--text); color: #fff; border-color: var(--text); transform: translateY(-50%) scale(1.06); }
+  .nav-arrow.prev { left: 16px; }
+  .nav-arrow.next { right: 16px; }
+
+  .lb-hint {
+    text-align: center; padding: 8px 14px; font-size: 12px; color: var(--muted);
+    background: rgba(255, 255, 255, 0.92); border-top: 1px solid var(--border);
+  }
+
+  /* Bottom Pure-White Floating Order Dock */
+  .dock {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 100;
+    background: rgba(255, 255, 255, 0.96); border: 1px solid var(--border-strong);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-radius: 16px; padding: 9px 14px; box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; gap: 10px; max-width: 95vw; flex-wrap: wrap; justify-content: center;
+  }
+  .dock-list { font-size: 13px; font-weight: 700; color: var(--gold); max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dock-btn {
+    background: var(--text); color: #fff; border: none; padding: 7px 13px;
+    border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .dock-btn.green { background: var(--green); }
+  .dock-btn.sec { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border-strong); }
+  .dock-btn:hover { opacity: 0.9; }
+
+  .toast {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 300;
+    background: var(--text); color: #fff; font-weight: 600; font-size: 13px;
+    padding: 8px 18px; border-radius: 999px; display: none; box-shadow: var(--shadow-md);
+  }
+  .toast.show { display: block; }
+
+  /* Mobile Responsive Tuning */
+  @media (max-width: 680px) {
+    header { padding: 10px 12px 8px; }
+    h1 { font-size: 15px; }
+    .pill-badge { display: none; }
+    main { padding: 0 12px; margin: 14px auto; }
+    .grid { gap: 10px; }
+    .grid.landscape { grid-template-columns: 1fr; }
+    .grid.portrait, .grid.triptych { grid-template-columns: repeat(2, 1fr); }
+    .card-title { font-size: 12px; }
+    .search-box { width: 150px; }
+    .lb-bar { padding: 8px 10px; }
+    .lb-desc-txt { display: none; }
+    .lb-btn { padding: 7px 9px; font-size: 12px; }
+    .lb-stage img { max-width: 92vw; max-height: 70vh; }
+    .nav-arrow { width: 40px; height: 64px; font-size: 26px; border-radius: 10px; opacity: 0.88; }
+    .nav-arrow.prev { left: 8px; }
+    .nav-arrow.next { right: 8px; }
+    .lb-hint { font-size: 11px; }
+    .dock { bottom: 10px; padding: 8px 10px; gap: 6px; width: 94vw; }
+    .dock-list { max-width: 82vw; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <h1>🤍 自由奔放光影壁纸 · 高清画廊 <span class="pill-badge">135 张零重复 · 纯白画廊 · 支持手机滑动/旋转/放大</span></h1>
+    <div class="controls">
+      <button class="tab-btn active" data-zone="all">全部 (135)</button>
+      <button class="tab-btn" data-zone="landscape">横屏 (26)</button>
+      <button class="tab-btn" data-zone="portrait">竖屏 (40)</button>
+      <button class="tab-btn" data-zone="triptych">三联 (69)</button>
+      <button class="tab-btn" data-zone="selected" id="btnShowSelected">★ 已选 (0)</button>
+      <input class="search-box" id="searchInput" placeholder="搜编号/关键词 (如 N047)" />
+    </div>
+  </div>
+  <div class="sub-tabs" id="subTabs"></div>
+</header>
+
+<main id="galleryRoot"></main>
+
+<!-- Pure-White Fullscreen Lightbox -->
+<div class="lightbox" id="lightbox">
+  <div class="lb-bar">
+    <div class="lb-info">
+      <span class="lb-id" id="lbId">N047</span>
+      <span class="lb-desc-txt" id="lbDesc">广角电光蓝云空</span>
+      <span class="lb-idx" id="lbIdx">1 / 135</span>
+    </div>
+    <div class="lb-actions">
+      <button class="lb-btn" id="btnRotL" title="左转 90° (Q)">↺ 左转</button>
+      <button class="lb-btn" id="btnRotR" title="右转 90° (E)">↻ 右转</button>
+      <button class="lb-btn" id="btnZoomOut" title="缩小">－</button>
+      <button class="lb-btn" id="btnZoomIn" title="放大">＋</button>
+      <button class="lb-btn" id="btnReset" title="还原 (R)">⟳ 还原</button>
+      <button class="lb-btn" id="btnToggleBg" title="切换白底/黑底看图">🌙 黑底</button>
+      <button class="lb-btn fav" id="btnLbFav">☆ 点单</button>
+      <button class="lb-btn close" id="btnClose" title="关闭 (Esc)">✕</button>
+    </div>
+  </div>
+  <div class="lb-stage" id="lbStage">
+    <button class="nav-arrow prev" id="btnPrev" title="上一张 (←)">‹</button>
+    <img id="lbImg" src="" alt="" />
+    <button class="nav-arrow next" id="btnNext" title="下一张 (→)">›</button>
+  </div>
+  <div class="lb-hint">
+    电脑：<b>← / →</b> 切图 · <b>Q / E</b> 旋转 · <b>滚轮</b> 缩放 · <b>拖拽</b> 平移 ｜ 手机：<b>左右滑屏</b> 切图 · <b>双击</b> 放大/还原
+  </div>
+</div>
+
+<!-- Bottom Pure-White Floating Order Dock -->
+<div class="dock">
+  <span class="dock-list" id="dockList">点图片右上角 ☆ 即可加入点单</span>
+  <button class="dock-btn green" id="btnCopyOrder">📋 复制点单编号</button>
+  <button class="dock-btn sec" id="btnCopyRot">↻ 复制旋转清单</button>
+  <button class="dock-btn sec" id="btnClearOrder">清空</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"items": [{"id": "N047", "desc": "广角电光蓝云空×金色地平树梢", "src": "hd-refs/N047.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1838, "h": 1036}, {"id": "N082", "desc": "辽阔紫蓝海岸长空×成群自由飞鸟", "src": "hd-refs/N082.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1838, "h": 948}, {"id": "N126", "desc": "炽焰橘金云海×漫天自由黑鸟群", "src": "hd-refs/N126.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1838, "h": 1080}, {"id": "N046", "desc": "荧光青绿天空×极简粗黑横枝", "src": "hd-refs/N046.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1080, "h": 695}, {"id": "N009", "desc": "淡蓝清朗云空×粗粝飞白老枝白鸟", "src": "hd-refs/N009.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1080, "h": 695}, {"id": "N107", "desc": "高架极简路灯×电光蓝空一朵橘云", "src": "hd-refs/N107.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1080, "h": 543}, {"id": "N032", "desc": "深钴蓝夜海平线×裂出一道鎏金晚霞", "src": "hd-refs/N032.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1080, "h": 492}, {"id": "N114", "desc": "漫天紫红粉蓝暮色霞光×极暗远山", "src": "hd-refs/N114.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1080, "h": 617}, {"id": "N060", "desc": "车镜疾驰公路×电光蓝金天空与电线", "src": "hd-refs/N060.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 1838, "h": 1024}, {"id": "N018", "desc": "车内后视镜×暴雪雨窗飞白刮擦", "src": "hd-refs/N018.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 1080, "h": 634}, {"id": "N098", "desc": "暗黑公交/火车窗×窗外透亮春日绿野", "src": "hd-refs/N098.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 979, "h": 504}, {"id": "N124", "desc": "暗巷/绿光列车长窗走廊日光", "src": "hd-refs/N124.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 1838, "h": 979}, {"id": "N071", "desc": "暗夜暖金方格落地窗×逆光行影", "src": "hd-refs/N071.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 1838, "h": 939}, {"id": "N003", "desc": "青绿暖金窗格×双影静坐对望", "src": "hd-refs/N003.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 1668, "h": 857}, {"id": "N012", "desc": "极黑墙幕×一方炽亮暖金老树横窗", "src": "hd-refs/N012.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 1080, "h": 696}, {"id": "N049", "desc": "极暗窗框静望×窗外清透蓝海树影", "src": "hd-refs/N049.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 808, "h": 615}, {"id": "N086", "desc": "蓝天白云倒映×透亮绿草地微影", "src": "hd-refs/N086.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03A", "secName": "横屏 · 水镜倒影、绿野草地与蓝星球（16:9 标准宽幅）", "w": 1838, "h": 980}, {"id": "N091", "desc": "地面水洼倒映湛蓝电光天空与电线", "src": "hd-refs/N091.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03A", "secName": "横屏 · 水镜倒影、绿野草地与蓝星球（16:9 标准宽幅）", "w": 1080, "h": 607}, {"id": "N084", "desc": "暗夜荧光电光蓝海浪水波光斑", "src": "hd-refs/N084.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03A", "secName": "横屏 · 水镜倒影、绿野草地与蓝星球（16:9 标准宽幅）", "w": 1080, "h": 596}, {"id": "N028", "desc": "暗黑猫影剪影×凝望发光湛蓝星球", "src": "hd-refs/N028.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03A", "secName": "横屏 · 水镜倒影、绿野草地与蓝星球（16:9 标准宽幅）", "w": 1055, "h": 641}, {"id": "N025", "desc": "纯黑底斜劈一道炽亮破晓鎏金光束", "src": "hd-refs/N025.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03B", "secName": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "w": 1080, "h": 476}, {"id": "N094", "desc": "丝绒纯黑冬夜街头×干笔斜刮漫天飞雪", "src": "hd-refs/N094.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03B", "secName": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "w": 1080, "h": 471}, {"id": "N074", "desc": "极黑暗草前景×绚丽厚涂霓虹烟火盛放", "src": "hd-refs/N074.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03B", "secName": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "w": 1061, "h": 461}, {"id": "N100", "desc": "晶莹荧光湛蓝水波×一朵纯净小白花", "src": "hd-refs/N100.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03B", "secName": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "w": 1060, "h": 446}, {"id": "N108", "desc": "极黑星夜窗框×清冷冰白雪月光球", "src": "hd-refs/N108.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03B", "secName": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "w": 1074, "h": 476}, {"id": "N034", "desc": "炽焰橘金落日地平×逆光奔跑微影", "src": "hd-refs/N034.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03B", "secName": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "w": 1080, "h": 505}, {"id": "N138", "desc": "苍劲黑枝×蓝橘绿撞色飞鸟", "src": "hd-refs/N138.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1762}, {"id": "N004", "desc": "极深蓝夜星点×苍劲黑树枝", "src": "hd-refs/N004.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1671}, {"id": "N008", "desc": "鎏金暖光破云×仰望密枝", "src": "hd-refs/N008.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1665}, {"id": "N010", "desc": "炽焰橘红晚霞×黑枝飞鸟群", "src": "hd-refs/N010.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1666}, {"id": "N026", "desc": "荧光青碧冰蓝×交错黑枝飞白", "src": "hd-refs/N026.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N027", "desc": "绯樱暖粉花雾×粗黑裂纹枝", "src": "hd-refs/N027.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N030", "desc": "暗夜深蓝粉白碎花星尘枝", "src": "hd-refs/N030.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1707}, {"id": "N063", "desc": "满屏透亮嫩绿树冠×碎金日光", "src": "hd-refs/N063.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1737}, {"id": "N064", "desc": "夏日金绿枝叶×透亮日光横梁", "src": "hd-refs/N064.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1523}, {"id": "N083", "desc": "暖橘淡蓝晴空×苍劲黑树干", "src": "hd-refs/N083.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N095", "desc": "暗黑高桥洞×仰望极透电光蓝天暖霞", "src": "hd-refs/N095.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 908, "h": 1782}, {"id": "N035", "desc": "透亮春日嫩绿玻璃窗×发光小白鸟", "src": "hd-refs/N035.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1664}, {"id": "N136", "desc": "暗门缝隙×橘粉蓝星蝶流光与水纹", "src": "hd-refs/N136.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1037, "h": 1668}, {"id": "N013", "desc": "仰望透明雨伞黑伞骨×电光青蓝雨空", "src": "hd-refs/N013.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N062", "desc": "雨滴落入积水×粉蓝光影涟漪与雨丝", "src": "hd-refs/N062.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1664}, {"id": "N001", "desc": "嫩绿光雾秘境×破空发光白影", "src": "hd-refs/N001.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1741}, {"id": "N023", "desc": "暗框发光金粉暖阳繁花竖窗", "src": "hd-refs/N023.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1664}, {"id": "N033", "desc": "极暗树影峡谷缝隙×粉紫暮空拱影", "src": "hd-refs/N033.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1515}, {"id": "N022", "desc": "暗黑车窗×窗外灼目破晓金白强光", "src": "hd-refs/N022.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02B", "secName": "竖屏 · 经典 3:4 画幅专排（车窗 / 蓝林窗 / 紫星火 / 落日）", "w": 1029, "h": 1247}, {"id": "N048", "desc": "暗框垂瀑蓝光×树隙透出冰蓝世界", "src": "hd-refs/N048.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02B", "secName": "竖屏 · 经典 3:4 画幅专排（车窗 / 蓝林窗 / 紫星火 / 落日）", "w": 952, "h": 1292}, {"id": "N123", "desc": "暗夜紫蓝电光架构×璀璨星火绽放", "src": "hd-refs/N123.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02B", "secName": "竖屏 · 经典 3:4 画幅专排（车窗 / 蓝林窗 / 紫星火 / 落日）", "w": 1048, "h": 1351}, {"id": "N002", "desc": "丝绒纯黑城市暗影×烧穿云层熔岩落日", "src": "hd-refs/N002.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02B", "secName": "竖屏 · 经典 3:4 画幅专排（车窗 / 蓝林窗 / 紫星火 / 落日）", "w": 1080, "h": 1398}, {"id": "N137", "desc": "丝绒纯黑×炽亮刮擦金月与枯枝秋千", "src": "hd-refs/N137.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1043, "h": 1589}, {"id": "N020", "desc": "丝绒纯黑粗画布×一弯炽亮厚涂金月", "src": "hd-refs/N020.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1817}, {"id": "N081", "desc": "极黑夜幕切入半轮熔岩炽焰红金巨月", "src": "hd-refs/N081.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 824, "h": 1722}, {"id": "N014", "desc": "极黑星夜粉白巨月×坠落微光孤影飞白", "src": "hd-refs/N014.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1823}, {"id": "N011", "desc": "深蓝星海发光蔚蓝地球×环绕小白鸟", "src": "hd-refs/N011.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1731}, {"id": "N006", "desc": "深蓝星夜圆镜月海×微光小猫剪影", "src": "hd-refs/N006.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1525}, {"id": "N061", "desc": "极深蓝黑星空×极小发光白影独站月岸", "src": "hd-refs/N061.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1025, "h": 1838}, {"id": "N125", "desc": "电光冰蓝星夜×高空绽放璀璨烟火", "src": "hd-refs/N125.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N127", "desc": "极深钴蓝天际×冲天冰白发光流瀑", "src": "hd-refs/N127.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 978, "h": 1838}, {"id": "N019", "desc": "丝绒纯黑夜空×升腾炽金与电光蓝火焰", "src": "hd-refs/N019.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N059", "desc": "纯黑底爆裂溅射炽烈鎏金星尘碎光", "src": "hd-refs/N059.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1817}, {"id": "N069", "desc": "高饱和荧光青碧流光×漫步发光小白猫", "src": "hd-refs/N069.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1781}, {"id": "N007", "desc": "静谧星蓝雪坡×极小发光小白猫回望", "src": "hd-refs/N007.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1665}, {"id": "N050", "desc": "极暗方池内×荧光青碧水面成群小白鱼", "src": "hd-refs/N050.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1749}, {"id": "N058", "desc": "透亮嫩绿草地×厚涂盛开发光小白雏菊", "src": "hd-refs/N058.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N024", "desc": "暗黑键盘上×悬浮发光熔岩金色 CD 光盘", "src": "hd-refs/N024.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1764}, {"id": "N031", "desc": "春日嫩绿草地×阳光笑脸黄袋治愈微物", "src": "hd-refs/N031.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1666}, {"id": "N029", "desc": "暗夜暖金雨窗街景×枯枝飞金点", "src": "hd-refs/N029.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N005", "desc": "破晓金×春日绿×暗夜冰蓝三联", "src": "hd-refs/N005.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1034, "h": 1394}, {"id": "N015", "desc": "樱粉×金光×电光深蓝飞影三联", "src": "hd-refs/N015.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1437}, {"id": "N016", "desc": "暖金×炽橘×蓝夜星河三联", "src": "hd-refs/N016.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1437}, {"id": "N021", "desc": "破晓金×圆镜蓝星×雨窗三联", "src": "hd-refs/N021.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1034, "h": 1395}, {"id": "N038", "desc": "暗夜星云×深蓝飞鸟三联", "src": "hd-refs/N038.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 917, "h": 1410}, {"id": "N044", "desc": "雪白×冰蓝海浪×暗蓝山影三联", "src": "hd-refs/N044.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1415}, {"id": "N056", "desc": "蓝金晚霞×暗窗蓝海×摩天轮三联", "src": "hd-refs/N056.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1554}, {"id": "N066", "desc": "雨窗后视镜×星海×巨月三联", "src": "hd-refs/N066.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1411}, {"id": "N068", "desc": "圆镜星海×雪岸孤影×蓝地球三联", "src": "hd-refs/N068.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1413}, {"id": "N079", "desc": "车内夜行后视镜×蓝紫晚霞三联", "src": "hd-refs/N079.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1437}, {"id": "N080", "desc": "暗窗望海×蓝夜水光三联", "src": "hd-refs/N080.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1400}, {"id": "N088", "desc": "蓝球×暗窗海影×荧光蓝波三联", "src": "hd-refs/N088.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1411}, {"id": "N093", "desc": "蓝海×水洼倒影×荧光蓝浪三联", "src": "hd-refs/N093.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1542}, {"id": "N096", "desc": "冬夜飞雪×冰蓝洞光×暴雪雨窗三联", "src": "hd-refs/N096.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1411}, {"id": "N106", "desc": "蓝林×电光蓝海×荧光青夜三联", "src": "hd-refs/N106.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1664}, {"id": "N111", "desc": "月岸孤影×冰蓝雪月×星夜三联", "src": "hd-refs/N111.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1415}, {"id": "N121", "desc": "雪影×蓝海裂光×发光蓝球三联", "src": "hd-refs/N121.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1635}, {"id": "N130", "desc": "白影蓝空×蓝浪×冰蓝烟火三联", "src": "hd-refs/N130.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1415}, {"id": "N134", "desc": "星岸白影×水波白花×蓝地球三联", "src": "hd-refs/N134.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1567}, {"id": "N057", "desc": "青碧漫游×荧光游鱼×蓝空黑枝三联", "src": "hd-refs/N057.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S02", "secName": "三联竖版 · 荧光青碧 / 漫游溪光 / 蓝空黑枝系", "w": 1080, "h": 1636}, {"id": "N077", "desc": "青碧白猫×深林荧光×蓝空黑枝三联", "src": "hd-refs/N077.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S02", "secName": "三联竖版 · 荧光青碧 / 漫游溪光 / 蓝空黑枝系", "w": 1080, "h": 1635}, {"id": "N110", "desc": "青碧水光×光影溪流×荧光白猫三联", "src": "hd-refs/N110.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S02", "secName": "三联竖版 · 荧光青碧 / 漫游溪光 / 蓝空黑枝系", "w": 1080, "h": 1603}, {"id": "N017", "desc": "嫩绿光蝶×暖金水面×蓝空黑枝三联", "src": "hd-refs/N017.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1437}, {"id": "N045", "desc": "春日绿光×绿窗飞鸟×暖金繁花三联", "src": "hd-refs/N045.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1414}, {"id": "N055", "desc": "草地笑脸×绿荫日光×金树三联", "src": "hd-refs/N055.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1636}, {"id": "N070", "desc": "暖金日光×仰望金绿枝×嫩绿树冠三联", "src": "hd-refs/N070.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1414}, {"id": "N090", "desc": "春绿飞光×透亮绿水×嫩绿树冠三联", "src": "hd-refs/N090.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1412}, {"id": "N102", "desc": "暗色木窗×四季流光×春绿树影三联", "src": "hd-refs/N102.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1034, "h": 1436}, {"id": "N118", "desc": "嫩绿光窗×暗车窗绿野×碎金树荫三联", "src": "hd-refs/N118.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1437}, {"id": "N122", "desc": "嫩绿光影×绿窗车景×阳光草叶三联", "src": "hd-refs/N122.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1413}, {"id": "N129", "desc": "暖黄春林×公交绿窗×日光树影三联", "src": "hd-refs/N129.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1410}, {"id": "N133", "desc": "春光飞鸟×车窗绿野×透亮绿水三联", "src": "hd-refs/N133.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1635}, {"id": "N041", "desc": "破晓密枝×蓝空黑枝×金树白鸟三联", "src": "hd-refs/N041.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1413}, {"id": "N043", "desc": "斜劈金光×炽金云浪×暖金水面三联", "src": "hd-refs/N043.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1413}, {"id": "N052", "desc": "橘金海平×炽亮车窗×熔金火球三联", "src": "hd-refs/N052.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1413}, {"id": "N053", "desc": "圆月金光×斜劈金束×炭黑心光三联", "src": "hd-refs/N053.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1414}, {"id": "N067", "desc": "暖金破晓×发光金光盘×鎏金星尘三联", "src": "hd-refs/N067.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1413}, {"id": "N073", "desc": "暗草夕光×璀璨厚涂烟火三联", "src": "hd-refs/N073.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1436}, {"id": "N075", "desc": "鎏金云浪×暖金方格窗×夕阳海面三联", "src": "hd-refs/N075.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1385}, {"id": "N076", "desc": "晚霞路影×金波倒影×炽金流光三联", "src": "hd-refs/N076.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1412}, {"id": "N078", "desc": "暮色橘猫×绯樱飞雪×夜空烟火三联", "src": "hd-refs/N078.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1386}, {"id": "N087", "desc": "粉绿光影×暖金枯枝×蓝金枝桠三联", "src": "hd-refs/N087.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1411}, {"id": "N097", "desc": "破晓金鸟×温暖白羊群×夜空烟火三联", "src": "hd-refs/N097.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1405}, {"id": "N099", "desc": "暗夜金窗×暖灯街头×破晓微光三联", "src": "hd-refs/N099.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1438}, {"id": "N101", "desc": "暗夜电线×爆发暖金云朵群鸟三联", "src": "hd-refs/N101.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1436}, {"id": "N105", "desc": "金黄老树×暖光窗格×爆裂金星三联", "src": "hd-refs/N105.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1414}, {"id": "N132", "desc": "破晓车窗×暗夜暖羊×璀璨烟火三联", "src": "hd-refs/N132.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1072, "h": 1399}, {"id": "N040", "desc": "炽红落日×燃烧微影×火焰云海三联", "src": "hd-refs/N040.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1414}, {"id": "N089", "desc": "熔岩红月×炽金大猫×晚高峰高架三联", "src": "hd-refs/N089.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1412}, {"id": "N103", "desc": "炽红城市×燃烧火烧云×橘红水光三联", "src": "hd-refs/N103.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1638}, {"id": "N112", "desc": "炽红海面群鸟×熔岩云海×火霞三联", "src": "hd-refs/N112.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1722}, {"id": "N113", "desc": "炽红云鸟×灼金云核×炽霞天际三联", "src": "hd-refs/N113.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1411}, {"id": "N115", "desc": "炽霞城市×车窗熔岩晚霞×火星三联", "src": "hd-refs/N115.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1696}, {"id": "N131", "desc": "炽红群鸟×熔岩光核×火海地平三联", "src": "hd-refs/N131.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1640}, {"id": "N135", "desc": "暖金车窗×燃烧炽焰云×逆光奔跑三联", "src": "hd-refs/N135.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1412}, {"id": "N037", "desc": "炽橘金光×暗夜蓝枝×炫彩撞色三联", "src": "hd-refs/N037.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1415}, {"id": "N039", "desc": "粉紫暮林×暗谷粉光×紫蓝夜空三联", "src": "hd-refs/N039.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1415}, {"id": "N042", "desc": "炽粉爆光×绯樱花雾×暮紫剪影三联", "src": "hd-refs/N042.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1610}, {"id": "N051", "desc": "彩光放射×绚丽虹霞×深蓝流星三联", "src": "hd-refs/N051.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1587}, {"id": "N054", "desc": "暗夜彩流×炫彩放射×撞色星雾三联", "src": "hd-refs/N054.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1412}, {"id": "N065", "desc": "粉紫暮云×暗红光缝×粉紫星尘三联", "src": "hd-refs/N065.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1409}, {"id": "N072", "desc": "绯樱白粉花雾×暗夜飞雪三联", "src": "hd-refs/N072.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1648}, {"id": "N092", "desc": "紫粉山云×海岸飞鸟×紫红暮山三联", "src": "hd-refs/N092.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1399}, {"id": "N104", "desc": "粉金爆光×樱雪飞舞×炫彩花雾三联", "src": "hd-refs/N104.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1635}, {"id": "N109", "desc": "黑枝金空×嫩绿碎光×炫彩流光三联", "src": "hd-refs/N109.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1413}, {"id": "N116", "desc": "暮紫楼影×粉蓝晚霞×星夜云海三联", "src": "hd-refs/N116.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1438}, {"id": "N119", "desc": "游丝流光×蓝星球×黑白金石三联", "src": "hd-refs/N119.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1412}, {"id": "N120", "desc": "紫粉晚霞×星夜孤影×粉紫蓝云三联", "src": "hd-refs/N120.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1552}, {"id": "N128", "desc": "紫夜星火×彩光冲击×霓虹爆裂三联", "src": "hd-refs/N128.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1413}], "sections": [{"zone": "landscape", "zoneLabel": "横屏专区", "code": "L01", "name": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "desc": "全部为横向宽幅构图（原侧躺上传的 N047 / N082 / N126 均已精准旋转扶正），每行等高整齐。", "count": 8}, {"zone": "landscape", "zoneLabel": "横屏专区", "code": "L02", "name": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "desc": "全部为横向宽幅构图（原侧躺上传的 N060 / N071 / N003 / N124 均已精准旋转扶正），沉浸第一人称窥光。", "count": 8}, {"zone": "landscape", "zoneLabel": "横屏专区", "code": "L03A", "name": "横屏 · 水镜倒影、绿野草地与蓝星球（16:9 标准宽幅）", "desc": "4 张同比例 16:9 标准横屏（原侧躺的 N086 已扶正），画面高度完全齐平。", "count": 4}, {"zone": "landscape", "zoneLabel": "横屏专区", "code": "L03B", "name": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "desc": "6 张全部为 `2.14–2.38` 电影超宽幅比例，单独成区展示，绝不与高图混排造成忽大忽小！", "count": 6}, {"zone": "portrait", "zoneLabel": "竖屏专区", "code": "P01", "name": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "desc": "10 张全部为修长竖版构图，野生炭黑枝干切开电光蓝、绯樱、鎏金与嫩绿天空。", "count": 10}, {"zone": "portrait", "zoneLabel": "竖屏专区", "code": "P02A", "name": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "desc": "8 张全部为高挑竖版构图（`1.40–1.96`），高度齐整，最适合手机锁屏呼吸感构图。", "count": 8}, {"zone": "portrait", "zoneLabel": "竖屏专区", "code": "P02B", "name": "竖屏 · 经典 3:4 画幅专排（车窗 / 蓝林窗 / 紫星火 / 落日）", "desc": "4 张同为 `1.21–1.36` 经典 3:4 竖版，单独成排保证每一行齐平不跳高！", "count": 4}, {"zone": "portrait", "zoneLabel": "竖屏专区", "code": "P03", "name": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "desc": "11 张全部为丝绒纯黑强光撞击竖版构图，高度齐平、暗黑高级感拉满。", "count": 11}, {"zone": "portrait", "zoneLabel": "竖屏专区", "code": "P04", "name": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "desc": "7 张同比例修长竖版，发光白猫、游鱼、白雏菊与日常微光器物。", "count": 7}, {"zone": "triptych", "zoneLabel": "三联专区", "code": "S01", "name": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "desc": "高冷清透的电光钴蓝、冰川青白与暗夜飞雪三联情绪组合，每行 4 列统一等高。", "count": 19}, {"zone": "triptych", "zoneLabel": "三联专区", "code": "S02", "name": "三联竖版 · 荧光青碧 / 漫游溪光 / 蓝空黑枝系", "desc": "《我热爱漫游》同款高饱和翡翠青碧与蓝空黑枝自在三联。", "count": 3}, {"zone": "triptych", "zoneLabel": "三联专区", "code": "S03", "name": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "desc": "生机勃勃的透亮嫩绿、绿窗飞鸟与夏日树荫日光三联，治愈力拉满。", "count": 10}, {"zone": "triptych", "zoneLabel": "三联专区", "code": "S04", "name": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "desc": "丝绒纯黑与温暖鎏金、木窗烛光、秋叶和盛放烟火的治愈希望三联。", "count": 15}, {"zone": "triptych", "zoneLabel": "三联专区", "code": "S05", "name": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "desc": "高燃炽烈红橘烧穿长空、晚高峰高架落日与熔岩红月三联，视觉冲击力天花板。", "count": 8}, {"zone": "triptych", "zoneLabel": "三联专区", "code": "S06", "name": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "desc": "浪漫绯樱飞雪、梦幻紫粉暮色与高饱和炫彩爆发三联。", "count": 14}]};
+
+const state = {
+  zone: "all",
+  sec: "all",
+  query: "",
+  rotations: JSON.parse(localStorage.getItem("agi_wallpaper_rotations") || "{}"),
+  selected: new Set(JSON.parse(localStorage.getItem("agi_wallpaper_selected") || "[]")),
+  visibleList: [],
+  lbIndex: -1,
+  zoom: 1,
+  panX: 0,
+  panY: 0,
+  darkStage: false,
+};
+
+function saveState() {
+  localStorage.setItem("agi_wallpaper_rotations", JSON.stringify(state.rotations));
+  localStorage.setItem("agi_wallpaper_selected", JSON.stringify([...state.selected]));
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function getRot(id) { return ((state.rotations[id] || 0) % 360 + 360) % 360; }
+
+function rotateItem(id, delta) {
+  const next = (getRot(id) + delta + 360) % 360;
+  if (next === 0) delete state.rotations[id];
+  else state.rotations[id] = next;
+  saveState();
+  const img = document.querySelector(`img[data-id="${id}"]`);
+  if (img) img.style.transform = `rotate(${next}deg)`;
+  const chip = document.querySelector(`.rot-chip[data-id="${id}"]`);
+  if (chip) {
+    chip.textContent = `${next}°`;
+    chip.classList.toggle("show", next !== 0);
+  }
+  if (state.lbIndex >= 0 && state.visibleList[state.lbIndex]?.id === id) {
+    applyLbTransform();
+  }
+}
+
+function toggleSelect(id) {
+  if (state.selected.has(id)) state.selected.delete(id);
+  else state.selected.add(id);
+  saveState();
+  updateDock();
+  const card = document.querySelector(`.card[data-id="${id}"]`);
+  if (card) card.classList.toggle("selected", state.selected.has(id));
+  const btn = document.querySelector(`.mini-btn.fav[data-id="${id}"]`);
+  if (btn) {
+    btn.classList.toggle("on", state.selected.has(id));
+    btn.textContent = state.selected.has(id) ? "★" : "☆";
+  }
+  if (state.lbIndex >= 0 && state.visibleList[state.lbIndex]?.id === id) {
+    updateLbFavBtn();
+  }
+}
+
+function updateDock() {
+  const arr = [...state.selected];
+  document.getElementById("btnShowSelected").textContent = `★ 已选 (${arr.length})`;
+  document.getElementById("dockList").textContent = arr.length
+    ? `已选 ${arr.length} 张：${arr.join("、")}`
+    : "点图片右上角 ☆ 即可加入点单";
+}
+
+function renderSubTabs() {
+  const box = document.getElementById("subTabs");
+  box.innerHTML = "";
+  const secs = state.zone === "all" || state.zone === "selected"
+    ? DATA.sections
+    : DATA.sections.filter(s => s.zone === state.zone);
+
+  const allBtn = document.createElement("button");
+  allBtn.className = "sub-btn" + (state.sec === "all" ? " active" : "");
+  allBtn.textContent = "全部分组";
+  allBtn.onclick = () => { state.sec = "all"; renderSubTabs(); renderGallery(); };
+  box.appendChild(allBtn);
+
+  secs.forEach(s => {
+    const b = document.createElement("button");
+    b.className = "sub-btn" + (state.sec === s.code ? " active" : "");
+    b.textContent = `${s.code} (${s.count})`;
+    b.onclick = () => { state.sec = s.code; renderSubTabs(); renderGallery(); };
+    box.appendChild(b);
+  });
+}
+
+function renderGallery() {
+  const root = document.getElementById("galleryRoot");
+  root.innerHTML = "";
+  const q = state.query.trim().toLowerCase();
+
+  const filtered = DATA.items.filter(it => {
+    if (state.zone === "selected" && !state.selected.has(it.id)) return false;
+    if (state.zone !== "all" && state.zone !== "selected" && it.zone !== state.zone) return false;
+    if (state.sec !== "all" && it.secCode !== state.sec) return false;
+    if (q && !(it.id.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || it.secCode.toLowerCase().includes(q) || it.secName.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  state.visibleList = filtered;
+
+  if (!filtered.length) {
+    root.innerHTML = `<div style="text-align:center;padding:80px 20px;color:#64748b;font-size:15px;">当前筛选下暂无图片</div>`;
+    return;
+  }
+
+  const groups = new Map();
+  filtered.forEach((it, flatIdx) => {
+    if (!groups.has(it.secCode)) groups.set(it.secCode, { meta: DATA.sections.find(s => s.code === it.secCode), list: [] });
+    groups.get(it.secCode).list.push({ it, flatIdx });
+  });
+
+  for (const [, grp] of groups.entries()) {
+    const block = document.createElement("section");
+    block.className = "section-block";
+    block.innerHTML = `
+      <div class="section-head">
+        <h2>${grp.meta.code} · ${grp.meta.name}（${grp.list.length} 张）</h2>
+        <span>${grp.meta.desc}</span>
+      </div>
+    `;
+    const grid = document.createElement("div");
+    grid.className = `grid ${grp.meta.zone}`;
+
+    grp.list.forEach(({ it, flatIdx }) => {
+      const rot = getRot(it.id);
+      const isSel = state.selected.has(it.id);
+      const card = document.createElement("div");
+      card.className = "card" + (isSel ? " selected" : "");
+      card.dataset.id = it.id;
+      card.innerHTML = `
+        <div class="thumb-wrap">
+          <img src="${it.src}" alt="${it.id}" loading="lazy" data-id="${it.id}" style="transform:rotate(${rot}deg)" />
+          <span class="card-id">${it.id}</span>
+          <span class="rot-chip ${rot ? 'show' : ''}" data-id="${it.id}">${rot}°</span>
+          <div class="card-tools">
+            <button class="mini-btn" title="左转 90°" data-act="rotL">↺</button>
+            <button class="mini-btn" title="右转 90°" data-act="rotR">↻</button>
+            <button class="mini-btn fav ${isSel ? 'on' : ''}" data-id="${it.id}" title="加入点单" data-act="fav">${isSel ? '★' : '☆'}</button>
+          </div>
+        </div>
+        <div class="card-foot">
+          <div class="card-title">${it.desc}</div>
+          <div class="card-meta"><span>${it.secCode} · ${it.zoneLabel}</span><span>${it.w}×${it.h}</span></div>
+        </div>
+      `;
+      card.querySelector(".thumb-wrap").addEventListener("click", (e) => {
+        const actBtn = e.target.closest("button[data-act]");
+        if (actBtn) {
+          e.stopPropagation();
+          const act = actBtn.dataset.act;
+          if (act === "rotL") rotateItem(it.id, -90);
+          else if (act === "rotR") rotateItem(it.id, 90);
+          else if (act === "fav") toggleSelect(it.id);
+          return;
+        }
+        openLightbox(flatIdx);
+      });
+      grid.appendChild(card);
+    });
+
+    block.appendChild(grid);
+    root.appendChild(block);
+  }
+}
+
+// Lightbox logic
+const lb = document.getElementById("lightbox");
+const lbImg = document.getElementById("lbImg");
+const lbStage = document.getElementById("lbStage");
+
+function openLightbox(idx) {
+  state.lbIndex = idx;
+  state.zoom = 1; state.panX = 0; state.panY = 0;
+  lb.classList.add("open");
+  document.body.style.overflow = "hidden";
+  renderLbCurrent();
+}
+
+function closeLightbox() {
+  lb.classList.remove("open");
+  document.body.style.overflow = "";
+  state.lbIndex = -1;
+}
+
+function stepLb(delta) {
+  if (!state.visibleList.length) return;
+  state.lbIndex = (state.lbIndex + delta + state.visibleList.length) % state.visibleList.length;
+  state.zoom = 1; state.panX = 0; state.panY = 0;
+  renderLbCurrent();
+}
+
+function renderLbCurrent() {
+  const it = state.visibleList[state.lbIndex];
+  if (!it) return;
+  lbImg.src = it.src;
+  document.getElementById("lbId").textContent = `${it.id} · ${it.secCode}`;
+  document.getElementById("lbDesc").textContent = `${it.desc} (${it.w}×${it.h})`;
+  document.getElementById("lbIdx").textContent = `${state.lbIndex + 1} / ${state.visibleList.length}`;
+  updateLbFavBtn();
+  applyLbTransform();
+}
+
+function updateLbFavBtn() {
+  const it = state.visibleList[state.lbIndex];
+  if (!it) return;
+  const on = state.selected.has(it.id);
+  const b = document.getElementById("btnLbFav");
+  b.classList.toggle("on", on);
+  b.textContent = on ? "★ 已选" : "☆ 点单";
+}
+
+function applyLbTransform() {
+  const it = state.visibleList[state.lbIndex];
+  if (!it) return;
+  const rot = getRot(it.id);
+  lbImg.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom}) rotate(${rot}deg)`;
+}
+
+document.getElementById("btnPrev").onclick = (e) => { e.stopPropagation(); stepLb(-1); };
+document.getElementById("btnNext").onclick = (e) => { e.stopPropagation(); stepLb(1); };
+document.getElementById("btnClose").onclick = closeLightbox;
+document.getElementById("btnRotL").onclick = () => { const it = state.visibleList[state.lbIndex]; if (it) rotateItem(it.id, -90); };
+document.getElementById("btnRotR").onclick = () => { const it = state.visibleList[state.lbIndex]; if (it) rotateItem(it.id, 90); };
+document.getElementById("btnZoomIn").onclick = () => { state.zoom = Math.min(5, +(state.zoom * 1.25).toFixed(2)); applyLbTransform(); };
+document.getElementById("btnZoomOut").onclick = () => { state.zoom = Math.max(0.5, +(state.zoom / 1.25).toFixed(2)); applyLbTransform(); };
+document.getElementById("btnReset").onclick = () => {
+  const it = state.visibleList[state.lbIndex];
+  if (it) { delete state.rotations[it.id]; saveState(); rotateItem(it.id, 0); }
+  state.zoom = 1; state.panX = 0; state.panY = 0;
+  applyLbTransform();
+};
+document.getElementById("btnToggleBg").onclick = () => {
+  state.darkStage = !state.darkStage;
+  lb.classList.toggle("dark-stage", state.darkStage);
+  document.getElementById("btnToggleBg").textContent = state.darkStage ? "☀️ 白底" : "🌙 黑底";
+};
+document.getElementById("btnLbFav").onclick = () => {
+  const it = state.visibleList[state.lbIndex];
+  if (it) toggleSelect(it.id);
+};
+
+// Wheel zoom (desktop)
+lbStage.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+  state.zoom = Math.max(0.5, Math.min(6, +(state.zoom * factor).toFixed(3)));
+  applyLbTransform();
+}, { passive: false });
+
+// Mouse drag pan (desktop)
+let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+lbStage.addEventListener("mousedown", (e) => {
+  if (e.target.closest("button")) return;
+  dragging = true; sx = e.clientX; sy = e.clientY; ox = state.panX; oy = state.panY;
+  lbStage.classList.add("dragging");
+});
+window.addEventListener("mousemove", (e) => {
+  if (!dragging) return;
+  state.panX = ox + (e.clientX - sx);
+  state.panY = oy + (e.clientY - sy);
+  applyLbTransform();
+});
+window.addEventListener("mouseup", () => { dragging = false; lbStage.classList.remove("dragging"); });
+
+// Mobile Touch Swipe (left/right prev/next), Drag Pan when zoomed, & Double-Tap Zoom!
+let tsX = 0, tsY = 0, tsOx = 0, tsOy = 0, lastTap = 0, touchMoved = false;
+lbStage.addEventListener("touchstart", (e) => {
+  if (e.target.closest("button")) return;
+  if (e.touches.length === 1) {
+    tsX = e.touches[0].clientX;
+    tsY = e.touches[0].clientY;
+    tsOx = state.panX;
+    tsOy = state.panY;
+    touchMoved = false;
+    lbStage.classList.add("dragging");
+  }
+}, { passive: true });
+
+lbStage.addEventListener("touchmove", (e) => {
+  if (e.target.closest("button")) return;
+  if (e.touches.length === 1) {
+    const dx = e.touches[0].clientX - tsX;
+    const dy = e.touches[0].clientY - tsY;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) touchMoved = true;
+    if (state.zoom > 1.05) {
+      state.panX = tsOx + dx;
+      state.panY = tsOy + dy;
+      applyLbTransform();
+    }
+  }
+}, { passive: true });
+
+lbStage.addEventListener("touchend", (e) => {
+  if (e.target.closest("button")) return;
+  lbStage.classList.remove("dragging");
+  const ct = e.changedTouches[0];
+  if (!ct) return;
+  const dx = ct.clientX - tsX;
+  const dy = ct.clientY - tsY;
+
+  if (state.zoom <= 1.05 && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    stepLb(dx < 0 ? 1 : -1);
+    return;
+  }
+  if (!touchMoved) {
+    const now = Date.now();
+    if (now - lastTap < 300) {
+      state.zoom = state.zoom > 1.2 ? 1 : 2.2;
+      state.panX = 0; state.panY = 0;
+      applyLbTransform();
+      lastTap = 0;
+    } else {
+      lastTap = now;
+    }
+  }
+}, { passive: true });
+
+// Keyboard shortcuts
+window.addEventListener("keydown", (e) => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); stepLb(-1); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); stepLb(1); }
+  else if (e.key === "Escape") { e.preventDefault(); closeLightbox(); }
+  else if (e.key.toLowerCase() === "q") { const it = state.visibleList[state.lbIndex]; if (it) rotateItem(it.id, -90); }
+  else if (e.key.toLowerCase() === "e") { const it = state.visibleList[state.lbIndex]; if (it) rotateItem(it.id, 90); }
+  else if (e.key.toLowerCase() === "r") { document.getElementById("btnReset").click(); }
+  else if (e.key === " ") { e.preventDefault(); document.getElementById("btnLbFav").click(); }
+  else if (e.key === "+" || e.key === "=") { document.getElementById("btnZoomIn").click(); }
+  else if (e.key === "-") { document.getElementById("btnZoomOut").click(); }
+});
+
+// Top zone tabs & search
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.zone = btn.dataset.zone;
+    state.sec = "all";
+    renderSubTabs();
+    renderGallery();
+  };
+});
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  state.query = e.target.value;
+  renderGallery();
+});
+
+// Dock buttons
+document.getElementById("btnCopyOrder").onclick = async () => {
+  const arr = [...state.selected];
+  if (!arr.length) return showToast("请先点击图片右上角 ☆ 加入点单");
+  const txt = `参考高清图：${arr.join("、")}（请再补上色板B / 质感C / 亮区F / 规格E）`;
+  try { await navigator.clipboard.writeText(txt); showToast("已复制点单编号，直接粘贴发给我即可！"); }
+  catch { prompt("请复制下方点单编号：", txt); }
+};
+document.getElementById("btnCopyRot").onclick = async () => {
+  const entries = Object.entries(state.rotations).filter(([, v]) => v % 360 !== 0);
+  if (!entries.length) return showToast("当前还没有旋转任何图片");
+  const txt = "请帮我永久旋转保存以下图片：" + entries.map(([k, v]) => `${k}(${v}°)`).join("、");
+  try { await navigator.clipboard.writeText(txt); showToast("已复制旋转清单，发给我即可永久保存！"); }
+  catch { prompt("请复制下方旋转清单：", txt); }
+};
+document.getElementById("btnClearOrder").onclick = () => {
+  state.selected.clear(); saveState(); updateDock(); renderGallery();
+  showToast("已清空点单勾选");
+};
+
+updateDock();
+renderSubTabs();
+renderGallery();
+</script>
+</body>
+</html>

@@ -99,6 +99,7 @@
   .grid.landscape { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   .grid.portrait  { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
   .grid.triptych  { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .grid.mixed     { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 
   .card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
@@ -116,6 +117,11 @@
   .grid.landscape .thumb-wrap { aspect-ratio: 16 / 9; }
   .grid.portrait  .thumb-wrap { aspect-ratio: 9 / 15; }
   .grid.triptych  .thumb-wrap { aspect-ratio: 9 / 14; }
+  .grid.mixed     .thumb-wrap { aspect-ratio: 4 / 3; }
+  .angle-pill {
+    display: inline-block; background: var(--accent-soft); color: var(--accent);
+    font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 4px;
+  }
 
   .thumb-wrap img {
     max-width: 100%; max-height: 100%; width: 100%; height: 100%;
@@ -259,7 +265,7 @@
     .pill-badge { display: none; }
     main { padding: 0 12px; margin: 14px auto; }
     .grid { gap: 10px; }
-    .grid.landscape { grid-template-columns: 1fr; }
+    .grid.landscape, .grid.mixed { grid-template-columns: 1fr; }
     .grid.portrait, .grid.triptych { grid-template-columns: repeat(2, 1fr); }
     .card-title { font-size: 12px; }
     .search-box { width: 150px; }
@@ -283,6 +289,7 @@
     <h1>🤍 自由奔放光影壁纸 · 高清画廊 <span class="pill-badge">135 张零重复 · 纯白画廊 · 支持手机滑动/旋转/放大</span></h1>
     <div class="controls">
       <button class="tab-btn active" data-zone="all">全部 (135)</button>
+      <button class="tab-btn" data-zone="angles">📷 摄影视角 (32)</button>
       <button class="tab-btn" data-zone="landscape">横屏 (26)</button>
       <button class="tab-btn" data-zone="portrait">竖屏 (40)</button>
       <button class="tab-btn" data-zone="triptych">三联 (69)</button>
@@ -335,6 +342,20 @@
 
 <script>
 const DATA = {"items": [{"id": "N047", "desc": "广角电光蓝云空×金色地平树梢", "src": "hd-refs/N047.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1838, "h": 1036}, {"id": "N082", "desc": "辽阔紫蓝海岸长空×成群自由飞鸟", "src": "hd-refs/N082.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1838, "h": 948}, {"id": "N126", "desc": "炽焰橘金云海×漫天自由黑鸟群", "src": "hd-refs/N126.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1838, "h": 1080}, {"id": "N046", "desc": "荧光青绿天空×极简粗黑横枝", "src": "hd-refs/N046.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1080, "h": 695}, {"id": "N009", "desc": "淡蓝清朗云空×粗粝飞白老枝白鸟", "src": "hd-refs/N009.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1080, "h": 695}, {"id": "N107", "desc": "高架极简路灯×电光蓝空一朵橘云", "src": "hd-refs/N107.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1080, "h": 543}, {"id": "N032", "desc": "深钴蓝夜海平线×裂出一道鎏金晚霞", "src": "hd-refs/N032.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1080, "h": 492}, {"id": "N114", "desc": "漫天紫红粉蓝暮色霞光×极暗远山", "src": "hd-refs/N114.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L01", "secName": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "w": 1080, "h": 617}, {"id": "N060", "desc": "车镜疾驰公路×电光蓝金天空与电线", "src": "hd-refs/N060.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 1838, "h": 1024}, {"id": "N018", "desc": "车内后视镜×暴雪雨窗飞白刮擦", "src": "hd-refs/N018.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 1080, "h": 634}, {"id": "N098", "desc": "暗黑公交/火车窗×窗外透亮春日绿野", "src": "hd-refs/N098.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 979, "h": 504}, {"id": "N124", "desc": "暗巷/绿光列车长窗走廊日光", "src": "hd-refs/N124.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 1838, "h": 979}, {"id": "N071", "desc": "暗夜暖金方格落地窗×逆光行影", "src": "hd-refs/N071.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 1838, "h": 939}, {"id": "N003", "desc": "青绿暖金窗格×双影静坐对望", "src": "hd-refs/N003.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 1668, "h": 857}, {"id": "N012", "desc": "极黑墙幕×一方炽亮暖金老树横窗", "src": "hd-refs/N012.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 1080, "h": 696}, {"id": "N049", "desc": "极暗窗框静望×窗外清透蓝海树影", "src": "hd-refs/N049.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L02", "secName": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "w": 808, "h": 615}, {"id": "N086", "desc": "蓝天白云倒映×透亮绿草地微影", "src": "hd-refs/N086.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03A", "secName": "横屏 · 水镜倒影、绿野草地与蓝星球（16:9 标准宽幅）", "w": 1838, "h": 980}, {"id": "N091", "desc": "地面水洼倒映湛蓝电光天空与电线", "src": "hd-refs/N091.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03A", "secName": "横屏 · 水镜倒影、绿野草地与蓝星球（16:9 标准宽幅）", "w": 1080, "h": 607}, {"id": "N084", "desc": "暗夜荧光电光蓝海浪水波光斑", "src": "hd-refs/N084.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03A", "secName": "横屏 · 水镜倒影、绿野草地与蓝星球（16:9 标准宽幅）", "w": 1080, "h": 596}, {"id": "N028", "desc": "暗黑猫影剪影×凝望发光湛蓝星球", "src": "hd-refs/N028.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03A", "secName": "横屏 · 水镜倒影、绿野草地与蓝星球（16:9 标准宽幅）", "w": 1055, "h": 641}, {"id": "N025", "desc": "纯黑底斜劈一道炽亮破晓鎏金光束", "src": "hd-refs/N025.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03B", "secName": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "w": 1080, "h": 476}, {"id": "N094", "desc": "丝绒纯黑冬夜街头×干笔斜刮漫天飞雪", "src": "hd-refs/N094.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03B", "secName": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "w": 1080, "h": 471}, {"id": "N074", "desc": "极黑暗草前景×绚丽厚涂霓虹烟火盛放", "src": "hd-refs/N074.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03B", "secName": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "w": 1061, "h": 461}, {"id": "N100", "desc": "晶莹荧光湛蓝水波×一朵纯净小白花", "src": "hd-refs/N100.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03B", "secName": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "w": 1060, "h": 446}, {"id": "N108", "desc": "极黑星夜窗框×清冷冰白雪月光球", "src": "hd-refs/N108.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03B", "secName": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "w": 1074, "h": 476}, {"id": "N034", "desc": "炽焰橘金落日地平×逆光奔跑微影", "src": "hd-refs/N034.jpg", "zone": "landscape", "zoneLabel": "横屏专区", "secCode": "L03B", "secName": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "w": 1080, "h": 505}, {"id": "N138", "desc": "苍劲黑枝×蓝橘绿撞色飞鸟", "src": "hd-refs/N138.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1762}, {"id": "N004", "desc": "极深蓝夜星点×苍劲黑树枝", "src": "hd-refs/N004.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1671}, {"id": "N008", "desc": "鎏金暖光破云×仰望密枝", "src": "hd-refs/N008.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1665}, {"id": "N010", "desc": "炽焰橘红晚霞×黑枝飞鸟群", "src": "hd-refs/N010.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1666}, {"id": "N026", "desc": "荧光青碧冰蓝×交错黑枝飞白", "src": "hd-refs/N026.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N027", "desc": "绯樱暖粉花雾×粗黑裂纹枝", "src": "hd-refs/N027.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N030", "desc": "暗夜深蓝粉白碎花星尘枝", "src": "hd-refs/N030.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1707}, {"id": "N063", "desc": "满屏透亮嫩绿树冠×碎金日光", "src": "hd-refs/N063.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1737}, {"id": "N064", "desc": "夏日金绿枝叶×透亮日光横梁", "src": "hd-refs/N064.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1523}, {"id": "N083", "desc": "暖橘淡蓝晴空×苍劲黑树干", "src": "hd-refs/N083.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P01", "secName": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N095", "desc": "暗黑高桥洞×仰望极透电光蓝天暖霞", "src": "hd-refs/N095.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 908, "h": 1782}, {"id": "N035", "desc": "透亮春日嫩绿玻璃窗×发光小白鸟", "src": "hd-refs/N035.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1664}, {"id": "N136", "desc": "暗门缝隙×橘粉蓝星蝶流光与水纹", "src": "hd-refs/N136.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1037, "h": 1668}, {"id": "N013", "desc": "仰望透明雨伞黑伞骨×电光青蓝雨空", "src": "hd-refs/N013.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N062", "desc": "雨滴落入积水×粉蓝光影涟漪与雨丝", "src": "hd-refs/N062.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1664}, {"id": "N001", "desc": "嫩绿光雾秘境×破空发光白影", "src": "hd-refs/N001.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1741}, {"id": "N023", "desc": "暗框发光金粉暖阳繁花竖窗", "src": "hd-refs/N023.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1664}, {"id": "N033", "desc": "极暗树影峡谷缝隙×粉紫暮空拱影", "src": "hd-refs/N033.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02A", "secName": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1515}, {"id": "N022", "desc": "暗黑车窗×窗外灼目破晓金白强光", "src": "hd-refs/N022.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02B", "secName": "竖屏 · 经典 3:4 画幅专排（车窗 / 蓝林窗 / 紫星火 / 落日）", "w": 1029, "h": 1247}, {"id": "N048", "desc": "暗框垂瀑蓝光×树隙透出冰蓝世界", "src": "hd-refs/N048.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02B", "secName": "竖屏 · 经典 3:4 画幅专排（车窗 / 蓝林窗 / 紫星火 / 落日）", "w": 952, "h": 1292}, {"id": "N123", "desc": "暗夜紫蓝电光架构×璀璨星火绽放", "src": "hd-refs/N123.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02B", "secName": "竖屏 · 经典 3:4 画幅专排（车窗 / 蓝林窗 / 紫星火 / 落日）", "w": 1048, "h": 1351}, {"id": "N002", "desc": "丝绒纯黑城市暗影×烧穿云层熔岩落日", "src": "hd-refs/N002.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P02B", "secName": "竖屏 · 经典 3:4 画幅专排（车窗 / 蓝林窗 / 紫星火 / 落日）", "w": 1080, "h": 1398}, {"id": "N137", "desc": "丝绒纯黑×炽亮刮擦金月与枯枝秋千", "src": "hd-refs/N137.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1043, "h": 1589}, {"id": "N020", "desc": "丝绒纯黑粗画布×一弯炽亮厚涂金月", "src": "hd-refs/N020.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1817}, {"id": "N081", "desc": "极黑夜幕切入半轮熔岩炽焰红金巨月", "src": "hd-refs/N081.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 824, "h": 1722}, {"id": "N014", "desc": "极黑星夜粉白巨月×坠落微光孤影飞白", "src": "hd-refs/N014.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1823}, {"id": "N011", "desc": "深蓝星海发光蔚蓝地球×环绕小白鸟", "src": "hd-refs/N011.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1731}, {"id": "N006", "desc": "深蓝星夜圆镜月海×微光小猫剪影", "src": "hd-refs/N006.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1525}, {"id": "N061", "desc": "极深蓝黑星空×极小发光白影独站月岸", "src": "hd-refs/N061.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1025, "h": 1838}, {"id": "N125", "desc": "电光冰蓝星夜×高空绽放璀璨烟火", "src": "hd-refs/N125.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N127", "desc": "极深钴蓝天际×冲天冰白发光流瀑", "src": "hd-refs/N127.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 978, "h": 1838}, {"id": "N019", "desc": "丝绒纯黑夜空×升腾炽金与电光蓝火焰", "src": "hd-refs/N019.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N059", "desc": "纯黑底爆裂溅射炽烈鎏金星尘碎光", "src": "hd-refs/N059.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P03", "secName": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1817}, {"id": "N069", "desc": "高饱和荧光青碧流光×漫步发光小白猫", "src": "hd-refs/N069.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1781}, {"id": "N007", "desc": "静谧星蓝雪坡×极小发光小白猫回望", "src": "hd-refs/N007.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1665}, {"id": "N050", "desc": "极暗方池内×荧光青碧水面成群小白鱼", "src": "hd-refs/N050.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1749}, {"id": "N058", "desc": "透亮嫩绿草地×厚涂盛开发光小白雏菊", "src": "hd-refs/N058.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N024", "desc": "暗黑键盘上×悬浮发光熔岩金色 CD 光盘", "src": "hd-refs/N024.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1764}, {"id": "N031", "desc": "春日嫩绿草地×阳光笑脸黄袋治愈微物", "src": "hd-refs/N031.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1666}, {"id": "N029", "desc": "暗夜暖金雨窗街景×枯枝飞金点", "src": "hd-refs/N029.jpg", "zone": "portrait", "zoneLabel": "竖屏专区", "secCode": "P04", "secName": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "w": 1080, "h": 1838}, {"id": "N005", "desc": "破晓金×春日绿×暗夜冰蓝三联", "src": "hd-refs/N005.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1034, "h": 1394}, {"id": "N015", "desc": "樱粉×金光×电光深蓝飞影三联", "src": "hd-refs/N015.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1437}, {"id": "N016", "desc": "暖金×炽橘×蓝夜星河三联", "src": "hd-refs/N016.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1437}, {"id": "N021", "desc": "破晓金×圆镜蓝星×雨窗三联", "src": "hd-refs/N021.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1034, "h": 1395}, {"id": "N038", "desc": "暗夜星云×深蓝飞鸟三联", "src": "hd-refs/N038.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 917, "h": 1410}, {"id": "N044", "desc": "雪白×冰蓝海浪×暗蓝山影三联", "src": "hd-refs/N044.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1415}, {"id": "N056", "desc": "蓝金晚霞×暗窗蓝海×摩天轮三联", "src": "hd-refs/N056.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1554}, {"id": "N066", "desc": "雨窗后视镜×星海×巨月三联", "src": "hd-refs/N066.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1411}, {"id": "N068", "desc": "圆镜星海×雪岸孤影×蓝地球三联", "src": "hd-refs/N068.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1413}, {"id": "N079", "desc": "车内夜行后视镜×蓝紫晚霞三联", "src": "hd-refs/N079.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1437}, {"id": "N080", "desc": "暗窗望海×蓝夜水光三联", "src": "hd-refs/N080.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1400}, {"id": "N088", "desc": "蓝球×暗窗海影×荧光蓝波三联", "src": "hd-refs/N088.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1411}, {"id": "N093", "desc": "蓝海×水洼倒影×荧光蓝浪三联", "src": "hd-refs/N093.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1542}, {"id": "N096", "desc": "冬夜飞雪×冰蓝洞光×暴雪雨窗三联", "src": "hd-refs/N096.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1411}, {"id": "N106", "desc": "蓝林×电光蓝海×荧光青夜三联", "src": "hd-refs/N106.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1664}, {"id": "N111", "desc": "月岸孤影×冰蓝雪月×星夜三联", "src": "hd-refs/N111.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1415}, {"id": "N121", "desc": "雪影×蓝海裂光×发光蓝球三联", "src": "hd-refs/N121.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1635}, {"id": "N130", "desc": "白影蓝空×蓝浪×冰蓝烟火三联", "src": "hd-refs/N130.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1415}, {"id": "N134", "desc": "星岸白影×水波白花×蓝地球三联", "src": "hd-refs/N134.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S01", "secName": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "w": 1080, "h": 1567}, {"id": "N057", "desc": "青碧漫游×荧光游鱼×蓝空黑枝三联", "src": "hd-refs/N057.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S02", "secName": "三联竖版 · 荧光青碧 / 漫游溪光 / 蓝空黑枝系", "w": 1080, "h": 1636}, {"id": "N077", "desc": "青碧白猫×深林荧光×蓝空黑枝三联", "src": "hd-refs/N077.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S02", "secName": "三联竖版 · 荧光青碧 / 漫游溪光 / 蓝空黑枝系", "w": 1080, "h": 1635}, {"id": "N110", "desc": "青碧水光×光影溪流×荧光白猫三联", "src": "hd-refs/N110.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S02", "secName": "三联竖版 · 荧光青碧 / 漫游溪光 / 蓝空黑枝系", "w": 1080, "h": 1603}, {"id": "N017", "desc": "嫩绿光蝶×暖金水面×蓝空黑枝三联", "src": "hd-refs/N017.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1437}, {"id": "N045", "desc": "春日绿光×绿窗飞鸟×暖金繁花三联", "src": "hd-refs/N045.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1414}, {"id": "N055", "desc": "草地笑脸×绿荫日光×金树三联", "src": "hd-refs/N055.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1636}, {"id": "N070", "desc": "暖金日光×仰望金绿枝×嫩绿树冠三联", "src": "hd-refs/N070.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1414}, {"id": "N090", "desc": "春绿飞光×透亮绿水×嫩绿树冠三联", "src": "hd-refs/N090.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1412}, {"id": "N102", "desc": "暗色木窗×四季流光×春绿树影三联", "src": "hd-refs/N102.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1034, "h": 1436}, {"id": "N118", "desc": "嫩绿光窗×暗车窗绿野×碎金树荫三联", "src": "hd-refs/N118.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1437}, {"id": "N122", "desc": "嫩绿光影×绿窗车景×阳光草叶三联", "src": "hd-refs/N122.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1413}, {"id": "N129", "desc": "暖黄春林×公交绿窗×日光树影三联", "src": "hd-refs/N129.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1410}, {"id": "N133", "desc": "春光飞鸟×车窗绿野×透亮绿水三联", "src": "hd-refs/N133.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S03", "secName": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "w": 1080, "h": 1635}, {"id": "N041", "desc": "破晓密枝×蓝空黑枝×金树白鸟三联", "src": "hd-refs/N041.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1413}, {"id": "N043", "desc": "斜劈金光×炽金云浪×暖金水面三联", "src": "hd-refs/N043.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1413}, {"id": "N052", "desc": "橘金海平×炽亮车窗×熔金火球三联", "src": "hd-refs/N052.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1413}, {"id": "N053", "desc": "圆月金光×斜劈金束×炭黑心光三联", "src": "hd-refs/N053.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1414}, {"id": "N067", "desc": "暖金破晓×发光金光盘×鎏金星尘三联", "src": "hd-refs/N067.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1413}, {"id": "N073", "desc": "暗草夕光×璀璨厚涂烟火三联", "src": "hd-refs/N073.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1436}, {"id": "N075", "desc": "鎏金云浪×暖金方格窗×夕阳海面三联", "src": "hd-refs/N075.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1385}, {"id": "N076", "desc": "晚霞路影×金波倒影×炽金流光三联", "src": "hd-refs/N076.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1412}, {"id": "N078", "desc": "暮色橘猫×绯樱飞雪×夜空烟火三联", "src": "hd-refs/N078.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1386}, {"id": "N087", "desc": "粉绿光影×暖金枯枝×蓝金枝桠三联", "src": "hd-refs/N087.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1411}, {"id": "N097", "desc": "破晓金鸟×温暖白羊群×夜空烟火三联", "src": "hd-refs/N097.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1405}, {"id": "N099", "desc": "暗夜金窗×暖灯街头×破晓微光三联", "src": "hd-refs/N099.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1438}, {"id": "N101", "desc": "暗夜电线×爆发暖金云朵群鸟三联", "src": "hd-refs/N101.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1436}, {"id": "N105", "desc": "金黄老树×暖光窗格×爆裂金星三联", "src": "hd-refs/N105.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1080, "h": 1414}, {"id": "N132", "desc": "破晓车窗×暗夜暖羊×璀璨烟火三联", "src": "hd-refs/N132.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S04", "secName": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "w": 1072, "h": 1399}, {"id": "N040", "desc": "炽红落日×燃烧微影×火焰云海三联", "src": "hd-refs/N040.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1414}, {"id": "N089", "desc": "熔岩红月×炽金大猫×晚高峰高架三联", "src": "hd-refs/N089.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1412}, {"id": "N103", "desc": "炽红城市×燃烧火烧云×橘红水光三联", "src": "hd-refs/N103.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1638}, {"id": "N112", "desc": "炽红海面群鸟×熔岩云海×火霞三联", "src": "hd-refs/N112.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1722}, {"id": "N113", "desc": "炽红云鸟×灼金云核×炽霞天际三联", "src": "hd-refs/N113.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1411}, {"id": "N115", "desc": "炽霞城市×车窗熔岩晚霞×火星三联", "src": "hd-refs/N115.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1696}, {"id": "N131", "desc": "炽红群鸟×熔岩光核×火海地平三联", "src": "hd-refs/N131.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1640}, {"id": "N135", "desc": "暖金车窗×燃烧炽焰云×逆光奔跑三联", "src": "hd-refs/N135.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S05", "secName": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "w": 1080, "h": 1412}, {"id": "N037", "desc": "炽橘金光×暗夜蓝枝×炫彩撞色三联", "src": "hd-refs/N037.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1415}, {"id": "N039", "desc": "粉紫暮林×暗谷粉光×紫蓝夜空三联", "src": "hd-refs/N039.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1415}, {"id": "N042", "desc": "炽粉爆光×绯樱花雾×暮紫剪影三联", "src": "hd-refs/N042.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1610}, {"id": "N051", "desc": "彩光放射×绚丽虹霞×深蓝流星三联", "src": "hd-refs/N051.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1587}, {"id": "N054", "desc": "暗夜彩流×炫彩放射×撞色星雾三联", "src": "hd-refs/N054.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1412}, {"id": "N065", "desc": "粉紫暮云×暗红光缝×粉紫星尘三联", "src": "hd-refs/N065.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1409}, {"id": "N072", "desc": "绯樱白粉花雾×暗夜飞雪三联", "src": "hd-refs/N072.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1648}, {"id": "N092", "desc": "紫粉山云×海岸飞鸟×紫红暮山三联", "src": "hd-refs/N092.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1399}, {"id": "N104", "desc": "粉金爆光×樱雪飞舞×炫彩花雾三联", "src": "hd-refs/N104.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1635}, {"id": "N109", "desc": "黑枝金空×嫩绿碎光×炫彩流光三联", "src": "hd-refs/N109.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1413}, {"id": "N116", "desc": "暮紫楼影×粉蓝晚霞×星夜云海三联", "src": "hd-refs/N116.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1438}, {"id": "N119", "desc": "游丝流光×蓝星球×黑白金石三联", "src": "hd-refs/N119.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1412}, {"id": "N120", "desc": "紫粉晚霞×星夜孤影×粉紫蓝云三联", "src": "hd-refs/N120.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1552}, {"id": "N128", "desc": "紫夜星火×彩光冲击×霓虹爆裂三联", "src": "hd-refs/N128.jpg", "zone": "triptych", "zoneLabel": "三联专区", "secCode": "S06", "secName": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "w": 1080, "h": 1413}], "sections": [{"zone": "landscape", "zoneLabel": "横屏专区", "code": "L01", "name": "横屏 · 辽阔天空、海天暮霞与群鸟（标准宽幅，已全部扶正）", "desc": "全部为横向宽幅构图（原侧躺上传的 N047 / N082 / N126 均已精准旋转扶正），每行等高整齐。", "count": 8}, {"zone": "landscape", "zoneLabel": "横屏专区", "code": "L02", "name": "横屏 · 列车车窗、暗框窗格与室内窥光（标准宽幅，已全部扶正）", "desc": "全部为横向宽幅构图（原侧躺上传的 N060 / N071 / N003 / N124 均已精准旋转扶正），沉浸第一人称窥光。", "count": 8}, {"zone": "landscape", "zoneLabel": "横屏专区", "code": "L03A", "name": "横屏 · 水镜倒影、绿野草地与蓝星球（16:9 标准宽幅）", "desc": "4 张同比例 16:9 标准横屏（原侧躺的 N086 已扶正），画面高度完全齐平。", "count": 4}, {"zone": "landscape", "zoneLabel": "横屏专区", "code": "L03B", "name": "横屏 · 电影超宽幅 21:9 专排（破晓光束 / 雪夜 / 烟火 / 水花）", "desc": "6 张全部为 `2.14–2.38` 电影超宽幅比例，单独成区展示，绝不与高图混排造成忽大忽小！", "count": 6}, {"zone": "portrait", "zoneLabel": "竖屏专区", "code": "P01", "name": "竖屏 · 仰望苍劲黑枝切开爆裂天空（修长锁屏竖版 · 等高齐平）", "desc": "10 张全部为修长竖版构图，野生炭黑枝干切开电光蓝、绯樱、鎏金与嫩绿天空。", "count": 10}, {"zone": "portrait", "zoneLabel": "竖屏专区", "code": "P02A", "name": "竖屏 · 暗框桥洞、绿窗、透明雨伞与雨涟漪（修长锁屏竖版 · 等高齐平）", "desc": "8 张全部为高挑竖版构图（`1.40–1.96`），高度齐整，最适合手机锁屏呼吸感构图。", "count": 8}, {"zone": "portrait", "zoneLabel": "竖屏专区", "code": "P02B", "name": "竖屏 · 经典 3:4 画幅专排（车窗 / 蓝林窗 / 紫星火 / 落日）", "desc": "4 张同为 `1.21–1.36` 经典 3:4 竖版，单独成排保证每一行齐平不跳高！", "count": 4}, {"zone": "portrait", "zoneLabel": "竖屏专区", "code": "P03", "name": "竖屏 · 暗夜巨月、发光星球、孤影与冲天流光（修长锁屏竖版 · 等高齐平）", "desc": "11 张全部为丝绒纯黑强光撞击竖版构图，高度齐平、暗黑高级感拉满。", "count": 11}, {"zone": "portrait", "zoneLabel": "竖屏专区", "code": "P04", "name": "竖屏 · 发光生灵剪影、暗夜雨街与治愈微静物（修长锁屏竖版 · 等高齐平）", "desc": "7 张同比例修长竖版，发光白猫、游鱼、白雏菊与日常微光器物。", "count": 7}, {"zone": "triptych", "zoneLabel": "三联专区", "code": "S01", "name": "三联竖版 · 极透电光蓝 / 冰川星海 / 雪夜光影系", "desc": "高冷清透的电光钴蓝、冰川青白与暗夜飞雪三联情绪组合，每行 4 列统一等高。", "count": 19}, {"zone": "triptych", "zoneLabel": "三联专区", "code": "S02", "name": "三联竖版 · 荧光青碧 / 漫游溪光 / 蓝空黑枝系", "desc": "《我热爱漫游》同款高饱和翡翠青碧与蓝空黑枝自在三联。", "count": 3}, {"zone": "triptych", "zoneLabel": "三联专区", "code": "S03", "name": "三联竖版 · 春日治愈嫩绿 / 绿窗树冠 / 阳光碎金系", "desc": "生机勃勃的透亮嫩绿、绿窗飞鸟与夏日树荫日光三联，治愈力拉满。", "count": 10}, {"zone": "triptych", "zoneLabel": "三联专区", "code": "S04", "name": "三联竖版 · 破晓鎏金 / 暖光木窗 / 暮色花火系", "desc": "丝绒纯黑与温暖鎏金、木窗烛光、秋叶和盛放烟火的治愈希望三联。", "count": 15}, {"zone": "triptych", "zoneLabel": "三联专区", "code": "S05", "name": "三联竖版 · 炽焰橘红 / 熔岩落日 / 晚高峰公路系", "desc": "高燃炽烈红橘烧穿长空、晚高峰高架落日与熔岩红月三联，视觉冲击力天花板。", "count": 8}, {"zone": "triptych", "zoneLabel": "三联专区", "code": "S06", "name": "三联竖版 · 绯樱粉紫 / 暮色霞光 / 炫彩撞色狂想系", "desc": "浪漫绯樱飞雪、梦幻紫粉暮色与高饱和炫彩爆发三联。", "count": 14}]};
+
+const PHOTO_ANGLES = [
+  { code: "I1", short: "仰拍苍穹", name: "I1 · 极低机位仰拍苍穹（24mm 仰视呼吸感 · 手机锁屏首选）", desc: "蹲低或自然抬头 45°–75° 仰拍，边缘仅用极少桥洞/雨伞骨/路灯/低树梢做暗部锚点，75%–85% 留给流动天光与云海，久看不腻。", ids: ["N095", "N013", "N047", "N107"] },
+  { code: "I2", short: "框中框窥光", name: "I2 · 第一人称框中框窥光（35mm 车窗/窗框/树荫沉浸感）", desc: "经典画中画第一人称视角——暗夜车厢、暴雪挡风窗、树荫长椅一角自然提供物理纯黑暗框，框外自然光清透柔和、极富故事感。", ids: ["N018", "N060", "N098", "N049"] },
+  { code: "I3", short: "俯拍水镜", name: "I3 · 俯拍水镜与雨滴微光（50mm 低头静谧发现）", desc: "极度克制耐看的日常低头俯拍：雨后水洼倒映蓝天电线、雨滴涟漪、暗池清光游鱼或夜海波光，零躁动感，百看不厌。", ids: ["N091", "N062", "N050", "N084"] },
+  { code: "I4", short: "极低地平线", name: "I4 · 极低地平线辽阔平拍（28–35mm · 1/5 地面 × 4/5 苍穹）", desc: "风光摄影黄金低地平线构图：底部 1/5 克制平静远山/海岸/草地稳住重心，上方 4/5 交给辽阔天光与远处飞鸟，手机锁屏天然纯净。", ids: ["N082", "N032", "N114", "N086"] },
+  { code: "I5", short: "沧海一粟", name: "I5 · 广角沧海一粟孤影（24–35mm 极致大小与远近对比）", desc: "把天地拍大、把远景孤影/小生灵压到画面 ≤1/12，用真实尺度落差拉出辽阔自由与清醒治愈的远近纵深感。", ids: ["N061", "N007", "N069", "N014"] },
+  { code: "I6", short: "电影引导线", name: "I6 · 街头/走廊自然引导线（35mm 略偏心电影抓拍纵深）", desc: "专治“桥/路太端正像 AI”！绝不死板居中对称，用冬夜雪街、斜向车厢长廊、雨窗车影或树谷缝隙自然把视线引向远方微光。", ids: ["N094", "N029", "N124", "N033"] },
+  { code: "I7", short: "强逆光剪影", name: "I7 · 强逆光自然剪影破光（50–85mm 真实光学纯黑 × 耀白）", desc: "迎着日出/落日/高空烟火测光：前景建筑草影栏杆自然欠曝为丝绒纯黑剪影，背景自然爆出洁净耀白光核，高级震撼绝不诡异。", ids: ["N025", "N126", "N002", "N125"] },
+  { code: "I8", short: "浅景深微距", name: "I8 · 浅景深微距诗意特写（85mm f/1.4 近焦留白）", desc: "镜头安静贴近清透水波白花、逆光草丛雏菊、纤细枯枝暖月或暗门微光涟漪，前景清晰、背景柔光化开，零视觉疲劳。", ids: ["N100", "N058", "N137", "N136"] },
+];
+const ANGLE_BY_ID = {};
+PHOTO_ANGLES.forEach(a => a.ids.forEach(id => { ANGLE_BY_ID[id] = a; }));
+const ITEM_BY_ID = Object.fromEntries(DATA.items.map(it => [it.id, it]));
 
 const state = {
   zone: "all",
@@ -410,6 +431,23 @@ function updateDock() {
 function renderSubTabs() {
   const box = document.getElementById("subTabs");
   box.innerHTML = "";
+  if (state.zone === "angles") {
+    const allBtn = document.createElement("button");
+    allBtn.className = "sub-btn" + (state.sec === "all" ? " active" : "");
+    allBtn.textContent = "全部 8 大摄影视角 (32)";
+    allBtn.onclick = () => { state.sec = "all"; renderSubTabs(); renderGallery(); };
+    box.appendChild(allBtn);
+
+    PHOTO_ANGLES.forEach(a => {
+      const b = document.createElement("button");
+      b.className = "sub-btn" + (state.sec === a.code ? " active" : "");
+      b.textContent = `${a.code} ${a.short} (${a.ids.length})`;
+      b.onclick = () => { state.sec = a.code; renderSubTabs(); renderGallery(); };
+      box.appendChild(b);
+    });
+    return;
+  }
+
   const secs = state.zone === "all" || state.zone === "selected"
     ? DATA.sections
     : DATA.sections.filter(s => s.zone === state.zone);
@@ -429,16 +467,97 @@ function renderSubTabs() {
   });
 }
 
+function buildCard(it, flatIdx) {
+  const rot = getRot(it.id);
+  const isSel = state.selected.has(it.id);
+  const ang = ANGLE_BY_ID[it.id];
+  const angTag = ang ? `<span class="angle-pill">📷 ${ang.code} ${ang.short}</span>` : "";
+  const card = document.createElement("div");
+  card.className = "card" + (isSel ? " selected" : "");
+  card.dataset.id = it.id;
+  card.innerHTML = `
+    <div class="thumb-wrap">
+      <img src="${it.src}" alt="${it.id}" loading="lazy" data-id="${it.id}" style="transform:rotate(${rot}deg)" />
+      <span class="card-id">${it.id}</span>
+      <span class="rot-chip ${rot ? 'show' : ''}" data-id="${it.id}">${rot}°</span>
+      <div class="card-tools">
+        <button class="mini-btn" title="左转 90°" data-act="rotL">↺</button>
+        <button class="mini-btn" title="右转 90°" data-act="rotR">↻</button>
+        <button class="mini-btn fav ${isSel ? 'on' : ''}" data-id="${it.id}" title="加入点单" data-act="fav">${isSel ? '★' : '☆'}</button>
+      </div>
+    </div>
+    <div class="card-foot">
+      <div class="card-title">${angTag}${it.desc}</div>
+      <div class="card-meta"><span>${it.secCode} · ${it.zoneLabel}</span><span>${it.w}×${it.h}</span></div>
+    </div>
+  `;
+  card.querySelector(".thumb-wrap").addEventListener("click", (e) => {
+    const actBtn = e.target.closest("button[data-act]");
+    if (actBtn) {
+      e.stopPropagation();
+      const act = actBtn.dataset.act;
+      if (act === "rotL") rotateItem(it.id, -90);
+      else if (act === "rotR") rotateItem(it.id, 90);
+      else if (act === "fav") toggleSelect(it.id);
+      return;
+    }
+    openLightbox(flatIdx);
+  });
+  return card;
+}
+
 function renderGallery() {
   const root = document.getElementById("galleryRoot");
   root.innerHTML = "";
   const q = state.query.trim().toLowerCase();
 
+  if (state.zone === "angles") {
+    const flat = [];
+    const matchedGroups = [];
+    PHOTO_ANGLES.forEach(a => {
+      if (state.sec !== "all" && state.sec !== a.code) return;
+      const items = a.ids.map(id => ITEM_BY_ID[id]).filter(Boolean).filter(it => {
+        if (!q) return true;
+        return it.id.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q);
+      });
+      if (!items.length) return;
+      const entries = items.map(it => {
+        const flatIdx = flat.length;
+        flat.push(it);
+        return { it, flatIdx };
+      });
+      matchedGroups.push({ a, entries });
+    });
+
+    state.visibleList = flat;
+    if (!matchedGroups.length) {
+      root.innerHTML = `<div style="text-align:center;padding:80px 20px;color:#64748b;font-size:15px;">当前筛选下暂无对应视角图片</div>`;
+      return;
+    }
+    matchedGroups.forEach(({ a, entries }) => {
+      const block = document.createElement("section");
+      block.className = "section-block";
+      block.innerHTML = `
+        <div class="section-head">
+          <h2>📷 ${a.name}（${entries.length} 张）</h2>
+          <span>${a.desc}</span>
+        </div>
+      `;
+      const grid = document.createElement("div");
+      grid.className = "grid mixed";
+      entries.forEach(({ it, flatIdx }) => grid.appendChild(buildCard(it, flatIdx)));
+      block.appendChild(grid);
+      root.appendChild(block);
+    });
+    return;
+  }
+
   const filtered = DATA.items.filter(it => {
     if (state.zone === "selected" && !state.selected.has(it.id)) return false;
     if (state.zone !== "all" && state.zone !== "selected" && it.zone !== state.zone) return false;
     if (state.sec !== "all" && it.secCode !== state.sec) return false;
-    if (q && !(it.id.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || it.secCode.toLowerCase().includes(q) || it.secName.toLowerCase().includes(q))) return false;
+    const ang = ANGLE_BY_ID[it.id];
+    if (q && !(it.id.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || it.secCode.toLowerCase().includes(q) || it.secName.toLowerCase().includes(q) || (ang && (ang.code.toLowerCase().includes(q) || ang.short.toLowerCase().includes(q))))) return false;
     return true;
   });
 
@@ -467,42 +586,7 @@ function renderGallery() {
     const grid = document.createElement("div");
     grid.className = `grid ${grp.meta.zone}`;
 
-    grp.list.forEach(({ it, flatIdx }) => {
-      const rot = getRot(it.id);
-      const isSel = state.selected.has(it.id);
-      const card = document.createElement("div");
-      card.className = "card" + (isSel ? " selected" : "");
-      card.dataset.id = it.id;
-      card.innerHTML = `
-        <div class="thumb-wrap">
-          <img src="${it.src}" alt="${it.id}" loading="lazy" data-id="${it.id}" style="transform:rotate(${rot}deg)" />
-          <span class="card-id">${it.id}</span>
-          <span class="rot-chip ${rot ? 'show' : ''}" data-id="${it.id}">${rot}°</span>
-          <div class="card-tools">
-            <button class="mini-btn" title="左转 90°" data-act="rotL">↺</button>
-            <button class="mini-btn" title="右转 90°" data-act="rotR">↻</button>
-            <button class="mini-btn fav ${isSel ? 'on' : ''}" data-id="${it.id}" title="加入点单" data-act="fav">${isSel ? '★' : '☆'}</button>
-          </div>
-        </div>
-        <div class="card-foot">
-          <div class="card-title">${it.desc}</div>
-          <div class="card-meta"><span>${it.secCode} · ${it.zoneLabel}</span><span>${it.w}×${it.h}</span></div>
-        </div>
-      `;
-      card.querySelector(".thumb-wrap").addEventListener("click", (e) => {
-        const actBtn = e.target.closest("button[data-act]");
-        if (actBtn) {
-          e.stopPropagation();
-          const act = actBtn.dataset.act;
-          if (act === "rotL") rotateItem(it.id, -90);
-          else if (act === "rotR") rotateItem(it.id, 90);
-          else if (act === "fav") toggleSelect(it.id);
-          return;
-        }
-        openLightbox(flatIdx);
-      });
-      grid.appendChild(card);
-    });
+    grp.list.forEach(({ it, flatIdx }) => grid.appendChild(buildCard(it, flatIdx)));
 
     block.appendChild(grid);
     root.appendChild(block);
@@ -695,8 +779,11 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 document.getElementById("btnCopyOrder").onclick = async () => {
   const arr = [...state.selected];
   if (!arr.length) return showToast("请先点击图片右上角 ☆ 加入点单");
-  const txt = `参考高清图：${arr.join("、")}（请再补上色板B / 质感C / 亮区F / 规格E）`;
-  try { await navigator.clipboard.writeText(txt); showToast("已复制点单编号，直接粘贴发给我即可！"); }
+  const angles = [...new Set(arr.map(id => ANGLE_BY_ID[id]?.code).filter(Boolean))];
+  const txt = angles.length
+    ? `手机竖屏 9:19.5｜摄影视角：${angles.join("、")}｜参考高清图：${arr.join("、")}（可补上色板B / 质感C）`
+    : `手机竖屏 9:19.5｜参考高清图：${arr.join("、")}（请再补上摄影视角I / 色板B / 质感C）`;
+  try { await navigator.clipboard.writeText(txt); showToast("已复制手机竖屏点单编号，直接粘贴发给我即可！"); }
   catch { prompt("请复制下方点单编号：", txt); }
 };
 document.getElementById("btnCopyRot").onclick = async () => {

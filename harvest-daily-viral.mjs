@@ -2585,27 +2585,57 @@ async function main() {
               await page.goto('https://www.toutiao.com/', { waitUntil: 'load', timeout: 15000 }).catch(() => {});
               await page.waitForTimeout(2200);
             }
-            // Resolve personal author tokens directly from search-matched vertical article URLs (internal 22s budget, never loses partial results!)
+            // Direct fast m.toutiao.com/i<gid>/info/ ingest for all search-matched vertical articles (works even when desktop SSR hides user tokens!)
             if (extraArtUrls.size > 0) {
-              const aToks = await page.evaluate(async (urls) => {
-                const found = [];
-                const t0 = Date.now();
-                for (let i = 0; i < urls.length && Date.now() - t0 < 22000; i += 10) {
-                  await Promise.all(urls.slice(i, i + 10).map(async (u) => {
-                    const ctrl = new AbortController();
-                    const t = setTimeout(() => ctrl.abort(), 5000);
-                    try {
-                      const r = await fetch(u, { credentials: 'include', signal: ctrl.signal });
-                      const h = await r.text();
-                      for (const m of h.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) found.push(m[1]);
-                    } catch {}
-                    finally { clearTimeout(t); }
-                  }));
-                }
-                return [...new Set(found)];
-              }, [...extraArtUrls].slice(0, 60)).catch(() => []);
-              for (const tk of aToks) if (isPermanentToken(tk)) extraToks.add(tk);
-              fs.writeSync(2, `[HarvestStage] B2. resolved article tokens=${aToks.length} totalExtraToks=${extraToks.size}\n`);
+              const gidsToFetch = [...extraArtUrls]
+                .map(u => { const m = String(u).match(/\/article\/(\d{15,22})/); return m ? m[1] : ''; })
+                .filter(Boolean)
+                .slice(0, 90);
+              let directIngested = 0;
+              for (let i = 0; i < gidsToFetch.length; i += 10) {
+                const wave = gidsToFetch.slice(i, i + 10);
+                await Promise.all(wave.map(async (gid) => {
+                  const ctrl = new AbortController();
+                  const t = setTimeout(() => ctrl.abort(), 4500);
+                  try {
+                    const r = await fetch(`https://m.toutiao.com/i${gid}/info/`, {
+                      signal: ctrl.signal,
+                      headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' },
+                    });
+                    const j = await r.json().catch(() => null);
+                    const d = j && j.data;
+                    if (!d || !d.title || !d.content || String(d.content).length < 240) return;
+                    const imp = Number(d.impression_count || 0);
+                    const estRead = Math.max(Number(d.read_count || 0), Math.round(imp * 0.14), Number(d.comment_count || 0) * 60 + Number(d.digg_count || 0) * 25);
+                    if (estRead < 1500 && imp < 12000) return;
+                    const imgs = [...String(d.content).matchAll(/<img[^>]+(?:data-src|src)=["']([^"']+)["']/gi)]
+                      .map(m => m[1].replace(/&amp;/g, '&').replace(/^\/\//, 'https://'))
+                      .filter(u => u.startsWith('http') && !/avatar|emoji|icon|logo|qrcode/i.test(u))
+                      .slice(0, 6);
+                    ingest({
+                      item_id: gid,
+                      group_id: gid,
+                      title: d.title,
+                      source: d.source || d.media_user?.screen_name || '',
+                      publish_time: Number(d.publish_time || 0),
+                      behot_time: Number(d.publish_time || 0),
+                      read_count: Math.max(estRead, imp >= 12000 ? Math.max(2500, Math.round(imp * 0.12)) : estRead),
+                      show_count: imp,
+                      comment_count: Number(d.comment_count || 0),
+                      digg_count: Number(d.digg_count || 0),
+                      user_info: {
+                        name: d.media_user?.screen_name || d.source || '',
+                        user_auth_info: d.media_user?.user_auth_info || '',
+                        verified_content: d.verified_content || '',
+                      },
+                      image_list: imgs.map(u => ({ url: u })),
+                    }, 'extra_vert_search_direct');
+                    directIngested++;
+                  } catch {}
+                  finally { clearTimeout(t); }
+                }));
+              }
+              fs.writeSync(2, `[HarvestStage] B2. direct m.toutiao ingest=${directIngested}/${gidsToFetch.length}\n`);
             }
             // Also scan Toutiao dedicated channels IN PARALLEL with internal 30s time budget (never discards collected posts!)
             const extraChIds = [];

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30 11:04:23",
+  "updatedAt": "2026-12-30 11:06:45",
   "today": "2026-12-30",
   "statsUpdatedAt": "2026-12-30 11:03:53",
   "healthUpdatedAt": "2026-12-30 09:32:04",
@@ -54924,11 +54924,11 @@
   ],
   "latestSelfCheck": {
     "date": "2026-12-30",
-    "checkedAt": "2026-12-30 09:50:45",
-    "phase": "v4_authored",
-    "score": 60,
+    "checkedAt": "2026-12-30 11:06:44",
+    "phase": "cloud_midday",
+    "score": 55,
     "overallStatus": "ALERT",
-    "headline": "V4.0 8 维自检预警（60分 · 3号死池限频中）· 3日均读 30 / 0展现率 24.1% · 已隔离 0 篇",
+    "headline": "V4.0 8 维自检预警（55分 · 3号死池限频中）· 3日均读 29.6 / 0展现率 23.8% · 已隔离 15 篇",
     "links": [
       {
         "id": "system_health",
@@ -54938,46 +54938,82 @@
         "totalAccounts": 5,
         "offlineAccounts": [],
         "haltedJobsCount": 0,
-        "statsUpdatedAt": "2026-12-30 09:42:12",
+        "statsUpdatedAt": "2026-12-30 10:51:13",
         "healthUpdatedAt": "2026-12-30 09:32:04"
       },
       {
         "id": "harvest_supply",
         "title": "② 抓稿供给与源爆文热度",
-        "status": "OK",
-        "harvestRunsToday": 4,
-        "totalDraftsToday": 7,
-        "avgSourceReads": 20393,
-        "ge10kPct": 42.9,
-        "ge20kPct": 42.9,
-        "needRefillAccounts": [],
+        "status": "WARN",
+        "harvestRunsToday": 5,
+        "totalDraftsToday": 15,
+        "avgSourceReads": 15561,
+        "ge10kPct": 33.3,
+        "ge20kPct": 33.3,
+        "needRefillAccounts": [
+          {
+            "accountId": "acc_4",
+            "accountName": "周远聊天气",
+            "publishedToday": 0,
+            "readyDraftsToday": 2,
+            "shortage": 8
+          },
+          {
+            "accountId": "acc_3",
+            "accountName": "悠小星随记",
+            "publishedToday": 0,
+            "readyDraftsToday": 3,
+            "shortage": 7
+          },
+          {
+            "accountId": "acc_5",
+            "accountName": "林小晴记天",
+            "publishedToday": 1,
+            "readyDraftsToday": 7,
+            "shortage": 2
+          },
+          {
+            "accountId": "acc_yisilu",
+            "accountName": "弈思录",
+            "publishedToday": 0,
+            "readyDraftsToday": 1,
+            "shortage": 9
+          },
+          {
+            "accountId": "acc_2",
+            "accountName": "晴雨观象记",
+            "publishedToday": 0,
+            "readyDraftsToday": 2,
+            "shortage": 8
+          }
+        ],
         "supplyByAccount": [
           {
             "accountId": "acc_4",
             "accountName": "周远聊天气",
             "targetDaily": 10,
             "publishedToday": 0,
-            "readyDraftsToday": 1,
-            "totalAvailable": 1,
-            "shortage": 9
+            "readyDraftsToday": 2,
+            "totalAvailable": 2,
+            "shortage": 8
           },
           {
             "accountId": "acc_3",
             "accountName": "悠小星随记",
             "targetDaily": 10,
             "publishedToday": 0,
-            "readyDraftsToday": 1,
-            "totalAvailable": 1,
-            "shortage": 9
+            "readyDraftsToday": 3,
+            "totalAvailable": 3,
+            "shortage": 7
           },
           {
             "accountId": "acc_5",
             "accountName": "林小晴记天",
             "targetDaily": 10,
-            "publishedToday": 0,
-            "readyDraftsToday": 3,
-            "totalAvailable": 3,
-            "shortage": 7
+            "publishedToday": 1,
+            "readyDraftsToday": 7,
+            "totalAvailable": 8,
+            "shortage": 2
           },
           {
             "accountId": "acc_yisilu",
@@ -54993,9 +55029,9 @@
             "accountName": "晴雨观象记",
             "targetDaily": 10,
             "publishedToday": 0,
-            "readyDraftsToday": 1,
-            "totalAvailable": 1,
-            "shortage": 9
+            "readyDraftsToday": 2,
+            "totalAvailable": 2,
+            "shortage": 8
           }
         ]
       },
@@ -55003,7 +55039,7 @@
         "id": "publish_execution",
         "title": "③ 发稿执行与养号互斥",
         "status": "OK",
-        "totalPublishedToday": 0,
+        "totalPublishedToday": 1,
         "matrixTargetToday": 50,
         "zeroPubAfterNoon": [],
         "publishByAccount": [
@@ -55012,7 +55048,7 @@
             "accountName": "周远聊天气",
             "publishedToday": 0,
             "dailyLimit": 10,
-            "warmupMinutesToday": 9.9,
+            "warmupMinutesToday": 20.1,
             "lastJobStatus": "IDLE",
             "lastJobFailed": 0
           },
@@ -55028,10 +55064,10 @@
           {
             "accountId": "acc_5",
             "accountName": "林小晴记天",
-            "publishedToday": 0,
+            "publishedToday": 1,
             "dailyLimit": 10,
             "warmupMinutesToday": 9.9,
-            "lastJobStatus": "IDLE",
+            "lastJobStatus": "RUNNING",
             "lastJobFailed": 0
           },
           {
@@ -55039,7 +55075,7 @@
             "accountName": "弈思录",
             "publishedToday": 0,
             "dailyLimit": 10,
-            "warmupMinutesToday": 0,
+            "warmupMinutesToday": 9.9,
             "lastJobStatus": "IDLE",
             "lastJobFailed": 0
           },
@@ -55048,7 +55084,7 @@
             "accountName": "晴雨观象记",
             "publishedToday": 0,
             "dailyLimit": 10,
-            "warmupMinutesToday": 0,
+            "warmupMinutesToday": 10.2,
             "lastJobStatus": "IDLE",
             "lastJobFailed": 0
           }
@@ -55065,10 +55101,10 @@
           "date": "2026-12-29",
           "total": 26,
           "reads": 94,
-          "realImp": 3131,
+          "realImp": 3186,
           "avgReads": 3.6,
-          "avgRealImp": 120,
-          "ctr": 3,
+          "avgRealImp": 123,
+          "ctr": 2.95,
           "pushRatePct": 11.5,
           "ge1k": 0,
           "ge10k": 0,
@@ -55077,11 +55113,11 @@
         },
         "todayLive": {
           "date": "2026-12-30",
-          "total": 0,
+          "total": 1,
           "reads": 0,
-          "realImp": 0,
+          "realImp": 40,
           "avgReads": 0,
-          "avgRealImp": 0,
+          "avgRealImp": 40,
           "ctr": 0,
           "pushRatePct": 0,
           "ge1k": 0,
@@ -55089,16 +55125,30 @@
           "maxReads": 0,
           "ghostAccs": 0
         },
-        "ctrGapTo5Pct": 2,
+        "ctrGapTo5Pct": 2.05,
         "dailyTrend7d": [
+          {
+            "date": "2026-12-30",
+            "total": 1,
+            "reads": 0,
+            "realImp": 40,
+            "avgReads": 0,
+            "avgRealImp": 40,
+            "ctr": 0,
+            "pushRatePct": 0,
+            "ge1k": 0,
+            "ge10k": 0,
+            "maxReads": 0,
+            "ghostAccs": 0
+          },
           {
             "date": "2026-12-29",
             "total": 26,
             "reads": 94,
-            "realImp": 3131,
+            "realImp": 3186,
             "avgReads": 3.6,
-            "avgRealImp": 120,
-            "ctr": 3,
+            "avgRealImp": 123,
+            "ctr": 2.95,
             "pushRatePct": 11.5,
             "ge1k": 0,
             "ge10k": 0,
@@ -55109,10 +55159,10 @@
             "date": "2026-12-28",
             "total": 27,
             "reads": 887,
-            "realImp": 34504,
+            "realImp": 34589,
             "avgReads": 32.9,
-            "avgRealImp": 1278,
-            "ctr": 2.57,
+            "avgRealImp": 1281,
+            "ctr": 2.56,
             "pushRatePct": 66.7,
             "ge1k": 0,
             "ge10k": 0,
@@ -55123,10 +55173,10 @@
             "date": "2026-12-27",
             "total": 30,
             "reads": 1509,
-            "realImp": 61142,
+            "realImp": 61300,
             "avgReads": 50.3,
-            "avgRealImp": 2038,
-            "ctr": 2.47,
+            "avgRealImp": 2043,
+            "ctr": 2.46,
             "pushRatePct": 63.3,
             "ge1k": 0,
             "ge10k": 0,
@@ -55146,20 +55196,6 @@
             "ge10k": 0,
             "maxReads": 2077,
             "ghostAccs": 0
-          },
-          {
-            "date": "2026-12-25",
-            "total": 33,
-            "reads": 963,
-            "realImp": 41962,
-            "avgReads": 29.2,
-            "avgRealImp": 1272,
-            "ctr": 2.29,
-            "pushRatePct": 66.7,
-            "ge1k": 0,
-            "ge10k": 0,
-            "maxReads": 566,
-            "ghostAccs": 1
           }
         ]
       },
@@ -55167,7 +55203,7 @@
         "id": "vertical_learning",
         "title": "⑤ 账号赛道适配与闭环学习",
         "status": "OK",
-        "learningUpdatedAt": "2026-12-30 09:32:49",
+        "learningUpdatedAt": "2026-12-30 11:03:52",
         "accountPositioning": [
           {
             "accountId": "acc_4",
@@ -55203,8 +55239,8 @@
               "label": "体育赛事",
               "count": 39,
               "avgReads": 92.8,
-              "avgImpressions": 1333,
-              "ctr": 6.97,
+              "avgImpressions": 1335,
+              "ctr": 6.95,
               "statusLabel": "🏆 优势赛道"
             },
             "profileUpdatedToday": true
@@ -55221,10 +55257,10 @@
             "topVertical": {
               "vertical": "weather",
               "label": "天气实况",
-              "count": 30,
-              "avgReads": 97.2,
-              "avgImpressions": 2526,
-              "ctr": 3.85,
+              "count": 31,
+              "avgReads": 94,
+              "avgImpressions": 2447,
+              "ctr": 3.84,
               "statusLabel": "🏆 优势赛道"
             },
             "profileUpdatedToday": true
@@ -55243,8 +55279,8 @@
               "label": "汽车出行",
               "count": 9,
               "avgReads": 46.6,
-              "avgImpressions": 2685,
-              "ctr": 1.73,
+              "avgImpressions": 2710,
+              "ctr": 1.72,
               "statusLabel": "🏆 优势赛道"
             },
             "profileUpdatedToday": true
@@ -55263,7 +55299,7 @@
               "label": "居家生活",
               "count": 9,
               "avgReads": 2.2,
-              "avgImpressions": 669,
+              "avgImpressions": 677,
               "ctr": 0.33,
               "statusLabel": "🏆 优势赛道"
             },
@@ -55274,7 +55310,7 @@
       {
         "id": "compliance_guard",
         "title": "⑥ 零违规与跨号防雷同",
-        "status": "OK",
+        "status": "FIXED",
         "zeroFirstPublishOk": true,
         "firstPubViolations": 0,
         "adMissingAccounts": [],
@@ -55283,8 +55319,57 @@
         "crossPublishedCollisionCount": 0,
         "crossPublishedCollisions": [],
         "crossDraftQuarantinedCount": 0,
-        "quarantinedCount": 0,
-        "quarantinedSamples": [],
+        "quarantinedCount": 15,
+        "quarantinedSamples": [
+          {
+            "id": "art_202612291759_acc_5_s2_c5_328307",
+            "accountId": "acc_5",
+            "title": "福建新一轮降温过程展开，福州雨雪路面注意防滑",
+            "reason": "正文字数过短(428<460字，短AI文易进低推荐死池，需600~850字实况干货)"
+          },
+          {
+            "id": "art_202612291759_acc_3_s7_c1_611327",
+            "accountId": "acc_3",
+            "title": "陈海涛能省则省，辽粤大战门票冷清，广东男篮真要躺平吗？",
+            "reason": "正文字数过短(406<460字，短AI文易进低推荐死池，需600~850字实况干货)"
+          },
+          {
+            "id": "art_202612291759_acc_3_s8_c1_105192",
+            "accountId": "acc_3",
+            "title": "东部倒数第二放弃摆烂，连斩76人热火",
+            "reason": "正文字数过短(441<460字，短AI文易进低推荐死池，需600~850字实况干货)"
+          },
+          {
+            "id": "art_202612291432_acc_5_s2_c5_002150",
+            "accountId": "acc_5",
+            "title": "跨年冷空气南下，昆明等地需防雨雪结冰",
+            "reason": "AI模板腔过重(悄然酝酿/逐渐消散/带来了不小的挑战)，极易触发头条AIGC降权；正文字数过短(425<460字，短AI文易进低推荐死池，需600~850字实况干货)"
+          },
+          {
+            "id": "art_202612291432_acc_5_s3_c5_433843",
+            "accountId": "acc_5",
+            "title": "跨年寒潮强度调整，月首周长三角仍偏冷",
+            "reason": "正文缺少具体数据/时间/温度/比分干货(仅1处数字锚点，空洞水文)"
+          },
+          {
+            "id": "art_202612291432_acc_5_s5_c5_760467",
+            "accountId": "acc_5",
+            "title": "湖北今晨气温降至0℃，元旦出行需防冻",
+            "reason": "正文字数过短(392<460字，短AI文易进低推荐死池，需600~850字实况干货)"
+          },
+          {
+            "id": "art_202612291432_acc_3_s10_c1_953747",
+            "accountId": "acc_3",
+            "title": "北京三杀四川迎9连胜,韦瑟斯庞狂轰25分",
+            "reason": "正文字数过短(458<460字，短AI文易进低推荐死池，需600~850字实况干货)"
+          },
+          {
+            "id": "art_202612291432_acc_2_s15_c1_293775",
+            "accountId": "acc_2",
+            "title": "2027年春节前的寒冷趋势如何变化",
+            "reason": "正文字数过短(411<460字，短AI文易进低推荐死池，需600~850字实况干货)"
+          }
+        ],
         "complianceAccounts": [
           {
             "accountId": "acc_4",
@@ -55334,7 +55419,7 @@
         "status": "WARN",
         "northStarDailyPerAccount": 10000,
         "minPrePublishQualityScore": 74,
-        "quarantinedLowQualityCount": 0,
+        "quarantinedLowQualityCount": 15,
         "breakoutAccounts": [
           {
             "accountId": "acc_4",
@@ -55352,8 +55437,8 @@
             "comments7d": 0,
             "likes7d": 0,
             "maxReads7d": 0,
-            "warmupWatched48h": 31,
-            "warmupMuted48h": 140,
+            "warmupWatched48h": 37,
+            "warmupMuted48h": 191,
             "coldBoxProtected": true,
             "bottleneck": "COLD_BOX_PENALTY",
             "prescription": "近7天0读限流保护期：自动降频至3篇/日精品探活，严禁涉外/敏感词，待扣分满10天(12-30)满分解封"
@@ -55370,7 +55455,7 @@
             "dailyTargetReads": 10000,
             "targetProgressPct": 5.2,
             "poolEntryRatePct": 10.5,
-            "ctr7d": 5.83,
+            "ctr7d": 5.82,
             "comments7d": 0,
             "likes7d": 18,
             "maxReads7d": 2077,
@@ -55386,13 +55471,13 @@
             "verticals": [
               "weather"
             ],
-            "articles7d": 43,
+            "articles7d": 44,
             "reads7d": 3151,
             "avgDailyReads7d": 450.1,
             "dailyTargetReads": 10000,
             "targetProgressPct": 4.5,
-            "poolEntryRatePct": 39.5,
-            "ctr7d": 2.88,
+            "poolEntryRatePct": 38.6,
+            "ctr7d": 2.87,
             "comments7d": 2,
             "likes7d": 19,
             "maxReads7d": 975,
@@ -55400,7 +55485,7 @@
             "warmupMuted48h": 332,
             "coldBoxProtected": false,
             "bottleneck": "CTR_BELOW_5PCT",
-            "prescription": "CTR偏低(2.88% < 5%)：标题必须保留核心实体+具体数字+反差/人群痛点，淘汰一切平淡模板句"
+            "prescription": "CTR偏低(2.87% < 5%)：标题必须保留核心实体+具体数字+反差/人群痛点，淘汰一切平淡模板句"
           },
           {
             "accountId": "acc_yisilu",
@@ -55413,13 +55498,13 @@
             "avgDailyReads7d": 71.3,
             "dailyTargetReads": 10000,
             "targetProgressPct": 0.7,
-            "poolEntryRatePct": 66.7,
+            "poolEntryRatePct": 71.4,
             "ctr7d": 1.2,
             "comments7d": 9,
             "likes7d": 3,
             "maxReads7d": 412,
-            "warmupWatched48h": 19,
-            "warmupMuted48h": 200,
+            "warmupWatched48h": 24,
+            "warmupMuted48h": 262,
             "coldBoxProtected": false,
             "bottleneck": "CTR_BELOW_5PCT",
             "prescription": "CTR偏低(1.2% < 5%)：标题必须保留核心实体+具体数字+反差/人群痛点，淘汰一切平淡模板句"
@@ -55440,8 +55525,8 @@
             "comments7d": 0,
             "likes7d": 4,
             "maxReads7d": 447,
-            "warmupWatched48h": 13,
-            "warmupMuted48h": 112,
+            "warmupWatched48h": 20,
+            "warmupMuted48h": 164,
             "coldBoxProtected": false,
             "bottleneck": "CTR_BELOW_5PCT",
             "prescription": "CTR偏低(1.5% < 5%)：标题必须保留核心实体+具体数字+反差/人群痛点，淘汰一切平淡模板句"
@@ -55452,14 +55537,14 @@
         "id": "engine_ab_and_quota_guard",
         "title": "⑧ 引擎A/B归因、AI腔与动态限频熔断",
         "status": "FAIL",
-        "matrixAvgReads3d": 30,
-        "matrixZeroImpRate3dPct": 24.1,
+        "matrixAvgReads3d": 29.6,
+        "matrixZeroImpRate3dPct": 23.8,
         "shadowPoolAccounts3d": 3,
         "engineAttribution": [
           {
             "engine": "legacy",
             "count": 81,
-            "avgImp": 2169,
+            "avgImp": 2171,
             "avgReads": 84.63,
             "ctr": 3.9,
             "zeroImpRatePct": 23.5,
@@ -55470,9 +55555,9 @@
           {
             "engine": "local_v3",
             "count": 10,
-            "avgImp": 672,
+            "avgImp": 679,
             "avgReads": 22.4,
-            "ctr": 3.33,
+            "ctr": 3.3,
             "zeroImpRatePct": 20,
             "avgWordCount": 608,
             "aigcSlopRatePct": 0,
@@ -55481,12 +55566,23 @@
           {
             "engine": "ollama:qwen2.5:7b",
             "count": 36,
-            "avgImp": 236,
+            "avgImp": 244,
             "avgReads": 0.06,
             "ctr": 0.02,
             "zeroImpRatePct": 22.2,
             "avgWordCount": 452,
             "aigcSlopRatePct": 58.3,
+            "truncatedCount": 0
+          },
+          {
+            "engine": "antigravity:v4_human",
+            "count": 1,
+            "avgImp": 40,
+            "avgReads": 0,
+            "ctr": 0,
+            "zeroImpRatePct": 0,
+            "avgWordCount": 593,
+            "aigcSlopRatePct": 0,
             "truncatedCount": 0
           }
         ],
@@ -55519,9 +55615,9 @@
           {
             "accountId": "acc_5",
             "accountName": "林小晴记天",
-            "pub3d": 26,
+            "pub3d": 27,
             "reads3d": 2013,
-            "zeroImpRate3dPct": 38.5,
+            "zeroImpRate3dPct": 37,
             "shadowDays3d": 0,
             "tier": "SCALE_BREAKOUT",
             "recommendedDailyLimit": 10,
@@ -55554,6 +55650,12 @@
     ],
     "issuesFound": [
       {
+        "link": 2,
+        "severity": "MEDIUM",
+        "account": "周远聊天气、悠小星随记、林小晴记天、弈思录、晴雨观象记",
+        "detail": "今日总供给不足 10 篇/号（缺口：周远聊天气缺8，悠小星随记缺7，林小晴记天缺2，弈思录缺9，晴雨观象记缺8），已标记自动补抓"
+      },
+      {
         "link": 8,
         "severity": "HIGH",
         "account": "ollama:qwen2.5:7b",
@@ -55563,11 +55665,15 @@
         "link": 8,
         "severity": "HIGH",
         "account": "3个账号",
-        "detail": "近3天有 3 个账号陷入「0读幽灵展现/高0展现死池」（矩阵3日均读 30、0展现率 24.1%），已自动触发防灌水限频保护"
+        "detail": "近3天有 3 个账号陷入「0读幽灵展现/高0展现死池」（矩阵3日均读 29.6、0展现率 23.8%），已自动触发防灌水限频保护"
       }
     ],
-    "autoFixesApplied": [],
+    "autoFixesApplied": [
+      "已自动隔离淘汰 15 篇违规/跨赛道/跨号雷同草稿（其中跨号雷同拦截 0 篇）",
+      "已根据近3天真实展现/阅读自动更新 5 账号防过量限频配额（周远聊天气:3篇 / 悠小星随记:3篇 / 林小晴记天:10篇 / 弈思录:5篇 / 晴雨观象记:3篇）"
+    ],
     "nextOptimizationActions": [
+      "立即补抓缺口账号（周远聊天气、悠小星随记、林小晴记天、弈思录、晴雨观象记），优先锁定 ≥2万读个人号爆文",
       "🚨 改写引擎「ollama:qwen2.5:7b」近5天发 36 篇仅均读 0.06 / 0展现率 22.2% / 均字数 452 / AI腔命中 58.3%，已触发V4.0防AI降权熔断"
     ]
   },
@@ -59679,30 +59785,30 @@
   ],
   "latestPositiveFeedback": {
     "date": "2026-12-29",
-    "generatedAt": "2026-12-30 05:53:07",
+    "generatedAt": "2026-12-30 11:02:09",
     "matrixSummary": {
       "totalArticles": 26,
-      "actualImpressions": 3565,
-      "actualReads": 91,
+      "actualImpressions": 6819,
+      "actualReads": 94,
       "expectedReads": 1970,
-      "readAchievementPct": 4.6,
-      "actualCtr": 2.55,
+      "readAchievementPct": 4.8,
+      "actualCtr": 1.38,
       "expectedCtr": 5,
       "actualLikes": 0,
       "expectedLikes": 27,
       "actualComments": 0,
       "actualLikeRate": 0,
       "causeCounts": {
-        "COPY_TITLE_ISSUE": 9,
+        "COPY_TITLE_ISSUE": 16,
         "IMAGE_ISSUE": 0,
-        "BODY_ENGAGEMENT_ISSUE": 1,
-        "POOL_OR_HEAT_ISSUE": 16
+        "BODY_ENGAGEMENT_ISSUE": 0,
+        "POOL_OR_HEAT_ISSUE": 9
       },
       "causeBreakdownPct": {
-        "copyTitlePct": 34.6,
+        "copyTitlePct": 64,
         "imageCoverPct": 0,
-        "bodyEngagePct": 3.8,
-        "poolHeatPct": 61.5
+        "bodyEngagePct": 0,
+        "poolHeatPct": 36
       }
     },
     "accounts": [
@@ -59752,7 +59858,7 @@
         },
         "topBottleneck": "NONE",
         "nextDirectives": {
-          "updatedAt": "2026-12-30 05:53:07",
+          "updatedAt": "2026-12-30 11:02:09",
           "targetDate": "2026-12-29",
           "lockedVertical": "tech",
           "primaryBottleneck": "NONE",
@@ -59785,21 +59891,21 @@
         "lockedVertical": "sports",
         "totalArticles": 10,
         "expectedPerArticle": {
-          "impressions": 1300,
+          "impressions": 1282,
           "reads": 80,
-          "ctr": 6.7,
+          "ctr": 6.8,
           "likes": 1
         },
         "expectedDayTotal": {
-          "impressions": 13000,
+          "impressions": 12820,
           "reads": 800,
-          "ctr": 6.7,
+          "ctr": 6.8,
           "likes": 10
         },
         "actualDayTotal": {
-          "impressions": 854,
+          "impressions": 2575,
           "reads": 0,
-          "avgImpressions": 85,
+          "avgImpressions": 258,
           "avgReads": 0,
           "ctr": 0,
           "likes": 0,
@@ -59818,18 +59924,18 @@
           "improving": false
         },
         "causeCounts": {
-          "COPY_TITLE_ISSUE": 4,
+          "COPY_TITLE_ISSUE": 10,
           "IMAGE_ISSUE": 0,
           "BODY_ENGAGEMENT_ISSUE": 0,
-          "POOL_OR_HEAT_ISSUE": 6
+          "POOL_OR_HEAT_ISSUE": 0
         },
-        "topBottleneck": "POOL_OR_HEAT_ISSUE",
+        "topBottleneck": "COPY_TITLE_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2026-12-30 05:53:07",
+          "updatedAt": "2026-12-30 11:02:09",
           "targetDate": "2026-12-29",
           "lockedVertical": "sports",
-          "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
-          "minSourceReadFloor": 20000,
+          "primaryBottleneck": "COPY_TITLE_ISSUE",
+          "minSourceReadFloor": 10000,
           "minCoverSaturation": 18,
           "forceTripleCover": false,
           "avoidWhiteTableCover": true,
@@ -59856,8 +59962,7 @@
           "nextArticleExpectedLikes": 1,
           "actionSummary": [
             "🔄 搜题自动换仓：轮换新子方向，暂缓低效【CBA男篮】 → 下轮搜词：斯诺克 大师赛 赵心童 丁俊晖 战报 / NBA 湖人 火箭 掘金 常规赛 战报",
-            "✍️ 文案整改(4篇)：CTR(0%)低于预期(6.7%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题",
-            "🚀 进池提纯(6篇)：下篇源爆文底线自动抬升至 ≥20000 读个人号，严守单一垂直赛道"
+            "✍️ 文案整改(10篇)：CTR(0%)低于预期(6.8%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题"
           ]
         },
         "topWinners": [],
@@ -59867,7 +59972,7 @@
             "time": "12:55",
             "title": "信兰成统治CBA二十年，为何令中国篮球倒退？",
             "actual": {
-              "impressions": 164,
+              "impressions": 336,
               "reads": 0,
               "ctr": 0,
               "likes": 0,
@@ -59875,9 +59980,9 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 1300,
+              "impressions": 1282,
               "reads": 80,
-              "ctr": 6.7,
+              "ctr": 6.8,
               "likes": 1
             },
             "achievementPct": 0,
@@ -59885,7 +59990,7 @@
             "verdictLabel": "⚠️ 未达预期",
             "primaryCause": "COPY_TITLE_ISSUE",
             "causeLabel": "✍️ 标题/文案钩子问题",
-            "causeDetail": "拿到 164 真展现但 CTR 仅 0%（预期 6.7%），标题缺少点击冲动：缺少具体数字/温度/量化锚点",
+            "causeDetail": "拿到 336 真展现但 CTR 仅 0%（预期 6.8%），标题缺少点击冲动：缺少具体数字/温度/量化锚点",
             "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
             "copyAudit": {
               "issues": [
@@ -59905,7 +60010,7 @@
             "time": "14:49",
             "title": "一场112-96大胜，炸出CBA最强外援",
             "actual": {
-              "impressions": 126,
+              "impressions": 299,
               "reads": 0,
               "ctr": 0,
               "likes": 0,
@@ -59913,9 +60018,9 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 1300,
+              "impressions": 1282,
               "reads": 80,
-              "ctr": 6.7,
+              "ctr": 6.8,
               "likes": 1
             },
             "achievementPct": 0,
@@ -59923,7 +60028,7 @@
             "verdictLabel": "⚠️ 未达预期",
             "primaryCause": "COPY_TITLE_ISSUE",
             "causeLabel": "✍️ 标题/文案钩子问题",
-            "causeDetail": "拿到 126 真展现但 CTR 仅 0%（预期 6.7%），标题缺少点击冲动：缺少具体数字/温度/量化锚点",
+            "causeDetail": "拿到 299 真展现但 CTR 仅 0%（预期 6.8%），标题缺少点击冲动：缺少具体数字/温度/量化锚点",
             "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
             "copyAudit": {
               "issues": [
@@ -59943,7 +60048,7 @@
             "time": "15:24",
             "title": "山东男篮球迷的意难平，不止是96-112不敌辽宁男篮",
             "actual": {
-              "impressions": 118,
+              "impressions": 290,
               "reads": 0,
               "ctr": 0,
               "likes": 0,
@@ -59951,9 +60056,9 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 1300,
+              "impressions": 1282,
               "reads": 80,
-              "ctr": 6.7,
+              "ctr": 6.8,
               "likes": 1
             },
             "achievementPct": 0,
@@ -59961,7 +60066,7 @@
             "verdictLabel": "⚠️ 未达预期",
             "primaryCause": "COPY_TITLE_ISSUE",
             "causeLabel": "✍️ 标题/文案钩子问题",
-            "causeDetail": "拿到 118 真展现但 CTR 仅 0%（预期 6.7%），标题缺少点击冲动：缺少具体数字/温度/量化锚点；缺少对比反差或悬念提问钩子",
+            "causeDetail": "拿到 290 真展现但 CTR 仅 0%（预期 6.8%），标题缺少点击冲动：缺少具体数字/温度/量化锚点；缺少对比反差或悬念提问钩子",
             "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
             "copyAudit": {
               "issues": [
@@ -59981,7 +60086,7 @@
             "time": "15:49",
             "title": "惨败14分正负值却为+1，哈登竭力一战又遭多方嘲讽",
             "actual": {
-              "impressions": 112,
+              "impressions": 282,
               "reads": 0,
               "ctr": 0,
               "likes": 0,
@@ -59989,9 +60094,9 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 1300,
+              "impressions": 1282,
               "reads": 80,
-              "ctr": 6.7,
+              "ctr": 6.8,
               "likes": 1
             },
             "achievementPct": 0,
@@ -59999,7 +60104,7 @@
             "verdictLabel": "⚠️ 未达预期",
             "primaryCause": "COPY_TITLE_ISSUE",
             "causeLabel": "✍️ 标题/文案钩子问题",
-            "causeDetail": "拿到 112 真展现但 CTR 仅 0%（预期 6.7%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
+            "causeDetail": "拿到 282 真展现但 CTR 仅 0%（预期 6.8%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
             "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
             "copyAudit": {
               "issues": [
@@ -60022,47 +60127,47 @@
         "lockedVertical": "weather",
         "totalArticles": 10,
         "expectedPerArticle": {
-          "impressions": 3336,
+          "impressions": 3323,
           "reads": 96,
           "ctr": 4.5,
           "likes": 1
         },
         "expectedDayTotal": {
-          "impressions": 33360,
+          "impressions": 33230,
           "reads": 960,
           "ctr": 4.5,
           "likes": 10
         },
         "actualDayTotal": {
-          "impressions": 2112,
-          "reads": 91,
-          "avgImpressions": 211,
-          "avgReads": 9.1,
-          "ctr": 4.31,
+          "impressions": 2697,
+          "reads": 94,
+          "avgImpressions": 270,
+          "avgReads": 9.4,
+          "ctr": 3.49,
           "likes": 0,
           "comments": 0,
           "likeRate": 0
         },
         "verdictCounts": {
           "exceeded": 0,
-          "met": 0,
-          "missed": 10
+          "met": 1,
+          "missed": 9
         },
-        "passRatePct": 0,
+        "passRatePct": 10,
         "intraDayProgression": {
-          "firstHalfAvgReads": 18.2,
+          "firstHalfAvgReads": 18.8,
           "secondHalfAvgReads": 0,
           "improving": false
         },
         "causeCounts": {
           "COPY_TITLE_ISSUE": 1,
           "IMAGE_ISSUE": 0,
-          "BODY_ENGAGEMENT_ISSUE": 1,
+          "BODY_ENGAGEMENT_ISSUE": 0,
           "POOL_OR_HEAT_ISSUE": 8
         },
         "topBottleneck": "POOL_OR_HEAT_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2026-12-30 05:53:07",
+          "updatedAt": "2026-12-30 11:02:09",
           "targetDate": "2026-12-29",
           "lockedVertical": "weather",
           "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -60071,29 +60176,25 @@
           "forceTripleCover": false,
           "avoidWhiteTableCover": true,
           "needEngagementCloser": true,
-          "winningSubTopics": [],
-          "deprioritizedSubTopics": [
+          "winningSubTopics": [
             "极寒零下"
           ],
-          "deprioritizedKeywords": [
-            "零下",
-            "极寒",
-            "探底",
-            "冰冻"
-          ],
+          "deprioritizedSubTopics": [],
+          "deprioritizedKeywords": [],
           "dynamicSearchQueries": [
+            " 零下 降温 寒潮 天气预报",
             " 暴雪 降雪 积雪 天气",
             " 湿冷 降雨 降温 天气变化",
             " 冻雨 结冰 雨夹雪 出行",
             " 冷空气 大风 温差 未来三天 天气"
           ],
           "nextArticleExpectedReads": 96,
-          "nextArticleExpectedCtr": 4.8,
+          "nextArticleExpectedCtr": 4.5,
           "nextArticleExpectedLikes": 1,
           "actionSummary": [
-            "🔄 搜题自动换仓：轮换新子方向，暂缓低效【极寒零下】 → 下轮搜词： 暴雪 降雪 积雪 天气 /  湿冷 降雨 降温 天气变化",
-            "✍️ 文案整改(1篇)：CTR(4.31%)低于预期(4.5%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题",
-            "👍 点赞互动整改：当前 91 读 / 0 赞（点赞率 0%），下篇正文末尾自动加入贴近读者的共鸣互动观点句",
+            "🔄 搜题自动换仓：加码胜出子方向【极寒零下】 → 下轮搜词： 零下 降温 寒潮 天气预报 /  暴雪 降雪 积雪 天气",
+            "✍️ 文案整改(1篇)：CTR(3.49%)低于预期(4.5%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题",
+            "👍 点赞互动整改：当前 94 读 / 0 赞（点赞率 0%），下篇正文末尾自动加入贴近读者的共鸣互动观点句",
             "🚀 进池提纯(8篇)：下篇源爆文底线自动抬升至 ≥20000 读个人号，严守单一垂直赛道"
           ]
         },
@@ -60103,26 +60204,26 @@
             "time": "12:00",
             "title": "广东实况直奔-2℃，未来两天穿衣出行怎么防冻？",
             "actual": {
-              "impressions": 1921,
-              "reads": 91,
-              "ctr": 4.74,
+              "impressions": 2348,
+              "reads": 94,
+              "ctr": 4,
               "likes": 0,
               "comments": 0,
               "likeRate": 0
             },
             "expected": {
-              "impressions": 3336,
+              "impressions": 3323,
               "reads": 96,
               "ctr": 4.5,
               "likes": 1
             },
-            "achievementPct": 74,
-            "verdict": "MISSED",
-            "verdictLabel": "⚠️ 未达预期",
-            "primaryCause": "BODY_ENGAGEMENT_ISSUE",
-            "causeLabel": "📖 正文深度/点赞互动问题",
-            "causeDetail": "点击率正常(4.74%)、阅读 91，但点赞仅 0（点赞率 0%，评论 0），说明正文缺少共鸣观点或互动收尾 改写重合度65%",
-            "nextFix": "下篇加深正文二创口语化观点，并在末段加入自然贴近生活的讨论共鸣句，撬动点赞评论触发二次推流",
+            "achievementPct": 71,
+            "verdict": "MET",
+            "verdictLabel": "✅ 达标",
+            "primaryCause": "NONE",
+            "causeLabel": "✅ 达到预期目标",
+            "causeDetail": "阅读 94（预期96）、CTR 4%（预期4.5%）、点赞 0（预期1）；优势：黄金双行字数(23字)+含具体数字锚点+含强反差/悬念/冲突钩子",
+            "nextFix": "下篇直接复用同结构标题（黄金双行字数(23字)+含具体数字锚点）与同等级高饱和度封面",
             "copyAudit": {
               "issues": [],
               "strengths": [
@@ -60139,47 +60240,10 @@
         "missedSamples": [
           {
             "date": "2026-12-29",
-            "time": "12:00",
-            "title": "广东实况直奔-2℃，未来两天穿衣出行怎么防冻？",
-            "actual": {
-              "impressions": 1921,
-              "reads": 91,
-              "ctr": 4.74,
-              "likes": 0,
-              "comments": 0,
-              "likeRate": 0
-            },
-            "expected": {
-              "impressions": 3336,
-              "reads": 96,
-              "ctr": 4.5,
-              "likes": 1
-            },
-            "achievementPct": 74,
-            "verdict": "MISSED",
-            "verdictLabel": "⚠️ 未达预期",
-            "primaryCause": "BODY_ENGAGEMENT_ISSUE",
-            "causeLabel": "📖 正文深度/点赞互动问题",
-            "causeDetail": "点击率正常(4.74%)、阅读 91，但点赞仅 0（点赞率 0%，评论 0），说明正文缺少共鸣观点或互动收尾 改写重合度65%",
-            "nextFix": "下篇加深正文二创口语化观点，并在末段加入自然贴近生活的讨论共鸣句，撬动点赞评论触发二次推流",
-            "copyAudit": {
-              "issues": [],
-              "strengths": [
-                "黄金双行字数(23字)",
-                "含具体数字锚点",
-                "含强反差/悬念/冲突钩子"
-              ],
-              "copyScore": 100
-            },
-            "coverMeta": null,
-            "sourceReadCount": 2117
-          },
-          {
-            "date": "2026-12-29",
             "time": "12:50",
             "title": "山东气温降至-9℃，未来几天将迎强冷空气影响",
             "actual": {
-              "impressions": 149,
+              "impressions": 303,
               "reads": 0,
               "ctr": 0,
               "likes": 0,
@@ -60187,7 +60251,7 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 3336,
+              "impressions": 3323,
               "reads": 96,
               "ctr": 4.5,
               "likes": 1
@@ -60197,7 +60261,7 @@
             "verdictLabel": "⚠️ 未达预期",
             "primaryCause": "COPY_TITLE_ISSUE",
             "causeLabel": "✍️ 标题/文案钩子问题",
-            "causeDetail": "拿到 149 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
+            "causeDetail": "拿到 303 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
             "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
             "copyAudit": {
               "issues": [
@@ -60217,7 +60281,7 @@
             "time": "15:06",
             "title": "跨年寒潮强度调整，月首周长三角仍偏冷",
             "actual": {
-              "impressions": 42,
+              "impressions": 46,
               "reads": 0,
               "ctr": 0,
               "likes": 0,
@@ -60225,7 +60289,7 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 3336,
+              "impressions": 3323,
               "reads": 96,
               "ctr": 4.5,
               "likes": 1
@@ -60235,7 +60299,7 @@
             "verdictLabel": "⚠️ 未达预期",
             "primaryCause": "POOL_OR_HEAT_ISSUE",
             "causeLabel": "🚀 进池/源热度问题",
-            "causeDetail": "真实展现仅 42（远低于预期 3336），源爆文读数 1622；尚未获得足够推荐曝光测试标题与封面",
+            "causeDetail": "真实展现仅 46（远低于预期 3323），源爆文读数 1622；尚未获得足够推荐曝光测试标题与封面",
             "nextFix": "提高源爆文门槛至 ≥2万读个人号爆款 + 严守单赛道垂直养号 + 避开冷门时段",
             "copyAudit": {
               "issues": [
@@ -60263,7 +60327,7 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 3336,
+              "impressions": 3323,
               "reads": 96,
               "ctr": 4.5,
               "likes": 1
@@ -60273,7 +60337,7 @@
             "verdictLabel": "⚠️ 未达预期",
             "primaryCause": "POOL_OR_HEAT_ISSUE",
             "causeLabel": "🚀 进池/源热度问题",
-            "causeDetail": "真实展现仅 0（远低于预期 3336），源爆文读数 607；尚未获得足够推荐曝光测试标题与封面",
+            "causeDetail": "真实展现仅 0（远低于预期 3323），源爆文读数 607；尚未获得足够推荐曝光测试标题与封面",
             "nextFix": "提高源爆文门槛至 ≥2万读个人号爆款 + 严守单赛道垂直养号 + 避开冷门时段",
             "copyAudit": {
               "issues": [],
@@ -60286,6 +60350,44 @@
             },
             "coverMeta": null,
             "sourceReadCount": 607
+          },
+          {
+            "date": "2026-12-29",
+            "time": "14:45",
+            "title": "跨年冷空气南下，昆明等地需防雨雪结冰",
+            "actual": {
+              "impressions": 0,
+              "reads": 0,
+              "ctr": 0,
+              "likes": 0,
+              "comments": 0,
+              "likeRate": 0
+            },
+            "expected": {
+              "impressions": 3323,
+              "reads": 96,
+              "ctr": 4.5,
+              "likes": 1
+            },
+            "achievementPct": 0,
+            "verdict": "MISSED",
+            "verdictLabel": "⚠️ 未达预期",
+            "primaryCause": "POOL_OR_HEAT_ISSUE",
+            "causeLabel": "🚀 进池/源热度问题",
+            "causeDetail": "真实展现仅 0（远低于预期 3323），源爆文读数 3048；尚未获得足够推荐曝光测试标题与封面",
+            "nextFix": "提高源爆文门槛至 ≥2万读个人号爆款 + 严守单赛道垂直养号 + 避开冷门时段",
+            "copyAudit": {
+              "issues": [
+                "缺少具体数字/温度/量化锚点",
+                "缺少对比反差或悬念提问钩子"
+              ],
+              "strengths": [
+                "黄金双行字数(18字)"
+              ],
+              "copyScore": 40
+            },
+            "coverMeta": null,
+            "sourceReadCount": 3048
           }
         ]
       },
@@ -60295,21 +60397,21 @@
         "lockedVertical": "auto",
         "totalArticles": 2,
         "expectedPerArticle": {
-          "impressions": 1133,
+          "impressions": 1232,
           "reads": 30,
           "ctr": 4.5,
           "likes": 1
         },
         "expectedDayTotal": {
-          "impressions": 2266,
+          "impressions": 2464,
           "reads": 60,
           "ctr": 4.5,
           "likes": 2
         },
         "actualDayTotal": {
-          "impressions": 207,
+          "impressions": 489,
           "reads": 0,
-          "avgImpressions": 104,
+          "avgImpressions": 245,
           "avgReads": 0,
           "ctr": 0,
           "likes": 0,
@@ -60335,7 +60437,7 @@
         },
         "topBottleneck": "COPY_TITLE_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2026-12-30 05:53:07",
+          "updatedAt": "2026-12-30 11:02:09",
           "targetDate": "2026-12-29",
           "lockedVertical": "auto",
           "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -60369,7 +60471,7 @@
             "time": "13:54",
             "title": "燃油车主看过来，明年开始全国汽车行业或将有重大调整",
             "actual": {
-              "impressions": 207,
+              "impressions": 489,
               "reads": 0,
               "ctr": 0,
               "likes": 0,
@@ -60377,7 +60479,7 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 1133,
+              "impressions": 1232,
               "reads": 30,
               "ctr": 4.5,
               "likes": 1
@@ -60387,7 +60489,7 @@
             "verdictLabel": "⚠️ 未达预期",
             "primaryCause": "COPY_TITLE_ISSUE",
             "causeLabel": "✍️ 标题/文案钩子问题",
-            "causeDetail": "拿到 207 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少具体数字/温度/量化锚点；缺少对比反差或悬念提问钩子",
+            "causeDetail": "拿到 489 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少具体数字/温度/量化锚点；缺少对比反差或悬念提问钩子",
             "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
             "copyAudit": {
               "issues": [
@@ -60415,7 +60517,7 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 1133,
+              "impressions": 1232,
               "reads": 30,
               "ctr": 4.5,
               "likes": 1
@@ -60425,7 +60527,7 @@
             "verdictLabel": "⚠️ 未达预期",
             "primaryCause": "POOL_OR_HEAT_ISSUE",
             "causeLabel": "🚀 进池/源热度问题",
-            "causeDetail": "真实展现仅 0（远低于预期 1133），源爆文读数 17380；尚未获得足够推荐曝光测试标题与封面",
+            "causeDetail": "真实展现仅 0（远低于预期 1232），源爆文读数 17380；尚未获得足够推荐曝光测试标题与封面",
             "nextFix": "提高源爆文门槛至 ≥2万读个人号爆款 + 严守单赛道垂直养号 + 避开冷门时段",
             "copyAudit": {
               "issues": [
@@ -60448,21 +60550,21 @@
         "lockedVertical": "life_home",
         "totalArticles": 4,
         "expectedPerArticle": {
-          "impressions": 1493,
+          "impressions": 1538,
           "reads": 30,
           "ctr": 4.5,
           "likes": 1
         },
         "expectedDayTotal": {
-          "impressions": 5972,
+          "impressions": 6152,
           "reads": 120,
           "ctr": 4.5,
           "likes": 4
         },
         "actualDayTotal": {
-          "impressions": 392,
+          "impressions": 1058,
           "reads": 0,
-          "avgImpressions": 98,
+          "avgImpressions": 265,
           "avgReads": 0,
           "ctr": 0,
           "likes": 0,
@@ -60481,14 +60583,14 @@
           "improving": false
         },
         "causeCounts": {
-          "COPY_TITLE_ISSUE": 3,
+          "COPY_TITLE_ISSUE": 4,
           "IMAGE_ISSUE": 0,
           "BODY_ENGAGEMENT_ISSUE": 0,
-          "POOL_OR_HEAT_ISSUE": 1
+          "POOL_OR_HEAT_ISSUE": 0
         },
         "topBottleneck": "COPY_TITLE_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2026-12-30 05:53:07",
+          "updatedAt": "2026-12-30 11:02:09",
           "targetDate": "2026-12-29",
           "lockedVertical": "life_home",
           "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -60511,8 +60613,7 @@
           "nextArticleExpectedCtr": 4.5,
           "nextArticleExpectedLikes": 1,
           "actionSummary": [
-            "✍️ 文案整改(3篇)：CTR(0%)低于预期(4.5%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题",
-            "🚀 进池提纯(1篇)：下篇源爆文底线自动抬升至 ≥10000 读个人号，严守单一垂直赛道"
+            "✍️ 文案整改(4篇)：CTR(0%)低于预期(4.5%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题"
           ]
         },
         "topWinners": [],
@@ -60522,7 +60623,7 @@
             "time": "14:04",
             "title": "春节前的买金热，金饰克价回落600多元",
             "actual": {
-              "impressions": 125,
+              "impressions": 291,
               "reads": 0,
               "ctr": 0,
               "likes": 0,
@@ -60530,7 +60631,7 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 1493,
+              "impressions": 1538,
               "reads": 30,
               "ctr": 4.5,
               "likes": 1
@@ -60540,7 +60641,7 @@
             "verdictLabel": "⚠️ 未达预期",
             "primaryCause": "COPY_TITLE_ISSUE",
             "causeLabel": "✍️ 标题/文案钩子问题",
-            "causeDetail": "拿到 125 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少具体数字/温度/量化锚点；缺少对比反差或悬念提问钩子",
+            "causeDetail": "拿到 291 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少具体数字/温度/量化锚点；缺少对比反差或悬念提问钩子",
             "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
             "copyAudit": {
               "issues": [
@@ -60560,7 +60661,7 @@
             "time": "14:54",
             "title": "2027年春节前的寒冷趋势如何变化",
             "actual": {
-              "impressions": 113,
+              "impressions": 279,
               "reads": 0,
               "ctr": 0,
               "likes": 0,
@@ -60568,7 +60669,7 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 1493,
+              "impressions": 1538,
               "reads": 30,
               "ctr": 4.5,
               "likes": 1
@@ -60578,7 +60679,7 @@
             "verdictLabel": "⚠️ 未达预期",
             "primaryCause": "COPY_TITLE_ISSUE",
             "causeLabel": "✍️ 标题/文案钩子问题",
-            "causeDetail": "拿到 113 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
+            "causeDetail": "拿到 279 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
             "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
             "copyAudit": {
               "issues": [
@@ -60598,7 +60699,7 @@
             "time": "15:29",
             "title": "物业或将变革，2027年中国将有三大变化",
             "actual": {
-              "impressions": 104,
+              "impressions": 272,
               "reads": 0,
               "ctr": 0,
               "likes": 0,
@@ -60606,7 +60707,7 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 1493,
+              "impressions": 1538,
               "reads": 30,
               "ctr": 4.5,
               "likes": 1
@@ -60616,7 +60717,7 @@
             "verdictLabel": "⚠️ 未达预期",
             "primaryCause": "COPY_TITLE_ISSUE",
             "causeLabel": "✍️ 标题/文案钩子问题",
-            "causeDetail": "拿到 104 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
+            "causeDetail": "拿到 272 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
             "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
             "copyAudit": {
               "issues": [
@@ -60636,7 +60737,7 @@
             "time": "19:12",
             "title": "茶叶是血糖杀手再次提醒，这3种茶最好别多喝",
             "actual": {
-              "impressions": 50,
+              "impressions": 216,
               "reads": 0,
               "ctr": 0,
               "likes": 0,
@@ -60644,7 +60745,7 @@
               "likeRate": 0
             },
             "expected": {
-              "impressions": 1493,
+              "impressions": 1538,
               "reads": 30,
               "ctr": 4.5,
               "likes": 1
@@ -60652,10 +60753,10 @@
             "achievementPct": 0,
             "verdict": "MISSED",
             "verdictLabel": "⚠️ 未达预期",
-            "primaryCause": "POOL_OR_HEAT_ISSUE",
-            "causeLabel": "🚀 进池/源热度问题",
-            "causeDetail": "真实展现仅 50（远低于预期 1493），源爆文读数 5355；尚未获得足够推荐曝光测试标题与封面",
-            "nextFix": "提高源爆文门槛至 ≥2万读个人号爆款 + 严守单赛道垂直养号 + 避开冷门时段",
+            "primaryCause": "COPY_TITLE_ISSUE",
+            "causeLabel": "✍️ 标题/文案钩子问题",
+            "causeDetail": "拿到 216 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
+            "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
             "copyAudit": {
               "issues": [
                 "缺少对比反差或悬念提问钩子"
@@ -60676,30 +60777,30 @@
   "positiveFeedbackHistory": [
     {
       "date": "2026-12-29",
-      "generatedAt": "2026-12-30 05:53:07",
+      "generatedAt": "2026-12-30 11:02:09",
       "matrixSummary": {
         "totalArticles": 26,
-        "actualImpressions": 3565,
-        "actualReads": 91,
+        "actualImpressions": 6819,
+        "actualReads": 94,
         "expectedReads": 1970,
-        "readAchievementPct": 4.6,
-        "actualCtr": 2.55,
+        "readAchievementPct": 4.8,
+        "actualCtr": 1.38,
         "expectedCtr": 5,
         "actualLikes": 0,
         "expectedLikes": 27,
         "actualComments": 0,
         "actualLikeRate": 0,
         "causeCounts": {
-          "COPY_TITLE_ISSUE": 9,
+          "COPY_TITLE_ISSUE": 16,
           "IMAGE_ISSUE": 0,
-          "BODY_ENGAGEMENT_ISSUE": 1,
-          "POOL_OR_HEAT_ISSUE": 16
+          "BODY_ENGAGEMENT_ISSUE": 0,
+          "POOL_OR_HEAT_ISSUE": 9
         },
         "causeBreakdownPct": {
-          "copyTitlePct": 34.6,
+          "copyTitlePct": 64,
           "imageCoverPct": 0,
-          "bodyEngagePct": 3.8,
-          "poolHeatPct": 61.5
+          "bodyEngagePct": 0,
+          "poolHeatPct": 36
         }
       },
       "accounts": [
@@ -60749,7 +60850,7 @@
           },
           "topBottleneck": "NONE",
           "nextDirectives": {
-            "updatedAt": "2026-12-30 05:53:07",
+            "updatedAt": "2026-12-30 11:02:09",
             "targetDate": "2026-12-29",
             "lockedVertical": "tech",
             "primaryBottleneck": "NONE",
@@ -60782,21 +60883,21 @@
           "lockedVertical": "sports",
           "totalArticles": 10,
           "expectedPerArticle": {
-            "impressions": 1300,
+            "impressions": 1282,
             "reads": 80,
-            "ctr": 6.7,
+            "ctr": 6.8,
             "likes": 1
           },
           "expectedDayTotal": {
-            "impressions": 13000,
+            "impressions": 12820,
             "reads": 800,
-            "ctr": 6.7,
+            "ctr": 6.8,
             "likes": 10
           },
           "actualDayTotal": {
-            "impressions": 854,
+            "impressions": 2575,
             "reads": 0,
-            "avgImpressions": 85,
+            "avgImpressions": 258,
             "avgReads": 0,
             "ctr": 0,
             "likes": 0,
@@ -60815,18 +60916,18 @@
             "improving": false
           },
           "causeCounts": {
-            "COPY_TITLE_ISSUE": 4,
+            "COPY_TITLE_ISSUE": 10,
             "IMAGE_ISSUE": 0,
             "BODY_ENGAGEMENT_ISSUE": 0,
-            "POOL_OR_HEAT_ISSUE": 6
+            "POOL_OR_HEAT_ISSUE": 0
           },
-          "topBottleneck": "POOL_OR_HEAT_ISSUE",
+          "topBottleneck": "COPY_TITLE_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2026-12-30 05:53:07",
+            "updatedAt": "2026-12-30 11:02:09",
             "targetDate": "2026-12-29",
             "lockedVertical": "sports",
-            "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
-            "minSourceReadFloor": 20000,
+            "primaryBottleneck": "COPY_TITLE_ISSUE",
+            "minSourceReadFloor": 10000,
             "minCoverSaturation": 18,
             "forceTripleCover": false,
             "avoidWhiteTableCover": true,
@@ -60853,8 +60954,7 @@
             "nextArticleExpectedLikes": 1,
             "actionSummary": [
               "🔄 搜题自动换仓：轮换新子方向，暂缓低效【CBA男篮】 → 下轮搜词：斯诺克 大师赛 赵心童 丁俊晖 战报 / NBA 湖人 火箭 掘金 常规赛 战报",
-              "✍️ 文案整改(4篇)：CTR(0%)低于预期(6.7%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题",
-              "🚀 进池提纯(6篇)：下篇源爆文底线自动抬升至 ≥20000 读个人号，严守单一垂直赛道"
+              "✍️ 文案整改(10篇)：CTR(0%)低于预期(6.8%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题"
             ]
           },
           "topWinners": [],
@@ -60864,7 +60964,7 @@
               "time": "12:55",
               "title": "信兰成统治CBA二十年，为何令中国篮球倒退？",
               "actual": {
-                "impressions": 164,
+                "impressions": 336,
                 "reads": 0,
                 "ctr": 0,
                 "likes": 0,
@@ -60872,9 +60972,9 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 1300,
+                "impressions": 1282,
                 "reads": 80,
-                "ctr": 6.7,
+                "ctr": 6.8,
                 "likes": 1
               },
               "achievementPct": 0,
@@ -60882,7 +60982,7 @@
               "verdictLabel": "⚠️ 未达预期",
               "primaryCause": "COPY_TITLE_ISSUE",
               "causeLabel": "✍️ 标题/文案钩子问题",
-              "causeDetail": "拿到 164 真展现但 CTR 仅 0%（预期 6.7%），标题缺少点击冲动：缺少具体数字/温度/量化锚点",
+              "causeDetail": "拿到 336 真展现但 CTR 仅 0%（预期 6.8%），标题缺少点击冲动：缺少具体数字/温度/量化锚点",
               "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
               "copyAudit": {
                 "issues": [
@@ -60902,7 +61002,7 @@
               "time": "14:49",
               "title": "一场112-96大胜，炸出CBA最强外援",
               "actual": {
-                "impressions": 126,
+                "impressions": 299,
                 "reads": 0,
                 "ctr": 0,
                 "likes": 0,
@@ -60910,9 +61010,9 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 1300,
+                "impressions": 1282,
                 "reads": 80,
-                "ctr": 6.7,
+                "ctr": 6.8,
                 "likes": 1
               },
               "achievementPct": 0,
@@ -60920,7 +61020,7 @@
               "verdictLabel": "⚠️ 未达预期",
               "primaryCause": "COPY_TITLE_ISSUE",
               "causeLabel": "✍️ 标题/文案钩子问题",
-              "causeDetail": "拿到 126 真展现但 CTR 仅 0%（预期 6.7%），标题缺少点击冲动：缺少具体数字/温度/量化锚点",
+              "causeDetail": "拿到 299 真展现但 CTR 仅 0%（预期 6.8%），标题缺少点击冲动：缺少具体数字/温度/量化锚点",
               "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
               "copyAudit": {
                 "issues": [
@@ -60940,7 +61040,7 @@
               "time": "15:24",
               "title": "山东男篮球迷的意难平，不止是96-112不敌辽宁男篮",
               "actual": {
-                "impressions": 118,
+                "impressions": 290,
                 "reads": 0,
                 "ctr": 0,
                 "likes": 0,
@@ -60948,9 +61048,9 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 1300,
+                "impressions": 1282,
                 "reads": 80,
-                "ctr": 6.7,
+                "ctr": 6.8,
                 "likes": 1
               },
               "achievementPct": 0,
@@ -60958,7 +61058,7 @@
               "verdictLabel": "⚠️ 未达预期",
               "primaryCause": "COPY_TITLE_ISSUE",
               "causeLabel": "✍️ 标题/文案钩子问题",
-              "causeDetail": "拿到 118 真展现但 CTR 仅 0%（预期 6.7%），标题缺少点击冲动：缺少具体数字/温度/量化锚点；缺少对比反差或悬念提问钩子",
+              "causeDetail": "拿到 290 真展现但 CTR 仅 0%（预期 6.8%），标题缺少点击冲动：缺少具体数字/温度/量化锚点；缺少对比反差或悬念提问钩子",
               "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
               "copyAudit": {
                 "issues": [
@@ -60978,7 +61078,7 @@
               "time": "15:49",
               "title": "惨败14分正负值却为+1，哈登竭力一战又遭多方嘲讽",
               "actual": {
-                "impressions": 112,
+                "impressions": 282,
                 "reads": 0,
                 "ctr": 0,
                 "likes": 0,
@@ -60986,9 +61086,9 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 1300,
+                "impressions": 1282,
                 "reads": 80,
-                "ctr": 6.7,
+                "ctr": 6.8,
                 "likes": 1
               },
               "achievementPct": 0,
@@ -60996,7 +61096,7 @@
               "verdictLabel": "⚠️ 未达预期",
               "primaryCause": "COPY_TITLE_ISSUE",
               "causeLabel": "✍️ 标题/文案钩子问题",
-              "causeDetail": "拿到 112 真展现但 CTR 仅 0%（预期 6.7%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
+              "causeDetail": "拿到 282 真展现但 CTR 仅 0%（预期 6.8%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
               "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
               "copyAudit": {
                 "issues": [
@@ -61019,47 +61119,47 @@
           "lockedVertical": "weather",
           "totalArticles": 10,
           "expectedPerArticle": {
-            "impressions": 3336,
+            "impressions": 3323,
             "reads": 96,
             "ctr": 4.5,
             "likes": 1
           },
           "expectedDayTotal": {
-            "impressions": 33360,
+            "impressions": 33230,
             "reads": 960,
             "ctr": 4.5,
             "likes": 10
           },
           "actualDayTotal": {
-            "impressions": 2112,
-            "reads": 91,
-            "avgImpressions": 211,
-            "avgReads": 9.1,
-            "ctr": 4.31,
+            "impressions": 2697,
+            "reads": 94,
+            "avgImpressions": 270,
+            "avgReads": 9.4,
+            "ctr": 3.49,
             "likes": 0,
             "comments": 0,
             "likeRate": 0
           },
           "verdictCounts": {
             "exceeded": 0,
-            "met": 0,
-            "missed": 10
+            "met": 1,
+            "missed": 9
           },
-          "passRatePct": 0,
+          "passRatePct": 10,
           "intraDayProgression": {
-            "firstHalfAvgReads": 18.2,
+            "firstHalfAvgReads": 18.8,
             "secondHalfAvgReads": 0,
             "improving": false
           },
           "causeCounts": {
             "COPY_TITLE_ISSUE": 1,
             "IMAGE_ISSUE": 0,
-            "BODY_ENGAGEMENT_ISSUE": 1,
+            "BODY_ENGAGEMENT_ISSUE": 0,
             "POOL_OR_HEAT_ISSUE": 8
           },
           "topBottleneck": "POOL_OR_HEAT_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2026-12-30 05:53:07",
+            "updatedAt": "2026-12-30 11:02:09",
             "targetDate": "2026-12-29",
             "lockedVertical": "weather",
             "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -61068,29 +61168,25 @@
             "forceTripleCover": false,
             "avoidWhiteTableCover": true,
             "needEngagementCloser": true,
-            "winningSubTopics": [],
-            "deprioritizedSubTopics": [
+            "winningSubTopics": [
               "极寒零下"
             ],
-            "deprioritizedKeywords": [
-              "零下",
-              "极寒",
-              "探底",
-              "冰冻"
-            ],
+            "deprioritizedSubTopics": [],
+            "deprioritizedKeywords": [],
             "dynamicSearchQueries": [
+              " 零下 降温 寒潮 天气预报",
               " 暴雪 降雪 积雪 天气",
               " 湿冷 降雨 降温 天气变化",
               " 冻雨 结冰 雨夹雪 出行",
               " 冷空气 大风 温差 未来三天 天气"
             ],
             "nextArticleExpectedReads": 96,
-            "nextArticleExpectedCtr": 4.8,
+            "nextArticleExpectedCtr": 4.5,
             "nextArticleExpectedLikes": 1,
             "actionSummary": [
-              "🔄 搜题自动换仓：轮换新子方向，暂缓低效【极寒零下】 → 下轮搜词： 暴雪 降雪 积雪 天气 /  湿冷 降雨 降温 天气变化",
-              "✍️ 文案整改(1篇)：CTR(4.31%)低于预期(4.5%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题",
-              "👍 点赞互动整改：当前 91 读 / 0 赞（点赞率 0%），下篇正文末尾自动加入贴近读者的共鸣互动观点句",
+              "🔄 搜题自动换仓：加码胜出子方向【极寒零下】 → 下轮搜词： 零下 降温 寒潮 天气预报 /  暴雪 降雪 积雪 天气",
+              "✍️ 文案整改(1篇)：CTR(3.49%)低于预期(4.5%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题",
+              "👍 点赞互动整改：当前 94 读 / 0 赞（点赞率 0%），下篇正文末尾自动加入贴近读者的共鸣互动观点句",
               "🚀 进池提纯(8篇)：下篇源爆文底线自动抬升至 ≥20000 读个人号，严守单一垂直赛道"
             ]
           },
@@ -61100,26 +61196,26 @@
               "time": "12:00",
               "title": "广东实况直奔-2℃，未来两天穿衣出行怎么防冻？",
               "actual": {
-                "impressions": 1921,
-                "reads": 91,
-                "ctr": 4.74,
+                "impressions": 2348,
+                "reads": 94,
+                "ctr": 4,
                 "likes": 0,
                 "comments": 0,
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 3336,
+                "impressions": 3323,
                 "reads": 96,
                 "ctr": 4.5,
                 "likes": 1
               },
-              "achievementPct": 74,
-              "verdict": "MISSED",
-              "verdictLabel": "⚠️ 未达预期",
-              "primaryCause": "BODY_ENGAGEMENT_ISSUE",
-              "causeLabel": "📖 正文深度/点赞互动问题",
-              "causeDetail": "点击率正常(4.74%)、阅读 91，但点赞仅 0（点赞率 0%，评论 0），说明正文缺少共鸣观点或互动收尾 改写重合度65%",
-              "nextFix": "下篇加深正文二创口语化观点，并在末段加入自然贴近生活的讨论共鸣句，撬动点赞评论触发二次推流",
+              "achievementPct": 71,
+              "verdict": "MET",
+              "verdictLabel": "✅ 达标",
+              "primaryCause": "NONE",
+              "causeLabel": "✅ 达到预期目标",
+              "causeDetail": "阅读 94（预期96）、CTR 4%（预期4.5%）、点赞 0（预期1）；优势：黄金双行字数(23字)+含具体数字锚点+含强反差/悬念/冲突钩子",
+              "nextFix": "下篇直接复用同结构标题（黄金双行字数(23字)+含具体数字锚点）与同等级高饱和度封面",
               "copyAudit": {
                 "issues": [],
                 "strengths": [
@@ -61136,47 +61232,10 @@
           "missedSamples": [
             {
               "date": "2026-12-29",
-              "time": "12:00",
-              "title": "广东实况直奔-2℃，未来两天穿衣出行怎么防冻？",
-              "actual": {
-                "impressions": 1921,
-                "reads": 91,
-                "ctr": 4.74,
-                "likes": 0,
-                "comments": 0,
-                "likeRate": 0
-              },
-              "expected": {
-                "impressions": 3336,
-                "reads": 96,
-                "ctr": 4.5,
-                "likes": 1
-              },
-              "achievementPct": 74,
-              "verdict": "MISSED",
-              "verdictLabel": "⚠️ 未达预期",
-              "primaryCause": "BODY_ENGAGEMENT_ISSUE",
-              "causeLabel": "📖 正文深度/点赞互动问题",
-              "causeDetail": "点击率正常(4.74%)、阅读 91，但点赞仅 0（点赞率 0%，评论 0），说明正文缺少共鸣观点或互动收尾 改写重合度65%",
-              "nextFix": "下篇加深正文二创口语化观点，并在末段加入自然贴近生活的讨论共鸣句，撬动点赞评论触发二次推流",
-              "copyAudit": {
-                "issues": [],
-                "strengths": [
-                  "黄金双行字数(23字)",
-                  "含具体数字锚点",
-                  "含强反差/悬念/冲突钩子"
-                ],
-                "copyScore": 100
-              },
-              "coverMeta": null,
-              "sourceReadCount": 2117
-            },
-            {
-              "date": "2026-12-29",
               "time": "12:50",
               "title": "山东气温降至-9℃，未来几天将迎强冷空气影响",
               "actual": {
-                "impressions": 149,
+                "impressions": 303,
                 "reads": 0,
                 "ctr": 0,
                 "likes": 0,
@@ -61184,7 +61243,7 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 3336,
+                "impressions": 3323,
                 "reads": 96,
                 "ctr": 4.5,
                 "likes": 1
@@ -61194,7 +61253,7 @@
               "verdictLabel": "⚠️ 未达预期",
               "primaryCause": "COPY_TITLE_ISSUE",
               "causeLabel": "✍️ 标题/文案钩子问题",
-              "causeDetail": "拿到 149 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
+              "causeDetail": "拿到 303 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
               "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
               "copyAudit": {
                 "issues": [
@@ -61214,7 +61273,7 @@
               "time": "15:06",
               "title": "跨年寒潮强度调整，月首周长三角仍偏冷",
               "actual": {
-                "impressions": 42,
+                "impressions": 46,
                 "reads": 0,
                 "ctr": 0,
                 "likes": 0,
@@ -61222,7 +61281,7 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 3336,
+                "impressions": 3323,
                 "reads": 96,
                 "ctr": 4.5,
                 "likes": 1
@@ -61232,7 +61291,7 @@
               "verdictLabel": "⚠️ 未达预期",
               "primaryCause": "POOL_OR_HEAT_ISSUE",
               "causeLabel": "🚀 进池/源热度问题",
-              "causeDetail": "真实展现仅 42（远低于预期 3336），源爆文读数 1622；尚未获得足够推荐曝光测试标题与封面",
+              "causeDetail": "真实展现仅 46（远低于预期 3323），源爆文读数 1622；尚未获得足够推荐曝光测试标题与封面",
               "nextFix": "提高源爆文门槛至 ≥2万读个人号爆款 + 严守单赛道垂直养号 + 避开冷门时段",
               "copyAudit": {
                 "issues": [
@@ -61260,7 +61319,7 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 3336,
+                "impressions": 3323,
                 "reads": 96,
                 "ctr": 4.5,
                 "likes": 1
@@ -61270,7 +61329,7 @@
               "verdictLabel": "⚠️ 未达预期",
               "primaryCause": "POOL_OR_HEAT_ISSUE",
               "causeLabel": "🚀 进池/源热度问题",
-              "causeDetail": "真实展现仅 0（远低于预期 3336），源爆文读数 607；尚未获得足够推荐曝光测试标题与封面",
+              "causeDetail": "真实展现仅 0（远低于预期 3323），源爆文读数 607；尚未获得足够推荐曝光测试标题与封面",
               "nextFix": "提高源爆文门槛至 ≥2万读个人号爆款 + 严守单赛道垂直养号 + 避开冷门时段",
               "copyAudit": {
                 "issues": [],
@@ -61283,6 +61342,44 @@
               },
               "coverMeta": null,
               "sourceReadCount": 607
+            },
+            {
+              "date": "2026-12-29",
+              "time": "14:45",
+              "title": "跨年冷空气南下，昆明等地需防雨雪结冰",
+              "actual": {
+                "impressions": 0,
+                "reads": 0,
+                "ctr": 0,
+                "likes": 0,
+                "comments": 0,
+                "likeRate": 0
+              },
+              "expected": {
+                "impressions": 3323,
+                "reads": 96,
+                "ctr": 4.5,
+                "likes": 1
+              },
+              "achievementPct": 0,
+              "verdict": "MISSED",
+              "verdictLabel": "⚠️ 未达预期",
+              "primaryCause": "POOL_OR_HEAT_ISSUE",
+              "causeLabel": "🚀 进池/源热度问题",
+              "causeDetail": "真实展现仅 0（远低于预期 3323），源爆文读数 3048；尚未获得足够推荐曝光测试标题与封面",
+              "nextFix": "提高源爆文门槛至 ≥2万读个人号爆款 + 严守单赛道垂直养号 + 避开冷门时段",
+              "copyAudit": {
+                "issues": [
+                  "缺少具体数字/温度/量化锚点",
+                  "缺少对比反差或悬念提问钩子"
+                ],
+                "strengths": [
+                  "黄金双行字数(18字)"
+                ],
+                "copyScore": 40
+              },
+              "coverMeta": null,
+              "sourceReadCount": 3048
             }
           ]
         },
@@ -61292,21 +61389,21 @@
           "lockedVertical": "auto",
           "totalArticles": 2,
           "expectedPerArticle": {
-            "impressions": 1133,
+            "impressions": 1232,
             "reads": 30,
             "ctr": 4.5,
             "likes": 1
           },
           "expectedDayTotal": {
-            "impressions": 2266,
+            "impressions": 2464,
             "reads": 60,
             "ctr": 4.5,
             "likes": 2
           },
           "actualDayTotal": {
-            "impressions": 207,
+            "impressions": 489,
             "reads": 0,
-            "avgImpressions": 104,
+            "avgImpressions": 245,
             "avgReads": 0,
             "ctr": 0,
             "likes": 0,
@@ -61332,7 +61429,7 @@
           },
           "topBottleneck": "COPY_TITLE_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2026-12-30 05:53:07",
+            "updatedAt": "2026-12-30 11:02:09",
             "targetDate": "2026-12-29",
             "lockedVertical": "auto",
             "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -61366,7 +61463,7 @@
               "time": "13:54",
               "title": "燃油车主看过来，明年开始全国汽车行业或将有重大调整",
               "actual": {
-                "impressions": 207,
+                "impressions": 489,
                 "reads": 0,
                 "ctr": 0,
                 "likes": 0,
@@ -61374,7 +61471,7 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 1133,
+                "impressions": 1232,
                 "reads": 30,
                 "ctr": 4.5,
                 "likes": 1
@@ -61384,7 +61481,7 @@
               "verdictLabel": "⚠️ 未达预期",
               "primaryCause": "COPY_TITLE_ISSUE",
               "causeLabel": "✍️ 标题/文案钩子问题",
-              "causeDetail": "拿到 207 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少具体数字/温度/量化锚点；缺少对比反差或悬念提问钩子",
+              "causeDetail": "拿到 489 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少具体数字/温度/量化锚点；缺少对比反差或悬念提问钩子",
               "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
               "copyAudit": {
                 "issues": [
@@ -61412,7 +61509,7 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 1133,
+                "impressions": 1232,
                 "reads": 30,
                 "ctr": 4.5,
                 "likes": 1
@@ -61422,7 +61519,7 @@
               "verdictLabel": "⚠️ 未达预期",
               "primaryCause": "POOL_OR_HEAT_ISSUE",
               "causeLabel": "🚀 进池/源热度问题",
-              "causeDetail": "真实展现仅 0（远低于预期 1133），源爆文读数 17380；尚未获得足够推荐曝光测试标题与封面",
+              "causeDetail": "真实展现仅 0（远低于预期 1232），源爆文读数 17380；尚未获得足够推荐曝光测试标题与封面",
               "nextFix": "提高源爆文门槛至 ≥2万读个人号爆款 + 严守单赛道垂直养号 + 避开冷门时段",
               "copyAudit": {
                 "issues": [
@@ -61445,21 +61542,21 @@
           "lockedVertical": "life_home",
           "totalArticles": 4,
           "expectedPerArticle": {
-            "impressions": 1493,
+            "impressions": 1538,
             "reads": 30,
             "ctr": 4.5,
             "likes": 1
           },
           "expectedDayTotal": {
-            "impressions": 5972,
+            "impressions": 6152,
             "reads": 120,
             "ctr": 4.5,
             "likes": 4
           },
           "actualDayTotal": {
-            "impressions": 392,
+            "impressions": 1058,
             "reads": 0,
-            "avgImpressions": 98,
+            "avgImpressions": 265,
             "avgReads": 0,
             "ctr": 0,
             "likes": 0,
@@ -61478,14 +61575,14 @@
             "improving": false
           },
           "causeCounts": {
-            "COPY_TITLE_ISSUE": 3,
+            "COPY_TITLE_ISSUE": 4,
             "IMAGE_ISSUE": 0,
             "BODY_ENGAGEMENT_ISSUE": 0,
-            "POOL_OR_HEAT_ISSUE": 1
+            "POOL_OR_HEAT_ISSUE": 0
           },
           "topBottleneck": "COPY_TITLE_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2026-12-30 05:53:07",
+            "updatedAt": "2026-12-30 11:02:09",
             "targetDate": "2026-12-29",
             "lockedVertical": "life_home",
             "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -61508,8 +61605,7 @@
             "nextArticleExpectedCtr": 4.5,
             "nextArticleExpectedLikes": 1,
             "actionSummary": [
-              "✍️ 文案整改(3篇)：CTR(0%)低于预期(4.5%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题",
-              "🚀 进池提纯(1篇)：下篇源爆文底线自动抬升至 ≥10000 读个人号，严守单一垂直赛道"
+              "✍️ 文案整改(4篇)：CTR(0%)低于预期(4.5%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题"
             ]
           },
           "topWinners": [],
@@ -61519,7 +61615,7 @@
               "time": "14:04",
               "title": "春节前的买金热，金饰克价回落600多元",
               "actual": {
-                "impressions": 125,
+                "impressions": 291,
                 "reads": 0,
                 "ctr": 0,
                 "likes": 0,
@@ -61527,7 +61623,7 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 1493,
+                "impressions": 1538,
                 "reads": 30,
                 "ctr": 4.5,
                 "likes": 1
@@ -61537,7 +61633,7 @@
               "verdictLabel": "⚠️ 未达预期",
               "primaryCause": "COPY_TITLE_ISSUE",
               "causeLabel": "✍️ 标题/文案钩子问题",
-              "causeDetail": "拿到 125 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少具体数字/温度/量化锚点；缺少对比反差或悬念提问钩子",
+              "causeDetail": "拿到 291 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少具体数字/温度/量化锚点；缺少对比反差或悬念提问钩子",
               "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
               "copyAudit": {
                 "issues": [
@@ -61557,7 +61653,7 @@
               "time": "14:54",
               "title": "2027年春节前的寒冷趋势如何变化",
               "actual": {
-                "impressions": 113,
+                "impressions": 279,
                 "reads": 0,
                 "ctr": 0,
                 "likes": 0,
@@ -61565,7 +61661,7 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 1493,
+                "impressions": 1538,
                 "reads": 30,
                 "ctr": 4.5,
                 "likes": 1
@@ -61575,7 +61671,7 @@
               "verdictLabel": "⚠️ 未达预期",
               "primaryCause": "COPY_TITLE_ISSUE",
               "causeLabel": "✍️ 标题/文案钩子问题",
-              "causeDetail": "拿到 113 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
+              "causeDetail": "拿到 279 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
               "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
               "copyAudit": {
                 "issues": [
@@ -61595,7 +61691,7 @@
               "time": "15:29",
               "title": "物业或将变革，2027年中国将有三大变化",
               "actual": {
-                "impressions": 104,
+                "impressions": 272,
                 "reads": 0,
                 "ctr": 0,
                 "likes": 0,
@@ -61603,7 +61699,7 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 1493,
+                "impressions": 1538,
                 "reads": 30,
                 "ctr": 4.5,
                 "likes": 1
@@ -61613,7 +61709,7 @@
               "verdictLabel": "⚠️ 未达预期",
               "primaryCause": "COPY_TITLE_ISSUE",
               "causeLabel": "✍️ 标题/文案钩子问题",
-              "causeDetail": "拿到 104 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
+              "causeDetail": "拿到 272 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
               "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
               "copyAudit": {
                 "issues": [
@@ -61633,7 +61729,7 @@
               "time": "19:12",
               "title": "茶叶是血糖杀手再次提醒，这3种茶最好别多喝",
               "actual": {
-                "impressions": 50,
+                "impressions": 216,
                 "reads": 0,
                 "ctr": 0,
                 "likes": 0,
@@ -61641,7 +61737,7 @@
                 "likeRate": 0
               },
               "expected": {
-                "impressions": 1493,
+                "impressions": 1538,
                 "reads": 30,
                 "ctr": 4.5,
                 "likes": 1
@@ -61649,10 +61745,10 @@
               "achievementPct": 0,
               "verdict": "MISSED",
               "verdictLabel": "⚠️ 未达预期",
-              "primaryCause": "POOL_OR_HEAT_ISSUE",
-              "causeLabel": "🚀 进池/源热度问题",
-              "causeDetail": "真实展现仅 50（远低于预期 1493），源爆文读数 5355；尚未获得足够推荐曝光测试标题与封面",
-              "nextFix": "提高源爆文门槛至 ≥2万读个人号爆款 + 严守单赛道垂直养号 + 避开冷门时段",
+              "primaryCause": "COPY_TITLE_ISSUE",
+              "causeLabel": "✍️ 标题/文案钩子问题",
+              "causeDetail": "拿到 216 真展现但 CTR 仅 0%（预期 4.5%），标题缺少点击冲动：缺少对比反差或悬念提问钩子",
+              "nextFix": "下篇标题必须带具体数字/对比反差/人群痛点（18~26字），彻底剔除结尾泛泛套话",
               "copyAudit": {
                 "issues": [
                   "缺少对比反差或悬念提问钩子"
@@ -66876,5 +66972,8 @@
     "[晴雨观象记] 【闭环控量·🟡 稳发测赛道(10篇/天)】已解除限流稳步起量阶段，按 10 篇/天（每批≤3篇、养号时不发稿）慢慢错峰放量，持续识别本号最优适配赛道",
     "[晴雨观象记] 【赛道轮测】🎯 精准单赛道锁定：【居家生活】（严禁跨赛道混发，100%垂直冲万读）：每日 10 篇全部锁定「居家生活」≥1万~10万读高CTR个人爆文，养号先屏蔽全部非本赛道内容再深度完播本赛道",
     "[晴雨观象记] 检查自动化任务开关与浏览器登录态，确保明日按时发稿。"
-  ]
+  ],
+  "cloudLastRunAt": "2026-12-30 11:06:44",
+  "cloudLastPhase": "midday",
+  "cloudMode": "HARVEST_AND_REVIEW_ONLY"
 }

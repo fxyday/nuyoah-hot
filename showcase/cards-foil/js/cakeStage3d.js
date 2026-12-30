@@ -11,7 +11,7 @@ import { CAKES_50 } from './cakesCatalog50.js';
 import { buildCakeA } from './cakesBuilderA.js';
 import { buildCakeB } from './cakesBuilderB.js';
 import { buildCakeC } from './cakesBuilderC.js';
-import { buildCandlesRig } from './candleFluidShader.js';
+import { buildCandlesRig } from './candleFluidShader.js?v=185';
 
 function buildCakeMesh(id) {
   return buildCakeA(id) || buildCakeB(id) || buildCakeC(id) || buildCakeA('c01_black_forest');
@@ -37,7 +37,7 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
     renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: true,
-      premultipliedAlpha: false,
+      premultipliedAlpha: true,
       preserveDrawingBuffer: true
     });
   } catch (_) {
@@ -157,6 +157,9 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
   scene.add(shadowFloor);
 
   let litGlowSmooth = state.initialLit ? 1 : 0;
+  let cakeGroup = null;
+  let candlesRig = null;
+  let bounceTimer = -1;
 
   function applyLightingMode(isDark) {
     state.isDark = Boolean(isDark);
@@ -164,13 +167,15 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       scene.environment = state.isDark ? darkEnvTex : lightEnvTex;
     }
     hemi.color.setHex(state.isDark ? 0xFFF2DA : 0xFFFDF8);
-    hemi.groundColor.setHex(state.isDark ? 0x2A2018 : 0xDFD7CA);
-    keyLight.color.setHex(state.isDark ? 0xFFE5B4 : 0xFFF8EB);
-    rimLight.color.setHex(state.isDark ? 0xF5C980 : 0xFFFFFF);
-    rimLightL.color.setHex(state.isDark ? 0xF5C980 : 0xFFF8EC);
+    hemi.groundColor.setHex(state.isDark ? 0x2A2018 : 0xD2C8BA);
+    keyLight.color.setHex(state.isDark ? 0xFFE5B4 : 0xFFF7E9);
+    rimLight.color.setHex(state.isDark ? 0xF5C980 : 0xFFFDF8);
+    rimLightL.color.setHex(state.isDark ? 0xF5C980 : 0xFFF8EE);
     frontFill.color.setHex(state.isDark ? 0xFFEAD0 : 0xFFFDF8);
-    candlePt.color.setHex(state.isDark ? 0xFFBC60 : 0xFFCB75);
+    candlePt.color.setHex(state.isDark ? 0xFFBC60 : 0xFFBF5E);
+    candlePt.position.set(0, state.isDark ? 1.56 : 1.62, state.isDark ? 0.24 : 0.26);
     shadowMat.opacity = state.isDark ? 0.44 : 0.0;
+    candlesRig?.setDarkMode?.(state.isDark);
     syncLitBrightness(litGlowSmooth, 0);
   }
 
@@ -186,25 +191,22 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       scene.environmentIntensity = 0.52 + litAmt * 0.08;
       candlePt.intensity = 0.08 + litAmt * 1.95 * flicker;
     } else {
-      // Gently brighter than original (1.09 -> 1.14 when lit) with crisp bright outer-rim edge contour!
-      renderer.toneMappingExposure = 1.09 + litAmt * 0.055;
-      hemi.intensity = 0.91 + litAmt * 0.08;
-      keyLight.intensity = 1.54 + litAmt * 0.14;
-      frontFill.intensity = 0.28 + litAmt * 0.09;
-      rimLight.intensity = 1.18 + litAmt * 0.22;
-      rimLightL.intensity = 1.04 + litAmt * 0.20;
-      scene.environmentIntensity = 0.52 + litAmt * 0.06;
-      candlePt.intensity = 0.08 + litAmt * 1.28 * flicker;
+      // Restored previous bright airy bakery look (just softly dialed down from 1.145 -> 1.105 to avoid chalky glare)
+      // with a CLEAR, unmistakable warm golden candlelight glow in the center when lit!
+      renderer.toneMappingExposure = 1.05 + litAmt * 0.055;
+      hemi.intensity = 0.80 + litAmt * 0.06;
+      keyLight.intensity = 1.44 + litAmt * 0.10;
+      frontFill.intensity = 0.23 + litAmt * 0.06;
+      rimLight.intensity = 1.12 + litAmt * 0.20;
+      rimLightL.intensity = 0.98 + litAmt * 0.18;
+      scene.environmentIntensity = 0.47 + litAmt * 0.06;
+      candlePt.intensity = 0.04 + litAmt * 0.92 * flicker;
     }
   }
   applyLightingMode(state.isDark);
 
   const stagePivot = new THREE.Group();
   scene.add(stagePivot);
-
-  let cakeGroup = null;
-  let candlesRig = null;
-  let bounceTimer = -1;
 
   function loadCake(cakeId) {
     state.cakeId = cakeId;
@@ -228,7 +230,8 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       age: state.age,
       yBase: (meta.candleY || 0.72) * sc,
       zOffset: candleZ,
-      initialLit: state.initialLit
+      initialLit: state.initialLit,
+      isDark: state.isDark
     });
     stagePivot.add(candlesRig.group);
     bounceTimer = -1;
@@ -245,7 +248,8 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       age: state.age,
       yBase,
       zOffset,
-      initialLit: wasLit
+      initialLit: wasLit,
+      isDark: state.isDark
     });
     stagePivot.add(candlesRig.group);
   }
@@ -401,7 +405,7 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       stagePivot.rotation.set(0, 0, 0);
       stagePivot.scale.setScalar(1);
       candlesRig?.setSnapshotMode?.(true);
-      candlePt.intensity = state.isDark ? 1.85 : 0.72;
+      candlePt.intensity = state.isDark ? 1.85 : 0.78;
 
       // Render crisp 960x960 square front portrait for the HD cinema ticket poster
       renderer.setPixelRatio(1);

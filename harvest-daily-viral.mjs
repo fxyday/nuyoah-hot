@@ -1510,8 +1510,9 @@ async function main() {
       const effMaxAge = Math.max(maxFreshHours, 36);
       if (!pubTs || ageHours > effMaxAge || ageHours < 0) return;
 
-      // STRICT >= 5,000 TRUE-read floor across ALL non-weather verticals!
-      if (!isWeatherMatch && readCount < minSportsFallbackReads) return;
+      // STRICT >= 5,000 TRUE-read floor for sports; >= 1,500 tiered floor for extra verticals (>= 5,000 still prioritized first!)
+      const nonWeatherFloor = isSafeSportsMatch ? minSportsFallbackReads : 1500;
+      if (!isWeatherMatch && readCount < nonWeatherFloor) return;
 
       const imgs = [];
       for (const im of (it.image_list || [])) {
@@ -1634,7 +1635,8 @@ async function main() {
       const allWeatherQueries = [...new Set([...fbWeatherQueries.slice(0, 4), ...allWeatherQueriesFull])].slice(0, 12);
       const weatherArticleUrls = new Set();
       const weatherSearchToks = new Set();
-      {
+      const needWeatherSearch = activeAccounts.some(a => !Array.isArray(a.verticals) || a.verticals.includes('weather'));
+      if (needWeatherSearch) {
         const sWorkers = await Promise.all([ctx.newPage(), ctx.newPage()]);
         let qIdx = 0;
         await Promise.all(sWorkers.map(async (sp) => {
@@ -2531,26 +2533,38 @@ async function main() {
             const extraQueries = [...new Set([...learnedQueries.slice(0, 4), ...basePool])].slice(0, 15);
             const extraToks = new Set();
             const extraArtUrls = new Set();
-            const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage(), ctx.newPage()]);
+            const extraSeedUrls = new Set(
+              existingArticles
+                .filter(a => activeExtraVerts.has(a.vertical) && String(a.originUrl || '').includes('toutiao.com/article/'))
+                .slice(0, 25)
+                .map(a => a.originUrl)
+            );
+            const exWorkers = await Promise.all([ctx.newPage(), ctx.newPage()]);
             let eqIdx = 0;
             const searchPagesToPull = [0];
             fs.writeSync(2, `[HarvestStage] B2. start exWorkers queries=${extraQueries.length}\n`);
             await Promise.all(exWorkers.map(async (ep) => {
-              ep.setDefaultTimeout(10000);
+              ep.setDefaultTimeout(12000);
               while (eqIdx < extraQueries.length) {
                 const q = extraQueries[eqIdx++];
                 for (const pNum of searchPagesToPull) {
                   try {
                     const su = `https://so.toutiao.com/search?dvpf=pc&source=input&keyword=${encodeURIComponent(q)}&pd=information&action_type=search_subtab_switch&page_num=${pNum}`;
-                    await ep.goto(su, { waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
+                    await ep.goto(su, { waitUntil: 'networkidle', timeout: 14000 }).catch(() => {});
                     await ep.waitForSelector('a[href*="jump"], a[href*="article"], a[href*="group"], a[href*="user/token"]', { timeout: 4500 }).catch(() => {});
-                    await ep.waitForTimeout(600);
+                    await ep.waitForTimeout(900);
                     const found = await Promise.race([
                       ep.evaluate(() => {
                         const toks = [], gids = [];
                         for (const a of document.querySelectorAll('a[href]')) {
-                          let s = a.href || '';
-                          try { s = decodeURIComponent(decodeURIComponent(s)); } catch {}
+                          let s = String(a.href || '');
+                          for (let k = 0; k < 5; k++) {
+                            try {
+                              const nxt = decodeURIComponent(s);
+                              if (nxt === s) break;
+                              s = nxt;
+                            } catch { break; }
+                          }
                           const mt = s.match(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/);
                           if (mt) toks.push(mt[1]);
                           const mg = s.match(/(?:group\/|article\/|item\/|\/a|group_id=)(\d{15,22})/);
@@ -2586,7 +2600,30 @@ async function main() {
               await page.waitForTimeout(2200);
             }
             // Direct fast m.toutiao.com/i<gid>/info/ ingest for all search-matched vertical articles (works even when desktop SSR hides user tokens!)
-            if (extraArtUrls.size > 0) {
+            if (extraArtUrls.size > 0 || extraSeedUrls.size > 0) {
+              const exTokUrls = [...new Set([...extraArtUrls, ...extraSeedUrls])].slice(0, 50);
+              const exFoundToks = await page.evaluate(async (urls) => {
+                const found = [];
+                for (let i = 0; i < urls.length; i += 10) {
+                  await Promise.all(urls.slice(i, i + 10).map(async (u) => {
+                    const ctrl = new AbortController();
+                    const t = setTimeout(() => ctrl.abort(), 6000);
+                    try {
+                      const r = await fetch(u, { credentials: 'include', signal: ctrl.signal });
+                      const html = await r.text();
+                      for (const m of html.matchAll(/\/c\/user\/token\/([A-Za-z0-9_=-]{20,})/g)) found.push(m[1]);
+                    } catch {}
+                    finally { clearTimeout(t); }
+                  }));
+                }
+                return [...new Set(found)];
+              }, exTokUrls).catch(() => []);
+              for (const tk of exFoundToks) {
+                if (isPermanentToken(tk)) {
+                  extraToks.add(tk);
+                  if (!tokenMap.has(tk)) tokenMap.set(tk, 'extra_vert_url');
+                }
+              }
               const gidsToFetch = [...extraArtUrls]
                 .map(u => { const m = String(u).match(/\/article\/(\d{15,22})/); return m ? m[1] : ''; })
                 .filter(Boolean)

@@ -178,10 +178,11 @@ export function createFluidCandleFlame(seed = 0) {
       flameUniforms: origUniforms,
       halo,
       ember,
-      syncVisuals: () => {
+      syncVisuals: (isDark = true) => {
         const lit = origUniforms.uLit.value > 0.05;
         ember.visible = lit;
-        halo.visible = lit;
+        // On pastel light themes, hide translucent sprite halo so ZERO muddy grey/green halo circle ever forms around flames!
+        halo.visible = lit && Boolean(isDark);
         haloMat.opacity = 0.52 * origUniforms.uLit.value * (1 - origUniforms.uBlow.value * 0.35);
       }
     }
@@ -261,7 +262,7 @@ function buildDigitCandleMesh(ch, goldMat, stickMat, wickMat) {
   return { group: g, flame };
 }
 
-export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOffset = -0.14, initialLit = true } = {}) {
+export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOffset = -0.14, initialLit = true, isDark = true } = {}) {
   const rig = new THREE.Group();
   rig.position.set(0, yBase, zOffset);
   const flames = [];
@@ -374,22 +375,30 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
   rig.add(confettiGroup);
 
   let lit = Boolean(initialLit);
+  let darkMode = Boolean(isDark);
   let litAmount = lit ? 1 : 0;
   let blowLevel = 0;
   let smokeTimer = -1;
   let confettiTimer = -1;
   let savedSnapState = null;
 
-  // Apply initial lit/unlit visual state immediately so unlit candles arrive dark & ready to be ignited!
-  glowLight.intensity = lit ? 1.05 : 0;
-  flames.forEach(f => {
-    f.userData.flameUniforms.uLit.value = litAmount;
-    f.userData.syncVisuals?.();
-  });
+  function syncGlowTheme() {
+    glowLight.color.setHex(darkMode ? 0xFFBE64 : 0xFFB852);
+    glowLight.intensity = lit ? (darkMode ? 1.05 : 0.62) : 0;
+    flames.forEach(f => {
+      f.userData.flameUniforms.uLit.value = litAmount;
+      f.userData.syncVisuals?.(darkMode);
+    });
+  }
+  syncGlowTheme();
 
   return {
     group: rig,
     flames,
+    setDarkMode(d) {
+      darkMode = Boolean(d);
+      syncGlowTheme();
+    },
     setBlowLevel(v) {
       blowLevel = THREE.MathUtils.clamp(v, 0, 1);
     },
@@ -439,12 +448,12 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
         };
         smokeGroup.visible = false;
         confettiGroup.visible = false;
-        glowLight.intensity = 1.15;
+        glowLight.intensity = darkMode ? 1.15 : 0.62;
         // Force clean upright lit flames & hide soft sprite halo during PNG export so ZERO alpha-quantization blocks appear!
         flames.forEach(f => {
           f.userData.flameUniforms.uLit.value = 1;
           f.userData.flameUniforms.uBlow.value = 0;
-          f.userData.syncVisuals?.();
+          f.userData.syncVisuals?.(darkMode);
           f.userData.halo.visible = false;
         });
       } else if (savedSnapState) {
@@ -456,8 +465,8 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
           if (!sv) return;
           f.userData.flameUniforms.uLit.value = sv.uLit;
           f.userData.flameUniforms.uBlow.value = sv.uBlow;
-          f.userData.syncVisuals?.();
-          f.userData.halo.visible = sv.haloVis;
+          f.userData.syncVisuals?.(darkMode);
+          f.userData.halo.visible = darkMode ? sv.haloVis : false;
         });
         savedSnapState = null;
       }
@@ -465,14 +474,16 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
     update(dt, elapsed) {
       const targetLit = lit ? 1 : 0;
       litAmount += (targetLit - litAmount) * Math.min(1, dt * 10);
-      glowLight.intensity = litAmount * (1.05 + Math.sin(elapsed * 8.5) * 0.14 - blowLevel * 0.35);
+      const baseGlow = darkMode ? 1.05 : 0.62;
+      const flickAmp = darkMode ? 0.14 : 0.08;
+      glowLight.intensity = litAmount * Math.max(0, baseGlow + Math.sin(elapsed * 8.5) * flickAmp - blowLevel * (darkMode ? 0.35 : 0.18));
 
       flames.forEach((f, idx) => {
         const u = f.userData.flameUniforms;
         u.uTime.value = elapsed + idx * 1.7;
         u.uBlow.value += (blowLevel - u.uBlow.value) * Math.min(1, dt * 14);
         u.uLit.value = litAmount;
-        f.userData.syncVisuals?.();
+        f.userData.syncVisuals?.(darkMode);
       });
 
       if (smokeTimer >= 0) {

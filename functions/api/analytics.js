@@ -589,6 +589,7 @@ export async function onRequestPost(context) {
       }
 
       await store.del(`xhs_order:${orderId}`);
+      await store.del(`order_plan:${orderId}`);
       await store.del(`mailsent_order:${orderId}`);
       await store.put(`order_reset_at:${orderId}`, String(Date.now()));
 
@@ -614,6 +615,60 @@ export async function onRequestPost(context) {
       } catch {}
 
       return jsonResp({ ok: true, orderId, shortId, reactivated: true });
+    }
+
+    // Admin action: Upgrade/Switch an order's edition between Photo ('photo') and Full Voice ('voice') instantly!
+    if (action === 'set_order_plan') {
+      if (!verifyAdminPass(context.request, context.env, url)) {
+        return jsonResp({ ok: false, reason: 'UNAUTHORIZED' }, 401);
+      }
+      const orderId = String(body?.orderId || '').trim().toUpperCase().replace(/\s+/g, '');
+      const newPlan = String(body?.plan || '').trim().toLowerCase() === 'photo' ? 'photo' : 'voice';
+      if (!orderId) return jsonResp({ ok: false, reason: 'MISSING_ORDER_ID' }, 400);
+
+      await store.put(`order_plan:${orderId}`, newPlan);
+      let shortId = '';
+      try {
+        const rawO = await store.get(`xhs_order:${orderId}`);
+        if (rawO) {
+          const om = JSON.parse(rawO);
+          om.plan = newPlan;
+          om.updatedAt = Date.now();
+          shortId = String(om.shortId || '').trim().toUpperCase();
+          await store.put(`xhs_order:${orderId}`, JSON.stringify(om));
+        }
+      } catch {}
+
+      if (shortId) {
+        try {
+          const rawC = await store.get(`card:${shortId}`);
+          if (rawC) {
+            const cObj = JSON.parse(rawC);
+            cObj.pl = newPlan;
+            if (newPlan === 'photo') {
+              delete cObj.va;
+              delete cObj.vd;
+            }
+            await store.put(`card:${shortId}`, JSON.stringify(cObj));
+          }
+        } catch {}
+      }
+
+      try {
+        const rawIdx = await store.get('orders:index');
+        if (rawIdx) {
+          const list = JSON.parse(rawIdx) || [];
+          const item = list.find(x => x.orderId === orderId);
+          if (item) {
+            item.plan = newPlan;
+            if (newPlan === 'photo') item.hasVoice = false;
+            item.updatedAt = Date.now();
+            await store.put('orders:index', JSON.stringify(list));
+          }
+        }
+      } catch {}
+
+      return jsonResp({ ok: true, orderId, plan: newPlan });
     }
 
     // Admin action: Toggle strict whitelist mode

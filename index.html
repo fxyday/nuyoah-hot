@@ -904,7 +904,7 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2 L14.4 9.6 L22 12 L14.4 14.4 L12 22 L9.6 14.4 L14 12 L9.6 9.6 Z"/></svg>
       </div>
       <div class="brand-txt">
-        <h1 class="serif">高定 9 页 3D 生日纪念长卷工坊</h1>
+        <h1 class="serif" id="brandHeading">高定 9 页 3D 生日纪念长卷工坊</h1>
         <p>按页定制 · 点击即切当前页 · 实时随背景色适配 · 桌面 / 平板 / 手机全端适配</p>
       </div>
     </div>
@@ -919,7 +919,7 @@
   <div class="mobile-mode-bar" id="mobileModeBar">
     <div class="mobile-mode-seg">
       <button type="button" class="mview-btn active" data-mview="edit">✎ 按页定制内容</button>
-      <button type="button" class="mview-btn" data-mview="preview">👁 实时 9 页预览</button>
+      <button type="button" class="mview-btn" id="mobilePreviewBtn" data-mview="preview">👁 实时 9 页预览</button>
     </div>
   </div>
 
@@ -939,13 +939,13 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=178" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=180" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
         <div style="min-width:0;flex:1;">
           <h3 id="productTitle">No.01 · 经典黑森林樱桃巧克力</h3>
-          <p>左侧即为寿星收到的真实 9 页长卷，可直接上下滑、听语音声波、摇签、点蜡烛吹灭、刮金箔试玩！</p>
+          <p id="stageFootHint">左侧即为寿星收到的真实 9 页长卷，可直接上下滑、听语音声波、摇签、点蜡烛吹灭、刮金箔试玩！</p>
         </div>
         <button type="button" class="like-btn" id="stageLikeBtn" title="喜欢这款蛋糕">
           <span id="stageLikeHeart">♡</span>
@@ -1201,8 +1201,8 @@
       <!-- TAB 06: 第 6 页 诚心求签 -->
       <div class="studio-page-pane" id="pane_06">
         <div class="ctrl-card">
-          <div class="ctrl-kicker">PAGE 06 · NEW YEAR FORTUNE</div>
-          <div class="ctrl-title">第 6 页 · 诚心摇签 · 求取新岁一签</div>
+          <div class="ctrl-kicker" id="pane06Kicker">PAGE 06 · NEW YEAR FORTUNE</div>
+          <div class="ctrl-title" id="pane06Title">第 6 页 · 诚心摇签 · 求取新岁一签</div>
           <div class="pane-info-banner">
             本页为寿星准备了<strong>内置高定摇签互动仪式</strong>：轻点签筒即可摇出真实竹签落地声效，随机抽取专属新岁上上签祝福语。<br/><br/>
             签筒风格已自动随当前配色极简联动（暗调配紫檀描金签筒 · 浅调配象牙釉瓷签筒），<strong>无需额外填写内容</strong>。
@@ -1214,8 +1214,8 @@
       <!-- TAB 07: 第 7 页 50 款真实 3D 蛋糕与蜡烛 -->
       <div class="studio-page-pane" id="pane_07">
         <div class="ctrl-card">
-          <div class="ctrl-kicker">PAGE 07 · 50 REAL 3D CAKES &amp; CANDLES</div>
-          <div class="ctrl-title">第 7 页 · 挑选 3D 生日蛋糕与蜡烛样式</div>
+          <div class="ctrl-kicker" id="pane07Kicker">PAGE 07 · 50 REAL 3D CAKES &amp; CANDLES</div>
+          <div class="ctrl-title" id="pane07Title">第 7 页 · 挑选 3D 生日蛋糕与蜡烛样式</div>
           <div class="row-2" style="margin-bottom:8px;">
             <div class="field">
               <label>寿星年龄（3D 数字蜡烛）</label>
@@ -1238,8 +1238,8 @@
       <!-- TAB 08: 第 8 页 心愿刮刮券 -->
       <div class="studio-page-pane" id="pane_08">
         <div class="ctrl-card">
-          <div class="ctrl-kicker">PAGE 08 · FOIL SCRATCH VOUCHER</div>
-          <div class="ctrl-title">第 8 页 · 指尖鎏金心愿刮刮券</div>
+          <div class="ctrl-kicker" id="pane08Kicker">PAGE 08 · FOIL SCRATCH VOUCHER</div>
+          <div class="ctrl-title" id="pane08Title">第 8 页 · 指尖鎏金心愿刮刮券</div>
           <div class="pane-info-banner">
             寿星吹灭 3D 生日蜡烛后，进入本页即可用指尖刮开金箔涂层，获得你为 TA 准备的专属心愿兑现券。
           </div>
@@ -1253,8 +1253,8 @@
       <!-- TAB 09: 第 9 页 专属纪念电影票根 -->
       <div class="studio-page-pane" id="pane_09">
         <div class="ctrl-card">
-          <div class="ctrl-kicker">PAGE 09 · COLLECTIBLE MOVIE TICKET</div>
-          <div class="ctrl-title">第 9 页 · 专属纪念电影票根</div>
+          <div class="ctrl-kicker" id="pane09Kicker">PAGE 09 · COLLECTIBLE MOVIE TICKET</div>
+          <div class="ctrl-title" id="pane09Title">第 9 页 · 专属纪念电影票根</div>
           <div class="pane-info-banner">
             本页自动汇聚正面高清 3D 蛋糕、寿星星座、年龄与<strong>每次唯一独立编码条形码</strong>，寿星可一键保存高清纪念票根珍藏。
           </div>
@@ -1415,7 +1415,7 @@
         <!-- 右侧：实时编辑邮件内容（左侧同步） + 微信/手机纯文字话术复制 -->
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div class="pe-editor-col">
-            <div style="font-size:12.5px;font-weight:700;color:var(--ink);">在此修改发送卡片内容（独立保存，与 9 页长卷互不影响）</div>
+            <div id="peDecoupleHint" style="font-size:12.5px;font-weight:700;color:var(--ink);">在此修改发送卡片内容（独立保存，与 9 页长卷互不影响）</div>
             <div>
               <label>邮件主标题</label>
               <input type="text" class="pe-edit-input" id="peTitle" maxlength="26" />
@@ -1466,7 +1466,7 @@
   <!-- 极简小红书订单号登录门（零闪烁直达，不显示多余文案） -->
   <div class="order-gate-mask" id="orderLoginMask">
     <div class="order-gate-card">
-      <div class="order-gate-kicker">ORDER ACCESS</div>
+      <div class="order-gate-kicker" id="orderGatePlanBadge">ORDER ACCESS</div>
       <h2 class="serif">请输入订单号</h2>
       <input type="text" class="order-gate-input" id="orderLoginInput" autocomplete="off" placeholder="请输入小红书订单号（以 P 开头）" maxlength="36" />
       <button type="button" class="order-gate-btn" id="orderLoginBtn">立即进入</button>
@@ -1478,9 +1478,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=178';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=178';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=178';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=180';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=180';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=180';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
@@ -1490,13 +1490,13 @@
       saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
       sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile, prepareCustomAudioFile,
       getSavedOrderId, clearActiveOrderId, loginBuyerOrder
-    } from './js/cardAuth.js?v=178';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=178';
+    } from './js/cardAuth.js?v=180';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=180';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=178';
+    } from './js/feedbackStore.js?v=180';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1537,6 +1537,7 @@
     let userPickedZodiac = false;
 
     const state = {
+      plan: 'photo',
       cakeId: 'c01_black_forest',
       cardTheme: 'obsidian',
       titleStyle: 'vogue',
@@ -1676,6 +1677,19 @@
       { key: '09', label: '09 电影票根', page: 9 },
       { key: 'send', label: '✦ 封存发送', page: 0 }
     ];
+    function getActiveTabMeta() {
+      if (activePlan === 'photo') {
+        return TAB_META.filter(x => x.key !== '05').map(x => {
+          if (x.key === '06') return { ...x, label: '05 诚心求签' };
+          if (x.key === '07') return { ...x, label: '06 3D 蛋糕' };
+          if (x.key === '08') return { ...x, label: '07 刮刮券' };
+          if (x.key === '09') return { ...x, label: '08 电影票根' };
+          return x;
+        });
+      }
+      return TAB_META;
+    }
+    let activePlan = 'photo';
     let activeTabKey = '00';
     const studioTabs = [...document.querySelectorAll('#studioTabBar .studio-tab')];
     const studioPanes = [...document.querySelectorAll('.studio-page-pane')];
@@ -1687,7 +1701,7 @@
       document.body.setAttribute('data-mview', m);
       mviewBtns.forEach(b => b.classList.toggle('active', b.dataset.mview === m));
       if (m === 'preview') {
-        const meta = TAB_META.find(x => x.key === activeTabKey);
+        const meta = getActiveTabMeta().find(x => x.key === activeTabKey);
         if (meta && meta.page >= 1) {
           frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: meta.page }, '*');
         }
@@ -1697,28 +1711,31 @@
     mviewBtns.forEach(btn => btn.addEventListener('click', () => setMobileView(btn.dataset.mview)));
 
     function switchEditorTab(tabKey, { syncPreview = true, scrollTabIntoView = true } = {}) {
-      const idx = TAB_META.findIndex(x => x.key === tabKey);
+      const list = getActiveTabMeta();
+      let safeKey = tabKey;
+      if (activePlan === 'photo' && safeKey === '05') safeKey = '04';
+      const idx = list.findIndex(x => x.key === safeKey);
       if (idx === -1) return;
-      activeTabKey = tabKey;
-      const meta = TAB_META[idx];
+      activeTabKey = safeKey;
+      const meta = list[idx];
 
       studioTabs.forEach(b => {
-        const isAct = b.dataset.tab === tabKey;
+        const isAct = b.dataset.tab === safeKey;
         b.classList.toggle('active', isAct);
         if (isAct && scrollTabIntoView && window.innerWidth <= 819) {
           try { b.scrollIntoView({ inline: 'center', behavior: 'smooth', block: 'nearest' }); } catch (_) {}
         }
       });
-      studioPanes.forEach(p => p.classList.toggle('active', p.id === `pane_${tabKey}`));
+      studioPanes.forEach(p => p.classList.toggle('active', p.id === `pane_${safeKey}`));
 
       const indicator = document.getElementById('pagerIndicator');
-      if (indicator) indicator.innerHTML = `第 <strong>${idx + 1} / ${TAB_META.length}</strong> 项 · ${meta.label}`;
+      if (indicator) indicator.innerHTML = `第 <strong>${idx + 1} / ${list.length}</strong> 项 · ${meta.label}`;
       const prevBtn = document.getElementById('prevTabBtn');
       const nextBtn = document.getElementById('nextTabBtn');
       const goSendBtn = document.getElementById('quickGoSendBtn');
       if (prevBtn) prevBtn.disabled = idx === 0;
-      if (nextBtn) nextBtn.disabled = idx === TAB_META.length - 1;
-      if (goSendBtn) goSendBtn.style.display = tabKey === 'send' ? 'none' : 'inline-block';
+      if (nextBtn) nextBtn.disabled = idx === list.length - 1;
+      if (goSendBtn) goSendBtn.style.display = safeKey === 'send' ? 'none' : 'inline-block';
 
       if (meta.page >= 1) {
         jumpBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.p) === meta.page));
@@ -1739,25 +1756,84 @@
       });
     });
     document.getElementById('prevTabBtn').addEventListener('click', () => {
-      const idx = TAB_META.findIndex(x => x.key === activeTabKey);
-      if (idx > 0) switchEditorTab(TAB_META[idx - 1].key);
+      const list = getActiveTabMeta();
+      const idx = list.findIndex(x => x.key === activeTabKey);
+      if (idx > 0) switchEditorTab(list[idx - 1].key);
     });
     document.getElementById('nextTabBtn').addEventListener('click', () => {
-      const idx = TAB_META.findIndex(x => x.key === activeTabKey);
-      if (idx < TAB_META.length - 1) switchEditorTab(TAB_META[idx + 1].key);
+      const list = getActiveTabMeta();
+      const idx = list.findIndex(x => x.key === activeTabKey);
+      if (idx < list.length - 1) switchEditorTab(list[idx + 1].key);
     });
     document.getElementById('quickGoSendBtn').addEventListener('click', () => switchEditorTab('send'));
     document.getElementById('tryFortunePreviewBtn').addEventListener('click', () => {
       frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 6 }, '*');
       jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '6'));
       if (window.innerWidth <= 819) setMobileView('preview');
-      showToast('已切至第 6 页「诚心求签」，轻点签筒即可摇签试玩');
+      showToast(activePlan === 'photo' ? '已切至第 5 页「诚心求签」，轻点签筒即可摇签试玩' : '已切至第 6 页「诚心求签」，轻点签筒即可摇签试玩');
     });
-    switchEditorTab('00', { syncPreview: false, scrollTabIntoView: false });
 
-    // ---- Admin Mode (Strictly ?admin=1 only!) ----
+    // ---- Dual-Edition Plan Isolation (Photo Edition: 8 pages, ZERO voice UI; Full Voice Edition: 9 pages) ----
+    let pendingLocalMusicFile = null;
+    let pendingLocalVoiceFile = null;
     const urlParams = new URLSearchParams(location.search);
     const isAdminMode = urlParams.get('admin') === '1';
+    const rawPlanParam = String(urlParams.get('plan') || '').trim().toLowerCase();
+    const initialUrlPlan = (isAdminMode && rawPlanParam !== 'photo')
+      ? 'voice'
+      : (rawPlanParam === 'voice1314' ? 'voice' : 'photo');
+
+    function applyPlanUI(plan) {
+      const isPhoto = plan === 'photo';
+      activePlan = isPhoto ? 'photo' : 'voice';
+      state.plan = activePlan;
+      if (isPhoto) {
+        state.voiceAudio = '';
+        state.voiceDuration = 0;
+        pendingLocalVoiceFile = null;
+      }
+
+      const tab05 = document.querySelector('#studioTabBar .studio-tab[data-tab="05"]');
+      const pane05 = document.getElementById('pane_05');
+      const jump05 = document.querySelector('#jumpBar .jump-btn[data-p="5"]');
+      if (tab05) tab05.style.display = isPhoto ? 'none' : '';
+      if (pane05) pane05.style.display = isPhoto ? 'none' : '';
+      if (jump05) jump05.style.display = isPhoto ? 'none' : '';
+
+      const relabelMap = isPhoto
+        ? { '06': ['05 诚心求签', '05 诚心求签'], '07': ['06 3D蛋糕', '06 3D 蛋糕'], '08': ['07 刮刮券', '07 刮刮券'], '09': ['08 电影票根', '08 电影票根'] }
+        : { '06': ['06 诚心求签', '06 诚心求签'], '07': ['07 3D蛋糕', '07 3D 蛋糕'], '08': ['08 刮刮券', '08 刮刮券'], '09': ['09 电影票根', '09 电影票根'] };
+      Object.entries(relabelMap).forEach(([k, [tabTxt, jumpTxt]]) => {
+        const tb = document.querySelector(`#studioTabBar .studio-tab[data-tab="${k}"]`);
+        const jb = document.querySelector(`#jumpBar .jump-btn[data-p="${Number(k)}"]`);
+        if (tb) tb.textContent = tabTxt;
+        if (jb) jb.textContent = jumpTxt;
+      });
+
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      const pageTotal = isPhoto ? '8' : '9';
+      document.title = `高定 ${pageTotal} 页 3D 生日纪念长卷工坊 · 50 款真实烘焙蛋糕`;
+      setTxt('brandHeading', `高定 ${pageTotal} 页 3D 生日纪念长卷工坊`);
+      setTxt('mobilePreviewBtn', `👁 实时 ${pageTotal} 页预览`);
+      setTxt('stageFootHint', isPhoto
+        ? '左侧即为寿星收到的真实 8 页长卷，可直接上下滑、看拍立得、摇签、点蜡烛吹灭、刮金箔试玩！'
+        : '左侧即为寿星收到的真实 9 页长卷，可直接上下滑、听语音声波、摇签、点蜡烛吹灭、刮金箔试玩！');
+      setTxt('pane06Kicker', isPhoto ? 'PAGE 05 · NEW YEAR FORTUNE' : 'PAGE 06 · NEW YEAR FORTUNE');
+      setTxt('pane06Title', isPhoto ? '第 5 页 · 诚心摇签 · 求取新岁一签' : '第 6 页 · 诚心摇签 · 求取新岁一签');
+      setTxt('pane07Kicker', isPhoto ? 'PAGE 06 · 50 REAL 3D CAKES & CANDLES' : 'PAGE 07 · 50 REAL 3D CAKES & CANDLES');
+      setTxt('pane07Title', isPhoto ? '第 6 页 · 挑选 3D 生日蛋糕与蜡烛样式' : '第 7 页 · 挑选 3D 生日蛋糕与蜡烛样式');
+      setTxt('pane08Kicker', isPhoto ? 'PAGE 07 · FOIL SCRATCH VOUCHER' : 'PAGE 08 · FOIL SCRATCH VOUCHER');
+      setTxt('pane08Title', isPhoto ? '第 7 页 · 指尖鎏金心愿刮刮券' : '第 8 页 · 指尖鎏金心愿刮刮券');
+      setTxt('pane09Kicker', isPhoto ? 'PAGE 08 · COLLECTIBLE MOVIE TICKET' : 'PAGE 09 · COLLECTIBLE MOVIE TICKET');
+      setTxt('pane09Title', isPhoto ? '第 8 页 · 专属纪念电影票根' : '第 9 页 · 专属纪念电影票根');
+      setTxt('peDecoupleHint', `在此修改发送卡片内容（独立保存，与 ${pageTotal} 页长卷互不影响）`);
+      setTxt('peOpenShowcaseBtn', `👁 查看 ${pageTotal} 页成品`);
+      setTxt('orderGatePlanBadge', isPhoto ? '📷 拍立得照片版 · 订单验证' : '🎙️ 语音留声完整版 · 订单验证');
+
+      switchEditorTab(activeTabKey === '05' && isPhoto ? '04' : activeTabKey, { syncPreview: false, scrollTabIntoView: false });
+      pushPreview(true);
+    }
+    applyPlanUI(initialUrlPlan);
     if (isAdminMode) {
       document.getElementById('adminRefStrip').classList.add('show');
     }
@@ -1955,8 +2031,6 @@
 
     const customMusicPanel = document.getElementById('customMusicPanel');
     const clearCustomMusicBtn = document.getElementById('clearCustomMusicBtn');
-    let pendingLocalMusicFile = null;
-    let pendingLocalVoiceFile = null;
 
     async function ensurePendingLocalAudioUploaded() {
       const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
@@ -1967,7 +2041,7 @@
         pendingLocalMusicFile = null;
         flushOrderDraftNow();
       }
-      if (pendingLocalVoiceFile && typeof state.voiceAudio === 'string' && state.voiceAudio.startsWith('blob:')) {
+      if (activePlan !== 'photo' && pendingLocalVoiceFile && typeof state.voiceAudio === 'string' && state.voiceAudio.startsWith('blob:')) {
         const upV = await uploadCustomAudioFile(pendingLocalVoiceFile, { orderId: ordToSend, adminPass: activeAdminPass });
         state.voiceAudio = upV.audioUrl;
         pendingLocalVoiceFile = null;
@@ -2002,7 +2076,7 @@
             pushPreview(true);
           }
         }
-        if (!state.voiceAudio) {
+        if (activePlan !== 'photo' && !state.voiceAudio) {
           const vRec = await loadLocalOrderAudio(draftKey, 'voice');
           if (vRec && vRec.blob) {
             pendingLocalVoiceFile = vRec.blob;
@@ -2643,9 +2717,11 @@
         await ensurePendingLocalAudioUploaded();
         state.deliveryMode = 'manual';
         state.notifyEmail = '';
+        state.plan = activePlan;
         const res = await sealCardPayload(state, orderParam || 'DIRECT', {
           adminPass: activeAdminPass,
           orderId: activeBuyerOrderId,
+          planParam: rawPlanParam,
           skipEmailSend: true
         });
         lastGeneratedRes = res;
@@ -2890,9 +2966,10 @@
         return;
       }
       const tail = orderId.length > 6 ? `…${orderId.slice(-6)}` : orderId;
+      const planTag = activePlan === 'photo' ? '照片版' : '语音版';
       orderPillEl.style.display = 'inline-flex';
       switchOrderBtn.style.display = 'inline-block';
-      orderPillEl.textContent = exists ? `订单 ${tail} · 已绑定短链` : `订单 ${tail}`;
+      orderPillEl.textContent = exists ? `${planTag} · 订单 ${tail} · 已绑定短链` : `${planTag} · 订单 ${tail}`;
     }
 
     function resetWorkspaceForNewOrder({ resetToDefault = false } = {}) {
@@ -2924,7 +3001,7 @@
       orderLoginErr.textContent = '';
       orderLoginBtn.disabled = true;
       orderLoginBtn.textContent = '正在校验…';
-      const res = await loginBuyerOrder(rawInput);
+      const res = await loginBuyerOrder(rawInput, rawPlanParam);
       orderLoginBtn.disabled = false;
       orderLoginBtn.textContent = '立即进入';
 
@@ -2940,6 +3017,7 @@
 
       activeBuyerOrderId = res.orderId;
       orderValid = true;
+      applyPlanUI(res.plan || initialUrlPlan);
       revealWorkspaceCleanly();
       updateTopOrderPill(res.orderId, res.exists);
 
@@ -2966,17 +3044,20 @@
           };
         }
         hydrateFormFromState(merged, res.shortId, res.emailLocked, Number(res.editCount || 0), Number(res.maxEdits || 5));
+        applyPlanUI(res.plan || initialUrlPlan);
         await restoreLocalAudioFromDevice(res.orderId);
         draftAutoSaveReady = true;
         if (!silent) showToast('已自动载入该订单的作品，修改后原链接实时同步');
       } else if (localDraft) {
         resetWorkspaceForNewOrder({ resetToDefault: false });
         hydrateFormFromState(localDraft, '', false, 0, Number(res.maxEdits || 5));
+        applyPlanUI(res.plan || initialUrlPlan);
         await restoreLocalAudioFromDevice(res.orderId);
         draftAutoSaveReady = true;
         if (!silent) showToast('已恢复该订单上次在本设备编辑的进度与音乐');
       } else {
         resetWorkspaceForNewOrder({ resetToDefault: true });
+        applyPlanUI(res.plan || initialUrlPlan);
         draftAutoSaveReady = true;
         if (!silent) showToast('登录成功，开始定制您的专属生日长卷');
       }
@@ -3067,9 +3148,11 @@
       try {
         const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
         if (activeAdminPass) saveAdminPass(activeAdminPass);
+        state.plan = activePlan;
         const res = await sealCardPayload(state, orderParam || 'DIRECT', {
           adminPass: activeAdminPass,
           orderId: activeBuyerOrderId,
+          planParam: rawPlanParam,
           skipEmailSend: true
         });
         lastGeneratedRes = res;

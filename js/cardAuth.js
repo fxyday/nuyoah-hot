@@ -880,14 +880,16 @@ export function clearActiveOrderId() {
   try { localStorage.removeItem(ACTIVE_ORDER_STORAGE_KEY); } catch (_) {}
 }
 
-export async function loginBuyerOrder(rawOrderId) {
+export async function loginBuyerOrder(rawOrderId, planParam = '') {
   const orderId = String(rawOrderId || '').trim().toUpperCase().replace(/\s+/g, '');
   if (!orderId) return { ok: false, reason: '输入错误' };
+  const cleanPlan = String(planParam || '').trim().toLowerCase();
+  const planQs = cleanPlan ? `&plan=${encodeURIComponent(cleanPlan)}` : '';
 
   const customApi = getShortApiBase();
   const apiEndpoint = customApi
-    ? `${customApi}/api/card-store?xhs_order=${encodeURIComponent(orderId)}`
-    : (!isStaticPreviewHost() ? `/api/card-store?xhs_order=${encodeURIComponent(orderId)}` : '');
+    ? `${customApi}/api/card-store?xhs_order=${encodeURIComponent(orderId)}${planQs}`
+    : (!isStaticPreviewHost() ? `/api/card-store?xhs_order=${encodeURIComponent(orderId)}${planQs}` : '');
 
   if (!apiEndpoint) {
     // Local static preview fallback: validate standard Xiaohongshu P-order format cleanly
@@ -895,7 +897,8 @@ export async function loginBuyerOrder(rawOrderId) {
       return { ok: false, reason: '输入错误' };
     }
     saveActiveOrderId(orderId);
-    return { ok: true, orderId, exists: false, editExpired: false, emailLocked: false, state: null };
+    const localPlan = cleanPlan === 'voice1314' ? 'voice' : 'photo';
+    return { ok: true, orderId, plan: localPlan, exists: false, editExpired: false, emailLocked: false, state: null };
   }
 
   try {
@@ -916,6 +919,7 @@ export async function loginBuyerOrder(rawOrderId) {
     return {
       ok: true,
       orderId: d.orderId || orderId,
+      plan: d.plan === 'photo' ? 'photo' : 'voice',
       exists: Boolean(d.exists),
       shortId: d.shortId || '',
       createdAt: Number(d.createdAt || 0),
@@ -951,6 +955,7 @@ export async function sealCardPayload(payload, code, opts = {}) {
 
   const clean = {
     v: 12,
+    pl: payload.plan === 'photo' ? 'photo' : 'voice',
     k: payload.cakeId || 'c01_black_forest',
     t: payload.title || 'Happy Birthday',
     ts: payload.titleStyle || 'vogue',
@@ -972,8 +977,8 @@ export async function sealCardPayload(payload, code, opts = {}) {
     ml: payload.melody || 'birthday',
     mu: payload.customMusicUrl || '',
     mn: String(payload.customMusicName || '').slice(0, 48),
-    va: payload.voiceAudio || '',
-    vd: Number(payload.voiceDuration) || 0,
+    va: payload.plan === 'photo' ? '' : (payload.voiceAudio || ''),
+    vd: payload.plan === 'photo' ? 0 : (Number(payload.voiceDuration) || 0),
     th: payload.cardTheme || 'obsidian',
     ps: 'ticket',
     em: payload.notifyEmail || '',
@@ -1017,6 +1022,7 @@ export async function sealCardPayload(payload, code, opts = {}) {
         body: JSON.stringify({
           code: code || 'DIRECT',
           orderId: orderIdToSend,
+          plan: String(opts?.planParam || '').trim(),
           payload: clean,
           existingShortId: sess.shortId || '',
           editToken: sess.editToken || '',
@@ -1165,7 +1171,9 @@ function expandPayload(p) {
   };
   const rawTheme = p.th || 'obsidian';
   const cardTheme = legacyMap[rawTheme] || rawTheme;
+  const plan = p.pl === 'photo' ? 'photo' : 'voice';
   return {
+    plan,
     cakeId: p.k || 'c01_black_forest',
     title: p.t || 'Happy Birthday',
     titleStyle: (p.ts === 'gallery' || p.ts === 'cinema') ? 'vogue' : (p.ts || 'vogue'),
@@ -1187,8 +1195,8 @@ function expandPayload(p) {
     melody: p.ml || 'birthday',
     customMusicUrl: p.mu || '',
     customMusicName: p.mn || '',
-    voiceAudio: p.va || '',
-    voiceDuration: Number(p.vd) || 0,
+    voiceAudio: plan === 'photo' ? '' : (p.va || ''),
+    voiceDuration: plan === 'photo' ? 0 : (Number(p.vd) || 0),
     cardTheme,
     posterStyle: 'ticket',
     notifyEmail: p.em || '',

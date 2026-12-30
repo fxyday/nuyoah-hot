@@ -509,6 +509,20 @@ function normalizeBuyerOrderId(raw) {
   return String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
 }
 
+const VIP_VOICE_PLAN_KEY = 'voice1314';
+
+function resolvePlanFromParam(rawPlan) {
+  const clean = String(rawPlan || '').trim().toLowerCase();
+  return clean === VIP_VOICE_PLAN_KEY ? 'voice' : 'photo';
+}
+
+function normalizeStoredPlan(rawPlan, fallback = 'voice') {
+  const clean = String(rawPlan || '').trim().toLowerCase();
+  if (clean === 'photo') return 'photo';
+  if (clean === 'voice' || clean === VIP_VOICE_PLAN_KEY) return 'voice';
+  return fallback;
+}
+
 function maskEmail(em) {
   const s = String(em || '').trim();
   const at = s.indexOf('@');
@@ -576,6 +590,7 @@ async function upsertOrderIndex(store, entry) {
       cakeId: String(entry.cakeId || '').slice(0, 32),
       theme: String(entry.theme || '').slice(0, 20),
       photoCount: Number(entry.photoCount) || 0,
+      plan: normalizeStoredPlan(entry.plan, prev?.plan || 'voice'),
       hasVoice: Boolean(entry.hasVoice),
       hasCustomMusic: Boolean(entry.hasCustomMusic),
       mediaBytes: Math.max(0, Number(entry.mediaBytes) || Number(prev?.mediaBytes) || 0),
@@ -907,18 +922,25 @@ export async function onRequestGet(context) {
       });
     }
 
-    // Xiaohongshu Order Number Login & Cloud Draft Restore (GET /api/card-store?xhs_order=P...)
+    // Xiaohongshu Order Number Login & Cloud Draft Restore (GET /api/card-store?xhs_order=P...&plan=...)
     const xhsOrder = normalizeBuyerOrderId(url.searchParams.get('xhs_order') || '');
     if (xhsOrder) {
       const access = await checkBuyerOrderAccess(store, xhsOrder);
       if (!access.ok) return jsonResp({ ok: false, revoked: Boolean(access.revoked), reason: access.reason }, access.status);
-      const boundRaw = await store.get(`xhs_order:${access.orderId}`);
+      const reqPlanParam = String(url.searchParams.get('plan') || '').trim();
+      const [boundRaw, storedPlanRaw] = await store.mget([`xhs_order:${access.orderId}`, `order_plan:${access.orderId}`]);
       if (!boundRaw) {
         const resetAtRaw = await store.get(`order_reset_at:${access.orderId}`);
+        let lockedPlan = storedPlanRaw ? normalizeStoredPlan(storedPlanRaw, 'photo') : '';
+        if (!lockedPlan) {
+          lockedPlan = resolvePlanFromParam(reqPlanParam);
+          await store.put(`order_plan:${access.orderId}`, lockedPlan);
+        }
         return jsonResp({
           ok: true,
           exists: false,
           orderId: access.orderId,
+          plan: lockedPlan,
           resetAt: Number(resetAtRaw || 0),
           editCount: 0,
           maxEdits: MAX_ORDER_EDITS,
@@ -932,11 +954,24 @@ export async function onRequestGet(context) {
       const rawCard = meta?.shortId ? await store.get(`card:${meta.shortId}`) : null;
       if (!rawCard) {
         const resetAtRaw = await store.get(`order_reset_at:${access.orderId}`);
-        return jsonResp({ ok: true, exists: false, orderId: access.orderId, resetAt: Number(resetAtRaw || 0), editCount: 0, maxEdits: MAX_ORDER_EDITS, editsRemaining: MAX_ORDER_EDITS, editExpired: false, emailLocked: false }, 200, { 'Cache-Control': 'no-store' });
+        let lockedPlan = storedPlanRaw ? normalizeStoredPlan(storedPlanRaw, 'photo') : '';
+        if (!lockedPlan) {
+          lockedPlan = resolvePlanFromParam(reqPlanParam);
+          await store.put(`order_plan:${access.orderId}`, lockedPlan);
+        }
+        return jsonResp({ ok: true, exists: false, orderId: access.orderId, plan: lockedPlan, resetAt: Number(resetAtRaw || 0), editCount: 0, maxEdits: MAX_ORDER_EDITS, editsRemaining: MAX_ORDER_EDITS, editExpired: false, emailLocked: false }, 200, { 'Cache-Control': 'no-store' });
       }
       const createdAt = Number(meta.createdAt || Date.now());
       const updatedAt = Number(meta.updatedAt || createdAt);
       const parsedCard = JSON.parse(rawCard);
+      const lockedPlan = storedPlanRaw
+        ? normalizeStoredPlan(storedPlanRaw, 'voice')
+        : normalizeStoredPlan(meta?.plan || parsedCard?.pl, 'voice');
+      parsedCard.pl = lockedPlan;
+      if (lockedPlan === 'photo') {
+        delete parsedCard.va;
+        delete parsedCard.vd;
+      }
       const exp = await resolveOrderEmailExpiry(store, access.orderId, meta, parsedCard);
       const editCount = Math.max(0, Number(meta.editCount || 0));
       const orderMaxEdits = Math.max(1, Number(meta.maxEdits || MAX_ORDER_EDITS));
@@ -944,6 +979,7 @@ export async function onRequestGet(context) {
         ok: true,
         exists: true,
         orderId: access.orderId,
+        plan: lockedPlan,
         shortId: meta.shortId,
         createdAt,
         updatedAt,
@@ -1090,6 +1126,7 @@ export async function onRequestPost(context) {
     const {
       code,
       orderId: rawOrderId = '',
+      plan: rawPlanParam = '',
       payload,
       existingShortId = '',
       editToken = '',
@@ -1155,10 +1192,24 @@ export async function onRequestPost(context) {
     let cardCreatedAt = serverNow;
     let prevEditCount = 0;
     let orderMaxEdits = MAX_ORDER_EDITS;
+    let lockedPlan = isVerifiedAdmin
+      ? (String(rawPlanParam || '').trim().toLowerCase() === 'photo' ? 'photo' : 'voice')
+      : resolvePlanFromParam(rawPlanParam);
     const cleanEditTok = String(editToken || '').trim().slice(0, 48);
 
     if (activeOrderId) {
-      const boundRaw = await store.get(`xhs_order:${activeOrderId}`);
+      const [boundRaw, storedPlanRaw] = await store.mget([`xhs_order:${activeOrderId}`, `order_plan:${activeOrderId}`]);
+      if (storedPlanRaw) {
+        lockedPlan = normalizeStoredPlan(storedPlanRaw, 'photo');
+      } else if (boundRaw) {
+        try {
+          const parsedPl = JSON.parse(boundRaw);
+          lockedPlan = normalizeStoredPlan(parsedPl?.plan, 'voice');
+        } catch { lockedPlan = 'voice'; }
+      } else {
+        lockedPlan = resolvePlanFromParam(rawPlanParam);
+        await store.put(`order_plan:${activeOrderId}`, lockedPlan);
+      }
       if (boundRaw) {
         try {
           const parsed = JSON.parse(boundRaw);
@@ -1250,6 +1301,13 @@ export async function onRequestPost(context) {
         if (!exists) break;
         shortId = makeShortId();
       }
+    }
+
+    // Enforce locked order plan server-side: Photo-edition orders NEVER store or leak voice audio!
+    payload.pl = lockedPlan;
+    if (lockedPlan === 'photo') {
+      delete payload.va;
+      delete payload.vd;
     }
 
     // Track real byte footprint for Admin COS Storage & Cost Monitor
@@ -1360,6 +1418,7 @@ export async function onRequestPost(context) {
       savedOrderMeta = {
         orderId: activeOrderId,
         shortId,
+        plan: lockedPlan,
         createdAt: cardCreatedAt,
         updatedAt: serverNow,
         editCount: nextEditCount,
@@ -1567,7 +1626,8 @@ export async function onRequestPost(context) {
         cakeId: payload.k || '',
         theme: payload.th || '',
         photoCount: Array.isArray(payload.phs) ? payload.phs.length : (payload.ph ? 1 : 0),
-        hasVoice: Boolean(payload.va),
+        plan: lockedPlan,
+        hasVoice: lockedPlan === 'voice' && Boolean(payload.va),
         hasCustomMusic: payload.ml === 'custom' && Boolean(payload.mu),
         mediaBytes: trackedMediaBytes,
         textBytes: finalCardToStore.length,
@@ -1589,6 +1649,7 @@ export async function onRequestPost(context) {
     return jsonResp({
       ok: true,
       orderId: activeOrderId,
+      plan: lockedPlan,
       shortId,
       storage: store.backend,
       updatedInPlace,

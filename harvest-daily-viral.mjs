@@ -2965,6 +2965,17 @@ async function main() {
               .map(a => (a.titles && a.titles[0]) || '')),
           ].filter(Boolean);
 
+          // Avoid 48h same-tail/head collisions BEFORE choosing primaryTitle from rankedTitles!
+          const recentTails6 = new Set(recentAccTitles.map(t => String(t).replace(/[^\u4e00-\u9fa5]/g, '').slice(-6)).filter(s => s.length >= 6));
+          const nonCollidingRanked = rankedTitles.filter(t => {
+            const tl = String(t).replace(/[^\u4e00-\u9fa5]/g, '').slice(-6);
+            return !recentTails6.has(tl);
+          });
+          if (nonCollidingRanked.length > 0) {
+            edTitles = nonCollidingRanked.slice(0, 3);
+            primaryTitle = edTitles[0];
+          }
+
           // RTX 3090 Ollama GPU Deep Originality Upgrade (runs automatically when OLLAMA_URL is configured on SSH server!)
           if (process.env.OLLAMA_URL) {
             const gpuRes = await rewriteWithOllamaGpu({

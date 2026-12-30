@@ -8,6 +8,7 @@ const require = createRequire(import.meta.url);
 const {
   evaluateArticleQualityGate,
   cleanBrokenChineseTypos,
+  detectAigcSlop,
 } = require('./toutiao-quality-gate.cjs');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -145,15 +146,25 @@ function checkDraftCompliance(art, accCfgMap, recentTitlesByAcc = new Map()) {
 function calcRealDayStats(dayObj) {
   const arts = (dayObj && Array.isArray(dayObj.articles)) ? dayObj.articles : [];
   const impFreq = new Map();
+  let rawImpSum = 0;
+  let totalReadsRaw = 0;
+  let zeroImpCount = 0;
   for (const a of arts) {
     const imp = Number(a.impressions || 0);
     const r = Number(a.reads || 0);
+    rawImpSum += imp;
+    totalReadsRaw += r;
+    if (imp === 0) zeroImpCount++;
     if (imp > 0 && r === 0) impFreq.set(imp, (impFreq.get(imp) || 0) + 1);
   }
   const ghostVals = new Set();
   for (const [val, cnt] of impFreq.entries()) {
     if (cnt >= 3 || (cnt >= 2 && val >= 50)) ghostVals.add(val);
   }
+  // V4.0 Zero-Read Shadow Pool Detector:
+  // If >=3 articles got >=300 total impressions with LITERALLY 0 reads (e.g. monotonic 310->272->263->255... 0 reads),
+  // those are non-feed / shadow-throttled ghost impressions — NEVER count them as healthy natural traffic!
+  const shadowPoolDetected = arts.length >= 3 && rawImpSum >= 300 && totalReadsRaw === 0;
   let realImp = 0;
   let reads = 0;
   let pushed100 = 0;
@@ -164,7 +175,7 @@ function calcRealDayStats(dayObj) {
   for (const a of arts) {
     const imp = Number(a.impressions || 0);
     const r = Number(a.reads || 0);
-    const isGhost = r === 0 && ghostVals.has(imp);
+    const isGhost = shadowPoolDetected || (r === 0 && ghostVals.has(imp));
     const effImp = isGhost ? 0 : imp;
     realImp += effImp;
     reads += r;
@@ -178,7 +189,10 @@ function calcRealDayStats(dayObj) {
   return {
     total,
     reads,
+    rawImp: rawImpSum,
     realImp,
+    zeroImpCount,
+    zeroImpRatePct: total ? round1((zeroImpCount / total) * 100) : 0,
     avgReads: total ? round1(reads / total) : 0,
     avgRealImp: total ? Math.round(realImp / total) : 0,
     ctr: realImp > 0 ? round2((reads / realImp) * 100) : 0,
@@ -187,7 +201,8 @@ function calcRealDayStats(dayObj) {
     ge10k,
     maxReads,
     firstPubCount,
-    ghostDetected: ghostVals.size > 0,
+    ghostDetected: ghostVals.size > 0 || shadowPoolDetected,
+    shadowPoolDetected,
   };
 }
 
@@ -804,11 +819,166 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
     breakoutAccounts,
   };
 
+  // =========================================================================
+  // LINK 8 (V4.0): Engine A/B Attribution, Anti-AIGC Audit & Dynamic Anti-Overpublish Quota Guard
+  // Directly catches AI-slop zero-impression collapse, short-body stubs, and zero-read shadow pools!
+  // =========================================================================
+  const cutoff5d = new Date(Date.now() + 8 * 3600 * 1000 - 5 * 86400000).toISOString().slice(0, 10);
+  const cutoff3d = new Date(Date.now() + 8 * 3600 * 1000 - 3 * 86400000).toISOString().slice(0, 10);
+  const artByTitleMap = new Map();
+  for (const a of articles) {
+    if (!a) continue;
+    for (const t of (a.titles || [])) {
+      const k = String(t || '').trim();
+      if (k && !artByTitleMap.has(k)) artByTitleMap.set(k, a);
+    }
+  }
+  const engineBuckets = {};
+  const dynamicQuotaPlan = [];
+  let shadowPoolAccounts3d = 0;
+  let totalPub3d = 0;
+  let totalZeroImp3d = 0;
+  let totalReads3d = 0;
+  let cfgQuotaDirty = false;
+
+  for (const acc of activeAccounts) {
+    const st = statsMap.get(acc.id);
+    let n3 = 0, rd3 = 0, imp3 = 0, zero3 = 0, maxRd3 = 0, shadowDays3 = 0;
+    for (const [dt, dObj] of Object.entries(st?.daily || {})) {
+      if (dt < cutoff5d) continue;
+      const dStat = calcRealDayStats(dObj);
+      if (dt >= cutoff3d && dStat.shadowPoolDetected) shadowDays3++;
+      for (const x of (dObj.articles || [])) {
+        const imp = Number(x.impressions || 0);
+        const rd = Number(x.reads || 0);
+        if (dt >= cutoff3d) {
+          n3++; rd3 += rd; imp3 += imp;
+          if (imp === 0) zero3++;
+          if (rd > maxRd3) maxRd3 = rd;
+        }
+        const matched = artByTitleMap.get(String(x.title || '').trim());
+        const eng = matched ? (matched.rewrittenBy || 'legacy') : 'unknown';
+        const b = engineBuckets[eng] || (engineBuckets[eng] = { engine: eng, count: 0, imp: 0, reads: 0, zeroImp: 0, wcSum: 0, wcCnt: 0, aigcHits: 0, truncated: 0 });
+        b.count++;
+        b.imp += imp;
+        b.reads += rd;
+        if (imp === 0) b.zeroImp++;
+        if (matched && matched.body) {
+          const bodyStr = String(matched.body).trim();
+          b.wcSum += bodyStr.replace(/\s+/g, '').length;
+          b.wcCnt++;
+          if (detectAigcSlop(bodyStr).length >= 1) b.aigcHits++;
+          if (bodyStr.length > 0 && !/[。！？?」”"》】）)]$/.test(bodyStr)) b.truncated++;
+        }
+      }
+    }
+    totalPub3d += n3;
+    totalZeroImp3d += zero3;
+    totalReads3d += rd3;
+    const zeroRate3 = n3 > 0 ? round1((zero3 / n3) * 100) : 0;
+    const isShadow = shadowDays3 > 0 || (n3 >= 4 && rd3 <= 5) || (n3 >= 4 && zeroRate3 >= 50);
+    if (isShadow) shadowPoolAccounts3d++;
+
+    let tier = 'ICEBREAK_CLIMB';
+    let recLimit = 5;
+    let reason = `近3天 ${n3} 篇 / ${rd3} 读（破冰爬坡期，控频 5 篇/日高密度精品，先拉升 CTR ≥5%）`;
+    if (isShadow) {
+      tier = 'SHADOW_POOL_THROTTLE';
+      recLimit = 3;
+      reason = `近3天 ${n3} 篇仅 ${rd3} 读 / 0展现率 ${zeroRate3}%（死池/幽灵展现保护：自动限频 3 篇/日 S 级 650字+ 零AI腔探针，严禁日灌10篇砸权重）`;
+    } else if (rd3 >= 500 || maxRd3 >= 500) {
+      tier = 'SCALE_BREAKOUT';
+      recLimit = Math.min(10, Number(acc.dailyLimit || 10));
+      reason = `近3天 ${rd3} 读（最高单篇 ${maxRd3} 读），已获自然推荐池，放行至 ${recLimit} 篇/日冲万读`;
+    }
+
+    if (applyFix) {
+      const cfgAcc = (cfg.accounts || []).find(a => a.id === acc.id);
+      if (cfgAcc && (cfgAcc.dynamicDailyCap !== recLimit || cfgAcc.dynamicQuotaTier !== tier)) {
+        cfgAcc.dynamicDailyCap = recLimit;
+        cfgAcc.dynamicQuotaTier = tier;
+        cfgAcc.dynamicQuotaReason = reason;
+        cfgAcc.dynamicQuotaUpdatedAt = now.fullStr;
+        cfgQuotaDirty = true;
+      }
+    }
+    dynamicQuotaPlan.push({
+      accountId: acc.id,
+      accountName: acc.name,
+      pub3d: n3,
+      reads3d: rd3,
+      zeroImpRate3dPct: zeroRate3,
+      shadowDays3d: shadowDays3,
+      tier,
+      recommendedDailyLimit: recLimit,
+      reason,
+    });
+  }
+
+  if (cfgQuotaDirty && applyFix) {
+    cfg.updatedAt = now.fullStr.slice(0, 16);
+    writeJsonSafe(ACCOUNTS_CFG_PATH, cfg);
+    autoFixesApplied.push(`已根据近3天真实展现/阅读自动更新 5 账号防过量限频配额（${dynamicQuotaPlan.map(x => `${x.accountName}:${x.recommendedDailyLimit}篇`).join(' / ')}）`);
+  }
+
+  const engineAttribution = Object.values(engineBuckets)
+    .filter(b => b.engine !== 'unknown')
+    .map(b => ({
+      engine: b.engine,
+      count: b.count,
+      avgImp: b.count ? Math.round(b.imp / b.count) : 0,
+      avgReads: b.count ? round2(b.reads / b.count) : 0,
+      ctr: b.imp > 0 ? round2((b.reads / b.imp) * 100) : 0,
+      zeroImpRatePct: b.count ? round1((b.zeroImp / b.count) * 100) : 0,
+      avgWordCount: b.wcCnt ? Math.round(b.wcSum / b.wcCnt) : 0,
+      aigcSlopRatePct: b.wcCnt ? round1((b.aigcHits / b.wcCnt) * 100) : 0,
+      truncatedCount: b.truncated,
+    }))
+    .sort((a, b) => b.avgReads - a.avgReads);
+
+  const engineAlerts = [];
+  for (const eb of engineAttribution) {
+    if (eb.count >= 5 && (eb.avgReads < 1 || eb.zeroImpRatePct >= 40)) {
+      const msg = `改写引擎「${eb.engine}」近5天发 ${eb.count} 篇仅均读 ${eb.avgReads} / 0展现率 ${eb.zeroImpRatePct}% / 均字数 ${eb.avgWordCount} / AI腔命中 ${eb.aigcSlopRatePct}%，已触发V4.0防AI降权熔断`;
+      engineAlerts.push(msg);
+      score -= 15;
+      issuesFound.push({ link: 8, severity: 'HIGH', account: eb.engine, detail: msg });
+      nextOptimizationActions.push(`🚨 ${msg}`);
+    }
+  }
+  const matrixZeroImpRate3d = totalPub3d > 0 ? round1((totalZeroImp3d / totalPub3d) * 100) : 0;
+  const matrixAvgReads3d = totalPub3d > 0 ? round1(totalReads3d / totalPub3d) : 0;
+  if (shadowPoolAccounts3d >= 2) {
+    score -= 18;
+    issuesFound.push({
+      link: 8,
+      severity: 'HIGH',
+      account: `${shadowPoolAccounts3d}个账号`,
+      detail: `近3天有 ${shadowPoolAccounts3d} 个账号陷入「0读幽灵展现/高0展现死池」（矩阵3日均读 ${matrixAvgReads3d}、0展现率 ${matrixZeroImpRate3d}%），已自动触发防灌水限频保护`,
+    });
+  }
+
+  const link8 = {
+    id: 'engine_ab_and_quota_guard',
+    title: '⑧ 引擎A/B归因、AI腔与动态限频熔断',
+    status: (engineAlerts.length > 0 || shadowPoolAccounts3d >= 2) ? 'FAIL' : (shadowPoolAccounts3d > 0 ? 'WARN' : 'OK'),
+    matrixAvgReads3d,
+    matrixZeroImpRate3dPct: matrixZeroImpRate3d,
+    shadowPoolAccounts3d,
+    engineAttribution,
+    engineAlerts,
+    dynamicQuotaPlan,
+  };
+
+  // Honest Score Ceiling: NEVER report HEALTHY (>=85) while matrix is stuck in shadow pool or <15 avg reads!
+  if (shadowPoolAccounts3d >= 2 || matrixZeroImpRate3d >= 35 || (totalPub3d >= 10 && matrixAvgReads3d < 15)) {
+    score = Math.min(score, 60);
+  }
   score = Math.max(0, Math.min(100, Math.round(score)));
   const overallStatus = score >= 85 ? 'HEALTHY' : (score >= 65 ? 'ATTN' : 'ALERT');
   const headline = overallStatus === 'HEALTHY'
-    ? `V3.0 全链路 7 维自检健康（${score}分）· 今日已发 ${totalPublishedToday} 篇 · 隔离低质稿 ${quarantinedDrafts.length} 篇 · 0首发/0新违规`
-    : `V3.0 7 维自检发现 ${issuesFound.length} 项卡点（${score}分）· 已自动隔离低质稿 ${quarantinedDrafts.length} 篇 · ${growthLabel}`;
+    ? `V4.0 全链路 8 维自检健康（${score}分）· 3日均读 ${matrixAvgReads3d} · 隔离低质稿 ${quarantinedDrafts.length} 篇 · 0首发/0新违规`
+    : `V4.0 8 维自检预警（${score}分 · ${shadowPoolAccounts3d}号死池限频中）· 3日均读 ${matrixAvgReads3d} / 0展现率 ${matrixZeroImpRate3d}% · 已隔离 ${quarantinedDrafts.length} 篇`;
 
   const report = {
     date: now.dateStr,
@@ -817,7 +987,7 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
     score,
     overallStatus,
     headline,
-    links: [link1, link2, link3, link4, link5, link6, link7],
+    links: [link1, link2, link3, link4, link5, link6, link7, link8],
     issuesFound,
     autoFixesApplied,
     nextOptimizationActions,

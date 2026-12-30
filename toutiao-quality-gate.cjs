@@ -13,9 +13,9 @@ const path = require('path');
 
 const STRICT_SENSITIVE_RE = new RegExp([
   // Politics, foreign policy, military, geopolitical / US-China tech sanctions & foreign media bait
-  '政治|时政|政府|国务院|两会|政协|人大|政治局|省委书记|市委书记|市长|县长|厅长|局长|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污',
+  '政治|时政|国务院|两会|政协|人大|政治局|省委书记|市委书记|市长|县长|厅长|局长|官员|反腐|落马|双开|被查|纪委|监委|受贿|贪污',
   '外交|外交部|使馆|中方|美方|对华|出口管制|芯片管制|光刻机禁令|美国智库|隐形美国设备|外媒发现|外媒称|日媒|美媒称|德新社|违背经济学规律',
-  '特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜|台海|台湾省|台岛|南海|国防|导弹|航母|战机|核武|联合国|北约|欧盟|关税|制裁|贸易战|高市|俄罗斯退场',
+  '特朗普|拜登|普京|泽连斯基|美军|以军|俄军|乌军|俄乌|乌克兰|以色列|巴以|伊朗|朝鲜(?!半岛)|台海|台湾省|台岛|南海|国防|导弹|航母|战机|核武|联合国|北约|欧盟|关税|制裁|贸易战|高市|俄罗斯退场',
   // Nationalistic / hate / sensitive scandal bait
   '叛逃|偷偷入籍|入籍日本|最无耻|辱华|台独|港独|国籍争议|换届',
   // Crime, violence, death, vulgar, low-taste
@@ -41,7 +41,25 @@ const ROBOTIC_TEMPLATE_RE = new RegExp([
   'Top3查无此人，DELL和HP'
 ].join('|'));
 
-const TYPO_DUPE_RE = /(?:白天白天|并并|的的|了了|在在|是是|气温气温|降温降温|降雨降雨|降雪降雪|可能可能|已经已经|探底降温|体感骤冷体感|迎来仅|出现出现)/;
+const TYPO_DUPE_RE = /(?:白天白天|并并|的的|了了|(?<!实实)在在|是是|气温气温|降温降温|降雨降雨|降雪降雪|可能可能|已经已经|探底降温|体感骤冷体感|迎来仅|出现出现)/;
+
+// V4.0 Anti-AIGC Cliché Detector (directly derived from 12-28/12-29 forensic A/B audit where AI-slop got 0.036 reads/article!)
+const AIGC_CLICHE_LIST = [
+  '悄然酝酿', '逐渐消散', '带来了不小的挑战', '带来了严峻挑战', '面对即将到来的', '在接下来的日子里',
+  '活动频繁期', '气候条件对出行', '大家不妨', '与此同时', '此外，', '总而言之', '综上所述',
+  '值得注意的是', '不容忽视的是', '显而易见', '毋庸置疑', '引发了广泛关注', '令人深思',
+  '欢迎在评论区分享你的真实感受', '欢迎大家在评论区留言讨论', '欢迎在评论区分享', '可以分享给大家呢',
+  '您对此有什么看法呢', '大家对此有何看法', '让我们拭目以待', '不仅如此，还', '无疑是一次'
+];
+
+function detectAigcSlop(text) {
+  const s = String(text || '');
+  const hits = [];
+  for (const phrase of AIGC_CLICHE_LIST) {
+    if (s.includes(phrase)) hits.push(phrase);
+  }
+  return hits;
+}
 
 const DANGLING_END_RE = /(?:的|了|着|在|将|把|被|与|和|及|或|但|而|却|并|因|为|对|向|从|到|给|让|使|令|成|成为|表示|认为|直言|强调|指出|注意|提醒|建议|警惕|关注|迎来|出现|开启|进入|持续|超过|达到|预计|可能|将会|或会|也会|都会|会|已经|正在|可以|需要|必须|应当|应该|开始|结束|发生|带来|导致|引发|造成|面临|陷入|遭遇|值得|了解|一文|最新|刚刚|突发|重磅|消息|跌至|低至|降至|升至|迎|降|达|仅|约|难|问|困|危|局|网友|DELL和HP)$/;
 
@@ -83,10 +101,25 @@ function cleanBrokenChineseTypos(text) {
   s = s.replace(/并并/g, '并');
   s = s.replace(/的的/g, '的');
   s = s.replace(/了了/g, '了');
+  s = s.replace(/在在/g, '在');
+  s = s.replace(/是是/g, '是');
+  s = s.replace(/日日均/g, '日均');
+  s = s.replace(/白天日间/g, '白天');
+  s = s.replace(/大风阵风/g, '阵风');
   s = s.replace(/探底降温/g, '骤降');
   s = s.replace(/体感骤冷体感/g, '体感骤冷');
   s = s.replace(/，{2,}/g, '，').replace(/。{2,}/g, '。').replace(/\n{3,}/g, '\n\n');
-  return s.trim();
+  s = s.trim();
+  // Cleanly close any trailing cut-off fragment after the last full sentence terminator so we NEVER publish truncated half-sentences!
+  if (s.length > 180 && !/[。！？?」”"》】）)]$/.test(s)) {
+    const lastStop = Math.max(s.lastIndexOf('。'), s.lastIndexOf('！'), s.lastIndexOf('？'), s.lastIndexOf('?'));
+    if (lastStop >= Math.floor(s.length * 0.72)) {
+      s = s.slice(0, lastStop + 1).trim();
+    } else if (/[，,、；;：:]$/.test(s)) {
+      s = s.replace(/[，,、；;：:]+$/, '。');
+    }
+  }
+  return s;
 }
 
 function classifyVerticalStrict(text, fallbackMeta = '') {
@@ -121,10 +154,10 @@ function extractCoreEntities(text) {
 }
 
 function checkStaleArchaeologyNews(title, bodyHead) {
-  const hay = `${title} ${bodyHead.slice(0, 220)}`;
-  // Allow historical reference if explicitly anchored to current year 2026/2027 or breaking a record ("创80年纪录"/"近10年新低")
-  if (/202[67]年|创\d+年|破\d+年|近\d+年|年来首次|年来最|同期/.test(hay)) return false;
-  const oldYr = hay.match(/(200\d|201\d|202[0-2])年/);
+  const hay = `${title} ${bodyHead.slice(0, 600)}`;
+  // Allow historical reference if explicitly anchored to current year 2025/2026/2027 or breaking a record ("创80年纪录"/"近10年新低")
+  if (/202[567]年|创\d+年|破\d+年|近\d+年|年来首次|年来最|同期|今年|明年|眼下|如今|如今已/.test(hay)) return false;
+  const oldYr = `${title} ${bodyHead.slice(0, 160)}`.match(/(200\d|201\d|202[0-2])年/);
   if (oldYr) return `疑似旧闻考古(${oldYr[0]})`;
   return false;
 }
@@ -187,7 +220,7 @@ function evaluateArticleQualityGate(art, ctx = {}) {
     }
   }
 
-  // --- D2: Grammar, Typo & Template Hygiene (15 pts) ---
+  // --- D2: Grammar, Typo, Anti-AIGC & Truncation Hygiene (15 pts) ---
   const typoHit = (title + '\n' + body).match(TYPO_DUPE_RE);
   if (typoHit) {
     vetoes.push(`叠词/机械改写病句：「${typoHit[0]}」`);
@@ -196,6 +229,20 @@ function evaluateArticleQualityGate(art, ctx = {}) {
   const tplHit = (title + '\n' + body).match(ROBOTIC_TEMPLATE_RE);
   if (tplHit) {
     vetoes.push(`命中机器人死模板：「${tplHit[0]}」`);
+    breakdown.grammarFlow = 0;
+  }
+  const aigcHits = detectAigcSlop(body);
+  if (aigcHits.length >= 2 && !isUserEdited) {
+    vetoes.push(`AI模板腔过重(${aigcHits.slice(0, 3).join('/')})，极易触发头条AIGC降权`);
+    breakdown.grammarFlow = 0;
+  } else if (aigcHits.length === 1 && !isUserEdited) {
+    warnings.push(`正文含1处AI套话「${aigcHits[0]}」`);
+    breakdown.grammarFlow = Math.max(4, breakdown.grammarFlow - 6);
+  }
+  // Mid-sentence truncation detector (catches LLM token cutoff like "大家对此有何看法？请" or trailing comma!)
+  const bodyTail = body.trim();
+  if (bodyTail.length > 0 && !/[。！？?」”"》】）)]$/.test(bodyTail)) {
+    vetoes.push(`正文末尾疑似截断残句：「…${bodyTail.slice(-10)}」`);
     breakdown.grammarFlow = 0;
   }
   // Check chronological scrambling in body (e.g., paragraph 1 starts with "结果到了2012" before paragraph 2 mentions "2010年")
@@ -308,15 +355,19 @@ function evaluateArticleQualityGate(art, ctx = {}) {
     }
   }
 
-  // --- D5: Body Structure, Length & Originality (10 pts) ---
+  // --- D5: Body Structure, Golden Length (460~1150) & Concrete Fact Density (10 pts) ---
   const wc = body.replace(/\s+/g, '').length;
-  if (wc < 360) {
-    vetoes.push(`正文字数过短(${wc}<360字，完读停留不足)`);
+  const factAnchors = (body.match(/\d+(?:\.\d+)?\s*(?:℃|度|级|厘米|毫米|cm|mm|分|篮板|助攻|连胜|连败|万|亿|元|块|%|日|号|月|小时|公里|km|米|岁|天|年|家|款|座)/gi) || []).length;
+  if (wc < 460 && !isUserEdited) {
+    vetoes.push(`正文字数过短(${wc}<460字，短AI文易进低推荐死池，需600~850字实况干货)`);
+    breakdown.bodyStructure = 0;
+  } else if (factAnchors < 2 && !isUserEdited) {
+    vetoes.push(`正文缺少具体数据/时间/温度/比分干货(仅${factAnchors}处数字锚点，空洞水文)`);
     breakdown.bodyStructure = 0;
   } else {
     let sPts = 4;
-    if (wc >= 500 && wc <= 1150) sPts += 3;
-    else warnings.push(`字数(${wc})偏离500~1150黄金完读区`);
+    if (wc >= 580 && wc <= 1150) sPts += 3;
+    else warnings.push(`字数(${wc})略偏离580~1150黄金完读区`);
     if (paras.length >= 3 && paras.length <= 6) sPts += 3;
     else warnings.push(`段落数(${paras.length})不均衡，建议3~6段配3图`);
     breakdown.bodyStructure = Math.min(10, sPts);
@@ -428,6 +479,7 @@ module.exports = {
   DANGLING_END_RE,
   BAD_TITLE_START_RE,
   cleanBrokenChineseTypos,
+  detectAigcSlop,
   classifyVerticalStrict,
   extractCoreEntities,
   evaluateArticleQualityGate,

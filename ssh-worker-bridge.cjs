@@ -38,8 +38,10 @@ const REMOTE_NPM_CACHE = `${REMOTE_CACHE_DIR}/npm`;
 const REMOTE_NODE_BIN = '/home/fxy/.local/node-v22/bin';
 const REMOTE_PY_BIN = '/home/fxy/anaconda3/bin/python3';
 const REMOTE_CHROME_BIN = '/home/stu1/.kombai-binaries/binaries/chrome-linux64/chrome';
-const REMOTE_OLLAMA_URL = process.env.TOUTIAO_SSH_OLLAMA_URL || 'http://127.0.0.1:11434';
-const REMOTE_OLLAMA_MODEL = process.env.TOUTIAO_SSH_OLLAMA_MODEL || 'qwen2.5:7b';
+// Server Ollama model permanently disabled per user instruction & V4.0 A/B audit (0.06 reads/article);
+// articles are authored directly by Antigravity scheduled task + V4.0 quality gate!
+const REMOTE_OLLAMA_URL = '';
+const REMOTE_OLLAMA_MODEL = 'disabled';
 
 const UPLOAD_CORE_FILES = [
   'harvest-daily-viral.mjs',
@@ -154,15 +156,14 @@ async function runRemoteHarvestOnSsh(repoDir, cliArgs = [], timeoutMs = 720000) 
     `export npm_config_cache="${REMOTE_NPM_CACHE}"`,
     `export PLAYWRIGHT_CHROME_PATH="${REMOTE_CHROME_BIN}"`,
     `export PYTHON_BIN="${REMOTE_PY_BIN}"`,
-    `export OLLAMA_URL="${REMOTE_OLLAMA_URL}"`,
-    `export OLLAMA_MODEL="${REMOTE_OLLAMA_MODEL}"`,
+    `export OLLAMA_URL=""`,
     `export TOUTIAO_CLOUD_HARVEST="1"`,
     `mkdir -p "${REMOTE_TMP_DIR}" "${REMOTE_XDG_CACHE}" "${REMOTE_NPM_CACHE}"`,
     `cd ${REMOTE_DIR}`,
     `node harvest-daily-viral.mjs ${quotedArgs}`,
   ].join(' && ');
 
-  console.log(`[SSH-Worker] 已在 ${SSH_HOST} 启动爆款抓取 + RTX3090(${REMOTE_OLLAMA_MODEL})深度原创 + 图片去水印...`);
+  console.log(`[SSH-Worker] 已在 ${SSH_HOST} 启动爆款抓取 + V6图片去水印（已禁用服务器模型，零本地内存占用）...`);
   const { stdout, stderr } = await execRemoteBash(remoteCmd, timeoutMs);
 
   // Pull updated articles.json & harvest-ledger.json first so we know exact new article IDs to download images for

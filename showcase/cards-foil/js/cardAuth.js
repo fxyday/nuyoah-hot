@@ -263,6 +263,155 @@ export function saveAdminPass(pass) {
   return clean;
 }
 
+// ---- Chunked Cloud Custom Background Music Upload (1.0MB Sweet-Spot -> ~60s chorus highlight, fits 8,500+ full orders in FREE 10GB R2!) ----
+export const MAX_CUSTOM_MUSIC_BYTES = 1.0 * 1024 * 1024;
+const AUDIO_CHUNK_RAW_BYTES = 360 * 1024; // ~480KB base64 per chunk -> always well under Upstash 1MB limit!
+
+function uint8ToBase64(bytes) {
+  let bin = '';
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+  }
+  return btoa(bin);
+}
+
+// 100% lossless metadata cleanup for MP3: strips unused ID3v2 album cover art (often 300KB~1.5MB!)
+// and trailing 128-byte ID3v1 tag, keeping 100% bit-exact original audio frames. NEVER cuts or trims the song!
+function stripMp3MetadataLosslessly(bytes) {
+  let start = 0;
+  let strippedHeader = false;
+  if (bytes.length > 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+    const id3Size = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+    const hasFooter = (bytes[5] & 0x10) !== 0;
+    const afterId3 = 10 + id3Size + (hasFooter ? 10 : 0);
+    if (afterId3 > 10 && afterId3 < bytes.length - 4096) {
+      start = afterId3;
+      strippedHeader = true;
+    }
+  }
+  if (strippedHeader) {
+    // Align start cleanly to valid MPEG audio frame sync (0xFF 0xE0+)
+    const scanLimit = Math.min(bytes.length - 2, start + 16384);
+    for (let i = start; i < scanLimit; i++) {
+      if (bytes[i] === 0xff && (bytes[i + 1] & 0xe0) === 0xe0) {
+        start = i;
+        break;
+      }
+    }
+  }
+  let end = bytes.length;
+  if (end - start > 128 && bytes[end - 128] === 0x54 && bytes[end - 127] === 0x41 && bytes[end - 126] === 0x47) {
+    end -= 128;
+  }
+  return {
+    bytes: (start > 0 || end < bytes.length) ? bytes.subarray(start, end) : bytes,
+    strippedHeader
+  };
+}
+
+export async function prepareCustomAudioFile(file) {
+  if (!file) throw new Error('未选择音频文件');
+  const nameLower = String(file.name || '').toLowerCase();
+  const isMp3 = file.type === 'audio/mpeg' || file.type === 'audio/mp3' || nameLower.endsWith('.mp3');
+  const mimeType = file.type && file.type.startsWith('audio/')
+    ? file.type
+    : (isMp3 ? 'audio/mpeg' : (nameLower.endsWith('.m4a') ? 'audio/mp4' : (nameLower.endsWith('.wav') ? 'audio/wav' : (nameLower.endsWith('.ogg') ? 'audio/ogg' : 'audio/mpeg'))));
+
+  if (!isMp3 && file.size > MAX_CUSTOM_MUSIC_BYTES) {
+    throw new Error(`音频文件超过 1MB（当前 ${(file.size / 1024 / 1024).toFixed(2)}MB），请重新压缩后再上传`);
+  }
+  // Even for MP3, an ID3 cover rarely exceeds ~8MB; fast-reject huge files to avoid wasting memory
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error(`音频文件超过 1MB（当前 ${(file.size / 1024 / 1024).toFixed(2)}MB），请重新压缩后再上传`);
+  }
+
+  const rawBuf = await file.arrayBuffer();
+  let bytes = new Uint8Array(rawBuf);
+  let strippedHeader = false;
+
+  if (isMp3) {
+    const opt = stripMp3MetadataLosslessly(bytes);
+    bytes = opt.bytes;
+    strippedHeader = opt.strippedHeader;
+  }
+
+  if (bytes.length > MAX_CUSTOM_MUSIC_BYTES) {
+    throw new Error(`音频文件超过 1MB（当前 ${(bytes.length / 1024 / 1024).toFixed(2)}MB），请重新压缩后再上传`);
+  }
+
+  const cleanFile = strippedHeader
+    ? new File([bytes], file.name || 'music.mp3', { type: mimeType })
+    : file;
+
+  return { bytes, mimeType, file: cleanFile, strippedHeader };
+}
+
+export async function uploadCustomAudioFile(file, { onProgress, orderId = '', adminPass = '' } = {}) {
+  const prep = await prepareCustomAudioFile(file);
+  const { bytes, mimeType } = prep;
+  const trimmed = false;
+
+  const customApi = getShortApiBase();
+  const apiEndpoint = customApi ? `${customApi}/api/card-store` : (!isStaticPreviewHost() ? '/api/card-store' : '');
+
+  // Pure static localhost preview fallback (embed as DataURL when <= 1.0MB)
+  if (!apiEndpoint) {
+    if (bytes.length > MAX_CUSTOM_MUSIC_BYTES) {
+      throw new Error('音频文件超过 1MB，请重新压缩后再上传');
+    }
+    onProgress?.(100);
+    return {
+      ok: true,
+      audioUrl: `data:${mimeType};base64,${uint8ToBase64(bytes)}`,
+      sizeKb: Math.max(1, Math.round(bytes.length / 1024)),
+      trimmed,
+      storage: 'local_dataurl'
+    };
+  }
+
+  const audioId = 'A' + makeLocalShortId() + makeLocalShortId().slice(0, 4);
+  const totalChunks = Math.max(1, Math.ceil(bytes.length / AUDIO_CHUNK_RAW_BYTES));
+  let finalAudioUrl = '';
+
+  for (let i = 0; i < totalChunks; i++) {
+    const start = i * AUDIO_CHUNK_RAW_BYTES;
+    const end = Math.min(bytes.length, start + AUDIO_CHUNK_RAW_BYTES);
+    const chunkBase64 = uint8ToBase64(bytes.subarray(start, end));
+    const res = await fetch(apiEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'audio_chunk',
+        orderId: String(orderId || '').trim().toUpperCase(),
+        adminPass: String(adminPass || '').trim(),
+        audioId,
+        chunkIndex: i,
+        totalChunks,
+        totalBytes: bytes.length,
+        chunkSize: AUDIO_CHUNK_RAW_BYTES,
+        mimeType,
+        chunkBase64
+      })
+    });
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d?.ok) {
+      throw new Error(d?.reason ? `音频上传失败（${d.reason}）` : '音频上传失败，请重试');
+    }
+    if (d.audioUrl) finalAudioUrl = d.audioUrl;
+    onProgress?.(Math.round(((i + 1) / totalChunks) * 100));
+  }
+
+  return {
+    ok: true,
+    audioId,
+    audioUrl: finalAudioUrl || `${location.origin}/api/card-store?audio=${audioId}`,
+    sizeKb: Math.max(1, Math.round(bytes.length / 1024)),
+    trimmed,
+    storage: 'cloud_chunked'
+  };
+}
+
 export async function sendTestBirthdayEmail({ email, payload, cardUrl, adminFlag = false, adminPass = '' }) {
   const customApi = getShortApiBase();
   const apiEndpoint = customApi
@@ -380,6 +529,36 @@ const DEVICE_ID_KEY = 'atelier_device_id_v12';
 const LOCAL_DEVICES_KEY = 'atelier_local_devices_v12';
 const SEVEN_DAYS_MS = 7 * 86400 * 1000;
 
+// Silent Zero-Permission Hardware Fingerprint (WebGL GPU + Screen/DPR + CPU Cores + TZ -> links cross-browser same-device!)
+export function getHardwareFingerprint() {
+  let gpuLabel = '';
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (gl) {
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const rawGpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      gpuLabel = String(rawGpu || '').replace(/^ANGLE\s*\(/i, '').replace(/\)$/g, '').replace(/Direct3D.*$/i, '').trim().slice(0, 34);
+    }
+  } catch (_) {}
+  const scr = (typeof screen !== 'undefined') ? `${screen.width}x${screen.height}@${Math.round((window.devicePixelRatio || 1) * 10)}` : '';
+  const cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) ? String(navigator.hardwareConcurrency) : '';
+  const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; } })();
+  const rawSig = `${gpuLabel}|${scr}|${cores}|${tz}`;
+  let h1 = 2166136261, h2 = 5381;
+  for (let i = 0; i < rawSig.length; i++) {
+    const ch = rawSig.charCodeAt(i);
+    h1 ^= ch; h1 = Math.imul(h1, 16777619);
+    h2 = ((h2 << 5) + h2) ^ ch;
+  }
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let fp = '';
+  for (let i = 0; i < 6; i++) {
+    fp += chars[(((i % 2 === 0 ? h1 : h2) >>> 0) >>> (i * 4)) % chars.length];
+  }
+  return { fpHash: `FP-${fp}`, gpuLabel: gpuLabel || scr || '标准显示核心' };
+}
+
 // Silent Zero-Permission Device Identifier (NO browser permission prompts ever!)
 export function getAnonymousDeviceInfo() {
   let deviceId = '';
@@ -408,7 +587,8 @@ export function getAnonymousDeviceInfo() {
   else if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) app = 'Safari';
   else if (/Chrome/i.test(ua)) app = 'Chrome';
 
-  return { deviceId, deviceLabel: `${os} · ${app}` };
+  const hw = getHardwareFingerprint();
+  return { deviceId, deviceLabel: `${os} · ${app}`, fpHash: hw.fpHash, gpuLabel: hw.gpuLabel };
 }
 
 export function getLocalDevicesMap() {
@@ -443,27 +623,44 @@ export function getDraftSession() {
     const raw = localStorage.getItem(DRAFT_SESSION_KEY);
     if (raw) {
       const obj = JSON.parse(raw);
-      if (obj && obj.editToken) {
-        // Automatically enforce 7-day free edit window on this device!
-        if (!obj.createdAt || (Date.now() - obj.createdAt) <= SEVEN_DAYS_MS) return obj;
-      }
+      if (obj && obj.editToken) return obj;
     }
   } catch (_) {}
   const fresh = {
     shortId: '',
-    createdAt: Date.now(),
+    createdAt: 0,
+    editDeadline: 0,
     editToken: 'et_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10)
   };
   try { localStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(fresh)); } catch (_) {}
   return fresh;
 }
 
-export function setDraftShortId(shortId) {
+export function setDraftShortId(shortId, createdAt = 0, editDeadline = 0, emailLocked = undefined, editCount = undefined) {
   const sess = getDraftSession();
   sess.shortId = String(shortId || '').trim().toUpperCase();
-  if (!sess.createdAt) sess.createdAt = Date.now();
+  if (createdAt > 0) sess.createdAt = Number(createdAt);
+  else if (!sess.createdAt) sess.createdAt = Date.now();
+  sess.editDeadline = editDeadline > 0 ? Number(editDeadline) : (sess.createdAt + SEVEN_DAYS_MS);
+  if (typeof emailLocked === 'boolean') sess.emailLocked = emailLocked;
+  if (Number.isFinite(editCount)) sess.editCount = Math.max(0, Number(editCount));
   try { localStorage.setItem(DRAFT_SESSION_KEY, JSON.stringify(sess)); } catch (_) {}
   return sess;
+}
+
+export function formatEditWindowLeft(editDeadline) {
+  const dl = Number(editDeadline) || 0;
+  if (!dl) return { expired: false, text: '7 天内可无限次修改（请及时保存专属链接）' };
+  const rem = dl - Date.now();
+  if (rem <= 0) return { expired: true, text: '该链接已满 7 天修改期（已自动定稿，成品链接永久有效）' };
+  const days = Math.floor(rem / 86400000);
+  const hours = Math.floor((rem % 86400000) / 3600000);
+  return {
+    expired: false,
+    days,
+    hours,
+    text: `7 天修改期剩余 ${days} 天 ${hours} 小时 · 请及时保存专属链接（满 7 天自动定稿，成品永久有效）`
+  };
 }
 
 export function clearDraftSession() {
@@ -475,7 +672,11 @@ export function clearDraftSession() {
 }
 
 export function saveDraftState(stateObj) {
-  try { localStorage.setItem(DRAFT_STATE_KEY, JSON.stringify(stateObj)); } catch (_) {}
+  try {
+    const safe = { ...stateObj, localMusicUrl: '' };
+    if (typeof safe.voiceAudio === 'string' && safe.voiceAudio.startsWith('blob:')) safe.voiceAudio = '';
+    localStorage.setItem(DRAFT_STATE_KEY, JSON.stringify(safe));
+  } catch (_) {}
 }
 
 export function loadDraftState() {
@@ -483,6 +684,151 @@ export function loadDraftState() {
     const raw = localStorage.getItem(DRAFT_STATE_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch (_) { return null; }
+}
+
+const ORDER_DRAFT_PREFIX = 'wish_ord_draft_v1_';
+const ORDER_DRAFT_LRU_KEY = 'wish_ord_draft_lru_v1';
+
+export function saveOrderLocalDraft(orderId, stateObj) {
+  const keyId = String(orderId || '').trim().toUpperCase();
+  if (!keyId || !stateObj) return;
+  try {
+    let prev = null;
+    try { const pr = localStorage.getItem(ORDER_DRAFT_PREFIX + keyId); if (pr) prev = JSON.parse(pr); } catch (_) {}
+    const safe = { ...stateObj, localMusicUrl: '', _savedAt: Date.now() };
+    // Never persist ephemeral blob: URLs; keep previously uploaded cloud URL if still uploading
+    if (typeof safe.customMusicUrl === 'string' && safe.customMusicUrl.startsWith('blob:')) {
+      safe.customMusicUrl = (prev && typeof prev.customMusicUrl === 'string' && !prev.customMusicUrl.startsWith('blob:')) ? prev.customMusicUrl : '';
+    }
+    if (typeof safe.voiceAudio === 'string' && safe.voiceAudio.startsWith('blob:')) {
+      safe.voiceAudio = (prev && typeof prev.voiceAudio === 'string' && !prev.voiceAudio.startsWith('blob:')) ? prev.voiceAudio : '';
+    }
+    // Keep LRU of at most 3 orders in browser localStorage so local quota is never exceeded
+    let lru = [];
+    try { lru = JSON.parse(localStorage.getItem(ORDER_DRAFT_LRU_KEY) || '[]') || []; } catch (_) {}
+    lru = [keyId, ...lru.filter(k => k !== keyId)];
+    while (lru.length > 3) {
+      const drop = lru.pop();
+      try { localStorage.removeItem(ORDER_DRAFT_PREFIX + drop); } catch (_) {}
+    }
+    try {
+      localStorage.setItem(ORDER_DRAFT_PREFIX + keyId, JSON.stringify(safe));
+      localStorage.setItem(ORDER_DRAFT_LRU_KEY, JSON.stringify(lru));
+    } catch (_) {
+      // If quota tight (e.g. multiple big photos), evict oldest other order drafts first and retry once
+      while (lru.length > 1) {
+        const drop = lru.pop();
+        try { localStorage.removeItem(ORDER_DRAFT_PREFIX + drop); } catch (_) {}
+      }
+      try {
+        localStorage.setItem(ORDER_DRAFT_PREFIX + keyId, JSON.stringify(safe));
+        localStorage.setItem(ORDER_DRAFT_LRU_KEY, JSON.stringify(lru));
+      } catch (_) {}
+    }
+  } catch (_) {}
+}
+
+export function loadOrderLocalDraft(orderId) {
+  const keyId = String(orderId || '').trim().toUpperCase();
+  if (!keyId) return null;
+  try {
+    const raw = localStorage.getItem(ORDER_DRAFT_PREFIX + keyId);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (obj && typeof obj === 'object') {
+      obj.localMusicUrl = '';
+      if (typeof obj.voiceAudio === 'string' && obj.voiceAudio.startsWith('blob:')) obj.voiceAudio = '';
+      return obj;
+    }
+  } catch (_) {}
+  return null;
+}
+
+export function clearOrderLocalDraft(orderId) {
+  const keyId = String(orderId || '').trim().toUpperCase();
+  if (!keyId) return;
+  try { localStorage.removeItem(ORDER_DRAFT_PREFIX + keyId); } catch (_) {}
+}
+
+// ---- Device-Local IndexedDB Audio Store (Zero Server/Redis Space While Picking, Switching, or Refreshing!) ----
+const LOCAL_AUDIO_DB_NAME = 'wish_local_media_v1';
+const LOCAL_AUDIO_STORE = 'audio_blobs';
+
+function openLocalAudioDb() {
+  return new Promise((resolve) => {
+    if (typeof indexedDB === 'undefined') return resolve(null);
+    try {
+      const req = indexedDB.open(LOCAL_AUDIO_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(LOCAL_AUDIO_STORE)) {
+          db.createObjectStore(LOCAL_AUDIO_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+export async function saveLocalOrderAudio(orderKey, slot, fileOrBlob, name = '') {
+  const k = `${String(orderKey || '').trim().toUpperCase()}:${slot}`;
+  if (!orderKey || !fileOrBlob) return false;
+  const db = await openLocalAudioDb();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(LOCAL_AUDIO_STORE, 'readwrite');
+      tx.objectStore(LOCAL_AUDIO_STORE).put({
+        blob: fileOrBlob,
+        name: String(name || fileOrBlob.name || 'custom-audio.mp3').slice(0, 64),
+        type: String(fileOrBlob.type || 'audio/mpeg'),
+        savedAt: Date.now()
+      }, k);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (_) {
+      resolve(false);
+    }
+  });
+}
+
+export async function loadLocalOrderAudio(orderKey, slot) {
+  const k = `${String(orderKey || '').trim().toUpperCase()}:${slot}`;
+  if (!orderKey) return null;
+  const db = await openLocalAudioDb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(LOCAL_AUDIO_STORE, 'readonly');
+      const req = tx.objectStore(LOCAL_AUDIO_STORE).get(k);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+export async function clearLocalOrderAudio(orderKey, slot = '') {
+  const prefix = String(orderKey || '').trim().toUpperCase();
+  if (!prefix) return;
+  const db = await openLocalAudioDb();
+  if (!db) return;
+  const keys = slot ? [`${prefix}:${slot}`] : [`${prefix}:music`, `${prefix}:voice`];
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(LOCAL_AUDIO_STORE, 'readwrite');
+      const st = tx.objectStore(LOCAL_AUDIO_STORE);
+      keys.forEach(k => st.delete(k));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (_) {
+      resolve(false);
+    }
+  });
 }
 
 export function buildAssistSendNotes(toLine = '') {
@@ -517,6 +863,81 @@ export function buildShortBlessingTemplates(toLine = '', shortUrl = '', customNo
   return list;
 }
 
+export const ACTIVE_ORDER_STORAGE_KEY = 'wish_active_xhs_order_v1';
+
+export function getSavedOrderId() {
+  try { return String(localStorage.getItem(ACTIVE_ORDER_STORAGE_KEY) || '').trim().toUpperCase(); } catch (_) { return ''; }
+}
+export function saveActiveOrderId(orderId) {
+  const clean = String(orderId || '').trim().toUpperCase().replace(/\s+/g, '');
+  try {
+    if (clean) localStorage.setItem(ACTIVE_ORDER_STORAGE_KEY, clean);
+    else localStorage.removeItem(ACTIVE_ORDER_STORAGE_KEY);
+  } catch (_) {}
+  return clean;
+}
+export function clearActiveOrderId() {
+  try { localStorage.removeItem(ACTIVE_ORDER_STORAGE_KEY); } catch (_) {}
+}
+
+export async function loginBuyerOrder(rawOrderId, planParam = '') {
+  const orderId = String(rawOrderId || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!orderId) return { ok: false, reason: '输入错误' };
+  const cleanPlan = String(planParam || '').trim().toLowerCase();
+  const planQs = cleanPlan ? `&plan=${encodeURIComponent(cleanPlan)}` : '';
+
+  const customApi = getShortApiBase();
+  const apiEndpoint = customApi
+    ? `${customApi}/api/card-store?xhs_order=${encodeURIComponent(orderId)}${planQs}`
+    : (!isStaticPreviewHost() ? `/api/card-store?xhs_order=${encodeURIComponent(orderId)}${planQs}` : '');
+
+  if (!apiEndpoint) {
+    // Local static preview fallback: validate standard Xiaohongshu P-order format cleanly
+    if (!/^P\d{16,22}$/.test(orderId)) {
+      return { ok: false, reason: '输入错误' };
+    }
+    saveActiveOrderId(orderId);
+    const localPlan = cleanPlan === 'voice1314' ? 'voice' : 'photo';
+    return { ok: true, orderId, plan: localPlan, exists: false, editExpired: false, emailLocked: false, state: null };
+  }
+
+  try {
+    const res = await fetch(apiEndpoint, { cache: 'no-store' });
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d?.ok) {
+      return {
+        ok: false,
+        revoked: Boolean(d?.revoked),
+        orderExpired: Boolean(d?.orderExpired),
+        reason: d?.reason || '输入错误'
+      };
+    }
+    saveActiveOrderId(d.orderId || orderId);
+    if (d.exists && d.shortId) {
+      setDraftShortId(d.shortId, Number(d.createdAt || 0), Number(d.editDeadline || 0), Boolean(d.emailLocked), Number(d.editCount || 0));
+    }
+    return {
+      ok: true,
+      orderId: d.orderId || orderId,
+      plan: d.plan === 'photo' ? 'photo' : 'voice',
+      exists: Boolean(d.exists),
+      shortId: d.shortId || '',
+      createdAt: Number(d.createdAt || 0),
+      updatedAt: Number(d.updatedAt || d.createdAt || 0),
+      resetAt: Number(d.resetAt || 0),
+      editCount: Math.max(0, Number(d.editCount || 0)),
+      maxEdits: Number(d.maxEdits || 5),
+      editsRemaining: Number.isFinite(d.editsRemaining) ? Number(d.editsRemaining) : Math.max(0, Number(d.maxEdits || 5) - Number(d.editCount || 0)),
+      editDeadline: Number(d.editDeadline || 0),
+      editExpired: Boolean(d.editExpired),
+      emailLocked: Boolean(d.emailLocked),
+      state: d.payload ? expandPayload(d.payload) : null
+    };
+  } catch (_) {
+    return { ok: false, reason: '网络繁忙，请稍后重试' };
+  }
+}
+
 export async function sealCardPayload(payload, code, opts = {}) {
   const dtClean = payload.birthdayDate || '';
   const dtDigits = dtClean.replace(/-/g, '').slice(4, 8) || '1224';
@@ -534,12 +955,15 @@ export async function sealCardPayload(payload, code, opts = {}) {
 
   const clean = {
     v: 12,
+    pl: payload.plan === 'photo' ? 'photo' : 'voice',
     k: payload.cakeId || 'c01_black_forest',
     t: payload.title || 'Happy Birthday',
     ts: payload.titleStyle || 'vogue',
     to: payload.toLine || '致 亲爱的你',
     sb: payload.subtitle || '愿今夜所有的风与星光，都缓缓落在你的肩头。',
     sn: payload.sendNote || '',
+    sdb: payload.sendDateBadge || '',
+    ec: (payload.emailCard && typeof payload.emailCard === 'object') ? payload.emailCard : null,
     b: payload.body || '',
     s: payload.sign || '— 永远偏爱你的好朋友',
     age: payload.age || '24',
@@ -552,8 +976,9 @@ export async function sealCardPayload(payload, code, opts = {}) {
     vc: payload.voucherText || '',
     ml: payload.melody || 'birthday',
     mu: payload.customMusicUrl || '',
-    va: payload.voiceAudio || '',
-    vd: Number(payload.voiceDuration) || 0,
+    mn: String(payload.customMusicName || '').slice(0, 48),
+    va: payload.plan === 'photo' ? '' : (payload.voiceAudio || ''),
+    vd: payload.plan === 'photo' ? 0 : (Number(payload.voiceDuration) || 0),
     th: payload.cardTheme || 'obsidian',
     ps: 'ticket',
     em: payload.notifyEmail || '',
@@ -561,6 +986,12 @@ export async function sealCardPayload(payload, code, opts = {}) {
     ph: payload.polaroid || '',
     no: payload.editionNo || defaultNo
   };
+  // Strip empty optional keys to keep stored JSON ultra-compact!
+  for (const k of ['sn', 'sdb', 'bd', 'mu', 'mn', 'va', 'em', 'ph']) {
+    if (!clean[k]) delete clean[k];
+  }
+  if (!clean.vd) delete clean.vd;
+  if (!clean.ec) delete clean.ec;
 
   // 1) Try EdgeOne Pages KV/Upstash short-link API first -> produces STABLE 6-char URL (?c=7K9M2P)
   const sess = getDraftSession();
@@ -568,6 +999,11 @@ export async function sealCardPayload(payload, code, opts = {}) {
   const customApi = getShortApiBase();
   const apiEndpoint = customApi ? `${customApi}/api/card-store` : (!isStaticPreviewHost() ? '/api/card-store' : '');
   let shortId = '';
+  let createdAt = 0;
+  let editDeadline = 0;
+  let editCount = 0;
+  let maxEdits = 5;
+  let editsRemaining = 5;
   let emailScheduled = false;
   let emailLocked = false;
   let emailMode = '';
@@ -579,34 +1015,60 @@ export async function sealCardPayload(payload, code, opts = {}) {
   if (apiEndpoint) {
     try {
       const adminPassToSend = String(opts?.adminPass || '').trim();
+      const orderIdToSend = String(opts?.orderId !== undefined ? opts.orderId : (adminPassToSend ? '' : getSavedOrderId())).trim().toUpperCase();
       const res = await fetch(apiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           code: code || 'DIRECT',
+          orderId: orderIdToSend,
+          plan: String(opts?.planParam || '').trim(),
           payload: clean,
           existingShortId: sess.shortId || '',
           editToken: sess.editToken || '',
           deviceId: devInfo.deviceId,
           deviceLabel: devInfo.deviceLabel,
-          adminPass: adminPassToSend
+          fpHash: devInfo.fpHash || '',
+          gpuLabel: devInfo.gpuLabel || '',
+          adminPass: adminPassToSend,
+          skipEmailSend: Boolean(opts?.skipEmailSend),
+          sendMetaOnly: Boolean(opts?.sendMetaOnly)
         })
       });
-      if (res.ok) {
-        const d = await res.json();
-        if (d?.ok && d.shortId) {
-          shortId = String(d.shortId).toUpperCase();
-          emailScheduled = Boolean(d.emailScheduled);
-          emailLocked = Boolean(d.emailLocked);
-          emailMode = String(d.emailMode || '');
-          emailBlockedByCombo = Boolean(d.emailBlockedByCombo);
-          adminBypass = Boolean(d.adminBypass);
-          updatedInPlace = Boolean(d.updatedInPlace);
-          mode = d.storage || 'kv';
-          setDraftShortId(shortId);
-        }
+      const d = await res.json().catch(() => null);
+      if (!res.ok && d) {
+        const err = new Error(d.reason || '保存失败，请核对订单状态');
+        err.expired = Boolean(d.expired);
+        err.orderExpired = Boolean(d.orderExpired);
+        err.editLimitReached = Boolean(d.editLimitReached);
+        err.editCount = Number(d.editCount || 0);
+        err.maxEdits = Number(d.maxEdits || 5);
+        err.revoked = Boolean(d.revoked);
+        err.needOrder = Boolean(d.needOrder);
+        err.shortId = d.shortId || sess.shortId || '';
+        err.editDeadline = Number(d.editDeadline || 0);
+        if (err.expired && err.shortId) setDraftShortId(err.shortId, Number(d.createdAt || 0), err.editDeadline);
+        throw err;
       }
-    } catch (_) {}
+      if (res.ok && d?.ok && d.shortId) {
+        shortId = String(d.shortId).toUpperCase();
+        createdAt = Number(d.createdAt || Date.now());
+        editDeadline = Number(d.editDeadline || (createdAt + SEVEN_DAYS_MS));
+        editCount = Math.max(0, Number(d.editCount || 0));
+        maxEdits = Number(d.maxEdits || 5);
+        editsRemaining = Number.isFinite(d.editsRemaining) ? Number(d.editsRemaining) : Math.max(0, maxEdits - editCount);
+        emailScheduled = Boolean(d.emailScheduled);
+        emailLocked = Boolean(d.emailLocked);
+        emailMode = String(d.emailMode || '');
+        emailBlockedByCombo = Boolean(d.emailBlockedByCombo);
+        adminBypass = Boolean(d.adminBypass);
+        updatedInPlace = Boolean(d.updatedInPlace);
+        mode = d.storage || 'kv';
+        setDraftShortId(shortId, createdAt, editDeadline, emailLocked, editCount);
+      }
+    } catch (e) {
+      if (e?.expired || e?.revoked || e?.needOrder || e?.message) throw e;
+    }
   }
 
   // 2) Fallback when cloud API is not bound yet: reuse SAME shortId across session edits!
@@ -642,6 +1104,11 @@ export async function sealCardPayload(payload, code, opts = {}) {
     url: cardUrl,
     creatorUrl,
     shortId,
+    createdAt: createdAt || Date.now(),
+    editCount,
+    maxEdits,
+    editsRemaining,
+    editDeadline: editDeadline || (Date.now() + SEVEN_DAYS_MS),
     editionNo: clean.no,
     mode,
     updatedInPlace,
@@ -671,6 +1138,9 @@ export async function loadSealedCardPayload() {
     if (apiEndpoint) {
       try {
         const res = await fetch(apiEndpoint);
+        if (res.status === 410) {
+          return { __revoked: true };
+        }
         if (res.ok) {
           const data = await res.json();
           if (data.ok && data.payload) return expandPayload(data.payload);
@@ -701,13 +1171,17 @@ function expandPayload(p) {
   };
   const rawTheme = p.th || 'obsidian';
   const cardTheme = legacyMap[rawTheme] || rawTheme;
+  const plan = p.pl === 'photo' ? 'photo' : 'voice';
   return {
+    plan,
     cakeId: p.k || 'c01_black_forest',
     title: p.t || 'Happy Birthday',
     titleStyle: (p.ts === 'gallery' || p.ts === 'cinema') ? 'vogue' : (p.ts || 'vogue'),
     toLine: p.to || '致 亲爱的你',
     subtitle: p.sb || '愿今夜所有的风与星光，都缓缓落在你的肩头。',
     sendNote: p.sn || '',
+    sendDateBadge: p.sdb || '',
+    emailCard: (p.ec && typeof p.ec === 'object') ? p.ec : null,
     body: p.b || '愿你新的一岁，被暖光与偏爱温柔环抱。',
     sign: p.s || '— 永远偏爱你的好朋友',
     age: p.age || '24',
@@ -720,8 +1194,9 @@ function expandPayload(p) {
     voucherText: p.vc || '凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！',
     melody: p.ml || 'birthday',
     customMusicUrl: p.mu || '',
-    voiceAudio: p.va || '',
-    voiceDuration: Number(p.vd) || 0,
+    customMusicName: p.mn || '',
+    voiceAudio: plan === 'photo' ? '' : (p.va || ''),
+    voiceDuration: plan === 'photo' ? 0 : (Number(p.vd) || 0),
     cardTheme,
     posterStyle: 'ticket',
     notifyEmail: p.em || '',

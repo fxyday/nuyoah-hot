@@ -8,11 +8,19 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '141';
+      var VER = '181';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
       }
+      // Zero-flash synchronous gate BEFORE body renders: NEVER flash main page before order login!
+      try {
+        var qsStr = location.search || '';
+        if (qsStr.indexOf('admin=1') === -1 && qsStr.indexOf('order=') === -1) {
+          var savedOrdSync = String(localStorage.getItem('wish_active_xhs_order_v1') || '').trim();
+          document.documentElement.classList.add(savedOrdSync ? 'checking-order' : 'need-order-gate');
+        }
+      } catch (_) {}
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -30,17 +38,22 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131110' stroke='%23E4BF76' stroke-width='2.5'/%3E%3Cpath d='M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z' fill='%23E4BF76'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #F6F3EC;
+      --bg: #EFEAE0;
       --card: #FFFFFF;
-      --soft: #F1ECE2;
-      --ink: #221C17;
-      --muted: #766A5E;
-      --gold: #A98046;
+      --soft: #FAF8F3;
+      --input-bg: #FAF8F3;
+      --ink: #26201A;
+      --muted: #73685B;
+      --gold: #9E7840;
       --gold-d: #84602E;
       --forest: #1E4435;
-      --line: rgba(34, 28, 23, 0.09);
-      --line-s: rgba(169, 128, 70, 0.30);
-      --shadow: 0 12px 38px rgba(34, 28, 23, 0.06);
+      --line: rgba(158, 120, 64, 0.22);
+      --line-s: rgba(158, 120, 64, 0.28);
+      --accent-soft: rgba(158, 120, 64, 0.14);
+      --btn-active-bg: #26201A;
+      --btn-active-txt: #FAF7F1;
+      --topbar-bg: rgba(250, 248, 243, 0.90);
+      --shadow: none;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -53,6 +66,7 @@
       background: var(--bg); color: var(--ink);
       font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif;
       min-height: 100vh; min-height: 100dvh;
+      transition: background-color 0.28s var(--ease), color 0.24s var(--ease);
     }
     .serif { font-family: Georgia, "Songti SC", "STSong", "Noto Serif SC", serif; }
     .nums { font-variant-numeric: tabular-nums; }
@@ -62,15 +76,17 @@
       position: sticky; top: 0; z-index: 40; width: 100%; max-width: 100%;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: calc(10px + env(safe-area-inset-top, 0px)) 24px 10px;
-      background: rgba(246, 243, 236, 0.92); backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: var(--topbar-bg); backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--line);
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .seal {
       width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-      border: 1.4px solid var(--gold); background: #141210; color: #E4BF76;
+      border: 1.4px solid var(--gold); background: var(--btn-active-bg); color: var(--btn-active-txt);
       display: grid; place-items: center;
+      transition: background-color 0.24s var(--ease), border-color 0.24s var(--ease);
     }
     .brand-txt { min-width: 0; flex: 1; }
     .brand-txt h1 { font-size: 15.5px; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -79,82 +95,295 @@
     .price-pill {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 6px 13px; border-radius: 999px;
-      background: rgba(30, 68, 53, 0.08); border: 1px solid rgba(30, 68, 53, 0.22);
-      color: var(--forest); font-size: 12px; font-weight: 700;
+      background: var(--accent-soft); border: 1px solid var(--line-s);
+      color: var(--gold); font-size: 12px; font-weight: 700;
     }
     .pill-link {
       text-decoration: none; font-size: 12px; font-weight: 600; color: var(--ink);
-      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-s); background: #FFFDF9;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-s); background: var(--card);
+      transition: background-color 0.2s, border-color 0.2s;
     }
 
-    /* Main Split Workspace — STRICT minmax(0, 1fr) so long <select> NEVER blows out mobile width! */
+    /* Mobile / Narrow-Tablet Dual Mode Switcher Bar (Hidden on Desktop & >=820px iPad!) */
+    .mobile-mode-bar {
+      display: none;
+      position: sticky; top: calc(52px + env(safe-area-inset-top, 0px)); z-index: 36;
+      padding: 8px 12px;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .mobile-mode-seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      max-width: 460px; margin: 0 auto;
+      padding: 3px; border-radius: 12px;
+      background: var(--soft); border: 1px solid var(--line);
+    }
+    .mview-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 7px 10px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s var(--ease);
+    }
+    .mview-btn.active {
+      background: var(--btn-active-bg); color: var(--btn-active-txt);
+    }
+
+    /* Main Split Workspace — Desktop & iPad (>=820px) Side-by-Side Zero-Scroll! */
     .workspace {
       width: 100%; max-width: 1420px; margin: 0 auto;
-      padding: 18px 20px calc(56px + env(safe-area-inset-bottom, 0px));
-      display: grid; grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
-      gap: 22px; align-items: start;
+      padding: 16px 20px calc(36px + env(safe-area-inset-bottom, 0px));
+      display: grid; grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+      gap: 20px; align-items: start;
     }
     .workspace > * { min-width: 0; max-width: 100%; }
 
     /* Left Sticky Live 9-Page Smartphone Preview Stage */
     .stage-panel {
       position: sticky; top: 68px; width: 100%; max-width: 100%; min-width: 0;
-      background: var(--card); border-radius: 26px; padding: 16px;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 26px; padding: 14px;
       box-shadow: var(--shadow);
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 11px;
       overflow: hidden;
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
     }
 
     .jump-bar {
-      width: 100%; max-width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+      width: 100%; max-width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
     }
     .jump-btn {
       min-width: 0; width: 100%;
-      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--muted);
+      border: 1px solid var(--line); background: var(--soft); color: var(--muted);
       padding: 6px 4px; border-radius: 9px; font-size: 11px; font-weight: 600; cursor: pointer;
       transition: all 0.18s var(--ease); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .jump-btn.active { background: var(--ink); color: #FAF7F2; border-color: var(--ink); }
+    .jump-btn:hover { border-color: var(--gold); color: var(--ink); }
+    .jump-btn.active { background: var(--btn-active-bg); color: var(--btn-active-txt); border-color: var(--btn-active-bg); }
 
     .phone-bezel {
-      width: 100%; max-width: min(392px, 100%); aspect-ratio: 9 / 17.4; max-height: 700px;
-      border-radius: 38px; padding: 9px;
+      width: 100%; max-width: min(372px, 100%); aspect-ratio: 9 / 17.2; max-height: 650px;
+      border-radius: 36px; padding: 8px;
       background: linear-gradient(145deg, #2D2925, #141210);
-      box-shadow: 0 20px 48px rgba(24, 20, 16, 0.24);
+      box-shadow: var(--shadow);
       position: relative; overflow: hidden;
     }
     .phone-frame {
-      width: 100%; height: 100%; border: none; border-radius: 30px;
+      width: 100%; height: 100%; border: none; border-radius: 28px;
       background: #12100F; display: block;
     }
 
-    @media (max-width: 980px) {
+    /* Right Studio Page-Tab Navigator + Single Active Pane (ZERO Endless Scrolling!) */
+    .studio-nav-card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 20px; padding: 11px 12px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
+    }
+    .studio-nav-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px; padding: 0 2px;
+    }
+    .studio-nav-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--gold);
+      text-transform: uppercase;
+    }
+    .studio-nav-hint {
+      font-size: 11px; color: var(--muted);
+    }
+    .studio-tab-bar {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px;
+    }
+    .studio-tab {
+      min-width: 0; border: 1px solid var(--line); background: var(--soft); color: var(--muted);
+      padding: 7px 6px; border-radius: 10px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: all 0.18s var(--ease);
+    }
+    .studio-tab:hover { border-color: var(--gold); color: var(--ink); }
+    .studio-tab.active {
+      background: var(--btn-active-bg); color: var(--btn-active-txt);
+      border-color: var(--btn-active-bg); font-weight: 700;
+    }
+    .studio-tab.is-send {
+      grid-column: span 2;
+      border-color: var(--gold); color: var(--gold); background: var(--accent-soft); font-weight: 700;
+    }
+    .studio-tab.is-send.active {
+      background: var(--btn-active-bg); color: var(--btn-active-txt); border-color: var(--btn-active-bg);
+    }
+
+    .studio-page-pane { display: none; }
+    .studio-page-pane.active {
+      display: block;
+      animation: paneFadeIn 0.22s var(--ease);
+    }
+    @keyframes paneFadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pane-info-banner {
+      padding: 13px 15px; border-radius: 14px;
+      background: var(--soft); border: 1px solid var(--line);
+      font-size: 12.5px; line-height: 1.75; color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .pane-info-banner strong { color: var(--ink); }
+
+    .studio-pager-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 18px; padding: 10px 14px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
+    }
+    .pager-meta {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .pager-meta strong { color: var(--ink); }
+    .pager-btns { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    .wishlist-fold {
+      margin-top: 12px; border-top: 1px solid var(--line); padding-top: 11px;
+    }
+    .wishlist-fold summary {
+      cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted);
+      list-style: none; display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 2px;
+    }
+    .wishlist-fold summary::-webkit-details-marker { display: none; }
+    .wishlist-fold[open] summary { color: var(--gold); margin-bottom: 10px; }
+
+    /* Dark Studio Mode Polish (Black Obsidian & Espresso Truffle) */
+    body.studio-dark .theme-swatch,
+    body.studio-dark .style-chip,
+    body.studio-dark .chip,
+    body.studio-dark .pe-chip,
+    body.studio-dark .cake-item,
+    body.studio-dark .photo-slot,
+    body.studio-dark .btn-soft,
+    body.studio-dark .studio-voice-player,
+    body.studio-dark .like-btn {
+      background: rgba(255, 248, 236, 0.055);
+      border-color: var(--line-s);
+      color: var(--ink);
+    }
+    body.studio-dark .studio-voice-wave {
+      background: #14110F;
+      border-color: var(--line-s);
+    }
+    body.studio-dark .studio-voice-wave i {
+      background: linear-gradient(180deg, #F0D28E 0%, #B88B44 100%);
+    }
+    body.studio-dark .theme-swatch.active,
+    body.studio-dark .cake-item.active {
+      background: var(--accent-soft);
+      border-color: var(--gold);
+      box-shadow: inset 0 0 0 1px var(--gold);
+    }
+    body.studio-dark .field input,
+    body.studio-dark .field textarea,
+    body.studio-dark .field select,
+    body.studio-dark .search-box,
+    body.studio-dark .photo-slot-body input,
+    body.studio-dark .photo-slot-body textarea {
+      background: rgba(255, 250, 242, 0.06);
+      border-color: var(--line-s);
+      color: var(--ink);
+    }
+    body.studio-dark .field select option {
+      background: #1B1613;
+      color: #F6F0E6;
+    }
+    body.studio-dark .field input:focus,
+    body.studio-dark .field textarea:focus,
+    body.studio-dark .field select:focus {
+      background: rgba(255, 250, 242, 0.10);
+      border-color: var(--gold);
+    }
+    body.studio-dark .btn-black-main,
+    body.studio-dark .btn-dark {
+      background: var(--gold);
+      color: #171310;
+    }
+    body.studio-dark .btn-black-main:hover { background: #F0D28E; }
+    body.studio-dark .studio-play-circle { background: var(--gold); color: #171310; }
+    body.studio-dark .order-box,
+    body.studio-dark .voice-studio-card {
+      background: var(--card);
+      border-color: var(--line-s);
+    }
+    body.studio-dark .admin-ref-strip {
+      background: rgba(228, 191, 118, 0.08);
+      border-color: var(--gold);
+    }
+    body.studio-dark .admin-tab-btn,
+    body.studio-dark .rank-row,
+    body.studio-dark .sug-item {
+      background: rgba(255, 250, 242, 0.07);
+      color: var(--ink);
+    }
+    body.studio-dark .toast {
+      background: #F4E6C4; color: #18130F;
+    }
+
+    /* Tablet / iPad Adaptation (820px ~ 1120px: compact side-by-side zero-scroll!) */
+    @media (max-width: 1120px) and (min-width: 820px) {
       .workspace {
-        grid-template-columns: minmax(0, 1fr);
-        padding: 12px 12px calc(44px + env(safe-area-inset-bottom, 0px));
+        grid-template-columns: minmax(300px, 350px) minmax(0, 1fr);
+        padding: 14px 14px 32px;
         gap: 14px;
       }
-      .topbar { padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; }
-      .brand-txt p { display: none; }
-      .stage-panel { position: static; padding: 14px; border-radius: 22px; }
-      .phone-bezel { max-width: min(380px, 100%); max-height: 70vh; max-height: 70dvh; }
+      .studio-tab-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .phone-bezel { max-height: 580px; border-radius: 30px; padding: 7px; }
+      .phone-frame { border-radius: 24px; }
+      .ctrl-card { padding: 15px 16px; }
+      .cake-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 640px) {
-      .workspace { padding: 10px 10px calc(42px + env(safe-area-inset-bottom, 0px)); gap: 12px; }
-      .topbar { padding: calc(9px + env(safe-area-inset-top, 0px)) 12px 9px; }
+
+    /* Mobile & Narrow Portrait Tablet (<= 819px: Dual-Mode Switcher + Sticky Horizontal Page Tabs!) */
+    @media (max-width: 819px) {
+      .mobile-mode-bar { display: block; }
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 10px 10px calc(36px + env(safe-area-inset-bottom, 0px));
+        gap: 12px;
+      }
+      .topbar { padding: calc(9px + env(safe-area-inset-top, 0px)) 14px 9px; }
       .brand-txt h1 { font-size: 14.5px; }
-      .stage-panel { padding: 12px 10px; border-radius: 20px; gap: 10px; }
-      .jump-bar { gap: 5px; }
-      .jump-btn { font-size: 10.5px; padding: 6px 2px; border-radius: 8px; }
+      .brand-txt p { display: none; }
+      .stage-panel { position: static; padding: 12px 10px; border-radius: 20px; gap: 10px; }
       .phone-bezel {
-        width: 100%; max-width: min(330px, 100%);
-        aspect-ratio: 9 / 16.2; max-height: 66vh; max-height: 66dvh;
+        width: 100%; max-width: min(350px, 100%);
+        aspect-ratio: 9 / 16.4; max-height: 68vh; max-height: 68dvh;
         border-radius: 28px; padding: 6px;
-        box-shadow: 0 12px 28px rgba(24, 20, 16, 0.18);
       }
       .phone-frame { border-radius: 22px; }
+      /* Dual-mode visibility on mobile: Edit mode hides preview stage (zero scroll!), Preview mode shows full stage! */
+      body[data-mview="edit"] .stage-panel { display: none; }
+      body[data-mview="preview"] .controls { display: none; }
+      .studio-nav-card {
+        padding: 9px 10px; border-radius: 16px;
+      }
+      .studio-nav-head { display: none; }
+      .studio-tab-bar {
+        display: flex; overflow-x: auto; gap: 6px;
+        scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; padding-bottom: 1px;
+      }
+      .studio-tab-bar::-webkit-scrollbar { display: none; }
+      .studio-tab {
+        flex: 0 0 auto; padding: 7px 12px; font-size: 12px; border-radius: 999px;
+        scroll-snap-align: center;
+      }
+      .studio-tab.is-send { grid-column: auto; }
       .ctrl-card { padding: 14px 13px; border-radius: 18px; }
-      .price-main { font-size: 22px; }
+      .studio-pager-bar { padding: 9px 11px; border-radius: 16px; }
+      .pager-meta { width: 100%; justify-content: center; font-size: 11.5px; }
+      .pager-btns { width: 100%; justify-content: space-between; }
+      .jump-bar { gap: 5px; }
+      .jump-btn { font-size: 10.5px; padding: 6px 2px; border-radius: 8px; }
       /* Prevent iPhone Safari auto-zoom when tapping inputs/selects */
       .field input, .field textarea, .field select, .search-box, .pe-edit-input { font-size: 16px !important; }
     }
@@ -213,10 +442,12 @@
     }
 
     /* Right Controls Column — STRICT min-width:0 to prevent mobile overflow */
-    .controls { display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 100%; }
+    .controls { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 100%; }
     .ctrl-card {
-      background: var(--card); border-radius: 22px; padding: 17px 19px;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 22px; padding: 17px 19px;
       box-shadow: var(--shadow); min-width: 0; max-width: 100%; overflow: hidden;
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
     }
     .ctrl-kicker {
       font-family: Georgia, serif; font-size: 10.5px; letter-spacing: 1.6px;
@@ -229,46 +460,46 @@
     .theme-swatch {
       min-width: 0;
       display: flex; align-items: center; gap: 7px;
-      border: 1.5px solid var(--line); background: #FCFBF8;
+      border: 1.5px solid var(--line); background: var(--soft);
       padding: 8px 10px; border-radius: 11px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--ink);
       transition: all 0.16s var(--ease);
     }
-    .theme-swatch.active { border-color: var(--gold); background: #FFF7E8; box-shadow: inset 0 0 0 1px var(--gold); }
+    .theme-swatch.active { border-color: var(--gold); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--gold); }
     .swatch-dot { width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(34,28,23,0.22); }
 
     .style-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
     @media (max-width: 520px) { .style-grid { grid-template-columns: 1fr; } }
     .style-chip {
-      border: 1px solid var(--line-s); background: #FCFBF8; color: var(--ink);
-      padding: 7px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; cursor: pointer; text-align: center;
+      border: 1px solid var(--line-s); background: var(--soft); color: var(--ink);
+      padding: 8px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: center;
       transition: all 0.16s;
     }
-    .style-chip.active { background: var(--ink); color: #FAF7F2; border-color: var(--ink); }
+    .style-chip.active { background: var(--btn-active-bg); color: var(--btn-active-txt); border-color: var(--btn-active-bg); }
 
     .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .chip {
-      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--muted);
+      border: 1px solid var(--line-s); background: var(--soft); color: var(--muted);
       padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
-    .chip.active { background: var(--ink); color: #FAF7F2; border-color: var(--ink); }
+    .chip.active { background: var(--btn-active-bg); color: var(--btn-active-txt); border-color: var(--btn-active-bg); }
 
     .search-box {
       width: 100%; padding: 8px 12px; border: 1px solid var(--line-s); border-radius: 11px;
-      background: #FCFBF8; font-size: 12.5px; color: var(--ink); outline: none; margin-bottom: 10px;
+      background: var(--input-bg); font-size: 12.5px; color: var(--ink); outline: none; margin-bottom: 10px;
     }
     .cake-grid {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px;
-      max-height: 290px; overflow-y: auto; padding-right: 3px;
+      max-height: 310px; overflow-y: auto; padding-right: 3px;
     }
     @media (max-width: 760px) { .cake-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 400px) { .cake-grid { grid-template-columns: minmax(0, 1fr); } }
     .cake-item {
       min-width: 0; max-width: 100%;
       display: flex; align-items: center; gap: 7px;
-      border: 1px solid var(--line); background: #FCFBF8; padding: 6px 7px; border-radius: 11px;
+      border: 1px solid var(--line); background: var(--soft); padding: 6px 7px; border-radius: 11px;
       cursor: pointer; transition: all 0.15s;
     }
-    .cake-item.active { border-color: var(--gold); background: #FFF7E9; box-shadow: inset 0 0 0 1px var(--gold); }
+    .cake-item.active { border-color: var(--gold); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--gold); }
     .cake-thumb { width: 48px; height: 34px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #FFF; }
     .cake-meta { min-width: 0; flex: 1; }
     .cake-name { font-size: 11.5px; font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -287,10 +518,10 @@
     .field label { font-size: 11.5px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .field input, .field textarea, .field select {
       width: 100%; max-width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid var(--line-s); border-radius: 10px;
-      background: #FCFBF8; color: var(--ink); font-size: 13px; outline: none; font-family: inherit;
+      background: var(--input-bg); color: var(--ink); font-size: 13px; outline: none; font-family: inherit;
       text-overflow: ellipsis;
     }
-    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--gold); background: #FFF; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--gold); background: var(--card); }
 
     .custom-music-panel {
       display: none; background: var(--soft); border: 1px dashed var(--line-s);
@@ -302,7 +533,7 @@
     .photo-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 10px; }
     @media (max-width: 640px) { .photo-list { grid-template-columns: 1fr; } }
     .photo-slot {
-      border: 1px solid var(--line); background: #FCFBF8; border-radius: 12px; padding: 9px;
+      border: 1px solid var(--line); background: var(--soft); border-radius: 12px; padding: 9px;
       display: flex; gap: 9px; align-items: flex-start;
     }
     .photo-slot img {
@@ -312,7 +543,7 @@
     .photo-slot-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
     .photo-slot-body input, .photo-slot-body textarea {
       width: 100%; padding: 5px 8px; border: 1px solid var(--line-s); border-radius: 7px;
-      font-size: 11.5px; background: #FFF; font-family: inherit;
+      font-size: 11.5px; background: var(--card); color: var(--ink); font-family: inherit;
     }
 
     .toggle-line {
@@ -324,7 +555,7 @@
     .switch { width: 42px; height: 24px; accent-color: var(--forest); cursor: pointer; flex-shrink: 0; }
 
     .btn-dark {
-      border: none; background: var(--ink); color: #FAF7F2;
+      border: none; background: var(--btn-active-bg); color: var(--btn-active-txt);
       padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
     .btn-forest {
@@ -332,12 +563,12 @@
       padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
     .btn-soft {
-      border: 1px solid var(--line-s); background: #FFFDF9; color: var(--ink);
+      border: 1px solid var(--line-s); background: var(--soft); color: var(--ink);
       padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
 
     .order-box {
-      background: linear-gradient(180deg, #FFFDF9 0%, #F7F2E7 100%);
+      background: var(--card);
       border: 1px solid var(--line-s);
     }
     .price-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
@@ -401,7 +632,46 @@
       background: #FFFDF9; border-radius: 22px; padding: 20px; text-align: left;
       border: 1px solid var(--line-s);
     }
-    .pe-modal-box.is-manual-only { max-width: min(520px, 94vw); }
+    /* Isolate light-paper modals from dark-theme --ink/--muted so text is ALWAYS crisp & high-contrast! */
+    .pe-modal-box, .modal-box {
+      --ink: #241E18;
+      --muted: #6C5F51;
+      --gold: #9A7338;
+      --gold-d: #7E5B29;
+      --soft: #F7F2E8;
+      --line: rgba(34, 28, 23, 0.11);
+      --line-s: rgba(169, 128, 70, 0.34);
+      color: #241E18;
+    }
+    body.studio-dark .pe-modal-box .btn-soft,
+    body.studio-dark .pe-modal-box .pe-chip,
+    body.studio-dark .modal-box .btn-soft {
+      background: #FFFFFF;
+      border-color: #D9C49B;
+      color: #2C241C;
+    }
+    body.studio-dark .pe-modal-box .pe-chip.active {
+      background: #171412;
+      color: #FAF6EE;
+      border-color: #171412;
+    }
+    body.studio-dark .pe-modal-box .btn-black-main,
+    body.studio-dark .modal-box .btn-dark {
+      background: #171412;
+      color: #FAF6EE;
+    }
+    .pe-modal-box.is-manual-only { max-width: min(640px, 95vw); }
+    .pe-rich-preview-wrap {
+      margin: 10px 0 12px; border-radius: 14px; overflow: hidden;
+      border: 1px solid #E2D2B4; background: #F4EFE6;
+      max-height: 290px; overflow-y: auto;
+    }
+    .pe-guide-steps {
+      margin-top: 11px; padding: 10px 12px; border-radius: 11px;
+      background: #FFFFFF; border: 1px dashed #D9C49B;
+      font-size: 11.5px; color: #5C4E3E; line-height: 1.75;
+    }
+    .pe-guide-steps strong { color: #241E18; }
     .pe-split-grid {
       display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start;
     }
@@ -451,10 +721,110 @@
     }
     .toast.show { display: block; }
 
+    /* Auto-Send Toggle Row & External Manual Copy Button */
+    .auto-send-toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 13px; margin-bottom: 12px;
+      background: var(--soft); border: 1px solid var(--line-s);
+    }
+    .auto-send-toggle-meta { min-width: 0; flex: 1; }
+    .auto-send-toggle-title { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+    .auto-send-toggle-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+    .atelier-switch {
+      position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; cursor: pointer;
+    }
+    .atelier-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .atelier-slider {
+      position: absolute; inset: 0; border-radius: 999px;
+      background: rgba(130, 118, 102, 0.30); border: 1px solid var(--line-s);
+      transition: background-color 0.22s var(--ease), border-color 0.22s var(--ease);
+    }
+    .atelier-slider::before {
+      content: ""; position: absolute; width: 20px; height: 20px; left: 2px; top: 2px;
+      border-radius: 50%; background: #FFFFFF;
+      transition: transform 0.22s var(--ease);
+    }
+    .atelier-switch input:checked + .atelier-slider {
+      background: var(--btn-active-bg); border-color: var(--btn-active-bg);
+    }
+    .atelier-switch input:checked + .atelier-slider::before {
+      transform: translateX(20px);
+    }
+    .atelier-switch input:disabled + .atelier-slider {
+      opacity: 0.62; cursor: not-allowed;
+    }
+    .manual-send-outer-btn {
+      width: 100%; margin-top: 9px; padding: 11.5px 16px; border-radius: 12px;
+      border: 1.2px solid var(--line-s); background: var(--soft); color: var(--ink);
+      font-size: 13px; font-weight: 700; letter-spacing: 0.6px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background-color 0.18s, border-color 0.18s, opacity 0.18s;
+    }
+    .manual-send-outer-btn:hover { border-color: var(--gold); }
+    .manual-send-outer-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    /* Zero-flash Order Gate: hide workspace completely until order login succeeds! */
+    html.need-order-gate .topbar,
+    html.need-order-gate .mobile-mode-bar,
+    html.need-order-gate .workspace,
+    html.checking-order .topbar,
+    html.checking-order .mobile-mode-bar,
+    html.checking-order .workspace {
+      visibility: hidden !important;
+      opacity: 0 !important;
+    }
+    html.need-order-gate #orderLoginMask {
+      display: flex !important;
+    }
+
+    /* Minimalist Buyer Order-Number Login Gate */
+    .order-gate-mask {
+      position: fixed; inset: 0; z-index: 115;
+      background: #F4EFE6;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .order-gate-mask.show { display: flex; }
+    .order-gate-card {
+      width: 100%; max-width: 410px;
+      background: #FFFDF9; border: 1px solid #DFCCA8;
+      border-radius: 24px; padding: 30px 26px 26px; text-align: center;
+      color: #241E18;
+    }
+    .order-gate-kicker {
+      font-family: Georgia, serif; font-size: 10px; letter-spacing: 2.8px;
+      color: #9E7840; margin-bottom: 8px;
+    }
+    .order-gate-card h2 {
+      font-size: 21px; font-weight: 700; color: #241E18; margin-bottom: 18px;
+    }
+    .order-gate-input {
+      width: 100%; padding: 13px 15px; border-radius: 13px;
+      border: 1.5px solid #D9C49B; background: #FAF7F1;
+      color: #241E18; font-size: 15px; text-align: center;
+      letter-spacing: 0.6px; outline: none; margin-bottom: 12px; font-family: inherit;
+    }
+    .order-gate-input:focus { border-color: #9E7840; background: #FFFFFF; }
+    .order-gate-btn {
+      width: 100%; padding: 13px 18px; border-radius: 13px; border: none;
+      background: #171412; color: #FAF6EE; font-size: 14.5px; font-weight: 700;
+      letter-spacing: 1.2px; cursor: pointer; transition: opacity 0.18s;
+    }
+    .order-gate-btn:disabled { opacity: 0.6; cursor: wait; }
+    .order-gate-err {
+      min-height: 18px; margin-top: 10px; font-size: 12px; color: #B23A48; line-height: 1.5;
+    }
+    .order-gate-foot {
+      margin-top: 12px; font-size: 11px; color: #8A7D6E; line-height: 1.65;
+    }
+    .order-gate-cancel {
+      margin-top: 10px; border: none; background: none; color: #8A7D6E;
+      font-size: 12px; text-decoration: underline; cursor: pointer; display: none;
+    }
+
     /* Dedicated Prominent Voice Blessing Studio Card (STEP 03B) */
     .voice-studio-card {
-      background: linear-gradient(180deg, #FFFDF9 0%, #FAF5EA 100%);
-      border: 1px solid rgba(169, 128, 70, 0.34);
+      background: var(--card);
+      border: 1px solid var(--line-s);
     }
     .voice-studio-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -472,13 +842,13 @@
     }
     .studio-voice-wave {
       height: 54px; border-radius: 13px; padding: 8px 12px;
-      background: #171412; border: 1px solid rgba(212, 175, 106, 0.28);
+      background: var(--soft); border: 1px solid var(--line-s);
       display: flex; align-items: center; justify-content: space-between; gap: 3px;
       margin-bottom: 11px; overflow: hidden; position: relative;
     }
     .studio-voice-wave i {
       display: block; flex: 1; height: 22%; border-radius: 99px;
-      background: linear-gradient(180deg, #F0D28E 0%, #B88B44 100%);
+      background: var(--gold);
       opacity: 0.42; transition: height 0.14s ease, opacity 0.2s ease;
     }
     .studio-voice-wave.is-recording i,
@@ -527,22 +897,31 @@
     }
   </style>
 </head>
-<body>
+<body data-mview="edit">
   <header class="topbar">
     <div class="brand">
       <div class="seal" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2 L14.4 9.6 L22 12 L14.4 14.4 L12 22 L9.6 14.4 L2 12 L9.6 9.6 Z"/></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2 L14.4 9.6 L22 12 L14.4 14.4 L12 22 L9.6 14.4 L14 12 L9.6 9.6 Z"/></svg>
       </div>
       <div class="brand-txt">
-        <h1 class="serif">高定 9 页 3D 生日纪念长卷工坊</h1>
-        <p>实时翻页倒计时 · 复古拍立得 · 逐字长信 · 独立动态声波语音页 · 紫檀求签 · 先点后吹 3D 蛋糕 · 刮刮券 · 电影票根</p>
+        <h1 class="serif" id="brandHeading">高定 9 页 3D 生日纪念长卷工坊</h1>
+        <p>按页定制 · 点击即切当前页 · 实时随背景色适配 · 桌面 / 平板 / 手机全端适配</p>
       </div>
     </div>
     <div class="top-actions">
       <span class="price-pill" id="orderStatusPill" style="display:none;"></span>
+      <button type="button" class="pill-link" id="switchOrderBtn" style="display:none;cursor:pointer;">切换订单</button>
       <a class="pill-link" href="../">返回展厅</a>
     </div>
   </header>
+
+  <!-- 手机端 / 窄屏平板专用：一键切换「按页定制」与「实时预览」（免上下长滑） -->
+  <div class="mobile-mode-bar" id="mobileModeBar">
+    <div class="mobile-mode-seg">
+      <button type="button" class="mview-btn active" data-mview="edit">✎ 按页定制内容</button>
+      <button type="button" class="mview-btn" id="mobilePreviewBtn" data-mview="preview">👁 实时 9 页预览</button>
+    </div>
+  </div>
 
   <main class="workspace">
     <!-- 左侧：实时 1:1 交互 9 页手机预览舞台 -->
@@ -560,13 +939,13 @@
       </div>
 
       <div class="phone-bezel">
-        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=141" title="生日长卷实时预览"></iframe>
+        <iframe class="phone-frame" id="previewFrame" src="./card.html?preview=1&v=180" title="生日长卷实时预览"></iframe>
       </div>
 
       <div class="stage-foot">
         <div style="min-width:0;flex:1;">
           <h3 id="productTitle">No.01 · 经典黑森林樱桃巧克力</h3>
-          <p>左侧即为寿星收到的真实 9 页长卷，可直接上下滑、听语音声波、摇签、点蜡烛吹灭、刮金箔试玩！</p>
+          <p id="stageFootHint">左侧即为寿星收到的真实 9 页长卷，可直接上下滑、听语音声波、摇签、点蜡烛吹灭、刮金箔试玩！</p>
         </div>
         <button type="button" class="like-btn" id="stageLikeBtn" title="喜欢这款蛋糕">
           <span id="stageLikeHeart">♡</span>
@@ -587,7 +966,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 9px;background:#FAF6EE;border:1px solid var(--line-s);border-radius:9px;">
           <span style="font-size:11px;font-weight:700;color:var(--gold-d);white-space:nowrap;">🔑 管理员测试发信口令</span>
-          <input type="password" id="adminPassInput" autocomplete="off" placeholder="输入主理人口令开启多次测试发信" style="flex:1;min-width:140px;padding:4px 8px;border:1px solid var(--line-s);border-radius:7px;font-size:11.5px;background:#FFF;" />
+          <input type="password" id="adminPassInput" autocomplete="off" placeholder="输入主理人口令用于随时测试发信" style="flex:1;min-width:140px;padding:4px 8px;border:1px solid var(--line-s);border-radius:7px;font-size:11.5px;background:#FFF;" />
           <button type="button" class="btn-dark" id="saveAdminPassBtn" style="padding:4px 10px;font-size:11px;">保存</button>
           <span id="adminBypassStatus" style="font-size:11px;color:var(--muted);white-space:nowrap;"></span>
         </div>
@@ -640,235 +1019,313 @@
       </div>
     </section>
 
-    <!-- 右侧：四步高定长卷定制表单 -->
+    <!-- 右侧：按页划分的高定单屏工作台（点击页码即切该页内容，彻底告别向下长滑！） -->
     <aside class="controls">
-      <!-- STEP 01: 配色 + 音乐 + 3 款 Happy Birthday 标题样式 -->
-      <div class="ctrl-card">
-        <div class="ctrl-kicker">STEP 01 · THEME &amp; MUSIC</div>
-        <div class="ctrl-title">选择背景配色、背景音乐与标题样式</div>
-
-        <div class="theme-group-lbl">✦ 暗调高定（2 色）</div>
-        <div class="theme-grid" id="darkThemesGrid"></div>
-        <div class="theme-group-lbl">✦ 清透浅调（7 色 · 相机与拍立得同色系联动）</div>
-        <div class="theme-grid" id="lightThemesGrid"></div>
-
-        <div class="field" style="margin-top:8px;">
-          <label>选择「Happy Birthday」标题样式（3 款任选）</label>
-          <div class="style-grid" id="titleStyleGrid"></div>
+      <!-- 顶部按页分页导航（与左侧 9 页预览双向同步） -->
+      <div class="studio-nav-card">
+        <div class="studio-nav-head">
+          <span class="studio-nav-title">按页定制 · 点击切换对应页内容</span>
+          <span class="studio-nav-hint" id="studioThemeBadge">当前配色：黑曜丝绒金</span>
         </div>
-
-        <div class="row-2">
-          <div class="field">
-            <label>背景音乐</label>
-            <select id="inMelody">
-              <option value="birthday">经典八音盒生日歌</option>
-              <option value="custom">🎵 自定义上传音乐</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>试听当前背景音乐</label>
-            <button type="button" class="btn-soft" id="testMusicBtn" style="height:39px;border-radius:10px;">♫ 试听 / 暂停背景旋律</button>
-          </div>
+        <div class="studio-tab-bar" id="studioTabBar">
+          <button type="button" class="studio-tab active" data-tab="00">🎨 配色音乐</button>
+          <button type="button" class="studio-tab" data-tab="01">01 零点锁页</button>
+          <button type="button" class="studio-tab" data-tab="02">02 标题渐现</button>
+          <button type="button" class="studio-tab" data-tab="03">03 拍立得</button>
+          <button type="button" class="studio-tab" data-tab="04">04 文字长信</button>
+          <button type="button" class="studio-tab" data-tab="05">05 语音留声</button>
+          <button type="button" class="studio-tab" data-tab="06">06 诚心求签</button>
+          <button type="button" class="studio-tab" data-tab="07">07 3D蛋糕</button>
+          <button type="button" class="studio-tab" data-tab="08">08 刮刮券</button>
+          <button type="button" class="studio-tab" data-tab="09">09 电影票根</button>
+          <button type="button" class="studio-tab is-send" data-tab="send">✦ 封存发送</button>
         </div>
-        <div class="custom-music-panel" id="customMusicPanel">
-          <div class="field" style="margin-bottom:8px;">
-            <label>
-              <span>方式 A：上传本地音频试听（MP3 / M4A / WAV）</span>
-              <span id="customMusicName" style="color:var(--forest);font-size:11px;"></span>
-            </label>
-            <input type="file" id="inMusicFile" accept="audio/*" style="font-size:12px;" />
+      </div>
+
+      <!-- TAB 00: 全局背景配色 + 背景音乐 -->
+      <div class="studio-page-pane active" id="pane_00">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">GLOBAL STYLE · 全局外观与旋律</div>
+          <div class="ctrl-title">选择整套长卷背景配色与背景音乐</div>
+
+          <div class="theme-group-lbl">✦ 暗调高定（2 色）</div>
+          <div class="theme-grid" id="darkThemesGrid"></div>
+          <div class="theme-group-lbl">✦ 清透浅调（7 色 · 相机、拍立得与本工作台同色系联动）</div>
+          <div class="theme-grid" id="lightThemesGrid"></div>
+
+          <div class="row-2" style="margin-top:8px;">
+            <div class="field">
+              <label>背景音乐</label>
+              <select id="inMelody">
+                <option value="birthday">经典八音盒生日歌</option>
+                <option value="custom">🎵 自定义上传音乐</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>试听当前背景音乐</label>
+              <button type="button" class="btn-soft" id="testMusicBtn" style="height:39px;border-radius:10px;">♫ 试听 / 暂停背景旋律</button>
+            </div>
           </div>
-          <div class="field" style="margin-bottom:0;">
-            <label>方式 B：粘贴在线音频直链（随链接发给寿星播放）</label>
-            <input type="url" id="inCustomMusicUrl" placeholder="https://.../happy-birthday.mp3" />
+          <div class="custom-music-panel" id="customMusicPanel">
+            <div class="field" style="margin-bottom:0;">
+              <label>
+                <span>上传背景音乐（限 1 首 · 建议 1 分钟副歌 · ≤ 1MB · MP3 / M4A）</span>
+                <span style="display:inline-flex;align-items:center;gap:8px;">
+                  <span id="customMusicName" style="color:var(--forest);font-size:11px;"></span>
+                  <button type="button" id="clearCustomMusicBtn" class="btn-soft" style="display:none;padding:2px 8px;font-size:10.5px;">清除</button>
+                </span>
+              </label>
+              <input type="file" id="inMusicFile" accept="audio/*" style="font-size:12px;" />
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- STEP 02: 50 款真实 3D 蛋糕选择 -->
-      <div class="ctrl-card">
-        <div class="ctrl-kicker">STEP 02 · 50 REAL 3D CAKES</div>
-        <div class="ctrl-title">挑选 3D 生日许愿蛋糕（50 款）</div>
-        <div class="chip-row" id="catRow"></div>
-        <input type="text" class="search-box" id="cakeSearch" placeholder="搜索口味，如：黑森林、草莓、桂花酒酿、榴莲、玫瑰、焦糖..." />
-        <div class="cake-grid" id="cakeGrid"></div>
+      <!-- TAB 01: 第 1 页 零点倒计时锁页 -->
+      <div class="studio-page-pane" id="pane_01">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">PAGE 01 · BIRTHDAY COUNTDOWN LOCK</div>
+          <div class="ctrl-title">第 1 页 · 零点倒计时锁页设置</div>
+          <div class="pane-info-banner">
+            若提前发送链接，在<strong>阳历生日当天 00:00 前</strong>寿星仅能看到本倒计时封存页；抵达零点后自动解封，并从第 2 页「Happy Birthday」直接开启。
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>寿星阳历生日（决定倒计时锁页与电影票根日期）</label>
+              <input type="date" id="inDate" class="nums" />
+            </div>
+            <div class="field">
+              <label>收礼人称呼（同步展示于倒计时与正文页）</label>
+              <input type="text" id="inTo" value="致 亲爱的林初夏" maxlength="24" />
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- STEP 03: 生日信息、拍立得照片与长信 -->
-      <div class="ctrl-card">
-        <div class="ctrl-kicker">STEP 03 · MEMORIES &amp; LETTER</div>
-        <div class="ctrl-title">填写生日信息、拍立得照片与生日长信</div>
-
-        <div class="row-2">
+      <!-- TAB 02: 第 2 页 Happy Birthday 标题渐现 -->
+      <div class="studio-page-pane" id="pane_02">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">PAGE 02 · PROLOGUE &amp; TITLE</div>
+          <div class="ctrl-title">第 2 页 · 标题样式、主标题与开篇寄语</div>
           <div class="field">
-            <label>寿星阳历生日（倒计时锁页与零点邮件）</label>
-            <input type="date" id="inDate" class="nums" />
+            <label>选择「Happy Birthday」标题样式（3 款任选）</label>
+            <div class="style-grid" id="titleStyleGrid"></div>
           </div>
-          <div class="field">
-            <label>寿星星座（12 星座直选）</label>
-            <select id="inZodiac"></select>
-          </div>
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label>寿星年龄（3D 数字蜡烛）</label>
-            <input type="number" id="inAge" value="24" min="1" max="99" class="nums" />
-          </div>
-          <div class="field">
-            <label>收礼人称呼</label>
-            <input type="text" id="inTo" value="致 亲爱的林初夏" maxlength="24" />
-          </div>
-        </div>
-        <div class="row-2">
           <div class="field">
             <label>主标题文字</label>
             <input type="text" id="inTitle" value="Happy Birthday" maxlength="26" />
           </div>
-          <div class="field">
-            <label>蜡烛样式</label>
-            <select id="inCandleMode">
-              <option value="number">香槟金立体数字年龄蜡烛</option>
-              <option value="classic">法式 5 支细长生日蜡烛</option>
-            </select>
+          <div class="field" style="margin-bottom:0;">
+            <label>开篇寄语（标题下方诗意副标题）</label>
+            <input type="text" id="inSubtitle" value="愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。" maxlength="48" />
           </div>
         </div>
-        <div class="field" style="margin-bottom:8px;">
-          <label>开篇寄语</label>
-          <input type="text" id="inSubtitle" value="愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。" maxlength="48" />
-        </div>
+      </div>
 
-        <div class="field" style="margin-top:6px;">
-          <label>
-            <span>拍立得回忆照片（支持 1~6 张，可填日期与背面文字）</span>
-            <button type="button" class="btn-soft" id="addPhotoBtn" style="padding:3px 10px;font-size:11px;">+ 添加回忆照片</button>
-          </label>
-          <div class="photo-list" id="photoEditorList"></div>
+      <!-- TAB 03: 第 3 页 复古相机拍立得 -->
+      <div class="studio-page-pane" id="pane_03">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">PAGE 03 · INSTANT POLAROID MEMORIES</div>
+          <div class="ctrl-title">第 3 页 · 复古拍立得回忆照片（1~6 张）</div>
+          <div class="field" style="margin-bottom:0;">
+            <label>
+              <span>支持上传 1~6 张合影，每张可自定义日期与翻面悄悄话</span>
+              <button type="button" class="btn-soft" id="addPhotoBtn" style="padding:4px 11px;font-size:11.5px;">+ 添加回忆照片</button>
+            </label>
+            <div class="photo-list" id="photoEditorList"></div>
+          </div>
         </div>
+      </div>
 
-        <div class="field">
-          <label>
-            <span>写给 TA 的生日长信（支持长文多段，最多 2000 字）</span>
-            <span id="letterLenHint" style="font-size:11px;color:var(--muted);">已写 148 字</span>
-          </label>
-          <textarea id="inBody" rows="6" maxlength="2000">一直想找一种安静又郑重的方式，把这一年里我们一起走过的晴天、深夜散步和每次忍不住笑出声的瞬间都妥帖收好。
+      <!-- TAB 04: 第 4 页 逐字手写生日长信 -->
+      <div class="studio-page-pane" id="pane_04">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker">PAGE 04 · BIRTHDAY LETTER</div>
+          <div class="ctrl-title">第 4 页 · 逐字呈现的生日长信与落款</div>
+          <div class="field">
+            <label>
+              <span>写给 TA 的生日长信（支持多段长文，最多 2000 字）</span>
+              <span id="letterLenHint" style="font-size:11px;color:var(--muted);">已写 148 字</span>
+            </label>
+            <textarea id="inBody" rows="9" maxlength="2000">一直想找一种安静又郑重的方式，把这一年里我们一起走过的晴天、深夜散步和每次忍不住笑出声的瞬间都妥帖收好。
 
 新的一岁不必急着赶路，愿你永远保有一份松弛与明亮，被真诚偏爱，也永远忠于自己热爱的节奏。无论走到哪一站，回头看都有人在为你留一盏温暖的灯。
 
 生日快乐，愿所有温柔与好运都在今夜如期而至。</textarea>
-        </div>
-        <div class="field" style="margin-bottom:0;">
-          <label>长信落款签名</label>
-          <input type="text" id="inSign" value="— 永远偏爱你的好朋友" maxlength="24" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>长信落款签名</label>
+            <input type="text" id="inSign" value="— 永远偏爱你的好朋友" maxlength="24" />
+          </div>
         </div>
       </div>
 
-      <!-- STEP 03B: 独立语音留声页录制与动态播放条（与文字长信分开展示 · 第 5 页专属呈现 · 最长 2 分钟） -->
-      <div class="ctrl-card voice-studio-card" id="voiceStudioCard">
-        <div class="voice-studio-head">
-          <div>
-            <div class="ctrl-kicker" style="margin-bottom:2px;">STEP 03B · VOICE LETTER · 独立第 5 页</div>
-            <div class="ctrl-title" style="margin:0;">专属语音祝福录制与播放试听（与长信分开展示）</div>
-          </div>
-          <span id="voiceStatusHint" class="voice-pill-status nums">未录制 · 最长 2 分钟</span>
-        </div>
-
-        <div class="studio-voice-wave" id="studioVoiceWave" aria-hidden="true"></div>
-
-        <div class="studio-voice-player">
-          <button type="button" class="studio-play-circle" id="playVoicePreviewBtn" disabled title="试听已录制语音">▶</button>
-          <div class="studio-voice-track-col">
-            <div class="studio-voice-track-top">
-              <span id="studioVoiceLabel">语音播放试听条（录制或上传后点击播放）</span>
-              <span id="studioVoiceTime" class="nums">00:00 / 02:00</span>
+      <!-- TAB 05: 第 5 页 独立语音留声页 -->
+      <div class="studio-page-pane" id="pane_05">
+        <div class="ctrl-card voice-studio-card" id="voiceStudioCard">
+          <div class="voice-studio-head">
+            <div>
+              <div class="ctrl-kicker" style="margin-bottom:2px;">PAGE 05 · VOICE LETTER</div>
+              <div class="ctrl-title" style="margin:0;">第 5 页 · 专属语音祝福录制与试听</div>
             </div>
-            <div class="studio-voice-track" id="studioVoiceTrack">
-              <div class="studio-voice-fill" id="studioVoiceFill"></div>
+            <span id="voiceStatusHint" class="voice-pill-status nums">未录制 · 最长 30 秒</span>
+          </div>
+
+          <div class="studio-voice-wave" id="studioVoiceWave" aria-hidden="true"></div>
+
+          <div class="studio-voice-player">
+            <button type="button" class="studio-play-circle" id="playVoicePreviewBtn" disabled title="试听已录制语音">▶</button>
+            <div class="studio-voice-track-col">
+              <div class="studio-voice-track-top">
+                <span id="studioVoiceLabel">语音播放试听条（录制或上传后点击播放）</span>
+                <span id="studioVoiceTime" class="nums">00:00 / 00:30</span>
+              </div>
+              <div class="studio-voice-track" id="studioVoiceTrack">
+                <div class="studio-voice-fill" id="studioVoiceFill"></div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="studio-voice-actions">
-          <button type="button" class="btn-dark" id="recVoiceBtn" style="padding:8px 16px;font-size:12.5px;">🎙 开始录制语音</button>
-          <label class="btn-soft" style="padding:8px 13px;font-size:12px;cursor:pointer;margin:0;display:inline-flex;align-items:center;">
-            上传短语音 (≤2分钟)
-            <input type="file" id="inVoiceFile" accept="audio/*" style="display:none;" />
-          </label>
-          <button type="button" class="btn-soft" id="previewVoicePageBtn" style="padding:8px 13px;font-size:12px;">👁 预览第 5 页</button>
-          <button type="button" class="btn-soft" id="clearVoiceBtn" style="display:none;padding:8px 12px;font-size:12px;color:#A53B46;">删除重录</button>
+          <div class="studio-voice-actions">
+            <button type="button" class="btn-dark" id="recVoiceBtn" style="padding:8px 16px;font-size:12.5px;">🎙 开始录制语音</button>
+            <label class="btn-soft" style="padding:8px 13px;font-size:12px;cursor:pointer;margin:0;display:inline-flex;align-items:center;">
+              上传音频 (≤30秒)
+              <input type="file" id="inVoiceFile" accept="audio/*" style="display:none;" />
+            </label>
+            <button type="button" class="btn-soft" id="previewVoicePageBtn" style="padding:8px 13px;font-size:12px;">👁 预览第 5 页</button>
+            <button type="button" class="btn-soft" id="clearVoiceBtn" style="display:none;padding:8px 12px;font-size:12px;color:#A53B46;">删除重录</button>
+          </div>
         </div>
       </div>
 
-      <!-- STEP 04: 心愿刮刮券、发送祝福话语、可编辑预览与一键生成 -->
-      <div class="ctrl-card order-box">
-        <div class="price-head">
-          <div>
-            <div class="ctrl-kicker" style="margin-bottom:2px;">STEP 04 · VOUCHER &amp; SEND</div>
-            <div class="ctrl-title" style="margin:0;">心愿刮刮券、发送话语与生成</div>
+      <!-- TAB 06: 第 6 页 诚心求签 -->
+      <div class="studio-page-pane" id="pane_06">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker" id="pane06Kicker">PAGE 06 · NEW YEAR FORTUNE</div>
+          <div class="ctrl-title" id="pane06Title">第 6 页 · 诚心摇签 · 求取新岁一签</div>
+          <div class="pane-info-banner">
+            本页为寿星准备了<strong>内置高定摇签互动仪式</strong>：轻点签筒即可摇出真实竹签落地声效，随机抽取专属新岁上上签祝福语。<br/><br/>
+            签筒风格已自动随当前配色极简联动（暗调配紫檀描金签筒 · 浅调配象牙釉瓷签筒），<strong>无需额外填写内容</strong>。
           </div>
-        </div>
-
-        <div class="field">
-          <label>心愿刮刮券惊喜文案</label>
-          <input type="text" id="inVoucher" value="凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！" maxlength="68" />
-        </div>
-
-        <div class="field">
-          <label>发送方式</label>
-          <select id="inDeliveryMode">
-            <option value="manual">手动发送（生成后附上你的祝福话语 + 专属短链，一键复制发给 TA）</option>
-            <option value="midnight_email">生日当天 00:00 自动发至 TA 的邮箱（可提前预览并直接编辑邮件内容）</option>
-          </select>
-        </div>
-
-        <!-- Custom Sending / Email Greeting + 3 Assisted Quick-Fill Chips -->
-        <div class="field">
-          <label>
-            <span>发送祝福话语（随短链或零点邮件一起发给 TA）</span>
-          </label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;" id="assistNoteChips"></div>
-          <textarea id="inSendNote" rows="2" maxlength="160" placeholder="写一句发给 TA 的开场祝福，或点击上方快捷辅助文案…">林初夏，生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，记得在安静的时候点开看看～</textarea>
-        </div>
-
-        <div class="field" id="emailFieldWrap" style="display:none;">
-          <label>寿星接收邮箱（阳历生日 00:00 准时投递 · 每单限发 1 次）</label>
-          <input type="email" id="inEmail" placeholder="请输入收礼人 QQ 邮箱或常用邮箱，如 123456@qq.com" />
-          <div id="emailTestHint" style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;">
-            支持 QQ 邮箱 / 163 / Gmail / 苹果邮箱；7 天内可随时修改贺卡文字照片，原短链同步更新。
-          </div>
-        </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button type="button" class="btn-soft" id="previewEmailBtn" style="flex:1;border-radius:10px;padding:9px 12px;font-size:12px;">👁 预览并编辑发送 / 邮件画面</button>
-          <button type="button" class="btn-dark" id="sendTestEmailBtn" style="display:none;border-radius:10px;padding:9px 12px;font-size:12px;">✉ 主理人测试发信</button>
-        </div>
-
-        <button type="button" class="btn-black-main" id="sealBtn">
-          ✦ 立即生成专属生日长卷
-        </button>
-        <div id="codeQuotaNote" style="display:none;font-size:11px;color:var(--muted);margin-top:8px;text-align:center;"></div>
-        <div id="newDraftRow" style="display:none;margin-top:6px;text-align:center;">
-          <button type="button" id="resetNewDraftBtn" style="border:none;background:none;color:var(--muted);font-size:11px;text-decoration:underline;cursor:pointer;">↻ 不覆盖当前短链，另起一份全新作品</button>
+          <button type="button" class="btn-dark" id="tryFortunePreviewBtn" style="padding:9px 16px;font-size:12.5px;">🎋 去预览页摇签试玩</button>
         </div>
       </div>
 
-      <!-- STEP 05: 用户许愿新品 & 建议箱 -->
-      <div class="ctrl-card" id="suggestCard">
-        <div class="ctrl-kicker">WISHLIST &amp; FEEDBACK · 新品许愿与优化建议</div>
-        <div class="ctrl-title">想要新款式、新配色或任何想法？告诉我们</div>
-        <div class="chip-row" id="sugCatRow">
-          <button type="button" class="chip active" data-scat="想新增蛋糕款">🎂 想新增蛋糕款</button>
-          <button type="button" class="chip" data-scat="想要新背景配色">🎨 想要新背景配色</button>
-          <button type="button" class="chip" data-scat="交互与音乐建议">🎵 交互与音乐建议</button>
-          <button type="button" class="chip" data-scat="1v1私人定制">✨ 1v1私人定制</button>
-        </div>
-        <div class="field">
-          <textarea id="inSugText" rows="2" maxlength="240" placeholder="例如：希望增加一款「开心果巴斯克」或某种新海报样式～"></textarea>
-        </div>
-        <div class="row-2" style="align-items:center;">
-          <div class="field" style="margin:0;">
-            <input type="text" id="inSugContact" maxlength="50" placeholder="选填：昵称 / 联系方式" />
+      <!-- TAB 07: 第 7 页 50 款真实 3D 蛋糕与蜡烛 -->
+      <div class="studio-page-pane" id="pane_07">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker" id="pane07Kicker">PAGE 07 · 50 REAL 3D CAKES &amp; CANDLES</div>
+          <div class="ctrl-title" id="pane07Title">第 7 页 · 挑选 3D 生日蛋糕与蜡烛样式</div>
+          <div class="row-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label>寿星年龄（3D 数字蜡烛）</label>
+              <input type="number" id="inAge" value="24" min="1" max="99" class="nums" />
+            </div>
+            <div class="field">
+              <label>蜡烛样式</label>
+              <select id="inCandleMode">
+                <option value="number">香槟金立体数字年龄蜡烛</option>
+                <option value="classic">法式 5 支细长生日蜡烛</option>
+              </select>
+            </div>
           </div>
-          <button type="button" class="btn-dark" id="submitSugBtn" style="border-radius:10px;padding:10px 14px;">提交建议 / 许愿</button>
+          <div class="chip-row" id="catRow"></div>
+          <input type="text" class="search-box" id="cakeSearch" placeholder="搜索口味，如：黑森林、草莓、桂花酒酿、榴莲、玫瑰、焦糖..." />
+          <div class="cake-grid" id="cakeGrid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 08: 第 8 页 心愿刮刮券 -->
+      <div class="studio-page-pane" id="pane_08">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker" id="pane08Kicker">PAGE 08 · FOIL SCRATCH VOUCHER</div>
+          <div class="ctrl-title" id="pane08Title">第 8 页 · 指尖鎏金心愿刮刮券</div>
+          <div class="pane-info-banner">
+            寿星吹灭 3D 生日蜡烛后，进入本页即可用指尖刮开金箔涂层，获得你为 TA 准备的专属心愿兑现券。
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>心愿刮刮券惊喜文案</label>
+            <textarea id="inVoucher" rows="3" maxlength="68">凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 09: 第 9 页 专属纪念电影票根 -->
+      <div class="studio-page-pane" id="pane_09">
+        <div class="ctrl-card">
+          <div class="ctrl-kicker" id="pane09Kicker">PAGE 09 · COLLECTIBLE MOVIE TICKET</div>
+          <div class="ctrl-title" id="pane09Title">第 9 页 · 专属纪念电影票根</div>
+          <div class="pane-info-banner">
+            本页自动汇聚正面高清 3D 蛋糕、寿星星座、年龄与<strong>每次唯一独立编码条形码</strong>，寿星可一键保存高清纪念票根珍藏。
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>寿星星座（12 星座直选，展示在电影票根上）</label>
+            <select id="inZodiac"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB SEND: 封存与手动复制发送 -->
+      <div class="studio-page-pane" id="pane_send">
+        <div class="ctrl-card order-box">
+          <div class="price-head">
+            <div>
+              <div class="ctrl-kicker" style="margin-bottom:2px;">FINAL STEP · SEAL &amp; SEND</div>
+              <div class="ctrl-title" style="margin:0;">祝福话语、生成短链与高定卡片发送</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>
+              <span>发送祝福话语（同步至文字话术与高定邮件卡片）</span>
+            </label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;" id="assistNoteChips"></div>
+            <textarea id="inSendNote" rows="3" maxlength="160" placeholder="写一句发给 TA 的开场祝福，或点击上方快捷辅助文案…">林初夏，生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，记得在安静的时候点开看看～</textarea>
+          </div>
+
+          <button type="button" class="btn-black-main" id="sealBtn">
+            ✦ 立即生成专属生日长卷
+          </button>
+          <button type="button" class="manual-send-outer-btn" id="openManualSendBtn">
+            👁 预览并编辑发送 / 高定邮件卡片
+          </button>
+          <div id="codeQuotaNote" style="display:none;font-size:11px;color:var(--muted);margin-top:8px;text-align:center;"></div>
+          <div id="newDraftRow" style="display:none;margin-top:6px;text-align:center;">
+            <button type="button" id="resetNewDraftBtn" style="border:none;background:none;color:var(--muted);font-size:11px;text-decoration:underline;cursor:pointer;">↻ 不覆盖当前短链，另起一份全新作品</button>
+          </div>
+
+          <!-- 新品许愿与建议箱（精致折叠，不占高度） -->
+          <details class="wishlist-fold" id="suggestCard">
+            <summary>
+              <span>✨ 想要新蛋糕款式、新配色或 1v1 定制？点此许愿 / 提建议</span>
+              <span style="font-size:11px;">展开 ▾</span>
+            </summary>
+            <div class="chip-row" id="sugCatRow">
+              <button type="button" class="chip active" data-scat="想新增蛋糕款">🎂 想新增蛋糕款</button>
+              <button type="button" class="chip" data-scat="想要新背景配色">🎨 想要新背景配色</button>
+              <button type="button" class="chip" data-scat="交互与音乐建议">🎵 交互与音乐建议</button>
+              <button type="button" class="chip" data-scat="1v1私人定制">✨ 1v1私人定制</button>
+            </div>
+            <div class="field">
+              <textarea id="inSugText" rows="2" maxlength="240" placeholder="例如：希望增加一款「开心果巴斯克」或某种新配色～"></textarea>
+            </div>
+            <div class="row-2" style="align-items:center;">
+              <div class="field" style="margin:0;">
+                <input type="text" id="inSugContact" maxlength="50" placeholder="选填：昵称 / 联系方式" />
+              </div>
+              <button type="button" class="btn-dark" id="submitSugBtn" style="border-radius:10px;padding:10px 14px;">提交建议 / 许愿</button>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- 底部紧凑翻页控制条（上一页 / 下一页 / 一键去封存发送） -->
+      <div class="studio-pager-bar">
+        <div class="pager-meta" id="pagerIndicator">第 <strong>1 / 11</strong> 项 · 🎨 配色与音乐</div>
+        <div class="pager-btns">
+          <button type="button" class="btn-soft" id="prevTabBtn" style="padding:7px 13px;font-size:12px;">← 上一页</button>
+          <button type="button" class="btn-soft" id="nextTabBtn" style="padding:7px 13px;font-size:12px;">下一页 →</button>
+          <button type="button" class="btn-dark" id="quickGoSendBtn" style="padding:7px 14px;font-size:12px;">✦ 去封存发送</button>
         </div>
       </div>
     </aside>
@@ -901,113 +1358,145 @@
     </div>
   </div>
 
-  <!-- 弹窗：邮件模式 = 左侧实时预览 + 右侧实时编辑（无黑色短链框）；手动模式 = 温润米色香槟祝福话语+短链复制卡片 -->
+  <!-- 弹窗：统一左侧高定邮件卡片实时预览 + 右侧实时编辑内容 & 一键复制邮件卡片/纯文字短链 -->
   <div class="modal-mask" id="emailPreviewModal">
     <div class="pe-modal-box" id="peModalBox">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;">
         <div>
-          <div class="ctrl-kicker" style="margin-bottom:2px;" id="peModalKicker">EMAIL PREVIEW · 左侧实时预览 · 右侧修改同步更新</div>
-          <div id="emailPreviewSubject" style="font-size:12.5px;font-weight:700;color:var(--ink);">发件人：🎂 生日快乐</div>
+          <div class="ctrl-kicker" style="margin-bottom:2px;" id="peModalKicker">SEND &amp; EMAIL CARD STUDIO · 左侧实时预览 · 右侧修改同步更新</div>
+          <div id="emailPreviewSubject" style="font-size:12.5px;font-weight:700;color:var(--ink);">主题：🎂 生日快乐！致 亲爱的林初夏的专属零点惊喜已送达 ✨</div>
         </div>
         <button type="button" class="btn-soft" id="closeEmailPreviewBtn" style="padding:5px 13px;font-size:12px;">关闭</button>
       </div>
 
-      <!-- Mode A: 左侧纯实时邮箱预览 + 右侧编辑表单（无多余黑色短链卡片！） -->
       <div class="pe-split-grid" id="peEmailSplit">
-        <div class="pe-stationery">
-          <div class="pe-head">
-            <div style="font-family:Georgia,serif;font-size:10px;letter-spacing:2.8px;color:#9E7840;margin-bottom:8px;" id="peBadgeLine">BIRTHDAY EDITION · N°24</div>
-            <div class="serif" id="pvTitle" style="font-size:26px;letter-spacing:2.5px;color:#241E18;margin-bottom:6px;">Happy Birthday</div>
-            <div id="pvTo" style="font-size:13px;color:#8D6B37;letter-spacing:1.8px;">致 亲爱的林初夏</div>
-          </div>
-          <div class="pe-body">
-            <div id="peDateBadge" style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;margin-bottom:16px;">🎂 阳历生日 · 零点准时送达 ✨</div>
-            <p id="pvNote" style="font-size:14.5px;line-height:1.95;color:#332A21;margin:0 0 16px;white-space:pre-line;"></p>
-            <p id="pvSub" style="font-size:12.5px;line-height:1.8;color:#736658;font-style:italic;margin:0 0 20px;"></p>
-            <div style="display:inline-block;padding:11px 28px;border-radius:999px;background:#171412;border:1px solid #C8A15A;color:#F6E5BE;font-size:13px;font-weight:600;letter-spacing:1.5px;">
-              🎂 开启我的生日惊喜 ✨
+        <!-- 左侧：实时高定邮件卡片预览 + 一键复制高定卡片 & 3 步定时发信指引 -->
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="pe-stationery">
+            <div class="pe-head">
+              <div style="font-family:Georgia,serif;font-size:10px;letter-spacing:2.8px;color:#9E7840;margin-bottom:8px;" id="peBadgeLine">BIRTHDAY EDITION · N°24</div>
+              <div class="serif" id="pvTitle" style="font-size:26px;letter-spacing:2.5px;color:#241E18;margin-bottom:6px;">Happy Birthday</div>
+              <div id="pvTo" style="font-size:13px;color:#8D6B37;letter-spacing:1.8px;">致 亲爱的林初夏</div>
             </div>
-            <div style="font-size:11px;color:#8D7E6E;margin-top:14px;word-break:break-all;">
-              专属收礼短链（返回修改链接不变）：<br/>
-              <span id="peLinkUrl" style="color:#9E7840;font-family:monospace;font-weight:700;">生成后自动填入真实 6 位短链</span>
+            <div class="pe-body">
+              <div id="peDateBadge" style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;margin-bottom:16px;">🎂 阳历生日 · 专属惊喜 ✨</div>
+              <p id="pvNote" style="font-size:14.5px;line-height:1.95;color:#332A21;margin:0 0 16px;white-space:pre-line;"></p>
+              <p id="pvSub" style="font-size:12.5px;line-height:1.8;color:#736658;font-style:italic;margin:0 0 20px;"></p>
+              <div style="display:inline-block;padding:11px 28px;border-radius:999px;background:#F3E8D5;border:1px solid #CFAF78;color:#5B4220;font-size:13px;font-weight:600;letter-spacing:1.5px;">
+                🎂 在浏览器中开启生日惊喜 ✨
+              </div>
+              <div style="font-size:11px;color:#8D7E6E;margin-top:14px;word-break:break-all;">
+                专属收礼短链（永久有效）：<br/>
+                <span id="peLinkUrl" style="color:#9E7840;font-family:monospace;font-weight:700;">生成后自动填入真实 6 位短链</span>
+              </div>
+            </div>
+            <div class="pe-foot">
+              <div id="pvSign" class="serif" style="font-size:12.5px;color:#8D6B37;">— 永远偏爱你的好朋友</div>
+              <div style="font-size:10px;color:#A19484;margin-top:4px;">此纪念长卷永久有效 · 随时可回看保存高清电影票根</div>
             </div>
           </div>
-          <div class="pe-foot">
-            <div id="pvSign" class="serif" style="font-size:12.5px;color:#8D6B37;">— 永远偏爱你的好朋友</div>
-            <div style="font-size:10px;color:#A19484;margin-top:4px;">此纪念长卷永久有效 · 随时可回看保存高清电影票根</div>
-          </div>
-        </div>
 
-        <div class="pe-editor-col">
-          <div style="font-size:12.5px;font-weight:700;color:var(--ink);">在此修改邮件内容（左侧实时同步）</div>
-          <div>
-            <label>邮件主标题</label>
-            <input type="text" class="pe-edit-input" id="peTitle" maxlength="26" />
-          </div>
-          <div>
-            <label>收件人称呼</label>
-            <input type="text" class="pe-edit-input" id="peTo" maxlength="24" />
-          </div>
-          <div>
-            <label>发送祝福话语（快捷辅助填入）</label>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;" id="peAssistChips"></div>
-            <textarea class="pe-edit-input" id="peNote" rows="3" maxlength="160" style="line-height:1.65;"></textarea>
-          </div>
-          <div>
-            <label>下方寄语</label>
-            <input type="text" class="pe-edit-input" id="peSub" maxlength="48" />
-          </div>
-          <div>
-            <label>落款签名</label>
-            <input type="text" class="pe-edit-input" id="peSign" maxlength="24" />
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-            <button type="button" class="btn-black-main" id="peSaveEditsBtn" style="flex:1;padding:10px 14px;font-size:12.5px;">💾 保存邮件修改</button>
-            <button type="button" class="btn-soft" id="peOpenShowcaseBtn" style="display:none;padding:10px 13px;font-size:12px;border-radius:12px;">👁 查看 9 页成品</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Mode B: 温润米色香槟手动发送卡片（彻底告别黑色块，高级和谐！） -->
-      <div id="peManualSection" style="display:none;">
-        <div class="pe-beige-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:12.5px;font-weight:700;color:#85602B;">✦ 专属祝福话语 + 短链（一键复制发给 TA）</span>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;" id="peBeigeChips"></div>
-          </div>
-          <textarea id="peManualCopyArea" rows="4"></textarea>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="peCopyAllBtn" class="btn-black-main" style="flex:1;padding:10px 14px;font-size:12.5px;border-radius:999px;">✦ 复制祝福话语 + 短链</button>
-            <button type="button" id="peCopyLinkBtn" class="btn-soft" style="padding:10px 14px;font-size:12px;background:#FFFFFF;">仅复制短链</button>
+            <button type="button" id="peCopyRichCardBtn" class="btn-black-main" style="flex:1;padding:11px 14px;font-size:12.5px;border-radius:999px;">✨ 复制高定邮件卡片（邮箱正文 Ctrl+V）</button>
+            <button type="button" id="peCopySubjectBtn" class="btn-soft" style="padding:10px 13px;font-size:12px;background:#FFFFFF;">复制邮件主题</button>
+          </div>
+          <div style="font-size:11px;color:#8D7E6E;margin-top:-6px;line-height:1.5;">
+            💡 电脑网页版 QQ / 163 邮箱粘贴卡片最精致；手机端推荐直接复制右侧「纯文字话语 + 短链」
+          </div>
+
+          <div class="pe-guide-steps" style="margin-top:0;">
+            <div><strong>📬 3 步用自己邮箱定时发送（QQ 邮箱 / 网易 163 / Gmail 网页版）：</strong></div>
+            <div>1. 点「写信」填好收件人，点上方<strong>「复制邮件主题」</strong>贴到主题栏；</div>
+            <div>2. 点正文空白处按 <strong>Ctrl + V</strong>（Mac 按 <strong>⌘ + V</strong>）贴出上方高定卡片；</div>
+            <div>3. 勾选底部<strong>「定时发送」</strong>选生日当天 <strong>00:00</strong> 发送即可。</div>
           </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
-          <button type="button" class="btn-soft" id="peManualOpenShowcaseBtn" style="flex:1;padding:10px 14px;font-size:12.5px;border-radius:12px;">👁 查看 9 页纯净成品长卷</button>
-          <button type="button" class="btn-soft" id="peManualCloseBtn" style="padding:10px 16px;font-size:12.5px;border-radius:12px;">继续返回微调</button>
+
+        <!-- 右侧：实时编辑邮件内容（左侧同步） + 微信/手机纯文字话术复制 -->
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="pe-editor-col">
+            <div id="peDecoupleHint" style="font-size:12.5px;font-weight:700;color:var(--ink);">在此修改发送卡片内容（独立保存，与 9 页长卷互不影响）</div>
+            <div>
+              <label>邮件主标题</label>
+              <input type="text" class="pe-edit-input" id="peTitle" maxlength="26" />
+            </div>
+            <div>
+              <label>收件人称呼</label>
+              <input type="text" class="pe-edit-input" id="peTo" maxlength="24" />
+            </div>
+            <div>
+              <label>日期惊喜徽章（可自由修改）</label>
+              <input type="text" class="pe-edit-input" id="peDateBadgeInput" maxlength="42" />
+            </div>
+            <div>
+              <label>发送祝福话语（快捷辅助填入）</label>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;" id="peAssistChips"></div>
+              <textarea class="pe-edit-input" id="peNote" rows="3" maxlength="160" style="line-height:1.65;"></textarea>
+            </div>
+            <div>
+              <label>下方寄语</label>
+              <input type="text" class="pe-edit-input" id="peSub" maxlength="48" />
+            </div>
+            <div>
+              <label>落款签名</label>
+              <input type="text" class="pe-edit-input" id="peSign" maxlength="24" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">
+              <button type="button" class="btn-black-main" id="peSaveEditsBtn" style="flex:1;padding:10px 14px;font-size:12.5px;">💾 保存发送信息修改（不占次数）</button>
+              <button type="button" class="btn-soft" id="peOpenShowcaseBtn" style="display:none;padding:10px 13px;font-size:12px;border-radius:12px;">👁 查看 9 页成品</button>
+            </div>
+          </div>
+
+          <div class="pe-beige-card" style="margin-bottom:0;padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:12px;font-weight:700;color:#85602B;">📱 微信 / 手机直接发：纯文字话语 + 短链</span>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;" id="peBeigeChips"></div>
+            </div>
+            <textarea id="peManualCopyArea" rows="3" style="margin:8px 0 10px;font-size:12.5px;"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="peCopyAllBtn" class="btn-black-main" style="flex:1;padding:9px 12px;font-size:12px;border-radius:999px;">✦ 复制文字话语 + 短链</button>
+              <button type="button" id="peCopyLinkBtn" class="btn-soft" style="padding:9px 12px;font-size:12px;background:#FFFFFF;">仅复制短链</button>
+            </div>
+          </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- 极简小红书订单号登录门（零闪烁直达，不显示多余文案） -->
+  <div class="order-gate-mask" id="orderLoginMask">
+    <div class="order-gate-card">
+      <div class="order-gate-kicker" id="orderGatePlanBadge">ORDER ACCESS</div>
+      <h2 class="serif">请输入订单号</h2>
+      <input type="text" class="order-gate-input" id="orderLoginInput" autocomplete="off" placeholder="请输入小红书订单号（以 P 开头）" maxlength="36" />
+      <button type="button" class="order-gate-btn" id="orderLoginBtn">立即进入</button>
+      <div class="order-gate-err" id="orderLoginErr"></div>
+      <button type="button" class="order-gate-cancel" id="orderLoginCancelBtn">返回当前订单</button>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=141';
-    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=141';
-    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=141';
+    import { CAKE_CATEGORIES_50, CAKES_50 } from './js/cakesCatalog50.js?v=180';
+    import { SCROLL_THEMES, TITLE_STYLES, ZODIAC_OPTIONS, getZodiacFromDate } from './js/scrollThemes.js?v=180';
+    import { playMelody, stopMelody, isMelodyPlaying } from './js/musicBox.js?v=180';
     import {
       sealCardPayload, getSavedLetterSpeedMs, saveAdminLetterSpeedMs,
       verifyOrderToken, loadOrderDraft,
       buildAssistSendNotes, buildShortBlessingTemplates,
       getDraftSession, clearDraftSession, saveDraftState, loadDraftState,
-      sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass
-    } from './js/cardAuth.js?v=141';
-    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=141';
+      saveOrderLocalDraft, loadOrderLocalDraft, clearOrderLocalDraft,
+      saveLocalOrderAudio, loadLocalOrderAudio, clearLocalOrderAudio,
+      sendTestBirthdayEmail, getSavedAdminPass, saveAdminPass, uploadCustomAudioFile, prepareCustomAudioFile,
+      getSavedOrderId, clearActiveOrderId, loginBuyerOrder
+    } from './js/cardAuth.js?v=180';
+    import { createVoiceRecorder, readUploadedVoiceFile, MAX_VOICE_SECONDS } from './js/voiceRecorder.js?v=180';
     import {
       toggleCakeLike, getLikeCount, isLikedByMe, getLikeRankings, getTotalLikes,
       addSuggestion, getSuggestions, deleteSuggestion, exportLikesCsv, exportSuggestionsCsv,
       getWebhookUrl, setWebhookUrl
-    } from './js/feedbackStore.js?v=141';
+    } from './js/feedbackStore.js?v=180';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1019,8 +1508,28 @@
 
     const tomorrow = new Date(Date.now() + 86400000);
     const pad2 = n => String(n).padStart(2, '0');
+    function getBeijingTodayStr() {
+      const bj = new Date(Date.now() + 8 * 3600 * 1000);
+      return `${bj.getUTCFullYear()}-${pad2(bj.getUTCMonth() + 1)}-${pad2(bj.getUTCDate())}`;
+    }
+    function isFutureBirthdayDate(dateStr) {
+      return /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) && String(dateStr) > getBeijingTodayStr();
+    }
+    let currentMaxEdits = 5;
+    let currentEditCount = 0;
+
+    function syncBirthdayDateMin() {
+      const bjToday = getBeijingTodayStr();
+      const dateEl = document.getElementById('inDate');
+      if (dateEl && dateEl.min !== bjToday) dateEl.min = bjToday;
+    }
+
     const defaultBday = `${tomorrow.getFullYear()}-${pad2(tomorrow.getMonth() + 1)}-${pad2(tomorrow.getDate())}`;
+    document.getElementById('inDate').min = getBeijingTodayStr();
     document.getElementById('inDate').value = defaultBday;
+    window.addEventListener('focus', syncBirthdayDateMin);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncBirthdayDateMin(); });
+    setInterval(syncBirthdayDateMin, 60000);
     const inZodiacEl = document.getElementById('inZodiac');
     inZodiacEl.innerHTML = ZODIAC_OPTIONS.map(z => `<option value="${z.key}">${z.label}</option>`).join('');
     const defaultZodiacKey = getZodiacFromDate(defaultBday).key;
@@ -1028,6 +1537,7 @@
     let userPickedZodiac = false;
 
     const state = {
+      plan: 'photo',
       cakeId: 'c01_black_forest',
       cardTheme: 'obsidian',
       titleStyle: 'vogue',
@@ -1035,6 +1545,8 @@
       toLine: '致 亲爱的林初夏',
       subtitle: '愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。',
       sendNote: document.getElementById('inSendNote').value,
+      sendDateBadge: '',
+      emailCard: null,
       body: document.getElementById('inBody').value,
       sign: '— 永远偏爱你的好朋友',
       age: '24',
@@ -1047,6 +1559,7 @@
       voucherText: document.getElementById('inVoucher').value,
       melody: 'birthday',
       customMusicUrl: '',
+      customMusicName: '',
       localMusicUrl: '',
       voiceAudio: '',
       voiceDuration: 0,
@@ -1060,11 +1573,37 @@
       ]
     };
 
-    // ---- Live Bridge to Embedded 8-Page Preview Iframe ----
+    const DEFAULT_STATE_SNAPSHOT = JSON.parse(JSON.stringify(state));
+
+    // ---- Live Bridge to Embedded 8-Page Preview Iframe + Per-Order Local Draft Auto-Save ----
     const frame = document.getElementById('previewFrame');
     let frameReady = false;
     let pushTimer = null;
+    let draftSaveTimer = null;
+    let draftAutoSaveReady = false;
+
+    function getActiveDraftKey() {
+      if (typeof activeBuyerOrderId !== 'undefined' && activeBuyerOrderId) return activeBuyerOrderId;
+      if (typeof orderParam !== 'undefined' && orderParam) return orderParam;
+      if (typeof isAdminMode !== 'undefined' && isAdminMode) return 'ADMIN';
+      return '';
+    }
+
+    function flushOrderDraftNow() {
+      if (!draftAutoSaveReady) return;
+      const k = getActiveDraftKey();
+      if (k) saveOrderLocalDraft(k, state);
+      saveDraftState(state);
+    }
+
+    function scheduleOrderDraftSave() {
+      if (!draftAutoSaveReady) return;
+      clearTimeout(draftSaveTimer);
+      draftSaveTimer = setTimeout(flushOrderDraftNow, 420);
+    }
+
     function pushPreview(immediate = false) {
+      scheduleOrderDraftSave();
       const send = () => {
         if (!frame.contentWindow) return;
         frame.contentWindow.postMessage({
@@ -1081,22 +1620,222 @@
       if (e.data && e.data.type === 'V10_READY') { frameReady = true; pushPreview(true); }
     });
 
-    // Page jump bar (1..8)
+    // ---- Dynamic Studio Theme Adaptation (Harmonizes Right Editor & Topbar with ALL 9 Card Themes!) ----
+    function applyStudioTheme(themeKey) {
+      const t = SCROLL_THEMES[themeKey] || SCROLL_THEMES.obsidian;
+      const r = document.documentElement.style;
+      document.body.classList.toggle('studio-dark', Boolean(t.isDark));
+      if (t.isDark) {
+        r.setProperty('--bg', t.bgBottom);
+        r.setProperty('--card', t.bgTop);
+        r.setProperty('--soft', 'rgba(255, 248, 236, 0.055)');
+        r.setProperty('--input-bg', 'rgba(255, 250, 242, 0.06)');
+        r.setProperty('--ink', t.text);
+        r.setProperty('--muted', t.muted);
+        r.setProperty('--gold', t.accent);
+        r.setProperty('--gold-d', t.accent);
+        r.setProperty('--line', 'rgba(255, 245, 225, 0.12)');
+        r.setProperty('--line-s', t.surfaceBorder);
+        r.setProperty('--accent-soft', t.accentSoft);
+        r.setProperty('--btn-active-bg', t.accent);
+        r.setProperty('--btn-active-txt', '#171310');
+        r.setProperty('--topbar-bg', 'rgba(18, 15, 13, 0.90)');
+        r.setProperty('--shadow', '0 16px 42px rgba(0, 0, 0, 0.36)');
+      } else {
+        r.setProperty('--bg', t.bgBottom);
+        r.setProperty('--card', '#FFFFFF');
+        r.setProperty('--soft', t.bgTop);
+        r.setProperty('--input-bg', t.bgTop);
+        r.setProperty('--ink', t.text);
+        r.setProperty('--muted', t.muted);
+        r.setProperty('--gold', t.accent);
+        r.setProperty('--gold-d', t.accent);
+        r.setProperty('--line', t.surfaceBorder);
+        r.setProperty('--line-s', t.surfaceBorder);
+        r.setProperty('--accent-soft', t.accentSoft);
+        r.setProperty('--btn-active-bg', t.btnBg);
+        r.setProperty('--btn-active-txt', t.btnText);
+        r.setProperty('--topbar-bg', t.bgTop);
+        // STRICT ZERO SHADOWS on ALL light themes!
+        r.setProperty('--shadow', 'none');
+      }
+      const badge = document.getElementById('studioThemeBadge');
+      if (badge) badge.textContent = `当前配色：${t.name}`;
+    }
+
+    // ---- Bi-Directional Page-Tab Studio Controller + Mobile Dual-View Switcher ----
+    const TAB_META = [
+      { key: '00', label: '🎨 配色与音乐', page: 0 },
+      { key: '01', label: '01 零点锁页', page: 1 },
+      { key: '02', label: '02 标题渐现', page: 2 },
+      { key: '03', label: '03 拍立得', page: 3 },
+      { key: '04', label: '04 文字长信', page: 4 },
+      { key: '05', label: '05 语音留声', page: 5 },
+      { key: '06', label: '06 诚心求签', page: 6 },
+      { key: '07', label: '07 3D 蛋糕', page: 7 },
+      { key: '08', label: '08 刮刮券', page: 8 },
+      { key: '09', label: '09 电影票根', page: 9 },
+      { key: 'send', label: '✦ 封存发送', page: 0 }
+    ];
+    function getActiveTabMeta() {
+      if (activePlan === 'photo') {
+        return TAB_META.filter(x => x.key !== '05').map(x => {
+          if (x.key === '06') return { ...x, label: '05 诚心求签' };
+          if (x.key === '07') return { ...x, label: '06 3D 蛋糕' };
+          if (x.key === '08') return { ...x, label: '07 刮刮券' };
+          if (x.key === '09') return { ...x, label: '08 电影票根' };
+          return x;
+        });
+      }
+      return TAB_META;
+    }
+    let activePlan = 'photo';
+    let activeTabKey = '00';
+    const studioTabs = [...document.querySelectorAll('#studioTabBar .studio-tab')];
+    const studioPanes = [...document.querySelectorAll('.studio-page-pane')];
     const jumpBtns = [...document.querySelectorAll('#jumpBar .jump-btn')];
+    const mviewBtns = [...document.querySelectorAll('#mobileModeBar .mview-btn')];
+
+    function setMobileView(mode) {
+      const m = mode === 'preview' ? 'preview' : 'edit';
+      document.body.setAttribute('data-mview', m);
+      mviewBtns.forEach(b => b.classList.toggle('active', b.dataset.mview === m));
+      if (m === 'preview') {
+        const meta = getActiveTabMeta().find(x => x.key === activeTabKey);
+        if (meta && meta.page >= 1) {
+          frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: meta.page }, '*');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+    mviewBtns.forEach(btn => btn.addEventListener('click', () => setMobileView(btn.dataset.mview)));
+
+    function switchEditorTab(tabKey, { syncPreview = true, scrollTabIntoView = true } = {}) {
+      const list = getActiveTabMeta();
+      let safeKey = tabKey;
+      if (activePlan === 'photo' && safeKey === '05') safeKey = '04';
+      const idx = list.findIndex(x => x.key === safeKey);
+      if (idx === -1) return;
+      activeTabKey = safeKey;
+      const meta = list[idx];
+
+      studioTabs.forEach(b => {
+        const isAct = b.dataset.tab === safeKey;
+        b.classList.toggle('active', isAct);
+        if (isAct && scrollTabIntoView && window.innerWidth <= 819) {
+          try { b.scrollIntoView({ inline: 'center', behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+        }
+      });
+      studioPanes.forEach(p => p.classList.toggle('active', p.id === `pane_${safeKey}`));
+
+      const indicator = document.getElementById('pagerIndicator');
+      if (indicator) indicator.innerHTML = `第 <strong>${idx + 1} / ${list.length}</strong> 项 · ${meta.label}`;
+      const prevBtn = document.getElementById('prevTabBtn');
+      const nextBtn = document.getElementById('nextTabBtn');
+      const goSendBtn = document.getElementById('quickGoSendBtn');
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === list.length - 1;
+      if (goSendBtn) goSendBtn.style.display = safeKey === 'send' ? 'none' : 'inline-block';
+
+      if (meta.page >= 1) {
+        jumpBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.p) === meta.page));
+        if (syncPreview) {
+          frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: meta.page }, '*');
+        }
+      }
+    }
+
+    studioTabs.forEach(btn => {
+      btn.addEventListener('click', () => switchEditorTab(btn.dataset.tab));
+    });
     jumpBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         const p = Number(btn.dataset.p);
-        jumpBtns.forEach(b => b.classList.toggle('active', b === btn));
-        frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: p }, '*');
+        const tabKey = String(p).padStart(2, '0');
+        switchEditorTab(tabKey, { syncPreview: true, scrollTabIntoView: true });
       });
     });
+    document.getElementById('prevTabBtn').addEventListener('click', () => {
+      const list = getActiveTabMeta();
+      const idx = list.findIndex(x => x.key === activeTabKey);
+      if (idx > 0) switchEditorTab(list[idx - 1].key);
+    });
+    document.getElementById('nextTabBtn').addEventListener('click', () => {
+      const list = getActiveTabMeta();
+      const idx = list.findIndex(x => x.key === activeTabKey);
+      if (idx < list.length - 1) switchEditorTab(list[idx + 1].key);
+    });
+    document.getElementById('quickGoSendBtn').addEventListener('click', () => switchEditorTab('send'));
+    document.getElementById('tryFortunePreviewBtn').addEventListener('click', () => {
+      frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 6 }, '*');
+      jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '6'));
+      if (window.innerWidth <= 819) setMobileView('preview');
+      showToast(activePlan === 'photo' ? '已切至第 5 页「诚心求签」，轻点签筒即可摇签试玩' : '已切至第 6 页「诚心求签」，轻点签筒即可摇签试玩');
+    });
 
-    // ---- Admin Mode (Strictly ?admin=1 only!) ----
+    // ---- Dual-Edition Plan Isolation (Photo Edition: 8 pages, ZERO voice UI; Full Voice Edition: 9 pages) ----
+    let pendingLocalMusicFile = null;
+    let pendingLocalVoiceFile = null;
     const urlParams = new URLSearchParams(location.search);
     const isAdminMode = urlParams.get('admin') === '1';
+    const rawPlanParam = String(urlParams.get('plan') || '').trim().toLowerCase();
+    const initialUrlPlan = (isAdminMode && rawPlanParam !== 'photo')
+      ? 'voice'
+      : (rawPlanParam === 'voice1314' ? 'voice' : 'photo');
+
+    function applyPlanUI(plan) {
+      const isPhoto = plan === 'photo';
+      activePlan = isPhoto ? 'photo' : 'voice';
+      state.plan = activePlan;
+      if (isPhoto) {
+        state.voiceAudio = '';
+        state.voiceDuration = 0;
+        pendingLocalVoiceFile = null;
+      }
+
+      const tab05 = document.querySelector('#studioTabBar .studio-tab[data-tab="05"]');
+      const pane05 = document.getElementById('pane_05');
+      const jump05 = document.querySelector('#jumpBar .jump-btn[data-p="5"]');
+      if (tab05) tab05.style.display = isPhoto ? 'none' : '';
+      if (pane05) pane05.style.display = isPhoto ? 'none' : '';
+      if (jump05) jump05.style.display = isPhoto ? 'none' : '';
+
+      const relabelMap = isPhoto
+        ? { '06': ['05 诚心求签', '05 诚心求签'], '07': ['06 3D蛋糕', '06 3D 蛋糕'], '08': ['07 刮刮券', '07 刮刮券'], '09': ['08 电影票根', '08 电影票根'] }
+        : { '06': ['06 诚心求签', '06 诚心求签'], '07': ['07 3D蛋糕', '07 3D 蛋糕'], '08': ['08 刮刮券', '08 刮刮券'], '09': ['09 电影票根', '09 电影票根'] };
+      Object.entries(relabelMap).forEach(([k, [tabTxt, jumpTxt]]) => {
+        const tb = document.querySelector(`#studioTabBar .studio-tab[data-tab="${k}"]`);
+        const jb = document.querySelector(`#jumpBar .jump-btn[data-p="${Number(k)}"]`);
+        if (tb) tb.textContent = tabTxt;
+        if (jb) jb.textContent = jumpTxt;
+      });
+
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      const pageTotal = isPhoto ? '8' : '9';
+      document.title = `高定 ${pageTotal} 页 3D 生日纪念长卷工坊 · 50 款真实烘焙蛋糕`;
+      setTxt('brandHeading', `高定 ${pageTotal} 页 3D 生日纪念长卷工坊`);
+      setTxt('mobilePreviewBtn', `👁 实时 ${pageTotal} 页预览`);
+      setTxt('stageFootHint', isPhoto
+        ? '左侧即为寿星收到的真实 8 页长卷，可直接上下滑、看拍立得、摇签、点蜡烛吹灭、刮金箔试玩！'
+        : '左侧即为寿星收到的真实 9 页长卷，可直接上下滑、听语音声波、摇签、点蜡烛吹灭、刮金箔试玩！');
+      setTxt('pane06Kicker', isPhoto ? 'PAGE 05 · NEW YEAR FORTUNE' : 'PAGE 06 · NEW YEAR FORTUNE');
+      setTxt('pane06Title', isPhoto ? '第 5 页 · 诚心摇签 · 求取新岁一签' : '第 6 页 · 诚心摇签 · 求取新岁一签');
+      setTxt('pane07Kicker', isPhoto ? 'PAGE 06 · 50 REAL 3D CAKES & CANDLES' : 'PAGE 07 · 50 REAL 3D CAKES & CANDLES');
+      setTxt('pane07Title', isPhoto ? '第 6 页 · 挑选 3D 生日蛋糕与蜡烛样式' : '第 7 页 · 挑选 3D 生日蛋糕与蜡烛样式');
+      setTxt('pane08Kicker', isPhoto ? 'PAGE 07 · FOIL SCRATCH VOUCHER' : 'PAGE 08 · FOIL SCRATCH VOUCHER');
+      setTxt('pane08Title', isPhoto ? '第 7 页 · 指尖鎏金心愿刮刮券' : '第 8 页 · 指尖鎏金心愿刮刮券');
+      setTxt('pane09Kicker', isPhoto ? 'PAGE 08 · COLLECTIBLE MOVIE TICKET' : 'PAGE 09 · COLLECTIBLE MOVIE TICKET');
+      setTxt('pane09Title', isPhoto ? '第 8 页 · 专属纪念电影票根' : '第 9 页 · 专属纪念电影票根');
+      setTxt('peDecoupleHint', `在此修改发送卡片内容（独立保存，与 ${pageTotal} 页长卷互不影响）`);
+      setTxt('peOpenShowcaseBtn', `👁 查看 ${pageTotal} 页成品`);
+      setTxt('orderGatePlanBadge', isPhoto ? '📷 拍立得照片版 · 订单验证' : '🎙️ 语音留声完整版 · 订单验证');
+
+      switchEditorTab(activeTabKey === '05' && isPhoto ? '04' : activeTabKey, { syncPreview: false, scrollTabIntoView: false });
+      pushPreview(true);
+    }
+    applyPlanUI(initialUrlPlan);
     if (isAdminMode) {
       document.getElementById('adminRefStrip').classList.add('show');
-      document.getElementById('sendTestEmailBtn').style.display = 'inline-block';
     }
 
     const adminTabBtns = [...document.querySelectorAll('.admin-tab-btn')];
@@ -1152,7 +1891,7 @@
         const cur = getSavedAdminPass();
         if (adminPassInput && adminPassInput.value !== cur) adminPassInput.value = cur;
         if (adminBypassStatus) {
-          adminBypassStatus.textContent = cur ? '✓ 已填口令 · 定时发信可多次测试' : '未填口令（按普通用户限发 1 次）';
+          adminBypassStatus.textContent = cur ? '✓ 已保存管理员口令' : '未填口令';
           adminBypassStatus.style.color = cur ? '#1E4435' : 'var(--muted)';
         }
       };
@@ -1161,9 +1900,7 @@
         const val = saveAdminPass(adminPassInput.value);
         syncAdminPassUI();
         if (val) {
-          document.getElementById('inEmail').disabled = false;
-          document.getElementById('inDeliveryMode').disabled = false;
-          showToast('✓ 已保存管理员口令，定时发信测试不再限次');
+          showToast('✓ 已保存管理员口令');
         } else {
           showToast('已清除管理员口令');
         }
@@ -1265,12 +2002,14 @@
       document.querySelectorAll('.theme-swatch').forEach(btn => {
         btn.addEventListener('click', () => {
           state.cardTheme = btn.dataset.theme;
+          applyStudioTheme(state.cardTheme);
           renderThemeSwatches();
           pushPreview(true);
           showToast(`已切换为「${SCROLL_THEMES[state.cardTheme].name}」`);
         });
       });
     }
+    applyStudioTheme(state.cardTheme);
     renderThemeSwatches();
 
     function renderTitleStyles() {
@@ -1291,34 +2030,130 @@
     renderTitleStyles();
 
     const customMusicPanel = document.getElementById('customMusicPanel');
+    const clearCustomMusicBtn = document.getElementById('clearCustomMusicBtn');
+
+    async function ensurePendingLocalAudioUploaded() {
+      const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
+      const ordToSend = activeBuyerOrderId || '';
+      if (state.melody === 'custom' && pendingLocalMusicFile && !String(state.customMusicUrl || '').trim()) {
+        const up = await uploadCustomAudioFile(pendingLocalMusicFile, { orderId: ordToSend, adminPass: activeAdminPass });
+        state.customMusicUrl = up.audioUrl;
+        pendingLocalMusicFile = null;
+        flushOrderDraftNow();
+      }
+      if (activePlan !== 'photo' && pendingLocalVoiceFile && typeof state.voiceAudio === 'string' && state.voiceAudio.startsWith('blob:')) {
+        const upV = await uploadCustomAudioFile(pendingLocalVoiceFile, { orderId: ordToSend, adminPass: activeAdminPass });
+        state.voiceAudio = upV.audioUrl;
+        pendingLocalVoiceFile = null;
+        flushOrderDraftNow();
+      }
+    }
+
+    function syncCustomMusicLabelUI() {
+      const nameEl = document.getElementById('customMusicName');
+      const hasAudio = Boolean(state.localMusicUrl || state.customMusicUrl || state.customMusicName);
+      if (hasAudio) {
+        nameEl.style.color = 'var(--forest)';
+        nameEl.textContent = state.customMusicName ? `✓ ${state.customMusicName}` : '✓ 已选自定义音乐';
+        if (clearCustomMusicBtn) clearCustomMusicBtn.style.display = 'inline-block';
+      } else {
+        nameEl.textContent = '';
+        if (clearCustomMusicBtn) clearCustomMusicBtn.style.display = 'none';
+      }
+    }
+
+    async function restoreLocalAudioFromDevice(draftKey) {
+      if (!draftKey) return;
+      try {
+        if (state.melody === 'custom' && !String(state.customMusicUrl || '').trim()) {
+          const rec = await loadLocalOrderAudio(draftKey, 'music');
+          if (rec && rec.blob) {
+            pendingLocalMusicFile = rec.blob;
+            if (state.localMusicUrl) URL.revokeObjectURL(state.localMusicUrl);
+            state.localMusicUrl = URL.createObjectURL(rec.blob);
+            state.customMusicName = String(rec.name || state.customMusicName || '本地音频').slice(0, 22);
+            syncCustomMusicLabelUI();
+            pushPreview(true);
+          }
+        }
+        if (activePlan !== 'photo' && !state.voiceAudio) {
+          const vRec = await loadLocalOrderAudio(draftKey, 'voice');
+          if (vRec && vRec.blob) {
+            pendingLocalVoiceFile = vRec.blob;
+            state.voiceAudio = URL.createObjectURL(vRec.blob);
+            syncVoiceEditorUI();
+            pushPreview(true);
+          }
+        }
+      } catch (_) {}
+    }
+
     document.getElementById('inMelody').addEventListener('change', (e) => {
       state.melody = e.target.value;
       customMusicPanel.classList.toggle('show', state.melody === 'custom');
-      pushPreview();
-    });
-    document.getElementById('inMusicFile').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (state.localMusicUrl) URL.revokeObjectURL(state.localMusicUrl);
-      state.localMusicUrl = URL.createObjectURL(file);
-      state.melody = 'custom';
-      document.getElementById('customMusicName').textContent = `已加载：${file.name.slice(0, 18)}`;
-      pushPreview(true);
-      showToast('本地音乐已加载，点试听即可播放');
-    });
-    document.getElementById('inCustomMusicUrl').addEventListener('input', (e) => {
-      state.customMusicUrl = e.target.value.trim();
-      pushPreview();
-    });
-    document.getElementById('testMusicBtn').addEventListener('click', () => {
       if (isMelodyPlaying()) {
         stopMelody();
         document.getElementById('testMusicBtn').textContent = '♫ 试听 / 暂停背景旋律';
+      }
+      pushPreview();
+    });
+    clearCustomMusicBtn?.addEventListener('click', async () => {
+      if (isMelodyPlaying()) {
+        stopMelody();
+        document.getElementById('testMusicBtn').textContent = '♫ 试听 / 暂停背景旋律';
+      }
+      if (state.localMusicUrl) { URL.revokeObjectURL(state.localMusicUrl); state.localMusicUrl = ''; }
+      pendingLocalMusicFile = null;
+      state.customMusicUrl = '';
+      state.customMusicName = '';
+      document.getElementById('inMusicFile').value = '';
+      const dk = getActiveDraftKey();
+      if (dk) await clearLocalOrderAudio(dk, 'music');
+      syncCustomMusicLabelUI();
+      flushOrderDraftNow();
+      pushPreview(true);
+      showToast('已清除本地背景音乐');
+    });
+    document.getElementById('inMusicFile').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      let cleanFile = file;
+      try {
+        const prep = await prepareCustomAudioFile(file);
+        cleanFile = prep.file;
+      } catch (err) {
+        showToast(err?.message || '音频文件超过 1MB，请重新压缩后再上传');
+        e.target.value = '';
+        return;
+      }
+      if (state.localMusicUrl) URL.revokeObjectURL(state.localMusicUrl);
+      pendingLocalMusicFile = cleanFile;
+      state.localMusicUrl = URL.createObjectURL(cleanFile);
+      state.customMusicUrl = '';
+      state.melody = 'custom';
+      document.getElementById('inMelody').value = 'custom';
+      customMusicPanel.classList.add('show');
+      state.customMusicName = file.name.slice(0, 22);
+      syncCustomMusicLabelUI();
+      const dk = getActiveDraftKey();
+      if (dk) await saveLocalOrderAudio(dk, 'music', cleanFile, state.customMusicName);
+      flushOrderDraftNow();
+      pushPreview(true);
+      e.target.value = '';
+    });
+    document.getElementById('testMusicBtn').addEventListener('click', () => {
+      const btn = document.getElementById('testMusicBtn');
+      const syncTestBtn = () => {
+        btn.textContent = isMelodyPlaying() ? '❚❚ 暂停试听' : '♫ 试听 / 暂停背景旋律';
+      };
+      if (isMelodyPlaying()) {
+        stopMelody();
+        syncTestBtn();
       } else {
-        playMelody(state.melody, () => {
-          document.getElementById('testMusicBtn').textContent = '♫ 试听 / 暂停背景旋律';
-        }, state.localMusicUrl || state.customMusicUrl, { fadeInMs: 600 });
-        document.getElementById('testMusicBtn').textContent = '❚❚ 暂停试听';
+        playMelody(state.melody, syncTestBtn, state.localMusicUrl || state.customMusicUrl, {
+          fadeInMs: 600,
+          onStateChange: syncTestBtn
+        });
       }
     });
 
@@ -1401,7 +2236,22 @@
             c.width = Math.round(im.width * sc);
             c.height = Math.round(im.height * sc);
             c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-            resolve(c.toDataURL('image/jpeg', 0.72));
+            // Adaptive perceptual-lossless WebP compression (6 photos ALWAYS <= 180KB total at crisp Retina Polaroid clarity!)
+            let out = '';
+            try {
+              const webp78 = c.toDataURL('image/webp', 0.78);
+              if (webp78 && webp78.startsWith('data:image/webp')) {
+                out = webp78;
+                if (out.length > 38000) out = c.toDataURL('image/webp', 0.68);
+                if (out.length > 38000) out = c.toDataURL('image/webp', 0.58);
+              }
+            } catch (_) {}
+            if (!out) {
+              out = c.toDataURL('image/jpeg', 0.76);
+              if (out.length > 40000) out = c.toDataURL('image/jpeg', 0.64);
+              if (out.length > 40000) out = c.toDataURL('image/jpeg', 0.54);
+            }
+            resolve(out);
           };
           im.src = rd.result;
         };
@@ -1462,6 +2312,12 @@
         state[key] = e.target.value;
         if (key === 'body') document.getElementById('letterLenHint').textContent = `已写 ${state.body.length} 字`;
         if (key === 'birthdayDate') {
+          const bjToday = getBeijingTodayStr();
+          if (state.birthdayDate && state.birthdayDate < bjToday) {
+            state.birthdayDate = bjToday;
+            e.target.value = bjToday;
+            showToast('不能选择今天之前的日期（仅支持当天及之后日期）');
+          }
           const digits = state.birthdayDate.replace(/-/g, '').slice(4, 8) || '1223';
           state.editionNo = `NO.${new Date().getFullYear()}-${digits}-${String(Date.now()).slice(-4)}`;
           if (!userPickedZodiac && state.birthdayDate) {
@@ -1495,14 +2351,7 @@
     bindVal('inSign', 'sign', 4);
     bindVal('inVoucher', 'voucherText', 8);
     bindVal('inSendNote', 'sendNote');
-    bindVal('inEmail', 'notifyEmail');
-
     document.getElementById('inCandleMode').addEventListener('change', (e) => { state.candleMode = e.target.value; pushPreview(true); });
-    document.getElementById('inDeliveryMode').addEventListener('change', (e) => {
-      state.deliveryMode = e.target.value;
-      document.getElementById('emailFieldWrap').style.display = state.deliveryMode === 'midnight_email' ? 'flex' : 'none';
-      pushPreview(true);
-    });
 
     // ---- STEP 03B: Dedicated 30s Dynamic-Wave Voice Blessing Recorder & Playback Bar (Page 5) ----
     const recVoiceBtn = document.getElementById('recVoiceBtn');
@@ -1545,7 +2394,7 @@
         clearVoiceBtn.style.display = 'none';
         studioVoiceWave.classList.remove('is-playing', 'is-recording');
         studioVoiceFill.style.width = '0%';
-        voiceStatusHint.textContent = '未录制 · 最长 2 分钟';
+        voiceStatusHint.textContent = '未录制 · 最长 30 秒';
         studioVoiceLabel.textContent = '语音播放试听条（录制或上传后点击播放）';
         studioVoiceTime.textContent = `00:00 / ${fmtSec(MAX_VOICE_SECONDS)}`;
       }
@@ -1555,7 +2404,7 @@
     document.getElementById('previewVoicePageBtn').addEventListener('click', () => {
       frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 5 }, '*');
       jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '5'));
-      showToast('已跳转至左侧独立第 5 页「语音留声」');
+      if (window.innerWidth <= 819) setMobileView('preview');
     });
 
     const voiceRec = createVoiceRecorder({
@@ -1565,7 +2414,7 @@
         studioVoiceTime.textContent = `${fmtSec(sec)} / ${fmtSec(max)}`;
         studioVoiceFill.style.width = `${Math.min(100, (sec / max) * 100)}%`;
       },
-      onFinish({ dataUrl, durationSec, sizeKb }) {
+      onFinish({ dataUrl, durationSec }) {
         recVoiceBtn.textContent = '🎙 重新录制语音';
         studioVoiceWave.classList.remove('is-recording');
         studioVoiceFill.style.width = '0%';
@@ -1575,13 +2424,11 @@
         pushPreview(true);
         frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 5 }, '*');
         jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '5'));
-        showToast(`录音完成（${durationSec} 秒 · 仅 ${sizeKb}KB），已同步至独立第 5 页`);
       },
-      onError(msg) {
+      onError() {
         recVoiceBtn.textContent = '🎙 开始录制语音';
         studioVoiceWave.classList.remove('is-recording');
         syncVoiceEditorUI();
-        showToast(msg);
       }
     });
 
@@ -1595,7 +2442,7 @@
         studioVoiceWave.classList.remove('is-playing');
         const ok = await voiceRec.start();
         if (ok) {
-          recVoiceBtn.textContent = '⏹ 停止录音 (最长 2 分钟)';
+          recVoiceBtn.textContent = '⏹ 停止录音 (最长 30 秒)';
           studioVoiceWave.classList.add('is-recording');
           voiceStatusHint.classList.remove('ready');
           voiceStatusHint.classList.add('recording');
@@ -1647,31 +2494,51 @@
       }
     });
 
-    clearVoiceBtn.addEventListener('click', () => {
+    clearVoiceBtn.addEventListener('click', async () => {
       if (previewVoiceEl) { try { previewVoiceEl.pause(); } catch (_) {} previewVoiceEl = null; }
+      pendingLocalVoiceFile = null;
       state.voiceAudio = '';
       state.voiceDuration = 0;
       recVoiceBtn.textContent = '🎙 开始录制语音';
+      const dk = getActiveDraftKey();
+      if (dk) await clearLocalOrderAudio(dk, 'voice');
       syncVoiceEditorUI();
       pushPreview(true);
-      showToast('已清除语音祝福');
     });
 
     document.getElementById('inVoiceFile').addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
       try {
-        const res = await readUploadedVoiceFile(f);
+        const prep = await prepareCustomAudioFile(f);
+        const cleanVoice = prep.file;
+        const res = await readUploadedVoiceFile(cleanVoice);
         if (previewVoiceEl) { try { previewVoiceEl.pause(); } catch (_) {} previewVoiceEl = null; }
-        state.voiceAudio = res.dataUrl;
-        state.voiceDuration = res.durationSec;
-        syncVoiceEditorUI();
-        pushPreview(true);
+        if (res.needsCloudUpload) {
+          // Stage locally in IndexedDB while editing, upload securely ONLY on final seal!
+          pendingLocalVoiceFile = cleanVoice;
+          const dk = getActiveDraftKey();
+          if (dk) await saveLocalOrderAudio(dk, 'voice', cleanVoice, f.name);
+          state.voiceAudio = URL.createObjectURL(cleanVoice);
+          state.voiceDuration = res.durationSec;
+          syncVoiceEditorUI();
+          flushOrderDraftNow();
+          pushPreview(true);
+        } else {
+          pendingLocalVoiceFile = null;
+          state.voiceAudio = res.dataUrl;
+          state.voiceDuration = res.durationSec;
+          syncVoiceEditorUI();
+          pushPreview(true);
+        }
         frame.contentWindow?.postMessage({ type: 'V10_JUMP', page: 5 }, '*');
         jumpBtns.forEach(b => b.classList.toggle('active', b.dataset.p === '5'));
-        showToast(`语音已加载（${res.durationSec} 秒 · ${res.sizeKb}KB），已同步至第 5 页`);
       } catch (err) {
-        showToast(err.message || '语音加载失败');
+        if (err?.message && err.message.includes('30 秒')) {
+          showToast('语音时长请控制在 30 秒以内');
+        } else {
+          showToast(err?.message || '语音文件过大，请控制在 30 秒 / 300KB 以内或直接在线录制');
+        }
       }
       e.target.value = '';
     });
@@ -1702,102 +2569,182 @@
       return sid ? `${base}?c=${encodeURIComponent(sid)}` : `${base}?c=生成后自动生成6位短链`;
     }
 
-    function syncLeftEmailPreviewLive() {
+    function getDefaultDateBadgeText() {
+      const dt = state.birthdayDate || getBeijingTodayStr();
+      return `🎂 阳历生日 · ${dt} 专属惊喜 ✨`;
+    }
+
+    function syncLeftEmailPreviewLive({ syncTextArea = true } = {}) {
       const t = document.getElementById('peTitle').value.trim() || 'Happy Birthday';
       const to = document.getElementById('peTo').value.trim() || '致 亲爱的你';
+      const badge = document.getElementById('peDateBadgeInput').value.trim() || getDefaultDateBadgeText();
       const note = document.getElementById('peNote').value.trim() || '祝你生日快乐 🎂✨';
       const sub = document.getElementById('peSub').value.trim();
       const sign = document.getElementById('peSign').value.trim();
       document.getElementById('pvTitle').textContent = t;
       document.getElementById('pvTo').textContent = to;
+      document.getElementById('peDateBadge').textContent = badge;
       document.getElementById('pvNote').textContent = note;
       document.getElementById('pvSub').textContent = sub ? `“${sub}”` : '';
       document.getElementById('pvSign').textContent = sign;
-      document.getElementById('emailPreviewSubject').textContent = `发件人：🎂 生日快乐  |  主题：🎂 生日快乐！${to}的专属零点惊喜已送达 ✨`;
+      document.getElementById('emailPreviewSubject').textContent = `邮件主题：🎂 生日快乐！${to}的专属生日惊喜 ✨`;
+      if (syncTextArea) {
+        const shortUrl = getCurrentShortUrlForPreview();
+        document.getElementById('peManualCopyArea').value = `${note}\n${shortUrl}`;
+      }
     }
-    ['peTitle', 'peTo', 'peNote', 'peSub', 'peSign'].forEach(id => {
-      document.getElementById(id).addEventListener('input', syncLeftEmailPreviewLive);
+    ['peTitle', 'peTo', 'peDateBadgeInput', 'peNote', 'peSub', 'peSign'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => syncLeftEmailPreviewLive({ syncTextArea: id === 'peNote' }));
     });
+
+    function buildPasteableEmailCardHtml(shortUrl) {
+      const escHtml = (s) => String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+      const curTitle = document.getElementById('peTitle')?.value.trim() || state.title || 'Happy Birthday';
+      const curTo = document.getElementById('peTo')?.value.trim() || state.toLine || '致 亲爱的你';
+      const curBadge = document.getElementById('peDateBadgeInput')?.value.trim() || state.sendDateBadge || getDefaultDateBadgeText();
+      const curSub = document.getElementById('peSub')?.value.trim() ?? (state.subtitle || '');
+      const curNote = document.getElementById('peNote')?.value.trim() || state.sendNote || '祝你生日快乐 🎂✨ 把这一年的温柔与悄悄话都收进这份长卷里了，记得在安静的时候点开看看～';
+      const curSign = document.getElementById('peSign')?.value.trim() || state.sign || '— 永远偏爱你的好朋友';
+      const safeTo = escHtml(curTo);
+      const safeTitle = escHtml(curTitle);
+      const safeSub = escHtml(curSub);
+      const safeNote = escHtml(curNote).replace(/\n/g, '<br/>');
+      const safeSign = escHtml(curSign);
+      const safeAge = escHtml(state.age || '24');
+      const safeUrl = escHtml(shortUrl);
+      const datePill = escHtml(curBadge);
+      // 100% pure inline-styled table fragment (NO <html>/<body> tags) so QQ Mail, 163 Mail, Gmail & Apple Mail preserve exact styling on Ctrl+V!
+      return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#F4EFE6" style="width:100%;background-color:#F4EFE6;padding:24px 12px;font-family:'PingFang SC','Microsoft YaHei',Georgia,serif;color:#241E18;border-collapse:collapse;">
+  <tr>
+    <td align="center" style="padding:0;">
+      <table role="presentation" width="500" cellspacing="0" cellpadding="0" border="0" bgcolor="#FAF7F1" style="width:100%;max-width:500px;background-color:#FAF7F1;border:1px solid #D9C49B;border-radius:16px;border-collapse:separate;overflow:hidden;">
+        <tr>
+          <td align="center" style="padding:24px 24px 14px;text-align:center;border-bottom:1px solid #EAE0CE;background-color:#FAF7F1;">
+            <div style="font-family:Georgia,serif;font-size:10px;letter-spacing:3px;color:#9E7840;text-transform:uppercase;margin:0;">BIRTHDAY EDITION · N°${safeAge}</div>
+            <div style="font-family:Georgia,'Times New Roman',serif;font-size:28px;letter-spacing:2.5px;color:#241E18;margin:10px 0 6px;font-weight:400;">${safeTitle}</div>
+            <div style="font-size:13px;color:#8D6B37;letter-spacing:2px;margin:0;">${safeTo}</div>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:24px 26px 20px;text-align:center;background-color:#FAF7F1;">
+            <div style="display:inline-block;padding:4px 14px;border:1px solid #D9C49B;border-radius:999px;font-size:11px;color:#8D6B37;letter-spacing:1.4px;margin-bottom:16px;background-color:#FFFDF9;">${datePill}</div>
+            <p style="margin:0 0 16px;font-size:14.5px;line-height:1.95;color:#332A21;">${safeNote}</p>
+            ${safeSub ? `<p style="margin:0 0 22px;font-size:13px;line-height:1.85;color:#736658;font-style:italic;">“${safeSub}”</p>` : ''}
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto 18px;border-collapse:separate;">
+              <tr>
+                <td align="center" bgcolor="#F3E8D5" style="border-radius:999px;border:1px solid #CFAF78;background-color:#F3E8D5;">
+                  <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 30px;font-size:13.5px;font-weight:600;letter-spacing:1.6px;color:#5B4220;text-decoration:none;">🎂 在浏览器中开启生日惊喜 ✨</a>
+                </td>
+              </tr>
+            </table>
+            <div style="font-size:11.5px;color:#8D7E6E;line-height:1.7;word-break:break-all;">
+              💡 若在邮箱内直接打开，建议点右上角「在浏览器中打开」体验吹蜡烛与保存票根：<br/>
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:#9E7840;text-decoration:underline;">${safeUrl}</a>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" bgcolor="#F6F1E7" style="padding:14px 24px 18px;text-align:center;border-top:1px solid #EAE0CE;background-color:#F6F1E7;">
+            <div style="font-family:Georgia,'Songti SC',serif;font-size:12.5px;color:#8D6B37;letter-spacing:1px;">${safeSign}</div>
+            <div style="font-size:10px;color:#A19484;margin-top:5px;letter-spacing:0.8px;">此纪念长卷永久有效 · 随时可回看保存高清电影票根</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>`;
+    }
 
     function openEditableSendModal({ afterGenerate = false } = {}) {
       const shortUrl = getCurrentShortUrlForPreview();
-      const isEmailMode = state.deliveryMode === 'midnight_email';
-      const showManualOnly = afterGenerate && !isEmailMode;
-      const modalBox = document.getElementById('peModalBox');
-      const emailSplit = document.getElementById('peEmailSplit');
-      const manualSec = document.getElementById('peManualSection');
+      document.getElementById('peModalKicker').textContent = afterGenerate
+        ? '✓ 已生成专属短链 · 左侧实时预览高定邮件卡片 · 右侧自由修改内容'
+        : 'EMAIL CARD PREVIEW · 左侧实时预览 · 右侧可直接修改发送内容';
+      const ec = (state.emailCard && typeof state.emailCard === 'object') ? state.emailCard : null;
+      document.getElementById('peBadgeLine').textContent = `BIRTHDAY EDITION · N°${state.age || '24'}`;
+      document.getElementById('peTitle').value = (ec && ec.title) ? ec.title : (state.title || 'Happy Birthday');
+      document.getElementById('peTo').value = (ec && ec.toLine) ? ec.toLine : (state.toLine || '');
+      const resolvedBadge = (ec && ec.dateBadge) ? ec.dateBadge : (state.sendDateBadge || getDefaultDateBadgeText());
+      document.getElementById('peDateBadgeInput').value = resolvedBadge;
+      document.getElementById('peDateBadge').textContent = resolvedBadge;
+      document.getElementById('peNote').value = (ec && ec.sendNote !== undefined) ? ec.sendNote : (state.sendNote || '');
+      document.getElementById('peSub').value = (ec && ec.subtitle !== undefined) ? ec.subtitle : (state.subtitle || '');
+      document.getElementById('peSign').value = (ec && ec.sign !== undefined) ? ec.sign : (state.sign || '');
+      document.getElementById('peLinkUrl').textContent = shortUrl;
 
-      modalBox.classList.toggle('is-manual-only', showManualOnly);
-      emailSplit.style.display = showManualOnly ? 'none' : 'grid';
-      manualSec.style.display = showManualOnly ? 'block' : 'none';
-
-      if (showManualOnly) {
-        // Warm Champagne-Beige Manual Send Card (ZERO black block!)
-        document.getElementById('peModalKicker').textContent = '✓ 已生成专属祝福话语与短链';
-        document.getElementById('emailPreviewSubject').textContent = '直接复制发给 TA，或点击下方预览 9 页成品';
-        const templates = buildShortBlessingTemplates(state.toLine, shortUrl, state.sendNote);
-        const chipsWrap = document.getElementById('peBeigeChips');
-        chipsWrap.innerHTML = templates.map((t, i) => `<button type="button" class="pe-chip ${i === 0 ? 'active' : ''}" data-t="${t.text.replace(/"/g, '&quot;')}">${t.label}</button>`).join('');
-        document.getElementById('peManualCopyArea').value = templates[0]?.text || `${state.sendNote}\n${shortUrl}`;
-        chipsWrap.querySelectorAll('.pe-chip').forEach(ch => {
-          ch.addEventListener('click', () => {
-            chipsWrap.querySelectorAll('.pe-chip').forEach(x => x.classList.toggle('active', x === ch));
-            document.getElementById('peManualCopyArea').value = ch.dataset.t;
-          });
+      const presets = buildAssistSendNotes(state.toLine);
+      const peAssist = document.getElementById('peAssistChips');
+      peAssist.innerHTML = presets.map(p => `<button type="button" class="pe-chip" data-n="${p.note.replace(/"/g, '&quot;')}">${p.label}</button>`).join('');
+      peAssist.querySelectorAll('.pe-chip').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('peNote').value = b.dataset.n;
+          syncLeftEmailPreviewLive({ syncTextArea: true });
         });
-      } else {
-        // Left Live Preview + Right Live Editor (ZERO black short-link box!)
-        let modalKicker = 'EMAIL PREVIEW · 左侧实时预览 · 右侧修改同步更新';
-        if (afterGenerate) {
-          if (lastGeneratedRes?.emailMode === 'already_scheduled_combo' || lastGeneratedRes?.emailMode === 'already_scheduled_once') {
-            modalKicker = '已预约/发送过 1 次定时邮件';
-          } else if (lastGeneratedRes?.adminBypass && lastGeneratedRes?.emailScheduled) {
-            modalKicker = '✓ 主理人测试已放行发信（不限次）· 右侧修改左侧实时同步';
-          } else {
-            modalKicker = '✓ 已生成并预约零点邮箱（该邮箱+生日+姓名限发 1 次）· 右侧修改左侧实时同步';
+      });
+
+      const templates = buildShortBlessingTemplates(state.toLine, shortUrl, state.sendNote);
+      const chipsWrap = document.getElementById('peBeigeChips');
+      chipsWrap.innerHTML = templates.map((t, i) => `<button type="button" class="pe-chip ${i === 0 ? 'active' : ''}" data-t="${t.text.replace(/"/g, '&quot;')}">${t.label}</button>`).join('');
+      chipsWrap.querySelectorAll('.pe-chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          chipsWrap.querySelectorAll('.pe-chip').forEach(x => x.classList.toggle('active', x === ch));
+          document.getElementById('peManualCopyArea').value = ch.dataset.t;
+          const notePart = ch.dataset.t.split(shortUrl).join('').trim();
+          if (notePart) {
+            document.getElementById('peNote').value = notePart;
+            syncLeftEmailPreviewLive({ syncTextArea: false });
           }
-        }
-        document.getElementById('peModalKicker').textContent = modalKicker;
-        document.getElementById('peBadgeLine').textContent = `BIRTHDAY EDITION · N°${state.age || '24'}`;
-        document.getElementById('peTitle').value = state.title || 'Happy Birthday';
-        document.getElementById('peTo').value = state.toLine || '';
-        document.getElementById('peDateBadge').textContent = state.birthdayDate
-          ? `🎂 阳历生日 · ${state.birthdayDate} 零点准时送达 ✨`
-          : '🎂 专属生日零点惊喜 ✨';
-        document.getElementById('peNote').value = state.sendNote || '';
-        document.getElementById('peSub').value = state.subtitle || '';
-        document.getElementById('peSign').value = state.sign || '';
-        document.getElementById('peLinkUrl').textContent = shortUrl;
-
-        const presets = buildAssistSendNotes(state.toLine);
-        const peAssist = document.getElementById('peAssistChips');
-        peAssist.innerHTML = presets.map(p => `<button type="button" class="pe-chip" data-n="${p.note.replace(/"/g, '&quot;')}">${p.label}</button>`).join('');
-        peAssist.querySelectorAll('.pe-chip').forEach(b => {
-          b.addEventListener('click', () => {
-            document.getElementById('peNote').value = b.dataset.n;
-            syncLeftEmailPreviewLive();
-          });
         });
+      });
 
-        syncLeftEmailPreviewLive();
-        const openBtn = document.getElementById('peOpenShowcaseBtn');
-        const hasRealId = Boolean(lastGeneratedRes?.shortId || getDraftSession()?.shortId);
-        openBtn.style.display = hasRealId ? 'inline-block' : 'none';
-      }
-
+      syncLeftEmailPreviewLive({ syncTextArea: true });
+      const openBtn = document.getElementById('peOpenShowcaseBtn');
+      const hasRealId = Boolean(lastGeneratedRes?.shortId || getDraftSession()?.shortId);
+      openBtn.style.display = hasRealId ? 'inline-block' : 'none';
       emailPreviewModal.classList.add('show');
     }
 
-    document.getElementById('previewEmailBtn').addEventListener('click', () => openEditableSendModal({ afterGenerate: false }));
-    document.getElementById('closeEmailPreviewBtn').addEventListener('click', () => emailPreviewModal.classList.remove('show'));
-    document.getElementById('peManualCloseBtn').addEventListener('click', () => emailPreviewModal.classList.remove('show'));
+    async function ensureShortLinkReadyForCopy() {
+      const existingSid = lastGeneratedRes?.shortId || getDraftSession()?.shortId;
+      if (existingSid) return getCurrentShortUrlForPreview();
+      if (!orderValid) return getCurrentShortUrlForPreview();
+      const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
+      if (!activeBuyerOrderId && !orderParam && !activeAdminPass) {
+        if (isAdminMode) showToast('提示：在左侧填写管理员口令后即可自动生成真实 6 位短链');
+        return getCurrentShortUrlForPreview();
+      }
+      try {
+        await ensurePendingLocalAudioUploaded();
+        state.deliveryMode = 'manual';
+        state.notifyEmail = '';
+        state.plan = activePlan;
+        const res = await sealCardPayload(state, orderParam || 'DIRECT', {
+          adminPass: activeAdminPass,
+          orderId: activeBuyerOrderId,
+          planParam: rawPlanParam,
+          skipEmailSend: true
+        });
+        lastGeneratedRes = res;
+        currentEditCount = Number(res.editCount || 0);
+        currentMaxEdits = Math.max(1, Number(res.maxEdits || currentMaxEdits || 5));
+        syncEditQuotaUI(res.shortId, currentEditCount, currentMaxEdits);
+        if (activeBuyerOrderId) updateTopOrderPill(activeBuyerOrderId, true);
+        flushOrderDraftNow();
+        document.getElementById('peLinkUrl').textContent = res.url;
+        document.getElementById('peOpenShowcaseBtn').style.display = 'inline-block';
+        const curNote = document.getElementById('peNote')?.value.trim() || state.sendNote || '';
+        document.getElementById('peManualCopyArea').value = `${curNote}\n${res.url}`;
+        return res.url;
+      } catch (_) {
+        return getCurrentShortUrlForPreview();
+      }
+    }
 
-    const openPureShowcase = () => {
-      saveDraftState(state);
-      const sid = lastGeneratedRes?.shortId || getDraftSession()?.shortId;
-      if (sid) location.href = `./card.html?created=1&c=${encodeURIComponent(sid)}`;
-    };
-    document.getElementById('peManualOpenShowcaseBtn').addEventListener('click', openPureShowcase);
+    // Instant 0ms modal open: users & admin can ALWAYS preview & edit email card freely before generating!
+    document.getElementById('openManualSendBtn').addEventListener('click', () => {
+      openEditableSendModal({ afterGenerate: false });
+    });
+    document.getElementById('closeEmailPreviewBtn').addEventListener('click', () => emailPreviewModal.classList.remove('show'));
 
     const copySafe = async (txt, msg) => {
       try { await navigator.clipboard.writeText(txt); showToast(msg); }
@@ -1806,47 +2753,114 @@
         area.select(); document.execCommand?.('copy'); showToast(msg);
       }
     };
-    document.getElementById('peCopyAllBtn').addEventListener('click', () => {
-      copySafe(document.getElementById('peManualCopyArea').value.trim(), '✓ 已复制祝福话语与专属短链！');
+    document.getElementById('peManualCopyArea').addEventListener('input', () => {
+      const shortUrl = getCurrentShortUrlForPreview();
+      const noteOnly = String(document.getElementById('peManualCopyArea').value || '').split(shortUrl).join('').trim();
+      if (noteOnly) {
+        document.getElementById('peNote').value = noteOnly;
+        syncLeftEmailPreviewLive({ syncTextArea: false });
+      }
     });
-    document.getElementById('peCopyLinkBtn').addEventListener('click', () => {
-      copySafe(getCurrentShortUrlForPreview(), '✓ 已复制专属短链！');
+    document.getElementById('peCopyAllBtn').addEventListener('click', async () => {
+      await ensureShortLinkReadyForCopy();
+      copySafe(document.getElementById('peManualCopyArea').value.trim(), '✓ 已复制文字话语与专属短链！');
+    });
+    document.getElementById('peCopyLinkBtn').addEventListener('click', async () => {
+      const realUrl = await ensureShortLinkReadyForCopy();
+      copySafe(realUrl, '✓ 已复制专属短链！');
+    });
+    document.getElementById('peCopySubjectBtn').addEventListener('click', () => {
+      const curTo = document.getElementById('peTo')?.value.trim() || state.toLine || '亲爱的你';
+      const subj = `🎂 生日快乐！${curTo}的专属生日惊喜 ✨`;
+      copySafe(subj, '✓ 已复制邮件主题！去邮箱粘贴到主题栏即可');
+    });
+    document.getElementById('peCopyRichCardBtn').addEventListener('click', async () => {
+      const shortUrl = await ensureShortLinkReadyForCopy();
+      const htmlFrag = buildPasteableEmailCardHtml(shortUrl);
+      const plainFallback = document.getElementById('peManualCopyArea').value.trim() || `${document.getElementById('peNote')?.value.trim() || state.sendNote}\n${shortUrl}`;
+      let copied = false;
+      if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'text/html': new Blob([htmlFrag], { type: 'text/html' }),
+              'text/plain': new Blob([plainFallback], { type: 'text/plain' })
+            })
+          ]);
+          copied = true;
+        } catch (_) {}
+      }
+      if (!copied) {
+        try {
+          const holder = document.createElement('div');
+          holder.contentEditable = 'true';
+          holder.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0.01;pointer-events:none;';
+          holder.innerHTML = htmlFrag;
+          document.body.appendChild(holder);
+          const range = document.createRange();
+          range.selectNodeContents(holder);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          copied = document.execCommand('copy');
+          sel.removeAllRanges();
+          holder.remove();
+        } catch (_) {}
+      }
+      if (copied) {
+        showToast('✓ 已复制高定邮件卡片！打开 QQ/163 邮箱正文按 Ctrl+V 粘贴即可');
+      } else {
+        copySafe(plainFallback, '当前浏览器不支持富文本复制，已改为复制文字话语 + 短链');
+      }
     });
 
+    // Standalone Send-Card Save: saves ONLY independent emailCard paste info — ZERO coupling to 9-page birthday scroll & ZERO edit quota used!
     document.getElementById('peSaveEditsBtn').addEventListener('click', async () => {
-      state.title = document.getElementById('peTitle').value.trim() || 'Happy Birthday';
-      state.toLine = document.getElementById('peTo').value.trim() || '致 亲爱的你';
-      state.sendNote = document.getElementById('peNote').value.trim();
-      state.subtitle = document.getElementById('peSub').value.trim();
-      state.sign = document.getElementById('peSign').value.trim();
-
-      document.getElementById('inTitle').value = state.title;
-      document.getElementById('inTo').value = state.toLine;
-      document.getElementById('inSendNote').value = state.sendNote;
-      document.getElementById('inSubtitle').value = state.subtitle;
-      document.getElementById('inSign').value = state.sign;
-      saveDraftState(state);
-      pushPreview(true);
+      state.emailCard = {
+        title: document.getElementById('peTitle').value.trim() || 'Happy Birthday',
+        toLine: document.getElementById('peTo').value.trim() || '致 亲爱的你',
+        dateBadge: document.getElementById('peDateBadgeInput').value.trim() || getDefaultDateBadgeText(),
+        sendNote: document.getElementById('peNote').value.trim(),
+        subtitle: document.getElementById('peSub').value.trim(),
+        sign: document.getElementById('peSign').value.trim()
+      };
+      flushOrderDraftNow();
 
       const sid = lastGeneratedRes?.shortId || getDraftSession()?.shortId;
       if (sid && orderValid) {
         const btn = document.getElementById('peSaveEditsBtn');
-        btn.disabled = true; btn.textContent = '正在同步至原短链…';
+        btn.disabled = true; btn.textContent = '正在保存发送卡片…';
         try {
           const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
-          lastGeneratedRes = await sealCardPayload(state, orderParam || 'DIRECT', { adminPass: activeAdminPass });
+          lastGeneratedRes = await sealCardPayload(state, orderParam || 'DIRECT', {
+            adminPass: activeAdminPass,
+            orderId: activeBuyerOrderId,
+            skipEmailSend: true,
+            sendMetaOnly: true
+          });
+          currentEditCount = Number(lastGeneratedRes.editCount ?? currentEditCount);
+          syncEditQuotaUI(lastGeneratedRes.shortId, currentEditCount, currentMaxEdits);
+          flushOrderDraftNow();
           document.getElementById('peLinkUrl').textContent = lastGeneratedRes.url;
-          showToast(`✓ 已保存修改并同步至原短链 (?c=${lastGeneratedRes.shortId})`);
-        } catch (_) {
-          showToast('已保存到表单，点击「立即生成」即可同步云端');
+          showToast('✓ 已保存发送信息修改（独立保存，不占次数）');
+        } catch (err) {
+          if (err?.orderExpired || err?.revoked || err?.needOrder) {
+            clearActiveOrderId();
+            activeBuyerOrderId = '';
+            emailPreviewModal.classList.remove('show');
+            openOrderLoginModal(false, err.message || '该订单号已失效');
+          } else {
+            showToast('✓ 已保存发送信息到本地');
+          }
         }
-        btn.disabled = false; btn.textContent = '💾 保存预览中的修改';
+        btn.disabled = false; btn.textContent = '💾 保存发送信息修改（不占次数）';
       } else {
-        showToast('✓ 已保存预览修改到当前表单！');
+        showToast('✓ 已保存发送信息到本地（不占次数）');
       }
     });
 
     document.getElementById('peOpenShowcaseBtn').addEventListener('click', () => {
+      stopMelody();
       saveDraftState(state);
       const sid = lastGeneratedRes?.shortId || getDraftSession()?.shortId;
       if (sid) {
@@ -1854,28 +2868,42 @@
       }
     });
 
-    document.getElementById('sendTestEmailBtn').addEventListener('click', async () => {
-      const em = document.getElementById('inEmail').value.trim();
-      if (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
-        showToast('请先输入一个有效的接收邮箱（如 QQ 邮箱）');
+    function syncEditQuotaUI(shortId, editCount = 0, maxEdits = currentMaxEdits) {
+      const maxE = Math.max(1, Number(maxEdits || 5));
+      currentMaxEdits = maxE;
+      const sealBtnEl = document.getElementById('sealBtn');
+      const noteEl = document.getElementById('codeQuotaNote');
+      if (!shortId) {
+        sealBtnEl.disabled = false;
+        sealBtnEl.textContent = '✦ 立即生成专属生日长卷';
+        noteEl.style.display = 'none';
         return;
       }
-      const btn = document.getElementById('sendTestEmailBtn');
-      const hint = document.getElementById('emailTestHint');
-      btn.disabled = true;
-      btn.textContent = '正在发送测试邮件…';
-      const sampleUrl = getCurrentShortUrlForPreview();
-      const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
-      const res = await sendTestBirthdayEmail({ email: em, payload: state, cardUrl: sampleUrl, adminFlag: isAdminMode, adminPass: activeAdminPass });
-      btn.disabled = false;
-      btn.textContent = '✉ 主理人测试发信';
-      hint.textContent = res.message || (res.ok ? `已发送至 ${em}` : '发送未成功');
-      hint.style.color = res.ok ? '#1E4435' : '#A53B46';
-      showToast(res.ok ? `测试邮件已发至 ${em}！` : (res.message || '请先配置 EdgeOne 邮件密钥'));
-    });
+      const rem = Math.max(0, maxE - Number(editCount || 0));
+      noteEl.style.display = 'block';
+      if (rem <= 0) {
+        sealBtnEl.disabled = true;
+        sealBtnEl.textContent = `🔒 已达 ${maxE} 次修改上限（成品链接永久可看）`;
+        noteEl.style.color = '#A53B46';
+        noteEl.textContent = `已达 ${maxE} 次修改上限，作品已定稿 · 成品短链 (?c=${shortId}) 永久有效`;
+      } else {
+        sealBtnEl.disabled = false;
+        sealBtnEl.textContent = `✦ 保存修改并同步至原专属短链（还可改 ${rem} 次）`;
+        noteEl.style.color = 'var(--muted)';
+        noteEl.textContent = `已绑定固定短链 (?c=${shortId}) · 还可保存修改 ${rem} / ${maxE} 次，成品链接永久可看`;
+      }
+    }
 
-    function hydrateFormFromState(loadedState, shortId, emailLocked = false) {
-      Object.assign(state, loadedState);
+    function hydrateFormFromState(loadedState, shortId, emailLocked = false, editCount = 0, maxEdits = 5) {
+      const prevAutoSave = draftAutoSaveReady;
+      draftAutoSaveReady = false;
+      pendingLocalMusicFile = null;
+      Object.assign(state, loadedState, { localMusicUrl: '' });
+      syncBirthdayDateMin();
+      const bjToday = getBeijingTodayStr();
+      if (!shortId && state.birthdayDate && state.birthdayDate < bjToday) {
+        state.birthdayDate = bjToday;
+      }
       document.getElementById('inDate').value = state.birthdayDate || defaultBday;
       const resolvedZ = state.zodiacKey || getZodiacFromDate(state.birthDate || state.birthdayDate || defaultBday).key;
       state.zodiacKey = resolvedZ;
@@ -1892,111 +2920,276 @@
       document.getElementById('inVoucher').value = state.voucherText || '';
       document.getElementById('inCandleMode').value = state.candleMode || 'number';
       document.getElementById('inMelody').value = (state.melody === 'custom') ? 'custom' : 'birthday';
-      document.getElementById('inDeliveryMode').value = state.deliveryMode || 'manual';
-      document.getElementById('emailFieldWrap').style.display = state.deliveryMode === 'midnight_email' ? 'flex' : 'none';
-      if (state.notifyEmail) document.getElementById('inEmail').value = state.notifyEmail;
-      if (emailLocked) {
-        document.getElementById('inEmail').disabled = true;
-        document.getElementById('inDeliveryMode').disabled = true;
-        const hintEl = document.getElementById('emailTestHint');
-        hintEl.textContent = '本订单定时邮件已设定（每单限发 1 次）；7 天内仍可自由修改文字、照片、语音与蛋糕内容，原短链实时同步。';
-        hintEl.style.color = '#1E4435';
-      }
+      customMusicPanel.classList.toggle('show', state.melody === 'custom');
+      syncCustomMusicLabelUI();
+      state.deliveryMode = 'manual';
+      state.notifyEmail = '';
+      applyStudioTheme(state.cardTheme);
       renderAssistNoteChips();
       renderThemeSwatches();
       renderTitleStyles();
       renderPhotoEditors();
       syncVoiceEditorUI();
       selectCake(state.cakeId);
+      currentEditCount = Math.max(0, Number(editCount || 0));
+      currentMaxEdits = Math.max(1, Number(maxEdits || 5));
       if (shortId) {
-        document.getElementById('sealBtn').textContent = '✦ 保存修改并同步至原专属短链（链接不变）';
-        const noteEl = document.getElementById('codeQuotaNote');
-        noteEl.style.display = 'block';
-        noteEl.textContent = `当前作品已绑定固定短链 (?c=${shortId}) · 修改后原链接同步刷新、不产生重复链接`;
-        if (!orderParam) document.getElementById('newDraftRow').style.display = 'block';
+        lastGeneratedRes = { ...(lastGeneratedRes || {}), shortId, emailLocked, editCount: currentEditCount, maxEdits: currentMaxEdits };
+        syncEditQuotaUI(shortId, currentEditCount, currentMaxEdits);
+        if (isAdminMode) document.getElementById('newDraftRow').style.display = 'block';
+      } else {
+        syncEditQuotaUI('', 0, currentMaxEdits);
       }
+      draftAutoSaveReady = prevAutoSave;
     }
 
     const orderParam = new URLSearchParams(location.search).get('order');
     const orderPillEl = document.getElementById('orderStatusPill');
+    const switchOrderBtn = document.getElementById('switchOrderBtn');
+    const orderLoginMask = document.getElementById('orderLoginMask');
+    const orderLoginInput = document.getElementById('orderLoginInput');
+    const orderLoginBtn = document.getElementById('orderLoginBtn');
+    const orderLoginErr = document.getElementById('orderLoginErr');
+    const orderLoginCancelBtn = document.getElementById('orderLoginCancelBtn');
     let orderValid = true;
-    if (orderParam) {
+    let activeBuyerOrderId = '';
+
+    function revealWorkspaceCleanly() {
+      document.documentElement.classList.remove('need-order-gate', 'checking-order');
+      orderLoginMask.classList.remove('show');
+    }
+
+    function updateTopOrderPill(orderId, exists = false) {
+      if (!orderId) {
+        orderPillEl.style.display = 'none';
+        switchOrderBtn.style.display = 'none';
+        return;
+      }
+      const tail = orderId.length > 6 ? `…${orderId.slice(-6)}` : orderId;
+      const planTag = activePlan === 'photo' ? '照片版' : '语音版';
+      orderPillEl.style.display = 'inline-flex';
+      switchOrderBtn.style.display = 'inline-block';
+      orderPillEl.textContent = exists ? `${planTag} · 订单 ${tail} · 已绑定短链` : `${planTag} · 订单 ${tail}`;
+    }
+
+    function resetWorkspaceForNewOrder({ resetToDefault = false } = {}) {
+      clearDraftSession();
+      lastGeneratedRes = null;
+      pendingLocalMusicFile = null;
+      currentEditCount = 0;
+      syncEditQuotaUI('', 0);
+      document.getElementById('newDraftRow').style.display = 'none';
+      if (resetToDefault) {
+        userPickedZodiac = false;
+        hydrateFormFromState(JSON.parse(JSON.stringify(DEFAULT_STATE_SNAPSHOT)), '', false, 0);
+      }
+    }
+
+    function openOrderLoginModal(allowCancel = false, presetErr = '') {
+      orderLoginErr.textContent = presetErr || '';
+      orderLoginInput.value = '';
+      orderLoginCancelBtn.style.display = allowCancel ? 'inline-block' : 'none';
+      if (!allowCancel) {
+        document.documentElement.classList.remove('checking-order');
+        document.documentElement.classList.add('need-order-gate');
+      }
+      orderLoginMask.classList.add('show');
+      setTimeout(() => orderLoginInput.focus(), 80);
+    }
+
+    async function handleOrderLoginSubmit(rawInput, { silent = false } = {}) {
+      orderLoginErr.textContent = '';
+      orderLoginBtn.disabled = true;
+      orderLoginBtn.textContent = '正在校验…';
+      const res = await loginBuyerOrder(rawInput, rawPlanParam);
+      orderLoginBtn.disabled = false;
+      orderLoginBtn.textContent = '立即进入';
+
+      if (!res.ok) {
+        if (silent) {
+          clearActiveOrderId();
+          openOrderLoginModal(false, res.orderExpired ? (res.reason || '该订单号已失效') : '');
+        } else {
+          orderLoginErr.textContent = res.reason || '输入错误';
+        }
+        return false;
+      }
+
+      activeBuyerOrderId = res.orderId;
+      orderValid = true;
+      applyPlanUI(res.plan || initialUrlPlan);
+      revealWorkspaceCleanly();
+      updateTopOrderPill(res.orderId, res.exists);
+
+      let localDraft = loadOrderLocalDraft(res.orderId);
+      // If admin reactivated this order as fresh after localDraft was saved, purge stale local draft & local audio cleanly!
+      if (!res.exists && res.resetAt > 0 && localDraft && Number(localDraft._savedAt || 0) < res.resetAt) {
+        clearOrderLocalDraft(res.orderId);
+        await clearLocalOrderAudio(res.orderId);
+        localDraft = null;
+      }
+      if (res.exists && res.state) {
+        let merged = res.state;
+        if (localDraft && Number(localDraft._savedAt || 0) > Number(res.updatedAt || 0) + 1500) {
+          merged = {
+            ...res.state,
+            ...localDraft,
+            customMusicUrl: (localDraft.melody === 'custom' && localDraft.customMusicUrl)
+              ? localDraft.customMusicUrl
+              : (localDraft.melody === 'custom' ? (res.state.customMusicUrl || '') : (localDraft.customMusicUrl || '')),
+            customMusicName: (localDraft.melody === 'custom' && localDraft.customMusicName)
+              ? localDraft.customMusicName
+              : (localDraft.melody === 'custom' ? (res.state.customMusicName || '') : ''),
+            voiceAudio: localDraft.voiceAudio || res.state.voiceAudio || ''
+          };
+        }
+        hydrateFormFromState(merged, res.shortId, res.emailLocked, Number(res.editCount || 0), Number(res.maxEdits || 5));
+        applyPlanUI(res.plan || initialUrlPlan);
+        await restoreLocalAudioFromDevice(res.orderId);
+        draftAutoSaveReady = true;
+        if (!silent) showToast('已自动载入该订单的作品，修改后原链接实时同步');
+      } else if (localDraft) {
+        resetWorkspaceForNewOrder({ resetToDefault: false });
+        hydrateFormFromState(localDraft, '', false, 0, Number(res.maxEdits || 5));
+        applyPlanUI(res.plan || initialUrlPlan);
+        await restoreLocalAudioFromDevice(res.orderId);
+        draftAutoSaveReady = true;
+        if (!silent) showToast('已恢复该订单上次在本设备编辑的进度与音乐');
+      } else {
+        resetWorkspaceForNewOrder({ resetToDefault: true });
+        applyPlanUI(res.plan || initialUrlPlan);
+        draftAutoSaveReady = true;
+        if (!silent) showToast('登录成功，开始定制您的专属生日长卷');
+      }
+      return true;
+    }
+
+    orderLoginBtn.addEventListener('click', () => handleOrderLoginSubmit(orderLoginInput.value));
+    orderLoginInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleOrderLoginSubmit(orderLoginInput.value); });
+    orderLoginCancelBtn.addEventListener('click', () => revealWorkspaceCleanly());
+    switchOrderBtn.addEventListener('click', () => openOrderLoginModal(Boolean(activeBuyerOrderId)));
+
+    if (isAdminMode) {
+      revealWorkspaceCleanly();
+      const prevDraft = loadOrderLocalDraft('ADMIN') || loadDraftState();
+      const prevSess = getDraftSession();
+      if (prevDraft) {
+        hydrateFormFromState(prevDraft, prevSess?.shortId || '', Boolean(prevSess?.emailLocked), Number(prevSess?.editCount || 0));
+        restoreLocalAudioFromDevice('ADMIN');
+      }
+      draftAutoSaveReady = true;
+    } else if (orderParam) {
+      revealWorkspaceCleanly();
       const check = verifyOrderToken(orderParam);
       orderPillEl.style.display = 'inline-flex';
       if (check.ok) {
-        orderPillEl.textContent = `7天免费修改中 · 剩 ${check.daysLeft} 天`;
+        orderPillEl.textContent = '已绑定专属订单';
         loadOrderDraft(orderParam).then((draft) => {
-          if (!draft?.state) return;
-          hydrateFormFromState(draft.state, draft.shortId, draft.emailLocked);
-          showToast('已载入您上次的作品，修改后原链接自动同步！');
+          const localOrd = loadOrderLocalDraft(orderParam);
+          if (draft?.state) {
+            hydrateFormFromState(draft.state, draft.shortId, draft.emailLocked);
+            showToast('已载入您上次的作品，修改后原链接自动同步！');
+          } else if (localOrd) {
+            hydrateFormFromState(localOrd, '', false);
+          }
+          draftAutoSaveReady = true;
         });
       } else {
         orderValid = false;
-        orderPillEl.textContent = '7天修改期已满';
-        showToast(check.reason || '该订单 7 天免费修改期已届满（成品链接永久有效）');
+        orderPillEl.textContent = '订单已失效';
+        draftAutoSaveReady = true;
       }
     } else {
-      const prevDraft = loadDraftState();
-      const prevSess = getDraftSession();
-      if (prevDraft && prevSess?.shortId) {
-        hydrateFormFromState(prevDraft, prevSess.shortId, false);
+      const savedOrder = getSavedOrderId();
+      if (savedOrder) {
+        handleOrderLoginSubmit(savedOrder, { silent: true });
+      } else {
+        openOrderLoginModal(false);
       }
     }
 
     document.getElementById('resetNewDraftBtn').addEventListener('click', () => {
-      clearDraftSession();
-      lastGeneratedRes = null;
-      document.getElementById('sealBtn').textContent = '✦ 立即生成专属生日长卷';
-      document.getElementById('codeQuotaNote').style.display = 'none';
-      document.getElementById('newDraftRow').style.display = 'none';
+      const dk = getActiveDraftKey();
+      clearOrderLocalDraft(dk);
+      clearLocalOrderAudio(dk);
+      resetWorkspaceForNewOrder({ resetToDefault: true });
       showToast('已开启全新作品会话，下次点击生成将创建新短链');
     });
 
     document.getElementById('sealBtn').addEventListener('click', async () => {
+      if (!isAdminMode && !orderParam && !activeBuyerOrderId) {
+        openOrderLoginModal(false, '请先输入您的小红书订单号');
+        return;
+      }
       if (!orderValid) {
-        showToast('该订单的 7 天免费修改期已届满（已生成的贺卡链接永久有效）');
+        showToast('订单未通过验证，请重新输入订单号');
         return;
       }
-      if (state.deliveryMode === 'midnight_email' && !state.notifyEmail.trim()) {
-        showToast('请先填写寿星接收邮箱，或改选「手动发送」');
+      const existingSidForCap = lastGeneratedRes?.shortId || getDraftSession()?.shortId;
+      if (existingSidForCap && currentEditCount >= currentMaxEdits) {
+        syncEditQuotaUI(existingSidForCap, currentEditCount, currentMaxEdits);
+        showToast(`已达 ${currentMaxEdits} 次修改上限，内容已定稿（成品链接永久可看）`);
         return;
       }
+      state.deliveryMode = 'manual';
+      state.notifyEmail = '';
       const btn = document.getElementById('sealBtn');
       const prevText = btn.textContent;
       btn.disabled = true;
       btn.textContent = '正在封存并同步专属短链…';
       try {
-        const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
-        if (activeAdminPass) saveAdminPass(activeAdminPass);
-        const res = await sealCardPayload(state, orderParam || 'DIRECT', { adminPass: activeAdminPass });
-        lastGeneratedRes = res;
-        btn.disabled = false;
-        btn.textContent = '✦ 保存修改并同步至原专属短链（链接不变）';
-        const noteEl = document.getElementById('codeQuotaNote');
-        noteEl.style.display = 'block';
-        noteEl.textContent = `已绑定固定短链 (?c=${res.shortId}) · 返回微调再保存依然更新此链接，绝不重复生成`;
-        if (!orderParam) document.getElementById('newDraftRow').style.display = 'block';
-        const hintEl = document.getElementById('emailTestHint');
-        if (res.adminBypass && state.deliveryMode === 'midnight_email') {
-          document.getElementById('inEmail').disabled = false;
-          document.getElementById('inDeliveryMode').disabled = false;
-          hintEl.textContent = '✓ 主理人测试模式：本次定时/即时发信已放行，可继续多次测试（不占用普通用户 1 次额度）';
-          hintEl.style.color = '#1E4435';
-        } else if (res.emailMode === 'already_scheduled_combo' || res.emailMode === 'already_scheduled_once') {
-          hintEl.textContent = '已预约/发送过 1 次定时邮件';
-          hintEl.style.color = '#A53B46';
-          showToast('已预约/发送过 1 次定时邮件');
-        } else if (res.emailLocked) {
-          document.getElementById('inEmail').disabled = true;
-          document.getElementById('inDeliveryMode').disabled = true;
-          hintEl.textContent = '该「收件人邮箱 + 生日日期 + 寿星姓名」已锁定 1 次零点定时发信；7 天内仍可自由修改长卷内容并实时同步。';
-          hintEl.style.color = '#1E4435';
-        }
-        openEditableSendModal({ afterGenerate: true });
-      } catch (_) {
+        await ensurePendingLocalAudioUploaded();
+      } catch (audErr) {
         btn.disabled = false;
         btn.textContent = prevText;
-        showToast('生成失败，请检查照片体积后重试');
+        showToast(audErr?.message || '音频同步失败，请上传 1MB 以内 MP3 / M4A 音频');
+        return;
+      }
+      try {
+        const activeAdminPass = isAdminMode ? (document.getElementById('adminPassInput')?.value.trim() || getSavedAdminPass()) : '';
+        if (activeAdminPass) saveAdminPass(activeAdminPass);
+        state.plan = activePlan;
+        const res = await sealCardPayload(state, orderParam || 'DIRECT', {
+          adminPass: activeAdminPass,
+          orderId: activeBuyerOrderId,
+          planParam: rawPlanParam,
+          skipEmailSend: true
+        });
+        lastGeneratedRes = res;
+        currentEditCount = Number(res.editCount || 0);
+        currentMaxEdits = Math.max(1, Number(res.maxEdits || currentMaxEdits || 5));
+        syncEditQuotaUI(res.shortId, currentEditCount, currentMaxEdits);
+        if (activeBuyerOrderId) updateTopOrderPill(activeBuyerOrderId, true);
+        flushOrderDraftNow();
+        if (isAdminMode) document.getElementById('newDraftRow').style.display = 'block';
+        showToast(res.updatedInPlace ? `✓ 修改已同步至原短链 (?c=${res.shortId})` : `✓ 已生成专属短链 (?c=${res.shortId})`);
+        openEditableSendModal({ afterGenerate: true, forceMode: 'manual' });
+      } catch (err) {
+        if (err?.editLimitReached) {
+          currentMaxEdits = Math.max(1, Number(err.maxEdits || currentMaxEdits || 5));
+          currentEditCount = currentMaxEdits;
+          syncEditQuotaUI(err.shortId || lastGeneratedRes?.shortId || getDraftSession()?.shortId || '', currentEditCount, currentMaxEdits);
+          showToast(err.message || `已达 ${currentMaxEdits} 次修改上限，内容已定稿（成品链接永久可看）`);
+        } else if (err?.expired) {
+          orderValid = false;
+          btn.disabled = true;
+          btn.textContent = '🔒 该订单已失效';
+          const noteEl = document.getElementById('codeQuotaNote');
+          noteEl.style.display = 'block';
+          noteEl.style.color = '#A53B46';
+          noteEl.textContent = err.message || '订单状态异常，请联系客服';
+          showToast(err.message || '订单状态异常，请联系客服');
+        } else if (err?.revoked || err?.needOrder) {
+          btn.disabled = false;
+          btn.textContent = prevText;
+          clearActiveOrderId();
+          activeBuyerOrderId = '';
+          openOrderLoginModal(false, err.message || '请重新输入有效的订单号');
+        } else {
+          btn.disabled = false;
+          btn.textContent = prevText;
+          showToast(err?.message || '生成失败，请检查照片体积后重试');
+        }
       }
     });
 

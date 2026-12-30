@@ -122,8 +122,8 @@ function buildBirthdayEmailHtml({ toLine, title, subtitle, sendNote, sign, birth
               </p>
               <table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:0 auto 22px;">
                 <tr>
-                  <td align="center" bgcolor="#1F1A16" style="border-radius:999px;border:1px solid #C8A15A;">
-                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 32px;font-size:14px;font-weight:600;letter-spacing:1.8px;color:#F6E5BE;text-decoration:none;">
+                  <td align="center" bgcolor="#F3E8D5" style="border-radius:999px;border:1px solid #CFAF78;background-color:#F3E8D5;">
+                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 32px;font-size:14px;font-weight:600;letter-spacing:1.8px;color:#5B4220;text-decoration:none;">
                       🎂 在浏览器中开启生日惊喜 ✨
                     </a>
                   </td>
@@ -183,11 +183,11 @@ export async function onRequestOptions() {
 export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
-    const { email, payload, cardUrl, isTest = true, adminFlag = false, adminPass = '' } = body || {};
+    const { email, payload, cardUrl, isTest = true, adminPass = '' } = body || {};
     const expectedAdminPass = cleanEnv(context.env?.ADMIN_PASS) || 'fxyadmin';
     const passOk = Boolean(adminPass && String(adminPass).trim() === expectedAdminPass);
-    if (!adminFlag && !passOk) {
-      return jsonResp({ ok: false, reason: 'ADMIN_ONLY', message: '测试发信仅限主理人后台 (?admin=1) 使用' }, 403);
+    if (!passOk) {
+      return jsonResp({ ok: false, reason: 'ADMIN_ONLY', message: '请先在左侧主理人后台输入管理员口令后再测试发信' }, 403);
     }
     const to = String(email || '').trim();
     if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
@@ -237,8 +237,8 @@ export async function onRequestGet(context) {
       });
     }
 
-    const secret = cleanEnv(context.env?.CRON_SECRET);
-    if (secret && url.searchParams.get('key') !== secret) {
+    const secret = cleanEnv(context.env?.CRON_SECRET) || cleanEnv(context.env?.ADMIN_PASS) || 'fxyadmin';
+    if (url.searchParams.get('key') !== secret) {
       return jsonResp({ ok: false, reason: 'UNAUTHORIZED' }, 403);
     }
     if (!store) return jsonResp({ ok: false, reason: 'STORAGE_NOT_CONFIGURED' }, 200);
@@ -253,25 +253,64 @@ export async function onRequestGet(context) {
     const remaining = [];
     for (const job of jobs) {
       if (!job || job.sent) continue;
+      // Skip if admin revoked this card
+      if (job.shortId) {
+        const isRev = await store.get(`card_revoked:${job.shortId}`);
+        if (isRev) continue;
+      }
+      // Pull LATEST card payload so edits made before birthday midnight are always reflected in the sent email!
+      let latest = null;
+      if (job.shortId) {
+        try {
+          const rawC = await store.get(`card:${job.shortId}`);
+          if (rawC) latest = JSON.parse(rawC);
+        } catch {}
+      }
+      const finalEmail = String(latest?.em || job.email || '').trim();
+      if (!finalEmail) continue;
+      const finalTo = latest?.to || job.toLine || '';
+      const finalTitle = latest?.t || job.title || 'Happy Birthday';
+      const finalSub = latest?.sb || job.subtitle || '';
+      const finalNote = latest?.sn || job.sendNote || '';
+      const finalSign = latest?.s || job.sign || '';
+      const finalAge = latest?.age || job.age || '24';
+      const finalDate = latest?.dt || job.birthdayDate || today;
+
       const html = buildBirthdayEmailHtml({
-        toLine: job.toLine,
-        title: job.title,
-        subtitle: job.subtitle,
-        sendNote: job.sendNote,
-        sign: job.sign,
-        birthdayDate: job.birthdayDate,
-        age: job.age,
+        toLine: finalTo,
+        title: finalTitle,
+        subtitle: finalSub,
+        sendNote: finalNote,
+        sign: finalSign,
+        birthdayDate: finalDate,
+        age: finalAge,
         cardUrl: job.cardUrl,
         isTest: false
       });
       const res = await sendResendEmail(context.env, {
-        to: job.email,
-        subject: `🎂 生日快乐！${job.toLine || ''}的专属零点惊喜已送达 ✨`,
+        to: finalEmail,
+        subject: `🎂 生日快乐！${finalTo}的专属零点惊喜已送达 ✨`,
         html
       });
       if (res.ok) {
         sent += 1;
-        await store.put(`mailsent:${job.shortId}`, JSON.stringify({ to: job.email, at: Date.now(), mode: 'cron' }));
+        const sentAt = Date.now();
+        const expireAt = sentAt + 24 * 3600 * 1000;
+        const metaStr = JSON.stringify({ orderId: job.orderId || '', to: finalEmail, dt: finalDate, at: sentAt, expireAt, mode: 'cron' });
+        await store.put(`mailsent:${job.shortId}`, metaStr);
+        if (job.orderId) {
+          await store.put(`mailsent_order:${job.orderId}`, metaStr);
+          try {
+            const rawO = await store.get(`xhs_order:${job.orderId}`);
+            if (rawO) {
+              const om = JSON.parse(rawO);
+              om.emailSent = true;
+              om.emailSentAt = sentAt;
+              om.emailExpireAt = expireAt;
+              await store.put(`xhs_order:${job.orderId}`, JSON.stringify(om));
+            }
+          } catch {}
+        }
       } else {
         remaining.push(job);
       }

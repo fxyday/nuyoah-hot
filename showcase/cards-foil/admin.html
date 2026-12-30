@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '141';
+      var VER = '181';
       window.__APP_VER__ = VER;
       if (location.protocol === 'file:') return;
       fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -220,19 +220,19 @@
     <!-- KPI Cards -->
     <section class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-lbl"><span>生成链接人数</span><span>🔗</span></div>
+        <div class="kpi-lbl"><span>生成链接订单</span><span>🔗</span></div>
         <div class="kpi-val nums" id="kpiCards">0</div>
         <div class="kpi-sub" id="kpiEditsSub">区间内返回微调 0 次</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-lbl"><span>零点自动发邮箱</span><span>✉</span></div>
+      <div class="kpi-card" style="display:none;">
+        <div class="kpi-lbl"><span>历史零点发信</span><span>✉</span></div>
         <div class="kpi-val nums" id="kpiEmails">0</div>
         <div class="kpi-sub" id="kpiEmailPct">占总生成 0%</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-lbl"><span>手动发送链接</span><span>💬</span></div>
+        <div class="kpi-lbl"><span>手动卡片发送</span><span>💬</span></div>
         <div class="kpi-val nums" id="kpiManual">0</div>
-        <div class="kpi-sub">复制话术与短链发送</div>
+        <div class="kpi-sub">文字话术与高定邮件卡片</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-lbl"><span>用户反馈与建议</span><span>📝</span></div>
@@ -246,14 +246,52 @@
       </div>
     </section>
 
+    <!-- Cloud Storage & Cost Monitor Panel (COS / R2 + Upstash) -->
+    <section class="panel" id="costMonitorPanel" style="margin-bottom:18px;">
+      <div class="panel-head" style="margin-bottom:12px;">
+        <div>
+          <div class="panel-title">☁️ 云端存储占用与花销实时监测</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;" id="costMonitorSubtitle">正在统计累计使用人数、COS 占用空间与预估费用…</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="https://console.cloud.tencent.com/cos" target="_blank" rel="noopener noreferrer" class="btn-soft" style="padding:5px 11px;font-size:11px;text-decoration:none;">查看 COS 真实用量 ↗</a>
+          <a href="https://console.cloud.tencent.com/expense" target="_blank" rel="noopener noreferrer" class="btn-soft" style="padding:5px 11px;font-size:11px;text-decoration:none;">腾讯云费用中心 / 充值 ↗</a>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px;">
+        <div style="padding:12px 14px;border-radius:12px;background:#FAF6EE;border:1px solid var(--line);">
+          <div style="font-size:11px;color:var(--muted);">累计作品人数 / 订单数</div>
+          <div class="nums" id="cmUsersVal" style="font-size:21px;font-weight:700;color:var(--ink);margin:4px 0 2px;">0 单</div>
+          <div id="cmMediaBreakdown" style="font-size:11px;color:var(--muted);">自传歌 0 首 · 语音 0 段 · 照片 0 张</div>
+        </div>
+        <div style="padding:12px 14px;border-radius:12px;background:#FAF6EE;border:1px solid var(--line);">
+          <div style="font-size:11px;color:var(--muted);">COS 媒体占用空间（照片+语音+歌）</div>
+          <div class="nums" id="cmCosSizeVal" style="font-size:21px;font-weight:700;color:#1E6B4B;margin:4px 0 2px;">0.00 MB</div>
+          <div style="height:6px;border-radius:99px;background:#E9E0D1;overflow:hidden;margin:5px 0 4px;">
+            <div id="cmCosBar" style="height:100%;width:1%;background:linear-gradient(90deg,#1E6B4B,#A98046);border-radius:99px;transition:width .4s;"></div>
+          </div>
+          <div id="cmCosSub" style="font-size:11px;color:var(--muted);">占 50GB 新客包 0.00% · 文本库 0.00MB / 256MB</div>
+        </div>
+        <div style="padding:12px 14px;border-radius:12px;background:#FAF6EE;border:1px solid var(--line);">
+          <div style="font-size:11px;color:var(--muted);">预估每月 / 每年 COS 花销</div>
+          <div class="nums" id="cmMonthlyCostVal" style="font-size:21px;font-weight:700;color:var(--ink);margin:4px 0 2px;">¥0.00 / 月</div>
+          <div id="cmYearlyCostSub" style="font-size:11px;color:var(--muted);">存 1 年约 ¥0.00（新客 50GB 包内存储免费）</div>
+        </div>
+        <div style="padding:12px 14px;border-radius:12px;background:#FAF6EE;border:1px solid var(--line);">
+          <div style="font-size:11px;color:var(--muted);">按当前体量存 50 年总存储费</div>
+          <div class="nums" id="cm50YearVal" style="font-size:21px;font-weight:700;color:#9A6520;margin:4px 0 2px;">¥0.00</div>
+          <div id="cmTopupAdvice" style="font-size:11px;color:var(--muted);">建议腾讯云余额保持 ≥ ¥20（够跑数月～数年）</div>
+        </div>
+      </div>
+    </section>
+
     <!-- Visual Charts -->
     <section class="charts-grid">
       <div class="panel">
         <div class="panel-head">
-          <div class="panel-title">按日期趋势图（生成链接人数 vs 自动发邮箱人数）</div>
+          <div class="panel-title">按日期趋势图（生成订单 vs 返回微调次数）</div>
           <div class="legend">
             <span><i class="leg-dot" style="background:#171412;"></i>生成链接</span>
-            <span><i class="leg-dot" style="background:#C29248;"></i>发邮箱人数</span>
             <span><i class="leg-dot" style="background:#7A9A8B;"></i>返回微调</span>
           </div>
         </div>
@@ -315,26 +353,110 @@
       </div>
     </section>
 
-    <!-- Zero-Permission Per-Device Short-Link Tracker -->
+    <!-- Xiaohongshu Order Management, 7-Day Status, 1-Click Fake-Order Revocation & Optional Whitelist -->
     <section class="panel">
       <div class="panel-head">
         <div>
-          <div class="panel-title">单设备 / 单用户生成与修改短链追踪（免授权自动记录）</div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">无需用户开启任何系统权限，自动按设备归集每台设备生成和修改过的所有 6 位短链。</div>
+          <div class="panel-title">小红书订单号管理（一单 · 一短链 · 默认可改 5 次）</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">实时查看每个订单号的生成日期、修改次数、绑定短链与内容；<span id="storageMonitorBadge" style="color:var(--gold);font-weight:700;">正在统计数据库容量…</span></div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input type="text" id="devSearch" placeholder="搜索设备号或短链码..." style="padding:6px 11px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;" />
-          <span id="devCountBadge" class="nums" style="font-size:11.5px;color:var(--gold);font-weight:700;">0 台设备</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="orderSearch" placeholder="搜索订单号 / 短链 / 称呼..." style="padding:6px 11px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;" />
+          <button type="button" class="btn-soft" id="whitelistToggleBtn" style="padding:5px 11px;font-size:11.5px;">白名单模式：关（格式校验直登）</button>
+          <button type="button" class="btn-soft" id="openWhitelistBoxBtn" style="padding:5px 11px;font-size:11.5px;">+ 导入真实订单号 (<span id="wlCountSpan">0</span>)</button>
         </div>
       </div>
-      <div style="max-height:300px;overflow-y:auto;">
+
+      <div id="whitelistBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:12px;background:#FAF6EE;border:1px solid var(--line-s);">
+        <div style="font-size:11.5px;font-weight:700;color:var(--ink);margin-bottom:6px;">批量导入小红书订单号（每行一个或逗号分隔；开启白名单模式后仅导入过的订单号可登录）</div>
+        <textarea id="whitelistTextarea" rows="3" placeholder="P728491029384756123&#10;P728491029384756124" style="width:100%;padding:8px 10px;border:1px solid var(--line-s);border-radius:9px;font-size:12px;font-family:monospace;background:#FFF;margin-bottom:8px;"></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn-soft" id="closeWhitelistBoxBtn" style="padding:5px 12px;font-size:11.5px;">收起</button>
+          <button type="button" class="btn-black" id="importWhitelistBtn" style="padding:6px 14px;font-size:11.5px;">确认导入白名单</button>
+        </div>
+      </div>
+
+      <div style="max-height:420px;overflow-y:auto;">
         <table class="recent-table">
           <thead>
             <tr>
-              <th style="width:170px;">设备标识 / 环境</th>
-              <th style="width:82px;">短链数</th>
+              <th style="width:185px;">小红书订单号 / 寿星</th>
+              <th style="width:100px;">创建 / 更新</th>
+              <th style="width:102px;">订单状态</th>
+              <th style="width:165px;">短链 / 修改次数 / 内容</th>
+              <th style="width:170px;">绑定邮箱 / 发信</th>
+              <th>设备 / 网络</th>
+              <th style="width:136px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Admin Modal: Modify Recipient Email for a Specific Order / Short-Link -->
+    <div id="editEmailModal" style="display:none;position:fixed;inset:0;z-index:95;background:rgba(16,13,10,0.68);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:18px;">
+      <div style="width:100%;max-width:440px;background:#FFFDF9;border:1px solid #DFCCA8;border-radius:20px;padding:24px 22px;color:#241E18;">
+        <div style="font-size:10.5px;letter-spacing:1.8px;color:#9E7840;font-weight:700;margin-bottom:4px;">ADMIN · 帮买家更正收件邮箱</div>
+        <h3 style="font-size:17px;font-weight:700;margin-bottom:10px;">修改订单绑定邮箱</h3>
+        <div id="editEmailMeta" style="font-size:12px;color:#6E6254;background:#FAF6EE;border:1px solid #EAE0CE;border-radius:10px;padding:9px 11px;margin-bottom:12px;line-height:1.6;"></div>
+        <div style="margin-bottom:10px;">
+          <label style="display:block;font-size:11.5px;color:#6E6254;font-weight:700;margin-bottom:5px;">新的正确收件邮箱</label>
+          <input type="email" id="adminNewEmailInput" placeholder="请输入买家核对后的新邮箱" style="width:100%;padding:10px 12px;border:1.5px solid #D9C49B;border-radius:10px;font-size:13.5px;background:#FFF;color:#241E18;outline:none;" />
+        </div>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#3D3329;margin-bottom:16px;cursor:pointer;">
+          <input type="checkbox" id="adminResendCheck" checked style="width:16px;height:16px;accent-color:#171412;" />
+          <span>同时按新邮箱重新预约 / 补发一次零点生日邮件</span>
+        </label>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn-soft" id="cancelEditEmailBtn" style="padding:8px 15px;font-size:12.5px;">取消</button>
+          <button type="button" class="btn-black" id="confirmEditEmailBtn" style="padding:8px 18px;font-size:12.5px;">确认修改邮箱</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Modal: Adjust / Reset Edit Quota for Any Order -->
+    <div id="adjustEditsModal" style="display:none;position:fixed;inset:0;z-index:96;background:rgba(16,13,10,0.68);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:18px;">
+      <div style="width:100%;max-width:420px;background:#FFFDF9;border:1px solid #DFCCA8;border-radius:20px;padding:24px 22px;color:#241E18;">
+        <div style="font-size:10.5px;letter-spacing:1.8px;color:#9E7840;font-weight:700;margin-bottom:4px;">ADMIN · 调整订单修改次数</div>
+        <h3 style="font-size:17px;font-weight:700;margin-bottom:10px;">重置或增加修改次数</h3>
+        <div id="adjustEditsMeta" style="font-size:12px;color:#6E6254;background:#FAF6EE;border:1px solid #EAE0CE;border-radius:10px;padding:9px 11px;margin-bottom:14px;line-height:1.65;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <button type="button" class="btn-black" id="adjResetZeroBtn" style="padding:9px 10px;font-size:12px;">↺ 重置为已改 0 次</button>
+          <button type="button" class="btn-soft" id="adjAdd3Btn" style="padding:9px 10px;font-size:12px;">➕ 额度 +3 次</button>
+          <button type="button" class="btn-soft" id="adjAdd5Btn" style="padding:9px 10px;font-size:12px;">➕ 额度 +5 次</button>
+          <button type="button" class="btn-soft" id="adjAdd10Btn" style="padding:9px 10px;font-size:12px;">➕ 额度 +10 次</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;">
+          <input type="number" id="adjCustomDelta" min="1" max="50" value="2" style="width:90px;padding:8px 10px;border:1.5px solid #D9C49B;border-radius:9px;font-size:13px;background:#FFF;" />
+          <button type="button" class="btn-soft" id="adjCustomAddBtn" style="flex:1;padding:8px 12px;font-size:12px;">确认增加自定义次数</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="btn-soft" id="closeAdjustEditsBtn" style="padding:7px 16px;font-size:12px;">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zero-Permission Per-Device Short-Link Tracker + Hardware Fingerprint & IP Correlation -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">单设备 / 疑似同人多开短链追踪（设备码 + 硬件指纹 + 脱敏网络归集）</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">免授权自动记录每台设备的 GPU/屏幕指纹、脱敏出口网络与每条短链；若同网或同硬件换浏览器多开，自动标出关联预警。</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="devSearch" placeholder="搜索设备号 / 指纹 / 网络码 / 短链..." style="padding:6px 11px;border-radius:9px;border:1px solid var(--line-s);font-size:12px;background:#FFF;" />
+          <span id="devCountBadge" class="nums" style="font-size:11.5px;color:var(--gold);font-weight:700;">0 台设备</span>
+        </div>
+      </div>
+      <div style="max-height:360px;overflow-y:auto;">
+        <table class="recent-table">
+          <thead>
+            <tr>
+              <th style="width:230px;">设备标识 / 硬件指纹 / 关联预警</th>
+              <th style="width:74px;">短链数</th>
               <th>该设备生成与修改的全部短链</th>
-              <th style="width:96px;">最近活跃</th>
+              <th style="width:92px;">最近活跃</th>
             </tr>
           </thead>
           <tbody id="deviceTbody"></tbody>
@@ -346,9 +468,9 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { CAKES_50 } from './js/cakesCatalog50.js?v=141';
-    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=141';
-    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=141';
+    import { CAKES_50 } from './js/cakesCatalog50.js?v=180';
+    import { getLocalDevicesMap, saveAdminPass } from './js/cardAuth.js?v=180';
+    import { getSuggestions, getLikeRankings } from './js/feedbackStore.js?v=180';
 
     const PASS_KEY = 'bday_admin_pass_v12';
     let adminPass = sessionStorage.getItem(PASS_KEY) || '';
@@ -496,7 +618,9 @@
       renderFeedbackList(filteredFbs);
       renderCakeRanks(cakeRanks.slice(0, 8));
       renderRecentTable((cloudData.recent || []).filter(r => !r.date || dateSet.has(r.date) || activeDays === 0));
+      renderOrdersTable((cloudData.orders || []).filter(o => !o.createdDate || dateSet.has(o.createdDate) || activeDays === 0));
       renderDevicesTable(cloudData.devices || {});
+      syncWhitelistUI();
     }
 
     let lastBars = [];
@@ -581,7 +705,7 @@
       const x = e.clientX - r.left;
       const hit = lastBars.find(b => x >= b.x0 && x <= b.x1);
       if (!hit) { chartTip.style.display = 'none'; return; }
-      chartTip.innerHTML = `<strong>${hit.date}</strong><br/>生成链接：${hit.cards} 人<br/>自动发邮箱：${hit.emails} 人<br/>手动发送：${hit.manual} 人<br/>返回微调：${hit.edits} 次`;
+      chartTip.innerHTML = `<strong>${hit.date}</strong><br/>生成链接：${hit.cards} 单<br/>返回微调：${hit.edits} 次`;
       chartTip.style.display = 'block';
       chartTip.style.left = Math.min(r.width - 145, Math.max(8, hit.cx - 60)) + 'px';
       chartTip.style.top = '10px';
@@ -690,6 +814,35 @@
       `).join('');
     }
 
+    function fmtBjShortTime(ts) {
+      if (!ts) return '';
+      const d = new Date(Number(ts) + 8 * 3600 * 1000);
+      const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const dd = String(d.getUTCDate()).padStart(2, '0');
+      const hh = String(d.getUTCHours()).padStart(2, '0');
+      const mi = String(d.getUTCMinutes()).padStart(2, '0');
+      return `${mm}-${dd} ${hh}:${mi}`;
+    }
+
+    function fmtOrder24hStatus(o, isRev, isLoginLocked = false) {
+      if (isRev) {
+        return '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#FCEBEE;color:#B23A48;font-size:10px;font-weight:700;">已作废</span>';
+      }
+      if (isLoginLocked) {
+        return '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#ECE7DF;color:#6E6358;font-size:10px;font-weight:700;">已禁登录</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">成品永久可看</div>';
+      }
+      const editsNum = Math.max(0, Number(o.edits) || 0);
+      const maxE = Math.max(1, Number(o.maxEdits) || 5);
+      if (editsNum >= maxE) {
+        return `<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#FFF4E0;color:#9A6520;font-size:10px;font-weight:700;">已满${maxE}次定稿</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">成品永久可看</div>`;
+      }
+      return `<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#E8F4EE;color:#1E6B4B;font-size:10px;font-weight:700;">正常生效</span><div style="font-size:9.5px;color:var(--muted);margin-top:2px;">还可改 ${maxE - editsNum} 次</div>`;
+    }
+
+    function fmtSevenDayBadge() {
+      return '<span style="display:inline-block;padding:1px 6px;border-radius:99px;background:#E8F4EE;color:#1E6B4B;font-size:10px;font-weight:700;">有效短链</span>';
+    }
+
     function renderRecentTable(list) {
       const tb = document.getElementById('recentTbody');
       if (!list.length) {
@@ -701,7 +854,7 @@
           <td class="nums">${r.date || ''}</td>
           <td><a href="./card.html?c=${encodeURIComponent(r.shortId)}" target="_blank" style="color:var(--gold);font-family:monospace;font-weight:700;">${r.shortId}</a></td>
           <td>${r.deliveryMode === 'midnight_email' ? '<span class="badge-mail">零点邮箱</span>' : '<span class="badge-manual">手动发送</span>'}</td>
-          <td style="color:var(--muted);">${r.edited ? '已微调同步' : '首次生成'}</td>
+          <td>${fmtSevenDayBadge(r.createdAt || r.at, r.date)}</td>
         </tr>
       `).join('');
     }
@@ -738,11 +891,20 @@
 
     function renderDevicesTable(devMap) {
       const kw = (document.getElementById('devSearch')?.value || '').trim().toLowerCase();
-      const list = Object.values(devMap || {})
+      const allDevs = Object.values(devMap || {});
+
+      // Count how many distinct DEV-* IDs share the same anonymized ipHash or same hardware fpHash
+      const ipCount = {}, fpCount = {};
+      for (const d of allDevs) {
+        if (d.ipHash) ipCount[d.ipHash] = (ipCount[d.ipHash] || 0) + 1;
+        if (d.fpHash) fpCount[d.fpHash] = (fpCount[d.fpHash] || 0) + 1;
+      }
+
+      const list = allDevs
         .sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0))
         .filter(d => {
           if (!kw) return true;
-          const hay = `${d.deviceId} ${d.label} ${(d.links || []).map(l => l.shortId + ' ' + l.toLine).join(' ')}`.toLowerCase();
+          const hay = `${d.deviceId} ${d.label} ${d.fpHash || ''} ${d.gpuLabel || ''} ${d.ipHash || ''} ${(d.links || []).map(l => l.shortId + ' ' + l.toLine).join(' ')}`.toLowerCase();
           return hay.includes(kw);
         });
       document.getElementById('devCountBadge').textContent = `${list.length} 台设备`;
@@ -752,20 +914,471 @@
         return;
       }
       tb.innerHTML = list.map(d => {
+        const sameIp = d.ipHash && ipCount[d.ipHash] > 1 ? ipCount[d.ipHash] : 0;
+        const sameFp = d.fpHash && fpCount[d.fpHash] > 1 ? fpCount[d.fpHash] : 0;
+        let relTag = '';
+        if (sameIp && sameFp) {
+          relTag = `<span style="display:inline-block;margin-top:3px;padding:1px 7px;border-radius:99px;background:#FCEBEE;color:#A53B46;font-size:10px;font-weight:700;">🔗 疑似同机换浏览器（同网${sameIp}·同硬件${sameFp}）</span>`;
+        } else if (sameIp) {
+          relTag = `<span style="display:inline-block;margin-top:3px;padding:1px 7px;border-radius:99px;background:#FFF4E0;color:#9A6520;font-size:10px;font-weight:700;">🌐 同网络多设备（${sameIp}台 · ${d.ipHash}）</span>`;
+        } else if (sameFp) {
+          relTag = `<span style="display:inline-block;margin-top:3px;padding:1px 7px;border-radius:99px;background:#EFEBF9;color:#5B468A;font-size:10px;font-weight:700;">📱 同硬件特征（${sameFp}台 · ${d.fpHash}）</span>`;
+        }
+        const metaParts = [d.label, d.gpuLabel, d.fpHash, d.ipHash].filter(Boolean).map(x => String(x).replace(/</g, '&lt;')).join(' · ');
+
         const linksHtml = (d.links || []).map(l => {
           const modeTag = l.deliveryMode === 'midnight_email' ? '邮箱' : '手动';
           const edTxt = l.edits > 0 ? ` · 改${l.edits}次` : '';
-          return `<a href="./card.html?c=${encodeURIComponent(l.shortId)}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;padding:3px 9px;border-radius:99px;background:#FAF6EE;border:1px solid #D9C49B;color:#241E18;text-decoration:none;font-size:11px;"><strong style="color:#9E7840;font-family:monospace;">${l.shortId}</strong><span>${modeTag}${edTxt}</span></a>`;
+          const winBadge = fmtSevenDayBadge(l.createdAt, l.createdDate);
+          return `<a href="./card.html?c=${encodeURIComponent(l.shortId)}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;padding:3px 9px;border-radius:99px;background:#FAF6EE;border:1px solid #D9C49B;color:#241E18;text-decoration:none;font-size:11px;"><strong style="color:#9E7840;font-family:monospace;">${l.shortId}</strong><span>${modeTag}${edTxt}</span>${winBadge}</a>`;
         }).join('');
         return `
           <tr>
-            <td><div style="font-family:monospace;font-weight:700;font-size:11.5px;">${String(d.deviceId).replace(/</g, '&lt;')}</div><div style="font-size:10.5px;color:var(--muted);">${String(d.label || '').replace(/</g, '&lt;')}</div></td>
+            <td>
+              <div style="font-family:monospace;font-weight:700;font-size:11.5px;">${String(d.deviceId).replace(/</g, '&lt;')}</div>
+              <div style="font-size:10.5px;color:var(--muted);line-height:1.45;">${metaParts}</div>
+              ${relTag}
+            </td>
             <td class="nums"><strong>${(d.links || []).length}</strong> 条</td>
             <td>${linksHtml || '—'}</td>
             <td class="nums" style="color:var(--muted);">${d.lastDate || d.firstDate || ''}</td>
           </tr>`;
       }).join('');
     }
+    function syncWhitelistUI() {
+      const enabled = Boolean(cloudData.orderSettings?.whitelistEnabled);
+      const btn = document.getElementById('whitelistToggleBtn');
+      if (btn) {
+        btn.textContent = enabled ? '白名单模式：开（仅已导入订单可登）' : '白名单模式：关（格式校验直登）';
+        btn.style.background = enabled ? '#171412' : '#FFFDF9';
+        btn.style.color = enabled ? '#F0D28E' : 'var(--ink)';
+      }
+      const wlSpan = document.getElementById('wlCountSpan');
+      if (wlSpan) wlSpan.textContent = String(cloudData.whitelistCount || 0);
+    }
+
+    function renderOrdersTable(list) {
+      const kw = (document.getElementById('orderSearch')?.value || '').trim().toLowerCase();
+      const revMap = cloudData.revokedMap || {};
+      const lockMap = cloudData.loginLockedMap || {};
+      // Live database + COS/R2 storage & cost monitor (total orders + real/estimated bytes + 50-year forecast)
+      const allOrds = cloudData.orders || [];
+      const dailyObj = cloudData.daily || {};
+      const allTimeCards = Object.values(dailyObj).reduce((acc, d) => acc + (Number(d?.cards) || 0), 0);
+      const totalUsersCount = Math.max(allOrds.length, allTimeCards);
+      const musicOrds = allOrds.filter(x => x.hasCustomMusic).length;
+      const voiceOrds = allOrds.filter(x => x.hasVoice).length;
+      const totalPhotosCount = allOrds.reduce((acc, x) => acc + (Number(x.photoCount) || 0), 0);
+      const isR2 = Boolean(cloudData.r2Configured);
+      const provName = cloudData.objectStorageProvider === 'cos' ? '腾讯云 COS' : (isR2 ? 'Cloudflare R2' : 'Upstash Redis');
+
+      let totalMediaBytes = 0;
+      let totalTextBytes = 0;
+      allOrds.forEach((o) => {
+        if (Number(o.mediaBytes) > 0) {
+          totalMediaBytes += Number(o.mediaBytes);
+        } else {
+          totalMediaBytes += (Number(o.photoCount) || 0) * 24 * 1024 + (o.hasVoice ? 48 * 1024 : 0) + (o.hasCustomMusic ? 850 * 1024 : 0);
+        }
+        totalTextBytes += Number(o.textBytes) > 0 ? Number(o.textBytes) : 3800;
+      });
+      // Extrapolate gracefully if total historical cards exceed the 400-order index window
+      if (totalUsersCount > allOrds.length && allOrds.length > 0) {
+        const ratio = totalUsersCount / allOrds.length;
+        totalMediaBytes = Math.round(totalMediaBytes * ratio);
+        totalTextBytes = Math.round(totalTextBytes * ratio);
+      } else if (totalUsersCount > 0 && allOrds.length === 0) {
+        totalMediaBytes = totalUsersCount * 420 * 1024;
+        totalTextBytes = totalUsersCount * 3800;
+      }
+
+      const cosMb = totalMediaBytes / (1024 * 1024);
+      const cosGb = cosMb / 1024;
+      const textMb = totalTextBytes / (1024 * 1024);
+      const cosMonthlyStorageYuan = cosGb * 0.118; // Tencent COS standard ¥0.118/GB/month
+      const cosYearlyStorageYuan = cosMonthlyStorageYuan * 12;
+      const cos50YearStorageYuan = cosYearlyStorageYuan * 50;
+      // Estimated traffic cost (assuming ~4 views per card at ¥0.50/GB, amortized across active cards)
+      const estOneTimeTrafficYuan = cosGb * 4 * 0.50;
+      const suggestedBalance = Math.max(20, Math.ceil((cosYearlyStorageYuan + estOneTimeTrafficYuan) / 10) * 10);
+
+      const cmSub = document.getElementById('costMonitorSubtitle');
+      const cmUsers = document.getElementById('cmUsersVal');
+      const cmBreak = document.getElementById('cmMediaBreakdown');
+      const cmCosVal = document.getElementById('cmCosSizeVal');
+      const cmCosBar = document.getElementById('cmCosBar');
+      const cmCosSub = document.getElementById('cmCosSub');
+      const cmMon = document.getElementById('cmMonthlyCostVal');
+      const cmYr = document.getElementById('cmYearlyCostSub');
+      const cm50 = document.getElementById('cm50YearVal');
+      const cmAdv = document.getElementById('cmTopupAdvice');
+
+      if (cmSub) {
+        cmSub.textContent = isR2
+          ? `当前引擎：${provName}（全媒体存储）+ Upstash（纯文字）· 单笔满载约 1.23MB，50GB 可装约 40,000 单`
+          : `当前仅使用 Upstash（256MB 免费）· 建议配置腾讯云 COS 或 R2 承接全媒体扩容`;
+      }
+      if (cmUsers) cmUsers.textContent = `${totalUsersCount} 份 / ${allOrds.length} 单`;
+      if (cmBreak) cmBreak.textContent = `自传歌 ${musicOrds} 首 · 语音 ${voiceOrds} 段 · 照片 ${totalPhotosCount} 张`;
+      if (cmCosVal) cmCosVal.textContent = cosMb >= 1024 ? `${cosGb.toFixed(2)} GB` : `${cosMb.toFixed(2)} MB`;
+      if (cmCosBar) cmCosBar.style.width = `${Math.max(1, Math.min(100, (cosGb / 50) * 100)).toFixed(2)}%`;
+      if (cmCosSub) cmCosSub.textContent = `占 50GB 包 ${((cosGb / 50) * 100).toFixed(3)}% · 纯文本库 ${textMb.toFixed(2)}MB / 256MB`;
+      if (cmMon) cmMon.textContent = `¥${cosMonthlyStorageYuan.toFixed(3)} / 月`;
+      if (cmYr) cmYr.textContent = `存 1 年存储费约 ¥${cosYearlyStorageYuan.toFixed(2)}（累计观看流量约 ¥${estOneTimeTrafficYuan.toFixed(2)}）`;
+      if (cm50) cm50.textContent = `¥${cos50YearStorageYuan.toFixed(2)}`;
+      if (cmAdv) cmAdv.textContent = `建议腾讯云余额保持 ≥ ¥${suggestedBalance}（约 ¥0.03~0.08/单存50年）`;
+
+      const monEl = document.getElementById('storageMonitorBadge');
+      if (monEl) {
+        if (isR2) {
+          monEl.style.color = '#1E6B4B';
+          monEl.textContent = `✓ ${provName} 全媒体扩容已启用 · 共 ${allOrds.length} 单（文本 ~${textMb.toFixed(2)}MB / 256MB · 媒体 ~${cosMb.toFixed(1)}MB）`;
+        } else {
+          const estMb = (allOrds.length * 0.18 + musicOrds * 1.33).toFixed(1);
+          const warn = Number(estMb) >= 180;
+          monEl.style.color = warn ? '#B23A48' : 'var(--gold)';
+          monEl.textContent = `共 ${allOrds.length} 单（含自传音乐 ${musicOrds} 单）· 预计占库 ~${estMb} MB / 256 MB${warn ? ' ⚠ 建议接入腾讯云 COS / R2' : ''}`;
+        }
+      }
+      const shown = (list || []).filter(o => {
+        if (!kw) return true;
+        const hay = `${o.orderId} ${o.shortId} ${o.toLine || ''} ${o.ipHash || ''} ${o.deviceId || ''}`.toLowerCase();
+        return hay.includes(kw);
+      });
+      const tb = document.getElementById('ordersTbody');
+      if (!tb) return;
+      if (!shown.length) {
+        tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px 0;">所选日期范围暂无订单记录</td></tr>';
+        return;
+      }
+      tb.innerHTML = shown.map(o => {
+        const isRev = Boolean(revMap[o.orderId]);
+        const isLoginLocked = Boolean(lockMap[o.orderId]);
+        const statusHtml = fmtOrder24hStatus(o, isRev, isLoginLocked);
+        const displayEmail = o.email || o.emailMasked || '';
+        const chgTag = o.emailChangedCount > 0 ? `<span style="font-size:10px;color:#9A6520;margin-left:4px;">(改过${o.emailChangedCount}次)</span>` : '';
+        const mailTxt = o.deliveryMode === 'midnight_email'
+          ? `${o.emailSent ? '<span class="badge-mail">已设发信</span>' : '<span class="badge-mail">零点邮箱</span>'}${chgTag}<div style="font-size:10.5px;color:#3D3329;margin-top:3px;word-break:break-all;font-family:monospace;">${String(displayEmail || '未填邮箱').replace(/</g, '&lt;')}</div>`
+          : `<span class="badge-manual">手动发送</span>${displayEmail ? `<div style="font-size:10px;color:var(--muted);margin-top:2px;word-break:break-all;">${String(displayEmail).replace(/</g, '&lt;')}</div>` : ''}`;
+        const devTxt = [o.deviceLabel, o.fpHash, o.ipHash].filter(Boolean).map(x => String(x).replace(/</g, '&lt;')).join(' · ');
+        const cakeMatch = CAKES_50.find(c => c.id === o.cakeId);
+        const cakeLabel = cakeMatch ? `No.${cakeMatch.no}` : (o.cakeId ? o.cakeId.slice(0, 8) : '');
+        const extras = [
+          cakeLabel,
+          o.photoCount ? `${o.photoCount}图` : '',
+          o.hasVoice ? '语音' : '',
+          o.hasCustomMusic ? '自传歌' : ''
+        ].filter(Boolean).join('·');
+        const editsNum = Number(o.edits) || 0;
+        const maxE = Math.max(1, Number(o.maxEdits) || 5);
+        const editPill = `<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:99px;background:${editsNum >= maxE ? '#FCEBEE' : '#FAF6EE'};border:1px solid ${editsNum >= maxE ? '#E5B0B6' : '#DFCCA8'};color:${editsNum >= maxE ? '#B23A48' : '#7E5B29'};font-size:10px;font-weight:700;">已改 ${editsNum}/${maxE} 次</span>`;
+        const bdayLine = o.birthdayDate ? ` · 🎂 ${o.birthdayDate}` : '';
+        const timeInfo = `<div class="nums">${o.createdDate || ''} <span style="color:var(--muted);font-size:10px;">${o.createdTime || ''}</span></div>${o.updatedDate ? `<div style="font-size:10px;color:var(--muted);">更 ${o.updatedDate.slice(5)} ${o.updatedTime || ''}</div>` : ''}`;
+        const editEmailBtn = o.deliveryMode === 'midnight_email'
+          ? `<button type="button" class="btn-soft ord-email-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-em="${String(displayEmail).replace(/"/g, '&quot;')}" data-bday="${String(o.birthdayDate || '').replace(/"/g, '&quot;')}" style="padding:3px 7px;font-size:10.5px;color:#171412;margin:0 3px 3px 0;">✉ 改邮箱</button>`
+          : '';
+        const isPhotoPlan = o.plan === 'photo';
+        const planPill = isPhotoPlan
+          ? `<span style="display:inline-block;margin-left:5px;padding:1px 6px;border-radius:99px;background:#F3EFE7;border:1px solid #D9C49B;color:#7E5B29;font-size:10px;font-weight:700;">📷 照片版</span>`
+          : `<span style="display:inline-block;margin-left:5px;padding:1px 6px;border-radius:99px;background:#EEF6F2;border:1px solid #B6D8C7;color:#1E6B4B;font-size:10px;font-weight:700;">🎙️ 语音版</span>`;
+        const switchPlanBtn = isPhotoPlan
+          ? `<button type="button" class="btn-soft ord-plan-btn" data-oid="${o.orderId}" data-plan="voice" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;margin:0 3px 3px 0;" title="买家补差价后一键解锁语音留声功能">⬆ 升语音版</button>`
+          : `<button type="button" class="btn-soft ord-plan-btn" data-oid="${o.orderId}" data-plan="photo" style="padding:3px 7px;font-size:10.5px;color:#7E5B29;margin:0 3px 3px 0;" title="切换为纯照片版（隐藏录音功能）">⬇ 转照片版</button>`;
+        const adjustBtn = `<button type="button" class="btn-soft ord-adj-btn" data-oid="${o.orderId}" data-ed="${editsNum}" data-max="${maxE}" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;margin:0 3px 3px 0;" title="重置或增加该订单的修改次数">✏️ 调次数</button>`;
+        const reactivateBtn = `<button type="button" class="btn-soft ord-react-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" style="padding:3px 7px;font-size:10.5px;color:#24598A;margin:0 3px 3px 0;" title="解绑旧短链并重置为空白新订单（适合测试复用）">♻️ 重新激活</button>`;
+        const lockLoginBtn = isLoginLocked
+          ? `<button type="button" class="btn-soft ord-lock-btn" data-oid="${o.orderId}" data-lock="0" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;margin:0 3px 3px 0;">🔓 启登</button>`
+          : `<button type="button" class="btn-soft ord-lock-btn" data-oid="${o.orderId}" data-lock="1" style="padding:3px 7px;font-size:10.5px;color:#7E5B29;margin:0 3px 3px 0;">🔒 禁登</button>`;
+        const opBtn = isRev
+          ? `<button type="button" class="btn-soft ord-rev-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-rev="0" style="padding:3px 7px;font-size:10.5px;color:#1E6B4B;">✓ 恢复</button>`
+          : `<button type="button" class="btn-soft ord-rev-btn" data-oid="${o.orderId}" data-sid="${o.shortId}" data-rev="1" style="padding:3px 7px;font-size:10.5px;color:#B23A48;">🚫 作废</button>`;
+        return `
+          <tr style="${isRev ? 'opacity:0.6;' : ''}">
+            <td><div style="font-family:monospace;font-weight:700;font-size:11.5px;word-break:break-all;">${String(o.orderId).replace(/</g, '&lt;')}${planPill}</div><div style="font-size:10.5px;color:var(--muted);">${String(o.toLine || '').replace(/</g, '&lt;')}${bdayLine}</div></td>
+            <td>${timeInfo}</td>
+            <td>${statusHtml}</td>
+            <td><div><a href="./card.html?c=${encodeURIComponent(o.shortId)}" target="_blank" style="color:var(--gold);font-family:monospace;font-weight:700;">${o.shortId}</a>${editPill}</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">${extras || '—'}</div></td>
+            <td>${mailTxt}</td>
+            <td style="font-size:10.5px;color:var(--muted);">${devTxt || '—'}</td>
+            <td><div style="display:flex;flex-wrap:wrap;gap:2px;">${switchPlanBtn}${adjustBtn}${reactivateBtn}${editEmailBtn}${lockLoginBtn}${opBtn}</div></td>
+          </tr>`;
+      }).join('');
+
+      let activeAdjTarget = null;
+      const openAdjModal = (oid, ed, maxE) => {
+        activeAdjTarget = { orderId: oid, edits: ed, maxEdits: maxE };
+        document.getElementById('adjustEditsMeta').innerHTML = `
+          <div><strong>订单号：</strong><span style="font-family:monospace;">${oid}</span></div>
+          <div><strong>当前修改次数：</strong>已改 <strong>${ed}</strong> / 上限 <strong>${maxE}</strong> 次（还可改 ${Math.max(0, maxE - ed)} 次）</div>
+        `;
+        document.getElementById('adjustEditsModal').style.display = 'flex';
+      };
+      const runAdjustEdits = async (mode, delta = 0) => {
+        if (!activeAdjTarget) return;
+        const oid = activeAdjTarget.orderId;
+        try {
+          const r = await fetch('/api/analytics', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+            body: JSON.stringify({ action: 'set_order_edits', orderId: oid, mode, delta })
+          });
+          const d = await r.json();
+          if (d?.ok) {
+            const target = (cloudData.orders || []).find(x => x.orderId === oid);
+            if (target) {
+              target.edits = d.editCount;
+              target.maxEdits = d.maxEdits;
+            }
+            document.getElementById('adjustEditsModal').style.display = 'none';
+            renderAll();
+            showToast(`✓ 订单 ${oid} 已更新为 ${d.editCount}/${d.maxEdits} 次（还可改 ${d.editsRemaining} 次）`);
+          }
+        } catch (_) { showToast('调整失败，请重试'); }
+      };
+      document.getElementById('adjResetZeroBtn').onclick = () => runAdjustEdits('reset');
+      document.getElementById('adjAdd3Btn').onclick = () => runAdjustEdits('add', 3);
+      document.getElementById('adjAdd5Btn').onclick = () => runAdjustEdits('add', 5);
+      document.getElementById('adjAdd10Btn').onclick = () => runAdjustEdits('add', 10);
+      document.getElementById('adjCustomAddBtn').onclick = () => {
+        const n = Math.max(1, Math.min(50, Number(document.getElementById('adjCustomDelta').value) || 2));
+        runAdjustEdits('add', n);
+      };
+      document.getElementById('closeAdjustEditsBtn').onclick = () => { document.getElementById('adjustEditsModal').style.display = 'none'; };
+
+      tb.querySelectorAll('.ord-adj-btn').forEach(btn => {
+        btn.addEventListener('click', () => openAdjModal(btn.dataset.oid, Number(btn.dataset.ed || 0), Number(btn.dataset.max || 5)));
+      });
+
+      tb.querySelectorAll('.ord-plan-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const orderId = btn.dataset.oid;
+          const newPlan = btn.dataset.plan === 'photo' ? 'photo' : 'voice';
+          btn.disabled = true;
+          try {
+            const r = await fetch('/api/analytics', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+              body: JSON.stringify({ action: 'set_order_plan', orderId, plan: newPlan })
+            });
+            const d = await r.json();
+            if (d?.ok) {
+              const target = (cloudData.orders || []).find(x => x.orderId === orderId);
+              if (target) {
+                target.plan = newPlan;
+                if (newPlan === 'photo') target.hasVoice = false;
+              }
+              renderAll();
+              showToast(newPlan === 'voice' ? `✓ 订单 ${orderId} 已升级为「语音留声完整版」` : `✓ 订单 ${orderId} 已切换为「拍立得照片版」`);
+            }
+          } catch (_) { btn.disabled = false; showToast('切换版本失败，请重试'); }
+        });
+      });
+
+      tb.querySelectorAll('.ord-react-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const orderId = btn.dataset.oid;
+          const shortId = btn.dataset.sid;
+          if (!confirm(`确认将订单 ${orderId} 重新激活为空白新订单？\n\n这会解绑并删除旧短链 (?c=${shortId})，之后用该订单号重新登录就和全新订单一样，可以重新生成新短链。`)) return;
+          btn.disabled = true;
+          try {
+            const r = await fetch('/api/analytics', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+              body: JSON.stringify({ action: 'reset_order_fresh', orderId, shortId })
+            });
+            const d = await r.json();
+            if (d?.ok) {
+              if (cloudData.revokedMap) delete cloudData.revokedMap[orderId];
+              if (cloudData.loginLockedMap) delete cloudData.loginLockedMap[orderId];
+              cloudData.orders = (cloudData.orders || []).filter(x => x.orderId !== orderId);
+              renderAll();
+              showToast(`✓ 订单 ${orderId} 已重新激活为空白新单，可直接登录重新测试！`);
+            }
+          } catch (_) { btn.disabled = false; showToast('重新激活失败，请重试'); }
+        });
+      });
+
+      tb.querySelectorAll('.ord-lock-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const orderId = btn.dataset.oid;
+          const locked = btn.dataset.lock === '1';
+          btn.disabled = true;
+          try {
+            const r = await fetch('/api/analytics', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+              body: JSON.stringify({ action: 'lock_order_login', orderId, locked })
+            });
+            const d = await r.json();
+            if (d?.ok) {
+              cloudData.loginLockedMap = cloudData.loginLockedMap || {};
+              if (locked) cloudData.loginLockedMap[orderId] = { at: Date.now() };
+              else delete cloudData.loginLockedMap[orderId];
+              renderAll();
+              showToast(locked ? `已禁止订单 ${orderId} 再次登录（成品链接仍永久可看）` : `已恢复订单 ${orderId} 登录权限`);
+            }
+          } catch (_) { btn.disabled = false; showToast('操作失败，请重试'); }
+        });
+      });
+
+      tb.querySelectorAll('.ord-ext-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const orderId = btn.dataset.oid;
+          btn.disabled = true;
+          try {
+            const r = await fetch('/api/analytics', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+              body: JSON.stringify({ action: 'extend_order_24h', orderId })
+            });
+            const d = await r.json();
+            if (d?.ok) {
+              if (cloudData.loginLockedMap) delete cloudData.loginLockedMap[orderId];
+              const target = (cloudData.orders || []).find(x => x.orderId === orderId);
+              if (target) {
+                target.emailExpireAt = d.emailExpireAt;
+                if (Number(target.edits || 0) >= 5) target.edits = 3;
+              }
+              renderAll();
+              showToast(`已为订单 ${orderId} 补充 2 次修改机会`);
+            }
+          } catch (_) { btn.disabled = false; showToast('操作失败，请重试'); }
+        });
+      });
+
+      tb.querySelectorAll('.ord-email-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          editingEmailTarget = {
+            orderId: btn.dataset.oid,
+            shortId: btn.dataset.sid,
+            curEmail: btn.dataset.em || '',
+            birthdayDate: btn.dataset.bday || ''
+          };
+          document.getElementById('editEmailMeta').innerHTML = `
+            <div><strong>订单号：</strong><span style="font-family:monospace;">${editingEmailTarget.orderId}</span></div>
+            <div><strong>绑定短链：</strong><span style="font-family:monospace;color:#9E7840;">?c=${editingEmailTarget.shortId}</span>${editingEmailTarget.birthdayDate ? ` · 阳历生日 ${editingEmailTarget.birthdayDate}` : ''}</div>
+            <div><strong>当前邮箱：</strong>${editingEmailTarget.curEmail ? editingEmailTarget.curEmail.replace(/</g, '&lt;') : '未设置'}</div>
+          `;
+          document.getElementById('adminNewEmailInput').value = editingEmailTarget.curEmail;
+          document.getElementById('adminResendCheck').checked = true;
+          document.getElementById('editEmailModal').style.display = 'flex';
+          setTimeout(() => document.getElementById('adminNewEmailInput').focus(), 60);
+        });
+      });
+
+      tb.querySelectorAll('.ord-rev-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const orderId = btn.dataset.oid;
+          const shortId = btn.dataset.sid;
+          const revoked = btn.dataset.rev === '1';
+          btn.disabled = true;
+          try {
+            const r = await fetch('/api/analytics', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+              body: JSON.stringify({ action: 'revoke_order', orderId, shortId, revoked })
+            });
+            const d = await r.json();
+            if (d?.ok) {
+              cloudData.revokedMap = cloudData.revokedMap || {};
+              if (revoked) cloudData.revokedMap[orderId] = { at: Date.now(), shortId };
+              else delete cloudData.revokedMap[orderId];
+              renderAll();
+              showToast(revoked ? `已作废订单 ${orderId}，短链已立即失效` : `已恢复订单 ${orderId}`);
+            }
+          } catch (_) {
+            btn.disabled = false;
+            showToast('操作失败，请重试');
+          }
+        });
+      });
+    }
+
+    let editingEmailTarget = null;
+    document.getElementById('cancelEditEmailBtn')?.addEventListener('click', () => {
+      document.getElementById('editEmailModal').style.display = 'none';
+    });
+    document.getElementById('confirmEditEmailBtn')?.addEventListener('click', async () => {
+      if (!editingEmailTarget) return;
+      const newEmail = document.getElementById('adminNewEmailInput').value.trim();
+      const resendNow = Boolean(document.getElementById('adminResendCheck').checked);
+      if (!newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+        showToast('请输入有效的邮箱地址');
+        return;
+      }
+      const btn = document.getElementById('confirmEditEmailBtn');
+      btn.disabled = true; btn.textContent = '正在更新…';
+      try {
+        const r = await fetch('/api/analytics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+          body: JSON.stringify({
+            action: 'update_order_email',
+            orderId: editingEmailTarget.orderId,
+            shortId: editingEmailTarget.shortId,
+            newEmail,
+            resendNow
+          })
+        });
+        const d = await r.json();
+        btn.disabled = false; btn.textContent = '确认修改邮箱';
+        if (!d?.ok) {
+          showToast(d?.reason || '修改失败，请重试');
+          return;
+        }
+        document.getElementById('editEmailModal').style.display = 'none';
+        await tryLogin(adminPass);
+        showToast(d.message || `已更新邮箱为 ${newEmail}`);
+      } catch (_) {
+        btn.disabled = false; btn.textContent = '确认修改邮箱';
+        showToast('网络异常，请重试');
+      }
+    });
+
+    document.getElementById('orderSearch')?.addEventListener('input', () => renderAll());
+    document.getElementById('openWhitelistBoxBtn')?.addEventListener('click', () => {
+      const box = document.getElementById('whitelistBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    });
+    document.getElementById('closeWhitelistBoxBtn')?.addEventListener('click', () => {
+      document.getElementById('whitelistBox').style.display = 'none';
+    });
+    document.getElementById('whitelistToggleBtn')?.addEventListener('click', async () => {
+      const next = !Boolean(cloudData.orderSettings?.whitelistEnabled);
+      try {
+        const r = await fetch('/api/analytics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+          body: JSON.stringify({ action: 'set_order_settings', whitelistEnabled: next })
+        });
+        const d = await r.json();
+        if (d?.ok) {
+          cloudData.orderSettings = d.orderSettings;
+          syncWhitelistUI();
+          showToast(next ? '已开启严格白名单模式（仅导入订单号可登）' : '已切回小红书格式校验 0 秒直登模式');
+        }
+      } catch (_) { showToast('切换失败，请重试'); }
+    });
+    document.getElementById('importWhitelistBtn')?.addEventListener('click', async () => {
+      const txt = document.getElementById('whitelistTextarea').value.trim();
+      if (!txt) { showToast('请先粘贴至少一个订单号'); return; }
+      try {
+        const r = await fetch('/api/analytics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+          body: JSON.stringify({ action: 'import_whitelist', text: txt })
+        });
+        const d = await r.json();
+        if (d?.ok) {
+          cloudData.whitelistCount = d.total;
+          document.getElementById('whitelistTextarea').value = '';
+          document.getElementById('whitelistBox').style.display = 'none';
+          syncWhitelistUI();
+          showToast(`成功导入 ${d.added} 个新订单号（当前白名单共 ${d.total} 单）`);
+        }
+      } catch (_) { showToast('导入失败，请重试'); }
+    });
+
     document.getElementById('devSearch').addEventListener('input', () => renderDevicesTable(cloudData.devices || {}));
 
     // Unlock flow

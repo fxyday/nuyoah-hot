@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '141';
+      var VER = '181';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -1360,7 +1360,7 @@
         <!-- Stage 2: 点亮许愿后再吹灭蜡烛 -->
         <div class="btn-row reveal d3" id="p6BlowRow" style="display:none;">
           <button type="button" class="lux-btn" id="micBlowBtn">麦克风吹灭蜡烛</button>
-          <button type="button" class="lux-btn ghost" id="holdBlowBtn">长按吹灭</button>
+          <button type="button" class="lux-btn ghost" id="holdBlowBtn" style="touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;">长按吹灭</button>
         </div>
 
         <!-- Stage 3: 吹灭完成 → 刮开兑现心愿券 -->
@@ -1417,20 +1417,20 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=141';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=141';
-    import { mountScratchCard } from './js/scratchCard.js?v=141';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=141';
-    import { createBlowDetector } from './js/blowDetector.js?v=141';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=180';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=180';
+    import { mountScratchCard } from './js/scratchCard.js?v=180';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=180';
+    import { createBlowDetector } from './js/blowDetector.js?v=180';
     import {
-      playMelody, stopMelody, isMelodyPlaying, playBlowSfx,
+      playMelody, stopMelody, isMelodyPlaying, preloadCustomMelody, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=141';
+    } from './js/musicBox.js?v=180';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
-      getSavedLetterSpeedMs
-    } from './js/cardAuth.js?v=141';
+      getSavedLetterSpeedMs, getSavedOrderId, loadLocalOrderAudio
+    } from './js/cardAuth.js?v=180';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
@@ -1457,7 +1457,17 @@
     const pad2 = n => String(n).padStart(2, '0');
     const defaultBday = `${bjNowInit.getUTCFullYear()}-${pad2(bjNowInit.getUTCMonth() + 1)}-${pad2(bjNowInit.getUTCDate())}`;
 
-    let state = (await loadSealedCardPayload()) || {
+    const loadedCard = await loadSealedCardPayload();
+    if (loadedCard && loadedCard.__revoked) {
+      document.documentElement.classList.remove('boot-loading');
+      const mask = document.getElementById('cardBootMask');
+      if (mask) mask.style.display = 'none';
+      document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F6F3EC;color:#241E18;font-family:PingFang SC,sans-serif;padding:24px;text-align:center;"><div style="max-width:360px;background:#FFFDF9;border:1px solid #DFCCA8;border-radius:20px;padding:30px 24px;"><div style="font-size:18px;font-weight:700;margin-bottom:8px;">该链接已失效</div><div style="font-size:13px;color:#7A6E61;line-height:1.7;">当前贺卡链接不可访问，如有疑问请联系发信人或客服核对订单。</div></div></div>';
+      return;
+    }
+    const initPlanQs = String(qs.get('plan') || '').trim().toLowerCase();
+    let state = loadedCard || {
+      plan: initPlanQs === 'photo' ? 'photo' : 'voice',
       cakeId: 'c01_black_forest',
       title: 'Happy Birthday',
       titleStyle: 'vogue',
@@ -1484,6 +1494,17 @@
     };
     if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
     if (!state.letterSpeedMs) state.letterSpeedMs = getSavedLetterSpeedMs();
+
+    // Same-device local-only audio restore (IndexedDB, zero cloud audio storage!)
+    if (!isPreviewMode && state.melody === 'custom' && !String(state.customMusicUrl || '').trim()) {
+      try {
+        const localKey = getSavedOrderId() || 'ADMIN';
+        const localRec = await loadLocalOrderAudio(localKey, 'music');
+        if (localRec && localRec.blob) {
+          state.customMusicUrl = URL.createObjectURL(localRec.blob);
+        }
+      } catch (_) {}
+    }
 
     // ---- Apply Theme (STRICT ZERO DROP SHADOWS ON ALL LIGHT THEMES!) ----
     let currentAccentHex = '#E4BF76';
@@ -1729,8 +1750,9 @@
     }
 
     function syncVoicePageUI() {
-      const hasVoice = Boolean(state.voiceAudio);
-      const hideVoicePage = isSealedLink && !isPreviewMode && !hasVoice;
+      const isPhotoPlan = state.plan === 'photo';
+      const hasVoice = !isPhotoPlan && Boolean(state.voiceAudio);
+      const hideVoicePage = isPhotoPlan || (isSealedLink && !isPreviewMode && !hasVoice);
       p5Chapter.classList.toggle('locked-hide', hideVoicePage);
       const p4Cue = document.getElementById('p4NextCue');
       if (p4Cue) {
@@ -1746,6 +1768,7 @@
         ? 'TA 留给你的专属语音祝福'
         : '专属语音留声台';
       if (!hasVoice && voicePlaying && voiceAudioEl && !voiceAudioEl.paused) stopVoicePlayback();
+      if (typeof syncChapterNumbers === 'function') syncChapterNumbers();
     }
 
     voicePlayBtn.addEventListener('click', () => {
@@ -1871,7 +1894,9 @@
       },
       onBlowOut() {
         playBlowSfx();
-        if (!isMelodyPlaying()) {
+        if (!isMelodyPlaying() && !userPausedMusic) {
+          musicAutoStarted = true;
+          disarmFirstGestureMusic();
           playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 800 });
           syncMusicBtn();
         }
@@ -1884,7 +1909,7 @@
 
     function getCakeRenderPath(cid) {
       const m = String(cid || '').match(/^c(\d{2})/);
-      return `./renders/cake-${m ? m[1] : '01'}.png`;
+      return `./renders/cake-3d-${m ? m[1] : '01'}.jpg`;
     }
     function renderFallback2DCake() {
       if (realCake3d) return;
@@ -1899,7 +1924,7 @@
       ensure3DLoaded() {
         if (cake3dLoadStarted || realCake3d) return;
         cake3dLoadStarted = true;
-        import('./js/cakeStage3d.js?v=141').then(({ mountCakeStage3D }) => {
+        import('./js/cakeStage3d.js?v=180').then(({ mountCakeStage3D }) => {
           realCake3d = mountCakeStage3D(cakeHostEl, {
             cakeId: state.cakeId,
             age: state.age,
@@ -1958,8 +1983,10 @@
       }
     });
 
-    // ---- Music Control ----
+    // ---- Music Control (Strict Single-Stream + Autoplay-Safe First-Gesture Unlock, ZERO Duet!) ----
     let musicAutoStarted = false;
+    let userPausedMusic = false;
+    let firstGestureArmed = false;
     const musicFab = document.getElementById('musicFab');
     const musicFabLabel = document.getElementById('musicFabLabel');
     function syncMusicBtn() {
@@ -1967,18 +1994,84 @@
       musicFab.classList.toggle('playing', on);
       musicFabLabel.textContent = on ? '正在播放' : '轻点播音乐';
     }
+    function setMusicLoadingBtn() {
+      if (!isMelodyPlaying()) musicFabLabel.textContent = '音乐缓冲中…';
+    }
+    function onFirstGestureUnlock(e) {
+      if (e?.target?.closest && e.target.closest('#musicFab, #voicePlayBtn')) {
+        disarmFirstGestureMusic();
+        return;
+      }
+      disarmFirstGestureMusic();
+      if (isPreviewMode || userPausedMusic || isMelodyPlaying() || voicePlaying) return;
+      musicAutoStarted = true;
+      playMelody(state.melody, syncMusicBtn, state.customMusicUrl, {
+        loop: true,
+        fadeInMs: 260,
+        onStateChange: syncMusicBtn,
+        onLoading: setMusicLoadingBtn,
+        onAutoplayBlocked() {
+          musicAutoStarted = false;
+          syncMusicBtn();
+          armFirstGestureMusic();
+        }
+      });
+    }
+    function armFirstGestureMusic() {
+      if (firstGestureArmed || isPreviewMode || userPausedMusic) return;
+      firstGestureArmed = true;
+      document.addEventListener('touchstart', onFirstGestureUnlock, { capture: true, passive: true });
+      document.addEventListener('pointerdown', onFirstGestureUnlock, { capture: true, passive: true });
+      document.addEventListener('click', onFirstGestureUnlock, { capture: true, passive: true });
+      document.addEventListener('keydown', onFirstGestureUnlock, { capture: true, passive: true });
+    }
+    function disarmFirstGestureMusic() {
+      if (!firstGestureArmed) return;
+      firstGestureArmed = false;
+      document.removeEventListener('touchstart', onFirstGestureUnlock, { capture: true });
+      document.removeEventListener('pointerdown', onFirstGestureUnlock, { capture: true });
+      document.removeEventListener('click', onFirstGestureUnlock, { capture: true });
+      document.removeEventListener('keydown', onFirstGestureUnlock, { capture: true });
+    }
     musicFab.addEventListener('click', () => {
       musicAutoStarted = true;
-      if (isMelodyPlaying()) stopMelody();
-      else playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1400 });
-      syncMusicBtn();
+      disarmFirstGestureMusic();
+      if (isMelodyPlaying()) {
+        userPausedMusic = true;
+        stopMelody();
+        syncMusicBtn();
+      } else {
+        userPausedMusic = false;
+        playMelody(state.melody, syncMusicBtn, state.customMusicUrl, {
+          loop: true,
+          fadeInMs: 240,
+          onStateChange: syncMusicBtn,
+          onLoading: setMusicLoadingBtn
+        });
+      }
     });
     function tryAutoFadeMusic() {
-      if (isPreviewMode || musicAutoStarted || isMelodyPlaying()) return;
+      if (isPreviewMode || musicAutoStarted || userPausedMusic || isMelodyPlaying() || voicePlaying) return;
       musicAutoStarted = true;
-      playMelody(state.melody, syncMusicBtn, state.customMusicUrl, { loop: true, fadeInMs: 1800 });
-      syncMusicBtn();
+      playMelody(state.melody, syncMusicBtn, state.customMusicUrl, {
+        loop: true,
+        fadeInMs: 280,
+        onStateChange: syncMusicBtn,
+        onAutoplayBlocked() {
+          // Browser blocked unmuted autoplay before first gesture -> keep button honest ("轻点播音乐") & auto-start on very first touch/click anywhere!
+          musicAutoStarted = false;
+          syncMusicBtn();
+          armFirstGestureMusic();
+        }
+      });
     }
+    // WeChat built-in browser natively supports instant autoplay inside WeixinJSBridgeReady!
+    document.addEventListener('WeixinJSBridgeReady', () => {
+      if (!isPreviewMode && !userPausedMusic && !isMelodyPlaying() && currentPage >= 2) {
+        musicAutoStarted = false;
+        tryAutoFadeMusic();
+      }
+    }, false);
 
     // ---- In-App Mail / WebView Detection & System Browser Guide (ONLY shown AFTER midnight unlock, NEVER over countdown!) ----
     function isInAppMailOrWebView() {
@@ -2532,6 +2625,14 @@
     if (isPreviewMode) chapters.forEach(ch => ch.classList.add('in-view'));
     hydrateAll();
     updateCountdown();
+    // Immediately pre-warm custom background music in RAM so tapping play responds in <20ms!
+    if (state.melody === 'custom' && state.customMusicUrl) {
+      preloadCustomMelody(state.customMusicUrl);
+    }
+    // Immediately attempt auto-playing music as soon as card boots unlocked (works instantly in Desktop Chrome/WeChat; arms instant first-touch on strict mobile Safari!)
+    if (!isPreviewMode && currentPage >= 2) {
+      tryAutoFadeMusic();
+    }
     // Reveal hydrated card smoothly (zero flash of default dark HTML!)
     (function revealBootedCard() {
       const mask = document.getElementById('cardBootMask');
@@ -2720,12 +2821,22 @@
       micActive = await detector.startMic();
     });
     const holdBtn = document.getElementById('holdBlowBtn');
-    const startHold = (e) => { e.preventDefault(); if (!cake3d.isLit()) return; blowMeterText.textContent = '吹气蓄力中...'; blowMeter.classList.add('show'); detector.startHoldBlow(); };
+    const startHold = (e) => {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      if (!cake3d.isLit()) return;
+      blowMeterText.textContent = '吹气蓄力中...';
+      blowMeter.classList.add('show');
+      detector.startHoldBlow();
+    };
     const stopHold = () => { detector.stopHoldBlow(); if (!micActive) blowMeter.classList.remove('show'); };
     holdBtn.addEventListener('pointerdown', startHold);
     holdBtn.addEventListener('pointerup', stopHold);
     holdBtn.addEventListener('pointerleave', stopHold);
     holdBtn.addEventListener('pointercancel', stopHold);
+    holdBtn.addEventListener('touchstart', startHold, { passive: false });
+    holdBtn.addEventListener('touchend', stopHold);
+    holdBtn.addEventListener('touchcancel', stopHold);
+    holdBtn.addEventListener('contextmenu', (e) => e.preventDefault());
     document.getElementById('relightBtn').addEventListener('click', () => {
       playMatchLightSfx();
       cake3d.relightCandles();
@@ -2753,7 +2864,12 @@
       }
       const isTouchMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || isInAppMailOrWebView();
       if (isTouchMobile) {
-        // Mobile / WebView: ALWAYS show long-press high-res image modal so saving NEVER fails!
+        // Hide broken direct-download button inside WeChat/Xiaohongshu/QQ so user cleanly long-presses image to save!
+        const dlBtn = document.getElementById('posterDirectDlBtn');
+        if (dlBtn) {
+          const isStrictSocial = /MicroMessenger|XiaoHongShu|QQ\/|Weibo|DingTalk/i.test(navigator.userAgent || '');
+          dlBtn.style.display = isStrictSocial ? 'none' : 'inline-block';
+        }
         posterSaveModal.classList.add('show');
       } else {
         const a = document.createElement('a');
@@ -2791,8 +2907,14 @@
       if (msg.type === 'V10_UPDATE' && msg.payload) {
         const prevBody = state.body;
         const prevSpeed = state.letterSpeedMs;
+        const prevMelody = state.melody;
+        const prevCustomUrl = state.customMusicUrl;
         state = { ...state, ...msg.payload };
         if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
+        if ((prevMelody !== state.melody || prevCustomUrl !== state.customMusicUrl) && isMelodyPlaying()) {
+          stopMelody();
+          syncMusicBtn();
+        }
         hydrateAll();
         updateCountdown();
         if (currentPage === 4 && (prevBody !== state.body || prevSpeed !== state.letterSpeedMs)) {

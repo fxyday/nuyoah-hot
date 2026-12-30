@@ -61,19 +61,143 @@ let playing = false;
 let stopTimer = null;
 let fadeInterval = null;
 let customAudioEl = null;
+let preloadedAudioEl = null;
+let preloadedAudioUrl = '';
 let melodyMasterGain = null;
 let activeMelodyOscs = [];
 let melodySessionId = 0;
+let activeOnEnd = null;
+let autoStopBound = false;
+
+// Cross-tab audio mutex: ensures ONLY ONE tab/iframe across the origin can play at a time (ZERO cross-tab duet!)
+const TAB_AUDIO_ID = 'tab_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+let audioBus = null;
+try {
+  if (typeof BroadcastChannel !== 'undefined') {
+    audioBus = new BroadcastChannel('wish_bday_audio_v1');
+    audioBus.onmessage = (ev) => {
+      if (ev?.data?.type === 'CLAIM_AUDIO' && ev.data.tabId !== TAB_AUDIO_ID && playing) {
+        const cb = activeOnEnd;
+        stopMelody();
+        try { cb?.(); } catch (_) {}
+      }
+    };
+  }
+} catch (_) {}
+
+function claimAudioAcrossTabs() {
+  try { audioBus?.postMessage({ type: 'CLAIM_AUDIO', tabId: TAB_AUDIO_ID }); } catch (_) {}
+}
+
+function getGlobalRegistry() {
+  if (typeof window === 'undefined') return { gains: new Set(), oscs: new Set(), audios: new Set() };
+  if (!window.__ATELIER_AUDIO_REG__) {
+    window.__ATELIER_AUDIO_REG__ = { gains: new Set(), oscs: new Set(), audios: new Set() };
+  }
+  return window.__ATELIER_AUDIO_REG__;
+}
+
+function bindAutoPauseOnHide() {
+  if (autoStopBound || typeof document === 'undefined') return;
+  autoStopBound = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing) {
+      const cb = activeOnEnd;
+      stopMelody();
+      try { cb?.(); } catch (_) {}
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (playing) stopMelody();
+  });
+}
+
+function killAllSynthNodes() {
+  const reg = getGlobalRegistry();
+  if (melodyMasterGain) reg.gains.add(melodyMasterGain);
+  for (const g of reg.gains) {
+    try {
+      const now = audioCtx ? audioCtx.currentTime : 0;
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.disconnect();
+    } catch (_) {}
+  }
+  reg.gains.clear();
+  melodyMasterGain = null;
+
+  for (const o of activeMelodyOscs) reg.oscs.add(o);
+  for (const o of reg.oscs) {
+    try { o.stop(); } catch (_) {}
+    try { o.disconnect(); } catch (_) {}
+  }
+  reg.oscs.clear();
+  activeMelodyOscs = [];
+}
+
+function killAllAudioElements(keepPreloadedUrl = '') {
+  const reg = getGlobalRegistry();
+  if (customAudioEl) reg.audios.add(customAudioEl);
+  for (const a of reg.audios) {
+    try {
+      a.onended = null;
+      a.onerror = null;
+      a.pause();
+      if (keepPreloadedUrl && a === preloadedAudioEl && preloadedAudioUrl === keepPreloadedUrl) {
+        // Keep warm buffered <audio> in RAM so the next tap starts in < 20ms instead of re-fetching!
+        continue;
+      }
+      a.currentTime = 0;
+      a.removeAttribute('src');
+      a.load();
+    } catch (_) {}
+  }
+  reg.audios.clear();
+  if (keepPreloadedUrl && preloadedAudioEl && preloadedAudioUrl === keepPreloadedUrl) {
+    reg.audios.add(preloadedAudioEl);
+  } else {
+    preloadedAudioEl = null;
+    preloadedAudioUrl = '';
+  }
+  customAudioEl = null;
+}
+
+// Pre-warm custom music in background as soon as card loads so tapping play is INSTANT (<20ms)!
+export function preloadCustomMelody(customUrl = '') {
+  const cleanUrl = String(customUrl || '').trim();
+  if (!cleanUrl || typeof Audio === 'undefined') return null;
+  if (preloadedAudioEl && preloadedAudioUrl === cleanUrl) return preloadedAudioEl;
+  try {
+    if (preloadedAudioEl && preloadedAudioEl !== customAudioEl) {
+      try { preloadedAudioEl.pause(); preloadedAudioEl.removeAttribute('src'); preloadedAudioEl.load(); } catch (_) {}
+    }
+    const a = new Audio();
+    a.preload = 'auto';
+    a.setAttribute('playsinline', '');
+    a.setAttribute('webkit-playsinline', '');
+    a.src = cleanUrl;
+    a.load();
+    preloadedAudioEl = a;
+    preloadedAudioUrl = cleanUrl;
+    getGlobalRegistry().audios.add(a);
+    return a;
+  } catch (_) {
+    return null;
+  }
+}
 
 function ensureCtx() {
   if (!audioCtx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx) audioCtx = new Ctx();
   }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
-  }
   return audioCtx;
+}
+
+function ensureSfxCtx() {
+  const ctx = ensureCtx();
+  if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+  return ctx;
 }
 
 function playTone(ctx, freq, startTime, dur, wave = 'sine', gainVal = 0.14, destNode = null, trackList = null) {
@@ -101,72 +225,131 @@ function playTone(ctx, freq, startTime, dur, wave = 'sine', gainVal = 0.14, dest
   over.start(startTime);
   osc.stop(startTime + dur * 1.5);
   over.stop(startTime + dur * 1.5);
-  if (trackList) trackList.push(osc, over);
+  if (trackList) {
+    trackList.push(osc, over);
+    const reg = getGlobalRegistry();
+    reg.oscs.add(osc);
+    reg.oscs.add(over);
+  }
 }
 
 export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
-  stopMelody();
+  bindAutoPauseOnHide();
+  const cleanUrl = String(customUrl || '').trim();
+  // Keep preloaded buffer warm if we are playing the exact same customUrl!
+  stopMelody(key === 'custom' ? cleanUrl : '');
+  claimAudioAcrossTabs();
+
   const mySession = ++melodySessionId;
+  activeOnEnd = onEnd || null;
   const loop = Boolean(opts.loop);
   const fadeInMs = Number(opts.fadeInMs || 0);
+  const onAutoplayBlocked = typeof opts.onAutoplayBlocked === 'function' ? opts.onAutoplayBlocked : null;
+  const onStateChange = typeof opts.onStateChange === 'function' ? opts.onStateChange : null;
+  const onLoading = typeof opts.onLoading === 'function' ? opts.onLoading : null;
+  const notifyStart = () => { try { onStateChange?.(true); } catch (_) {} };
+  const notifyStop = () => { try { onStateChange?.(false); onEnd?.(); } catch (_) {} };
 
-  if (key === 'custom' && customUrl) {
+  if (key === 'custom' && cleanUrl) {
     try {
-      const a = new Audio(customUrl);
+      const a = (preloadedAudioEl && preloadedAudioUrl === cleanUrl)
+        ? preloadedAudioEl
+        : preloadCustomMelody(cleanUrl) || new Audio(cleanUrl);
       a.loop = loop;
-      a.volume = fadeInMs > 0 ? 0.04 : 0.85;
+      a.volume = fadeInMs > 0 ? 0.48 : 0.85;
+      try { if (a.readyState >= 1 && a.ended) a.currentTime = 0; } catch (_) {}
+      const reg = getGlobalRegistry();
+      reg.audios.add(a);
       customAudioEl = a;
-      playing = true;
-      a.addEventListener('ended', () => {
+      playing = false;
+      if (a.readyState < 2) {
+        try { onLoading?.(); } catch (_) {}
+      }
+
+      a.onended = () => {
         if (mySession !== melodySessionId) return;
         if (!loop) {
           playing = false;
-          customAudioEl = null;
-          onEnd?.();
+          killAllAudioElements(cleanUrl);
+          notifyStop();
         }
-      });
-      a.addEventListener('error', () => {
+      };
+      a.onerror = () => {
         if (mySession !== melodySessionId) return;
+        killAllAudioElements('');
         playing = false;
-        customAudioEl = null;
-        playMelody('birthday', onEnd, '', opts);
-      });
-      const p = a.play();
-      if (fadeInMs > 0) {
-        const steps = 20;
+        playMelody('birthday', onEnd, '', { loop, fadeInMs, onAutoplayBlocked, onStateChange });
+      };
+
+      const startFade = () => {
+        const effFade = Math.min(fadeInMs, 300);
+        if (effFade <= 0) { a.volume = 0.85; return; }
+        const steps = 10;
         let cur = 0;
         fadeInterval = setInterval(() => {
           cur++;
           if (mySession !== melodySessionId || !customAudioEl) { clearInterval(fadeInterval); return; }
-          customAudioEl.volume = Math.min(0.85, 0.04 + (0.81 * cur) / steps);
+          customAudioEl.volume = Math.min(0.85, 0.48 + (0.37 * cur) / steps);
           if (cur >= steps) clearInterval(fadeInterval);
-        }, Math.max(30, Math.round(fadeInMs / steps)));
-      }
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => {
+        }, Math.max(20, Math.round(effFade / steps)));
+      };
+
+      const p = a.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (mySession !== melodySessionId) { killAllAudioElements(cleanUrl); return; }
+          playing = !a.paused;
+          if (playing) { startFade(); notifyStart(); }
+          else notifyStop();
+        }).catch((err) => {
           if (mySession !== melodySessionId) return;
+          const isBlocked = err && (err.name === 'NotAllowedError' || err.name === 'AbortError');
+          // IMPORTANT: on NotAllowedError, KEEP warm buffered preloadedAudioEl so first tap plays in <20ms!
+          killAllAudioElements(isBlocked ? cleanUrl : '');
           playing = false;
-          customAudioEl = null;
-          onEnd?.();
+          if (isBlocked) {
+            onAutoplayBlocked?.();
+            notifyStop();
+          } else {
+            playMelody('birthday', onEnd, '', { loop, fadeInMs, onAutoplayBlocked, onStateChange });
+          }
         });
+      } else {
+        playing = !a.paused;
+        if (playing) { startFade(); notifyStart(); }
+        else notifyStop();
       }
       return;
     } catch (_) {
       // fall through to built-in melody
     }
   }
+
   const ctx = ensureCtx();
   if (!ctx) return;
   const m = MELODIES[key] || MELODIES.birthday;
-  playing = true;
+  // Do NOT mark playing=true until AudioContext is confirmed 'running'!
+  playing = false;
 
   const scheduleNotes = () => {
-    if (mySession !== melodySessionId || !playing) return;
-    // Create an isolated master gain for THIS session so stopMelody() kills it 100% instantly!
+    if (mySession !== melodySessionId) return;
+    if (ctx.state !== 'running') {
+      melodySessionId += 1;
+      playing = false;
+      onAutoplayBlocked?.();
+      notifyStop();
+      return;
+    }
+    killAllSynthNodes();
+    playing = true;
+    notifyStart();
+
     const master = ctx.createGain();
     master.gain.setValueAtTime(1, ctx.currentTime);
     master.connect(ctx.destination);
     melodyMasterGain = master;
+    getGlobalRegistry().gains.add(master);
+
     const oscs = [];
     activeMelodyOscs = oscs;
 
@@ -178,60 +361,67 @@ export function playMelody(key = 'birthday', onEnd, customUrl = '', opts = {}) {
       if (f) playTone(ctx, f, t, b * beat, m.wave, 0.13 * fadeFactor, master, oscs);
       t += b * beat;
     });
-    const totalMs = Math.max(400, (t - ctx.currentTime) * 1000 + 280);
-    stopTimer = setTimeout(() => {
-      if (mySession !== melodySessionId) return;
-      if (playing && loop) {
-        playMelody(key, onEnd, '', { loop: true, fadeInMs: 0 });
-      } else {
-        playing = false;
-        onEnd?.();
+    const endAudioTime = t + 0.22;
+
+    const pollEnd = () => {
+      if (mySession !== melodySessionId || !playing) return;
+      const remainingSec = endAudioTime - ctx.currentTime;
+      if (remainingSec > 0.04) {
+        stopTimer = setTimeout(pollEnd, Math.min(1200, Math.max(80, Math.round(remainingSec * 1000))));
+        return;
       }
-    }, totalMs);
+      if (playing && loop) {
+        playMelody(key, onEnd, '', { loop: true, fadeInMs: 0, onAutoplayBlocked, onStateChange });
+      } else {
+        killAllSynthNodes();
+        playing = false;
+        notifyStop();
+      }
+    };
+    const initialMs = Math.max(400, Math.round((endAudioTime - ctx.currentTime) * 1000));
+    stopTimer = setTimeout(pollEnd, initialMs);
   };
 
   if (ctx.state === 'suspended') {
-    ctx.resume().then(scheduleNotes).catch(() => {
-      if (mySession === melodySessionId) {
+    let settled = false;
+    const blockGuard = setTimeout(() => {
+      if (settled || mySession !== melodySessionId) return;
+      if (ctx.state !== 'running') {
+        settled = true;
+        melodySessionId += 1;
         playing = false;
-        onEnd?.();
+        onAutoplayBlocked?.();
+        notifyStop();
       }
+    }, 180);
+    ctx.resume().then(() => {
+      clearTimeout(blockGuard);
+      if (settled || mySession !== melodySessionId) return;
+      settled = true;
+      scheduleNotes();
+    }).catch(() => {
+      clearTimeout(blockGuard);
+      if (settled || mySession !== melodySessionId) return;
+      settled = true;
+      playing = false;
+      onAutoplayBlocked?.();
+      notifyStop();
     });
   } else {
     scheduleNotes();
   }
 }
 
-export function stopMelody() {
+export function stopMelody(keepPreloadedUrl = '') {
   melodySessionId += 1;
   playing = false;
+  activeOnEnd = null;
   if (stopTimer) clearTimeout(stopTimer);
   stopTimer = null;
   if (fadeInterval) clearInterval(fadeInterval);
   fadeInterval = null;
-  if (melodyMasterGain) {
-    try {
-      const now = audioCtx ? audioCtx.currentTime : 0;
-      melodyMasterGain.gain.cancelScheduledValues(now);
-      melodyMasterGain.gain.setValueAtTime(0.0001, now);
-      melodyMasterGain.disconnect();
-    } catch (_) {}
-    melodyMasterGain = null;
-  }
-  if (activeMelodyOscs.length) {
-    for (const o of activeMelodyOscs) {
-      try { o.stop(); o.disconnect(); } catch (_) {}
-    }
-    activeMelodyOscs = [];
-  }
-  if (customAudioEl) {
-    try {
-      customAudioEl.pause();
-      customAudioEl.currentTime = 0;
-      customAudioEl.src = '';
-    } catch (_) {}
-    customAudioEl = null;
-  }
+  killAllSynthNodes();
+  killAllAudioElements(keepPreloadedUrl || preloadedAudioUrl);
 }
 
 export function isMelodyPlaying() {
@@ -239,7 +429,7 @@ export function isMelodyPlaying() {
 }
 
 export function playBlowSfx() {
-  const ctx = ensureCtx();
+  const ctx = ensureSfxCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
   // Soft airy puff + celebratory sparkle arpeggio
@@ -249,7 +439,7 @@ export function playBlowSfx() {
 }
 
 export function playSliceSfx() {
-  const ctx = ensureCtx();
+  const ctx = ensureSfxCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
   [440, 554.37, 659.25, 880].forEach((f, i) => {
@@ -259,7 +449,7 @@ export function playSliceSfx() {
 
 // Retro Polaroid Camera mechanical shutter "咔嚓！" + instant-film motor eject "滋——" SFX!
 export function playCameraShutterSfx() {
-  const ctx = ensureCtx();
+  const ctx = ensureSfxCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
   try {
@@ -309,7 +499,7 @@ export function playCameraShutterSfx() {
 
 // Soft tactile paper-card 3D flip whoosh
 export function playPaperFlipSfx() {
-  const ctx = ensureCtx();
+  const ctx = ensureSfxCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
   try {
@@ -336,7 +526,7 @@ export function playPaperFlipSfx() {
 
 // Wishing Pool: Champagne-gold coin metallic ring "叮——" + resonant water plop "扑通！" + crystalline hope chime
 export function playCoinSplashSfx() {
-  const ctx = ensureCtx();
+  const ctx = ensureSfxCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
   try {
@@ -386,7 +576,7 @@ export function playCoinSplashSfx() {
 
 // Fortune Wish Slip: delicate silk paper reveal + warm lucky chime
 export function playSlipFlipSfx() {
-  const ctx = ensureCtx();
+  const ctx = ensureSfxCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
   playPaperFlipSfx();
@@ -397,7 +587,7 @@ export function playSlipFlipSfx() {
 
 // Candle Ignition: authentic match-strike + warm glowing flame bloom whoosh
 export function playMatchLightSfx() {
-  const ctx = ensureCtx();
+  const ctx = ensureSfxCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
   try {
@@ -429,7 +619,7 @@ export function playMatchLightSfx() {
 
 // Temple Bamboo Fortune Cylinder Shake SFX ("沙沙咔哒—咔哒咔哒" dry resonant bamboo sticks rattling inside wooden cylinder)
 export function playBambooShakeSfx() {
-  const ctx = ensureCtx();
+  const ctx = ensureSfxCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
   try {
@@ -472,7 +662,7 @@ export function playBambooShakeSfx() {
 
 // Single Bamboo Fortune Stick Landing Clack SFX ("嗒——嗒·嗒！" crisp triple-bounce bamboo landing + serene bell)
 export function playStickDropSfx() {
-  const ctx = ensureCtx();
+  const ctx = ensureSfxCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
   try {

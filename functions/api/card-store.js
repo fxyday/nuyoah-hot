@@ -1040,7 +1040,7 @@ export async function onRequestPost(context) {
         if (ipH) {
           const audRateKey = `audrate:${getBeijingToday()}:${ipH}`;
           const curChunks = Number((await store.get(audRateKey)) || 0);
-          if (curChunks >= 24) {
+          if (curChunks >= 120) {
             return jsonResp({ ok: false, reason: '今日音频上传次数已达上限，请明天再试' }, 429);
           }
           await store.put(audRateKey, String(curChunks + 1));
@@ -1222,10 +1222,10 @@ export async function onRequestPost(context) {
           }
         } catch {}
       } else if (!isVerifiedAdmin && ipHash) {
-        // Soft anti-spam guard: prevent scripted fake P-order flooding (max 8 brand-new orders per IP per day)
+        // Soft anti-spam guard: friendly to Chinese campus/5G CGNAT shared IPs (max 60 brand-new orders per IP per day)
         const rateKey = `ordrate:${getBeijingToday()}:${ipHash}`;
         const curRate = Number((await store.get(rateKey)) || 0);
-        if (curRate >= 8) {
+        if (curRate >= 60) {
           return jsonResp({ ok: false, reason: '今日新建订单次数已达上限，如需批量定制请联系客服' }, 429);
         }
         await store.put(rateKey, String(curRate + 1));

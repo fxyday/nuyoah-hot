@@ -297,6 +297,13 @@ async function main() {
   const startMs = Date.now();
   const deadlineMs = startMs + targetMinutes * 60 * 1000;
 
+  // HARD DAILY MUTE CAP ("每天屏蔽时间太长了，最多5分钟就行。其余都要完播对应赛道内容"):
+  // Total mute time across ALL sessions today MUST NOT exceed 300s (5 minutes); remaining 25+ min/day is 100% vertical completion & deep reading!
+  const DAILY_MUTE_CAP_SEC = 300;
+  const existingLedgerPre = readJsonSafe(WARMUP_LEDGER_PATH, { byAccountDaily: {} });
+  const prevMuteSecToday = Number(existingLedgerPre?.byAccountDaily?.[now.dateStr]?.[accountId]?.muteDurationSec || 0);
+  const sessionMuteBudgetSec = Math.max(0, Math.min(100, DAILY_MUTE_CAP_SEC - prevMuteSecToday));
+
   const stats = {
     ok: true,
     accountId,
@@ -309,6 +316,7 @@ async function main() {
     watchDurationSec: 0,
     videoWatchSec: 0,
     articleReadSec: 0,
+    muteDurationSec: 0,
     usingProxy: !!proxyOpt,
     watchedWeather: 0,
     watchedSports: 0,
@@ -408,17 +416,21 @@ async function main() {
         let scrollsInPass = 0;
         let watchedInPass = 0;
 
-        // WATCH-FIRST CURATION ("只要推荐页不出现其他赛道的内容就不用屏蔽，把 >=80% 时长花在精准垂直完播与深读上！"):
-        // STEP 1: Check homepage feed FIRST — ONLY mute if off-topic cards actually appear (capped at <=8 cards & <=28s per pass so muting NEVER steals watch time!)
+        // WATCH-FIRST CURATION + HARD 5-MIN/DAY MUTE CAP:
+        // Total mute time per account per day is strictly capped at 300s (5 min) and <=100s per 10-min session.
+        // Once today's 5-min mute budget is spent (or homepage has no off-topic cards), spend 100% of time on vertical video completion & deep reading!
         const onTopicQueue = [];
         let mutedThisPass = 0;
+        const remainMuteBudgetSec = Math.max(0, sessionMuteBudgetSec - stats.muteDurationSec);
         const firstScan = await scanAllFeedCards();
-        const hasOffTopicOnHome = firstScan.some(c => classifyTitle(c.title) === 'off_topic');
+        const hasOffTopicOnHome = remainMuteBudgetSec >= 5 && firstScan.some(c => classifyTitle(c.title) === 'off_topic');
         if (hasOffTopicOnHome) {
-          const phase1EndMs = Math.min(deadlineMs - 30000, Date.now() + 28000);
-          while (Date.now() < phase1EndMs && scrollsInPass < 2 && noNewCardsScrolls < 2 && mutedThisPass < 8) {
+          const mutePassStartMs = Date.now();
+          const passMuteSliceMs = Math.min(20000, remainMuteBudgetSec * 1000);
+          const phase1EndMs = Math.min(deadlineMs - 30000, mutePassStartMs + passMuteSliceMs);
+          while (Date.now() < phase1EndMs && scrollsInPass < 2 && noNewCardsScrolls < 2 && mutedThisPass < 6) {
             let sweepSafety = 0;
-            while (Date.now() < phase1EndMs && sweepSafety < 5 && mutedThisPass < 8) {
+            while (Date.now() < phase1EndMs && sweepSafety < 4 && mutedThisPass < 6) {
               sweepSafety++;
               const curCards = await scanAllFeedCards();
               const targetOff = curCards.find(c => {
@@ -434,12 +446,13 @@ async function main() {
                 stats.mutedOffTopic++;
                 mutedThisPass++;
                 if (stats.sampleMuted.length < 15) stats.sampleMuted.push(targetOff.title.slice(0, 36));
-                await sleep(randInt(650, 1150));
+                await sleep(randInt(500, 900));
               }
             }
+            if (Date.now() >= phase1EndMs) break;
             const beforeCount = (await scanAllFeedCards()).length;
             await page.evaluate(() => window.scrollBy({ top: 950, behavior: 'smooth' })).catch(() => {});
-            await sleep(randInt(1100, 1800));
+            await sleep(randInt(900, 1400));
             scrollsInPass++;
             stats.scrollSweeps++;
             const afterCount = (await scanAllFeedCards()).length;
@@ -447,6 +460,7 @@ async function main() {
             else noNewCardsScrolls = 0;
             prevTotalDomCards = Math.max(prevTotalDomCards, afterCount);
           }
+          stats.muteDurationSec += Math.round((Date.now() - mutePassStartMs) / 1000);
         }
 
         // Collect all matching ON-VERTICAL cards from homepage feed
@@ -561,6 +575,7 @@ async function main() {
     watchDurationSec: 0,
     videoWatchSec: 0,
     articleReadSec: 0,
+    muteDurationSec: 0,
     sessions: 0,
     watchedWeather: 0,
     watchedSports: 0,
@@ -569,6 +584,7 @@ async function main() {
     mutedOffTopic: 0,
   };
   const nextWatchSec = (prevDay.watchDurationSec || 0) + (stats.watchDurationSec || 0);
+  const nextMuteSec = (prevDay.muteDurationSec || 0) + (stats.muteDurationSec || 0);
   const nextDay = {
     totalSec: (prevDay.totalSec || 0) + stats.durationSec,
     totalMinutes: Number((((prevDay.totalSec || 0) + stats.durationSec) / 60).toFixed(1)),
@@ -576,6 +592,8 @@ async function main() {
     watchMinutes: Number((nextWatchSec / 60).toFixed(1)),
     videoWatchSec: (prevDay.videoWatchSec || 0) + (stats.videoWatchSec || 0),
     articleReadSec: (prevDay.articleReadSec || 0) + (stats.articleReadSec || 0),
+    muteDurationSec: nextMuteSec,
+    muteMinutes: Number((nextMuteSec / 60).toFixed(1)),
     sessions: (prevDay.sessions || 0) + 1,
     watchedWeather: (prevDay.watchedWeather || 0) + stats.watchedWeather,
     watchedSports: (prevDay.watchedSports || 0) + stats.watchedSports,

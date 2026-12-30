@@ -890,6 +890,10 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
       tier = 'BREAKOUT_BOOST';
       recLimit = Math.min(15, Number(acc.dailyLimit || 10) + boostAdd);
       reason = `🔥 检测到起爆信号（近2日单篇最高 ${maxImp2d.toLocaleString()} 展现 / 今日 ${dayImpToday.toLocaleString()} 展 / 最高 ${maxRd3} 读），自动加仓 +${boostAdd} 篇至 ${recLimit} 篇/日趁热打铁冲万读！`;
+    } else if (Number(acc.userManualDailyCap || 0) > 0) {
+      tier = 'USER_BOOST_10';
+      recLimit = Number(acc.userManualDailyCap);
+      reason = `用户手动指定日配额 ${recLimit} 篇/日（养号与破冰状态良好，按指定满额补齐）`;
     } else if (isShadow) {
       tier = 'SHADOW_POOL_THROTTLE';
       recLimit = 3;

@@ -602,8 +602,12 @@ async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggered
     const today = getBeijingToday();
     const nowTs = Date.now();
     const linkCreatedAt = Number(createdAt) || nowTs;
+    const cleanDev = String(deviceId || '').trim().slice(0, 24);
+    const [rawDaily, rawRecent, rawDev] = await store.mget(
+      cleanDev ? ['stats:daily', 'recent:cards', 'devices:map'] : ['stats:daily', 'recent:cards']
+    );
     let daily = {};
-    try { const raw = await store.get('stats:daily'); if (raw) daily = JSON.parse(raw) || {}; } catch {}
+    try { if (rawDaily) daily = JSON.parse(rawDaily) || {}; } catch {}
     if (!daily[today]) daily[today] = { cards: 0, emails: 0, manual: 0, edits: 0, feedbacks: 0 };
 
     if (isNewCard) {
@@ -619,11 +623,10 @@ async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggered
         daily[today].emails = (Number(daily[today].emails) || 0) + 1;
       }
     }
-    await store.put('stats:daily', JSON.stringify(daily));
 
     // Update recent summary log (max 80 entries, privacy-safe)
     let recent = [];
-    try { const raw = await store.get('recent:cards'); if (raw) recent = JSON.parse(raw) || []; } catch {}
+    try { if (rawRecent) recent = JSON.parse(rawRecent) || []; } catch {}
     const prevRec = recent.find(r => r.shortId === shortId);
     recent = recent.filter(r => r.shortId !== shortId);
     recent.unshift({
@@ -640,13 +643,16 @@ async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggered
       ipHash: String(ipHash || '').slice(0, 16)
     });
     if (recent.length > 80) recent = recent.slice(0, 80);
-    await store.put('recent:cards', JSON.stringify(recent));
+
+    const writes = [
+      store.put('stats:daily', JSON.stringify(daily)),
+      store.put('recent:cards', JSON.stringify(recent))
+    ];
 
     // Zero-Permission Per-Device Short-Link Map + Hardware Fingerprint + Anonymized IP Grouping
-    const cleanDev = String(deviceId || '').trim().slice(0, 24);
     if (cleanDev) {
       let devMap = {};
-      try { const raw = await store.get('devices:map'); if (raw) devMap = JSON.parse(raw) || {}; } catch {}
+      try { if (rawDev) devMap = JSON.parse(rawDev) || {}; } catch {}
       const rec = devMap[cleanDev] || {
         deviceId: cleanDev,
         label: String(deviceLabel || '未知设备').slice(0, 32),
@@ -693,8 +699,9 @@ async function recordCloudStats(store, { isNewCard, deliveryMode, emailTriggered
         keys.slice(0, 300).forEach(k => { trimmed[k] = devMap[k]; });
         devMap = trimmed;
       }
-      await store.put('devices:map', JSON.stringify(devMap));
+      writes.push(store.put('devices:map', JSON.stringify(devMap)));
     }
+    await Promise.all(writes);
   } catch {}
 }
 
@@ -1523,27 +1530,29 @@ export async function onRequestPost(context) {
       }
     }
 
-    await recordCloudStats(store, {
-      isNewCard: !updatedInPlace,
-      deliveryMode: payload.dm,
-      emailTriggeredNow,
-      shortId,
-      cakeId: payload.k,
-      toLine: payload.to,
-      deviceId,
-      deviceLabel,
-      fpHash,
-      gpuLabel,
-      ipHash,
-      createdAt: cardCreatedAt
-    });
-
     const finalExp = activeOrderId
       ? await resolveOrderEmailExpiry(store, activeOrderId, savedOrderMeta || { shortId, birthdayDate: payload.dt || '' }, payload)
       : { emailLocked: Boolean(await store.get(`mailsent:${shortId}`)), emailSentAt: 0, emailExpireAt: 0 };
     const emailLocked = finalExp.emailLocked;
+
+    const postSaveTasks = [
+      recordCloudStats(store, {
+        isNewCard: !updatedInPlace,
+        deliveryMode: payload.dm,
+        emailTriggeredNow,
+        shortId,
+        cakeId: payload.k,
+        toLine: payload.to,
+        deviceId,
+        deviceLabel,
+        fpHash,
+        gpuLabel,
+        ipHash,
+        createdAt: cardCreatedAt
+      })
+    ];
     if (activeOrderId) {
-      await upsertOrderIndex(store, {
+      postSaveTasks.push(upsertOrderIndex(store, {
         orderId: activeOrderId,
         shortId,
         today: getBeijingToday(),
@@ -1572,8 +1581,9 @@ export async function onRequestPost(context) {
         deviceLabel,
         fpHash,
         ipHash
-      });
+      }));
     }
+    await Promise.all(postSaveTasks);
     const editDeadline = cardCreatedAt + SEVEN_DAYS_MS;
     const editRemainingMs = Math.max(0, editDeadline - Date.now());
     return jsonResp({

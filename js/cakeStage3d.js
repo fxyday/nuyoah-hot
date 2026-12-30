@@ -11,7 +11,7 @@ import { CAKES_50 } from './cakesCatalog50.js';
 import { buildCakeA } from './cakesBuilderA.js';
 import { buildCakeB } from './cakesBuilderB.js';
 import { buildCakeC } from './cakesBuilderC.js';
-import { buildCandlesRig } from './candleFluidShader.js?v=183';
+import { buildCandlesRig } from './candleFluidShader.js?v=184';
 
 function buildCakeMesh(id) {
   return buildCakeA(id) || buildCakeB(id) || buildCakeC(id) || buildCakeA('c01_black_forest');

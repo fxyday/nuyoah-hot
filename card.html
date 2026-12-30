@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '183';
+      var VER = '184';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -732,6 +732,50 @@
       background: var(--surface);
     }
     #posterCanvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .demo-water-pill {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      left: 14px;
+      z-index: 42;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(18, 15, 13, 0.76);
+      border: 1px solid rgba(228, 191, 118, 0.34);
+      color: #F4DFB0;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      user-select: none;
+    }
+    body.is-light .demo-water-pill {
+      background: rgba(255, 253, 249, 0.92);
+      border-color: rgba(158, 120, 64, 0.32);
+      color: #6B5028;
+    }
+    .demo-water-pill.show { display: inline-flex; }
+    .demo-readonly-note {
+      display: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      user-select: none;
+    }
+    .demo-readonly-note.show { display: inline-block; }
+    body.is-demo-mode #posterCanvas,
+    body.is-demo-mode .pol-img-box img {
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      pointer-events: none !important;
+    }
 
     @media (min-width: 720px) {
       .pol-slide { flex: 0 0 236px; }
@@ -1408,35 +1452,38 @@
 
         <div class="btn-row reveal d3">
           <button type="button" class="lux-btn" id="savePosterBtn">保存高清纪念票根</button>
+          <span class="demo-readonly-note" id="demoReadonlyNote">体验演示版 · 仅限预览效果（不可保存 · 下单可定制专属内容）</span>
         </div>
       </div>
     </section>
   </div>
 
+  <div class="demo-water-pill" id="demoWaterPill">✦ 方屿造物社 · 效果体验版</div>
   <button type="button" class="creator-back-fab" id="creatorBackBtn" title="返回编辑修改">← 返回修改</button>
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=183';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=183';
-    import { mountScratchCard } from './js/scratchCard.js?v=183';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=183';
-    import { createBlowDetector } from './js/blowDetector.js?v=183';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=184';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=184';
+    import { mountScratchCard } from './js/scratchCard.js?v=184';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=184';
+    import { createBlowDetector } from './js/blowDetector.js?v=184';
     import {
       playMelody, stopMelody, isMelodyPlaying, preloadCustomMelody, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=183';
+    } from './js/musicBox.js?v=184';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs, getSavedOrderId, loadLocalOrderAudio
-    } from './js/cardAuth.js?v=183';
+    } from './js/cardAuth.js?v=184';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
     const isPreviewMode = qs.get('preview') === '1';
-    const isCreatedMode = qs.get('created') === '1';
-    const isSealedLink = location.hash.includes('card=') || qs.has('c');
+    const isDemoMode = qs.get('demo') === '1';
+    const isCreatedMode = !isDemoMode && qs.get('created') === '1';
+    const isSealedLink = !isDemoMode && (location.hash.includes('card=') || qs.has('c'));
     const deck = document.getElementById('scrollDeck');
 
     function showToast(msg) {
@@ -1457,7 +1504,7 @@
     const pad2 = n => String(n).padStart(2, '0');
     const defaultBday = `${bjNowInit.getUTCFullYear()}-${pad2(bjNowInit.getUTCMonth() + 1)}-${pad2(bjNowInit.getUTCDate())}`;
 
-    const loadedCard = await loadSealedCardPayload();
+    const loadedCard = isDemoMode ? null : await loadSealedCardPayload();
     if (loadedCard && loadedCard.__revoked) {
       document.documentElement.classList.remove('boot-loading');
       const mask = document.getElementById('cardBootMask');
@@ -1465,8 +1512,39 @@
       document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F6F3EC;color:#241E18;font-family:PingFang SC,sans-serif;padding:24px;text-align:center;"><div style="max-width:360px;background:#FFFDF9;border:1px solid #DFCCA8;border-radius:20px;padding:30px 24px;"><div style="font-size:18px;font-weight:700;margin-bottom:8px;">该链接已失效</div><div style="font-size:13px;color:#7A6E61;line-height:1.7;">当前贺卡链接不可访问，如有疑问请联系发信人或客服核对订单。</div></div></div>';
       return;
     }
+    const DEMO_PHOTOS = [
+      { img: './demo-assets/photo-1.jpg', date: '2026.10.18', note: '那天湖畔木屋的晚风特别温柔，阳光刚好落在你扬起的嘴角。' },
+      { img: './demo-assets/photo-2.jpg', date: '2026.11.09', note: '城市灯火亮起的夜晚，回头看总有你在身边，所有奔赴都值得。' },
+      { img: './demo-assets/photo-3.jpg', date: '2026.12.01', note: '秋日午后洒满金光的草坪，把这一年的小确幸都轻轻装进胶片里。' }
+    ];
     const initPlanQs = String(qs.get('plan') || '').trim().toLowerCase();
-    let state = loadedCard || {
+    let state = isDemoMode ? {
+      plan: 'voice',
+      cakeId: 'c01_black_forest',
+      title: 'Happy Birthday',
+      titleStyle: 'vogue',
+      toLine: '致 亲爱的你',
+      subtitle: '愿今夜所有的风与星光，都缓缓落在你二十四岁的肩头。',
+      body: '一直想找一种安静又郑重的方式，把这一年里我们一起走过的晴天、深夜散步和每次忍不住笑出声的瞬间都妥帖收好。\n\n新的一岁不必急着赶路，愿你永远保有一份松弛与明亮，被真诚偏爱，也永远忠于自己热爱的节奏。无论走到哪一站，回头看都有人在为你留一盏温暖的灯。\n\n生日快乐，愿所有温柔与好运都在今夜如期而至。',
+      sign: '— 方屿造物社 · 成品体验演示',
+      age: '24',
+      candleMode: 'number',
+      birthdayDate: defaultBday,
+      birthDate: defaultBday,
+      zodiacKey: '',
+      deliveryMode: 'manual',
+      letterSpeedMs: 75,
+      voucherText: '凭此专属心愿券，随时找我兑现一顿你最爱的大餐与神秘礼物！',
+      melody: 'custom',
+      customMusicUrl: './demo-assets/off-my-face.mp3',
+      customMusicName: 'Off My Face',
+      voiceAudio: './demo-assets/birthday-voice-demo.wav',
+      voiceDuration: 8,
+      cardTheme: 'obsidian',
+      posterStyle: 'ticket',
+      photos: DEMO_PHOTOS,
+      editionNo: 'DEMO·2026-FANGYU'
+    } : (loadedCard || {
       plan: initPlanQs === 'photo' ? 'photo' : 'voice',
       cakeId: 'c01_black_forest',
       title: 'Happy Birthday',
@@ -1491,7 +1569,15 @@
       posterStyle: 'ticket',
       photos: DEFAULT_PHOTOS,
       editionNo: 'NO.2026-1224-0842'
-    };
+    });
+    if (isDemoMode) {
+      document.body.classList.add('is-demo-mode');
+      document.getElementById('demoWaterPill')?.classList.add('show');
+      const saveBtnEl = document.getElementById('savePosterBtn');
+      if (saveBtnEl) saveBtnEl.style.display = 'none';
+      document.getElementById('demoReadonlyNote')?.classList.add('show');
+      document.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
     if (!Array.isArray(state.photos) || !state.photos.length) state.photos = DEFAULT_PHOTOS;
     if (!state.letterSpeedMs) state.letterSpeedMs = getSavedLetterSpeedMs();
 
@@ -1764,9 +1850,9 @@
         voiceTimeLabel.textContent = `00:00 / ${fmtVoiceSec(tot)}`;
         voiceWaveTag.textContent = 'VOICE LETTER';
       }
-      document.getElementById('voiceSenderTitle').textContent = hasVoice
-        ? 'TA 留给你的专属语音祝福'
-        : '专属语音留声台';
+      document.getElementById('voiceSenderTitle').textContent = isDemoMode
+        ? '语音留声台试听（生日快乐旋律演示）'
+        : (hasVoice ? 'TA 留给你的专属语音祝福' : '专属语音留声台');
       if (!hasVoice && voicePlaying && voiceAudioEl && !voiceAudioEl.paused) stopVoicePlayback();
       if (typeof syncChapterNumbers === 'function') syncChapterNumbers();
     }
@@ -1924,7 +2010,7 @@
       ensure3DLoaded() {
         if (cake3dLoadStarted || realCake3d) return;
         cake3dLoadStarted = true;
-        import('./js/cakeStage3d.js?v=183').then(({ mountCakeStage3D }) => {
+        import('./js/cakeStage3d.js?v=184').then(({ mountCakeStage3D }) => {
           realCake3d = mountCakeStage3D(cakeHostEl, {
             cakeId: state.cakeId,
             age: state.age,
@@ -2606,7 +2692,7 @@
       });
       syncVoicePageUI();
       syncChapterNumbers();
-      syncBrowserJumpGate(false);
+      syncBrowserJumpGate(isDemoMode ? true : false);
       cake3d.ensure3DLoaded();
       musicFab.style.display = '';
       if (currentPage === 1) {
@@ -2856,6 +2942,10 @@
     let latestSavedPoster = null;
 
     document.getElementById('savePosterBtn').addEventListener('click', async () => {
+      if (isDemoMode) {
+        showToast('当前为体验演示版，仅限观看，下单即可定制并保存专属票根');
+        return;
+      }
       const res = await refreshPoster();
       latestSavedPoster = res;
       posterSaveImg.src = res.dataUrl;

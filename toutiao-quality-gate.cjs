@@ -357,7 +357,7 @@ function evaluateArticleQualityGate(art, ctx = {}) {
 
   // --- D5: Body Structure, Golden Length (460~1150) & Concrete Fact Density (10 pts) ---
   const wc = body.replace(/\s+/g, '').length;
-  const factAnchors = (body.match(/\d+(?:\.\d+)?\s*(?:℃|度|级|厘米|毫米|cm|mm|分|篮板|助攻|连胜|连败|万|亿|元|块|%|日|号|月|小时|公里|km|米|岁|天|年|家|款|座)/gi) || []).length;
+  const factAnchors = (body.match(/\d+(?:\.\d+)?\s*(?:℃|度|级|厘米|毫米|cm|mm|克|斤|kg|分|秒|分钟|篮板|助攻|连胜|连败|万|亿|元|块|%|日|号|月|小时|公里|km|米|岁|天|年|家|款|座|场|次|套|冠|项|颗|台|倍|成|层|名|个)/gi) || []).length;
   if (wc < 460 && !isUserEdited) {
     vetoes.push(`正文字数过短(${wc}<460字，短AI文易进低推荐死池，需600~850字实况干货)`);
     breakdown.bodyStructure = 0;

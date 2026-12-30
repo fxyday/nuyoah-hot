@@ -3049,13 +3049,30 @@ async function main() {
             imageHints: Object.fromEntries(relImgs.map((_, idx) => [String(idx), { noAutoBR: false }])),
           };
 
-          // V3.0 HARD PRE-SAVE 7-DIMENSION 100-POINT QUALITY GATE (ZERO typos, ZERO templates, ZERO compliance risk!)
+          // V3.0/V4.0 HARD PRE-SAVE GATE:
+          // In --for-author mode (Antigravity directly rewrites every draft right after scraping),
+          // still enforce zero-tolerance compliance/vertical/image checks, while letting Antigravity fix local_v3 text/title quirks!
+          const forAuthorMode = args['for-author'] === 'true' || args['for-author'] === '1';
           const gate = evaluateArticleQualityGate(draftObj, {
             accountCfg: acc,
             recentTitles48h: recentAccTitles,
             repoDir: __dirname,
             minPassScore: 74,
           });
+          if (forAuthorMode) {
+            const fatalVeto = gate.vetoes.find(v => /敏感|涉外|跨赛道|气象站自创|旧闻考古|有效高清配图不足/.test(v));
+            if (fatalVeto) {
+              console.log(`[ForAuthor DROP] ${acc.name} | ${fatalVeto} | "${primaryTitle}"`);
+              dbgSkippedTitle++;
+              continue;
+            }
+            draftObj.reviewStatus = 'needs_author';
+            draftObj.qualityScore = gate.score;
+            draftObj.qualityGrade = 'RAW';
+            draftObj.qualityBreakdown = gate.breakdown;
+            createdArticles.push(draftObj);
+            continue;
+          }
           if (!gate.pass) {
             console.log(`[QualityGateV3 DROP] ${acc.name} | score=${gate.score} | ${gate.vetoes.join('；')} | "${primaryTitle}"`);
             dbgSkippedTitle++;

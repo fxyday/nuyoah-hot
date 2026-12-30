@@ -104,7 +104,29 @@ async function runPipeTarDownload(repoDir, remotePaths, timeoutMs = 150000) {
     await runCmdNoStdin('scp', ['-q', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', `${SSH_HOST}:${remoteTar}`, tmpTar], { timeout: timeoutMs });
     const size = fs.existsSync(tmpTar) ? fs.statSync(tmpTar).size : 0;
     if (size > 0) {
-      await runCmdNoStdin('tar', ['-xzf', tmpTar, '-C', repoDir], { timeout: timeoutMs });
+      const stageDir = path.join(os.tmpdir(), `tt_stage_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`);
+      fs.mkdirSync(stageDir, { recursive: true });
+      try {
+        await runCmdNoStdin('tar', ['-xzf', tmpTar, '-C', stageDir], { timeout: timeoutMs });
+        const copyRecursiveSafe = (src, dst) => {
+          const st = fs.statSync(src);
+          if (st.isDirectory()) {
+            fs.mkdirSync(dst, { recursive: true });
+            for (const entry of fs.readdirSync(src)) copyRecursiveSafe(path.join(src, entry), path.join(dst, entry));
+          } else {
+            fs.mkdirSync(path.dirname(dst), { recursive: true });
+            const tmpDst = `${dst}.ssh_tmp_${process.pid}`;
+            fs.copyFileSync(src, tmpDst);
+            try { fs.renameSync(tmpDst, dst); } catch {
+              fs.copyFileSync(tmpDst, dst);
+              try { fs.unlinkSync(tmpDst); } catch {}
+            }
+          }
+        };
+        copyRecursiveSafe(stageDir, repoDir);
+      } finally {
+        try { fs.rmSync(stageDir, { recursive: true, force: true }); } catch {}
+      }
     }
     await runCmdNoStdin('ssh', ['-n', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', SSH_HOST, `rm -f ${remoteTar}`], { timeout: 20000 }).catch(() => {});
     return { gotBytes: size };

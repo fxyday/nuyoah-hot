@@ -53,7 +53,7 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
     let lit2d = state.initialLit;
     const getRenderSrc = () => {
       const m = String(state.cakeId || '').match(/^c(\d{2})/);
-      return `./renders/cake-${m ? m[1] : '01'}.png`;
+      return `./renders/cake-3d-${m ? m[1] : '01'}.jpg`;
     };
     const render2d = () => {
       const cakeObj = CAKES_50.find(c => c.id === state.cakeId) || CAKES_50[0];

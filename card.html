@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '177';
+      var VER = '178';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -1360,7 +1360,7 @@
         <!-- Stage 2: 点亮许愿后再吹灭蜡烛 -->
         <div class="btn-row reveal d3" id="p6BlowRow" style="display:none;">
           <button type="button" class="lux-btn" id="micBlowBtn">麦克风吹灭蜡烛</button>
-          <button type="button" class="lux-btn ghost" id="holdBlowBtn">长按吹灭</button>
+          <button type="button" class="lux-btn ghost" id="holdBlowBtn" style="touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;">长按吹灭</button>
         </div>
 
         <!-- Stage 3: 吹灭完成 → 刮开兑现心愿券 -->
@@ -1417,20 +1417,20 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=177';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=177';
-    import { mountScratchCard } from './js/scratchCard.js?v=177';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=177';
-    import { createBlowDetector } from './js/blowDetector.js?v=177';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=178';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=178';
+    import { mountScratchCard } from './js/scratchCard.js?v=178';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=178';
+    import { createBlowDetector } from './js/blowDetector.js?v=178';
     import {
       playMelody, stopMelody, isMelodyPlaying, preloadCustomMelody, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=177';
+    } from './js/musicBox.js?v=178';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs, getSavedOrderId, loadLocalOrderAudio
-    } from './js/cardAuth.js?v=177';
+    } from './js/cardAuth.js?v=178';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
@@ -1905,7 +1905,7 @@
 
     function getCakeRenderPath(cid) {
       const m = String(cid || '').match(/^c(\d{2})/);
-      return `./renders/cake-${m ? m[1] : '01'}.png`;
+      return `./renders/cake-3d-${m ? m[1] : '01'}.jpg`;
     }
     function renderFallback2DCake() {
       if (realCake3d) return;
@@ -1920,7 +1920,7 @@
       ensure3DLoaded() {
         if (cake3dLoadStarted || realCake3d) return;
         cake3dLoadStarted = true;
-        import('./js/cakeStage3d.js?v=177').then(({ mountCakeStage3D }) => {
+        import('./js/cakeStage3d.js?v=178').then(({ mountCakeStage3D }) => {
           realCake3d = mountCakeStage3D(cakeHostEl, {
             cakeId: state.cakeId,
             age: state.age,
@@ -2817,12 +2817,22 @@
       micActive = await detector.startMic();
     });
     const holdBtn = document.getElementById('holdBlowBtn');
-    const startHold = (e) => { e.preventDefault(); if (!cake3d.isLit()) return; blowMeterText.textContent = '吹气蓄力中...'; blowMeter.classList.add('show'); detector.startHoldBlow(); };
+    const startHold = (e) => {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      if (!cake3d.isLit()) return;
+      blowMeterText.textContent = '吹气蓄力中...';
+      blowMeter.classList.add('show');
+      detector.startHoldBlow();
+    };
     const stopHold = () => { detector.stopHoldBlow(); if (!micActive) blowMeter.classList.remove('show'); };
     holdBtn.addEventListener('pointerdown', startHold);
     holdBtn.addEventListener('pointerup', stopHold);
     holdBtn.addEventListener('pointerleave', stopHold);
     holdBtn.addEventListener('pointercancel', stopHold);
+    holdBtn.addEventListener('touchstart', startHold, { passive: false });
+    holdBtn.addEventListener('touchend', stopHold);
+    holdBtn.addEventListener('touchcancel', stopHold);
+    holdBtn.addEventListener('contextmenu', (e) => e.preventDefault());
     document.getElementById('relightBtn').addEventListener('click', () => {
       playMatchLightSfx();
       cake3d.relightCandles();

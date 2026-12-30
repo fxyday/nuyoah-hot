@@ -11,7 +11,7 @@ import { CAKES_50 } from './cakesCatalog50.js';
 import { buildCakeA } from './cakesBuilderA.js';
 import { buildCakeB } from './cakesBuilderB.js';
 import { buildCakeC } from './cakesBuilderC.js';
-import { buildCandlesRig } from './candleFluidShader.js?v=184';
+import { buildCandlesRig } from './candleFluidShader.js?v=185';
 
 function buildCakeMesh(id) {
   return buildCakeA(id) || buildCakeB(id) || buildCakeC(id) || buildCakeA('c01_black_forest');
@@ -172,8 +172,8 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
     rimLight.color.setHex(state.isDark ? 0xF5C980 : 0xFFFDF8);
     rimLightL.color.setHex(state.isDark ? 0xF5C980 : 0xFFF8EE);
     frontFill.color.setHex(state.isDark ? 0xFFEAD0 : 0xFFFDF8);
-    candlePt.color.setHex(state.isDark ? 0xFFBC60 : 0xFFE2AE);
-    candlePt.position.set(0, state.isDark ? 1.56 : 1.82, state.isDark ? 0.24 : 0.30);
+    candlePt.color.setHex(state.isDark ? 0xFFBC60 : 0xFFBF5E);
+    candlePt.position.set(0, state.isDark ? 1.56 : 1.62, state.isDark ? 0.24 : 0.26);
     shadowMat.opacity = state.isDark ? 0.44 : 0.0;
     candlesRig?.setDarkMode?.(state.isDark);
     syncLitBrightness(litGlowSmooth, 0);
@@ -191,16 +191,16 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       scene.environmentIntensity = 0.52 + litAmt * 0.08;
       candlePt.intensity = 0.08 + litAmt * 1.95 * flicker;
     } else {
-      // Natural patisserie lighting on light themes: sculpted cream depth + luminous outer cake rim,
-      // and a gentle warm candlelight lift when lit (NEVER overexposed / chalky fake glare!)
-      renderer.toneMappingExposure = 1.03 + litAmt * 0.025;
-      hemi.intensity = 0.74 + litAmt * 0.03;
-      keyLight.intensity = 1.38 + litAmt * 0.06;
-      frontFill.intensity = 0.19 + litAmt * 0.03;
-      rimLight.intensity = 1.14 + litAmt * 0.14;
-      rimLightL.intensity = 1.00 + litAmt * 0.12;
-      scene.environmentIntensity = 0.43 + litAmt * 0.04;
-      candlePt.intensity = 0.04 + litAmt * 0.32 * flicker;
+      // Restored previous bright airy bakery look (just softly dialed down from 1.145 -> 1.105 to avoid chalky glare)
+      // with a CLEAR, unmistakable warm golden candlelight glow in the center when lit!
+      renderer.toneMappingExposure = 1.05 + litAmt * 0.055;
+      hemi.intensity = 0.80 + litAmt * 0.06;
+      keyLight.intensity = 1.44 + litAmt * 0.10;
+      frontFill.intensity = 0.23 + litAmt * 0.06;
+      rimLight.intensity = 1.12 + litAmt * 0.20;
+      rimLightL.intensity = 0.98 + litAmt * 0.18;
+      scene.environmentIntensity = 0.47 + litAmt * 0.06;
+      candlePt.intensity = 0.04 + litAmt * 0.92 * flicker;
     }
   }
   applyLightingMode(state.isDark);
@@ -405,7 +405,7 @@ export function mountCakeStage3D(container, initialState = {}, callbacks = {}) {
       stagePivot.rotation.set(0, 0, 0);
       stagePivot.scale.setScalar(1);
       candlesRig?.setSnapshotMode?.(true);
-      candlePt.intensity = state.isDark ? 1.85 : 0.32;
+      candlePt.intensity = state.isDark ? 1.85 : 0.78;
 
       // Render crisp 960x960 square front portrait for the HD cinema ticket poster
       renderer.setPixelRatio(1);

@@ -383,8 +383,8 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
   let savedSnapState = null;
 
   function syncGlowTheme() {
-    glowLight.color.setHex(darkMode ? 0xFFBE64 : 0xFFE6BC);
-    glowLight.intensity = lit ? (darkMode ? 1.05 : 0.16) : 0;
+    glowLight.color.setHex(darkMode ? 0xFFBE64 : 0xFFB852);
+    glowLight.intensity = lit ? (darkMode ? 1.05 : 0.62) : 0;
     flames.forEach(f => {
       f.userData.flameUniforms.uLit.value = litAmount;
       f.userData.syncVisuals?.(darkMode);
@@ -448,7 +448,7 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
         };
         smokeGroup.visible = false;
         confettiGroup.visible = false;
-        glowLight.intensity = darkMode ? 1.15 : 0.16;
+        glowLight.intensity = darkMode ? 1.15 : 0.62;
         // Force clean upright lit flames & hide soft sprite halo during PNG export so ZERO alpha-quantization blocks appear!
         flames.forEach(f => {
           f.userData.flameUniforms.uLit.value = 1;
@@ -474,9 +474,9 @@ export function buildCandlesRig({ mode = 'number', age = '24', yBase = 0.88, zOf
     update(dt, elapsed) {
       const targetLit = lit ? 1 : 0;
       litAmount += (targetLit - litAmount) * Math.min(1, dt * 10);
-      const baseGlow = darkMode ? 1.05 : 0.16;
-      const flickAmp = darkMode ? 0.14 : 0.03;
-      glowLight.intensity = litAmount * Math.max(0, baseGlow + Math.sin(elapsed * 8.5) * flickAmp - blowLevel * (darkMode ? 0.35 : 0.06));
+      const baseGlow = darkMode ? 1.05 : 0.62;
+      const flickAmp = darkMode ? 0.14 : 0.08;
+      glowLight.intensity = litAmount * Math.max(0, baseGlow + Math.sin(elapsed * 8.5) * flickAmp - blowLevel * (darkMode ? 0.35 : 0.18));
 
       flames.forEach((f, idx) => {
         const u = f.userData.flameUniforms;

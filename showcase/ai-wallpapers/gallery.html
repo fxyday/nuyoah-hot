@@ -64,6 +64,8 @@
   }
   .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
   .tab-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .tab-btn.multi-toggle { border-color: var(--gold); color: var(--gold); background: var(--gold-bg); }
+  .tab-btn.multi-toggle.on { background: var(--gold); color: #fff; border-color: var(--gold); box-shadow: 0 2px 10px rgba(217, 119, 6, .28); }
   .search-box {
     flex: 0 0 auto;
     background: var(--surface-soft); color: var(--text); border: 1px solid var(--border);
@@ -156,9 +158,27 @@
   }
   .rot-chip.show { display: inline-block; }
 
-  .card-foot { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; background: #fff; }
+  .card-foot { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: #fff; }
   .card-title { font-size: 13px; color: var(--text); font-weight: 500; line-height: 1.35; }
   .card-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .pick-btn {
+    width: 100%; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    font-size: 12px; font-weight: 700; transition: all .14s;
+    background: var(--surface-soft); color: var(--text); border: 1px solid var(--border-strong);
+  }
+  .pick-btn:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-bg); }
+  .pick-btn.on { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .sel-order-badge {
+    position: absolute; bottom: 8px; left: 8px; display: none;
+    background: var(--gold); color: #fff; font-size: 12px; font-weight: 800;
+    padding: 2px 8px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.22);
+  }
+  .card.selected .sel-order-badge { display: inline-block; }
+  .sec-pick-btn {
+    background: var(--gold-bg); color: var(--gold); border: 1px solid rgba(217, 119, 6, .35);
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .sec-pick-btn:hover { background: var(--gold); color: #fff; }
 
   /* Pure-White Gallery Fullscreen Lightbox */
   .lightbox {
@@ -236,13 +256,30 @@
 
   /* Bottom Pure-White Floating Order Dock */
   .dock {
-    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 100;
-    background: rgba(255, 255, 255, 0.96); border: 1px solid var(--border-strong);
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 100;
+    background: rgba(255, 255, 255, 0.97); border: 1px solid var(--border-strong);
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-radius: 16px; padding: 9px 14px; box-shadow: var(--shadow-lg);
-    display: flex; align-items: center; gap: 10px; max-width: 95vw; flex-wrap: wrap; justify-content: center;
+    border-radius: 16px; padding: 10px 14px; box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    width: min(96vw, 860px);
   }
-  .dock-list { font-size: 13px; font-weight: 700; color: var(--gold); max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dock-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+  .dock-chips {
+    display: flex; align-items: center; gap: 6px; overflow-x: auto; max-width: 100%;
+    padding-bottom: 2px; scrollbar-width: thin;
+  }
+  .sel-chip {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+    background: var(--gold-bg); color: #92400e; border: 1px solid rgba(217, 119, 6, .4);
+    padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .sel-chip:hover { background: #fee2e2; color: var(--danger); border-color: #fca5a5; }
+  .spec-pill {
+    background: var(--surface-soft); color: var(--muted); border: 1px solid var(--border-strong);
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .spec-pill.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .dock-list { font-size: 13px; font-weight: 700; color: var(--gold); }
   .dock-btn {
     background: var(--text); color: #fff; border: none; padding: 7px 13px;
     border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -286,15 +323,16 @@
 
 <header>
   <div class="top-row">
-    <h1>🤍 自由奔放光影壁纸 · 高清画廊 <span class="pill-badge">135 张零重复 · 纯白画廊 · 支持手机滑动/旋转/放大</span></h1>
+    <h1>🤍 自由奔放光影壁纸 · 高清画廊 <span class="pill-badge">135 张零重复 · 支持无限多选分组与样图 · 手机/电脑一键复制</span></h1>
     <div class="controls">
+      <button class="tab-btn multi-toggle" id="btnMultiMode" title="开启后直接点击图片即可连续多选多个编号">☑️ 极速多选：关</button>
       <button class="tab-btn active" data-zone="all">全部 (135)</button>
       <button class="tab-btn" data-zone="angles">📷 摄影视角 (32)</button>
       <button class="tab-btn" data-zone="landscape">横屏 (26)</button>
       <button class="tab-btn" data-zone="portrait">竖屏 (40)</button>
       <button class="tab-btn" data-zone="triptych">三联 (69)</button>
       <button class="tab-btn" data-zone="selected" id="btnShowSelected">★ 已选 (0)</button>
-      <input class="search-box" id="searchInput" placeholder="搜编号/关键词 (如 N047)" />
+      <input class="search-box" id="searchInput" placeholder="搜编号/关键词 (如 N126)" />
     </div>
   </div>
   <div class="sub-tabs" id="subTabs"></div>
@@ -331,12 +369,24 @@
   </div>
 </div>
 
-<!-- Bottom Pure-White Floating Order Dock -->
+<!-- Bottom Pure-White Floating Multi-Select Order Dock -->
 <div class="dock">
-  <span class="dock-list" id="dockList">点图片右上角 ☆ 即可加入点单</span>
-  <button class="dock-btn green" id="btnCopyOrder">📋 复制点单编号</button>
-  <button class="dock-btn sec" id="btnCopyRot">↻ 复制旋转清单</button>
-  <button class="dock-btn sec" id="btnClearOrder">清空</button>
+  <div class="dock-row">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <span style="font-size:12px;color:var(--muted);font-weight:700;">规格(可多选):</span>
+      <button class="spec-pill on" data-spec="平板 4:3">✓ 平板 4:3</button>
+      <button class="spec-pill on" data-spec="手机 9:19.5">✓ 手机 9:19.5</button>
+      <button class="spec-pill" data-spec="电脑 16:9">电脑 16:9</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button class="dock-btn green" id="btnCopyOrder">📋 一键复制全部多选编号</button>
+      <button class="dock-btn sec" id="btnCopyRot">↻ 旋转清单</button>
+      <button class="dock-btn sec" id="btnClearOrder">清空已选</button>
+    </div>
+  </div>
+  <div class="dock-chips" id="dockChips">
+    <span class="dock-list" id="dockList">点任意卡片下方「＋ 加入多选」或右上角 ☆ 可无限多选（上方分组编号也支持同时多选！）</span>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -359,8 +409,10 @@ const ITEM_BY_ID = Object.fromEntries(DATA.items.map(it => [it.id, it]));
 
 const state = {
   zone: "all",
-  sec: "all",
+  secs: new Set(),
   query: "",
+  multiMode: localStorage.getItem("agi_wallpaper_multimode") === "1",
+  specs: new Set(JSON.parse(localStorage.getItem("agi_wallpaper_specs") || '["平板 4:3","手机 9:19.5"]')),
   rotations: JSON.parse(localStorage.getItem("agi_wallpaper_rotations") || "{}"),
   selected: new Set(JSON.parse(localStorage.getItem("agi_wallpaper_selected") || "[]")),
   visibleList: [],
@@ -374,6 +426,8 @@ const state = {
 function saveState() {
   localStorage.setItem("agi_wallpaper_rotations", JSON.stringify(state.rotations));
   localStorage.setItem("agi_wallpaper_selected", JSON.stringify([...state.selected]));
+  localStorage.setItem("agi_wallpaper_specs", JSON.stringify([...state.specs]));
+  localStorage.setItem("agi_wallpaper_multimode", state.multiMode ? "1" : "0");
 }
 
 function showToast(msg) {
@@ -403,18 +457,31 @@ function rotateItem(id, delta) {
   }
 }
 
+function syncOrderBadges() {
+  const arr = [...state.selected];
+  const idxMap = new Map(arr.map((id, i) => [id, i + 1]));
+  document.querySelectorAll(".card[data-id]").forEach(card => {
+    const id = card.dataset.id;
+    const on = idxMap.has(id);
+    card.classList.toggle("selected", on);
+    const badge = card.querySelector(".sel-order-badge");
+    if (badge) badge.textContent = on ? `✓ 已选 #${idxMap.get(id)}` : "";
+    const star = card.querySelector(".mini-btn.fav");
+    if (star) { star.classList.toggle("on", on); star.textContent = on ? "★" : "☆"; }
+    const pick = card.querySelector(".pick-btn");
+    if (pick) {
+      pick.classList.toggle("on", on);
+      pick.textContent = on ? `✓ 已加入多选 (#${idxMap.get(id)} · 再点取消)` : "＋ 加入多选点单";
+    }
+  });
+}
+
 function toggleSelect(id) {
   if (state.selected.has(id)) state.selected.delete(id);
   else state.selected.add(id);
   saveState();
   updateDock();
-  const card = document.querySelector(`.card[data-id="${id}"]`);
-  if (card) card.classList.toggle("selected", state.selected.has(id));
-  const btn = document.querySelector(`.mini-btn.fav[data-id="${id}"]`);
-  if (btn) {
-    btn.classList.toggle("on", state.selected.has(id));
-    btn.textContent = state.selected.has(id) ? "★" : "☆";
-  }
+  syncOrderBadges();
   if (state.lbIndex >= 0 && state.visibleList[state.lbIndex]?.id === id) {
     updateLbFavBtn();
   }
@@ -423,26 +490,58 @@ function toggleSelect(id) {
 function updateDock() {
   const arr = [...state.selected];
   document.getElementById("btnShowSelected").textContent = `★ 已选 (${arr.length})`;
-  document.getElementById("dockList").textContent = arr.length
-    ? `已选 ${arr.length} 张：${arr.join("、")}`
-    : "点图片右上角 ☆ 即可加入点单";
+  const chips = document.getElementById("dockChips");
+  if (!arr.length) {
+    const secInfo = state.secs.size ? `（已筛选分组：${[...state.secs].join("、")}，可点图片下方「＋ 加入多选」）` : "点任意图片下方「＋ 加入多选」或右上角 ☆ 可无限多选（上方分组编号也能同时多选！）";
+    chips.innerHTML = `<span class="dock-list" id="dockList">${secInfo}</span>`;
+  } else {
+    chips.innerHTML = `<span class="dock-list" style="white-space:nowrap;">已多选 ${arr.length} 张：</span>` +
+      arr.map((id, i) => {
+        const it = ITEM_BY_ID[id];
+        const tag = it ? `${id}·${it.secCode}` : id;
+        return `<span class="sel-chip" data-remove="${id}" title="点击移除 ${id}">#${i + 1} ${tag} ×</span>`;
+      }).join("");
+    chips.querySelectorAll(".sel-chip").forEach(el => {
+      el.onclick = () => toggleSelect(el.dataset.remove);
+    });
+  }
+  document.querySelectorAll(".spec-pill").forEach(b => {
+    const sp = b.dataset.spec;
+    const on = state.specs.has(sp);
+    b.classList.toggle("on", on);
+    b.textContent = (on ? "✓ " : "") + sp;
+  });
+  const mm = document.getElementById("btnMultiMode");
+  if (mm) {
+    mm.classList.toggle("on", state.multiMode);
+    mm.textContent = state.multiMode ? "☑️ 极速多选：开（点图即选）" : "☑️ 极速多选：关";
+  }
 }
 
 function renderSubTabs() {
   const box = document.getElementById("subTabs");
   box.innerHTML = "";
+  const toggleSec = (code) => {
+    if (state.secs.has(code)) state.secs.delete(code);
+    else state.secs.add(code);
+    renderSubTabs();
+    renderGallery();
+    updateDock();
+  };
+
   if (state.zone === "angles") {
     const allBtn = document.createElement("button");
-    allBtn.className = "sub-btn" + (state.sec === "all" ? " active" : "");
-    allBtn.textContent = "全部 8 大摄影视角 (32)";
-    allBtn.onclick = () => { state.sec = "all"; renderSubTabs(); renderGallery(); };
+    allBtn.className = "sub-btn" + (state.secs.size === 0 ? " active" : "");
+    allBtn.textContent = "全部 8 大摄影视角 (可多选叠加)";
+    allBtn.onclick = () => { state.secs.clear(); renderSubTabs(); renderGallery(); updateDock(); };
     box.appendChild(allBtn);
 
     PHOTO_ANGLES.forEach(a => {
+      const on = state.secs.has(a.code);
       const b = document.createElement("button");
-      b.className = "sub-btn" + (state.sec === a.code ? " active" : "");
-      b.textContent = `${a.code} ${a.short} (${a.ids.length})`;
-      b.onclick = () => { state.sec = a.code; renderSubTabs(); renderGallery(); };
+      b.className = "sub-btn" + (on ? " active" : "");
+      b.textContent = `${on ? "✓ " : ""}${a.code} ${a.short} (${a.ids.length})`;
+      b.onclick = () => toggleSec(a.code);
       box.appendChild(b);
     });
     return;
@@ -453,23 +552,26 @@ function renderSubTabs() {
     : DATA.sections.filter(s => s.zone === state.zone);
 
   const allBtn = document.createElement("button");
-  allBtn.className = "sub-btn" + (state.sec === "all" ? " active" : "");
-  allBtn.textContent = "全部分组";
-  allBtn.onclick = () => { state.sec = "all"; renderSubTabs(); renderGallery(); };
+  allBtn.className = "sub-btn" + (state.secs.size === 0 ? " active" : "");
+  allBtn.textContent = state.secs.size ? `全部显示（已多选 ${state.secs.size} 组·点此重置）` : "全部分组（支持多选叠加）";
+  allBtn.onclick = () => { state.secs.clear(); renderSubTabs(); renderGallery(); updateDock(); };
   box.appendChild(allBtn);
 
   secs.forEach(s => {
+    const on = state.secs.has(s.code);
     const b = document.createElement("button");
-    b.className = "sub-btn" + (state.sec === s.code ? " active" : "");
-    b.textContent = `${s.code} (${s.count})`;
-    b.onclick = () => { state.sec = s.code; renderSubTabs(); renderGallery(); };
+    b.className = "sub-btn" + (on ? " active" : "");
+    b.textContent = `${on ? "✓ " : ""}${s.code} (${s.count})`;
+    b.onclick = () => toggleSec(s.code);
     box.appendChild(b);
   });
 }
 
 function buildCard(it, flatIdx) {
   const rot = getRot(it.id);
-  const isSel = state.selected.has(it.id);
+  const arr = [...state.selected];
+  const selPos = arr.indexOf(it.id);
+  const isSel = selPos >= 0;
   const ang = ANGLE_BY_ID[it.id];
   const angTag = ang ? `<span class="angle-pill">📷 ${ang.code} ${ang.short}</span>` : "";
   const card = document.createElement("div");
@@ -478,17 +580,20 @@ function buildCard(it, flatIdx) {
   card.innerHTML = `
     <div class="thumb-wrap">
       <img src="${it.src}" alt="${it.id}" loading="lazy" data-id="${it.id}" style="transform:rotate(${rot}deg)" />
-      <span class="card-id">${it.id}</span>
+      <span class="card-id">${it.id} · ${it.secCode}</span>
+      <span class="sel-order-badge">${isSel ? `✓ 已选 #${selPos + 1}` : ""}</span>
       <span class="rot-chip ${rot ? 'show' : ''}" data-id="${it.id}">${rot}°</span>
       <div class="card-tools">
+        <button class="mini-btn" title="放大看大图" data-act="zoom">🔍</button>
         <button class="mini-btn" title="左转 90°" data-act="rotL">↺</button>
         <button class="mini-btn" title="右转 90°" data-act="rotR">↻</button>
-        <button class="mini-btn fav ${isSel ? 'on' : ''}" data-id="${it.id}" title="加入点单" data-act="fav">${isSel ? '★' : '☆'}</button>
+        <button class="mini-btn fav ${isSel ? 'on' : ''}" data-id="${it.id}" title="加入多选" data-act="fav">${isSel ? '★' : '☆'}</button>
       </div>
     </div>
     <div class="card-foot">
       <div class="card-title">${angTag}${it.desc}</div>
       <div class="card-meta"><span>${it.secCode} · ${it.zoneLabel}</span><span>${it.w}×${it.h}</span></div>
+      <button class="pick-btn ${isSel ? 'on' : ''}" data-act="fav">${isSel ? `✓ 已加入多选 (#${selPos + 1} · 再点取消)` : '＋ 加入多选点单'}</button>
     </div>
   `;
   card.querySelector(".thumb-wrap").addEventListener("click", (e) => {
@@ -499,9 +604,15 @@ function buildCard(it, flatIdx) {
       if (act === "rotL") rotateItem(it.id, -90);
       else if (act === "rotR") rotateItem(it.id, 90);
       else if (act === "fav") toggleSelect(it.id);
+      else if (act === "zoom") openLightbox(flatIdx);
       return;
     }
+    if (state.multiMode) { toggleSelect(it.id); return; }
     openLightbox(flatIdx);
+  });
+  card.querySelector(".pick-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleSelect(it.id);
   });
   return card;
 }
@@ -515,7 +626,7 @@ function renderGallery() {
     const flat = [];
     const matchedGroups = [];
     PHOTO_ANGLES.forEach(a => {
-      if (state.sec !== "all" && state.sec !== a.code) return;
+      if (state.secs.size > 0 && !state.secs.has(a.code)) return;
       const items = a.ids.map(id => ITEM_BY_ID[id]).filter(Boolean).filter(it => {
         if (!q) return true;
         return it.id.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q);
@@ -540,9 +651,17 @@ function renderGallery() {
       block.innerHTML = `
         <div class="section-head">
           <h2>📷 ${a.name}（${entries.length} 张）</h2>
-          <span>${a.desc}</span>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span>${a.desc}</span>
+            <button class="sec-pick-btn">＋ 选中本组全部</button>
+          </div>
         </div>
       `;
+      block.querySelector(".sec-pick-btn").onclick = () => {
+        entries.forEach(({ it }) => state.selected.add(it.id));
+        saveState(); updateDock(); syncOrderBadges();
+        showToast(`已把 ${a.code} 组 ${entries.length} 张加入多选！`);
+      };
       const grid = document.createElement("div");
       grid.className = "grid mixed";
       entries.forEach(({ it, flatIdx }) => grid.appendChild(buildCard(it, flatIdx)));
@@ -555,7 +674,7 @@ function renderGallery() {
   const filtered = DATA.items.filter(it => {
     if (state.zone === "selected" && !state.selected.has(it.id)) return false;
     if (state.zone !== "all" && state.zone !== "selected" && it.zone !== state.zone) return false;
-    if (state.sec !== "all" && it.secCode !== state.sec) return false;
+    if (state.secs.size > 0 && !state.secs.has(it.secCode)) return false;
     const ang = ANGLE_BY_ID[it.id];
     if (q && !(it.id.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || it.secCode.toLowerCase().includes(q) || it.secName.toLowerCase().includes(q) || (ang && (ang.code.toLowerCase().includes(q) || ang.short.toLowerCase().includes(q))))) return false;
     return true;
@@ -580,9 +699,17 @@ function renderGallery() {
     block.innerHTML = `
       <div class="section-head">
         <h2>${grp.meta.code} · ${grp.meta.name}（${grp.list.length} 张）</h2>
-        <span>${grp.meta.desc}</span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span>${grp.meta.desc}</span>
+          <button class="sec-pick-btn">＋ 选中本组</button>
+        </div>
       </div>
     `;
+    block.querySelector(".sec-pick-btn").onclick = () => {
+      grp.list.forEach(({ it }) => state.selected.add(it.id));
+      saveState(); updateDock(); syncOrderBadges();
+      showToast(`已把 ${grp.meta.code} 组 ${grp.list.length} 张加入多选！`);
+    };
     const grid = document.createElement("div");
     grid.className = `grid ${grp.meta.zone}`;
 
@@ -759,15 +886,31 @@ window.addEventListener("keydown", (e) => {
   else if (e.key === "-") { document.getElementById("btnZoomOut").click(); }
 });
 
-// Top zone tabs & search
-document.querySelectorAll(".tab-btn").forEach(btn => {
+// Top zone tabs, multi-select mode toggle, spec pills & search
+document.getElementById("btnMultiMode").onclick = () => {
+  state.multiMode = !state.multiMode;
+  saveState();
+  updateDock();
+  showToast(state.multiMode ? "已开启【极速多选模式】：直接点任意图片即可连选多个编号！" : "已关闭极速多选：点图片看大图，点下方「＋ 加入多选」依然支持无限多选！");
+};
+document.querySelectorAll(".tab-btn[data-zone]").forEach(btn => {
   btn.onclick = () => {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-btn[data-zone]").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     state.zone = btn.dataset.zone;
-    state.sec = "all";
+    state.secs.clear();
     renderSubTabs();
     renderGallery();
+    updateDock();
+  };
+});
+document.querySelectorAll(".spec-pill").forEach(btn => {
+  btn.onclick = () => {
+    const sp = btn.dataset.spec;
+    if (state.specs.has(sp)) state.specs.delete(sp);
+    else state.specs.add(sp);
+    saveState();
+    updateDock();
   };
 });
 document.getElementById("searchInput").addEventListener("input", (e) => {
@@ -778,13 +921,24 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 // Dock buttons
 document.getElementById("btnCopyOrder").onclick = async () => {
   const arr = [...state.selected];
-  if (!arr.length) return showToast("请先点击图片右上角 ☆ 加入点单");
-  const angles = [...new Set(arr.map(id => ANGLE_BY_ID[id]?.code).filter(Boolean))];
-  const txt = angles.length
-    ? `手机竖屏 9:19.5｜摄影视角：${angles.join("、")}｜参考高清图：${arr.join("、")}（可补上色板B / 质感C）`
-    : `手机竖屏 9:19.5｜参考高清图：${arr.join("、")}（请再补上摄影视角I / 色板B / 质感C）`;
-  try { await navigator.clipboard.writeText(txt); showToast("已复制手机竖屏点单编号，直接粘贴发给我即可！"); }
-  catch { prompt("请复制下方点单编号：", txt); }
+  const secArr = [...state.secs];
+  if (!arr.length && !secArr.length) return showToast("请先点任意图片下方「＋ 加入多选」或上方分组编号！");
+  const specStr = state.specs.size ? [...state.specs].join(" + ") : "平板 4:3 + 手机 9:19.5";
+  const detailed = arr.map(id => {
+    const it = ITEM_BY_ID[id];
+    return it ? `${id} · ${it.secCode}` : id;
+  });
+  const angles = [...new Set([
+    ...arr.map(id => ANGLE_BY_ID[id]?.code).filter(Boolean),
+    ...secArr.filter(c => /^I\d+$/.test(c)),
+  ])];
+  const parts = [`规格：${specStr}`];
+  if (detailed.length) parts.push(`参考高清图（共 ${detailed.length} 张）：${detailed.join("，")}`);
+  if (secArr.length) parts.push(`多选分组编号：${secArr.join("、")}`);
+  if (angles.length) parts.push(`摄影视角：${angles.join("、")}`);
+  const txt = parts.join("｜");
+  try { await navigator.clipboard.writeText(txt); showToast(`已复制全部 ${detailed.length || secArr.length} 项多选编号，直接发给我即可！`); }
+  catch { prompt("请复制下方多选点单编号：", txt); }
 };
 document.getElementById("btnCopyRot").onclick = async () => {
   const entries = Object.entries(state.rotations).filter(([, v]) => v % 360 !== 0);
@@ -794,8 +948,8 @@ document.getElementById("btnCopyRot").onclick = async () => {
   catch { prompt("请复制下方旋转清单：", txt); }
 };
 document.getElementById("btnClearOrder").onclick = () => {
-  state.selected.clear(); saveState(); updateDock(); renderGallery();
-  showToast("已清空点单勾选");
+  state.selected.clear(); state.secs.clear(); saveState(); updateDock(); renderSubTabs(); renderGallery();
+  showToast("已清空全部多选编号与分组");
 };
 
 updateDock();

@@ -843,7 +843,7 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
 
   for (const acc of activeAccounts) {
     const st = statsMap.get(acc.id);
-    let n3 = 0, rd3 = 0, imp3 = 0, zero3 = 0, maxRd3 = 0, shadowDays3 = 0;
+    let n3 = 0, rd3 = 0, imp3 = 0, zero3 = 0, maxRd3 = 0, maxImp2d = 0, dayImpToday = 0, shadowDays3 = 0;
     for (const [dt, dObj] of Object.entries(st?.daily || {})) {
       if (dt < cutoff5d) continue;
       const dStat = calcRealDayStats(dObj);
@@ -851,6 +851,8 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
       for (const x of (dObj.articles || [])) {
         const imp = Number(x.impressions || 0);
         const rd = Number(x.reads || 0);
+        if (dt >= yestStr && imp > maxImp2d) maxImp2d = imp;
+        if (dt === now.dateStr) dayImpToday += imp;
         if (dt >= cutoff3d) {
           n3++; rd3 += rd; imp3 += imp;
           if (imp === 0) zero3++;
@@ -876,13 +878,19 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
     totalZeroImp3d += zero3;
     totalReads3d += rd3;
     const zeroRate3 = n3 > 0 ? round1((zero3 / n3) * 100) : 0;
-    const isShadow = shadowDays3 > 0 || (n3 >= 4 && rd3 <= 5) || (n3 >= 4 && zeroRate3 >= 50);
+    const isBreakout = maxImp2d >= 10000 || dayImpToday >= 15000 || maxRd3 >= 500;
+    const isShadow = !isBreakout && (shadowDays3 > 0 || (n3 >= 4 && rd3 <= 5) || (n3 >= 4 && zeroRate3 >= 50));
     if (isShadow) shadowPoolAccounts3d++;
 
     let tier = 'ICEBREAK_CLIMB';
     let recLimit = 5;
     let reason = `近3天 ${n3} 篇 / ${rd3} 读（破冰爬坡期，控频 5 篇/日高密度精品，先拉升 CTR ≥5%）`;
-    if (isShadow) {
+    if (isBreakout) {
+      const boostAdd = (maxImp2d >= 30000 || dayImpToday >= 30000 || maxRd3 >= 1500) ? 5 : 3;
+      tier = 'BREAKOUT_BOOST';
+      recLimit = Math.min(15, Number(acc.dailyLimit || 10) + boostAdd);
+      reason = `🔥 检测到起爆信号（近2日单篇最高 ${maxImp2d.toLocaleString()} 展现 / 今日 ${dayImpToday.toLocaleString()} 展 / 最高 ${maxRd3} 读），自动加仓 +${boostAdd} 篇至 ${recLimit} 篇/日趁热打铁冲万读！`;
+    } else if (isShadow) {
       tier = 'SHADOW_POOL_THROTTLE';
       recLimit = 3;
       reason = `近3天 ${n3} 篇仅 ${rd3} 读 / 0展现率 ${zeroRate3}%（死池/幽灵展现保护：自动限频 3 篇/日 S 级 650字+ 零AI腔探针，严禁日灌10篇砸权重）`;

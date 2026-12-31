@@ -68,7 +68,8 @@ const BAD_TITLE_START_RE = /^(?:结果到了|结果|但是|不过|然而|而且|
 const WEATHER_STRICT_RE = /天气|降温|寒潮|冷空气|暴雪|大雪|小雪|雨夹雪|冻雨|结冰|冰冻|暗冰|暴雨|降雨|降雪|大风|阵风|零下|℃|预警|气象|霜冻|湿冷|回暖|积雪|气温|晴冷|冷暖/;
 const SPORTS_STRICT_RE = /NBA|CBA|欧冠|英超|西甲|意甲|德甲|国王杯|皇马|巴萨|湖人|火箭|掘金|勇士|快船|森林狼|灰熊|76人|凯尔特人|开拓者|热火|独行侠|太阳|雷霆|马刺|尼克斯|雄鹿|男篮|女篮|男足|女足|国足|国乒|乒超|乒乓|羽毛球|网球|中超|亚冠|体育|比赛|赛事|晋级|夺冠|足球|篮球|排球|拳击|斯诺克|WTT|F1|阿森纳|曼联|切尔西|利物浦|曼城|哈登|詹姆斯|库里|杜兰特|约基奇|王楚钦|孙颖莎|林诗栋|樊振东|郑钦文|赵心童|弗拉格|杨瀚森/i;
 const AUTO_STRICT_RE = /比亚迪|特斯拉|新能源车|电动车|电车|油车|燃油车|混动|油混|增程|油价|日系车|日系三强|丰田|本田|日产|奔驰|宝马|奥迪|大众|吉利|奇瑞|广汽|长安汽车|长城汽车|小米汽车|理想|蔚来|小鹏|问界|鸿蒙智行|尊界|极氪|零跑|固态电池|闪充|充电桩|续航|轮胎|油耗|智驾|自动驾驶|高速|自驾|开车|买车|养车|车型|车企|SUV|轿车|上汽/;
-const TECH_STRICT_RE = /华为|小米手机|红米|苹果手机|苹果电脑|苹果系统|苹果销量|苹果降价|iPhone|iPad|MacBook|鸿蒙|OPPO|vivo|荣耀|国产手机|手机|电脑|笔记本|显卡|芯片|半导体|人工智能|AI|大模型|DeepSeek|机器人|宇树|航天|空间站|卫星|运载火箭|飞船|无人机|相机|路由器|数码|测评|评测|操作系统|算力|量子/i;
+const TECH_STRICT_RE = /华为|小米手机|红米|苹果手机|苹果电脑|苹果系统|苹果销量|苹果降价|iPhone|iPad|MacBook|鸿蒙|OPPO|vivo|荣耀|国产手机|手机|短视频|刷屏|大脑|护眼|充电|电池|内存|卡顿|微信|话费|宽带|电脑|笔记本|显卡|芯片|半导体|人工智能|AI|大模型|DeepSeek|机器人|宇树|航天|空间站|神舟|卫星|运载火箭|飞船|高铁|超级工程|无人机|相机|路由器|数码|测评|评测|操作系统|算力|量子|黑科技/i;
+const TECH_GEEK_B2B_VETO_RE = /程序员|开发者|开源模型|量化版|魔改显存|银企直连|企业财务软件|B端|SaaS|API接口|阔直板|16[:比]9屏幕|算力集群|全量适配|生态适配|推理延迟|代码框架/i;
 const LIFE_HOME_STRICT_RE = /退休|养老金|社保|医保|存款|定期存款|银行|电费|水费|燃气费|取暖|地暖|暖气|省电|省钱|物业|房子|买房|租房|装修|家电|空调|冰箱|洗衣机|羽绒服|超市|菜市场|买菜|物价|消费|避坑|年货|春节|春运|高铁|火车票|居家|收纳|生活常识|普通家庭|中老年|养生|睡眠|体检|血压|血糖|门店|快递员|麦当劳|京东|茶叶/;
 
 const KNOWN_PROVINCES = [
@@ -231,6 +232,14 @@ function evaluateArticleQualityGate(art, ctx = {}) {
   if (art?.isWeatherSiteOriginal || /_wx_/.test(String(art?.id || ''))) {
     vetoes.push('违反禁止气象站自创红线');
     breakdown.compliance = 0;
+  }
+  const isTechAcc = !!(accCfg && Array.isArray(accCfg.verticals) && accCfg.verticals.includes('tech'));
+  if (isTechAcc && !isUserEdited) {
+    const geekHit = `${title} ${bodyHead.slice(0, 260)}`.match(TECH_GEEK_B2B_VETO_RE);
+    if (geekHit) {
+      vetoes.push(`命中B端/极客小众词「${geekHit[0]}」（头条35~65岁大众池冷启动极易0读，请换大众科技痛点）`);
+      breakdown.titleCtr = 0;
+    }
   }
   if (accCfg && Array.isArray(accCfg.verticals) && accCfg.verticals.length && !isUserEdited) {
     const metaVert = String(art?.vertical || (art?.isSportsFallback ? 'sports' : 'weather')).trim();
@@ -437,17 +446,20 @@ function evaluateArticleQualityGate(art, ctx = {}) {
     breakdown.bodyStructure = Math.max(2, breakdown.bodyStructure - 4);
   }
 
-  // --- D6: Comment/Engagement Lever (10 pts) ---
+  // --- D6: Comment/Engagement Lever (10 pts — rewards concrete self-test/number-report/debate hooks!) ---
   const lastPara = paras[paras.length - 1] || '';
   const hasRealQuestion = /[？?]/.test(lastPara) && lastPara.length >= 16 && !/何时才到头/.test(lastPara);
-  const hasEngagePrompt = /你怎么看|你觉得|你更看好|你们那边|你所在|你会选|换作你|评论区|聊聊|说说|晒晒|感觉怎么样|冷不冷|下雪了吗|靠谱吗/.test(lastPara);
-  if (hasRealQuestion && hasEngagePrompt) {
+  const hasStrongCommentHook = /报个数|晒一晒|晒晒|站个队|评论区|几小时|几个G|用了几年|换电池|还是直接|你会选|换作你|你昨天|你家|熬得|中招|几折|几号/.test(lastPara);
+  const hasEngagePrompt = hasStrongCommentHook || /你怎么看|你觉得|你更看好|你们那边|你所在|聊聊|说说|感觉怎么样|冷不冷|下雪了吗|靠谱吗/.test(lastPara);
+  if (hasRealQuestion && hasStrongCommentHook) {
     breakdown.interaction = 10;
+  } else if (hasRealQuestion && hasEngagePrompt) {
+    breakdown.interaction = 8;
   } else if (hasRealQuestion || hasEngagePrompt) {
-    breakdown.interaction = 7;
+    breakdown.interaction = 6;
   } else {
     breakdown.interaction = 3;
-    warnings.push('结尾缺少结合本篇事实的自然互动提问（评论率为0难以撬动5万+大流量池）');
+    warnings.push('结尾缺少结合本篇事实的评论爆破提问（评论率为0难以撬动10万+大流量池）');
   }
 
   // --- D7: Visuals / 3-Image Completeness (10 pts) ---
@@ -514,10 +526,10 @@ function buildNaturalEngagementCloser(vertical, title, province, seed = 0) {
   }
   if (vertical === 'tech') {
     const opts = [
-      `落到日常真实使用体验里，你觉得这项升级值不值得现在入手？`,
-      `换作是你今年换机或配电脑，你会优先看重性能、续航还是性价比？`,
-      `身边用过的朋友反馈怎么样，你认为这波技术迭代够不够实用？`,
-      `面对参数和价格的权衡，普通用户到底该怎么选才不踩坑？`,
+      `打开手机看一眼，你昨天刷手机一共花了几个小时？评论区报个数，看看谁熬得最狠！`,
+      `你手里这台手机用了几年、内存还剩几个G？你会选换电池再战两年还是直接换新？`,
+      `真摊到自己头上，你觉得这项新技术是实打实省钱省心，还是纯属花里胡哨的噱头？`,
+      `评论区说说，家里长辈或者你自己平时用手机最头疼的卡顿、费电或广告坑是哪一个？`,
     ];
     return opts[s % opts.length];
   }

@@ -368,7 +368,9 @@ function scoreTitleForAccountLearning(title, accProfile) {
   if (/为何|为什么|到底|实话实说|真话|对比|区别|差距|背后|难怪|翻红|洗牌|失速|逆转|原来|终于/.test(t)) score += 14;
   if (/[？?]/.test(t)) score += 10;
   // 4) Specific everyday audience hook (ordinary families, drivers, seniors, commuters, buyers)
-  if (/普通人|家庭|车主|老人|阿姨|年轻人|上班族|买车|油车|电车|手机|血糖|医保|退休|油价|羽绒服/.test(t)) score += 10;
+  if (/普通人|家庭|车主|老人|长辈|阿姨|年轻人|上班族|买车|油车|电车|手机|刷手机|短视频|大脑|睡眠|伤眼|内存|卡顿|电池|充电|航天|空间站|卫星|超级工程|血糖|医保|退休|油价|羽绒服|警告|真相|避坑|省钱/.test(t)) score += 14;
+  // Penalize niche B2B/geek topics that stall in Toutiao's 35-65 mass-audience cold-start pool
+  if (/程序员|开发者|开源模型|量化版|银企直连|企业软件|全量适配|阔直板|算力集群|推理延迟|光刻机/.test(t)) score -= 30;
   // Penalize bland generic endings that depress CTR below 2.5%
   if (/引发关注$|值得留意$|引热议$|成焦点$|看清细节$|早做准备$|别大意$/.test(t)) score -= 14;
 
@@ -1468,12 +1470,13 @@ async function main() {
       if (NOISE_RE.test(hayNiche)) return;
       // STRICT TITLE-KEYWORD VERTICAL CLASSIFICATION (ZERO loose channel-id bleed! Prevents gossip/variety/micro-drama/random posts from ever leaking!)
       const STRICT_AUTO_TITLE_RE = /比亚迪|特斯拉|新能源车|电动车|电车|油车|燃油车|混动|油混|增程|油价|日系车|日系三强|丰田|本田|日产|奔驰|宝马|奥迪|大众|吉利|奇瑞|广汽|长安汽车|长城汽车|小米汽车|理想|蔚来|小鹏|问界|鸿蒙智行|固态电池|闪充|充电桩|续航|轮胎|油耗|智驾|自动驾驶|高速|自驾|开车|买车|养车|车型|车企|SUV|轿车/;
-      const STRICT_TECH_TITLE_RE = /华为|小米手机|红米|苹果手机|苹果电脑|苹果系统|苹果销量|苹果降价|iPhone|iPad|MacBook|鸿蒙|国产手机|手机|电脑|笔记本|显卡|芯片|半导体|光刻机|人工智能|AI|大模型|JEPA|机器人|宇树|航天|空间站|卫星|运载火箭|长征火箭|火箭发射|无人机|相机|路由器|数码|测评|评测|操作系统|算力|量子/i;
+      const STRICT_TECH_TITLE_RE = /华为|小米手机|红米|苹果手机|苹果电脑|苹果系统|苹果销量|苹果降价|iPhone|iPad|MacBook|鸿蒙|国产手机|手机|短视频|刷屏|大脑|护眼|充电|电池|内存|卡顿|微信|话费|宽带|WiFi|路由器|电脑|笔记本|人工智能|AI|机器人|宇树|航天|空间站|神舟|卫星|运载火箭|长征火箭|火箭发射|高铁|超级工程|无人机|数码|家电|换机|避坑|科普|黑科技/i;
+      const TECH_GEEK_B2B_BLOCK_RE = /程序员|开发者|开源模型|量化版|魔改显存|银企直连|企业财务软件|B端|SaaS|API接口|阔直板|16[:比]9屏幕|算力集群|全量适配|生态适配|推理延迟|代码框架|光刻机/i;
       const STRICT_LIFE_HOME_TITLE_RE = /退休|养老金|社保|医保|存款|定期存款|银行|电费|水费|燃气费|取暖|地暖|暖气|省电|省钱|物业|房子|买房|租房|装修|家电|空调|冰箱|洗衣机|羽绒服|超市|菜市场|买菜|物价|消费|避坑|年货|春节|春运|高铁|火车票|居家|收纳|生活常识|普通家庭|中老年|健康|养生|睡眠|体检|血压|血糖/;
       const isWeatherMatch = WEATHER_RE.test(title) && !SPORTS_RE.test(title) && !WEATHER_FOOD_NOISE_RE.test(hayNiche);
       const isSafeSportsMatch = allowSportsFallback && SPORTS_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
       const isStrictAutoMatch = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !SPORTS_RE.test(hayNiche) && STRICT_AUTO_TITLE_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
-      const isStrictTechMatch = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !isStrictAutoMatch && !SPORTS_RE.test(hayNiche) && STRICT_TECH_TITLE_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
+      const isStrictTechMatch = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !isStrictAutoMatch && !SPORTS_RE.test(hayNiche) && STRICT_TECH_TITLE_RE.test(title) && !TECH_GEEK_B2B_BLOCK_RE.test(hayNiche) && !SPORTS_SENSITIVE_RE.test(hayNiche);
       const isStrictLifeHomeMatch = allowExtraVerticalHot && !isWeatherMatch && !isSafeSportsMatch && !isStrictAutoMatch && !isStrictTechMatch && !SPORTS_RE.test(hayNiche) && STRICT_LIFE_HOME_TITLE_RE.test(title) && !SPORTS_SENSITIVE_RE.test(hayNiche);
       if (!isWeatherMatch && !isSafeSportsMatch && !isStrictAutoMatch && !isStrictTechMatch && !isStrictLifeHomeMatch) return;
       const isSafeLifeTravel = isStrictLifeHomeMatch;
@@ -2509,10 +2512,11 @@ async function main() {
                 '固态电池 充电桩 闪充 新能源 汽车'
               ],
               tech: [
-                '华为 鸿蒙 手机 实测 对比', '小米 苹果 iPhone 国产手机 销量', '人工智能 AI 大模型 应用 突破',
-                '宇树 机器人 人形机器人 科技 进展', '国产芯片 半导体 光刻机 突破', '电脑 显卡 笔记本 性价比 推荐',
-                '中国航天 空间站 卫星 火箭 发射', '数码 家电 路由器 充电宝 实测 避坑', '算力 量子计算 操作系统 科技',
-                '国产手机 降价 换机 值得买 对比'
+                '刷手机 短视频 大脑 伤眼 睡眠 科学家', '手机 充电 整夜 电池 辐射 真相 误区',
+                '手机 微信 清理 内存 卡顿 实用 技巧', '手机 降价 换电池 换机 省钱 避坑 推荐',
+                '华为 小米 苹果 手机 实用 对比 性价比', '话费 宽带 路由器 WiFi 网速 提速 避坑',
+                '中国航天 空间站 神舟 航天员 登月 最新', '卫星 高铁 超级工程 桥梁 大国重器 对比',
+                'AI 机器人 普通人 工作 养老 替代 影响', '黑科技 新能源 电池 充电 生活 实用 科普'
               ],
               life_home: [
                 '退休 养老金 社保 医保 新变化 科普', '银行 存款 定期 利率 存钱 实用', '冬天 取暖 省电 暖气 空调 电费',
@@ -2966,7 +2970,10 @@ async function main() {
               weather: ['你们那边今天早晚体感冷不冷，羽绒服和防风外套都安排上了吗？', '你所在的城市这轮降温明显吗，出门最怕遇上哪种天气？'],
               sports: ['这场球你怎么看，接下来几轮走势你更看好哪一边？', '按眼下这波状态，你觉得下一场谁能笑到最后？'],
               auto: ['如果换作你家买车或换车，眼下更倾向油车、混动还是纯电？', '跑长途和日常代步综合算下来，你觉得哪种方案最省心？'],
-              tech: ['放在眼下这个价位段，你会为这次升级买单还是继续观望？'],
+              tech: [
+                '打开手机看一眼，你现在这台手机用了几年、内存还剩几个G？评论区报个数聊聊！',
+                '换成是你，花三百换块原装电池再战两年，还是咬牙直接换新机？评论区站个队！'
+              ],
             };
             const poolC = closersByVert[vNow] || closersByVert.weather;
             finalBody = `${finalBody}\n\n${poolC[hashSeedInt(aid) % poolC.length]}`;

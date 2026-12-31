@@ -12247,6 +12247,19 @@
             var fpPillHtml = tFpRate === 0
               ? '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:10px;font-weight:800;">🛡️ 0首发</span>'
               : '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:10px;font-weight:800;">⚠️ 首发' + tFpRate + '%</span>';
+            var vis = a.visibilitySummary || null;
+            var visPillHtml = '';
+            if (vis && vis.checked > 0) {
+              if (vis.status === 'THROTTLED_L15') {
+                visPillHtml = '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c;font-size:10px;font-weight:800;" title="底层 visibility_level=15 静默限流死池，近' + vis.checked + '篇公域进池率' + vis.publicPoolPct + '%">🔴 限流池15 (连' + vis.consecutiveL15 + '篇)</span>';
+              } else if (vis.status === 'LOCKED_L20') {
+                visPillHtml = '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fff7ed;border:1px solid #fdba74;color:#c2410c;font-size:10px;font-weight:800;" title="底层 visibility_level=20 弱池不进主信息流，需少发精养">🟠 弱池20 锁流 (连' + vis.consecutiveLow + '篇)</span>';
+              } else if (vis.status === 'HEALTHY_L40') {
+                visPillHtml = '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#f0fdf4;border:1px solid #86efac;color:#15803d;font-size:10px;font-weight:800;" title="底层 visibility_level>=40 正常公域推荐池">🟢 公域池40+ (' + vis.level40Plus + '/' + vis.checked + ')</span>';
+              } else {
+                visPillHtml = '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#eff6ff;border:1px solid #93c5fd;color:#1d4ed8;font-size:10px;font-weight:800;" title="近' + vis.checked + '篇进公域池' + vis.level40Plus + '篇 / 弱池20:' + vis.level20 + ' / 限流15:' + vis.level15 + '">🔵 公域池 ' + vis.level40Plus + '/' + vis.checked + '</span>';
+              }
+            }
             var trackInfo = (function (acc) {
               var id = acc.id || '';
               var role = String(acc.role || '');
@@ -12272,7 +12285,7 @@
             var warmupLineHtml = '<div style="color:' + (wWatchSec >= 300 ? '#15803d' : (wMins > 0 ? '#0369a1' : '#94a3b8')) + ';font-size:10.5px;margin-top:2px;">🎬 真实完播/深读 <b>' + wWatchTxt + '</b>' + ((wVidCnt || wReadCnt) ? (' (视频' + wVidCnt + '/图文' + wReadCnt + ')') : '') + ' · 养号 ' + wMins + '/30分 · ' + wMuteSeg + '</div>';
             return '<div class="an-acc-mini' + (isCur ? ' active' : '') + '" data-an-acc-card="' + escapeHtml(a.id) + '">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;flex-wrap:wrap;">' +
-                '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + trackPillHtml + scorePillHtml + adPillHtml + fpPillHtml + ' <span style="font-weight:500;color:#64748b;font-size:10px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
+                '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + trackPillHtml + scorePillHtml + adPillHtml + fpPillHtml + visPillHtml + ' <span style="font-weight:500;color:#64748b;font-size:10px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
                 '<span class="an-status-pill ' + pillCls + '">' + pillTxt + '</span>' +
               '</div>' +
               '<div style="color:#475569;">今日 <b>' + tCount + '/' + (a.dailyLimit || 10) + '</b>篇 · 阅读 <b>' + fmtNum(tReads) + '</b> · 展现 <b>' + fmtNum(tImp) + '</b>' + (a.income ? (' · <span style="color:#15803d;">累¥' + Number(a.income.total || 0).toFixed(2) + '</span>') : '') + '</div>' +
@@ -12396,6 +12409,8 @@
                 ctr: it.ctr,
                 tier: it.tier,
                 firstPub: it.firstPub,
+                visibilityLevel: it.visibilityLevel !== undefined ? it.visibilityLevel : null,
+                wasRecommended: it.wasRecommended !== undefined ? it.wasRecommended : null,
                 url: it.url
               });
               var pv = it.province || '全国/其他';
@@ -12640,6 +12655,13 @@
                 '<span>阅读 <strong>' + fmtNum(it.reads) + '</strong></span>' +
                 '<span>展现 ' + fmtNum(it.impressions) + '</span>' +
                 '<span>CTR ' + it.ctr + '%</span>' +
+                (it.visibilityLevel !== null && it.visibilityLevel !== undefined
+                  ? (Number(it.visibilityLevel) >= 40
+                      ? '<span class="an-badge" style="background:#dcfce7;color:#15803d;">公域池' + it.visibilityLevel + '</span>'
+                      : (Number(it.visibilityLevel) === 20
+                          ? '<span class="an-badge" style="background:#ffedd5;color:#c2410c;">弱池20</span>'
+                          : '<span class="an-badge" style="background:#fee2e2;color:#b91c1c;">限流' + it.visibilityLevel + '</span>'))
+                  : '') +
                 (it.firstPub ? '<span class="an-badge" style="background:#eef3f8;color:#4a6b8a;">首发</span>' : '') +
               '</div>' +
             '</div>';

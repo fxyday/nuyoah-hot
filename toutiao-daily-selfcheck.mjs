@@ -878,22 +878,35 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
     totalZeroImp3d += zero3;
     totalReads3d += rd3;
     const zeroRate3 = n3 > 0 ? round1((zero3 / n3) * 100) : 0;
-    const isBreakout = maxImp2d >= 10000 || dayImpToday >= 15000 || maxRd3 >= 500;
-    const isShadow = !isBreakout && (shadowDays3 > 0 || (n3 >= 4 && rd3 <= 5) || (n3 >= 4 && zeroRate3 >= 50));
+    const visSum = st?.visibilitySummary || null;
+    const isSilentThrottledL15 = !!(visSum && Number(visSum.consecutiveL15 || 0) >= 3);
+    const isLockedL20 = !!(visSum && !isSilentThrottledL15 && Number(visSum.consecutiveLow || 0) >= 4);
+    const isBreakout = !isSilentThrottledL15 && !isLockedL20 && (maxImp2d >= 10000 || dayImpToday >= 15000 || maxRd3 >= 500);
+    const isShadow = isSilentThrottledL15 || isLockedL20 || (!isBreakout && (shadowDays3 > 0 || (n3 >= 4 && rd3 <= 5) || (n3 >= 4 && zeroRate3 >= 50)));
     if (isShadow) shadowPoolAccounts3d++;
 
     let tier = 'ICEBREAK_CLIMB';
     let recLimit = 5;
     let reason = `近3天 ${n3} 篇 / ${rd3} 读（破冰爬坡期，控频 5 篇/日高密度精品，先拉升 CTR ≥5%）`;
-    if (isBreakout) {
+    if (isSilentThrottledL15) {
+      tier = 'SILENT_THROTTLE_L15';
+      recLimit = 3;
+      reason = `🚨 触发 visibility_level=15 静默限流熔断（连续 ${visSum.consecutiveL15} 篇被打入 15 级死池，近 ${visSum.checked} 篇公域进池率 ${visSum.publicPoolPct}%）：自动紧急刹车至 3 篇/日、拉大间隔≥2小时并禁止同模板标题，待重现 level=40 再放量`;
+      issuesFound.push({ link: 8, severity: 'HIGH', account: acc.name, detail: `连续 ${visSum.consecutiveL15} 篇 visibility_level=15（静默限流死池），已自动刹车至 3 篇/日` });
+    } else if (isLockedL20) {
+      tier = 'LOCKED_L20_WARMUP';
+      recLimit = 2;
+      reason = `🟠 触发 visibility_level=20 弱池锁流保护（连续 ${visSum.consecutiveLow} 篇 was_recommended=0）：降频至 2 篇/日精品 + 专注垂直养号，不硬灌文章`;
+      issuesFound.push({ link: 8, severity: 'MEDIUM', account: acc.name, detail: `连续 ${visSum.consecutiveLow} 篇锁死在 visibility_level=20（未进主信息流），降频至 2 篇/日专注养号` });
+    } else if (Number(acc.userManualDailyCap || 0) > 0) {
+      tier = 'USER_MANUAL_CAP';
+      recLimit = Number(acc.userManualDailyCap);
+      reason = `用户手动指定日配额 ${recLimit} 篇/日（当前流量池正常，按指定稳步发文）`;
+    } else if (isBreakout) {
       const boostAdd = (maxImp2d >= 30000 || dayImpToday >= 30000 || maxRd3 >= 1500) ? 5 : 3;
       tier = 'BREAKOUT_BOOST';
       recLimit = Math.min(15, Number(acc.dailyLimit || 10) + boostAdd);
       reason = `🔥 检测到起爆信号（近2日单篇最高 ${maxImp2d.toLocaleString()} 展现 / 今日 ${dayImpToday.toLocaleString()} 展 / 最高 ${maxRd3} 读），自动加仓 +${boostAdd} 篇至 ${recLimit} 篇/日趁热打铁冲万读！`;
-    } else if (Number(acc.userManualDailyCap || 0) > 0) {
-      tier = 'USER_BOOST_10';
-      recLimit = Number(acc.userManualDailyCap);
-      reason = `用户手动指定日配额 ${recLimit} 篇/日（养号与破冰状态良好，按指定满额补齐）`;
     } else if (isShadow) {
       tier = 'SHADOW_POOL_THROTTLE';
       recLimit = 3;
@@ -917,6 +930,7 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
     dynamicQuotaPlan.push({
       accountId: acc.id,
       accountName: acc.name,
+      visibilitySummary: visSum,
       pub3d: n3,
       reads3d: rd3,
       zeroImpRate3dPct: zeroRate3,

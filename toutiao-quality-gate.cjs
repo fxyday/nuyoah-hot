@@ -168,6 +168,25 @@ function checkStaleArchaeologyNews(title, bodyHead) {
  * @param {object} ctx - { accountCfg, recentTitles48h, repoDir, minPassScore }
  * @returns {{ pass: boolean, score: number, grade: string, vetoes: string[], warnings: string[], breakdown: object }}
  */
+function buildTitleSkeleton(title) {
+  let s = String(title || '').trim();
+  if (!s) return '';
+  // Mask province/region/city tokens
+  for (const p of KNOWN_PROVINCES) {
+    if (s.includes(p)) s = s.split(p).join('{LOC}');
+  }
+  s = s.replace(/华北|东北|华东|华南|西南|西北|江南|江淮|黄淮|川渝|京津冀|珠三角|长三角|中东部|粤北|苏南|淮北|广州|深圳|成都|杭州|南京|武汉|西安|长沙|郑州|济南|青岛|合肥|沈阳|哈尔滨|长春|昆明|贵阳|南宁|福州|厦门|南昌|太原|石家庄|兰州|烟台|威海|毕节|遵义|辽阳|六盘水/g, '{LOC}');
+  // Mask time/holiday markers
+  s = s.replace(/202\d年|跨年夜?|元旦假期?|元旦|春节|未来[两三四五\d]天|今明两天|\d{1,2}月|\d{1,2}日|\d{1,2}号|明天|明晚|今夜|今晚|年底/g, '{TIME}');
+  // Mask numeric/temp/wind figures
+  s = s.replace(/零下\d+(?:\.\d+)?℃?|-?\d+(?:\.\d+)?(?:℃|度|级|万|亿|元|%|倍|公里|小时|分钟|天|年|分)/g, '{NUM}');
+  // Mask repeated weather verbs so "冷空气杀入/冷空气直扑/寒潮猛扑" collapse to same template skeleton
+  s = s.replace(/强?冷空气|寒潮|暴跌|骤降|猛降|直降|大降|降温|大风|阵风|雨夹雪|冻雨|暴雪|大雪|中雪|小雪|雨雪|冰冻|湿冷|回暖/g, '{WX}');
+  // Keep structural skeleton (collapsed repeated tokens + punctuation stripped)
+  s = s.replace(/[^\u4e00-\u9fa5{}A-Za-z]/g, '').replace(/(\{[A-Z]+\})\1+/g, '$1');
+  return s;
+}
+
 function evaluateArticleQualityGate(art, ctx = {}) {
   const title = String((art && art.titles && art.titles[0]) || art?.title || '').trim();
   const srcTitle = String(art?.sourceTitle || '').trim();
@@ -175,6 +194,8 @@ function evaluateArticleQualityGate(art, ctx = {}) {
   const bodyHead = body.slice(0, 650);
   const accCfg = ctx.accountCfg || null;
   const recentTitles48h = Array.isArray(ctx.recentTitles48h) ? ctx.recentTitles48h : [];
+  const sameDayTitles = Array.isArray(ctx.sameDayTitles) ? ctx.sameDayTitles : [];
+  const sameDayWordCounts = Array.isArray(ctx.sameDayWordCounts) ? ctx.sameDayWordCounts : [];
   const repoDir = ctx.repoDir || __dirname;
   const minPassScore = Number(ctx.minPassScore || 75);
   const isUserEdited = !!art?.userEditedAt;
@@ -296,6 +317,36 @@ function evaluateArticleQualityGate(art, ctx = {}) {
       breakdown.titleCtr = Math.max(0, breakdown.titleCtr - 12);
     }
 
+    // Anti-homogenization against SAME-DAY titles (strict skeleton, 4-char prefix, and length diversity!)
+    const curSkel = buildTitleSkeleton(title);
+    const cleanHead4 = title.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 4);
+    let sameLenBucketHits = 0;
+    for (const dtT of sameDayTitles) {
+      if (!dtT || dtT === title) continue;
+      const dClean = String(dtT).replace(/[^\u4e00-\u9fa5]/g, '');
+      const dSkel = buildTitleSkeleton(dtT);
+      if (curSkel.length >= 6 && dSkel === curSkel) {
+        vetoes.push(`当天标题骨架雷同（严禁清一色同模板句式）`);
+        breakdown.titleCtr = 0;
+        break;
+      }
+      if (cleanHead4.length >= 4 && dClean.startsWith(cleanHead4)) {
+        vetoes.push(`当天标题前4字撞车（「${cleanHead4}…」，必须更换不同句式开头）`);
+        breakdown.titleCtr = 0;
+        break;
+      }
+      if (curSkel.length >= 6 && dSkel.length >= 6 && titleJaccard(curSkel, dSkel) >= 0.45) {
+        vetoes.push(`当天标题结构高度雷同（骨架相似≥45%，请换切入角度）`);
+        breakdown.titleCtr = 0;
+        break;
+      }
+      if (Math.abs(title.length - String(dtT).length) <= 1) sameLenBucketHits++;
+    }
+    if (breakdown.titleCtr > 0 && sameLenBucketHits >= 2) {
+      warnings.push(`当天已有${sameLenBucketHits}篇标题字数几乎一致(${title.length}字)，建议拉开短/中/长句式梯度`);
+      breakdown.titleCtr = Math.max(4, breakdown.titleCtr - 5);
+    }
+
     // Anti-homogenization against recent 48h same-account titles
     const cleanTail6 = title.replace(/[^\u4e00-\u9fa5]/g, '').slice(-6);
     const cleanHead5 = title.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 5);
@@ -371,6 +422,14 @@ function evaluateArticleQualityGate(art, ctx = {}) {
     if (paras.length >= 3 && paras.length <= 6) sPts += 3;
     else warnings.push(`段落数(${paras.length})不均衡，建议3~6段配3图`);
     breakdown.bodyStructure = Math.min(10, sPts);
+  }
+  // Same-day body word-count diversity check (prevents robot-like 650/655/656/657字 identical-length batch throttling!)
+  if (sameDayWordCounts.length > 0 && wc > 0 && !isUserEdited) {
+    const closeWc = sameDayWordCounts.filter(w => Number(w) > 0 && Math.abs(wc - Number(w)) <= 35);
+    if (closeWc.length >= 1) {
+      vetoes.push(`当天正文字数过于趋同(${wc}字与同日前文${closeWc[0]}字相差≤35字，需拉开短540/中700/长880字梯度防模板判定)`);
+      breakdown.bodyStructure = 0;
+    }
   }
   const overlap = Number(art?.sourceOverlap || 0);
   if (overlap > 0.72 && !isUserEdited) {
@@ -482,6 +541,7 @@ module.exports = {
   detectAigcSlop,
   classifyVerticalStrict,
   extractCoreEntities,
+  buildTitleSkeleton,
   evaluateArticleQualityGate,
   buildNaturalEngagementCloser,
 };

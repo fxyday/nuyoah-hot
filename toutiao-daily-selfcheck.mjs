@@ -895,7 +895,12 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
     let recLimit = 4;
     let reason = `🟢 公域池健康（近3天 ${n3} 篇 / ${rd3} 读）：V5.0 稳控 4 篇/日 900~1450字深度高评论精品，每篇间隔≥2h 冲击万读`;
 
-    if (latestLv >= 40 && !isSilentThrottledL15 && !isLockedL20) {
+    if (acc.manualPublishMode === true) {
+      newCooldownUntil = '';
+      tier = acc.dynamicQuotaTier || 'MANUAL_MOBILE_10';
+      recLimit = Number(acc.userManualDailyCap || acc.dailyLimit || 10);
+      reason = `📱 手机/平板手动发稿模式（电脑已停自动发与养号）：每日按需供稿最多 ${recLimit} 篇三轮验过深度稿供用户手发`;
+    } else if (latestLv >= 40 && !isSilentThrottledL15 && !isLockedL20) {
       newCooldownUntil = '';
       if (isBreakout) {
         tier = 'BREAKOUT_SCALE';

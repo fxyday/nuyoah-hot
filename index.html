@@ -8508,10 +8508,13 @@
             var isCur = ma.id === dramaSelectedAccountId;
             var isMaBound = Boolean(ma.uid && String(ma.uid).trim());
             if (isMaBound) dOnlineCnt++; else dExpireCnt++;
-            var isMaAuto = mb.isAutoPublishMode !== undefined ? Boolean(mb.isAutoPublishMode) : (String(ma.status || '').indexOf('手动发片') === -1);
-            var modeBadge = isMaAuto
-              ? '<span class="d-badge" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;">🤖 自动发</span>'
-              : '<span class="d-badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:700;">👆 手动发</span>';
+            var isMaPaused = String(ma.status || '').indexOf('暂停') === 0;
+            var isMaAuto = !isMaPaused && (mb.isAutoPublishMode !== undefined ? Boolean(mb.isAutoPublishMode) : (String(ma.status || '').indexOf('手动发片') === -1));
+            var modeBadge = isMaPaused
+              ? '<span class="d-badge" style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;font-weight:700;">🎨 设计图转型</span>'
+              : (isMaAuto
+                ? '<span class="d-badge" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;">🤖 自动发</span>'
+                : '<span class="d-badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:700;">📱 手机手发</span>');
             var lBadge = isMaBound
               ? (modeBadge + ' <span class="d-badge d-badge-green">在线</span>')
               : '<span class="d-badge d-badge-amber">⏳ 待首次绑定</span>';
@@ -8760,48 +8763,75 @@
           } else {
             panelEl.style.border = '1.5px solid #bfdbfe';
             panelEl.style.background = 'linear-gradient(180deg,#eff6ff 0%,#ffffff 100%)';
-            var hasMUrl = topCand && /^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(topCand.source_url || ''));
-            var fallbackCleanTitle = topCand && topCand.drama_name ? (acc.can_promote_drama ? (topCand.drama_name + ' #快来看短剧') : topCand.drama_name) : '';
-            var mTitle = (topCand && topCand.recommended_title) || fallbackCleanTitle;
-            var mComment = (topCand && topCand.recommended_comment) || '这段剧情节奏很稳，人物情绪表达非常真实，大家对这一段有什么看法？';
             var mountTip = acc.can_promote_drama
-              ? '✅ 千粉变现号：快手App发布页 → 添加通栏 → 短剧推广 → 搜剧名挂载（标题极简，绝不堆标签）'
-              : '🔥 冲千粉期：只填纯剧名、不挂通栏、不加多余标签（你 10.7 万播爆款已验证该公式最稳）';
+              ? '✅ 千粉变现号：快手App发布页 → 添加通栏 → 短剧推广 → 搜剧名挂载（极简标题 + 0引流评论）'
+              : '🔥 冲千粉期：只填纯剧名、不挂通栏、不堆标签、评论绝不引流（10.7万播实证最稳公式）';
             var isPausedAcc = String(acc.status || '').indexOf('暂停') === 0;
+            var tasteSum = bundle.tasteProfileSummary || { likeCount: 0, dislikeCount: 0, topLikedNiches: [] };
+            var topFive = (Array.isArray(bundle.topFiveCandidates) && bundle.topFiveCandidates.length)
+              ? bundle.topFiveCandidates
+              : [topCand, secondCand].filter(Boolean);
             var mHtml = '<div class="card-head" style="margin-bottom:6px;">'
-              + '<span class="card-title" style="color:#1e40af;">' + (isPausedAcc ? ('🎨 ' + escapeHtml(acc.nickname) + ' · 已转型设计图/网盘拉新（暂停短剧）') : ('📱 ' + escapeHtml(acc.nickname) + ' · 手机原生高权手发台（全自动盯盘+极速推链）')) + '</span>'
+              + '<span class="card-title" style="color:#1e40af;">' + (isPausedAcc ? ('🎨 ' + escapeHtml(acc.nickname) + ' · 已转型设计图/网盘拉新（暂停短剧）') : ('📱 ' + escapeHtml(acc.nickname) + ' · 每日精选 Top ' + topFive.length + ' 爆款直链（免审剧名）')) + '</span>'
               + '<span class="d-badge d-badge-blue">今日 ' + (gate.todayPublishedCount || 0) + '/' + (gate.maxDailyPosts || 8) + ' 条</span>'
               + '</div>'
-              + '<div class="card-hint" style="margin-bottom:8px;color:#1d4ed8;">' + (isPausedAcc ? '本号已隔离短剧任务与短剧养号，仅保留基础粉丝/播放监测，安心深耕设计图赛道。' : ('电脑/云端 24h 负责找近7天千粉爆剧 + 跨号防撞车排位 + 发后流速正反馈复盘；发片全部走手机原生 App（实测均播比电脑高 7.6 倍、0 隐藏、0 卡1播）。黄金发片窗：午间 11:30-13:00 / 晚峰 19:00-22:30。')) + '</div>';
-            if (!isPausedAcc && topCand && topCand.drama_name) {
-              var ageTxt = topCand.age_days ? (' · ' + Number(topCand.age_days).toFixed(1) + '天前') : '';
-              var likesTxt = topCand.likes ? (' · ' + dFmtNum(topCand.likes) + '赞') : '';
-              var winTxt = topCand.win_prob_10k ? (' · 破万胜率 ' + topCand.win_prob_10k + '%') : '';
-              mHtml += '<div style="padding:10px 11px;border-radius:10px;background:#ffffff;border:1px solid #bfdbfe;font-size:12px;line-height:1.65;">'
-                + '<div style="font-weight:800;color:#0f172a;margin-bottom:4px;font-size:13px;">🥇 候选第 1 名：《' + escapeHtml(topCand.drama_name) + '》（' + (topCand.match_score || 0) + '分' + winTxt + (topCand.source_author_followers ? (' · 原博主 ' + fmtFansShort(topCand.source_author_followers)) : '') + likesTxt + ageTxt + (topCand.duration_sec ? (' · ' + (topCand.duration_sec / 60).toFixed(1) + '分') : '') + '）</div>'
-                + '<div style="margin:4px 0 6px;padding:5px 8px;border-radius:7px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-size:11.5px;font-weight:600;">' + mountTip + '</div>'
-                + '<div><b>📌 挂载剧名：</b>' + escapeHtml(topCand.drama_name) + '</div>'
-                + '<div><b>📝 发布标题：</b>' + escapeHtml(mTitle) + '</div>'
-                + '<div><b>💬 推荐文案/评论：</b>' + escapeHtml(mComment) + '</div>'
-                + (hasMUrl ? ('<div style="word-break:break-all;margin-bottom:8px;"><b>🔗 原视频链接：</b><span style="color:#0369a1;">' + escapeHtml(topCand.source_url) + '</span></div>') : '')
-                + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">'
-                + (hasMUrl ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:7px 11px;font-size:12px;white-space:nowrap;" data-ks-url="' + escapeHtml(topCand.source_url) + '" data-ks-pid="' + escapeHtml(topCand.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(topCand.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(topCand.drama_name) + '">▶ 快手正式版看原片</button>') : '')
-                + (hasMUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" data-url="' + escapeHtml(topCand.source_url) + '">📋 复制原片链接</button>') : '')
-                + '<button type="button" class="btn btn-soft d-rad-copy-title" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" data-title="' + escapeHtml(mTitle) + '">📝 复制标题</button>'
-                + '<button type="button" class="btn btn-soft d-rad-copy-name" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" data-name="' + escapeHtml(topCand.drama_name) + '">📌 复制剧名</button>'
-                + '<button type="button" class="btn btn-soft d-rad-copy-comment" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" data-comment="' + escapeHtml(mComment) + '">💬 复制文案</button>'
-                + (hasMUrl ? ('<button type="button" class="btn btn-soft d-rad-copy-all" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;" data-name="' + escapeHtml(topCand.drama_name) + '" data-title="' + escapeHtml(mTitle) + '" data-comment="' + escapeHtml(mComment) + '" data-url="' + escapeHtml(topCand.source_url) + '">📦 一键复制全套</button>') : '')
-                + '</div>'
+              + '<div class="card-hint" style="margin-bottom:8px;color:#1d4ed8;">' + (isPausedAcc ? '本号已隔离短剧任务与短剧养号，仅保留基础粉丝/播放监测，安心深耕设计图赛道。' : ('电脑/云端 24h 筛选近7天千粉高赞长片（已锁 10.7万播基因：7~10分钟 + 低粉高杠杆 + 0不良导向）；你无需审核剧名，看中直接点看原片/复制链接走手机发，顺手点「👍 喜欢 / 👎 不喜欢」让系统越推越准！')) + '</div>';
+
+            if (!isPausedAcc) {
+              mHtml += '<div style="margin-bottom:8px;padding:6px 9px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-size:11.5px;line-height:1.55;">'
+                + '<div><b>' + mountTip + '</b></div>'
+                + '<div style="color:#047857;margin-top:2px;">🧠 已学习口味：👍 喜欢 <b>' + (tasteSum.likeCount || 0) + '</b> 部 · 👎 屏蔽 <b>' + (tasteSum.dislikeCount || 0) + '</b> 部'
+                + (tasteSum.topLikedNiches && tasteSum.topLikedNiches.length ? (' · 偏好赛道：<b>' + escapeHtml(tasteSum.topLikedNiches.join(' / ')) + '</b>') : '')
+                + ' ｜ ⏰ 黄金窗：11:30-13:00 / 19:00-22:30</div>'
                 + '</div>';
+
+              var rankIcons = ['🥇 第1名', '🥈 第2名', '🥉 第3名', '4️⃣ 第4名', '5️⃣ 第5名'];
+              if (topFive.length) {
+                for (var fi = 0; fi < topFive.length; fi++) {
+                  var fc = topFive[fi];
+                  if (!fc) continue;
+                  var fUrlOk = /^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(fc.source_url || ''));
+                  var fNeedName = Boolean(fc.needs_name_input);
+                  var fTitle = fc.recommended_title || (fNeedName ? (acc.can_promote_drama ? '发布时填原片剧名 #快来看短剧' : '发布时只填原片纯剧名') : (acc.can_promote_drama ? (fc.drama_name + ' #快来看短剧') : fc.drama_name));
+                  var fComment = fc.recommended_comment || '这段剧情节奏很稳，人物情绪表达很真实，大家觉得后面会怎么发展？';
+                  var fAgeTxt = fc.age_days ? (' · ' + Number(fc.age_days).toFixed(1) + '天前') : '';
+                  var fLikesTxt = fc.likes ? (' · ' + dFmtNum(fc.likes) + '赞') : '';
+                  var fWinTxt = fc.win_prob_10k ? (' · 破万胜率 ' + fc.win_prob_10k + '%') : '';
+                  var fDurTxt = fc.duration_sec ? (' · ' + (fc.duration_sec / 60).toFixed(1) + '分') : '';
+                  var fReasons = (Array.isArray(fc.win_reasons) && fc.win_reasons.length) ? fc.win_reasons.slice(0, 3).join(' · ') : '';
+                  var isLiked = Boolean(fc.user_liked);
+                  mHtml += '<div class="d-top5-card" data-cand-id="' + (fc.id || 0) + '" data-photo-id="' + escapeHtml(fc.source_photo_id || '') + '" data-drama-name="' + escapeHtml(fc.drama_name || '') + '" data-sub-niche="' + escapeHtml(fc.sub_niche || '') + '" data-genre="' + escapeHtml(fc.genre || '') + '" data-author="' + escapeHtml(fc.source_author || '') + '" style="padding:10px 11px;border-radius:10px;background:' + (fi === 0 ? '#ffffff' : '#f8fafc') + ';border:' + (fi === 0 ? '1.5px solid #60a5fa' : '1px solid #cbd5e1') + ';font-size:12px;line-height:1.6;margin-bottom:8px;">'
+                    + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;margin-bottom:3px;">'
+                    + '<div style="font-weight:800;color:#0f172a;font-size:' + (fi === 0 ? '13px' : '12.5px') + ';">' + (rankIcons[fi] || ('#' + (fi + 1))) + '：' + (fNeedName ? escapeHtml(fc.drama_name) : ('《' + escapeHtml(fc.drama_name) + '》')) + '</div>'
+                    + '<span class="d-badge ' + ((fc.win_prob_10k || 0) >= 80 ? 'd-badge-green' : 'd-badge-blue') + '" style="font-weight:700;">' + (fc.match_score || 0) + '分' + fWinTxt + '</span>'
+                    + '</div>'
+                    + '<div style="color:#475569;font-size:11.5px;margin-bottom:4px;">👤 原博主 <b>' + escapeHtml(fc.source_author || '小号博主') + '</b>' + (fc.source_author_followers ? ('（' + fmtFansShort(fc.source_author_followers) + '）') : '') + fLikesTxt + fAgeTxt + fDurTxt
+                    + (fNeedName ? ' <span class="d-badge d-badge-amber" style="margin-left:3px;">📝 发布时看原片填剧名</span>' : '')
+                    + '</div>'
+                    + (fReasons ? ('<div style="color:#0369a1;font-size:11px;margin-bottom:4px;">✨ ' + escapeHtml(fReasons) + '</div>') : '')
+                    + (fi === 0 ? ('<div style="font-size:11.5px;"><b>📝 合规标题：</b>' + escapeHtml(fTitle) + '</div><div style="font-size:11.5px;color:#334155;"><b>💬 零引流评论参考：</b>' + escapeHtml(fComment) + '</div>') : '')
+                    + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">'
+                    + (fUrlOk ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:6px 10px;font-size:11.5px;white-space:nowrap;" data-ks-url="' + escapeHtml(fc.source_url) + '" data-ks-pid="' + escapeHtml(fc.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(fc.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(fc.drama_name) + '">▶ 看原片</button>') : '')
+                    + (fUrlOk ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:6px 9px;font-size:11.5px;white-space:nowrap;" data-url="' + escapeHtml(fc.source_url) + '">📋 复制链接</button>') : '')
+                    + (!fNeedName ? ('<button type="button" class="btn btn-soft d-rad-copy-title" style="padding:6px 9px;font-size:11.5px;white-space:nowrap;" data-title="' + escapeHtml(fTitle) + '">📝 复制标题</button>') : '')
+                    + (!fNeedName && fUrlOk ? ('<button type="button" class="btn btn-soft d-rad-copy-all" style="padding:6px 9px;font-size:11.5px;white-space:nowrap;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:700;" data-name="' + escapeHtml(fc.drama_name) + '" data-title="' + escapeHtml(fTitle) + '" data-comment="' + escapeHtml(fComment) + '" data-url="' + escapeHtml(fc.source_url) + '">📦 复制全套</button>') : '')
+                    + '<button type="button" class="btn btn-soft d-taste-btn" data-pref="like" style="padding:6px 9px;font-size:11.5px;white-space:nowrap;' + (isLiked ? 'background:#dcfce7;color:#15803d;border:1px solid #4ade80;font-weight:800;' : 'background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;') + '">' + (isLiked ? '❤️ 已喜欢' : '👍 喜欢') + '</button>'
+                    + '<button type="button" class="btn btn-soft d-taste-btn" data-pref="dislike" style="padding:6px 9px;font-size:11.5px;white-space:nowrap;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;">👎 不喜欢</button>'
+                    + '</div>'
+                    + '</div>';
+                }
+                mHtml += '<button type="button" id="btnDmRejectBatchRerank" class="btn btn-soft" style="width:100%;padding:9px 12px;margin-top:2px;font-size:12.5px;font-weight:800;background:#fff1f2;color:#be123c;border:1.5px solid #fda4af;border-radius:10px;">🔄 没有适合的剧（全部屏蔽这 ' + topFive.length + ' 部 · 系统立刻重筛下一批）</button>';
+              } else {
+                mHtml += '<div style="padding:12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12px;">当前待推池为空，后台正在自动挖掘近 7 天千粉爆款剧，稍后刷新即可查看。</div>';
+              }
             }
-            if (!isPausedAcc) mHtml += buildSecondCandHtml(secondCand);
             panelEl.innerHTML = mHtml;
           }
           // Wire ALL copy buttons inside #dramaAutoPublishPanel
           var apCopyUrls = panelEl.querySelectorAll('.d-rad-copy-url');
           for (var acu = 0; acu < apCopyUrls.length; acu++) {
             (function (btn) {
-              btn.onclick = function () { copyText(btn.getAttribute('data-url') || '', '📋 已复制原视频链接'); };
+              btn.onclick = function () { copyText(btn.getAttribute('data-url') || '', '📋 已复制原视频链接（直接粘贴到手机高清去重软件即可）'); };
             })(apCopyUrls[acu]);
           }
           var apCopyNames = panelEl.querySelectorAll('.d-rad-copy-name');
@@ -8813,13 +8843,13 @@
           var apCopyTitles = panelEl.querySelectorAll('.d-rad-copy-title');
           for (var act = 0; act < apCopyTitles.length; act++) {
             (function (btn) {
-              btn.onclick = function () { copyText(btn.getAttribute('data-title') || '', '📝 已复制发布标题！'); };
+              btn.onclick = function () { copyText(btn.getAttribute('data-title') || '', '📝 已复制合规发布标题！'); };
             })(apCopyTitles[act]);
           }
           var apCopyCmts = panelEl.querySelectorAll('.d-rad-copy-comment');
           for (var acc2 = 0; acc2 < apCopyCmts.length; acc2++) {
             (function (btn) {
-              btn.onclick = function () { copyText(btn.getAttribute('data-comment') || '', '💬 已复制推荐文案/置顶评论！'); };
+              btn.onclick = function () { copyText(btn.getAttribute('data-comment') || '', '💬 已复制零引流讨论文案！'); };
             })(apCopyCmts[acc2]);
           }
           var apCopyAlls = panelEl.querySelectorAll('.d-rad-copy-all');
@@ -8827,12 +8857,124 @@
             (function (btn) {
               btn.onclick = function () {
                 var pack = '短剧挂载名称：' + (btn.getAttribute('data-name') || '')
-                  + '\n发布标题：' + (btn.getAttribute('data-title') || '')
-                  + '\n推荐文案/评论：' + (btn.getAttribute('data-comment') || '')
+                  + '\n合规发布标题：' + (btn.getAttribute('data-title') || '')
+                  + '\n零引流评论参考：' + (btn.getAttribute('data-comment') || '')
                   + '\n原视频链接：' + (btn.getAttribute('data-url') || '');
-                copyText(pack, '📦 已一键复制全套发片信息（剧名 + 标题 + 文案 + 链接）！');
+                copyText(pack, '📦 已一键复制全套发片信息（剧名 + 标题 + 零引流文案 + 链接）！');
               };
             })(apCopyAlls[aca]);
+          }
+
+          // Wire 👍 喜欢 / 👎 不喜欢 preference learning buttons (LAN + 4G dual-mode!)
+          var tasteBtns = panelEl.querySelectorAll('.d-taste-btn');
+          for (var tbIdx = 0; tbIdx < tasteBtns.length; tbIdx++) {
+            (function (btn) {
+              btn.onclick = function () {
+                var card = btn.closest ? btn.closest('.d-top5-card') : btn.parentNode.parentNode;
+                if (!card) return;
+                var pref = btn.getAttribute('data-pref') || 'like';
+                var payload = {
+                  candidateId: Number(card.getAttribute('data-cand-id') || 0),
+                  photoId: card.getAttribute('data-photo-id') || '',
+                  dramaName: card.getAttribute('data-drama-name') || '',
+                  subNiche: card.getAttribute('data-sub-niche') || '',
+                  genre: card.getAttribute('data-genre') || '',
+                  sourceAuthor: card.getAttribute('data-author') || '',
+                  preference: pref
+                };
+                if (pref === 'like') {
+                  btn.textContent = '❤️ 已喜欢';
+                  btn.style.background = '#dcfce7';
+                  btn.style.color = '#15803d';
+                  btn.style.borderColor = '#4ade80';
+                } else {
+                  card.style.opacity = '0.35';
+                  card.style.pointerEvents = 'none';
+                }
+                var base = getLocalApiBase();
+                if (pcBackendOnline && base) {
+                  fetch(base + '/api/accounts/' + acc.id + '/preference', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                  })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                      showToast((res && res.message) || (pref === 'like' ? '👍 已记住喜欢！' : '👎 已永久屏蔽并补位下一部！'));
+                      if (pref === 'dislike') setTimeout(function () { fetchDramaDashboard(false, true); }, 1200);
+                    })
+                    .catch(function () {
+                      if (getSavedGhToken()) {
+                        sendDedicatedMobileCmd('drama_preference', acc.id, payload, function (ok, msg) {
+                          showToast(ok ? ('☁️ 已通过 4G 同步' + (pref === 'like' ? '喜欢偏好' : '屏蔽并重筛指令') + '（约30秒生效）') : ('⚠️ 下发失败：' + msg));
+                        });
+                      }
+                    });
+                } else if (getSavedGhToken()) {
+                  showToast('☁️ 正在通过 4G 同步你的' + (pref === 'like' ? '喜欢标签' : '屏蔽偏好') + '...');
+                  sendDedicatedMobileCmd('drama_preference', acc.id, payload, function (ok, msg) {
+                    showToast(ok ? ('☁️ 已同步！电脑将在 30 秒内学习偏好并' + (pref === 'dislike' ? '补位新剧' : '加权同类')) : ('⚠️ 下发失败：' + msg));
+                    if (ok && pref === 'dislike') setTimeout(function () { fetchDramaDashboard(false, true); }, 35000);
+                  });
+                } else {
+                  showToast('请先绑定一次 4G 凭证（或连接家里 Wi-Fi）即可保存偏好');
+                }
+              };
+            })(tasteBtns[tbIdx]);
+          }
+
+          // Wire 🔄 「没有适合的剧（全部屏蔽本批 5 部并重筛）」
+          var rejectBatchBtn = $('btnDmRejectBatchRerank');
+          if (rejectBatchBtn) {
+            rejectBatchBtn.onclick = function () {
+              var cards = panelEl.querySelectorAll('.d-top5-card');
+              var items = [];
+              for (var ci = 0; ci < cards.length; ci++) {
+                var cEl = cards[ci];
+                items.push({
+                  candidateId: Number(cEl.getAttribute('data-cand-id') || 0),
+                  photoId: cEl.getAttribute('data-photo-id') || '',
+                  dramaName: cEl.getAttribute('data-drama-name') || '',
+                  subNiche: cEl.getAttribute('data-sub-niche') || '',
+                  genre: cEl.getAttribute('data-genre') || '',
+                  sourceAuthor: cEl.getAttribute('data-author') || ''
+                });
+                cEl.style.opacity = '0.3';
+                cEl.style.pointerEvents = 'none';
+              }
+              if (!items.length) return;
+              rejectBatchBtn.disabled = true;
+              rejectBatchBtn.textContent = '⏳ 正在屏蔽本批 ' + items.length + ' 部并重筛下一批 Top 5...';
+              var base = getLocalApiBase();
+              if (pcBackendOnline && base) {
+                fetch(base + '/api/accounts/' + acc.id + '/reject-batch-rerank', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ items: items })
+                })
+                  .then(function (r) { return r.json(); })
+                  .then(function (res) {
+                    showToast((res && res.message) || '🔄 已屏蔽本批并重筛完成！');
+                    setTimeout(function () { fetchDramaDashboard(false, true); }, 1000);
+                  })
+                  .catch(function () {
+                    if (getSavedGhToken()) {
+                      sendDedicatedMobileCmd('reject_batch_rerank', acc.id, { items: items }, function (ok, msg) {
+                        showToast(ok ? '☁️ 已通过 4G 通知电脑屏蔽本批并重筛（约 30~45 秒自动出新 5 部）' : ('⚠️ 下发失败：' + msg));
+                        if (ok) setTimeout(function () { fetchDramaDashboard(false, true); }, 40000);
+                      });
+                    }
+                  });
+              } else if (getSavedGhToken()) {
+                showToast('☁️ 正在通过 4G 通知电脑屏蔽这 ' + items.length + ' 部并重筛下一批...');
+                sendDedicatedMobileCmd('reject_batch_rerank', acc.id, { items: items }, function (ok, msg) {
+                  showToast(ok ? '☁️ 指令已达！约 30~45 秒后刷新即可看到全新 5 部爆剧' : ('⚠️ 下发失败：' + msg));
+                  if (ok) setTimeout(function () { fetchDramaDashboard(false, true); }, 40000);
+                });
+              } else {
+                showToast('请先绑定一次 4G 凭证（或连接家里 Wi-Fi）即可一键屏蔽重筛');
+              }
+            };
           }
         }
 

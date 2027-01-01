@@ -1627,15 +1627,18 @@ async function main() {
         for (const q of dqs) if (q && !fbWeatherQueries.includes(q)) fbWeatherQueries.push(q);
       }
       const allWeatherQueriesFull = [
-        // 北方专属区 (林小晴记天)
+        // 北方区
         '北京 天津 河北 降温 天气预报', '山东 山西 陕西 降温 降雪 天气', '东北 黑龙江 吉林 辽宁 零下 暴雪', '内蒙古 新疆 甘肃 寒潮 大风 天气',
-        // 华东/华中专属区 (晴雨观象记)
+        // 华东/华中区
         '江苏 浙江 上海 降温 降雨 天气预报', '安徽 湖北 湖南 湿冷 雨雪 天气', '河南 江西 气温 降温 寒潮 天气', '华东 华中 未来三天 天气 气温',
-        // 华南/西南专属区 (周远聊天气)
-        '广东 广西 福建 冷空气 降温 天气', '四川 重庆 降温 降雨 下雪 天气', '云南 贵州 海南 湿冷 气温 天气', '暴雪 寒潮 冷空气 全国 天气预报'
+        // 华南/西南区
+        '广东 广西 福建 冷空气 降温 天气', '四川 重庆 降温 降雨 下雪 天气', '云南 贵州 海南 湿冷 气温 天气', '暴雪 寒潮 冷空气 全国 天气预报',
+        // 扩大范围：全国气候异常、春运/返程雨雪、冻雨暗冰、冷冬暖冬科普与宁夏青海西藏
+        '厄尔尼诺 冷冬 暖冬 气候 气温 异常', '冻雨 暗冰 高速 返程 雨雪 出行 天气', '宁夏 青海 西藏 降温 大风 降雪 天气',
+        '新一轮 冷空气 降雨 降雪 范围 预测', '南方 湿冷 供暖 霜冻 体感 降温 天气', '中东部 大降温 零度线 南压 天气变化'
       ];
-      // Cover ALL 3 weather zones EVERY single run (never starve Central/South/North!) + prepend positive-feedback evolved queries
-      const allWeatherQueries = [...new Set([...fbWeatherQueries.slice(0, 4), ...allWeatherQueriesFull])].slice(0, 12);
+      // Expanded 18-query coverage so 2 weather accounts (10+10/day, zero overlap) ALWAYS have a deep, qualifying personal-account pool!
+      const allWeatherQueries = [...new Set([...fbWeatherQueries.slice(0, 4), ...allWeatherQueriesFull])].slice(0, 18);
       const weatherArticleUrls = new Set();
       const weatherSearchToks = new Set();
       const needWeatherSearch = activeAccounts.some(a => !Array.isArray(a.verticals) || a.verticals.includes('weather'));

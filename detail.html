@@ -2132,12 +2132,47 @@
         var wCount = art.wordCount || (art.body ? art.body.replace(/\s+/g, '').length : 0);
         var imgCnt = Array.isArray(art.images) ? art.images.length : 0;
 
+        var DETAIL_ACC_MAP = {
+          acc_yisilu: { tag: '📱 弈思录 · 天气（手机1手发）', color: '#3b6ea5', bg: '#eff6ff' },
+          acc_5: { tag: '📱 林小晴 · 天气（平板手发）', color: '#b06d4f', bg: '#fdf4ef' },
+          acc_2: { tag: '📱 晴雨 · 居家（手机2手发）', color: '#2f7d72', bg: '#ecfdf5' },
+          acc_4: { tag: '💻 周远 · 科技（电脑自动）', color: '#6d58a3', bg: '#f5f3ff' },
+          acc_3: { tag: '💻 悠小星 · 体育（电脑自动）', color: '#b37a2d', bg: '#fffbeb' }
+        };
+        var accId = art.targetAccountId || art.exclusiveAccountId || art.accountId || '';
+        var accBadge = DETAIL_ACC_MAP[accId]
+          ? '<span style="background:' + DETAIL_ACC_MAP[accId].bg + ';color:' + DETAIL_ACC_MAP[accId].color + ';border:1px solid ' + DETAIL_ACC_MAP[accId].color + '44;padding:2px 8px;border-radius:999px;font-weight:800;font-size:11px;">' + escapeHtml(DETAIL_ACC_MAP[accId].tag) + '</span>'
+          : '';
+        var gradeBadge = art.qualityGrade && art.qualityGrade !== 'REJECT'
+          ? '<span style="background:#fef3c7;color:#b45309;padding:2px 7px;border-radius:999px;font-weight:800;font-size:11px;">' + escapeHtml(art.qualityGrade) + '级' + (art.qualityScore ? ('·' + art.qualityScore) : '') + '</span>'
+          : '';
+        var mpMap = {};
+        try { mpMap = JSON.parse(localStorage.getItem('studio_manual_published_ids_v1') || '{}') || {}; } catch (e) {}
+
         var meta = document.createElement('div');
         meta.className = 'art-meta';
-        meta.innerHTML = '<span class="tag-ok">✓ 原创成品</span>' +
+        meta.innerHTML = accBadge + gradeBadge +
+          '<span class="tag-ok">✓ 原创成品</span>' +
           '<span class="tag-cat">' + escapeHtml(art.category || '原创文章') + '</span>' +
           '<span>' + wCount + ' 字 · ' + imgCnt + ' 张配图</span>' +
           '<span>🕒 ' + escapeHtml(art.createdAt || '') + '</span>';
+        var markBtn = document.createElement('button');
+        markBtn.type = 'button';
+        function syncMarkBtn() {
+          var done = !!mpMap[art.id];
+          markBtn.textContent = done ? '✅ 已手发（点此取消）' : '📝 标为我已手发';
+          markBtn.style.cssText = done
+            ? 'border:1px solid #a7f3d0;background:#ecfdf5;color:#059669;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;cursor:pointer;font-family:inherit;'
+            : 'border:1px solid #fed7aa;background:#fff7ed;color:#c2410c;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;cursor:pointer;font-family:inherit;';
+        }
+        syncMarkBtn();
+        markBtn.onclick = function () {
+          if (mpMap[art.id]) { delete mpMap[art.id]; showToast('已恢复为待复制发布'); }
+          else { mpMap[art.id] = true; showToast('已标记为「我已手发」'); }
+          try { localStorage.setItem('studio_manual_published_ids_v1', JSON.stringify(mpMap)); } catch (e) {}
+          syncMarkBtn();
+        };
+        meta.appendChild(markBtn);
         if (art.originUrl) {
           var ol = document.createElement('a');
           ol.href = art.originUrl;

@@ -879,51 +879,68 @@ function runDailySelfCheck({ phase = 'scheduled', applyFix = true } = {}) {
     totalReads3d += rd3;
     const zeroRate3 = n3 > 0 ? round1((zero3 / n3) * 100) : 0;
     const visSum = st?.visibilitySummary || null;
+    const latestLv = visSum && visSum.latestLevel != null ? Number(visSum.latestLevel) : null;
     const isSilentThrottledL15 = !!(visSum && Number(visSum.consecutiveL15 || 0) >= 3);
-    const isLockedL20 = !!(visSum && !isSilentThrottledL15 && Number(visSum.consecutiveLow || 0) >= 4);
-    const isBreakout = !isSilentThrottledL15 && !isLockedL20 && (maxImp2d >= 10000 || dayImpToday >= 15000 || maxRd3 >= 500);
-    const isShadow = isSilentThrottledL15 || isLockedL20 || (!isBreakout && (shadowDays3 > 0 || (n3 >= 4 && rd3 <= 5) || (n3 >= 4 && zeroRate3 >= 50)));
+    const isLockedL20 = !!(visSum && !isSilentThrottledL15 && Number(visSum.consecutiveLow || 0) >= 6);
+    const existingCoolUntil = String(acc.cooldownUntilDate || '').trim();
+    const inActiveCooldown = !!(existingCoolUntil && now.dateStr <= existingCoolUntil && !(latestLv >= 40));
+    const justFinishedCooldown = !!(existingCoolUntil && now.dateStr > existingCoolUntil && !(latestLv >= 40));
+    const isBreakout = !inActiveCooldown && !isSilentThrottledL15 && !isLockedL20 && (maxImp2d >= 20000 || dayImpToday >= 25000 || maxRd3 >= 2000);
+    const isShadow = inActiveCooldown || isSilentThrottledL15 || isLockedL20 || (!isBreakout && (shadowDays3 > 0 || (n3 >= 4 && rd3 <= 5) || (n3 >= 4 && zeroRate3 >= 50)));
     if (isShadow) shadowPoolAccounts3d++;
 
-    let tier = 'ICEBREAK_CLIMB';
-    let recLimit = 5;
-    let reason = `近3天 ${n3} 篇 / ${rd3} 读（破冰爬坡期，控频 5 篇/日高密度精品，先拉升 CTR ≥5%）`;
-    if (isSilentThrottledL15) {
-      tier = 'SILENT_THROTTLE_L15';
-      recLimit = 3;
-      reason = `🚨 触发 visibility_level=15 静默限流熔断（连续 ${visSum.consecutiveL15} 篇被打入 15 级死池，近 ${visSum.checked} 篇公域进池率 ${visSum.publicPoolPct}%）：自动紧急刹车至 3 篇/日、拉大间隔≥2小时并禁止同模板标题，待重现 level=40 再放量`;
-      issuesFound.push({ link: 8, severity: 'HIGH', account: acc.name, detail: `连续 ${visSum.consecutiveL15} 篇 visibility_level=15（静默限流死池），已自动刹车至 3 篇/日` });
-    } else if (isLockedL20) {
-      tier = 'LOCKED_L20_WARMUP';
-      recLimit = 2;
-      reason = `🟠 触发 visibility_level=20 弱池锁流保护（连续 ${visSum.consecutiveLow} 篇 was_recommended=0）：降频至 2 篇/日精品 + 专注垂直养号，不硬灌文章`;
-      issuesFound.push({ link: 8, severity: 'MEDIUM', account: acc.name, detail: `连续 ${visSum.consecutiveLow} 篇锁死在 visibility_level=20（未进主信息流），降频至 2 篇/日专注养号` });
-    } else if (Number(acc.userManualDailyCap || 0) > 0) {
-      tier = 'USER_MANUAL_CAP';
-      recLimit = Number(acc.userManualDailyCap);
-      reason = `用户手动指定日配额 ${recLimit} 篇/日（当前流量池正常，按指定稳步发文）`;
-    } else if (isBreakout) {
-      const boostAdd = (maxImp2d >= 30000 || dayImpToday >= 30000 || maxRd3 >= 1500) ? 5 : 3;
-      tier = 'BREAKOUT_BOOST';
-      recLimit = Math.min(15, Number(acc.dailyLimit || 10) + boostAdd);
-      reason = `🔥 检测到起爆信号（近2日单篇最高 ${maxImp2d.toLocaleString()} 展现 / 今日 ${dayImpToday.toLocaleString()} 展 / 最高 ${maxRd3} 读），自动加仓 +${boostAdd} 篇至 ${recLimit} 篇/日趁热打铁冲万读！`;
+    const plusDaysDate = (days) => new Date(Date.now() + (8 * 3600 + days * 86400) * 1000).toISOString().slice(0, 10);
+    let newCooldownUntil = existingCoolUntil;
+    let tier = 'HEALTHY_SCALE';
+    let recLimit = 4;
+    let reason = `🟢 公域池健康（近3天 ${n3} 篇 / ${rd3} 读）：V5.0 稳控 4 篇/日 900~1450字深度高评论精品，每篇间隔≥2h 冲击万读`;
+
+    if (latestLv >= 40 && !isSilentThrottledL15 && !isLockedL20) {
+      newCooldownUntil = '';
+      if (isBreakout) {
+        tier = 'BREAKOUT_SCALE';
+        recLimit = 6;
+        reason = `🔥 公域池40+ 且出现强起爆信号（最高 ${maxImp2d.toLocaleString()} 展 / ${maxRd3} 读）：稳步提至 6 篇/日深度精品（严禁连发）冲十万读`;
+      } else if (Number(acc.userManualDailyCap || 0) > 0) {
+        tier = 'USER_MANUAL_CAP';
+        recLimit = Math.min(6, Number(acc.userManualDailyCap));
+        reason = `🟢 公域池40+ 健康态：按设定 ${recLimit} 篇/日深度精品稳步冲万读`;
+      } else {
+        tier = 'HEALTHY_L40_4';
+        recLimit = 4;
+        reason = `🟢 公域池40+ 健康态（进池率 ${visSum ? visSum.publicPoolPct : 0}%）：专注 4 篇/日 900~1450字深度高评论爆文，拉高RPM与评论率`;
+      }
+    } else if (inActiveCooldown) {
+      tier = 'COOLDOWN_72H';
+      recLimit = 0;
+      reason = `🧊 V5.0 72h冷冻修复中（停发至 ${existingCoolUntil}）：0篇发文、每日仅30分钟垂直养号（屏蔽≤5分），防止续期L15/L20惩罚`;
+      issuesFound.push({ link: 8, severity: 'HIGH', account: acc.name, detail: `处于 72h 停发冷冻修复期（至 ${existingCoolUntil}），严禁发文，专注养号洗标签` });
+    } else if (justFinishedCooldown) {
+      tier = 'PROBE_1';
+      recLimit = 1;
+      reason = `🔎 冷冻期满自动转入单篇探针态：今日仅发 1 篇 95+ 分深度S稿实测 visibility_level 是否重返 40+`;
+    } else if (isSilentThrottledL15 || isLockedL20) {
+      newCooldownUntil = plusDaysDate(3);
+      tier = 'COOLDOWN_72H';
+      recLimit = 0;
+      const whyLbl = isSilentThrottledL15 ? `连续 ${visSum.consecutiveL15} 篇 L=15 静默限流` : `连续 ${visSum.consecutiveLow} 篇 L=20 弱池锁流`;
+      reason = `🚨 触发 V5.0 自动冷冻熔断（${whyLbl}）：强制停发 72 小时至 ${newCooldownUntil}（每日只跑30分垂直养号），期满发1篇探针重测 L40`;
+      issuesFound.push({ link: 8, severity: 'HIGH', account: acc.name, detail: `${whyLbl}，已自动触发 72h 停发冷冻至 ${newCooldownUntil}` });
     } else if (isShadow) {
-      tier = 'SHADOW_POOL_THROTTLE';
-      recLimit = 3;
-      reason = `近3天 ${n3} 篇仅 ${rd3} 读 / 0展现率 ${zeroRate3}%（死池/幽灵展现保护：自动限频 3 篇/日 S 级 650字+ 零AI腔探针，严禁日灌10篇砸权重）`;
-    } else if (rd3 >= 500 || maxRd3 >= 500) {
-      tier = 'SCALE_BREAKOUT';
-      recLimit = Math.min(10, Number(acc.dailyLimit || 10));
-      reason = `近3天 ${rd3} 读（最高单篇 ${maxRd3} 读），已获自然推荐池，放行至 ${recLimit} 篇/日冲万读`;
+      tier = 'SHADOW_PROBE_2';
+      recLimit = 2;
+      reason = `近3天 ${n3} 篇仅 ${rd3} 读：自动控频 2 篇/日深度精品探活`;
     }
 
     if (applyFix) {
       const cfgAcc = (cfg.accounts || []).find(a => a.id === acc.id);
-      if (cfgAcc && (cfgAcc.dynamicDailyCap !== recLimit || cfgAcc.dynamicQuotaTier !== tier)) {
+      if (cfgAcc && (cfgAcc.dynamicDailyCap !== recLimit || cfgAcc.dynamicQuotaTier !== tier || String(cfgAcc.cooldownUntilDate || '') !== newCooldownUntil)) {
         cfgAcc.dynamicDailyCap = recLimit;
         cfgAcc.dynamicQuotaTier = tier;
         cfgAcc.dynamicQuotaReason = reason;
         cfgAcc.dynamicQuotaUpdatedAt = now.fullStr;
+        if (newCooldownUntil) cfgAcc.cooldownUntilDate = newCooldownUntil;
+        else delete cfgAcc.cooldownUntilDate;
         cfgQuotaDirty = true;
       }
     }

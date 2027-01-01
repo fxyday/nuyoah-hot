@@ -415,28 +415,30 @@ function evaluateArticleQualityGate(art, ctx = {}) {
     }
   }
 
-  // --- D5: Body Structure, Golden Length (460~1150) & Concrete Fact Density (10 pts) ---
+  // --- D5: Body Structure, V5.0 Deep-Dwell Length (850~1500 golden high-RPM zone) & Concrete Fact Density (10 pts) ---
   const wc = body.replace(/\s+/g, '').length;
   const factAnchors = (body.match(/\d+(?:\.\d+)?\s*(?:℃|度|级|厘米|毫米|cm|mm|克|斤|kg|分|秒|分钟|篮板|助攻|连胜|连败|万|亿|元|块|%|日|号|月|小时|公里|km|米|岁|天|年|家|款|座|场|次|套|冠|项|颗|台|倍|成|层|名|个)/gi) || []).length;
-  if (wc < 460 && !isUserEdited) {
-    vetoes.push(`正文字数过短(${wc}<460字，短AI文易进低推荐死池，需600~850字实况干货)`);
+  if (wc < 480 && !isUserEdited) {
+    vetoes.push(`正文字数过短(${wc}<480字，短文停留<25秒难以冲破万读且RPM极低)`);
     breakdown.bodyStructure = 0;
   } else if (factAnchors < 2 && !isUserEdited) {
     vetoes.push(`正文缺少具体数据/时间/温度/比分干货(仅${factAnchors}处数字锚点，空洞水文)`);
     breakdown.bodyStructure = 0;
   } else {
     let sPts = 4;
-    if (wc >= 580 && wc <= 1150) sPts += 3;
-    else warnings.push(`字数(${wc})略偏离580~1150黄金完读区`);
-    if (paras.length >= 3 && paras.length <= 6) sPts += 3;
-    else warnings.push(`段落数(${paras.length})不均衡，建议3~6段配3图`);
+    if (wc >= 850 && wc <= 1550) sPts += 3;
+    else if (wc >= 580 && wc < 850) { sPts += 2; warnings.push(`字数(${wc})属中短篇，建议拉升至900~1400字拉长停留时长与广告RPM`); }
+    else warnings.push(`字数(${wc})偏离850~1550深度高单价黄金区`);
+    if (paras.length >= 4 && paras.length <= 8) sPts += 3;
+    else if (paras.length >= 3) sPts += 2;
+    else warnings.push(`段落数(${paras.length})偏少，建议4~7段配3图提升完读`);
     breakdown.bodyStructure = Math.min(10, sPts);
   }
-  // Same-day body word-count diversity check (prevents robot-like 650/655/656/657字 identical-length batch throttling!)
+  // Same-day body word-count diversity check (prevents robot-like identical-length batch throttling!)
   if (sameDayWordCounts.length > 0 && wc > 0 && !isUserEdited) {
-    const closeWc = sameDayWordCounts.filter(w => Number(w) > 0 && Math.abs(wc - Number(w)) <= 35);
+    const closeWc = sameDayWordCounts.filter(w => Number(w) > 0 && Math.abs(wc - Number(w)) <= 45);
     if (closeWc.length >= 1) {
-      vetoes.push(`当天正文字数过于趋同(${wc}字与同日前文${closeWc[0]}字相差≤35字，需拉开短540/中700/长880字梯度防模板判定)`);
+      vetoes.push(`当天正文字数过于趋同(${wc}字与同日前文${closeWc[0]}字相差≤45字，需拉开920/1150/1380字梯度防模板判定)`);
       breakdown.bodyStructure = 0;
     }
   }

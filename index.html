@@ -12282,13 +12282,19 @@
             var wReadCnt = wRow ? (wRow.readArticles || 0) : 0;
             var wMuted = wRow ? (wRow.mutedOffTopic || 0) : 0;
             var wMuteSeg = (wMuted === 0 && wWatchSec > 0) ? '✨ 首页纯净免屏蔽' : ('屏蔽 ' + wMuted + ' 篇');
+            var mg = a.monetizationGoal || null;
+            var coolPillHtml = (mg && mg.inCooldown && mg.cooldownUntilDate)
+              ? '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#e0f2fe;border:1px solid #38bdf8;color:#0369a1;font-size:10px;font-weight:800;">🧊 冷冻养号至 ' + escapeHtml(mg.cooldownUntilDate.slice(5)) + '</span>'
+              : (mg && mg.realRpmPer10k !== null
+                  ? '<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fefce8;border:1px solid #fde047;color:#a16207;font-size:10px;font-weight:800;" title="实测万读单价，冲击日赚¥100需约' + fmtNum(mg.neededDailyReadsFor100) + '日读">💎 万读¥' + mg.realRpmPer10k + '</span>'
+                  : '');
             var warmupLineHtml = '<div style="color:' + (wWatchSec >= 300 ? '#15803d' : (wMins > 0 ? '#0369a1' : '#94a3b8')) + ';font-size:10.5px;margin-top:2px;">🎬 真实完播/深读 <b>' + wWatchTxt + '</b>' + ((wVidCnt || wReadCnt) ? (' (视频' + wVidCnt + '/图文' + wReadCnt + ')') : '') + ' · 养号 ' + wMins + '/30分 · ' + wMuteSeg + '</div>';
             return '<div class="an-acc-mini' + (isCur ? ' active' : '') + '" data-an-acc-card="' + escapeHtml(a.id) + '">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;flex-wrap:wrap;">' +
-                '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + trackPillHtml + scorePillHtml + adPillHtml + fpPillHtml + visPillHtml + ' <span style="font-weight:500;color:#64748b;font-size:10px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
+                '<strong style="color:#1e293b;">' + escapeHtml(cleanNm) + trackPillHtml + scorePillHtml + adPillHtml + fpPillHtml + visPillHtml + coolPillHtml + ' <span style="font-weight:500;color:#64748b;font-size:10px;">(' + escapeHtml(engineTxt) + ')</span></strong>' +
                 '<span class="an-status-pill ' + pillCls + '">' + pillTxt + '</span>' +
               '</div>' +
-              '<div style="color:#475569;">今日 <b>' + tCount + '/' + (a.dailyLimit || 10) + '</b>篇 · 阅读 <b>' + fmtNum(tReads) + '</b> · 展现 <b>' + fmtNum(tImp) + '</b>' + (a.income ? (' · <span style="color:#15803d;">累¥' + Number(a.income.total || 0).toFixed(2) + '</span>') : '') + '</div>' +
+              '<div style="color:#475569;">今日 <b>' + tCount + '/' + (a.dailyLimit !== undefined ? a.dailyLimit : 10) + '</b>篇 · 阅读 <b>' + fmtNum(tReads) + '</b> · 展现 <b>' + fmtNum(tImp) + '</b>' + (a.income ? (' · <span style="color:#15803d;">累¥' + Number(a.income.total || 0).toFixed(2) + '</span>') : '') + '</div>' +
               warmupLineHtml +
               '<div style="color:#64748b;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(lastPubTxt + ' · ' + nextSlotTxt + (a.trialMode ? ' · 地区试跑' : '')) + '</div>' +
             '</div>';

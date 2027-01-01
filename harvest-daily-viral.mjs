@@ -2746,7 +2746,8 @@ async function main() {
             }
           }
 
-          // Tiered personal-account extra verticals: ALWAYS >= 5,000 first; smoothly fill remaining quota from >= 1,500 so auto/tech/life_home NEVER starve!
+          // V5.0 High-Comment + High-Read Priority: comments are the #1 multiplier for breaking 10K -> 100K+ pool!
+          const extraEngScore = (x) => Number(x.readCount || 0) + Number(x.commentCount || 0) * 180 + Number(x.diggCount || 0) * 25;
           const allValidExtra = [...extraHotById.values()]
             .filter(x => {
               if (!activeExtraVerts.has(x.vertical)) return false; // NEVER waste detail fetches on unused verticals!
@@ -2755,7 +2756,7 @@ async function main() {
               if (recentTitles24h.some(prevT => titleSimilarity(x.title, prevT) >= 0.45)) return false;
               return true;
             })
-            .sort((a, b) => b.readCount - a.readCount);
+            .sort((a, b) => extraEngScore(b) - extraEngScore(a));
           const extraPool = [
             ...allValidExtra.filter(x => x.readCount >= Math.max(5000, minReadCount)),
             ...allValidExtra.filter(x => x.readCount < Math.max(5000, minReadCount)),

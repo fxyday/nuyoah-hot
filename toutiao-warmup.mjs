@@ -297,12 +297,16 @@ async function main() {
   const startMs = Date.now();
   const deadlineMs = startMs + targetMinutes * 60 * 1000;
 
-  // HARD DAILY MUTE CAP ("每天屏蔽时间太长了，最多5分钟就行。其余都要完播对应赛道内容"):
-  // Total mute time across ALL sessions today MUST NOT exceed 300s (5 minutes); remaining 25+ min/day is 100% vertical completion & deep reading!
+  // HARD DAILY MUTE CAP ("每天屏蔽时间太长了，最多5分钟就行" + "每天最多屏蔽10条"):
+  // Total mute time across ALL sessions today MUST NOT exceed 300s (5 minutes), AND total muted items MUST NOT exceed 10/day!
+  // Zero follows, zero likes, zero comments — remaining time is 100% pure vertical video completion & deep reading!
   const DAILY_MUTE_CAP_SEC = 300;
+  const DAILY_MUTE_COUNT_CAP = 10;
   const existingLedgerPre = readJsonSafe(WARMUP_LEDGER_PATH, { byAccountDaily: {} });
   const prevMuteSecToday = Number(existingLedgerPre?.byAccountDaily?.[now.dateStr]?.[accountId]?.muteDurationSec || 0);
+  const prevMuteCountToday = Number(existingLedgerPre?.byAccountDaily?.[now.dateStr]?.[accountId]?.mutedOffTopic || 0);
   const sessionMuteBudgetSec = Math.max(0, Math.min(100, DAILY_MUTE_CAP_SEC - prevMuteSecToday));
+  const sessionMuteCountBudget = Math.max(0, DAILY_MUTE_COUNT_CAP - prevMuteCountToday);
 
   const stats = {
     ok: true,
@@ -416,21 +420,23 @@ async function main() {
         let scrollsInPass = 0;
         let watchedInPass = 0;
 
-        // WATCH-FIRST CURATION + HARD 5-MIN/DAY MUTE CAP:
-        // Total mute time per account per day is strictly capped at 300s (5 min) and <=100s per 10-min session.
-        // Once today's 5-min mute budget is spent (or homepage has no off-topic cards), spend 100% of time on vertical video completion & deep reading!
+        // WATCH-FIRST CURATION + HARD 5-MIN/DAY & <=10-ITEMS/DAY MUTE CAP:
+        // Total mute time per account per day is strictly capped at 300s (5 min) AND <=10 muted items/day!
+        // Once today's mute budget (time OR count) is spent (or homepage has no off-topic cards), spend 100% of time on vertical video completion & deep reading!
         const onTopicQueue = [];
         let mutedThisPass = 0;
         const remainMuteBudgetSec = Math.max(0, sessionMuteBudgetSec - stats.muteDurationSec);
+        const remainMuteCount = Math.max(0, sessionMuteCountBudget - stats.mutedOffTopic);
         const firstScan = await scanAllFeedCards();
-        const hasOffTopicOnHome = remainMuteBudgetSec >= 5 && firstScan.some(c => classifyTitle(c.title) === 'off_topic');
+        const hasOffTopicOnHome = remainMuteBudgetSec >= 5 && remainMuteCount > 0 && firstScan.some(c => classifyTitle(c.title) === 'off_topic');
         if (hasOffTopicOnHome) {
           const mutePassStartMs = Date.now();
           const passMuteSliceMs = Math.min(20000, remainMuteBudgetSec * 1000);
           const phase1EndMs = Math.min(deadlineMs - 30000, mutePassStartMs + passMuteSliceMs);
-          while (Date.now() < phase1EndMs && scrollsInPass < 2 && noNewCardsScrolls < 2 && mutedThisPass < 6) {
+          const maxMutesThisPass = Math.min(4, remainMuteCount);
+          while (Date.now() < phase1EndMs && scrollsInPass < 2 && noNewCardsScrolls < 2 && mutedThisPass < maxMutesThisPass && stats.mutedOffTopic < sessionMuteCountBudget) {
             let sweepSafety = 0;
-            while (Date.now() < phase1EndMs && sweepSafety < 4 && mutedThisPass < 6) {
+            while (Date.now() < phase1EndMs && sweepSafety < 4 && mutedThisPass < maxMutesThisPass && stats.mutedOffTopic < sessionMuteCountBudget) {
               sweepSafety++;
               const curCards = await scanAllFeedCards();
               const targetOff = curCards.find(c => {

@@ -8429,16 +8429,25 @@
             panelEl.style.border = '1.5px solid #bfdbfe';
             panelEl.style.background = 'linear-gradient(180deg,#eff6ff 0%,#ffffff 100%)';
             var hasMUrl = topCand && /^https:\/\/www\.kuaishou\.com\/short-video\/3x/i.test(String(topCand.source_url || ''));
-            var mTitle = (topCand && topCand.recommended_title) || (topCand && topCand.drama_name ? ('#快来看短剧 #快嘴唠唠剧 ' + topCand.drama_name) : '');
+            var fallbackCleanTitle = topCand && topCand.drama_name ? (acc.can_promote_drama ? (topCand.drama_name + ' #快来看短剧') : topCand.drama_name) : '';
+            var mTitle = (topCand && topCand.recommended_title) || fallbackCleanTitle;
             var mComment = (topCand && topCand.recommended_comment) || '这段剧情节奏很稳，人物情绪表达非常真实，大家对这一段有什么看法？';
+            var mountTip = acc.can_promote_drama
+              ? '✅ 千粉变现号：快手App发布页 → 添加通栏 → 短剧推广 → 搜剧名挂载（标题极简，绝不堆标签）'
+              : '🔥 冲千粉期：只填纯剧名、不挂通栏、不加多余标签（你 10.7 万播爆款已验证该公式最稳）';
+            var isPausedAcc = String(acc.status || '').indexOf('暂停') === 0;
             var mHtml = '<div class="card-head" style="margin-bottom:6px;">'
-              + '<span class="card-title" style="color:#1e40af;">👆 ' + escapeHtml(acc.nickname) + ' · 手动发片推荐（百粉/千粉高分直链）</span>'
+              + '<span class="card-title" style="color:#1e40af;">' + (isPausedAcc ? ('🎨 ' + escapeHtml(acc.nickname) + ' · 已转型设计图/网盘拉新（暂停短剧）') : ('📱 ' + escapeHtml(acc.nickname) + ' · 手机原生高权手发台（全自动盯盘+极速推链）')) + '</span>'
               + '<span class="d-badge d-badge-blue">今日 ' + (gate.todayPublishedCount || 0) + '/' + (gate.maxDailyPosts || 8) + ' 条</span>'
               + '</div>'
-              + '<div class="card-hint" style="margin-bottom:8px;color:#1d4ed8;">本号由你手动自选发布（不自动代发），直接展示候选第 1 名全套剧名、标题、文案与 19 位 APP 直链，一键复制即可发片。</div>';
-            if (topCand && topCand.drama_name) {
+              + '<div class="card-hint" style="margin-bottom:8px;color:#1d4ed8;">' + (isPausedAcc ? '本号已隔离短剧任务与短剧养号，仅保留基础粉丝/播放监测，安心深耕设计图赛道。' : ('电脑/云端 24h 负责找近7天千粉爆剧 + 跨号防撞车排位 + 发后流速正反馈复盘；发片全部走手机原生 App（实测均播比电脑高 7.6 倍、0 隐藏、0 卡1播）。黄金发片窗：午间 11:30-13:00 / 晚峰 19:00-22:30。')) + '</div>';
+            if (!isPausedAcc && topCand && topCand.drama_name) {
+              var ageTxt = topCand.age_days ? (' · ' + Number(topCand.age_days).toFixed(1) + '天前') : '';
+              var likesTxt = topCand.likes ? (' · ' + dFmtNum(topCand.likes) + '赞') : '';
+              var winTxt = topCand.win_prob_10k ? (' · 破万胜率 ' + topCand.win_prob_10k + '%') : '';
               mHtml += '<div style="padding:10px 11px;border-radius:10px;background:#ffffff;border:1px solid #bfdbfe;font-size:12px;line-height:1.65;">'
-                + '<div style="font-weight:800;color:#0f172a;margin-bottom:4px;font-size:13px;">🥇 候选第 1 名：《' + escapeHtml(topCand.drama_name) + '》（' + (topCand.match_score || 0) + '分' + (topCand.source_author_followers ? (' · 原博主 ' + fmtFansShort(topCand.source_author_followers)) : '') + (topCand.duration_sec ? (' · ' + (topCand.duration_sec / 60).toFixed(1) + '分') : '') + '）</div>'
+                + '<div style="font-weight:800;color:#0f172a;margin-bottom:4px;font-size:13px;">🥇 候选第 1 名：《' + escapeHtml(topCand.drama_name) + '》（' + (topCand.match_score || 0) + '分' + winTxt + (topCand.source_author_followers ? (' · 原博主 ' + fmtFansShort(topCand.source_author_followers)) : '') + likesTxt + ageTxt + (topCand.duration_sec ? (' · ' + (topCand.duration_sec / 60).toFixed(1) + '分') : '') + '）</div>'
+                + '<div style="margin:4px 0 6px;padding:5px 8px;border-radius:7px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-size:11.5px;font-weight:600;">' + mountTip + '</div>'
                 + '<div><b>📌 挂载剧名：</b>' + escapeHtml(topCand.drama_name) + '</div>'
                 + '<div><b>📝 发布标题：</b>' + escapeHtml(mTitle) + '</div>'
                 + '<div><b>💬 推荐文案/评论：</b>' + escapeHtml(mComment) + '</div>'
@@ -8453,7 +8462,7 @@
                 + '</div>'
                 + '</div>';
             }
-            mHtml += buildSecondCandHtml(secondCand);
+            if (!isPausedAcc) mHtml += buildSecondCandHtml(secondCand);
             panelEl.innerHTML = mHtml;
           }
           // Wire ALL copy buttons inside #dramaAutoPublishPanel

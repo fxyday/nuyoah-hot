@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01 05:32:55",
+  "updatedAt": "2027-01-01 11:22:54",
   "today": "2026-12-31",
   "statsUpdatedAt": "2026-12-31 21:01:55",
   "healthUpdatedAt": "2026-12-30 09:32:04",
@@ -58439,11 +58439,11 @@
   ],
   "latestSelfCheck": {
     "date": "2027-01-01",
-    "checkedAt": "2027-01-01 05:32:54",
-    "phase": "cloud_morning",
-    "score": 60,
+    "checkedAt": "2027-01-01 11:22:52",
+    "phase": "cloud_midday",
+    "score": 55,
     "overallStatus": "ALERT",
-    "headline": "V4.0 8 维自检预警（60分 · 4号死池限频中）· 3日均读 55.3 / 0展现率 28% · 已隔离 3 篇",
+    "headline": "V4.0 8 维自检预警（55分 · 4号死池限频中）· 3日均读 55.3 / 0展现率 28% · 已隔离 3 篇",
     "links": [
       {
         "id": "system_health",
@@ -58459,22 +58459,58 @@
       {
         "id": "harvest_supply",
         "title": "② 抓稿供给与源爆文热度",
-        "status": "OK",
-        "harvestRunsToday": 2,
-        "totalDraftsToday": 18,
-        "avgSourceReads": 15744,
-        "ge10kPct": 38.9,
-        "ge20kPct": 27.8,
-        "needRefillAccounts": [],
+        "status": "WARN",
+        "harvestRunsToday": 3,
+        "totalDraftsToday": 24,
+        "avgSourceReads": 13601,
+        "ge10kPct": 33.3,
+        "ge20kPct": 25,
+        "needRefillAccounts": [
+          {
+            "accountId": "acc_4",
+            "accountName": "周远聊天气",
+            "publishedToday": 0,
+            "readyDraftsToday": 6,
+            "shortage": 4
+          },
+          {
+            "accountId": "acc_3",
+            "accountName": "悠小星随记",
+            "publishedToday": 0,
+            "readyDraftsToday": 6,
+            "shortage": 4
+          },
+          {
+            "accountId": "acc_5",
+            "accountName": "林小晴记天",
+            "publishedToday": 0,
+            "readyDraftsToday": 4,
+            "shortage": 6
+          },
+          {
+            "accountId": "acc_yisilu",
+            "accountName": "弈思录",
+            "publishedToday": 0,
+            "readyDraftsToday": 4,
+            "shortage": 6
+          },
+          {
+            "accountId": "acc_2",
+            "accountName": "晴雨观象记",
+            "publishedToday": 0,
+            "readyDraftsToday": 4,
+            "shortage": 6
+          }
+        ],
         "supplyByAccount": [
           {
             "accountId": "acc_4",
             "accountName": "周远聊天气",
             "targetDaily": 10,
             "publishedToday": 0,
-            "readyDraftsToday": 4,
-            "totalAvailable": 4,
-            "shortage": 6
+            "readyDraftsToday": 6,
+            "totalAvailable": 6,
+            "shortage": 4
           },
           {
             "accountId": "acc_3",
@@ -58490,18 +58526,18 @@
             "accountName": "林小晴记天",
             "targetDaily": 10,
             "publishedToday": 0,
-            "readyDraftsToday": 1,
-            "totalAvailable": 1,
-            "shortage": 9
+            "readyDraftsToday": 4,
+            "totalAvailable": 4,
+            "shortage": 6
           },
           {
             "accountId": "acc_yisilu",
             "accountName": "弈思录",
             "targetDaily": 10,
             "publishedToday": 0,
-            "readyDraftsToday": 3,
-            "totalAvailable": 3,
-            "shortage": 7
+            "readyDraftsToday": 4,
+            "totalAvailable": 4,
+            "shortage": 6
           },
           {
             "accountId": "acc_2",
@@ -58682,7 +58718,7 @@
         "id": "vertical_learning",
         "title": "⑤ 账号赛道适配与闭环学习",
         "status": "OK",
-        "learningUpdatedAt": "2027-01-01 05:28:49",
+        "learningUpdatedAt": "2027-01-01 11:18:20",
         "accountPositioning": [
           {
             "accountId": "acc_4",
@@ -59159,6 +59195,12 @@
     ],
     "issuesFound": [
       {
+        "link": 2,
+        "severity": "MEDIUM",
+        "account": "周远聊天气、悠小星随记、林小晴记天、弈思录、晴雨观象记",
+        "detail": "今日总供给不足 10 篇/号（缺口：周远聊天气缺4，悠小星随记缺4，林小晴记天缺6，弈思录缺6，晴雨观象记缺6），已标记自动补抓"
+      },
+      {
         "link": 8,
         "severity": "MEDIUM",
         "account": "悠小星随记",
@@ -59194,6 +59236,7 @@
       "已根据近3天真实展现/阅读自动更新 5 账号防过量限频配额（周远聊天气:15篇 / 悠小星随记:2篇 / 林小晴记天:3篇 / 弈思录:2篇 / 晴雨观象记:3篇）"
     ],
     "nextOptimizationActions": [
+      "立即补抓缺口账号（周远聊天气、悠小星随记、林小晴记天、弈思录、晴雨观象记），优先锁定 ≥2万读个人号爆文",
       "🚨 改写引擎「ollama:qwen2.5:7b」近5天发 36 篇仅均读 0.06 / 0展现率 22.2% / 均字数 452 / AI腔命中 58.3%，已触发V4.0防AI降权熔断"
     ]
   },
@@ -64354,7 +64397,7 @@
   ],
   "latestPositiveFeedback": {
     "date": "2026-12-31",
-    "generatedAt": "2027-01-01 05:26:29",
+    "generatedAt": "2027-01-01 11:16:32",
     "matrixSummary": {
       "totalArticles": 24,
       "actualImpressions": 3214,
@@ -64427,7 +64470,7 @@
         },
         "topBottleneck": "POOL_OR_HEAT_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2027-01-01 05:26:29",
+          "updatedAt": "2027-01-01 11:16:32",
           "targetDate": "2026-12-31",
           "lockedVertical": "tech",
           "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -64771,7 +64814,7 @@
         },
         "topBottleneck": "COPY_TITLE_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2027-01-01 05:26:29",
+          "updatedAt": "2027-01-01 11:16:32",
           "targetDate": "2026-12-31",
           "lockedVertical": "sports",
           "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -64961,7 +65004,7 @@
         },
         "topBottleneck": "POOL_OR_HEAT_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2027-01-01 05:26:29",
+          "updatedAt": "2027-01-01 11:16:32",
           "targetDate": "2026-12-31",
           "lockedVertical": "weather",
           "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -65195,7 +65238,7 @@
         },
         "topBottleneck": "COPY_TITLE_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2027-01-01 05:26:29",
+          "updatedAt": "2027-01-01 11:16:32",
           "targetDate": "2026-12-31",
           "lockedVertical": "auto",
           "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -65392,7 +65435,7 @@
         },
         "topBottleneck": "COPY_TITLE_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2027-01-01 05:26:29",
+          "updatedAt": "2027-01-01 11:16:32",
           "targetDate": "2026-12-31",
           "lockedVertical": "life_home",
           "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -65656,7 +65699,7 @@
   "positiveFeedbackHistory": [
     {
       "date": "2026-12-31",
-      "generatedAt": "2027-01-01 05:26:29",
+      "generatedAt": "2027-01-01 11:16:32",
       "matrixSummary": {
         "totalArticles": 24,
         "actualImpressions": 3214,
@@ -65729,7 +65772,7 @@
           },
           "topBottleneck": "POOL_OR_HEAT_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2027-01-01 05:26:29",
+            "updatedAt": "2027-01-01 11:16:32",
             "targetDate": "2026-12-31",
             "lockedVertical": "tech",
             "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -66073,7 +66116,7 @@
           },
           "topBottleneck": "COPY_TITLE_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2027-01-01 05:26:29",
+            "updatedAt": "2027-01-01 11:16:32",
             "targetDate": "2026-12-31",
             "lockedVertical": "sports",
             "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -66263,7 +66306,7 @@
           },
           "topBottleneck": "POOL_OR_HEAT_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2027-01-01 05:26:29",
+            "updatedAt": "2027-01-01 11:16:32",
             "targetDate": "2026-12-31",
             "lockedVertical": "weather",
             "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -66497,7 +66540,7 @@
           },
           "topBottleneck": "COPY_TITLE_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2027-01-01 05:26:29",
+            "updatedAt": "2027-01-01 11:16:32",
             "targetDate": "2026-12-31",
             "lockedVertical": "auto",
             "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -66694,7 +66737,7 @@
           },
           "topBottleneck": "COPY_TITLE_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2027-01-01 05:26:29",
+            "updatedAt": "2027-01-01 11:16:32",
             "targetDate": "2026-12-31",
             "lockedVertical": "life_home",
             "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -74638,7 +74681,7 @@
     "[晴雨观象记] 【赛道轮测】🎯 精准单赛道锁定：【居家生活】（严禁跨赛道混发，100%垂直冲万读）：每日 10 篇全部锁定「居家生活」≥1万~10万读高CTR个人爆文，养号先屏蔽全部非本赛道内容再深度完播本赛道",
     "[晴雨观象记] 次日继续将 70% 名额锁死在历史高展现省份，避开连续两天阅读 <100 的冷门省；同时次日早间再复核今日傍晚稿的二次发酵数据。"
   ],
-  "cloudLastRunAt": "2027-01-01 05:32:54",
-  "cloudLastPhase": "morning",
+  "cloudLastRunAt": "2027-01-01 11:22:52",
+  "cloudLastPhase": "midday",
   "cloudMode": "HARVEST_AND_REVIEW_ONLY"
 }

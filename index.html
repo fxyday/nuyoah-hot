@@ -8912,6 +8912,8 @@
                   var fDurTxt = fc.duration_sec ? (' · ' + (fc.duration_sec / 60).toFixed(1) + '分') : '';
                   var fReasons = (Array.isArray(fc.win_reasons) && fc.win_reasons.length) ? fc.win_reasons.slice(0, 3).join(' · ') : '';
                   var isLiked = Boolean(fc.user_liked);
+                  var preReady = Boolean(fc.prebaked_ready && fc.lan_download_url);
+                  var showLanBar = acc.id === 1 || acc.id === 2;
                   mHtml += '<div class="d-top5-card" data-cand-id="' + (fc.id || 0) + '" data-photo-id="' + escapeHtml(fc.source_photo_id || '') + '" data-drama-name="' + escapeHtml(fc.drama_name || '') + '" data-sub-niche="' + escapeHtml(fc.sub_niche || '') + '" data-genre="' + escapeHtml(fc.genre || '') + '" data-author="' + escapeHtml(fc.source_author || '') + '" style="padding:10px 11px;border-radius:10px;background:' + (fi === 0 ? '#ffffff' : '#f8fafc') + ';border:' + (fi === 0 ? '1.5px solid #60a5fa' : '1px solid #cbd5e1') + ';font-size:12px;line-height:1.6;margin-bottom:8px;">'
                     + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;margin-bottom:3px;">'
                     + '<div style="font-weight:800;color:#0f172a;font-size:' + (fi === 0 ? '13px' : '12.5px') + ';">' + (rankIcons[fi] || ('#' + (fi + 1))) + '：' + (fNeedName ? escapeHtml(fc.drama_name) : ('《' + escapeHtml(fc.drama_name) + '》')) + '</div>'
@@ -8919,10 +8921,12 @@
                     + '</div>'
                     + '<div style="color:#475569;font-size:11.5px;margin-bottom:4px;">👤 原博主 <b>' + escapeHtml(fc.source_author || '小号博主') + '</b>' + (fc.source_author_followers ? ('（' + fmtFansShort(fc.source_author_followers) + '）') : '') + fLikesTxt + fAgeTxt + fDurTxt
                     + (fNeedName ? ' <span class="d-badge d-badge-amber" style="margin-left:3px;">📝 发布时看原片填剧名</span>' : '')
+                    + (preReady ? (' <span class="d-badge d-badge-green" style="margin-left:3px;font-weight:700;">⚡ 已备好 ' + fc.prebaked_size_mb + 'MB</span>') : (showLanBar ? ' <span class="d-badge" style="margin-left:3px;background:#f1f5f9;color:#64748b;">⏳ 电脑后台瘦身去重中</span>' : ''))
                     + '</div>'
                     + (fReasons ? ('<div style="color:#0369a1;font-size:11px;margin-bottom:4px;">✨ ' + escapeHtml(fReasons) + '</div>') : '')
                     + (fi === 0 ? ('<div style="font-size:11.5px;"><b>📝 合规标题：</b>' + escapeHtml(fTitle) + '</div><div style="font-size:11.5px;color:#334155;"><b>💬 零引流评论参考：</b>' + escapeHtml(fComment) + '</div>') : '')
                     + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">'
+                    + (preReady ? ('<a href="' + escapeHtml(fc.lan_download_url) + '" target="_blank" rel="noopener" class="btn" style="padding:6px 11px;font-size:11.5px;white-space:nowrap;text-decoration:none;background:linear-gradient(135deg,#059669,#10b981);color:#ffffff;font-weight:800;border-radius:8px;box-shadow:0 2px 6px rgba(16,185,129,0.28);">⚡ Wi-Fi 3秒下成片 (' + fc.prebaked_size_mb + 'MB)</a>') : '')
                     + (fUrlOk ? ('<button type="button" class="btn btn-primary d-ks-app-link" style="padding:6px 10px;font-size:11.5px;white-space:nowrap;" data-ks-url="' + escapeHtml(fc.source_url) + '" data-ks-pid="' + escapeHtml(fc.source_photo_id || '') + '" data-ks-npid="' + escapeHtml(fc.numeric_photo_id || '') + '" data-ks-name="' + escapeHtml(fc.drama_name) + '">▶ 看原片</button>') : '')
                     + (fUrlOk ? ('<button type="button" class="btn btn-soft d-rad-copy-url" style="padding:6px 9px;font-size:11.5px;white-space:nowrap;" data-url="' + escapeHtml(fc.source_url) + '">📋 复制链接</button>') : '')
                     + (!fNeedName ? ('<button type="button" class="btn btn-soft d-rad-copy-title" style="padding:6px 9px;font-size:11.5px;white-space:nowrap;" data-title="' + escapeHtml(fTitle) + '">📝 复制标题</button>') : '')

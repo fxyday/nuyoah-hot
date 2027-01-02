@@ -501,13 +501,25 @@ function evaluateArticleQualityGate(art, ctx = {}) {
   }
 
   // --- D7: Visuals / 3-Image Completeness (10 pts) ---
+  // Check raw images/, images_dedup/, AND images_review/ so cloud runners (where raw images/ is gitignored) never falsely quarantine!
   const imgs = Array.isArray(art?.images) ? art.images : [];
   let validImgCount = 0;
   for (const rel of imgs.slice(0, 3)) {
-    const abs = path.isAbsolute(rel) ? rel : path.join(repoDir, rel);
-    try {
-      if (fs.existsSync(abs) && fs.statSync(abs).size >= 4096) validImgCount++;
-    } catch {}
+    const cleanRel = String(rel || '').replace(/^\.\//, '');
+    const candidates = path.isAbsolute(cleanRel)
+      ? [cleanRel]
+      : [
+          path.join(repoDir, cleanRel),
+          path.join(repoDir, cleanRel.replace(/^images\//, 'images_dedup/')),
+          path.join(repoDir, cleanRel.replace(/^images\//, 'images_review/')),
+        ];
+    let okOne = false;
+    for (const abs of candidates) {
+      try {
+        if (fs.existsSync(abs) && fs.statSync(abs).size >= 4096) { okOne = true; break; }
+      } catch {}
+    }
+    if (okOne) validImgCount++;
   }
   if (validImgCount < 2 && imgs.length > 0) {
     vetoes.push(`有效高清配图不足(${validImgCount}张)`);

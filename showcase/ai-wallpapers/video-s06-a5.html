@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>墨光 · InkGlow｜《炽粉樱光》微信视频号动态首发全套发布台</title>
+<style>
+  :root{
+    --bg:#F7F8FA; --card:#FFFFFF; --line:#E6E9F0; --ink:#171B24; --sub:#5E6676;
+    --pink:#E15284; --pink-soft:#FFF0F5; --blue:#2563EB; --dark:#111827;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding-bottom:64px}
+  .top{background:#FFFFFF;border-bottom:1px solid var(--line);padding:18px 18px 20px;position:sticky;top:0;z-index:20}
+  .top-in{max-width:980px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#FF7AA8,#FFB36B)}
+  .top h1{font-size:18px;font-weight:800;letter-spacing:.2px}
+  .back{font-size:13px;color:var(--sub);text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:999px;background:#fff}
+  .wrap{max-width:980px;margin:0 auto;padding:18px 16px}
+  .hero{background:linear-gradient(135deg,#FFF7FA 0%,#FFFFFF 65%);border:1px solid #F6D8E4;border-radius:18px;padding:18px;margin-bottom:18px}
+  .hero-badge{display:inline-block;background:var(--pink-soft);color:var(--pink);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:8px}
+  .hero h2{font-size:20px;font-weight:800;margin-bottom:6px}
+  .hero p{font-size:13.5px;color:var(--sub)}
+  .timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .tl-item{background:#FFFFFF;border:1px solid #F2DCE5;border-radius:12px;padding:9px 10px;text-align:center}
+  .tl-item b{display:block;font-size:12.5px;color:var(--pink)}
+  .tl-item span{font-size:11.5px;color:var(--sub)}
+  @media(max-width:640px){.timeline{grid-template-columns:repeat(2,1fr)}}
+
+  .sec{margin-top:22px}
+  .sec-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;gap:8px}
+  .sec-hd h3{font-size:16.5px;font-weight:800}
+  .sec-hd span{font-size:12px;color:var(--sub)}
+
+  .vid-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.vid-grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.03)}
+  .vid-box{background:#0D1017;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .vid-box video{width:100%;max-height:460px;display:block}
+  .vid-meta{margin-top:12px}
+  .vid-meta h4{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#EEF2FF;color:var(--blue)}
+  .tag.hot{background:var(--pink-soft);color:var(--pink)}
+  .vid-meta p{font-size:12.5px;color:var(--sub);margin-top:4px}
+  .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #D6DBE5;background:#FFFFFF;color:var(--ink);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;transition:.15s}
+  .btn:active{transform:scale(.97)}
+  .btn-main{background:var(--dark);color:#FFFFFF;border-color:var(--dark)}
+  .btn-pink{background:var(--pink);color:#FFFFFF;border-color:var(--pink)}
+
+  .cov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:720px){.cov-grid{grid-template-columns:1fr}}
+  .cov-img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:11px;display:block;border:1px solid var(--line);cursor:zoom-in}
+  .cov-img.land{aspect-ratio:16/9}
+  .cov-cap{margin-top:10px;font-size:13.5px;font-weight:700}
+  .cov-sub{font-size:12px;color:var(--sub);margin-top:3px}
+
+  .copy-list{display:grid;gap:12px}
+  .copy-card{background:#FFFFFF;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .copy-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .copy-top b{font-size:14px}
+  .copy-box{background:#F8FAFC;border:1px solid #E8EDF4;border-radius:10px;padding:11px 12px;font-size:13.5px;white-space:pre-wrap;word-break:break-word;color:#1F2937}
+
+  .bgm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:720px){.bgm-grid{grid-template-columns:1fr}}
+  .bgm-card{background:#FFFFFF;border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+  .bgm-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .bgm-title{font-size:14.5px;font-weight:800}
+  .bgm-artist{font-size:12px;color:var(--sub);margin-top:2px}
+  .bgm-tip{font-size:12.5px;color:#374151;background:#FAFBFD;border-left:3px solid var(--pink);padding:6px 9px;border-radius:6px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#111827;color:#FFFFFF;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .modal{display:none;position:fixed;inset:0;background:rgba(10,12,18,.92);z-index:60;align-items:center;justify-content:center;padding:16px;flex-direction:column}
+  .modal.open{display:flex}
+  .modal img{max-width:94vw;max-height:82vh;border-radius:12px}
+  .modal p{color:#E5E7EB;font-size:13px;margin-top:12px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>墨光 · InkGlow｜《炽粉樱光》视频号发布台</h1>
+    </div>
+    <a class="back" href="../../index.html">← 返回总主页</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="hero-badge">微信视频号首发 · 60fps 12.5秒黄金完播版（V2）</span>
+    <h2>四方黑瓦天井 · 炽粉樱光《满院春色关不住》</h2>
+    <p>手机打开本页即可直接保存高清视频与 3:4 封面，并一键复制高转发文案、抢沙发置顶评论与视频号原生热门配乐歌名。</p>
+    <div class="timeline">
+      <div class="tl-item"><b>0.0s – 5.5s</b><span>居中由近及远 · 零左右晃</span></div>
+      <div class="tl-item"><b>5.5s – 6.8s</b><span>拉远定格留白 · 零回拉</span></div>
+      <div class="tl-item"><b>6.8s – 9.2s</b><span>纯白中英诗句缓慢浮现</span></div>
+      <div class="tl-item"><b>9.2s – 12.5s</b><span>粉叶摇曳飘落 · 阅读定格</span></div>
+    </div>
+  </section>
+
+  <!-- 1. 视频预览与下载 -->
+  <section class="sec">
+    <div class="sec-hd">
+      <h3>一、60fps 动态视频成品（手机直接预览 &amp; 保存）</h3>
+      <span>V2 单向拉远 + 粉色落叶飘落</span>
+    </div>
+    <div class="vid-grid">
+      <div class="card">
+        <div class="vid-box">
+          <video controls playsinline preload="metadata" poster="./video-s06-a5/cover-3x4-channels.jpg" src="./video-s06-a5/a5-sakura-9x16-v2-60fps.mp4"></video>
+        </div>
+        <div class="vid-meta">
+          <h4>竖屏 9:16 全屏版 <span class="tag hot">视频号首发主推</span></h4>
+          <p>1080×1920 · 60fps · 12.5秒 · 24.1MB｜纯白诗句精准避开视频号底部栏，满屏沉浸完播最高。</p>
+          <div class="actions">
+            <a class="btn btn-pink" href="./video-s06-a5/a5-sakura-9x16-v2-60fps.mp4" download="墨光InkGlow_炽粉樱光_视频号竖屏9比16_V2_60fps.mp4">⬇ 下载竖屏 9:16 MP4</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="vid-box">
+          <video controls playsinline preload="metadata" poster="./video-s06-a5/cover-16x9-card.jpg" src="./video-s06-a5/a5-sakura-4x3-v2-60fps.mp4"></video>
+        </div>
+        <div class="vid-meta">
+          <h4>完整天井 4:3 原画版 <span class="tag">画廊/B站/横屏</span></h4>
+          <p>1440×1080 · 60fps · 12.5秒 · 30.9MB｜完整保留四面黑瓦天井取景框，适合横屏画廊感展示。</p>
+          <div class="actions">
+            <a class="btn btn-main" href="./video-s06-a5/a5-sakura-4x3-v2-60fps.mp4" download="墨光InkGlow_炽粉樱光_完整天井4比3_V2_60fps.mp4">⬇ 下载完整 4:3 MP4</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 高点击封面 -->
+  <section class="sec">
+    <div class="sec-hd">
+      <h3>二、视频号与全平台配套封面（点击放大 / 长按保存）</h3>
+      <span>已按 3:4 与 1:1 信息流居中裁切优化</span>
+    </div>
+    <div class="cov-grid">
+      <div class="card">
+        <img class="cov-img" src="./video-s06-a5/cover-3x4-channels.jpg" alt="视频号3:4精选封面" onclick="openImg(this.src, '封面01 · 微信视频号 3:4 高点击主推封面（1080×1440）')" />
+        <div class="cov-cap">封面 01 · 视频号 3:4 主推封面 <span class="tag hot">推荐</span></div>
+        <div class="cov-sub">1080×1440｜带「满院春色关不住」大标题，主页网格与转发卡片点击率最高。</div>
+        <div class="actions">
+          <a class="btn btn-pink" href="./video-s06-a5/cover-3x4-channels.jpg" download="封面01_视频号3比4高点击封面_炽粉樱光.jpg">⬇ 保存 3:4 封面</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <img class="cov-img" src="./video-s06-a5/cover-3x4-clean.jpg" alt="极简无字3:4封面" onclick="openImg(this.src, '封面02 · 极简无字纯净 3:4 封面（1080×1440）')" />
+        <div class="cov-cap">封面 02 · 极简无字 3:4 纯净版</div>
+        <div class="cov-sub">1080×1440｜无文字纯画作封面，适合主打极简高冷美学主页排版。</div>
+        <div class="actions">
+          <a class="btn" href="./video-s06-a5/cover-3x4-clean.jpg" download="封面02_极简无字3比4封面_炽粉樱光.jpg">⬇ 保存无字封面</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <img class="cov-img land" src="./video-s06-a5/cover-16x9-card.jpg" alt="横屏16:9通用封面" onclick="openImg(this.src, '封面03 · 横屏 16:9 通用与 B站封面（1600×900）')" />
+        <div class="cov-cap">封面 03 · 16:9 横屏 / B站封面</div>
+        <div class="cov-sub">1600×900｜横屏完整诗句，适合 B站、公众号次条或视频号横屏测试。</div>
+        <div class="actions">
+          <a class="btn" href="./video-s06-a5/cover-16x9-card.jpg" download="封面03_横屏16比9封面_炽粉樱光.jpg">⬇ 保存横屏封面</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 爆款文案与评论话术 -->
+  <section class="sec">
+    <div class="sec-hd">
+      <h3>三、一键复制发布文案 &amp; 评论区运营话术</h3>
+      <span>规避违规限流 · 拉高转发与互动</span>
+    </div>
+    <div class="copy-list" id="copyList"></div>
+  </section>
+
+  <!-- 4. 适配配乐清单 -->
+  <section class="sec">
+    <div class="sec-hd">
+      <h3>四、最适配《炽粉樱光》的 8 首高流量配乐推荐</h3>
+      <span>发视频号时原声调 0%，直接搜歌名蹭热门音乐池</span>
+    </div>
+    <div class="bgm-grid" id="bgmGrid"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+<div class="modal" id="modal" onclick="closeImg()">
+  <img id="modalImg" src="" alt="封面放大预览" />
+  <p id="modalCap"></p>
+</div>
+
+<script>
+const COPY_ITEMS = [
+  {
+    badge: "主推 · 微信视频号高转发诗意版",
+    hot: true,
+    title: "适合 20:30–22:00 / 12:00 发布（最吃朋友圈与亲友转发）",
+    text: `抬头看见的一院春光，愿你今年所有的美好都关不住 🌸
+
+「满院春色关不住，灼灼繁花映晴空。」
+—— 叶绍翁《游园不值》
+
+这一帧黑瓦飞檐与漫天樱光，送给今天也在认真生活的你。
+喜欢这幅手绘 4K 原画，点个小红心❤️，顺手转给想一起看花的人吧～
+
+#绝美壁纸 #国风美学 #治愈系风景 #春日樱花 #每日一诗 #手绘插画`
+  },
+  {
+    badge: "备选 · 情绪许愿高互动版",
+    hot: false,
+    title: "适合拉高评论区接好运互动率",
+    text: `刷到这院漫天樱光，愿你接下来的日子——
+所愿皆成，满院春色关不住 🌸✨
+
+等镜头缓缓拉远，看粉色花叶落满黑瓦天井的那一刻，真的会被治愈到。
+评论区留下一句「接春光」，愿好运落进你的窗前 ❤️
+
+#治愈壁纸 #中式美学 #手绘壁纸 #四方天井 #氛围感`
+  },
+  {
+    badge: "多平台 · 抖音 / 快手 / B站通用版",
+    hot: false,
+    title: "主打 4K 质感与壁纸收藏转化",
+    text: `把「满院春色关不住」画成了会呼吸的 4K 动态壁纸 🌸
+抬头是古建黑瓦天井，风起是漫天炽粉樱光，每一帧都可以直接截屏当壁纸。
+
+平板 4:3 / 手机竖屏 4K 无损原图均已收录「墨光 · InkGlow」合集，喜欢的先赞再收，防止划走找不到！
+
+#4K壁纸 #动态壁纸 #手绘壁纸 #国风插画 #iPad壁纸 #墨光InkGlow`
+  },
+  {
+    badge: "必发 · 发布后 1 分钟内抢沙发置顶评论",
+    hot: true,
+    title: "合规零外链，安全引导互动与主页自取",
+    text: `这幅《四方天井·炽粉樱光》4K 无水印纯原图（含平板 4:3 与手机竖屏版）已经整理好啦 🌸 想要的宝子评论区扣「春光」，或点我头像看主页简介自取，免费分享给大家～`
+  },
+  {
+    badge: "回复模板 · 有人问「原图怎么拿」时直接复制",
+    hot: false,
+    title: "视频号严禁评论区直接发网盘网址，这样回最安全",
+    text: `谢谢喜欢这幅樱光呀 🌸 这边评论区发链接容易被吞，你点我头像进主页简介（或私信我发「春光」），我把 4K 无损原图合集发你，完全免费的～`
+  }
+];
+
+const BGM_ITEMS = [
+  {
+    rank: "首选 Top 1",
+    hot: true,
+    song: "春庭雪（纯音乐/古筝钢琴版）",
+    searchKey: "春庭雪 纯音乐",
+    artist: "等什么君 原曲 · 热门古风器乐版",
+    tip: "歌名自带「春庭」意象，与黑瓦天井樱花 100% 灵魂契合！建议截取副歌最舒展的 12.5 秒，在 6.8 秒出诗句时刚好推向情绪高点，视频号全年龄段转发率极高。"
+  },
+  {
+    rank: "高完播 Top 2",
+    hot: true,
+    song: "兰亭序（钢琴/琵琶纯音乐版）",
+    searchKey: "兰亭序 纯音乐",
+    artist: "周杰伦 原曲 · 器乐治愈版",
+    tip: "中式黑瓦飞檐 + 炽粉花影的国风天花板配乐！微信视频号国风流量池常青热门曲，前 3 秒辨识度极高，能直接拉住滑屏手指。"
+  },
+  {
+    rank: "治愈 Top 3",
+    hot: false,
+    song: "起风了（轻钢琴治愈纯音乐）",
+    searchKey: "起风了 钢琴纯音乐",
+    artist: "买辣椒也用券 原曲 · 钢琴版",
+    tip: "特别适配粉色樱叶随微风飘落的氛围！建议切入清亮副歌段，轻快又温柔，年轻群体点赞收藏率非常高。"
+  },
+  {
+    rank: "浪漫 Top 4",
+    hot: false,
+    song: "花海（钢琴/八音盒纯音乐）",
+    searchKey: "花海 钢琴版",
+    artist: "周杰伦 原曲 · 治愈器乐版",
+    tip: "清甜柔和、不抢画面与古诗风头，适合晚上 21:00 后发布，给人「一眼安静下来」的松弛感。"
+  },
+  {
+    rank: "留白 Top 5",
+    hot: false,
+    song: "Kiss The Rain（雨的印记）",
+    searchKey: "Kiss The Rain",
+    artist: "Yiruma（李闰珉）",
+    tip: "极简慢板纯钢琴，节奏优雅克制，和我们 V2 版「5.5s 定格停顿 → 6.8s 慢出文字」的电影呼吸节奏严丝合缝！"
+  },
+  {
+    rank: "电影感 Top 6",
+    hot: false,
+    song: "菊次郎的夏天 / Summer（柔情钢琴版）",
+    searchKey: "Summer 久石让 钢琴温柔版",
+    artist: "久石让",
+    tip: "明亮、生机、带宫崎骏式温暖光影滤镜！配由近及远拉远镜头极具清透呼吸感。"
+  },
+  {
+    rank: "国风雅致 Top 7",
+    hot: false,
+    song: "青花瓷（古筝笛子纯音乐）",
+    searchKey: "青花瓷 古筝纯音乐",
+    artist: "中式雅乐器乐版",
+    tip: "视频号里 35+ 雅致美学人群特别爱点赞转发的配乐，古筝拨弦与粉色花叶缓缓飘落绝配。"
+  },
+  {
+    rank: "零版权直发",
+    hot: false,
+    song: "视频自带定制原声（D大调暖钢琴 + 风铃）",
+    searchKey: "原声直发",
+    artist: "墨光 · InkGlow 独家合成（100%无版权风险）",
+    tip: "已在 6.8 秒文字出现瞬间精准埋了清亮高音钢琴 + 风铃点睛！不想在平台选歌可以直接保留原声 100% 发出。"
+  }
+];
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function copyText(txt, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast('已复制：' + label)).catch(() => fallbackCopy(txt, label));
+  } else {
+    fallbackCopy(txt, label);
+  }
+}
+
+function fallbackCopy(txt, label) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast('已复制：' + label);
+}
+
+function openImg(src, cap) {
+  document.getElementById('modalImg').src = src;
+  document.getElementById('modalCap').textContent = cap + '（手机长按图片可直接保存到相册）';
+  document.getElementById('modal').classList.add('open');
+}
+function closeImg() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function init() {
+  const cl = document.getElementById('copyList');
+  cl.innerHTML = COPY_ITEMS.map((item, i) => `
+    <div class="copy-card">
+      <div class="copy-top">
+        <div>
+          <span class="tag ${item.hot ? 'hot' : ''}">${item.badge}</span>
+          <b style="margin-left:6px">${item.title}</b>
+        </div>
+        <button class="btn ${item.hot ? 'btn-pink' : ''}" onclick="copyByIdx(${i})">📋 一键复制</button>
+      </div>
+      <div class="copy-box">${item.text}</div>
+    </div>
+  `).join('');
+
+  const bg = document.getElementById('bgmGrid');
+  bg.innerHTML = BGM_ITEMS.map((b, i) => `
+    <div class="bgm-card">
+      <div>
+        <div class="bgm-hd">
+          <div>
+            <div class="bgm-title">${b.song}</div>
+            <div class="bgm-artist">${b.artist}</div>
+          </div>
+          <span class="tag ${b.hot ? 'hot' : ''}">${b.rank}</span>
+        </div>
+        <div class="bgm-tip" style="margin-top:8px">${b.tip}</div>
+      </div>
+      <div>
+        <button class="btn" style="width:100%" onclick="copyBgm(${i})">🎵 复制歌名去视频号搜索「${b.searchKey}」</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function copyByIdx(i) { copyText(COPY_ITEMS[i].text, COPY_ITEMS[i].badge); }
+function copyBgm(i) { copyText(BGM_ITEMS[i].searchKey, '歌名 ' + BGM_ITEMS[i].searchKey); }
+
+init();
+</script>
+</body>
+</html>

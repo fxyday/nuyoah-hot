@@ -2884,7 +2884,7 @@
               <div style="font-weight:800;color:var(--dm-deep);margin-bottom:4px;">📱 手机与电脑自动同步方式（之前手机通过的记录已完整保留）：</div>
               <div style="margin-bottom:6px;">
                 <b>方式 1（同 Wi-Fi 免配置 · 最简单）：</b>手机连和电脑同一个 Wi-Fi，点开
-                <a id="dramaLanDirectLink" href="http://10.10.1.6:3789/toutiao/?tab=drama" target="_blank" class="d-link">http://10.10.1.6:3789/toutiao/?tab=drama ↗</a>
+                <a id="dramaLanDirectLink" href="http://192.168.222.145:3789/toutiao/?tab=drama" target="_blank" class="d-link">http://192.168.222.145:3789/toutiao/?tab=drama ↗</a>
                 （每次点「通过」秒级直写电脑后台并推送网站）。
               </div>
               <div>
@@ -3893,7 +3893,7 @@
         <div id="wxHeroSub" class="wx-hero-sub">正在加载今日 5 条不重复国风人生感悟视频、一键复制文案与每日播放复盘策略…</div>
         <div id="wxLanBar" style="margin-top:8px;font-size:11px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.32);border-radius:10px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <span>⚡ <strong>手机下视频极速贴士：</strong>同 Wi-Fi 点右侧切局域网直连（1秒下完，告别 GitHub 几十KB/s 限速）</span>
-          <a id="wxLanSwitchLink" href="http://10.10.1.6:3789/toutiao/?tab=wechat" style="background:#ffffff;color:#065f46;font-weight:800;padding:4px 10px;border-radius:999px;text-decoration:none;white-space:nowrap;">🚀 切局域网秒下版</a>
+          <a id="wxLanSwitchLink" href="http://192.168.222.145:3789/toutiao/?tab=wechat" style="background:#ffffff;color:#065f46;font-weight:800;padding:4px 10px;border-radius:999px;text-decoration:none;white-space:nowrap;">🚀 切局域网秒下版</a>
         </div>
         <div id="wxDateRow" class="wx-date-row"></div>
       </div>
@@ -13816,12 +13816,38 @@
       var wxSelectedFamily = 'ALL';
       var wxSelectedStatus = 'ALL';
 
+      var wxCurrentLanHost = '192.168.222.145:3789';
+      (function syncLanHostConfig() {
+        try {
+          var saved = localStorage.getItem('nuyoah_lan_host_v1');
+          if (saved && /^\d+\.\d+\.\d+\.\d+:\d+$/.test(saved) && saved !== '10.10.1.6:3789') wxCurrentLanHost = saved;
+        } catch (e) {}
+        function applyLanHostLinks(host) {
+          wxCurrentLanHost = host;
+          var wxLink = document.getElementById('wxLanSwitchLink');
+          if (wxLink) wxLink.href = 'http://' + host + '/toutiao/?tab=wechat';
+          var dmLink = document.getElementById('dramaLanDirectLink');
+          if (dmLink) {
+            dmLink.href = 'http://' + host + '/toutiao/?tab=drama';
+            dmLink.textContent = 'http://' + host + '/toutiao/?tab=drama ↗';
+          }
+        }
+        applyLanHostLinks(wxCurrentLanHost);
+        fetch('./lan-config.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (cfg) {
+            if (cfg && cfg.lanHost && /^\d+\.\d+\.\d+\.\d+:\d+$/.test(cfg.lanHost)) {
+              applyLanHostLinks(cfg.lanHost);
+            }
+          }).catch(function () {});
+      })();
+
       function callWxBackendApi(apiPath, options) {
-        var isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost' || /^10\.|^192\.168\./.test(location.hostname));
-        var bases = isLocal ? [''] : ['http://10.10.1.6:3789', 'http://127.0.0.1:3789'];
+        var isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost' || /^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./.test(location.hostname));
+        var bases = isLocal ? [''] : ['http://' + wxCurrentLanHost, 'http://127.0.0.1:3789'];
         var idx = 0;
         function tryNext(lastErr) {
-          if (idx >= bases.length) return Promise.reject(lastErr || new Error('无法连接电脑本机服务（请在同 Wi-Fi 下打开局域网版 http://10.10.1.6:3789/toutiao/?tab=wechat）'));
+          if (idx >= bases.length) return Promise.reject(lastErr || new Error('无法连接电脑本机服务（请在同 Wi-Fi 下打开局域网版 http://' + wxCurrentLanHost + '/toutiao/?tab=wechat）'));
           var b = bases[idx++];
           return fetch(b + apiPath, options || {}).then(function (r) {
             if (!r.ok) return r.text().then(function (t) { throw new Error('HTTP ' + r.status + ' ' + t.slice(0, 120)); });
@@ -14529,7 +14555,7 @@
         }).catch(function (err) {
           btn.disabled = false;
           btn.textContent = '✨ 保存并立即学习';
-          if (st) st.innerHTML = '❌ 暂未连上电脑服务（' + escapeHtml(err.message || '网络不可达') + '）。手机上传链接/截图请点 <a href="http://10.10.1.6:3789/toutiao/?tab=wechat" style="color:#4f46e5;font-weight:700;">切局域网秒传版</a> 后再提交。';
+          if (st) st.innerHTML = '❌ 暂未连上电脑服务（' + escapeHtml(err.message || '网络不可达') + '）。手机上传链接/截图请点 <a href="http://' + wxCurrentLanHost + '/toutiao/?tab=wechat" style="color:#4f46e5;font-weight:700;">切局域网秒传版</a> 后再提交。';
         });
       };
 

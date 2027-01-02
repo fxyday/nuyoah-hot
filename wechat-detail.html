@@ -268,10 +268,29 @@
       var WX_CHANNELS_CACHE_KEY = 'wechat_channels_data_v1';
       var WX_FEEDBACK_CACHE_KEY = 'wechat_channels_feedback_v1';
       var GH_TOKEN_KEY = 'drama_gh_sync_token_v1';
+      var LAN_HOST_KEY = 'nuyoah_lan_host_v1';
+      var DEFAULT_LAN_HOST = '192.168.222.145:3789';
+      var currentLanHost = (function () {
+        try {
+          var saved = localStorage.getItem(LAN_HOST_KEY);
+          if (saved && /^\d+\.\d+\.\d+\.\d+:\d+$/.test(saved)) return saved;
+        } catch (e) {}
+        return DEFAULT_LAN_HOST;
+      })();
       var allVideos = [];
       var currentIdx = -1;
       var feedbackMap = {};
-      var isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost' || /^10\.|^192\.168\./.test(location.hostname));
+      var isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost' || /^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./.test(location.hostname));
+
+      function cleanRepoPath(relUrl) {
+        return String(relUrl || '').replace(/^\.\//, '').replace(/^\/+/, '').split('?')[0];
+      }
+      function buildCdnPrimaryUrl(relUrl) {
+        return 'https://gh-proxy.com/https://raw.githubusercontent.com/fxyday/nuyoah-hot/main/' + cleanRepoPath(relUrl);
+      }
+      function buildCdnMirrorUrl(relUrl) {
+        return 'https://cdn.jsdmirror.com/gh/fxyday/nuyoah-hot@main/' + cleanRepoPath(relUrl);
+      }
 
       function $(id) { return document.getElementById(id); }
       function escapeHtml(s) {
@@ -416,13 +435,21 @@
         var vDate = v.date || b.date || '';
         var vFam = v.visualColorFamily || '国风系';
         var canPlay = b.videoFilesOnline !== false;
-        var lanUrl = 'http://10.10.1.6:3789/toutiao/' + v.videoUrl;
+        var lanOrigin = 'http://' + currentLanHost;
+        var lanDetailUrl = lanOrigin + '/toutiao/wechat-detail.html?id=' + encodeURIComponent(v.videoId);
         var hasSilent = Boolean(v.silentVideoUrl);
-        var silentLanUrl = hasSilent ? ('http://10.10.1.6:3789/toutiao/' + v.silentVideoUrl) : '';
         var hdCover = v.hdCoverUrl || v.coverUrl || '';
         var cov3x4 = v.cover3x4Url || '';
         var cov4x3 = v.cover4x3Url || '';
-        var coverLanUrl = hdCover ? ('http://10.10.1.6:3789/toutiao/' + hdCover) : '';
+        var cdnVideoPrimary = buildCdnPrimaryUrl(v.videoUrl);
+        var cdnVideoMirror = buildCdnMirrorUrl(v.videoUrl);
+        var canUseJsdMirror = !v.sizeMb || Number(v.sizeMb) <= 19.5;
+        var cdnSilentPrimary = hasSilent ? buildCdnPrimaryUrl(v.silentVideoUrl) : '';
+        var cdnSilentMirror = hasSilent ? buildCdnMirrorUrl(v.silentVideoUrl) : '';
+        var canUseSilentJsd = !v.silentSizeMb || Number(v.silentSizeMb) <= 19.5;
+        var cov3x4Dl = (!isLocal && cov3x4) ? buildCdnPrimaryUrl(cov3x4) : cov3x4;
+        var cov4x3Dl = (!isLocal && cov4x3) ? buildCdnPrimaryUrl(cov4x3) : cov4x3;
+        var hdCoverDl = (!isLocal && hdCover) ? buildCdnPrimaryUrl(hdCover) : hdCover;
         var shortTitle = v.shortTitle || '';
         var fullCopy = (v.publishDesc || '') + ((v.hashtags && v.hashtags.length) ? ('\n' + v.hashtags.join(' ')) : '');
         var quoteLines = (v.quotes || []).map(function (q) { return '• ' + q.head + '：' + q.body; }).join('\n');
@@ -437,7 +464,7 @@
             $('lanTopBtn').href = 'javascript:void(0)';
           } else {
             $('lanTopBtn').textContent = '🚀 切内网秒下';
-            $('lanTopBtn').href = 'http://10.10.1.6:3789/toutiao/wechat-detail.html?id=' + encodeURIComponent(v.videoId);
+            $('lanTopBtn').href = lanDetailUrl;
           }
         }
 
@@ -446,6 +473,12 @@
           : (fb.source === 'screenshot_ai'
               ? '<span class="wx-badge wx-badge-slot">📸 截图摘取</span>'
               : (fb.source === 'manual_web' ? '<span class="wx-badge wx-badge-ok">✏️ 手动校准</span>' : ''));
+
+        var videoHtml = canPlay
+          ? (isLocal
+              ? '<video class="wx-video' + (v.aspectRatio === '16:9' ? ' is-landscape' : '') + '" controls playsinline preload="metadata" poster="' + escapeHtml(v.coverUrl) + '" src="' + escapeHtml(v.videoUrl) + '"></video>'
+              : '<video class="wx-video' + (v.aspectRatio === '16:9' ? ' is-landscape' : '') + '" controls playsinline preload="metadata" poster="' + escapeHtml(v.coverUrl) + '"><source src="' + escapeHtml(cdnVideoPrimary) + '" type="video/mp4" />' + (canUseJsdMirror ? '<source src="' + escapeHtml(cdnVideoMirror) + '" type="video/mp4" />' : '') + '<source src="' + escapeHtml(v.videoUrl) + '" type="video/mp4" /></video>')
+          : '<div style="padding:26px 10px;color:#6b7280;font-size:13px;text-align:center;">历史视频已归档至电脑 studio/archive 目录，仅保留近期视频在线播放。</div>';
 
         $('detailRoot').innerHTML =
           '<div class="card">' +
@@ -459,19 +492,21 @@
             '<div class="vid-title">' + escapeHtml(v.title) + '</div>' +
             '<div class="vid-meta">画风：' + escapeHtml(v.visualTheme) + ' ｜ 配乐：' + escapeHtml(v.musicProfile) + '<br />规格：' + v.durationSec + '秒 · ' + v.sizeMb + 'MB ｜ 生成于：' + escapeHtml(v.createdAt || vDate) + '</div>' +
             '<div class="stage">' +
-              (canPlay
-                ? '<video class="wx-video' + (v.aspectRatio === '16:9' ? ' is-landscape' : '') + '" controls playsinline preload="metadata" poster="' + escapeHtml(v.coverUrl) + '" src="' + escapeHtml(v.videoUrl) + '"></video>'
-                : '<div style="padding:26px 10px;color:#6b7280;font-size:13px;text-align:center;">历史视频已归档至电脑 studio/archive 目录，仅保留近期视频在线播放。</div>') +
+              videoHtml +
               '<div class="btn-row">' +
-                (canPlay && !isLocal ? '<a class="btn btn-emerald" href="' + escapeHtml(lanUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">🚀 局域网秒下 (同Wi-Fi)</a>' : '') +
-                (canPlay ? '<a class="btn ' + (isLocal ? 'btn-emerald' : 'btn-outline') + '" href="' + escapeHtml(v.videoUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">' + (isLocal ? '🚀 极速下载配乐版 (' + v.sizeMb + 'MB)' : '📥 外网下载配乐版 (' + v.sizeMb + 'MB)') + '</a>' : '') +
-                (canPlay && hasSilent && !isLocal ? '<a class="btn btn-navy" href="' + escapeHtml(silentLanUrl) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '">🚀 局域网秒下无配乐版 (配热歌)</a>' : '') +
-                (canPlay && hasSilent ? '<a class="btn ' + (isLocal ? 'btn-navy' : 'btn-outline') + '"' + (isLocal ? ' style="flex:1 1 100%;"' : '') + ' href="' + escapeHtml(v.silentVideoUrl) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '">' + (isLocal ? '🔇 极速下载无配乐纯净版（去视频号配热歌 · ' + (v.silentSizeMb || v.sizeMb) + 'MB）' : '🔇 外网下载无配乐版 (' + (v.silentSizeMb || v.sizeMb) + 'MB)') + '</a>' : '') +
-                (cov3x4 ? '<a class="btn btn-primary" href="' + escapeHtml(cov3x4) + '" download="' + escapeHtml(v.videoId + '_3比4主页封面.jpg') + '" target="_blank">📱 保存 3:4 主页封面</a>' : '') +
-                (cov4x3 ? '<a class="btn btn-emerald" href="' + escapeHtml(cov4x3) + '" download="' + escapeHtml(v.videoId + '_4比3朋友圈封面.jpg') + '" target="_blank">🖼️ 保存 4:3 朋友圈封面</a>' : '') +
-                (!cov3x4 && hdCover && !isLocal ? '<a class="btn btn-soft" href="' + escapeHtml(coverLanUrl) + '" download="' + escapeHtml(v.videoId + '_专属高清封面.jpg') + '">🖼️ 局域网秒存高清封面</a>' : '') +
-                (!cov3x4 && hdCover ? '<a class="btn btn-soft" href="' + escapeHtml(hdCover) + '" download="' + escapeHtml(v.videoId + '_专属高清封面.jpg') + '" target="_blank">🖼️ ' + (isLocal ? '保存专属高清封面图 (设视频号封面)' : '外网保存高清封面图') + '</a>' : '') +
+                (canPlay && !isLocal ? '<a class="btn btn-emerald" style="flex:1 1 100%;" href="' + escapeHtml(lanDetailUrl) + '">🚀 切局域网1秒直下（同Wi-Fi · ' + escapeHtml(currentLanHost) + '）</a>' : '') +
+                (canPlay && isLocal ? '<a class="btn btn-emerald" style="flex:1 1 100%;" href="' + escapeHtml(v.videoUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">🚀 局域网极速下载配乐版 (' + v.sizeMb + 'MB · 1秒)</a>' : '') +
+                (canPlay && !isLocal ? '<a class="btn btn-primary" href="' + escapeHtml(cdnVideoPrimary) + '" download="' + escapeHtml(v.videoId + '.mp4') + '" target="_blank" rel="noopener">⚡ 外网国内加速下载 (' + v.sizeMb + 'MB)</a>' : '') +
+                (canPlay && !isLocal && canUseJsdMirror ? '<a class="btn btn-soft" href="' + escapeHtml(cdnVideoMirror) + '" download="' + escapeHtml(v.videoId + '.mp4') + '" target="_blank" rel="noopener">🌐 备用国内CDN (' + v.sizeMb + 'MB)</a>' : '') +
+                (canPlay && !isLocal ? '<a class="btn btn-outline" href="' + escapeHtml(v.videoUrl) + '" download="' + escapeHtml(v.videoId + '.mp4') + '">📥 GitHub原源备用</a>' : '') +
+                (canPlay && hasSilent && isLocal ? '<a class="btn btn-navy" style="flex:1 1 100%;" href="' + escapeHtml(v.silentVideoUrl) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '">🔇 局域网极速下载无配乐版（去视频号配热歌 · ' + (v.silentSizeMb || v.sizeMb) + 'MB）</a>' : '') +
+                (canPlay && hasSilent && !isLocal ? '<a class="btn btn-navy" href="' + escapeHtml(cdnSilentPrimary) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '" target="_blank" rel="noopener">🔇 外网加速下无配乐版 (' + (v.silentSizeMb || v.sizeMb) + 'MB)</a>' : '') +
+                (canPlay && hasSilent && !isLocal && canUseSilentJsd ? '<a class="btn btn-outline" href="' + escapeHtml(cdnSilentMirror) + '" download="' + escapeHtml(v.videoId + '_无配乐配热歌版.mp4') + '" target="_blank" rel="noopener">🌐 无配乐备用CDN</a>' : '') +
+                (cov3x4 ? '<a class="btn btn-primary" href="' + escapeHtml(cov3x4Dl) + '" download="' + escapeHtml(v.videoId + '_3比4主页封面.jpg') + '" target="_blank" rel="noopener">📱 保存 3:4 主页封面</a>' : '') +
+                (cov4x3 ? '<a class="btn btn-emerald" href="' + escapeHtml(cov4x3Dl) + '" download="' + escapeHtml(v.videoId + '_4比3朋友圈封面.jpg') + '" target="_blank" rel="noopener">🖼️ 保存 4:3 朋友圈封面</a>' : '') +
+                (!cov3x4 && hdCover ? '<a class="btn btn-soft" href="' + escapeHtml(hdCoverDl) + '" download="' + escapeHtml(v.videoId + '_专属高清封面.jpg') + '" target="_blank" rel="noopener">🖼️ ' + (isLocal ? '保存专属高清封面图 (设视频号封面)' : '加速保存高清封面图') + '</a>' : '') +
               '</div>' +
+              (!isLocal ? '<div style="width:100%;margin-top:6px;font-size:11px;color:#64748b;text-align:center;">💡 同Wi-Fi点绿色按钮切局域网1秒下完；4G/5G直接点「⚡ 外网国内加速下载」 <button id="editLanIpBtn" type="button" style="border:none;background:none;color:#0f766e;font-weight:700;text-decoration:underline;cursor:pointer;font-size:11px;padding:0 2px;">⚙️ 改内网IP</button></div>' : '') +
               ((cov3x4 || cov4x3)
                 ? '<details class="fold-details" open style="width:100%;margin-top:8px;"><summary><span>🖼️ 双比例原生高清封面（3:4 视频号主页 + 4:3 朋友圈分享 · 零裁切）</span><span>▾</span></summary><div style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:flex-start;">' +
                     (cov3x4 ? '<div style="text-align:center;flex:1 1 180px;max-width:220px;"><div style="font-size:11px;font-weight:700;color:#0f766e;margin-bottom:5px;">📱 3:4 个人主页封面 (1080×1440)</div><a href="' + escapeHtml(cov3x4) + '" download="' + escapeHtml(v.videoId + '_3比4主页封面.jpg') + '" target="_blank"><img src="' + escapeHtml(cov3x4) + '" alt="3:4主页封面" style="width:100%;border-radius:10px;border:1px solid #e5e7eb;" /></a></div>' : '') +
@@ -560,6 +595,25 @@
             '</div>' +
           '</div>';
 
+        if ($('editLanIpBtn')) {
+          $('editLanIpBtn').onclick = function () {
+            var val = prompt('输入电脑当前局域网 IP:端口（默认 ' + DEFAULT_LAN_HOST + '，留空恢复自动同步）：', currentLanHost);
+            if (val === null) return;
+            val = String(val).trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+            if (!val) {
+              try { localStorage.removeItem(LAN_HOST_KEY); } catch (e) {}
+              currentLanHost = DEFAULT_LAN_HOST;
+              showToast('已恢复默认局域网地址：' + currentLanHost);
+              renderCurrent();
+              return;
+            }
+            if (!/:/.test(val)) val = val + ':3789';
+            currentLanHost = val;
+            try { localStorage.setItem(LAN_HOST_KEY, val); } catch (e) {}
+            showToast('✅ 已更新局域网地址：' + val);
+            renderCurrent();
+          };
+        }
         if ($('copyShortBtn')) $('copyShortBtn').onclick = function () { copyText(shortTitle, '✅ 已复制视频号短标题'); };
         $('copyDescBtn').onclick = function () { copyText(fullCopy, '✅ 已复制视频描述 + 话题标签'); };
         $('copyCmtBtn').onclick = function () { copyText(v.pinnedComment || '', '✅ 已复制推荐置顶首评'); };
@@ -650,7 +704,20 @@
         }
       });
 
-      // 3. Background non-blocking refresh of cloud feedback metrics
+      // 3. Background non-blocking refresh of latest PC LAN IP (lan-config.json) & cloud feedback metrics
+      fetchJson('lan-config.json').then(function (cfg) {
+        if (cfg && cfg.lanHost && /^\d+\.\d+\.\d+\.\d+:\d+$/.test(cfg.lanHost)) {
+          DEFAULT_LAN_HOST = cfg.lanHost;
+          var saved = '';
+          try { saved = localStorage.getItem(LAN_HOST_KEY) || ''; } catch (e) {}
+          if (!saved || saved === '10.10.1.6:3789') {
+            currentLanHost = cfg.lanHost;
+            try { localStorage.removeItem(LAN_HOST_KEY); } catch (e) {}
+            if (allVideos.length > 0) renderCurrent();
+          }
+        }
+      }).catch(function () {});
+
       fetchJson('wechat-feedback.json').then(function (cloudFb) {
         if (cloudFb && cloudFb.metrics) {
           var changed = false;

@@ -61,6 +61,21 @@ function detectAigcSlop(text) {
   return hits;
 }
 
+// User strict no-CTA / no-drain regex (last paragraph MUST be pure declarative — zero comment bait or follow bait!)
+const CTA_DRAIN_RE = /评论区|留言区|留言讨论|欢迎留言|欢迎评论|报个坐标|报个数|报个省份|报个城市|晒晒|晒一晒|站个队|聊聊你的|说说你的|你怎么看|你觉得呢|你敢挑战吗|点个赞|点赞转发|关注我|记得收藏|转发给身边|欢迎在评论|说说你印象/;
+
+/**
+ * Count effective Chinese display characters under user's strict rule:
+ * "数字只占一个字符" — every contiguous numeric token (e.g. -18.3, -12, 1.25, 2027) counts as ONLY 1 character!
+ */
+function countEffectiveChars(str) {
+  return String(str || '')
+    .replace(/\s+/g, '')
+    .replace(/[，,。！!？?：:；;、“”"'‘’「」《》【】（）()—…·]/g, '')
+    .replace(/-?\d+(?:\.\d+)?/g, 'N')
+    .length;
+}
+
 const DANGLING_END_RE = /(?:的|了|着|在|将|把|被|与|和|及|或|但|而|却|并|因|为|对|向|从|到|给|让|使|令|成|成为|表示|认为|直言|强调|指出|注意|提醒|建议|警惕|关注|迎来|出现|开启|进入|持续|超过|达到|预计|可能|将会|或会|也会|都会|会|已经|正在|可以|需要|必须|应当|应该|开始|结束|发生|带来|导致|引发|造成|面临|陷入|遭遇|值得|了解|一文|最新|刚刚|突发|重磅|消息|跌至|低至|降至|升至|迎|降|达|仅|约|难|问|困|危|局|网友|DELL和HP)$/;
 
 const BAD_TITLE_START_RE = /^(?:结果到了|结果|但是|不过|然而|而且|同时|所以|因此|也就是说|不仅如此|除此之外|于是|竟然|居然)/;
@@ -304,9 +319,20 @@ function evaluateArticleQualityGate(art, ctx = {}) {
       breakdown.titleCtr = 0;
     }
     const clauses = title.split(/[，,！!？?：:；;]+/).map(c => c.replace(/\s+/g, '').trim()).filter(Boolean);
-    if (clauses.some(c => c.length < 6)) {
-      vetoes.push('存在<6字碎短句');
-      breakdown.titleCtr = Math.max(0, breakdown.titleCtr - 12);
+    const shortNumClause = clauses.find(c => /\d/.test(c) && countEffectiveChars(c) < 8);
+    if (shortNumClause) {
+      vetoes.push(`存在文字+温度/数字低于8有效字的碎短句（数字按1字计）：「${shortNumClause}」(${countEffectiveChars(shortNumClause)}字)`);
+      breakdown.titleCtr = 0;
+    } else {
+      const shortPlainClause = clauses.find(c => countEffectiveChars(c) < 6);
+      if (shortPlainClause) {
+        vetoes.push(`存在<6有效字碎短句：「${shortPlainClause}」(${countEffectiveChars(shortPlainClause)}字)`);
+        breakdown.titleCtr = 0;
+      }
+    }
+    if (/[？?]/.test(title)) {
+      warnings.push('标题含问号，建议改为肯定陈述句（复刻万读爆款风格）');
+      breakdown.titleCtr = Math.max(4, breakdown.titleCtr - 4);
     }
 
     // Core entity retention check against sourceTitle (prevents stripping "哈登"/"SGA"/"比亚迪"/"广东"!)
@@ -449,20 +475,29 @@ function evaluateArticleQualityGate(art, ctx = {}) {
     breakdown.bodyStructure = Math.max(2, breakdown.bodyStructure - 4);
   }
 
-  // --- D6: Comment/Engagement Lever (10 pts — rewards concrete self-test/number-report/debate hooks!) ---
+  // Check body paragraphs for ultra-short fragments (<8 effective chars, numbers = 1 char)
+  const shortBodyPara = paras.find(p => countEffectiveChars(p) < 8);
+  if (shortBodyPara && !isUserEdited) {
+    vetoes.push(`正文存在<8有效字碎段（「${shortBodyPara}」，数字按1字计）`);
+    breakdown.bodyStructure = 0;
+  }
+
+  // --- D6: 15K-Read Declarative Closing Hygiene (ZERO CTA / ZERO trailing question / minimal question marks!) ---
   const lastPara = paras[paras.length - 1] || '';
-  const hasRealQuestion = /[？?]/.test(lastPara) && lastPara.length >= 16 && !/何时才到头/.test(lastPara);
-  const hasStrongCommentHook = /报个数|晒一晒|晒晒|站个队|评论区|几小时|几个G|用了几年|换电池|还是直接|你会选|换作你|你昨天|你家|熬得|中招|几折|几号/.test(lastPara);
-  const hasEngagePrompt = hasStrongCommentHook || /你怎么看|你觉得|你更看好|你们那边|你所在|聊聊|说说|感觉怎么样|冷不冷|下雪了吗|靠谱吗/.test(lastPara);
-  if (hasRealQuestion && hasStrongCommentHook) {
-    breakdown.interaction = 10;
-  } else if (hasRealQuestion && hasEngagePrompt) {
-    breakdown.interaction = 8;
-  } else if (hasRealQuestion || hasEngagePrompt) {
-    breakdown.interaction = 6;
+  const totalQMarks = (body.match(/[？?]/g) || []).length;
+  const hasCtaDrain = CTA_DRAIN_RE.test(lastPara);
+  const endsWithQuestion = /[？?]\s*$/.test(lastPara);
+  if (hasCtaDrain && !isUserEdited) {
+    vetoes.push('末段存在评论区/互动引流词（严格禁止末段引流，必须纯净陈述句收尾）');
+    breakdown.interaction = 0;
+  } else if (endsWithQuestion && !isUserEdited) {
+    vetoes.push('末段以问号结尾（必须使用陈述句自然收尾，不可引导提问）');
+    breakdown.interaction = 0;
+  } else if (totalQMarks > 1 && !isUserEdited) {
+    warnings.push(`正文含${totalQMarks}处问号，建议改为全陈述句（复刻万读实证风格）`);
+    breakdown.interaction = Math.max(4, 10 - totalQMarks * 2);
   } else {
-    breakdown.interaction = 3;
-    warnings.push('结尾缺少结合本篇事实的评论爆破提问（评论率为0难以撬动10万+大流量池）');
+    breakdown.interaction = totalQMarks === 0 ? 10 : 8;
   }
 
   // --- D7: Visuals / 3-Image Completeness (10 pts) ---
@@ -497,50 +532,45 @@ function evaluateArticleQualityGate(art, ctx = {}) {
  * Append a tailored, natural, non-robotic comment-hook question to the closing paragraph
  * when an article lacks an engagement trigger (major multiplier for Toutiao 50k+ pool).
  */
+/**
+ * Build a pure declarative, practical closing sentence (15k-read style: ZERO CTA, ZERO question marks).
+ */
 function buildNaturalEngagementCloser(vertical, title, province, seed = 0) {
   const s = Math.abs(Number(seed) || 0);
   if (vertical === 'weather') {
-    const loc = province && province !== '全国' ? province : '你们那边';
+    const loc = province && province !== '全国' ? province : '各地';
     const opts = [
-      `你所在的城市今天体感冷不冷，羽绒服是不是已经套上了？`,
-      `${loc}的朋友这两天出门感觉温差大吗，当地有没有飘雪或起大风？`,
-      `这轮降温落到你家门口体感咋样，早晚出门你准备怎么穿？`,
-      `你那边目前实测最低到了几度，暖气或空调顶得住吗？`,
+      `早晚低温叠加风寒效应体感更冷，${loc}出行提前备好防风厚外套和防滑鞋更稳妥。`,
+      `这轮冷暖切换节奏偏快，早出晚归做好头部与脚踝保暖、留意路面湿滑结冰最关键。`,
+      `接下来几天早晚温差依然明显，提前关注当地气象台滚动预报并合理增减衣物最为实用。`,
+      `低温时段尽量减少清晨和深夜不必要的高速及山区出行，家里老人小孩注意防寒防滑。`,
     ];
     return opts[s % opts.length];
   }
   if (vertical === 'sports') {
     const opts = [
-      `这场球的胜负转折点，你觉得最关键的是哪一节的表现？`,
-      `看完这组赛后数据，你更认可哪位球员本场的发挥？`,
-      `照这个状态打下去，你看好他们接下来几轮的走势吗？`,
-      `如果是你来排兵布阵，最后关键时刻你会怎么调整阵容？`,
+      `从整场攻防效率与轮换深度来看，接下来的赛程体能分配与临场调整将直接左右排名走势。`,
+      `这组实战数据已经把双方短板摆上台面，后续交锋谁能稳住关键回合谁就握住主动权。`,
     ];
     return opts[s % opts.length];
   }
   if (vertical === 'auto') {
     const opts = [
-      `同样的预算落到自己口袋里，你会更偏向纯电、混动还是传统燃油车？`,
-      `真实开过或者正在观望的车主怎么看，这笔用车账算下来划算吗？`,
-      `如果是你今年打算换车，续航、保值率和配置你最看重哪一项？`,
-      `面对这轮车市洗牌，你觉得普通家庭买车最该避开哪个坑？`,
+      `结合日常通勤距离、充电条件与长期维保账来选车，比盲目跟风参数配置更稳妥。`,
+      `算清购车成本、冬季续航与后期保值率这三笔实用账，普通家庭用车的决定会踏实得多。`,
     ];
     return opts[s % opts.length];
   }
   if (vertical === 'tech') {
     const opts = [
-      `打开手机看一眼，你昨天刷手机一共花了几个小时？评论区报个数，看看谁熬得最狠！`,
-      `你手里这台手机用了几年、内存还剩几个G？你会选换电池再战两年还是直接换新？`,
-      `真摊到自己头上，你觉得这项新技术是实打实省钱省心，还是纯属花里胡哨的噱头？`,
-      `评论区说说，家里长辈或者你自己平时用手机最头疼的卡顿、费电或广告坑是哪一个？`,
+      `把高频耗电与后台自启项理顺，老设备照样能流畅多用一两年，省心又省钱。`,
+      `理清自身真实使用场景再做升级选择，避开华而不实的溢价功能最为划算。`,
     ];
     return opts[s % opts.length];
   }
   const opts = [
-    `放到咱们自己家里过日子，你觉得这种做法实不实用？`,
-    `你身边遇到过类似的情况吗，平时大家都是怎么处理的？`,
-    `细算下来这笔日常账，你是更看重省心还是更看重省钱？`,
-    `对于这个贴近生活的实用话题，你有什么亲身经验想聊聊？`,
+    `提前把关键时间节点和细则核对清楚，落到日常生活与家庭开支上就会踏实许多。`,
+    `看清数字背后的真实规则并按自家实际情况做好安排，比盲目焦虑更有用。`,
   ];
   return opts[s % opts.length];
 }
@@ -550,8 +580,10 @@ module.exports = {
   CLICKBAIT_VETO_RE,
   ROBOTIC_TEMPLATE_RE,
   TYPO_DUPE_RE,
+  CTA_DRAIN_RE,
   DANGLING_END_RE,
   BAD_TITLE_START_RE,
+  countEffectiveChars,
   cleanBrokenChineseTypos,
   detectAigcSlop,
   classifyVerticalStrict,

@@ -4084,6 +4084,9 @@
       var activeDateFilter = 'ALL';
       var activeStatusFilter = 'READY';
       var searchKeyword = '';
+      var pendingFocusArticleId = '';
+      var pendingFocusScrolledFresh = false;
+      var LIST_RETURN_CTX_KEY = 'toutiao_list_return_ctx_v1';
       var pcPublishedIds = {};
       var manualPublishedIds = {};
       try {
@@ -5729,7 +5732,9 @@
         if (tab === 'mine') {
           renderMinePanel();
         }
-        window.scrollTo(0, 0);
+        if (!(tab === 'articles' && pendingFocusArticleId)) {
+          window.scrollTo(0, 0);
+        }
       }
       window.__backToMine = function () { switchTab('mine'); };
 
@@ -5844,6 +5849,15 @@
             saveCache();
             var qAcc = getQueryParam('acc');
             if (qAcc && ART_ACC_MAP[qAcc]) activeAccountFilter = qAcc;
+            var qDate = getQueryParam('date');
+            if (qDate) activeDateFilter = qDate;
+            var qStatus = getQueryParam('status');
+            if (qStatus) {
+              activeStatusFilter = qStatus;
+              if ($('artStatusSelect')) $('artStatusSelect').value = qStatus;
+            }
+            var qCat = getQueryParam('cat');
+            if (qCat) activeCategoryFilter = qCat;
             var readyCnt = articles.filter(isArticleReadyQuality).length;
             $('syncBar').classList.remove('offline');
             $('syncTxt').textContent = '✓ 已同步近 7 天精品成品 ' + readyCnt + ' 篇（总库 ' + articles.length + ' 篇）';
@@ -5853,6 +5867,9 @@
             if ($('mineArtCnt')) $('mineArtCnt').textContent = String(readyCnt);
             populateArticleSelect();
             renderArticles();
+            if (pendingFocusArticleId) {
+              scrollToFocusedArticleCard(pendingFocusArticleId, true);
+            }
             var qArt = getQueryParam('art');
             var qTab = getQueryParam('tab');
             if (qTab === 'images' && articles.length > 0) {
@@ -6048,6 +6065,92 @@
         return m ? decodeURIComponent(m[1]) : '';
       }
 
+      function saveListReturnContext(artId) {
+        try {
+          sessionStorage.setItem(LIST_RETURN_CTX_KEY, JSON.stringify({
+            acc: activeAccountFilter || 'ALL',
+            date: activeDateFilter || 'ALL',
+            status: activeStatusFilter || 'READY',
+            cat: activeCategoryFilter || 'ALL',
+            artId: artId || '',
+            scrollY: window.scrollY || window.pageYOffset || 0,
+            ts: Date.now()
+          }));
+        } catch (e) {}
+      }
+
+      function restoreArticleListContextFromUrlOrSession() {
+        var qTab = getQueryParam('tab');
+        var qAcc = getQueryParam('acc');
+        var qDate = getQueryParam('date');
+        var qStatus = getQueryParam('status');
+        var qCat = getQueryParam('cat');
+        var qFocus = getQueryParam('focusId');
+        var saved = null;
+        try {
+          var raw = sessionStorage.getItem(LIST_RETURN_CTX_KEY);
+          if (raw) saved = JSON.parse(raw);
+        } catch (e) {}
+
+        if (qAcc && (qAcc === 'ALL' || ART_ACC_MAP[qAcc])) {
+          activeAccountFilter = qAcc;
+        } else if (qTab === 'articles' && saved && saved.acc && (saved.acc === 'ALL' || ART_ACC_MAP[saved.acc])) {
+          activeAccountFilter = saved.acc;
+        }
+        if (qDate) {
+          activeDateFilter = qDate;
+        } else if (qTab === 'articles' && saved && saved.date) {
+          activeDateFilter = saved.date;
+        }
+        if (qStatus) {
+          activeStatusFilter = qStatus;
+        } else if (qTab === 'articles' && saved && saved.status) {
+          activeStatusFilter = saved.status;
+        }
+        if ($('artStatusSelect')) $('artStatusSelect').value = activeStatusFilter;
+        if (qCat) {
+          activeCategoryFilter = qCat;
+        } else if (qTab === 'articles' && saved && saved.cat) {
+          activeCategoryFilter = saved.cat;
+        }
+        if (qFocus) {
+          pendingFocusArticleId = qFocus;
+        } else if (qTab === 'articles' && saved && saved.artId) {
+          pendingFocusArticleId = saved.artId;
+        }
+      }
+
+      function scrollToFocusedArticleCard(artId, clearAfter) {
+        if (!artId || activeMainTab !== 'articles') return;
+        setTimeout(function () {
+          var targetEl = document.getElementById('art-card-' + artId);
+          if (targetEl) {
+            try {
+              targetEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+            } catch (e) {
+              targetEl.scrollIntoView();
+            }
+            targetEl.style.transition = 'box-shadow 0.35s ease, border-color 0.35s ease';
+            targetEl.style.boxShadow = '0 0 0 3px rgba(230, 59, 46, 0.35)';
+            targetEl.style.borderColor = '#e63b2e';
+            setTimeout(function () {
+              targetEl.style.boxShadow = '';
+              targetEl.style.borderColor = '';
+            }, 2200);
+            if (clearAfter) pendingFocusArticleId = '';
+          }
+        }, 60);
+      }
+
+      function buildDetailHrefWithContext(artId) {
+        var qs = ['id=' + encodeURIComponent(artId)];
+        if (activeAccountFilter && activeAccountFilter !== 'ALL') qs.push('acc=' + encodeURIComponent(activeAccountFilter));
+        if (activeDateFilter && activeDateFilter !== 'ALL') qs.push('date=' + encodeURIComponent(activeDateFilter));
+        if (activeStatusFilter && activeStatusFilter !== 'READY') qs.push('status=' + encodeURIComponent(activeStatusFilter));
+        if (activeCategoryFilter && activeCategoryFilter !== 'ALL') qs.push('cat=' + encodeURIComponent(activeCategoryFilter));
+        return './detail.html?' + qs.join('&');
+      }
+
       function renderArticles() {
         var box = $('articlesList');
         renderAccountAndDateControls();
@@ -6104,7 +6207,12 @@
 
               var cardLink = document.createElement('a');
               cardLink.className = 'news-item-card' + (pubState ? ' is-done' : '');
-              cardLink.href = './detail.html?id=' + encodeURIComponent(art.id);
+              cardLink.id = 'art-card-' + art.id;
+              cardLink.setAttribute('data-art-id', art.id);
+              cardLink.href = buildDetailHrefWithContext(art.id);
+              cardLink.onclick = function () {
+                saveListReturnContext(art.id);
+              };
 
               var meta = document.createElement('div');
               meta.className = 'art-meta';
@@ -14478,6 +14586,7 @@
         renderWechatChannels();
       };
 
+      restoreArticleListContextFromUrlOrSession();
       loadCache();
       populateArticleSelect();
       renderArticles();
@@ -14507,6 +14616,9 @@
           switchTab('mine');
         } else if (location.search.indexOf('tab=articles') !== -1 || location.hash === '#articles') {
           switchTab('articles');
+          if (pendingFocusArticleId) {
+            scrollToFocusedArticleCard(pendingFocusArticleId, false);
+          }
         } else {
           switchTab('design');
         }

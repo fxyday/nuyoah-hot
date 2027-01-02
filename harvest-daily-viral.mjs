@@ -2966,22 +2966,8 @@ async function main() {
             if (relImgs.length < storyMinImgs) continue;
           }
 
-          // POSITIVE FEEDBACK ENGAGEMENT UPGRADE: if previous review found low likes/comments despite reads, append a natural relatable closing question!
+          // Pure declarative closing style (15k-read proven format: ZERO CTA/引流, ZERO trailing question marks!)
           let finalBody = ed.body;
-          if (fbDir && fbDir.needEngagementCloser && !/[？?]\s*$/.test(finalBody)) {
-            const vNow = item.vertical || (item.isSportsFallback ? 'sports' : 'weather');
-            const closersByVert = {
-              weather: ['你们那边今天早晚体感冷不冷，羽绒服和防风外套都安排上了吗？', '你所在的城市这轮降温明显吗，出门最怕遇上哪种天气？'],
-              sports: ['这场球你怎么看，接下来几轮走势你更看好哪一边？', '按眼下这波状态，你觉得下一场谁能笑到最后？'],
-              auto: ['如果换作你家买车或换车，眼下更倾向油车、混动还是纯电？', '跑长途和日常代步综合算下来，你觉得哪种方案最省心？'],
-              tech: [
-                '打开手机看一眼，你现在这台手机用了几年、内存还剩几个G？评论区报个数聊聊！',
-                '换成是你，花三百换块原装电池再战两年，还是咬牙直接换新机？评论区站个队！'
-              ],
-            };
-            const poolC = closersByVert[vNow] || closersByVert.weather;
-            finalBody = `${finalBody}\n\n${poolC[hashSeedInt(aid) % poolC.length]}`;
-          }
 
           // PER-ACCOUNT SELF-LEARNING TITLE OPTIMIZATION:
           // Score ALL candidate titles (from this edition + sibling editions/general titles) strictly against THIS SINGLE ACCOUNT's own learned 7-day winner genes!

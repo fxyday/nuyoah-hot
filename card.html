@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <script>
     (function () {
-      var VER = '186';
+      var VER = '187';
       window.__APP_VER__ = VER;
       if (!Array.prototype.at) {
         Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
@@ -1463,20 +1463,20 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=186';
-    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=186';
-    import { mountScratchCard } from './js/scratchCard.js?v=186';
-    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=186';
-    import { createBlowDetector } from './js/blowDetector.js?v=186';
+    import { getScrollTheme, renderTitleStyleHtml } from './js/scrollThemes.js?v=187';
+    import { mountZenAmbient, pickRandomTempleFortune } from './js/fortuneCylinder.js?v=187';
+    import { mountScratchCard } from './js/scratchCard.js?v=187';
+    import { renderCollectiblePoster, generateUniqueTicketIdentity } from './js/posterStudio.js?v=187';
+    import { createBlowDetector } from './js/blowDetector.js?v=187';
     import {
       playMelody, stopMelody, isMelodyPlaying, preloadCustomMelody, playBlowSfx,
       playCameraShutterSfx, playPaperFlipSfx,
       playBambooShakeSfx, playStickDropSfx, playMatchLightSfx
-    } from './js/musicBox.js?v=186';
+    } from './js/musicBox.js?v=187';
     import {
       loadSealedCardPayload, getVerifiedNowMs, getSolarMidnightBeijingMs,
       getSavedLetterSpeedMs, getSavedOrderId, loadLocalOrderAudio
-    } from './js/cardAuth.js?v=186';
+    } from './js/cardAuth.js?v=187';
 
     (async () => {
     const qs = new URLSearchParams(location.search);
@@ -1760,9 +1760,9 @@
         if (voiceWavePaused) { last = now; return; }
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        t += dt * (voicePlaying ? 4.6 : 1.4);
-        const targetAmp = voicePlaying ? (0.68 + 0.32 * Math.sin(t * 2.3) * Math.cos(t * 1.4)) : 0.14;
-        ampSmooth += (targetAmp - ampSmooth) * Math.min(1, dt * 7);
+        t += dt * (voicePlaying ? 2.6 : 1.2);
+        const targetAmp = voicePlaying ? (0.34 + 0.12 * Math.sin(t * 1.8) * Math.cos(t * 1.1)) : 0.14;
+        ampSmooth += (targetAmp - ampSmooth) * Math.min(1, dt * 6);
 
         vwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         vwCtx.clearRect(0, 0, W, H);
@@ -1774,16 +1774,16 @@
         for (let i = 0; i < bars; i++) {
           const norm = i / (bars - 1);
           const env = Math.sin(norm * Math.PI);
-          const wave = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.6 + i * 0.42) * Math.cos(t * 0.9 - i * 0.25));
-          const bh = Math.max(4, env * wave * H * 0.56 * ampSmooth);
-          vwCtx.globalAlpha = voicePlaying ? (0.28 + env * 0.56) : (0.12 + env * 0.20);
-          vwCtx.fillRect(18 + i * stepX, midY - bh / 2, Math.max(2, stepX * 0.42), bh);
+          const wave = 0.36 + 0.64 * Math.abs(Math.sin(t * 1.45 + i * 0.40) * Math.cos(t * 0.85 - i * 0.24));
+          const bh = Math.max(3, env * wave * H * 0.34 * ampSmooth);
+          vwCtx.globalAlpha = voicePlaying ? (0.24 + env * 0.46) : (0.12 + env * 0.20);
+          vwCtx.fillRect(18 + i * stepX, midY - bh / 2, Math.max(2, stepX * 0.40), bh);
         }
 
         [
-          { freq: 2.2, ph: 0,    amp: 26, a: 0.85, lw: 1.8 },
-          { freq: 3.1, ph: 1.7,  amp: 18, a: 0.48, lw: 1.2 },
-          { freq: 1.6, ph: 3.1,  amp: 14, a: 0.28, lw: 1.0 }
+          { freq: 2.2, ph: 0,    amp: 13, a: 0.78, lw: 1.6 },
+          { freq: 3.1, ph: 1.7,  amp: 9,  a: 0.44, lw: 1.1 },
+          { freq: 1.6, ph: 3.1,  amp: 7,  a: 0.26, lw: 0.9 }
         ].forEach(rb => {
           vwCtx.beginPath();
           vwCtx.strokeStyle = currentAccentHex;
@@ -2010,7 +2010,7 @@
       ensure3DLoaded() {
         if (cake3dLoadStarted || realCake3d) return;
         cake3dLoadStarted = true;
-        import('./js/cakeStage3d.js?v=186').then(({ mountCakeStage3D }) => {
+        import('./js/cakeStage3d.js?v=187').then(({ mountCakeStage3D }) => {
           realCake3d = mountCakeStage3D(cakeHostEl, {
             cakeId: state.cakeId,
             age: state.age,

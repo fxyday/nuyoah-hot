@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02 22:47:28",
+  "updatedAt": "2027-01-02 23:59:55",
   "today": "2027-01-02",
   "statsUpdatedAt": "2027-01-02 22:45:44",
   "healthUpdatedAt": "2026-12-30 09:32:04",
@@ -55119,11 +55119,11 @@
   ],
   "latestSelfCheck": {
     "date": "2027-01-02",
-    "checkedAt": "2027-01-02 22:46:07",
-    "phase": "nightly_v4",
+    "checkedAt": "2027-01-02 23:59:54",
+    "phase": "cloud_nightly",
     "score": 53,
     "overallStatus": "ALERT",
-    "headline": "V4.0 8 维自检预警（53分 · 3号死池限频中）· 3日均读 94.9 / 0展现率 25.3% · 已隔离 0 篇",
+    "headline": "V4.0 8 维自检预警（53分 · 3号死池限频中）· 3日均读 94.9 / 0展现率 25.3% · 已隔离 3 篇",
     "links": [
       {
         "id": "system_health",
@@ -55140,47 +55140,47 @@
         "id": "harvest_supply",
         "title": "② 抓稿供给与源爆文热度",
         "status": "OK",
-        "harvestRunsToday": 4,
-        "totalDraftsToday": 10,
-        "avgSourceReads": 22157,
-        "ge10kPct": 70,
-        "ge20kPct": 40,
+        "harvestRunsToday": 5,
+        "totalDraftsToday": 17,
+        "avgSourceReads": 14846,
+        "ge10kPct": 41.2,
+        "ge20kPct": 23.5,
         "needRefillAccounts": [],
         "supplyByAccount": [
           {
             "accountId": "acc_4",
             "accountName": "周远聊天气",
-            "targetDaily": 5,
+            "targetDaily": 10,
             "publishedToday": 1,
-            "readyDraftsToday": 0,
-            "totalAvailable": 1,
-            "shortage": 4
+            "readyDraftsToday": 3,
+            "totalAvailable": 4,
+            "shortage": 6
           },
           {
             "accountId": "acc_3",
             "accountName": "悠小星随记",
             "targetDaily": 10,
             "publishedToday": 0,
-            "readyDraftsToday": 0,
-            "totalAvailable": 0,
-            "shortage": 10
+            "readyDraftsToday": 2,
+            "totalAvailable": 2,
+            "shortage": 8
           },
           {
             "accountId": "acc_5",
             "accountName": "林小晴记天",
             "targetDaily": 10,
             "publishedToday": 5,
-            "readyDraftsToday": 0,
-            "totalAvailable": 5,
-            "shortage": 5
+            "readyDraftsToday": 5,
+            "totalAvailable": 10,
+            "shortage": 0
           },
           {
             "accountId": "acc_yisilu",
             "accountName": "弈思录",
             "targetDaily": 10,
             "publishedToday": 10,
-            "readyDraftsToday": 0,
-            "totalAvailable": 10,
+            "readyDraftsToday": 3,
+            "totalAvailable": 13,
             "shortage": 0
           },
           {
@@ -55188,9 +55188,9 @@
             "accountName": "晴雨观象记",
             "targetDaily": 10,
             "publishedToday": 4,
-            "readyDraftsToday": 0,
-            "totalAvailable": 4,
-            "shortage": 6
+            "readyDraftsToday": 4,
+            "totalAvailable": 8,
+            "shortage": 2
           }
         ]
       },
@@ -55199,7 +55199,7 @@
         "title": "③ 发稿执行与养号互斥",
         "status": "WARN",
         "totalPublishedToday": 20,
-        "matrixTargetToday": 45,
+        "matrixTargetToday": 50,
         "zeroPubAfterNoon": [
           "悠小星随记"
         ],
@@ -55208,7 +55208,7 @@
             "accountId": "acc_4",
             "accountName": "周远聊天气",
             "publishedToday": 1,
-            "dailyLimit": 5,
+            "dailyLimit": 10,
             "warmupMinutesToday": 30.2,
             "lastJobStatus": "RUNNING",
             "lastJobFailed": 0
@@ -55364,7 +55364,7 @@
         "id": "vertical_learning",
         "title": "⑤ 账号赛道适配与闭环学习",
         "status": "OK",
-        "learningUpdatedAt": "2027-01-02 22:46:06",
+        "learningUpdatedAt": "2027-01-02 23:56:03",
         "accountPositioning": [
           {
             "accountId": "acc_4",
@@ -55430,19 +55430,19 @@
             "accountId": "acc_yisilu",
             "accountName": "弈思录",
             "sprintDay": 3,
-            "sprintLabel": "🎯 精准单赛道锁定：【天气实况】（严禁跨赛道混发，100%垂直冲万读）",
+            "sprintLabel": "🎯 精准单赛道锁定：【汽车出行】（严禁跨赛道混发，100%垂直冲万读）",
             "exploitVerticals": [
-              "weather"
+              "auto"
             ],
             "exploreVerticals": [],
             "topVertical": {
-              "vertical": "weather",
-              "label": "天气实况",
-              "count": 9,
-              "avgReads": 0,
-              "avgImpressions": 99,
-              "ctr": 0,
-              "statusLabel": "🟢 潜力加测"
+              "vertical": "auto",
+              "label": "汽车出行",
+              "count": 18,
+              "avgReads": 23.7,
+              "avgImpressions": 1903,
+              "ctr": 1.24,
+              "statusLabel": "🏆 优势赛道"
             },
             "profileUpdatedToday": true
           },
@@ -55485,9 +55485,28 @@
             "detail": "跨号天气同日撞省【贵州】：「贵州至江南0℃线明显南压，局地降」vs「贵州江南0℃线南压！局地降16℃」"
           }
         ],
-        "crossDraftQuarantinedCount": 0,
-        "quarantinedCount": 0,
-        "quarantinedSamples": [],
+        "crossDraftQuarantinedCount": 1,
+        "quarantinedCount": 3,
+        "quarantinedSamples": [
+          {
+            "id": "art_202701021130_acc_2_m28_976553",
+            "accountId": "acc_2",
+            "title": "一线二手房企稳叠加LPR稳在3.5%，2027买房更明朗",
+            "reason": "存在文字+温度/数字低于8有效字的碎短句（数字按1字计）：「2027买房更明朗」(6字)"
+          },
+          {
+            "id": "art_202701011116_acc_4_s18_c1_924131",
+            "accountId": "acc_4",
+            "title": "内存飙涨4倍iPhone又要涨价了",
+            "reason": "标题悬空截断结尾：「e又要涨价了」"
+          },
+          {
+            "id": "art_202701022354_acc_5_s3_c5_292259",
+            "accountId": "acc_5",
+            "title": "河南新一轮降温过程展开，郑州雨雪路面注意防滑",
+            "reason": "跨号天气同日撞省【河南】（弈思录已占）"
+          }
+        ],
         "complianceAccounts": [
           {
             "accountId": "acc_4",
@@ -55537,7 +55556,7 @@
         "status": "OK",
         "northStarDailyPerAccount": 10000,
         "minPrePublishQualityScore": 74,
-        "quarantinedLowQualityCount": 0,
+        "quarantinedLowQualityCount": 3,
         "breakoutAccounts": [
           {
             "accountId": "acc_4",
@@ -55609,7 +55628,7 @@
             "accountId": "acc_yisilu",
             "accountName": "弈思录",
             "verticals": [
-              "weather"
+              "auto"
             ],
             "articles7d": 31,
             "reads7d": 432,
@@ -55752,7 +55771,7 @@
             "shadowDays3d": 2,
             "tier": "COOLDOWN_72H",
             "recommendedDailyLimit": 0,
-            "reason": "🧊 V5.0 72h冷冻修复中（停发至 2027-01-04）：0篇发文、每日仅30分钟垂直养号（屏蔽≤5分），防止续期L15/L20惩罚"
+            "reason": "🚨 触发 V5.0 自动冷冻熔断（连续 12 篇 L=20 弱池锁流）：强制停发 72 小时至 2027-01-05（每日只跑30分垂直养号），期满发1篇探针重测 L40"
           },
           {
             "accountId": "acc_5",
@@ -55773,9 +55792,9 @@
             "reads3d": 1840,
             "zeroImpRate3dPct": 76,
             "shadowDays3d": 0,
-            "tier": "MANUAL_TABLET_10",
-            "recommendedDailyLimit": 10,
-            "reason": "📱 手机/平板手动发稿模式（电脑已停自动发与养号）：每日按需供稿最多 10 篇三轮验过深度稿供用户手发"
+            "tier": "COOLDOWN_72H",
+            "recommendedDailyLimit": 0,
+            "reason": "🚨 触发 V5.0 自动冷冻熔断（连续 12 篇 L=15 静默限流）：强制停发 72 小时至 2027-01-05（每日只跑30分垂直养号），期满发1篇探针重测 L40"
           },
           {
             "accountId": "acc_yisilu",
@@ -55796,9 +55815,9 @@
             "reads3d": 5,
             "zeroImpRate3dPct": 0,
             "shadowDays3d": 2,
-            "tier": "MANUAL_MOBILE_10",
-            "recommendedDailyLimit": 10,
-            "reason": "📱 手机/平板手动发稿模式（电脑已停自动发与养号）：每日按需供稿最多 10 篇三轮验过深度稿供用户手发"
+            "tier": "COOLDOWN_72H",
+            "recommendedDailyLimit": 0,
+            "reason": "🚨 触发 V5.0 自动冷冻熔断（连续 12 篇 L=20 弱池锁流）：强制停发 72 小时至 2027-01-05（每日只跑30分垂直养号），期满发1篇探针重测 L40"
           },
           {
             "accountId": "acc_2",
@@ -55819,9 +55838,9 @@
             "reads3d": 3065,
             "zeroImpRate3dPct": 0,
             "shadowDays3d": 0,
-            "tier": "MANUAL_MOBILE_10",
-            "recommendedDailyLimit": 10,
-            "reason": "📱 手机/平板手动发稿模式（电脑已停自动发与养号）：每日按需供稿最多 10 篇三轮验过深度稿供用户手发"
+            "tier": "HEALTHY_SCALE",
+            "recommendedDailyLimit": 4,
+            "reason": "🟢 公域池健康（近3天 16 篇 / 3065 读）：V5.0 稳控 4 篇/日 900~1450字深度高评论精品，每篇间隔≥2h 冲击万读"
           }
         ]
       }
@@ -55843,7 +55862,19 @@
         "link": 8,
         "severity": "HIGH",
         "account": "悠小星随记",
-        "detail": "处于 72h 停发冷冻修复期（至 2027-01-04），严禁发文，专注养号洗标签"
+        "detail": "连续 12 篇 L=20 弱池锁流，已自动触发 72h 停发冷冻至 2027-01-05"
+      },
+      {
+        "link": 8,
+        "severity": "HIGH",
+        "account": "林小晴记天",
+        "detail": "连续 12 篇 L=15 静默限流，已自动触发 72h 停发冷冻至 2027-01-05"
+      },
+      {
+        "link": 8,
+        "severity": "HIGH",
+        "account": "弈思录",
+        "detail": "连续 12 篇 L=20 弱池锁流，已自动触发 72h 停发冷冻至 2027-01-05"
       },
       {
         "link": 8,
@@ -55859,7 +55890,8 @@
       }
     ],
     "autoFixesApplied": [
-      "已根据近3天真实展现/阅读自动更新 5 账号防过量限频配额（周远聊天气:4篇 / 悠小星随记:0篇 / 林小晴记天:10篇 / 弈思录:10篇 / 晴雨观象记:10篇）"
+      "已自动隔离淘汰 3 篇违规/跨赛道/跨号雷同草稿（其中跨号雷同拦截 1 篇）",
+      "已根据近3天真实展现/阅读自动更新 5 账号防过量限频配额（周远聊天气:4篇 / 悠小星随记:0篇 / 林小晴记天:0篇 / 弈思录:0篇 / 晴雨观象记:4篇）"
     ],
     "nextOptimizationActions": [
       "🚨 发现 1 起跨号已发雷同/撞省，请严格保持北/中/南三区天气隔离与跨号标题去重！",
@@ -61509,7 +61541,7 @@
   ],
   "latestPositiveFeedback": {
     "date": "2027-01-02",
-    "generatedAt": "2027-01-02 22:46:06",
+    "generatedAt": "2027-01-02 23:54:04",
     "matrixSummary": {
       "totalArticles": 20,
       "actualImpressions": 3677,
@@ -61582,7 +61614,7 @@
         },
         "topBottleneck": "POOL_OR_HEAT_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2027-01-02 22:46:06",
+          "updatedAt": "2027-01-02 23:54:04",
           "targetDate": "2027-01-02",
           "lockedVertical": "tech",
           "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -61643,17 +61675,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 11.69,
-              "meanSat": 9.6,
-              "whiteFrac": 0.802,
-              "isWhiteTable": true,
-              "isPortrait": false,
-              "ratio": 1.88,
-              "w": 620,
-              "h": 330,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 39869
           }
         ]
@@ -61704,7 +61726,7 @@
         },
         "topBottleneck": "NONE",
         "nextDirectives": {
-          "updatedAt": "2027-01-02 22:46:06",
+          "updatedAt": "2027-01-02 23:54:04",
           "targetDate": "2027-01-02",
           "lockedVertical": "sports",
           "primaryBottleneck": "NONE",
@@ -61779,7 +61801,7 @@
         },
         "topBottleneck": "POOL_OR_HEAT_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2027-01-02 22:46:06",
+          "updatedAt": "2027-01-02 23:54:04",
           "targetDate": "2027-01-02",
           "lockedVertical": "weather",
           "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -61842,17 +61864,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 110,
-              "meanSat": 100.4,
-              "whiteFrac": 0.259,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.33,
-              "w": 569,
-              "h": 427,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 10862
           },
           {
@@ -61890,17 +61902,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 82,
-              "meanSat": 66.7,
-              "whiteFrac": 0.025,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 2.03,
-              "w": 535,
-              "h": 264,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 7896
           },
           {
@@ -61938,17 +61940,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 110,
-              "meanSat": 87.2,
-              "whiteFrac": 0.266,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.28,
-              "w": 566,
-              "h": 442,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 8490
           },
           {
@@ -61986,17 +61978,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 84.5,
-              "meanSat": 25,
-              "whiteFrac": 0.015,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.88,
-              "w": 541,
-              "h": 288,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 6976
           }
         ]
@@ -62004,7 +61986,7 @@
       {
         "accountId": "acc_yisilu",
         "accountName": "弈思录",
-        "lockedVertical": "weather",
+        "lockedVertical": "auto",
         "totalArticles": 10,
         "expectedPerArticle": {
           "impressions": 2204,
@@ -62047,9 +62029,9 @@
         },
         "topBottleneck": "COPY_TITLE_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2027-01-02 22:46:06",
+          "updatedAt": "2027-01-02 23:54:04",
           "targetDate": "2027-01-02",
-          "lockedVertical": "weather",
+          "lockedVertical": "auto",
           "primaryBottleneck": "COPY_TITLE_ISSUE",
           "minSourceReadFloor": 20000,
           "minCoverSaturation": 18,
@@ -62057,30 +62039,19 @@
           "avoidWhiteTableCover": true,
           "needEngagementCloser": false,
           "winningSubTopics": [],
-          "deprioritizedSubTopics": [
-            "极寒零下",
-            "大风温差"
-          ],
-          "deprioritizedKeywords": [
-            "零下",
-            "极寒",
-            "探底",
-            "冰冻",
-            "大风",
-            "阵风",
-            "温差",
-            "回暖"
-          ],
+          "deprioritizedSubTopics": [],
+          "deprioritizedKeywords": [],
           "dynamicSearchQueries": [
-            "全国 暴雪 降雪 积雪 天气",
-            "全国 湿冷 降雨 降温 天气变化",
-            "全国 冻雨 结冰 雨夹雪 出行"
+            "油车 电车 混动 燃油车 对比 实话",
+            "日系车 丰田 本田 大众 对比 实测",
+            "比亚迪 特斯拉 问界 小米汽车 续航 实测",
+            "油价 最新调整 养车 买车 避坑 对比",
+            "高速 自驾 智驾 长途 实测 体验"
           ],
           "nextArticleExpectedReads": 30,
           "nextArticleExpectedCtr": 4.5,
           "nextArticleExpectedLikes": 1,
           "actionSummary": [
-            "🔄 搜题自动换仓：轮换新子方向，暂缓低效【极寒零下、大风温差】 → 下轮搜词：全国 暴雪 降雪 积雪 天气 / 全国 湿冷 降雨 降温 天气变化",
             "✍️ 文案整改(7篇)：CTR(0%)低于预期(4.5%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题",
             "🚀 进池提纯(3篇)：下篇源爆文底线自动抬升至 ≥20000 读个人号，严守单一垂直赛道"
           ]
@@ -62121,17 +62092,7 @@
               ],
               "copyScore": 100
             },
-            "coverMeta": {
-              "score": 58.62,
-              "meanSat": 24.8,
-              "whiteFrac": 0.222,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.94,
-              "w": 597,
-              "h": 308,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 77960
           },
           {
@@ -62296,7 +62257,7 @@
         },
         "topBottleneck": "COPY_TITLE_ISSUE",
         "nextDirectives": {
-          "updatedAt": "2027-01-02 22:46:06",
+          "updatedAt": "2027-01-02 23:54:04",
           "targetDate": "2027-01-02",
           "lockedVertical": "life_home",
           "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -62309,11 +62270,11 @@
           "deprioritizedSubTopics": [],
           "deprioritizedKeywords": [],
           "dynamicSearchQueries": [
-            " 暴雪 降雪 积雪 天气",
-            " 零下 降温 寒潮 天气预报",
-            " 冻雨 结冰 雨夹雪 出行",
-            " 冷空气 大风 温差 未来三天 天气",
-            " 湿冷 降雨 降温 天气变化"
+            "江苏 浙江 上海 暴雪 降雪 积雪 天气",
+            "江苏 浙江 上海 零下 降温 寒潮 天气预报",
+            "江苏 浙江 上海 冻雨 结冰 雨夹雪 出行",
+            "江苏 浙江 上海 冷空气 大风 温差 未来三天 天气",
+            "江苏 浙江 上海 湿冷 降雨 降温 天气变化"
           ],
           "nextArticleExpectedReads": 130,
           "nextArticleExpectedCtr": 4.5,
@@ -62360,17 +62321,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 82,
-              "meanSat": 81.6,
-              "whiteFrac": 0.103,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 2.11,
-              "w": 547,
-              "h": 259,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 27270
           },
           {
@@ -62408,17 +62359,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 84.63,
-              "meanSat": 46.5,
-              "whiteFrac": 0.037,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.11,
-              "w": 552,
-              "h": 496,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 55928
           },
           {
@@ -62456,17 +62397,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 82,
-              "meanSat": 72.1,
-              "whiteFrac": 0.02,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 2.04,
-              "w": 536,
-              "h": 263,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 15646
           }
         ],
@@ -62506,17 +62437,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 82,
-              "meanSat": 81.6,
-              "whiteFrac": 0.103,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 2.11,
-              "w": 547,
-              "h": 259,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 27270
           },
           {
@@ -62554,17 +62475,7 @@
               ],
               "copyScore": 70
             },
-            "coverMeta": {
-              "score": 82,
-              "meanSat": 72.1,
-              "whiteFrac": 0.02,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 2.04,
-              "w": 536,
-              "h": 263,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 15646
           },
           {
@@ -62602,17 +62513,7 @@
               ],
               "copyScore": 40
             },
-            "coverMeta": {
-              "score": 84.63,
-              "meanSat": 46.5,
-              "whiteFrac": 0.037,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.11,
-              "w": 552,
-              "h": 496,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 55928
           },
           {
@@ -62649,17 +62550,7 @@
               "strengths": [],
               "copyScore": 10
             },
-            "coverMeta": {
-              "score": 110,
-              "meanSat": 89,
-              "whiteFrac": 0,
-              "isWhiteTable": false,
-              "isPortrait": false,
-              "ratio": 1.68,
-              "w": 544,
-              "h": 324,
-              "filterPreset": ""
-            },
+            "coverMeta": null,
             "sourceReadCount": 19907
           }
         ]
@@ -62669,7 +62560,7 @@
   "positiveFeedbackHistory": [
     {
       "date": "2027-01-02",
-      "generatedAt": "2027-01-02 22:46:06",
+      "generatedAt": "2027-01-02 23:54:04",
       "matrixSummary": {
         "totalArticles": 20,
         "actualImpressions": 3677,
@@ -62742,7 +62633,7 @@
           },
           "topBottleneck": "POOL_OR_HEAT_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2027-01-02 22:46:06",
+            "updatedAt": "2027-01-02 23:54:04",
             "targetDate": "2027-01-02",
             "lockedVertical": "tech",
             "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -62803,17 +62694,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 11.69,
-                "meanSat": 9.6,
-                "whiteFrac": 0.802,
-                "isWhiteTable": true,
-                "isPortrait": false,
-                "ratio": 1.88,
-                "w": 620,
-                "h": 330,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 39869
             }
           ]
@@ -62864,7 +62745,7 @@
           },
           "topBottleneck": "NONE",
           "nextDirectives": {
-            "updatedAt": "2027-01-02 22:46:06",
+            "updatedAt": "2027-01-02 23:54:04",
             "targetDate": "2027-01-02",
             "lockedVertical": "sports",
             "primaryBottleneck": "NONE",
@@ -62939,7 +62820,7 @@
           },
           "topBottleneck": "POOL_OR_HEAT_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2027-01-02 22:46:06",
+            "updatedAt": "2027-01-02 23:54:04",
             "targetDate": "2027-01-02",
             "lockedVertical": "weather",
             "primaryBottleneck": "POOL_OR_HEAT_ISSUE",
@@ -63002,17 +62883,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 110,
-                "meanSat": 100.4,
-                "whiteFrac": 0.259,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.33,
-                "w": 569,
-                "h": 427,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 10862
             },
             {
@@ -63050,17 +62921,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 82,
-                "meanSat": 66.7,
-                "whiteFrac": 0.025,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 2.03,
-                "w": 535,
-                "h": 264,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 7896
             },
             {
@@ -63098,17 +62959,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 110,
-                "meanSat": 87.2,
-                "whiteFrac": 0.266,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.28,
-                "w": 566,
-                "h": 442,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 8490
             },
             {
@@ -63146,17 +62997,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 84.5,
-                "meanSat": 25,
-                "whiteFrac": 0.015,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.88,
-                "w": 541,
-                "h": 288,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 6976
             }
           ]
@@ -63164,7 +63005,7 @@
         {
           "accountId": "acc_yisilu",
           "accountName": "弈思录",
-          "lockedVertical": "weather",
+          "lockedVertical": "auto",
           "totalArticles": 10,
           "expectedPerArticle": {
             "impressions": 2204,
@@ -63207,9 +63048,9 @@
           },
           "topBottleneck": "COPY_TITLE_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2027-01-02 22:46:06",
+            "updatedAt": "2027-01-02 23:54:04",
             "targetDate": "2027-01-02",
-            "lockedVertical": "weather",
+            "lockedVertical": "auto",
             "primaryBottleneck": "COPY_TITLE_ISSUE",
             "minSourceReadFloor": 20000,
             "minCoverSaturation": 18,
@@ -63217,30 +63058,19 @@
             "avoidWhiteTableCover": true,
             "needEngagementCloser": false,
             "winningSubTopics": [],
-            "deprioritizedSubTopics": [
-              "极寒零下",
-              "大风温差"
-            ],
-            "deprioritizedKeywords": [
-              "零下",
-              "极寒",
-              "探底",
-              "冰冻",
-              "大风",
-              "阵风",
-              "温差",
-              "回暖"
-            ],
+            "deprioritizedSubTopics": [],
+            "deprioritizedKeywords": [],
             "dynamicSearchQueries": [
-              "全国 暴雪 降雪 积雪 天气",
-              "全国 湿冷 降雨 降温 天气变化",
-              "全国 冻雨 结冰 雨夹雪 出行"
+              "油车 电车 混动 燃油车 对比 实话",
+              "日系车 丰田 本田 大众 对比 实测",
+              "比亚迪 特斯拉 问界 小米汽车 续航 实测",
+              "油价 最新调整 养车 买车 避坑 对比",
+              "高速 自驾 智驾 长途 实测 体验"
             ],
             "nextArticleExpectedReads": 30,
             "nextArticleExpectedCtr": 4.5,
             "nextArticleExpectedLikes": 1,
             "actionSummary": [
-              "🔄 搜题自动换仓：轮换新子方向，暂缓低效【极寒零下、大风温差】 → 下轮搜词：全国 暴雪 降雪 积雪 天气 / 全国 湿冷 降雨 降温 天气变化",
               "✍️ 文案整改(7篇)：CTR(0%)低于预期(4.5%)，下篇强制使用「具体数字+强对比/悬念」18~26字标题",
               "🚀 进池提纯(3篇)：下篇源爆文底线自动抬升至 ≥20000 读个人号，严守单一垂直赛道"
             ]
@@ -63281,17 +63111,7 @@
                 ],
                 "copyScore": 100
               },
-              "coverMeta": {
-                "score": 58.62,
-                "meanSat": 24.8,
-                "whiteFrac": 0.222,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.94,
-                "w": 597,
-                "h": 308,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 77960
             },
             {
@@ -63456,7 +63276,7 @@
           },
           "topBottleneck": "COPY_TITLE_ISSUE",
           "nextDirectives": {
-            "updatedAt": "2027-01-02 22:46:06",
+            "updatedAt": "2027-01-02 23:54:04",
             "targetDate": "2027-01-02",
             "lockedVertical": "life_home",
             "primaryBottleneck": "COPY_TITLE_ISSUE",
@@ -63469,11 +63289,11 @@
             "deprioritizedSubTopics": [],
             "deprioritizedKeywords": [],
             "dynamicSearchQueries": [
-              " 暴雪 降雪 积雪 天气",
-              " 零下 降温 寒潮 天气预报",
-              " 冻雨 结冰 雨夹雪 出行",
-              " 冷空气 大风 温差 未来三天 天气",
-              " 湿冷 降雨 降温 天气变化"
+              "江苏 浙江 上海 暴雪 降雪 积雪 天气",
+              "江苏 浙江 上海 零下 降温 寒潮 天气预报",
+              "江苏 浙江 上海 冻雨 结冰 雨夹雪 出行",
+              "江苏 浙江 上海 冷空气 大风 温差 未来三天 天气",
+              "江苏 浙江 上海 湿冷 降雨 降温 天气变化"
             ],
             "nextArticleExpectedReads": 130,
             "nextArticleExpectedCtr": 4.5,
@@ -63520,17 +63340,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 82,
-                "meanSat": 81.6,
-                "whiteFrac": 0.103,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 2.11,
-                "w": 547,
-                "h": 259,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 27270
             },
             {
@@ -63568,17 +63378,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 84.63,
-                "meanSat": 46.5,
-                "whiteFrac": 0.037,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.11,
-                "w": 552,
-                "h": 496,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 55928
             },
             {
@@ -63616,17 +63416,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 82,
-                "meanSat": 72.1,
-                "whiteFrac": 0.02,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 2.04,
-                "w": 536,
-                "h": 263,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 15646
             }
           ],
@@ -63666,17 +63456,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 82,
-                "meanSat": 81.6,
-                "whiteFrac": 0.103,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 2.11,
-                "w": 547,
-                "h": 259,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 27270
             },
             {
@@ -63714,17 +63494,7 @@
                 ],
                 "copyScore": 70
               },
-              "coverMeta": {
-                "score": 82,
-                "meanSat": 72.1,
-                "whiteFrac": 0.02,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 2.04,
-                "w": 536,
-                "h": 263,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 15646
             },
             {
@@ -63762,17 +63532,7 @@
                 ],
                 "copyScore": 40
               },
-              "coverMeta": {
-                "score": 84.63,
-                "meanSat": 46.5,
-                "whiteFrac": 0.037,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.11,
-                "w": 552,
-                "h": 496,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 55928
             },
             {
@@ -63809,17 +63569,7 @@
                 "strengths": [],
                 "copyScore": 10
               },
-              "coverMeta": {
-                "score": 110,
-                "meanSat": 89,
-                "whiteFrac": 0,
-                "isWhiteTable": false,
-                "isPortrait": false,
-                "ratio": 1.68,
-                "w": 544,
-                "h": 324,
-                "filterPreset": ""
-              },
+              "coverMeta": null,
               "sourceReadCount": 19907
             }
           ]
@@ -71532,5 +71282,8 @@
     "[晴雨观象记] 【赛道轮测】🎯 精准单赛道锁定：【居家生活】（严禁跨赛道混发，100%垂直冲万读）：每日 10 篇全部锁定「居家生活」≥1万~10万读高CTR个人爆文，养号先屏蔽全部非本赛道内容再深度完播本赛道",
     "[晴雨观象记] 明日全部采用「三图封面 + 正文3张高清横图（首段/中段/末段下方）」，标题必含 1~2 个真实确定性数字（降温幅度/极值温度/连续天数）。",
     "[晴雨观象记] 次日继续将 70% 名额锁死在历史高展现省份，避开连续两天阅读 <100 的冷门省；同时次日早间再复核今日傍晚稿的二次发酵数据。"
-  ]
+  ],
+  "cloudLastRunAt": "2027-01-02 23:59:54",
+  "cloudLastPhase": "nightly",
+  "cloudMode": "HARVEST_AND_REVIEW_ONLY"
 }

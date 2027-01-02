@@ -2146,12 +2146,16 @@
         var gradeBadge = art.qualityGrade && art.qualityGrade !== 'REJECT'
           ? '<span style="background:#fef3c7;color:#b45309;padding:2px 7px;border-radius:999px;font-weight:800;font-size:11px;">' + escapeHtml(art.qualityGrade) + '级' + (art.qualityScore ? ('·' + art.qualityScore) : '') + '</span>'
           : '';
+        var srcRd = Number(art.sourceReadCount || 0);
+        var srcRdBadge = srcRd > 0
+          ? '<span style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;padding:2px 7px;border-radius:999px;font-weight:800;font-size:11px;">🔥 源文 ' + (srcRd >= 10000 ? ((srcRd / 10000).toFixed(1) + '万读') : (srcRd + '读')) + '</span>'
+          : '';
         var mpMap = {};
         try { mpMap = JSON.parse(localStorage.getItem('studio_manual_published_ids_v1') || '{}') || {}; } catch (e) {}
 
         var meta = document.createElement('div');
         meta.className = 'art-meta';
-        meta.innerHTML = accBadge + gradeBadge +
+        meta.innerHTML = accBadge + srcRdBadge + gradeBadge +
           '<span class="tag-ok">✓ 原创成品</span>' +
           '<span class="tag-cat">' + escapeHtml(art.category || '原创文章') + '</span>' +
           '<span>' + wCount + ' 字 · ' + imgCnt + ' 张配图</span>' +

@@ -6118,6 +6118,10 @@
               var gradeBadge = art.qualityGrade && art.qualityGrade !== 'REJECT'
                 ? '<span class="tag-grade">' + escapeHtml(art.qualityGrade) + '级' + (art.qualityScore ? ('·' + art.qualityScore) : '') + '</span>'
                 : '';
+              var srcRd = Number(art.sourceReadCount || 0);
+              var srcRdBadge = srcRd > 0
+                ? '<span style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;">🔥 源文' + (srcRd >= 10000 ? ((srcRd / 10000).toFixed(1) + '万读') : (srcRd + '读')) + '</span>'
+                : '';
               var statusBadge = pubState === 'manual'
                 ? '<span class="tag-status-done">✅ 我已手发</span>'
                 : (pubState === 'pc'
@@ -6126,7 +6130,7 @@
                     ? '<span class="tag-status-todo">📝 待复制发</span>'
                     : '<span class="tag-num" style="background:#fee2e2;color:#b91c1c;">淘汰/原料</span>'));
 
-              meta.innerHTML = numBadge + accBadge + statusBadge + gradeBadge +
+              meta.innerHTML = numBadge + accBadge + statusBadge + srcRdBadge + gradeBadge +
                 '<span class="tag-cat">' + escapeHtml(art.category || '原创文章') + '</span>' +
                 '<span>' + wCount + '字</span>' +
                 '<span>🕒 ' + escapeHtml(hmTime) + '</span>';
